@@ -25,7 +25,8 @@ export function getPrivateKeyFromPasscode(
     return walletData.privateKey
   }
   catch (error) {
-    console.error('Error decrypting wallet:', error)
+    // Name only: never log anything derived from the phrase or the passcode.
+    console.error('Error decrypting wallet:', (error as Error | null)?.name ?? 'Error')
     throw new Error('Failed to get private key')
   }
 }
