@@ -508,6 +508,12 @@
       "tokens": "Only USDT and TRX on the TRON network arrive here. Other tokens and networks are lost.",
       "check": "Before you share it, check the first and last characters of the address.",
       "fee": "Sending USDT later costs a network fee of about $1 in TRX."
+    },
+    "tips": {
+      "title": "Withdrawing from an exchange",
+      "network": "Choose the TRC-20 (TRON) network in the withdrawal form.",
+      "paste": "Paste this address and compare the first and last characters.",
+      "test": "For a large amount, send a small test first."
     }
   },
   "transaction": {
@@ -839,6 +845,40 @@
       "new": "New batch transfer",
       "row_one": "Batch · {{count}} transfer",
       "row_other": "Batch · {{count}} transfers"
+    }
+  },
+  "hub": {
+    "soon": "Soon",
+    "receive": {
+      "title": "Receive",
+      "crypto": "Crypto on TRON",
+      "usdt": "USDT on TRON",
+      "facts": "No fee to receive · Arrives in about 1 min",
+      "trx": "TRX",
+      "trxFacts": "Pays the network fee when you send USDT",
+      "other": "Other ways",
+      "fromExchange": "From an exchange or another wallet",
+      "fromExchangeFacts": "Withdraw USDT with the TRC-20 network",
+      "request": "Request a specific amount",
+      "requestFacts": "Send a link or QR with the amount",
+      "claim": "Claim a check",
+      "claimFacts": "Open a check link someone sent you",
+      "note": "Only USDT and TRX on the TRON network. Other networks are lost."
+    },
+    "send": {
+      "title": "Send",
+      "recent": "Recent",
+      "toRecent": "Send to {{address}}",
+      "to": "Send to",
+      "address": "A TRON address",
+      "addressFacts": "Paste or scan · Fee about $1 in TRX",
+      "username": "A Telegram user (@username)",
+      "usernameFacts": "No address needed",
+      "check": "Create a check (link)",
+      "checkFacts": "Anyone with the link can claim it",
+      "many": "Many people",
+      "batch": "Batch transfer / payroll",
+      "batchFacts": "Up to 100 addresses in one go"
     }
   }
 }

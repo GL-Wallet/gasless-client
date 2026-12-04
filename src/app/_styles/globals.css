@@ -75,6 +75,12 @@
   @apply border border-neutral-300 dark:border-none;
 }
 
+/* The tab bar steps aside while a sheet (TGUI Modal, vaul) is open: sheets sit
+   above it and their actions must not be covered (spec 006). */
+body:has([vaul-drawer]) [data-tabbar] {
+  visibility: hidden;
+}
+
 /* Page transitions (spec 005 motion, Telegram Wallet timing): View Transitions API.
    html[data-nav] / [data-nav-style] are set by navigateForward/navigateBack in
    shared/lib/motion.ts. Default: a 160 ms crossfade. Slide: only Home to asset

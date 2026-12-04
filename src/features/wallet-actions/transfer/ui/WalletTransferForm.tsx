@@ -111,6 +111,8 @@ const formSchema = z.object({
 type FormFields = z.infer<typeof formSchema>
 
 interface Props {
+  /** Prefilled recipient (recent-recipient chips). Validated like a typed one. */
+  initialAddress?: string
   token: string
 }
 
@@ -127,7 +129,7 @@ export function WalletTransferForm(props: Props) {
     resolver: zodResolver(formSchema),
     mode: 'onChange',
     defaultValues: {
-      address: '',
+      address: props.initialAddress ?? '',
       amount: '' as unknown as number,
     },
   })

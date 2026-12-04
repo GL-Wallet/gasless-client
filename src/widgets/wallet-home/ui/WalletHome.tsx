@@ -6,7 +6,7 @@
  */
 import type { ReactNode } from 'react'
 import { useWallet } from '@/entities/wallet'
-import { receivePath, ROUTES } from '@/shared/constants/routes'
+import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { setBalanceHidden, useBalanceHidden } from '@/shared/lib/hide-balance'
 import { navigateForward, SPRING } from '@/shared/lib/motion'
@@ -16,11 +16,14 @@ import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { RoundAction } from '@/shared/ui/round-action'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Avatar, Cell, Text } from '@telegram-apps/telegram-ui'
-import { ArrowDown, ArrowLeftRight, ArrowUp, Eye, EyeOff, Layers, LoaderCircle } from 'lucide-react'
+import { ArrowDown, ArrowLeftRight, ArrowUp, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { m } from 'motion/react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
 import { coinTransitionName, formatToken, formatUsd, TOKENS, useExchangeAddress, useRecentActivity, useUsdPrices } from '../model'
+import { ReceiveHub } from './hubs/ReceiveHub'
+import { SendHub } from './hubs/SendHub'
 import { BalanceHeadline, HistoryFooterButton, HistorySheet } from './shared'
 
 function TotalBalance({ loading, refreshing }: { loading: boolean, refreshing: boolean }) {
@@ -74,15 +77,18 @@ function TotalBalance({ loading, refreshing }: { loading: boolean, refreshing: b
   )
 }
 
+/** Send and Receive open method hubs (Walt); Exchange is one flow. */
 function HomeActions() {
   const { t } = useTranslation()
+  const [hub, setHub] = useState<'send' | 'receive' | null>(null)
 
   return (
-    <div className="flex justify-center gap-2 pb-6">
-      <RoundAction icon={<ArrowUp />} label={t('wallet.button.send', 'Send')} onClick={() => navigateForward(ROUTES.WALLET_TRANSFER)} />
-      <RoundAction icon={<ArrowDown />} label={t('wallet.button.receive', 'Receive')} onClick={() => navigateForward(receivePath('home'))} />
+    <div className="flex justify-center gap-4 pb-6">
+      <RoundAction icon={<ArrowUp />} label={t('wallet.button.send', 'Send')} onClick={() => setHub('send')} />
+      <RoundAction icon={<ArrowDown />} label={t('wallet.button.receive', 'Receive')} onClick={() => setHub('receive')} />
       <RoundAction icon={<ArrowLeftRight />} label={t('wallet.button.exchange', 'Exchange')} onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)} />
-      <RoundAction icon={<Layers />} label={t('wallet.button.batch', 'Batch')} onClick={() => navigateForward(ROUTES.PREPARE_BATCH)} />
+      <SendHub open={hub === 'send'} onOpenChange={o => setHub(o ? 'send' : null)} />
+      <ReceiveHub open={hub === 'receive'} onOpenChange={o => setHub(o ? 'receive' : null)} />
     </div>
   )
 }

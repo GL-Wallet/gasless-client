@@ -58,7 +58,9 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
   const isSetup = source === 'post_create' || source === 'post_import'
   const { copy, isCopied } = useCopyToClipboard()
   const { t } = useTranslation()
-  const [token, setToken] = useState<ReceiveToken>('USDT')
+  const query = new URLSearchParams(useSearch())
+  const [token, setToken] = useState<ReceiveToken>(query.get('token') === 'TRX' ? 'TRX' : 'USDT')
+  const exchangeTips = query.get('tips') === 'exchange'
   const [qrOpen, setQrOpen] = useState(false)
 
   useEffect(() => {
@@ -191,6 +193,24 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
           </Cell>
         ))}
       </Section>
+
+      {exchangeTips && (
+        <Section header={<Section.Header className="[&_*]:!normal-case">{t('receive.tips.title', 'Withdrawing from an exchange')}</Section.Header>}>
+          {[
+            t('receive.tips.network', 'Choose the TRC-20 (TRON) network in the withdrawal form.'),
+            t('receive.tips.paste', 'Paste this address and compare the first and last characters.'),
+            t('receive.tips.test', 'For a large amount, send a small test first.'),
+          ].map((tip, i) => (
+            <Cell
+              key={tip}
+              multiline
+              before={<span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-ds-accent-tint text-footnote font-semibold text-ds-link">{i + 1}</span>}
+            >
+              <span className="text-[15px] leading-5 text-ds-text">{tip}</span>
+            </Cell>
+          ))}
+        </Section>
+      )}
 
       <Section header={<Section.Header className="[&_*]:!normal-case">{t('receive.notes.title', 'Important to know')}</Section.Header>}>
         {notes.map(note => (

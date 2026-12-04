@@ -6,6 +6,7 @@ import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearch } from 'wouter'
 
 // Wrap WalletTransferForm with React.memo
 const MemoizedWalletTransferForm = memo(WalletTransferForm)
@@ -14,6 +15,8 @@ export function WalletTransferPage(props: { token?: string }) {
   const { t } = useTranslation()
 
   const token = props.token ?? AVAILABLE_TOKENS.USDT
+  // Recent-recipient chips in the Send hub open the form with the address filled in.
+  const initialAddress = new URLSearchParams(useSearch()).get('to') ?? undefined
 
   return (
     <div className="relative flex-1 flex flex-col gap-6">
@@ -31,7 +34,7 @@ export function WalletTransferPage(props: { token?: string }) {
         </TabsList>
 
         <TabsContent value="single" className="h-[90%]">
-          <MemoizedWalletTransferForm token={token} />
+          <MemoizedWalletTransferForm token={token} initialAddress={initialAddress} />
         </TabsContent>
 
         <TabsContent value="multiple" className="h-[90%]">

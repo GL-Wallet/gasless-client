@@ -75,6 +75,7 @@ export function TabBar() {
 
   return (
     <nav
+      data-tabbar
       aria-label={t('tabs.label', 'Main')}
       className="fixed inset-x-0 z-40 flex justify-center px-4"
       style={{ bottom: 'calc(var(--ds-safe-bottom) + 8px)' }}
