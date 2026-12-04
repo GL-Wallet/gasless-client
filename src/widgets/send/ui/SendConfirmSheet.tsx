@@ -70,7 +70,6 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
                 key="to"
                 multiline
                 before={<ContactAvatar address={values.address} label={name} />}
-                subhead={<span className="text-ds-text-secondary">{t('send.confirm.to', 'To')}</span>}
                 subtitle={<AddressText address={values.address} />}
               >
                 {name ?? shortAddress(values.address)}

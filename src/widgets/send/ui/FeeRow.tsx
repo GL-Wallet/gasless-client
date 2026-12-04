@@ -1,5 +1,5 @@
 import type { FeeView } from '@/features/wallet-actions/transfer'
-import { formatFee } from '@/features/wallet-actions/transfer'
+import { formatFee, numberToUnits } from '@/features/wallet-actions/transfer'
 import { cn } from '@/shared/lib/utils'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { formatUsd } from '@/widgets/wallet-home'
@@ -34,7 +34,7 @@ export function useFeeText(fee: FeeView, usdPerTrx: number | undefined) {
         value: t('send.fee.trx', { defaultValue: '{{fee}} TRX', fee: formatFee(fee.fee) }),
         usd: usd(fee.fee, usdPerTrx, lng),
         saving: fee.standard && fee.standard > fee.fee
-          ? t('send.fee.saving', { defaultValue: '{{saved}} TRX less than a regular TRON transfer ({{standard}} TRX).', saved: formatFee(fee.standard - fee.fee), standard: formatFee(fee.standard) })
+          ? t('send.fee.saving', { defaultValue: 'Saves {{saved}} TRX vs a regular transfer', saved: formatFee((numberToUnits(fee.standard) - numberToUnits(Number(formatFee(fee.fee)))) / 1e6) })
           : undefined,
         warning: fee.higherThan
           ? t('send.fee.higher', {

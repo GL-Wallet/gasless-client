@@ -16,6 +16,12 @@ import { AddressText, ContactAvatar } from './RecipientIdentity'
 import { SaveContact } from './SaveContact'
 import { UsernameLookup } from './UsernameLookup'
 
+function relativeTime(at: number, locale: string) {
+  const days = Math.round((at - Date.now()) / 86_400_000)
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+  return Math.abs(days) < 1 ? rtf.format(Math.round((at - Date.now()) / 3_600_000), 'hour') : rtf.format(days, 'day')
+}
+
 const header = (title: string) => <Section.Header className="[&_*]:!normal-case">{title}</Section.Header>
 
 /**
@@ -85,7 +91,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
   }
 
   const issueMessage = s.recipientIssue && (s.recipientIssue !== 'format' || touched || input.length >= 34)
-    ? recipientIssueMessage(s.recipientIssue, t)
+    ? recipientIssueMessage(s.recipientIssue, t, input)
     : undefined
   const valid = !s.recipientIssue
   const amountIssue = valid && s.amountIssue && s.amountIssue.kind !== 'empty'
@@ -96,7 +102,8 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
 
   return (
     <div className="flex flex-1 flex-col gap-4 pb-4 [&>section]:!m-0">
-      <div className="flex flex-col gap-1.5">
+      {/* TGUI's Android Input paints a full-width bg_color panel; let the page background show. */}
+      <div className="flex flex-col gap-1.5 [&>div:first-child]:!bg-transparent">
         <Input
           header={t('send.to', 'To')}
           placeholder={social ? t('send.toPlaceholderSocial', 'Address or @username') : t('send.toPlaceholder', 'TRON address')}
@@ -168,7 +175,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
               {s.draft.label || (s.draft.username
                 ? `@${s.draft.username}`
                 : recent.some(r => r.address === s.address)
-                  ? shortAddress(s.address)
+                  ? t('send.identity.sentBefore', 'You sent here before')
                   : t('send.identity.newRecipient', 'New recipient'))}
             </Cell>,
             s.isNewRecipient && (
@@ -218,7 +225,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
                   <span className="tabular text-ds-text-secondary">
                     {name
                       ? t('send.identity.to', { defaultValue: 'to {{address}}', address: shortAddress(r.address) })
-                      : t('send.identity.tron', 'TRON address')}
+                      : t('send.lastSent', { defaultValue: 'Last sent {{when}}', when: relativeTime(r.lastUsedAt, lng) })}
                   </span>
                 )}
                 onClick={() => {
@@ -266,7 +273,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
         />
       )}
 
-      <div className="mt-auto flex flex-col gap-4 [&>section]:!m-0">
+      <div className="flex flex-col gap-4 [&>section]:!m-0">
         <Section>
           {[
             <Cell

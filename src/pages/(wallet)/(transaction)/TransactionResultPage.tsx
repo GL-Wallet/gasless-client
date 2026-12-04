@@ -10,11 +10,11 @@ import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { celebrate } from '@/shared/lib/celebrate'
 import { SPRING } from '@/shared/lib/motion'
-import { hapticNotify, maybePromptAddToHomeScreen, shareURL, useMainButton } from '@/shared/lib/telegram'
+import { hapticNotify, maybePromptAddToHomeScreen, shareURL, useMainButton, useSecondaryButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Caption, IconButton, LargeTitle, Placeholder, Section, Snackbar, Spinner, Timeline } from '@telegram-apps/telegram-ui'
+import { Button, Caption, Headline, IconButton, LargeTitle, Placeholder, Section, Snackbar, Spinner, Timeline } from '@telegram-apps/telegram-ui'
 import { Check, CheckCheck, Copy, ExternalLink, Share, TriangleAlert, X } from 'lucide-react'
 import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
@@ -171,7 +171,12 @@ function ResultHero({ state, title, kind, token, description, sticker, live }: {
           </span>
         )}
       >
-        {sticker}
+        <span className="flex flex-col items-center gap-3">
+          {sticker}
+          {amount && (state === 'unknown' || state === 'failed') && (
+            <Headline weight="2" className={state === 'failed' ? 'text-ds-danger' : 'text-ds-warning'}>{title}</Headline>
+          )}
+        </span>
       </Placeholder>
       {/* Screen readers get the plain status even when the header is the amount. */}
       {amount && <h1 className="sr-only">{title}</h1>}
@@ -180,15 +185,19 @@ function ResultHero({ state, title, kind, token, description, sticker, live }: {
 }
 
 /** Signed -> broadcast -> confirmed, as a TGUI Timeline (Walt result pattern). */
-function SendTimeline({ stage }: { stage: 'pending' | 'confirmed' | 'unknown' }) {
+function SendTimeline({ stage }: { stage: 'pending' | 'confirmed' | 'unknown' | 'failed' }) {
   const { t } = useTranslation()
   const active = stage === 'confirmed' ? 2 : stage === 'pending' ? 1 : 0
   return (
-    <Section className="w-full">
+    <Section className="w-full overflow-hidden rounded-2xl">
       <Timeline active={active} className="!px-4 !py-3">
         <Timeline.Item header={t('send.timeline.signed', 'Signed with your passcode')} />
         <Timeline.Item header={t('send.timeline.broadcast', 'Sent to the TRON network')}>
-          {stage === 'unknown' ? t('send.timeline.unknown', 'We could not confirm this step') : undefined}
+          {stage === 'unknown'
+            ? t('send.timeline.unknown', 'We could not confirm this step')
+            : stage === 'failed'
+              ? t('send.timeline.refused', 'Refused before sending, so nothing went out')
+              : undefined}
         </Timeline.Item>
         <Timeline.Item header={t('send.timeline.confirmed', 'Confirmed on TRON')}>
           {stage === 'pending' ? t('send.timeline.waiting', 'Usually within a minute') : undefined}
@@ -258,7 +267,7 @@ function ProblemResult({ tone, title, description, detail, token, kind, txid, su
         )}
       />
       {detail && <Caption className="max-w-80 break-words text-ds-text-secondary">{detail}</Caption>}
-      {kind === 'transfer' && tone === 'warning' && <SendTimeline stage="unknown" />}
+      {kind === 'transfer' && <SendTimeline stage={tone === 'warning' ? 'unknown' : 'failed'} />}
       {txid && <ExplorerLinks txid={txid} />}
       <SupportId id={supportId} />
     </div>
@@ -363,6 +372,10 @@ export function TransactionResultPage({ txid }: { txid: string }) {
       ? { text: t('transaction.outcome.failed.retryButton'), onClick: () => navigate(retryHref) }
       : { text: t('transaction.outcome.unknown.historyButton'), onClick: () => navigate(historyHref) }
   const isNativeButton = useMainButton(primary)
+  const showHome = status !== 'submitted' || chainFailed
+  const isNativeSecondary = useSecondaryButton(showHome
+    ? { text: t('transaction.result.button'), onClick: () => navigate(ROUTES.HOME) }
+    : null)
 
   return (
     <div
@@ -376,7 +389,8 @@ export function TransactionResultPage({ txid }: { txid: string }) {
           <>
             <SubmittedResult txid={txid} kind={kind} token={token} status={chain.status} timedOut={chain.timedOut} />
             {/* Offered once the transfer is confirmed, not while the user waits on it. */}
-            {chain.status === 'confirmed' && <NotificationsPromptCard className="w-full" />}
+            {/* Send results stay one job (Done); the opt-in lives on Receive. */}
+            {kind === 'exchange' && chain.status === 'confirmed' && <NotificationsPromptCard className="w-full" />}
           </>
         )}
 
@@ -392,7 +406,7 @@ export function TransactionResultPage({ txid }: { txid: string }) {
             tone="danger"
             title={t(`transaction.outcome.failed.${kind}.title`)}
             description={kind === 'transfer'
-              ? t('send.result.failedDescription', 'No money left your wallet. You can try again.')
+              ? t('send.result.failedDescription', 'No funds were taken from your wallet. Check the amount and fee, then try again.')
               : t('transaction.outcome.failed.description')}
             detail={error?.serverMessage}
             token={token}
@@ -421,7 +435,7 @@ export function TransactionResultPage({ txid }: { txid: string }) {
             {primary.text}
           </Button>
         )}
-        {(status !== 'submitted' || chainFailed) && (
+        {showHome && !isNativeSecondary && (
           <Button mode="plain" size="l" stretched onClick={() => navigate(ROUTES.HOME)}>
             {t('transaction.result.button')}
           </Button>

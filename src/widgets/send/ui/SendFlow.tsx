@@ -104,7 +104,7 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
   const amountReady = !s.amountIssue
   const confirmText = s.confirmValues
     ? t('send.confirm.button', {
-        defaultValue: 'Send {{amount}} {{token}}',
+        defaultValue: 'Confirm and send {{amount}} {{token}}',
         amount: formatAmountInput(s.confirmValues.amountText, i18n.language),
         token: s.confirmValues.token,
       })

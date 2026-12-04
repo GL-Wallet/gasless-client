@@ -58,7 +58,7 @@ export function amountIssueMessage(issue: AmountIssue, t: TFunction, onMax: () =
     case 'noTrxForFee':
       return {
         text: t('send.issue.noTrxForFee', {
-          defaultValue: 'Not enough TRX for the fee: you have {{have}}, need {{fee}} TRX',
+          defaultValue: 'Need {{fee}} TRX for the fee (you have {{have}})',
           fee: formatFee(issue.needUnits / 1e6),
           have: formatFee(issue.haveUnits / 1e6),
         }),
@@ -71,9 +71,13 @@ export function amountIssueMessage(issue: AmountIssue, t: TFunction, onMax: () =
   }
 }
 
-export function recipientIssueMessage(issue: RecipientIssue, t: TFunction): IssueMessage | undefined {
+export function recipientIssueMessage(issue: RecipientIssue, t: TFunction, input = ''): IssueMessage | undefined {
   switch (issue) {
     case 'format':
+      if (input.startsWith('T') && input.length < 34)
+        return { text: t('send.issue.tooShort', { defaultValue: 'Too short: {{count}} of 34 characters', count: input.length }), tone: 'danger' }
+      if (input.startsWith('T') && input.length > 34)
+        return { text: t('send.issue.tooLong', { defaultValue: 'Too long: {{count}} of 34 characters', count: input.length }), tone: 'danger' }
       return { text: t('send.issue.format', 'A TRON address starts with T and has 34 characters.'), tone: 'danger' }
     case 'checksum':
       return { text: t('send.issue.checksum', 'This address has a typo. Copy it again from the source.'), tone: 'danger' }
