@@ -115,6 +115,27 @@ export function createHandlers(scenario: Scenario) {
     http.post('*/api/batch', () => (scenario.outcomeUnknown ? outcomeUnknown() : HttpResponse.json({ success: true, batchId: 'mock-batch-3', operationId: crypto.randomUUID() }, { status: 201 }))),
     http.post('*/api/batch/:id', ({ params }) => HttpResponse.json({ success: true, batchId: params.id, status: 'PENDING', retried: 1, rechecked: 0, operationId: crypto.randomUUID(), message: 'Retry started' })),
 
+    // Social (payment requests, receipts, @username directory, invites).
+    http.post('*/api/social/requests', async ({ request }) => {
+      const body = await request.json() as { amount: number, address: string, note?: string }
+      return HttpResponse.json({ id: 'MockReq001', amount: body.amount, address: body.address, note: body.note ?? null, link: 'https://t.me/gasless_bot/app?startapp=pay_MockReq001', preparedMessageId: null, expiresAt: new Date(Date.now() + 7 * 864e5).toISOString() }, { status: 201 })
+    }),
+    http.get('*/api/social/requests/:id', ({ params }) => HttpResponse.json({ id: params.id, amount: 25, address: contacts[0], note: 'Dinner on Friday', requesterName: 'Alex Morgan', expired: params.id === 'MockExpired', createdAt: new Date(Date.now() - 3600e3).toISOString(), expiresAt: new Date(Date.now() + 6 * 864e5).toISOString() })),
+    http.post('*/api/social/receipts', async ({ request }) => {
+      const body = await request.json() as { txid: string }
+      return HttpResponse.json({ preparedMessageId: null, text: 'Paid 25 USDT', tronscanUrl: `https://tronscan.org/#/transaction/${body.txid}`, amount: 25, from: wallet, to: contacts[0] }, { status: 201 })
+    }),
+    http.get('*/api/social/directory/me', () => HttpResponse.json({ findable: false, username: 'mock_user', address: null })),
+    http.put('*/api/social/directory', async ({ request }) => {
+      const body = await request.json() as { findable: boolean, address?: string }
+      return HttpResponse.json({ findable: body.findable, username: 'mock_user', address: body.findable ? (body.address ?? wallet) : null })
+    }),
+    http.get('*/api/social/directory/lookup/:username', ({ params }) => (String(params.username).toLowerCase().startsWith('alex')
+      ? HttpResponse.json({ username: 'alex', address: contacts[0] })
+      : HttpResponse.json(errorEnvelope(404, 'NOT_FOUND', 'Not found'), { status: 404 }))),
+    http.post('*/api/social/invites', () => HttpResponse.json({ link: 'https://t.me/gasless_bot/app', preparedMessageId: null }, { status: 201 })),
+    http.get('*/api/social/invites/incoming', () => HttpResponse.json([])),
+
     // Anything else under /api: say so loudly instead of a silent 404.
     http.all('*/api/*', ({ request }) => {
       console.warn(`[mock] No mock for ${request.method} ${new URL(request.url).pathname}. Add one in src/dev/mock/handlers.ts.`)

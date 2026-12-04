@@ -148,5 +148,31 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 .walt-initials { color: #fff; font-weight: 600; font-size: 17px; line-height: 22px; }
 .walt-initials--s { font-size: 15px; line-height: 20px; }
 .walt-initials--xs { font-size: 13px; line-height: 16px; }
+.walt-initials--l { font-size: 28px; line-height: 34px; }
 /* Secondary amount line (17 hint), e.g. the token amount under a fiat hero. */
 .walt-amount-sub { font-size: 17px; line-height: 22px; font-weight: 400; color: var(--tgui--hint_color); }
+
+/* 40 pt glyph avatar (own wallet, direction glyphs): accent tint, accent glyph. */
+.walt-glyph {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--tgui--link_color) 16%, transparent);
+  color: var(--tgui--link_color);
+}
+
+/* Sheets (TGUI Modal on vaul): the height is capped under Telegram's header, the
+   header stays put and only the body scrolls, so a tall sheet never overflows a
+   short (360 x 640) Android viewport. */
+.tgui-cc76354712c6e8d9 {
+  max-height: calc(100% - var(--ds-safe-top, 0px) - 24px);
+}
+.tgui-cc76354712c6e8d9 > .tgui-5dc6ad1ca3ac3ed4 {
+  flex: 1 1 auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}

@@ -7,13 +7,14 @@ import { Section } from '@telegram-apps/telegram-ui'
  * and the footer under it (13 pt hint). The metrics come from walt.css, so a bare TGUI
  * Section looks the same; this wrapper adds the optional right-aligned header action.
  */
-export function InsetSection({ header, action, footer, children, className }: {
-  header?: ReactNode
+export function InsetSection({ header, action, footer, children, className, 'data-testid': testId }: {
+  'header'?: ReactNode
   /** Right-aligned header action, e.g. "See all" (an accent link). */
-  action?: ReactNode
-  footer?: ReactNode
-  children: ReactNode
-  className?: string
+  'action'?: ReactNode
+  'footer'?: ReactNode
+  'children': ReactNode
+  'className'?: string
+  'data-testid'?: string
 }) {
   const head = action
     ? (
@@ -26,7 +27,7 @@ export function InsetSection({ header, action, footer, children, className }: {
       )
     : header
   return (
-    <Section header={head} footer={footer} className={className}>
+    <Section header={head} footer={footer} className={className} data-testid={testId}>
       {children}
     </Section>
   )
