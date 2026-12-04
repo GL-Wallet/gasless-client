@@ -82,7 +82,7 @@ export function OnboardingPage() {
           {t('onboarding.welcome.title3', 'Send USDT in Telegram for about $1')}
         </Title>
         <Text Component="p" className="gl-welcome-sub max-w-[30ch] text-balance">
-          {t('onboarding.welcome.subtitle', 'Send USDT for about $1. Your keys stay on your device.')}
+          {t('onboarding.welcome.subtitle', 'Send USDT for about $1. Only you control your keys.')}
         </Text>
       </div>
       <div className="flex-1" />
