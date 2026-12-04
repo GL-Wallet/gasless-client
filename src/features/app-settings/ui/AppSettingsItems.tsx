@@ -2,6 +2,7 @@ import type { SettingsIconColor } from '@/shared/ui/walt'
 import type { ReactNode } from 'react'
 import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { useNotificationsPrompt } from '@/features/notifications'
+import { SignOutCard } from '@/features/wallet-setup'
 import { useWalletSetupEntry } from '@/features/wallet-setup/model/setupStatus'
 import { useAuth } from '@/kernel/auth'
 import { isFlagOn } from '@/shared/config/flags'
@@ -183,6 +184,7 @@ export function AppSettingsItems({ children }: { children?: ReactNode }) {
 
       {support.length > 0 && <InsetSection header={t('more.section.support', 'Support')}>{support}</InsetSection>}
       {legal.length > 0 && <InsetSection>{legal}</InsetSection>}
+      <SignOutCard />
       <AppFooter />
     </>
   )

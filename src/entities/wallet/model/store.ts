@@ -426,20 +426,42 @@ useWalletStore.subscribe(async () => {
 
 /**
  * Archive of encrypted phrases a wallet had before a re-encryption (passcode
- * change, recovery), in its own CloudStorage key that no older build reads or
- * writes. Append-only; when the value would pass Telegram's 4096-character
- * limit the oldest archived blob goes first (the current blob, verified by a
- * round trip, always stays in WALLET_STORAGE_KEY).
+ * change, recovery) or a sign-out, in keys no older build reads or writes:
+ * `wallet-archive_<address>`, then `wallet-archive_<address>-2`, `-3`… when one
+ * would pass Telegram's 4096-character value limit. Append-only: nothing is
+ * ever dropped from it.
  */
-export function walletArchiveKey(address: string) {
-  return `${WALLET_ARCHIVE_PREFIX}${address}`
+export function walletArchiveKey(address: string, part = 1) {
+  return part === 1 ? `${WALLET_ARCHIVE_PREFIX}${address}` : `${WALLET_ARCHIVE_PREFIX}${address}-${part}`
 }
 
 const ARCHIVE_MAX_CHARS = 4000
 
-/** Blobs archived for `address`, oldest first. Throws when storage can't be read. */
-export async function readWalletArchive(address: string): Promise<string[]> {
-  const raw = await cloudStorageService.backend.getItem(walletArchiveKey(address))
+/** `wallet-archive_<address>[-n]` → { address, part }. */
+function parseArchiveKey(key: string): { address: string, part: number } | null {
+  if (!key.startsWith(WALLET_ARCHIVE_PREFIX))
+    return null
+  const m = /^(.+?)(?:-(\d+))?$/.exec(key.slice(WALLET_ARCHIVE_PREFIX.length))
+  return m ? { address: m[1], part: m[2] ? Number(m[2]) : 1 } : null
+}
+
+/**
+ * Addresses with an archive (strict: throws when storage can't be listed).
+ * After a sign-out these are the wallets "Restore a previous wallet" offers.
+ */
+export async function listArchivedAddresses(): Promise<string[]> {
+  const keys = await cloudStorageService.backend.getKeys()
+  return [...new Set(keys.map(parseArchiveKey).filter(Boolean).map(k => k!.address))]
+}
+
+async function archiveParts(address: string): Promise<number[]> {
+  const keys = await cloudStorageService.backend.getKeys()
+  const parts = keys.map(parseArchiveKey).filter(k => k?.address === address).map(k => k!.part)
+  return parts.length ? parts.sort((x, y) => x - y) : []
+}
+
+async function readArchivePart(address: string, part: number): Promise<string[]> {
+  const raw = await cloudStorageService.backend.getItem(walletArchiveKey(address, part))
   if (!raw || raw === 'undefined' || raw === 'null')
     return []
   try {
@@ -447,9 +469,30 @@ export async function readWalletArchive(address: string): Promise<string[]> {
     return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
   }
   catch {
-    // Damaged: never overwrite it with a shorter list.
+    // Damaged: never overwrite it.
     throw new Error('Wallet archive is damaged')
   }
+}
+
+/** Blobs archived for `address`, oldest first. Throws when storage can't be read. */
+export async function readWalletArchive(address: string): Promise<string[]> {
+  const out: string[] = []
+  for (const part of await archiveParts(address)) {
+    try {
+      out.push(...await readArchivePart(address, part))
+    }
+    catch (error) {
+      // A damaged part is skipped (and never written over); a read error throws.
+      if (!(error instanceof Error && error.message === 'Wallet archive is damaged'))
+        throw error
+    }
+  }
+  return out
+}
+
+/** In-app wallets stored but not in this session (e.g. added on another device). Strict. */
+export async function readStoredOnlyWallets(): Promise<Wallet[]> {
+  return (await readStoredList(useWalletStore.getState().addresses)).extra
 }
 
 /**
@@ -501,15 +544,33 @@ export async function archiveAllWalletBlobs(): Promise<void> {
 }
 
 async function archiveBlobs(address: string, blobs: string[]) {
-  const archive = await readWalletArchive(address)
-  const next = [...archive, ...[...new Set(blobs)].filter(b => !archive.includes(b))]
-  // Full: the oldest archived blob goes. Safe only because the wallet's current
-  // blob was verified by a round trip before any re-encryption is written.
-  while (next.length > 1 && JSON.stringify(next).length > ARCHIVE_MAX_CHARS)
-    next.shift()
-  if (next.length === archive.length && next.every((b, i) => b === archive[i]))
+  const parts = await archiveParts(address)
+  const all = await readWalletArchive(address)
+  const fresh = [...new Set(blobs)].filter(b => !all.includes(b))
+  if (!fresh.length)
     return
-  await cloudStorageService.backend.setItem(walletArchiveKey(address), JSON.stringify(next))
+  let part = parts.at(-1) ?? 1
+  let current: string[] = []
+  if (parts.length) {
+    try {
+      current = await readArchivePart(address, part)
+    }
+    catch (error) {
+      if (!(error instanceof Error && error.message === 'Wallet archive is damaged'))
+        throw error
+      // Damaged: leave it as it is and start a new part.
+      part += 1
+    }
+  }
+  for (const blob of fresh) {
+    // Full: a new key, never a dropped blob.
+    if (current.length && JSON.stringify([...current, blob]).length > ARCHIVE_MAX_CHARS) {
+      part += 1
+      current = []
+    }
+    current = [...current, blob]
+    await cloudStorageService.backend.setItem(walletArchiveKey(address, part), JSON.stringify(current))
+  }
 }
 
 /** Pre-007 shape of WALLET_STORAGE_KEY: no `kind`, activeIndex into the mnemonic list. */

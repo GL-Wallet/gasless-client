@@ -1,4 +1,4 @@
-import { useWalletSetupActions } from '@/features/wallet-setup'
+import { RestoreArchivedSheet, useArchivedWallets, useWalletSetupActions } from '@/features/wallet-setup'
 import { isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { EASE_IOS, navigateForward, withPageTransition } from '@/shared/lib/motion'
@@ -7,8 +7,9 @@ import { hapticImpact } from '@/shared/lib/telegram'
 import { IconTile } from '@/shared/ui/icon-tile'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Caption, Cell, Navigation, Section, Subheadline, Title } from '@telegram-apps/telegram-ui'
-import { KeyRound, Link2, Lock, Plus } from 'lucide-react'
+import { History, KeyRound, Link2, Lock, Plus } from 'lucide-react'
 import { m } from 'motion/react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -26,6 +27,9 @@ export function WalletSetupPage() {
   const telegram = isTelegramRuntime()
   const connectReady = isFlagOn('ownWallet') || !telegram
   const connect = () => navigateForward(`${ROUTES.CONNECT_WALLET}?entry=setup`)
+  // Wallets kept by a sign-out (their encrypted phrases): restore with the old passcode.
+  const archived = useArchivedWallets()
+  const [restoreOpen, setRestoreOpen] = useState(false)
 
   const choose = (go: () => void) => () => {
     if (isBusy)
@@ -50,6 +54,16 @@ export function WalletSetupPage() {
           title: t('onboarding.welcome.haveWallet', 'I already have a wallet'),
           subtitle: t('onboarding.choose.importSub', 'Restore it with your 12 words'),
           go: () => withPageTransition(() => void handleImport()),
+        }]
+      : []),
+    ...(telegram && archived.length
+      ? [{
+          key: 'restore',
+          tone: 'orange' as const,
+          icon: <History strokeWidth={2.2} />,
+          title: t('onboarding.restore.title', 'Restore a previous wallet'),
+          subtitle: t('onboarding.restore.sub', 'Unlock it with the passcode it used'),
+          go: () => setRestoreOpen(true),
         }]
       : []),
     ...(connectReady
@@ -114,6 +128,7 @@ export function WalletSetupPage() {
         {t('onboarding.choose.footnote2', 'Your keys are encrypted on this device')}
       </Caption>
       <div className="min-h-4 flex-1" />
+      <RestoreArchivedSheet open={restoreOpen} onOpenChange={setRestoreOpen} addresses={archived} />
     </div>
   )
 }

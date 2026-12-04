@@ -116,4 +116,6 @@ export const STICKER_FOR = {
   genericError: 'thinking-face',
   // Security
   securityTip: 'locked-with-key',
+  signOut: 'thinking-face',
+  restoreArchive: 'key',
 } as const satisfies Record<string, StickerName>
