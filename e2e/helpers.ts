@@ -21,7 +21,7 @@ export async function enterPin(page: Page) {
   // Desktop platforms render an input-otp field; iOS/Android render a number pad.
   // Language-independent on purpose.
   const otp = page.locator('input[data-input-otp]')
-  const pad = page.locator('.grid.grid-cols-3 > div')
+  const pad = page.locator('.grid.grid-cols-3 > button')
   await expect(otp.or(pad.first()).first()).toBeAttached()
   if (await otp.count()) {
     await expect(otp).toHaveValue('')
