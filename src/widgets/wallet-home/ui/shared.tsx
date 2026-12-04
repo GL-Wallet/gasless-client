@@ -100,7 +100,7 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen }: { tx: Trans
         : <AddressAvatar address={counterparty} size={48} />}
       subtitle={<span className="text-ds-text-secondary">{formatWalletDate(tx.timestamp, t, i18n.language)}</span>}
       after={(
-        <span className="flex flex-col items-end">
+        <span className="flex shrink-0 flex-col items-end whitespace-nowrap">
           <Text className={cn('tabular', !sent && '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
           <span className={cn('text-[15px]', sent ? 'text-ds-text-secondary' : 'text-ds-success')}>{kind}</span>
         </span>

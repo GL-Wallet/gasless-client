@@ -92,7 +92,6 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
   ]
 
   const notes = [
-    t('receive.notes.tokens', 'Only USDT and TRX on the TRON network arrive here. Other tokens and networks are lost.'),
     t('receive.notes.check', 'Before you share it, check the first and last characters of the address.'),
     feeIsInTrx() && t('receive.notes.fee', 'Sending USDT later costs a network fee of about $1 in TRX.'),
   ].filter(Boolean) as string[]
@@ -161,7 +160,7 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
             </m.div>
           )}
         </AnimatePresence>
-        <Subheadline level="1" Component="p" className="tabular select-all break-all px-2 text-center font-mono text-ds-text">
+        <Subheadline level="1" Component="p" className="tabular mx-auto max-w-[17ch] select-all break-all text-center font-mono text-ds-text">
           {wallet.address}
         </Subheadline>
         <div className="mt-4 flex items-center gap-2">

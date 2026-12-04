@@ -38,32 +38,29 @@ Job: "get back to my money, my history, my rewards, my settings from anywhere at
 
 ## Screens: job → new design
 
-### Wallet tab (Home) — built (feat/tgui)
+### Wallet tab (Home) — built (feat/tgui), owner's Walt layout
 Job: "how much do I have, and what do I do next?"
-Patterns from Walt and the Dribbble concept (`docs/design/references/dribbble-tg-wallet`), our look.
-- Wallet switcher chip at the top (no settings gear: More is a tab). The switcher sheet itself is
-  owned by ui/own-wallet.
-- Hero: `<Illustration name="hero-emblem"/>` behind the balance (placeholder glow until the asset
-  lands). Scroll-linked collapse on `#root`: emblem rises, shrinks, fades; the balance only scales
-  to 0.94. Transform/opacity only; still under reduced motion.
-- Balance: tap to hide (TGUI Spoiler, `ui.hideBalance`, also hides asset and history amounts).
-  First launch on a device: skeleton. Later launches: stored balance with "Updating…".
-- Wallet-type chip: one segment per wallet kind (Gasless / TronLink / WalletConnect / Watch);
-  hidden while every wallet is a Gasless one.
-- Four tiles: **Receive · Send · Exchange · Scan**. Send and Receive open method hubs. Scan opens
-  Telegram's QR scanner: TRON address or `tron:` URI → Send prefilled; payment link → "coming"
-  toast (pay sheet lands with payment links); else inline error.
-- Notices only when they need the user: "Get a little TRX" (only while the fee is in TRX; opens
-  Exchange preset USDT → TRX), then the setup card (ring, "N steps left", open steps only:
-  backup, biometrics where available, first deposit).
-- Quick send: "+" (Send hub) and recipient chips; one tap opens Send prefilled. Data from
-  `useQuickSendRecipients` (history today; the address book from ui/send replaces the body, same
-  shape `{ recipients: { address, name? }[], isLoading }`). Empty state inside the row.
-- Assets: two cards with a token-colour edge, USD first, tap opens the asset (shared coin icon).
-  Scored against the list: grid 9, list 8 (denser, USD scannable). TRX is listed, never pushed.
-- Scheduled payments: reserved slot behind `scheduledPayments` (hidden). Non-custodial, so a
-  reminder (bot on the due date, user signs), not a debit. Needs its own spec.
-- Recent activity: merged, 5 rows, "See all" opens Activity; new-wallet empty state inside it.
+Target: `docs/design/references/walt/home-target-owner.png` (owner decision, 2026-12-04). It
+replaces the earlier Dribbble-based hero/tiles/scan/quick-send/grid layout, which is removed.
+Built TGUI-first (`docs/design/TGUI-FIRST.md`).
+- Wallet switcher chip at the top (the sheet is owned by ui/own-wallet).
+- "Total Balance" (Subheadline), the big balance: grey "$", heavy digits, tap to hide (TGUI
+  Spoiler, `ui.hideBalance`, also hides card and history amounts). A small accent "+" next to it
+  opens the Receive hub. No card or hero box. First launch: skeleton; later: stored balance and
+  "Updating…".
+- Three round actions **Send · Exchange · Receive** (TGUI InlineButtons, accent circle, link
+  label). Send and Receive open the method hubs (TGUI Modal); Exchange opens the Exchange screen.
+- Notices only when they need the user: the TRX notice (TGUI Banner; only while the fee is in
+  TRX; opens Exchange preset USDT → TRX) and the setup card (one card: ring, next step, tap
+  starts it).
+- Cards (TGUI List + one Section/Cell each, 48 px Avatar, radius 16, 8 px gaps): one feature
+  card first, then **Dollars** (USDT) and **TRON** with the amount and the $ value. Feature card
+  is data-driven: "Connect your wallet · TronLink, OKX and more" when flag `ownWallet` is on
+  (links to `/connect-wallet`, which ui/own-wallet registers), else "Invite friends · Get 10% of
+  their fees" (Rewards).
+- "Transaction history" sheet: 5 rows, 48 px Avatar (exchange rows: exchange icon), date,
+  green "+X USDT / Received" or neutral "−X USDT / Sent", "See all" opens Activity. Contact names
+  replace the short address once the address book from ui/send lands.
 
 ### Activity tab — slice 1, built
 Job: "what happened with my money?"
@@ -176,7 +173,18 @@ Screenshots: `/private/tmp/claude-501/s/527726672971/scratchpad/tgui-foundation/
 ## Shared-file changes after e78964f (additive, for clean merges)
 - `src/shared/constants/routes.ts`: `exchangePath({ from, to })`.
 - `src/shared/config/flags.ts`: `feeIsInTrx()`; flag `scheduledPayments`.
-- `src/shared/ui/illustration.tsx` (new): `Illustration`, slot `hero-emblem`.
+- `src/shared/ui/illustration.tsx` (new): `Illustration`, slot `hero-emblem` (unused on Home
+  since the Walt layout; kept for onboarding and empty states).
+- `src/shared/ui/round-action.tsx`: now TGUI `InlineButtons.Item`; new `size` prop and
+  `RoundActions` row. No longer forwards a ref (no caller used it).
+- `src/shared/ui/card-section.ts` (new): `CARD_SECTION` classes (TGUI Section as a Walt card).
+- `src/shared/ui/modal-header.tsx`: on Android the title goes in TGUI's `before` slot (TGUI drops
+  header text there); fixes the missing dialog title.
+- `src/widgets/tab-bar/TabBar.tsx`: items are TGUI `Tabbar.Item`.
+- `vite.config.ts`, `tsconfig*.json`: `@/shared/lib/analytics` resolves to
+  `src/shared/lib/product-events` (renamed so no module URL contains "analytics"); build chunks
+  `ph` and `tga`. `src/app/_providers/AnalyticsBridge.tsx` renamed to `EventsBridge.tsx`.
+- `package.json`: script `test:node`. `scripts/check-analytics-blocked.mjs` (new).
 - `src/app/_styles/globals.css`: tab bar solid under reduced transparency uses `--ds-surface`.
 - `src/features/wallet-actions/transfer/ui/TrxPurchaseLink.tsx`: preset link, hidden with v2 fees.
 - i18n: new keys only in `docs/specs/i18n/tgui-foundation.json`.

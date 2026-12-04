@@ -9,7 +9,7 @@ interface RoundActionProps {
   label: string
   onClick?: () => void
   disabled?: boolean
-  /** m: 44 px circle, Caption label (asset detail). l: 56 px circle, Subheadline label (Wallet tab, Walt). */
+  /** m: 44 px circle, Caption label (asset detail). l: 40 px circle, regular Subheadline label (Wallet tab, Walt). */
   size?: 'm' | 'l'
   className?: string
 }
@@ -30,12 +30,12 @@ export function RoundAction({ icon, label, onClick, disabled, size = 'm', classN
         hapticImpact('light')
         onClick?.()
       }}
-      className={cn('!flex-none disabled:opacity-40', size === 'l' ? '!min-h-[84px] !w-24 !gap-1.5' : '!w-[76px] !gap-1.5', className)}
+      className={cn('!flex-none disabled:opacity-40', size === 'l' ? '!min-h-[72px] !w-24 !gap-1.5' : '!w-[76px] !gap-1.5', className)}
     >
-      <span aria-hidden className={cn('flex items-center justify-center rounded-full bg-ds-accent text-ds-on-accent [&_svg]:stroke-[2.4]', size === 'l' ? 'size-14 [&_svg]:size-7' : 'size-11 [&_svg]:size-6')}>
+      <span aria-hidden className={cn('flex items-center justify-center rounded-full bg-ds-accent text-ds-on-accent [&_svg]:stroke-[2.4]', size === 'l' ? 'size-10 [&_svg]:size-6' : 'size-11 [&_svg]:size-6')}>
         {icon}
       </span>
-      <Label weight="2" className="text-ds-link-strong">{label}</Label>
+      <Label weight={size === 'l' ? '3' : '2'} className="text-ds-link-strong">{label}</Label>
     </InlineButtons.Item>
   )
 }

@@ -80,34 +80,38 @@ export function TabBar() {
   }
 
   return (
-    <nav
-      data-tabbar
-      aria-label={t('tabs.label', 'Main')}
-      className="fixed inset-x-0 z-40 flex justify-center px-4"
-      style={{ bottom: 'calc(var(--ds-safe-bottom) + 8px)' }}
-    >
-      <ul className="flex w-full max-w-[420px] items-stretch justify-between rounded-[28px] bg-ds-surface/90 p-1 shadow-e2 backdrop-blur-md">
-        {TABS.map(({ path, icon: Icon, labelKey, label }) => {
-          const active = path === pathname
-          return (
-            <li key={path} className="flex-1">
-              {/* TGUI Tabbar.Item (icon + Caption, link colour when selected) inside the floating Walt pill. */}
-              <Tabbar.Item
-                selected={active}
-                aria-current={active ? 'page' : undefined}
-                text={t(labelKey, label)}
-                onClick={() => onSelect(path)}
-                className={cn(
-                  '!min-h-14 !w-full !rounded-3xl !p-0 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent',
-                  active ? '!bg-ds-accent-tint !text-ds-link-strong' : '!text-ds-text-secondary',
-                )}
-              >
-                <Icon className="size-6" aria-hidden strokeWidth={active ? 2.25 : 1.75} />
-              </Tabbar.Item>
-            </li>
-          )
-        })}
-      </ul>
-    </nav>
+    <>
+      {/* Scroll edge: content fades out under the floating pill instead of showing through it. */}
+      <div aria-hidden data-tabbar className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(var(--ds-safe-bottom)+88px)] bg-gradient-to-t from-ds-bg from-40% to-transparent" />
+      <nav
+        data-tabbar
+        aria-label={t('tabs.label', 'Main')}
+        className="fixed inset-x-0 z-40 flex justify-center px-4"
+        style={{ bottom: 'calc(var(--ds-safe-bottom) + 8px)' }}
+      >
+        <ul className="flex w-full max-w-[420px] items-stretch justify-between rounded-[28px] bg-ds-surface/90 p-1 shadow-e2 backdrop-blur-md">
+          {TABS.map(({ path, icon: Icon, labelKey, label }) => {
+            const active = path === pathname
+            return (
+              <li key={path} className="flex-1">
+                {/* TGUI Tabbar.Item (icon + Caption, link colour when selected) inside the floating Walt pill. */}
+                <Tabbar.Item
+                  selected={active}
+                  aria-current={active ? 'page' : undefined}
+                  text={t(labelKey, label)}
+                  onClick={() => onSelect(path)}
+                  className={cn(
+                    '!min-h-14 !w-full !rounded-3xl !p-0 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent',
+                    active ? '!bg-ds-accent-tint !text-ds-link-strong' : '!text-ds-text-secondary',
+                  )}
+                >
+                  <Icon className="size-6" aria-hidden strokeWidth={active ? 2.25 : 1.75} />
+                </Tabbar.Item>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
+    </>
   )
 }

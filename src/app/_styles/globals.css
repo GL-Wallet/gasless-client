@@ -147,3 +147,31 @@ body:has([vaul-drawer]) [data-tabbar] {
 @keyframes vt-slide-from-left {
   from { transform: translateX(-20%); }
 }
+
+/* Android (TGUI "base" platform): Sections are rounded inset cards with neutral
+   headers, the same shape as iOS and Walt. TGUI base draws square, shadowed,
+   full-width sections with accent headers; the accent is for links and buttons
+   only (docs/design/TGUI-FIRST.md). Class names are TGUI 2.1.13's (pinned). */
+.tgui-8e15431b81f6601e .tgui-db9be63c4fecf79b {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: none;
+}
+.tgui-d0251b46536ac046:not(.tgui-b7217abb24e8763a) {
+  color: var(--tgui--hint_color);
+  padding: 16px 16px 6px;
+}
+
+/* Sheet scrim: TGUI's overlay is the page colour at 40 %, which barely separates
+   a sheet from Home in light theme. A neutral dim reads as a modal layer. */
+.tgui-3197096cb603b35a {
+  background: rgb(0 0 0 / 0.4) !important;
+}
+
+/* Android Cells: TGUI base uses 24 px side padding and a 24 px gap, which squeezes
+   amount columns at 360 px. Use the iOS rhythm (16/16) on both platforms. */
+.tgui-b8dfba0b5c3d054c:not(.tgui-7b5bccbb645b495f) {
+  gap: 16px;
+  padding: 0 16px;
+  --tgui--cell--middle--padding: 12px 0;
+}

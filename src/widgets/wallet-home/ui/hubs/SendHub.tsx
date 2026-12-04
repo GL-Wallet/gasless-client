@@ -55,7 +55,7 @@ export function SendHub({ open, onOpenChange, recipients: all }: { open: boolean
               key="address"
               icon={<ScanLine />}
               title={t('hub.send.address', 'A TRON address')}
-              subtitle={feeIsInTrx() ? t('hub.send.addressFacts', 'Paste or scan · About $1 fee in TRX') : t('hub.send.addressFactsV2', 'Paste or scan · Fee paid in USDT')}
+              subtitle={feeIsInTrx() ? t('hub.send.addressFactsShort', 'Paste or scan · ~$1 fee') : t('hub.send.addressFactsV2', 'Paste or scan · Fee paid in USDT')}
               onClick={() => go(ROUTES.WALLET_TRANSFER)}
             />,
             social && (
@@ -71,8 +71,8 @@ export function SendHub({ open, onOpenChange, recipients: all }: { open: boolean
             <HubOption
               key="batch"
               icon={<Layers />}
-              title={t('hub.send.batch', 'Batch transfer / payroll')}
-              subtitle={t('hub.send.batchFacts', 'Up to 100 addresses in one go')}
+              title={t('hub.send.batchShort', 'Send to many')}
+              subtitle={t('hub.send.batchFactsShort', 'Up to 100 addresses at once')}
               onClick={() => go(ROUTES.PREPARE_BATCH)}
             />,
           ]}

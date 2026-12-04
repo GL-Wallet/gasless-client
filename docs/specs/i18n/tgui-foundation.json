@@ -2,7 +2,16 @@
   "en": {
     "hub": {
       "send": {
-        "addressFactsV2": "Paste or scan · Fee paid in USDT"
+        "addressFactsV2": "Paste or scan · Fee paid in USDT",
+        "addressFactsShort": "Paste or scan · ~$1 fee",
+        "batchShort": "Send to many",
+        "batchFactsShort": "Up to 100 addresses at once"
+      },
+      "receive": {
+        "factsShort": "No fee · About 1 min",
+        "fromExchangeShort": "From an exchange",
+        "fromExchangeFactsShort": "Withdraw USDT on the TRON network",
+        "noteV2": "Only USDT and TRX on TRON. Funds sent on other networks are lost."
       }
     },
     "exchange": {
@@ -15,7 +24,8 @@
       "quote": {
         "fee": "Service fee",
         "network": "Network fee",
-        "networkValue": "Included in the service fee"
+        "networkValue": "Included in the service fee",
+        "networkIncluded": "Included"
       },
       "error": {
         "minimum": "The minimum is {{value}} {{token}}."
@@ -28,7 +38,8 @@
       "confirm": {
         "title": "Confirm exchange",
         "toWallet": "To this wallet",
-        "note": "The final TRX amount can differ slightly if the rate moves before the exchange settles."
+        "note": "The final TRX amount can differ slightly if the rate moves before the exchange settles.",
+        "network": "Network"
       },
       "state": {
         "errorDescriptionGeneral": "You can't exchange until they load. Check your connection and try again."
@@ -39,6 +50,9 @@
       "balance": {
         "totalTitle": "Total Balance",
         "add": "Add money"
+      },
+      "asset": {
+        "network": "{{token}} · TRON network"
       }
     },
     "home": {
@@ -56,12 +70,24 @@
           "subtitle": "TronLink, OKX and more"
         }
       }
+    },
+    "shared": {
+      "close": "Close"
     }
   },
   "ru": {
     "hub": {
       "send": {
-        "addressFactsV2": "Вставьте или отсканируйте · Комиссия в USDT"
+        "addressFactsV2": "Вставьте или отсканируйте · Комиссия в USDT",
+        "addressFactsShort": "Вставьте или отсканируйте · ~$1 комиссия",
+        "batchShort": "Отправить нескольким",
+        "batchFactsShort": "До 100 адресов за раз"
+      },
+      "receive": {
+        "factsShort": "Без комиссии · Около 1 мин",
+        "fromExchangeShort": "С биржи",
+        "fromExchangeFactsShort": "Выведите USDT в сети TRON",
+        "noteV2": "Только USDT и TRX в сети TRON. Средства из других сетей будут потеряны."
       }
     },
     "exchange": {
@@ -74,7 +100,8 @@
       "quote": {
         "fee": "Комиссия сервиса",
         "network": "Комиссия сети",
-        "networkValue": "Входит в комиссию сервиса"
+        "networkValue": "Входит в комиссию сервиса",
+        "networkIncluded": "Включена"
       },
       "error": {
         "minimum": "Минимум {{value}} {{token}}."
@@ -87,7 +114,8 @@
       "confirm": {
         "title": "Подтвердите обмен",
         "toWallet": "В этот кошелёк",
-        "note": "Итоговая сумма TRX может немного отличаться, если курс изменится до завершения обмена."
+        "note": "Итоговая сумма TRX может немного отличаться, если курс изменится до завершения обмена.",
+        "network": "Сеть"
       },
       "state": {
         "errorDescriptionGeneral": "Обмен недоступен, пока они не загрузятся. Проверьте соединение и попробуйте снова."
@@ -98,6 +126,9 @@
       "balance": {
         "totalTitle": "Общий баланс",
         "add": "Пополнить"
+      },
+      "asset": {
+        "network": "{{token}} · сеть TRON"
       }
     },
     "home": {
@@ -115,12 +146,24 @@
           "subtitle": "TronLink, OKX и другие"
         }
       }
+    },
+    "shared": {
+      "close": "Закрыть"
     }
   },
   "uk": {
     "hub": {
       "send": {
-        "addressFactsV2": "Вставте або відскануйте · Комісія в USDT"
+        "addressFactsV2": "Вставте або відскануйте · Комісія в USDT",
+        "addressFactsShort": "Вставте або скануйте · ~$1 комісія",
+        "batchShort": "Надіслати кільком",
+        "batchFactsShort": "До 100 адрес за раз"
+      },
+      "receive": {
+        "factsShort": "Без комісії · Близько 1 хв",
+        "fromExchangeShort": "З біржі",
+        "fromExchangeFactsShort": "Виведіть USDT у мережі TRON",
+        "noteV2": "Лише USDT і TRX у мережі TRON. Кошти з інших мереж буде втрачено."
       }
     },
     "exchange": {
@@ -133,7 +176,8 @@
       "quote": {
         "fee": "Комісія сервісу",
         "network": "Комісія мережі",
-        "networkValue": "Входить у комісію сервісу"
+        "networkValue": "Входить у комісію сервісу",
+        "networkIncluded": "Включена"
       },
       "error": {
         "minimum": "Мінімум {{value}} {{token}}."
@@ -146,7 +190,8 @@
       "confirm": {
         "title": "Підтвердьте обмін",
         "toWallet": "У цей гаманець",
-        "note": "Підсумкова сума TRX може трохи відрізнятися, якщо курс зміниться до завершення обміну."
+        "note": "Підсумкова сума TRX може трохи відрізнятися, якщо курс зміниться до завершення обміну.",
+        "network": "Мережа"
       },
       "state": {
         "errorDescriptionGeneral": "Обмін недоступний, доки вони не завантажаться. Перевірте зʼєднання та спробуйте ще раз."
@@ -157,6 +202,9 @@
       "balance": {
         "totalTitle": "Загальний баланс",
         "add": "Поповнити"
+      },
+      "asset": {
+        "network": "{{token}} · мережа TRON"
       }
     },
     "home": {
@@ -174,6 +222,9 @@
           "subtitle": "TronLink, OKX та інші"
         }
       }
+    },
+    "shared": {
+      "close": "Закрити"
     }
   }
 }

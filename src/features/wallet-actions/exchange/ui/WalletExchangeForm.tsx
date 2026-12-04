@@ -238,7 +238,7 @@ export function WalletExchangeForm() {
               <QuoteRow label={t('exchange.state.rate')} value={info && t('exchange.state.rateValue', { rate: fmt(info.rate) })} />
               <QuoteRow label={t('exchange.quote.fee', 'Service fee')} value={info && `${fmt(info.fee)} ${direction.from}`} />
               <QuoteRow label={t('exchange.state.minimum')} value={info && `${fmt(info.minAmount)} ${direction.from}`} />
-              <QuoteRow label={t('exchange.quote.network', 'Network fee')} value={t('exchange.quote.networkValue', 'Included in the service fee')} />
+              <QuoteRow label={t('exchange.quote.network', 'Network fee')} value={t('exchange.quote.networkIncluded', 'Included')} />
             </Section>
           )}
 
@@ -256,13 +256,21 @@ export function WalletExchangeForm() {
       >
         <div className="flex flex-col gap-4 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2">
           <div className="flex flex-col items-center gap-1 py-2 text-center">
-            <Title level="2" weight="1" className="tabular-nums text-ds-text">{`${fmt(confirmed ?? 0, 6)} ${direction.from}`}</Title>
+            <Title level="2" weight="1" className="inline-flex items-center gap-2 tabular-nums text-ds-text">
+              <Avatar size={28} src={ICONS[direction.from]} alt="" />
+              {`${fmt(confirmed ?? 0, 6)} ${direction.from}`}
+            </Title>
             <ArrowDown aria-hidden className="size-5 text-ds-text-secondary" />
-            <Title level="2" weight="1" className="tabular-nums text-ds-text">{`≈ ${fmt(info && (confirmed ?? 0) > info.fee ? ((confirmed ?? 0) - info.fee) * info.rate : 0, 2)} ${direction.to}`}</Title>
+            <Title level="2" weight="1" className="inline-flex items-center gap-2 tabular-nums text-ds-text">
+              <Avatar size={28} src={ICONS[direction.to]} alt="" />
+              {`≈ ${fmt(info && (confirmed ?? 0) > info.fee ? ((confirmed ?? 0) - info.fee) * info.rate : 0, 2)} ${direction.to}`}
+            </Title>
           </div>
           <Section>
             <QuoteRow label={t('exchange.state.rate')} value={info && t('exchange.state.rateValue', { rate: fmt(info.rate) })} />
             <QuoteRow label={t('exchange.quote.fee', 'Service fee')} value={info && `${fmt(info.fee)} ${direction.from}`} />
+            <QuoteRow label={t('exchange.quote.network', 'Network fee')} value={t('exchange.quote.networkIncluded', 'Included')} />
+            <QuoteRow label={t('exchange.confirm.network', 'Network')} value="TRON (TRC‑20)" />
             <Cell multiline subhead={t('exchange.confirm.toWallet', 'To this wallet')}>
               <Subheadline level="1" className="text-ds-text">{wallet.name}</Subheadline>
               <Caption level="1" className="block break-all font-mono text-ds-text-secondary">{wallet.address}</Caption>
@@ -276,9 +284,6 @@ export function WalletExchangeForm() {
               {t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from })}
             </Button>
           )}
-          <Button mode="gray" size="l" stretched disabled={isSigning} onClick={() => setConfirmOpen(false)}>
-            {t('exchange.button.cancel', 'Cancel')}
-          </Button>
         </div>
       </Modal>
     </form>

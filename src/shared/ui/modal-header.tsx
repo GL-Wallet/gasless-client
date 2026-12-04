@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { getTguiPlatform } from '@/shared/lib/telegram/theme'
 import { Modal } from '@telegram-apps/telegram-ui'
 import { Drawer } from '@xelene/vaul-with-scroll-fix'
+import { X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 /**
  * TGUI Modal.Header whose text is the dialog's accessible title. TGUI's header
@@ -12,8 +14,19 @@ import { Drawer } from '@xelene/vaul-with-scroll-fix'
  * `before` slot, start-aligned like a Material bottom sheet title.
  */
 export function ModalHeader({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
   const title = <Drawer.Title className="m-0 text-[17px] font-semibold leading-[22px]">{children}</Drawer.Title>
+  // Visible close (Walt sheets have one); swipe down and the scrim still close too.
+  const close = (
+    <Modal.Close>
+      <button type="button" aria-label={t('shared.close', 'Close')} className="flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ds-accent active:opacity-60">
+        <span aria-hidden className="flex size-[30px] items-center justify-center rounded-full bg-ds-fill text-ds-text-secondary">
+          <X className="size-[18px] stroke-[2.5]" />
+        </span>
+      </button>
+    </Modal.Close>
+  )
   if (getTguiPlatform() === 'ios')
-    return <Modal.Header>{title}</Modal.Header>
-  return <Modal.Header before={<span className="px-1 pt-1">{title}</span>} />
+    return <Modal.Header after={close}>{title}</Modal.Header>
+  return <Modal.Header before={<span className="px-1 pt-1">{title}</span>} after={close} />
 }

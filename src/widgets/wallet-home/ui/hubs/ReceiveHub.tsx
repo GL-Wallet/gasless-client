@@ -29,14 +29,14 @@ export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange
               key="usdt"
               icon={<img src="/icons/usdt.png" alt="" className="!size-10 rounded-full" />}
               title={t('hub.receive.usdt', 'USDT on TRON')}
-              subtitle={t('hub.receive.facts', 'No fee · Arrives in about 1 min')}
+              subtitle={t('hub.receive.factsShort', 'No fee · About 1 min')}
               onClick={() => go(receivePath('home', { token: 'USDT' }))}
             />,
             <HubOption
               key="trx"
               icon={<img src="/icons/tron.png" alt="" className="!size-10 rounded-full" />}
               title={t('hub.receive.trx', 'TRX')}
-              subtitle={feeIsInTrx() ? t('hub.receive.trxFacts', 'Pays the network fee when you send USDT') : t('hub.receive.facts', 'No fee · Arrives in about 1 min')}
+              subtitle={feeIsInTrx() ? t('hub.receive.trxFacts', 'Pays the network fee when you send USDT') : t('hub.receive.factsShort', 'No fee · About 1 min')}
               onClick={() => go(receivePath('home', { token: 'TRX' }))}
             />,
           ]}
@@ -46,8 +46,8 @@ export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange
             <HubOption
               key="exchange"
               icon={<Building2 />}
-              title={t('hub.receive.fromExchange', 'From an exchange or another wallet')}
-              subtitle={t('hub.receive.fromExchangeFacts', 'Withdraw USDT with the TRC-20 network')}
+              title={t('hub.receive.fromExchangeShort', 'From an exchange')}
+              subtitle={t('hub.receive.fromExchangeFactsShort', 'Withdraw USDT on the TRON network')}
               onClick={() => go(receivePath('home', { token: 'USDT', tips: 'exchange' }))}
             />,
             social && (
@@ -60,7 +60,7 @@ export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange
         </HubSection>
         <Caption level="1" Component="p" className="flex items-start gap-2 px-4 text-ds-text">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-ds-warning" aria-hidden />
-          {t('hub.receive.note', 'Only USDT and TRX on the TRON network. Other networks are lost.')}
+          {t('hub.receive.noteV2', 'Only USDT and TRX on TRON. Funds sent on other networks are lost.')}
         </Caption>
       </div>
     </Modal>

@@ -10,7 +10,7 @@ import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { RoundAction, RoundActions } from '@/shared/ui/round-action'
-import { Avatar, Spinner, Subheadline } from '@telegram-apps/telegram-ui'
+import { Avatar, Caption, Spinner, Subheadline } from '@telegram-apps/telegram-ui'
 import { ArrowDown, ArrowLeftRight, ArrowUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { coinTransitionName, TOKENS, useHistoryPages, useUsdPrices } from '../model'
@@ -68,6 +68,9 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
             className={hasUsd ? 'text-[17px] text-ds-text-secondary' : 'text-[44px] font-bold leading-[52px] text-ds-text'}
           />
         </HiddenAmount>
+        <Caption level="1" className="mt-1 rounded-full bg-ds-fill px-2.5 py-0.5 text-ds-text-secondary">
+          {t('wallet.asset.network', { defaultValue: '{{token}} · TRON network', token })}
+        </Caption>
       </div>
 
       <RoundActions className="!justify-center !gap-4 !pb-6">

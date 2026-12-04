@@ -60,7 +60,7 @@ export function formatWalletDate(ts: number, t: TFunction, locale?: string): str
   if (diff === 1)
     return t('wallet.date.yesterday', 'Yesterday')
   const date = d.toLocaleDateString(locale, {
-    month: 'long',
+    month: 'short',
     day: 'numeric',
     ...(d.getFullYear() !== now.getFullYear() && { year: 'numeric' }),
   })

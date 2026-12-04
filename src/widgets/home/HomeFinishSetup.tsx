@@ -59,6 +59,7 @@ export function HomeFinishSetup({
       <Cell
         Component="button"
         type="button"
+        multiline
         className="w-full text-left"
         before={<ProgressRing value={progress} size={48} />}
         subtitle={(
