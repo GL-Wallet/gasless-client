@@ -1,22 +1,26 @@
+import type { SettingsIconColor } from '@/shared/ui/walt'
 import { useWallet } from '@/entities/wallet'
 import { FLAGS } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { getErrorInfo } from '@/shared/lib/api-error'
-import { navigateForward } from '@/shared/lib/motion'
+import { navigateForward, SPRING } from '@/shared/lib/motion'
 import { canRequestWriteAccess, getTelegramUser, hapticNotify, hapticSelection, openTelegramLink, requestWriteAccess } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
 import { InsetSection, NavCell, SettingsIcon as WaltIcon } from '@/shared/ui/walt'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, Cell, Section, Switch } from '@telegram-apps/telegram-ui'
+import { Button, Cell, Section, Subheadline, Switch, Text } from '@telegram-apps/telegram-ui'
 import { isAxiosError } from 'axios'
 import { AtSign, Eye, Ticket, ToggleLeft, Wallet2 } from 'lucide-react'
+import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { socialApi } from '../model/api'
 import { shortAddress } from '../model/format'
 import { PageIntro } from './kit/PageIntro'
+import { PersonAvatar } from './kit/PersonAvatar'
 import { useSnack } from './kit/Snack'
 import './social.css'
 
@@ -77,10 +81,10 @@ export function FindByUsername() {
   const elsewhere = me.data?.findable && me.data.address && me.data.address !== wallet.address ? me.data.address : null
   const noUsernameError = update.isError && isAxiosError(update.error) && update.error.response?.status === 400
 
-  const privacy = [
-    { key: 'see', Icon: Eye, text: t('social.findable.privacySee', 'Anyone who knows your @username can see this wallet address and its public TRON history.') },
-    { key: 'wallet', Icon: Wallet2, text: t('social.findable.privacyWallet', 'Only this wallet is linked. Other wallets in Gasless stay private.') },
-    { key: 'off', Icon: ToggleLeft, text: t('social.findable.privacyOff', 'Turn it off any time. Lookups stop right away.') },
+  const privacy: { key: string, Icon: typeof Eye, color: SettingsIconColor, text: string }[] = [
+    { key: 'see', Icon: Eye, color: 'blue', text: t('social.findable.privacySee', 'Anyone who knows your @username can see this wallet address and its public TRON history.') },
+    { key: 'wallet', Icon: Wallet2, color: 'green', text: t('social.findable.privacyWallet', 'Only this wallet is linked. Other wallets in Gasless stay private.') },
+    { key: 'off', Icon: ToggleLeft, color: 'gray', text: t('social.findable.privacyOff', 'Turn it off any time. Lookups stop right away.') },
   ]
 
   return (
@@ -91,6 +95,50 @@ export function FindByUsername() {
         title={t('social.findable.title', 'Find me by username')}
         lead={t('social.findable.lead', 'Friends who know your @username can send you USDT without asking for your address.')}
       />
+
+      {/* How a friend sees you when they search your @username (fills the band; live with the switch). */}
+      {username && me.isSuccess && (
+        <m.div
+          layout
+          transition={SPRING.layout}
+          className="walt-card flex items-center gap-3 px-4 py-3"
+          data-testid="findable-preview"
+          aria-label={t('social.findable.previewLabel', 'How friends see you')}
+        >
+          <PersonAvatar address={wallet.address} name={tgUser?.firstName} size={48} />
+          <div className="min-w-0 flex-1">
+            <Text weight="2" Component="p" className="truncate !text-ds-text">{`@${username}`}</Text>
+            <Subheadline level="1" Component="p" className="truncate !text-ds-text-secondary">
+              {findable
+                ? t('social.findable.previewOn', { defaultValue: 'Pays to {{wallet}} · {{address}}', wallet: elsewhere ? t('social.findable.otherWallet', 'another wallet') : wallet.name, address: shortAddress(elsewhere ?? wallet.address, 4, 4) })
+                : t('social.findable.previewOff', 'Friends see “not found”')}
+            </Subheadline>
+          </div>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <m.div
+              key={asking ? 'asking' : findable ? 'on' : declined ? 'denied' : 'off'}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              transition={SPRING.pop}
+              className={cn(
+                'inline-flex h-7 shrink-0 items-center rounded-pill px-3',
+                asking ? 'bg-ds-accent/15 text-ds-link' : findable ? 'bg-ds-success/15 text-ds-success' : declined ? 'bg-ds-danger/15 text-ds-danger' : 'bg-ds-fill text-ds-text-secondary',
+              )}
+            >
+              <Subheadline level="2" weight="2" Component="span">
+                {asking
+                  ? t('social.findable.chipAsking', 'Waiting')
+                  : findable
+                    ? t('social.findable.on', 'On')
+                    : declined
+                      ? t('social.findable.chipDenied', 'No permission')
+                      : t('social.findable.off', 'Off')}
+              </Subheadline>
+            </m.div>
+          </AnimatePresence>
+        </m.div>
+      )}
 
       {!username && (
         <InlineStatus
@@ -119,7 +167,7 @@ export function FindByUsername() {
                 multiline
                 Component="label"
                 data-testid="findable-toggle"
-                before={<span aria-hidden className="walt-glyph"><AtSign /></span>}
+                before={<WaltIcon color="teal"><AtSign /></WaltIcon>}
                 subtitle={asking
                   ? <span className="text-ds-text-secondary">{t('social.findable.asking', 'Waiting for Telegram permission…')}</span>
                   : declined && !findable
@@ -174,8 +222,8 @@ export function FindByUsername() {
 
         header={<Section.Header className="[&_*]:!normal-case">{t('social.findable.privacyTitle', 'Who sees what')}</Section.Header>}
       >
-        {privacy.map(({ key, Icon, text }) => (
-          <Cell key={key} multiline before={<span aria-hidden className="walt-tile"><Icon /></span>}>
+        {privacy.map(({ key, Icon, color, text }) => (
+          <Cell key={key} multiline before={<WaltIcon color={color}><Icon /></WaltIcon>}>
             {text}
           </Cell>
         ))}

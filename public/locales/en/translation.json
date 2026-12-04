@@ -1672,7 +1672,15 @@
       "warn4Title": "We never ask you to verify",
       "warnTitle": "Before you create it",
       "yourTrx": "Your TRX",
-      "acceptAmount": "I understand that anyone with the link can take {{amount}}"
+      "acceptAmount": "I understand that anyone with the link can take {{amount}}",
+      "howTitle": "How checks work",
+      "how1": "Pick an amount",
+      "how1Sub": "The USDT moves into a one-time check wallet.",
+      "how2": "Send the link privately",
+      "how2Sub": "Whoever opens it first claims it.",
+      "how3": "Take it back any time",
+      "how3Sub": "Reclaim here until it is claimed.",
+      "amountHow": "You get a link to share"
     },
     "claim": {
       "button": "Claim",
@@ -1706,14 +1714,22 @@
       "underfunded": "Ask the sender to reclaim it and send a new one.",
       "underfundedTitle": "The check cannot pay its fee",
       "unknown": "Do not claim again. Check your history in a minute.",
-      "unknownTitle": "Your claim may already be on its way"
+      "unknownTitle": "Your claim may already be on its way",
+      "howTitle": "What happens",
+      "how1": "Paste or scan the link",
+      "how1Sub": "You see the amount before you claim.",
+      "how2": "Tap Claim",
+      "how2Sub": "The check pays the network fee, not you.",
+      "how3": "The USDT lands here",
+      "how3Sub": "Usually in under a minute."
     },
     "common": {
       "close": "Close",
       "continue": "Continue",
       "done": "Done",
       "retry": "Try again",
-      "save": "Save"
+      "save": "Save",
+      "quickAmounts": "Quick amounts"
     },
     "findable": {
       "declined": "Without permission to message you, the bot cannot confirm your username. Try again and tap Allow.",
@@ -1740,7 +1756,13 @@
       "title": "Find me by username",
       "useThis": "Link this wallet instead",
       "asking": "Waiting for Telegram permission…",
-      "denied": "Permission not given"
+      "denied": "Permission not given",
+      "previewLabel": "How friends see you",
+      "previewOn": "Pays to {{wallet}} · {{address}}",
+      "previewOff": "Friends see “not found”",
+      "chipAsking": "Waiting",
+      "chipDenied": "No permission",
+      "otherWallet": "another wallet"
     },
     "invites": {
       "cta": "Turn it on",
@@ -1860,7 +1882,12 @@
       "validUntil": "Valid until {{date}}",
       "network": "Network",
       "paidTo": "Paid to",
-      "validLabel": "Valid until"
+      "validLabel": "Valid until",
+      "noteEdit": "Edit",
+      "noteAdd": "Add",
+      "noteSave": "Save note",
+      "readyTitle": "Request ready",
+      "readyLead": "Share the link. It opens Gasless with the amount filled in."
     },
     "settings": {
       "section": "Payments"
@@ -2012,16 +2039,23 @@
       "tooMany": "Split the list: at most {{max}} transfers per batch.",
       "usdtOnly": "USDT on TRON only",
       "usdtOnlyText": "One line per transfer: a TRON address, a space, the USDT amount.",
-      "valid": "Ready to send"
+      "valid": "Ready to send",
+      "continueCount": "Review {{count}} transfers"
     },
     "detail": {
       "counts": "{{sent}} sent · {{waiting}} waiting · {{failed}} failed",
       "empty": "No transfers here.",
       "retry": "Retry failed transfers",
-      "title": "Batch transfer"
+      "title": "Batch transfer",
+      "exportCopied": "Report copied as CSV. Paste it into a sheet.",
+      "export": "Export report",
+      "repeat": "Repeat",
+      "explorer": "On Tronscan"
     },
     "done": {
-      "view": "View batch transfers"
+      "view": "View batch transfers",
+      "title": "Batch submitted",
+      "text": "{{count}} transfers are on their way. Each row shows its own status in the batch."
     },
     "emptyText": "Paste a list of addresses and amounts, check the fee, sign once.",
     "example": {
@@ -2050,7 +2084,11 @@
       "cancel": "Cancel",
       "text_one": "You send {{amount}} to {{count}} address. Signed transfers can't be cancelled.",
       "text_other": "You send {{amount}} to {{count}} addresses. Signed transfers can't be cancelled.",
-      "title": "Sign the batch?"
+      "title": "Sign the batch?",
+      "recipients": "Recipients",
+      "fee": "Network fee",
+      "from": "From",
+      "note": "Signed transfers can’t be cancelled. The fee is paid in TRX."
     },
     "status": {
       "idle": "Waiting to send",
@@ -2088,7 +2126,111 @@
       "sign": "Sign once",
       "signSub": "Gasless sends every transfer and shows each result."
     },
-    "list": "Your batches"
+    "list": "Your batches",
+    "save": {
+      "dated": "Payroll {{date}}",
+      "done": "List saved. Find it under “Saved lists” next time.",
+      "failed": "Could not save the list. Try again.",
+      "default": "Payroll",
+      "tooLarge": "This list is too large to save in Telegram. Remove notes or split it.",
+      "title": "Save as payroll list",
+      "button": "Save list",
+      "footer": "Saved in your Telegram cloud. Next month, pick it under “Saved lists” and check the amounts.",
+      "name": "List name",
+      "placeholder": "e.g. Team payroll"
+    },
+    "rows": {
+      "save": "Save as payroll list",
+      "merge": "Merge duplicates",
+      "title": "Recipients · {{count}}",
+      "add": "Add recipient",
+      "addFile": "Add from a file",
+      "addPaste": "Paste more",
+      "restart": "Start over",
+      "line": "Line {{n}}",
+      "manual": "Added by hand",
+      "lookalike": "Looks like {{address}}",
+      "duplicate": "Duplicate",
+      "new": "New",
+      "remove": "Remove",
+      "skip_one": "Skip {{count}} invalid row",
+      "skip_other": "Skip {{count}} invalid rows"
+    },
+    "err": {
+      "addressMissing": "No address",
+      "addressInvalid": "Invalid TRON address",
+      "addressSelf": "This is your own address",
+      "addressContract": "This is the USDT contract, not a wallet",
+      "amountMissing": "No amount",
+      "amountInvalid": "Unreadable amount",
+      "amountZero": "The amount must be above 0",
+      "amountDecimals": "At most 6 decimals",
+      "amountAmbiguous": "Unclear amount: write 1234 or 1.234 in full (e.g. 1234.00)",
+      "amountTooBig": "The amount is too large",
+      "nameLong": "Name over {{max}} characters",
+      "noteLong": "Note over 128 characters",
+      "amountSplit": "The amount looks split in two: use a dot for decimals or ; between columns"
+    },
+    "src": {
+      "nothing": "No lines found. One recipient per line: address and amount.",
+      "loadedBad": "{{source}}: {{count}} lines, {{bad}} to fix",
+      "loaded": "{{source}}: {{count}} lines",
+      "tooLarge": "The file is over 1 MB. Keep only the address and amount columns.",
+      "readFailed": "Could not read the file. Save it as CSV (UTF-8) and try again.",
+      "previous": "Previous batch",
+      "listMissing": "This list could not be read. Delete it and save it again.",
+      "lead": "USDT on TRON. Up to 100 recipients, one review, one signature.",
+      "title": "Add recipients",
+      "fileSub": "CSV or TXT, from Excel or Sheets",
+      "file": "Upload a file",
+      "pasteSub": "Copy the columns from Excel or Google Sheets",
+      "paste": "Paste from a spreadsheet",
+      "manualSub": "One recipient at a time",
+      "manual": "Add by hand",
+      "saved": "Saved lists",
+      "savedSub": "{{count}} recipients",
+      "repeat": "Repeat a previous batch",
+      "repeatSub": "{{count}} recipients",
+      "template": "Download the template",
+      "greyed": "Files greyed out? Show all files"
+    },
+    "cta": {
+      "needMore": "Add at least {{min}} recipients",
+      "tooMany": "At most {{max}} per batch",
+      "shortUsdt": "Total exceeds balance",
+      "shortTrx": "Not enough TRX for the fee",
+      "fix_one": "Fix or skip {{count}} row",
+      "fix_other": "Fix or skip {{count}} rows",
+      "feeFailed": "Could not load the fee",
+      "feeLoading": "Loading the fee…"
+    },
+    "sum": {
+      "line": "{{count}} recipients · fee ≈ {{fee}} TRX",
+      "balance": "Balance {{usdt}} USDT · {{trx}} TRX"
+    },
+    "paste": {
+      "title": "Paste recipients",
+      "read": "Read the lines",
+      "source": "Pasted",
+      "hint": "One recipient per line: address, amount, then an optional name and note. Tabs, commas, semicolons or spaces between them."
+    },
+    "edit": {
+      "titleLine": "Line {{n}}",
+      "title": "Recipient",
+      "save": "Save",
+      "address": "TRON address",
+      "amount": "Amount, USDT",
+      "name": "Name (optional)"
+    },
+    "tips": {
+      "title": "How it works",
+      "1": "Upload a CSV or paste from a sheet",
+      "1Sub": "Bad lines are shown with their line number, fix them in place.",
+      "2": "Review and sign once",
+      "2Sub": "You see the total and the TRX fee before signing.",
+      "3": "Save the list for next month",
+      "3Sub": "Retry only the failed rows, export a report."
+    }
   },
   "rewards": {
     "claimShort": "Claim",

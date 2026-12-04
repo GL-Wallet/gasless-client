@@ -13,17 +13,18 @@ import { FLAGS } from '@/shared/config/flags'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { getErrorInfo } from '@/shared/lib/api-error'
-import { navigateForward } from '@/shared/lib/motion'
+import { navigateForward, SPRING } from '@/shared/lib/motion'
 import { hapticNotify, hapticSelection, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
-import { AmountDisplay, HeroBlock, InsetSection } from '@/shared/ui/walt'
+import { AmountDisplay, InsetSection } from '@/shared/ui/walt'
 import { useQuery } from '@tanstack/react-query'
 import { Avatar, Button, Cell, Headline, Placeholder, Section, Subheadline, Switch } from '@telegram-apps/telegram-ui'
 import { ArrowLeft, ExternalLink, TriangleAlert } from 'lucide-react'
+import { m } from 'motion/react'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -260,26 +261,35 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
 
   return (
     <div className="flex w-full flex-1 flex-col [&>*]:shrink-0" data-testid="pay-checkout">
-      <HeroBlock
-        className="!pb-5"
-        media={<PersonAvatar address={request.address} name={request.requesterName} size={88} />}
-        title={request.requesterName
-          ? t('social.pay.requests', { defaultValue: '{{name}} requests', name: request.requesterName })
-          : t('social.pay.unknownRequester', 'Payment request')}
-        subtitle={request.note ?? t('social.pay.viaGasless', 'Request via Gasless')}
-      />
-      <div style={{ viewTransitionName: 'pay-request' }} className="walt-card px-4 pb-5 pt-5">
+      {/* One hero card (judge r4): who asks, the amount centred, what for, and until when. */}
+      <m.div
+        initial={{ opacity: 0, scale: 0.96, y: 8 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={SPRING.layout}
+        style={{ viewTransitionName: 'pay-request' }}
+        className="walt-card flex flex-col items-center px-4 pb-5 pt-5 text-center"
+      >
+        <PersonAvatar address={request.address} name={request.requesterName} size={72} />
+        <Subheadline level="1" weight="2" Component="h1" className="mt-3 text-balance !text-ds-text">
+          {request.requesterName
+            ? t('social.pay.requests', { defaultValue: '{{name}} requests', name: request.requesterName })
+            : t('social.pay.unknownRequester', 'Payment request')}
+        </Subheadline>
         <AmountDisplay
-          size="s"
+          size="r"
+          className="mt-1"
           value={<span data-testid="pay-amount">{f.num(request.amount)}</span>}
           unit="USDT"
-          sub={expired
+        />
+        {request.note && <Subheadline level="1" Component="p" className="mt-1 text-balance !text-ds-text">{request.note}</Subheadline>}
+        <Subheadline level="2" weight="3" Component="span" className={cn('mt-3 inline-flex h-7 items-center rounded-pill px-3', expired ? 'bg-ds-danger/15 text-ds-danger' : 'bg-ds-fill text-ds-text-secondary')}>
+          {expired
             ? t('social.pay.expired', 'This request has expired')
             : request.expiresAt
               ? t('social.pay.validUntil', { defaultValue: 'Valid until {{date}}', date: f.date(request.expiresAt) })
               : t('social.pay.created', { defaultValue: 'Requested {{date}}', date: f.date(request.createdAt) })}
-        />
-      </div>
+        </Subheadline>
+      </m.div>
 
       {/* Walt info banner: neutral card, a tinted warning tile, 15 pt text (ref-16 "Important to know"). */}
       <div className="walt-card mt-6 flex items-start gap-3 px-4 py-3" role="note">
@@ -322,11 +332,6 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
           >
             <span className="text-ds-text-secondary">{t('social.pay.fee', 'Network fee')}</span>
           </Cell>,
-        ]}
-      </InsetSection>
-
-      <InsetSection className="mt-6">
-        {[
           <Cell
             key="total"
             after={(

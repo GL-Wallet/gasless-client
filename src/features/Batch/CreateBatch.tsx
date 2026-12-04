@@ -4,10 +4,16 @@ import { tronService } from '@/kernel/tron'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { getErrorInfo } from '@/shared/lib/api-error'
-import { useMainButton } from '@/shared/lib/telegram'
+import { SPRING } from '@/shared/lib/motion'
+import { hapticNotify, useMainButton } from '@/shared/lib/telegram'
 import { ErrorState } from '@/shared/ui/error-state'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
+import { AmountDisplay } from '@/shared/ui/walt'
 import { formatToken } from '@/widgets/wallet-home'
-import { Button, ButtonCell, Caption, Section, Spinner, Subheadline } from '@telegram-apps/telegram-ui'
+import NumberFlow from '@number-flow/react'
+import { Button, ButtonCell, Caption, Section, Spinner, Subheadline, Title } from '@telegram-apps/telegram-ui'
+import { Save } from 'lucide-react'
+import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -19,8 +25,8 @@ import { PayrollSteps } from './Batch.components/PayrollSteps'
 import {
   StepAlert,
   stepAlertContentMap,
-  workflowAlertContentMap,
 } from './Batch.components/StepAlert'
+import { saveList } from './Batch.model/saved-lists'
 import {
   EBatchStep,
   EStepStatus,
@@ -152,6 +158,20 @@ export function CreateBatch({ id, txs }: BatchProps) {
   // While the sign sheet is open it holds the action: the native button steps aside.
   const signSheetOpen = isReview && steps[EBatchStep.TransactionConfirmation].status === EStepStatus.Pending
   const succeeded = workflowStatus === EWorkflowStatus.Succeeded
+  const [listSaved, setListSaved] = useState(false)
+  const saveDoneList = async () => {
+    try {
+      const name = t('payroll.save.dated', { defaultValue: 'Payroll {{date}}', date: new Intl.DateTimeFormat(i18n.language, { month: 'short', day: 'numeric' }).format(new Date()) })
+      await saveList(name, rawTransactions.map(tx => ({ address: tx.address, amount: tx.amount.toFixed(6) })))
+      hapticNotify('success')
+      setListSaved(true)
+      toast.success(t('payroll.save.done', 'List saved. Find it under “Saved lists” next time.'))
+    }
+    catch {
+      hapticNotify('error')
+      toast.error(t('payroll.save.failed', 'Could not save the list. Try again.'))
+    }
+  }
   const sendText = t('payroll.review.send', { defaultValue: 'Send {{amount}}', amount: formatToken(totalAmount, AVAILABLE_TOKENS.USDT, i18n.language) })
   const viewText = t('payroll.done.view', 'View batch transfers')
   const goToList = () => navigate(ROUTES.BATCH, { replace: true })
@@ -220,14 +240,14 @@ export function CreateBatch({ id, txs }: BatchProps) {
       {/* TransactionConfirmation - WaitingForUserInput, Pending, Error: the review */}
       {isReview && (
         <>
-          <div className="flex flex-col items-center gap-1 pt-2 text-center">
+          <div className="walt-card flex flex-col items-center px-4 pb-4 pt-5 text-center">
             <Subheadline level="1" className="text-ds-text-secondary">{t('payroll.review.lead', 'You send')}</Subheadline>
-            <span className="tabular text-[40px] font-bold leading-[48px] tracking-tight text-ds-text">
-              {formatToken(totalAmount, AVAILABLE_TOKENS.USDT, i18n.language)}
-            </span>
-            <Subheadline level="1" className="text-ds-text-secondary">
-              {t('payroll.review.to', { defaultValue: 'to {{count}} addresses', count: recipients.length })}
-            </Subheadline>
+            <AmountDisplay
+              size="r"
+              unit="USDT"
+              value={<NumberFlow value={totalAmount} locales={i18n.language} format={{ maximumFractionDigits: 6 }} />}
+              sub={t('payroll.review.to', { defaultValue: 'to {{count}} addresses', count: recipients.length })}
+            />
           </div>
 
           <BatchSummary
@@ -328,7 +348,29 @@ export function CreateBatch({ id, txs }: BatchProps) {
       {/* Workflow Status - Succeeded */}
       {succeeded && (
         <>
-          <StepAlert {...workflowAlertContentMap.succeeded!} />
+          <div className="flex flex-col items-center pt-4 text-center" data-testid="batch-sent">
+            <m.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={SPRING.pop}>
+              <Sticker name={STICKER_FOR.payrollDone} size={96} />
+            </m.div>
+            <Title level="2" weight="1" Component="h2" className="mt-3 !text-ds-text">{t('payroll.done.title', 'Batch submitted')}</Title>
+            <AmountDisplay size="r" className="mt-1" unit="USDT" value={<NumberFlow value={totalAmount} locales={i18n.language} format={{ maximumFractionDigits: 6 }} />} />
+            <Subheadline level="1" Component="p" className="mt-1 max-w-[300px] text-balance text-ds-text-secondary">
+              {t('payroll.done.text', { defaultValue: '{{count}} transfers are on their way. Each row shows its own status in the batch.', count: recipients.length })}
+            </Subheadline>
+          </div>
+          {!listSaved && (
+            <Button
+              mode="bezeled"
+              size="l"
+              stretched
+              className="!rounded-pill"
+              data-testid="batch-done-save"
+              before={<Save className="size-5" aria-hidden />}
+              onClick={() => void saveDoneList()}
+            >
+              {t('payroll.rows.save', 'Save as payroll list')}
+            </Button>
+          )}
           {!native && (
             <Button mode="filled" size="l" stretched onClick={goToList}>
               {viewText}
