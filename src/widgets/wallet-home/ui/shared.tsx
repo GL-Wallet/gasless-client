@@ -1,6 +1,5 @@
 import type { TransactionItem } from '@/entities/transaction'
 import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
-import type { SheetAction } from '@/shared/ui/floating-sheet'
 import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
 import { getTransactionLink, getTronscanLink, useTransactionReceipt } from '@/entities/transaction'
@@ -462,8 +461,9 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
 
 /**
  * The transaction detail sheet every history row opens (WALT-SYSTEM 12): the
- * amount hero, the on-chain status timeline, the details, and the pills inside
- * the sheet: "Send again" (sent) / "Exchange again", plus "Share receipt".
+ * amount hero with compact round actions under it (Send again / Exchange again,
+ * Share, Tronscan), the on-chain status timeline and the details. No full-width
+ * pills: the sheet is as tall as its content.
  */
 export function TxDetailSheet({ tx, onClose, walletAddress, exchangeAddress }: { tx: TransactionItem | null, onClose: () => void, walletAddress: string, exchangeAddress?: string }) {
   const { t, i18n } = useTranslation()
@@ -473,11 +473,7 @@ export function TxDetailSheet({ tx, onClose, walletAddress, exchangeAddress }: {
   const [shown, setShown] = useState(tx)
   if (tx && tx !== shown)
     setShown(tx)
-  // Same cache as the sheet body: the share receipt waits for a confirmed transfer.
-  const receipt = useTransactionReceipt(shown?.txid ?? '', { enabled: !!shown })
-  const state = receipt.data?.status
   let detail: ReactNode = null
-  let actions: { primary?: SheetAction | null, secondary?: SheetAction | null } | undefined
   if (shown) {
     const { sent, counterparty, isExchange } = classifyTx(shown, walletAddress, exchangeAddress)
     const contact = isExchange ? undefined : resolve(counterparty)
@@ -485,34 +481,27 @@ export function TxDetailSheet({ tx, onClose, walletAddress, exchangeAddress }: {
     const price = prices[shown.token as AVAILABLE_TOKENS]
     const usd = price !== undefined ? formatUsd(shown.amount * price, i18n.language) : undefined
     const amountText = `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(shown.amount)} ${shown.token}`
-    const share: SheetAction = {
-      label: t('activity.detail.shareReceipt', 'Share receipt'),
-      onClick: () => shareURL(
-        getTransactionLink(shown.txid),
-        sent ? t('activity.detail.shareSent', { defaultValue: 'I sent {{amount}} on TRON', amount: amountText }) : t('activity.detail.shareReceived', { defaultValue: 'I received {{amount}} on TRON', amount: amountText }),
-      ),
-    }
-    const againLabel = state === 'failed' ? t('shared.error.retry', 'Try again') : t('activity.detail.sendAgain', 'Send again')
-    const again: SheetAction | null = isExchange
-      ? { label: t('activity.detail.exchangeAgain', 'Exchange again'), onClick: () => navigateForward(ROUTES.WALLET_EXCHANGE) }
+    const share = () => shareURL(
+      getTransactionLink(shown.txid),
+      sent ? t('activity.detail.shareSent', { defaultValue: 'I sent {{amount}} on TRON', amount: amountText }) : t('activity.detail.shareReceived', { defaultValue: 'I received {{amount}} on TRON', amount: amountText }),
+    )
+    const again = isExchange
+      ? { kind: 'exchange' as const, run: () => navigateForward(ROUTES.WALLET_EXCHANGE) }
       : sent
-        ? {
-            label: againLabel,
-            // The same recipient and amount, as an editable draft: nothing is signed from here.
-            onClick: () => navigateForward(sendPath({ token: shown.token as 'USDT' | 'TRX', to: shown.to, label: contact?.name, amount: shown.amount.toFixed(6).replace(/\.?0+$/, '') })),
-          }
+        // The same recipient and amount, as an editable draft: nothing is signed from here.
+        ? { kind: 'send' as const, run: () => navigateForward(sendPath({ token: shown.token as 'USDT' | 'TRX', to: shown.to, label: contact?.name, amount: shown.amount.toFixed(6).replace(/\.?0+$/, '') })) }
         : null
-    // A receipt only for a confirmed transfer: never "I sent" for a failed or still open one.
-    const receiptAction = state === 'confirmed' ? share : null
-    actions = again ? { primary: again, secondary: receiptAction } : { primary: receiptAction }
     detail = (
       <TxDetail
+        key={shown.txid}
         tx={shown}
         sent={sent}
         isExchange={isExchange}
         title={title}
         contactName={contact?.name}
         usd={usd}
+        again={again}
+        onShare={share}
         avatar={<TxAvatar tx={shown} address={walletAddress} exchangeAddress={exchangeAddress} size={72} />}
       />
     )
@@ -523,7 +512,6 @@ export function TxDetailSheet({ tx, onClose, walletAddress, exchangeAddress }: {
       open={!!tx}
       onOpenChange={o => !o && onClose()}
       title={t('transaction.details', 'Transaction details')}
-      actions={actions}
     >
       {detail}
     </FloatingSheet>

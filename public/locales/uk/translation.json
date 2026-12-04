@@ -1082,7 +1082,9 @@
       "shareSent": "Я надіслав {{amount}} у мережі TRON",
       "shareReceived": "Я отримав {{amount}} у мережі TRON",
       "exchangeAgain": "Обміняти ще",
-      "sendAgain": "Надіслати знову"
+      "sendAgain": "Надіслати знову",
+      "actShare": "Поділитися",
+      "actTronscan": "Tronscan"
     },
     "showAll": "Показати все",
     "summary": {
