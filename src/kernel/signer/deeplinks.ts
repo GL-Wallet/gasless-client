@@ -16,7 +16,8 @@ export function dappBrowserLink(kind: ExternalSignerKind, url: string): string |
       const param = {
         action: 'open',
         actionId: String(Date.now()),
-        callbackUrl: 'http://someurl.com',
+        // Not used by the "open" action; never point it at a third-party host.
+        callbackUrl: new URL(url).origin,
         dappIcon: new URL('/favicon.ico', url).toString(),
         dappName: 'Gasless',
         url,
