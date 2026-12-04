@@ -5,8 +5,10 @@
  * 2026-12-04, KEEP-LIST M11).
  */
 import type { Transition } from 'motion/react'
+import type { StackKind } from './page-stack'
 import { flushSync } from 'react-dom'
 import { navigate } from 'wouter/use-browser-location'
+import { finishStackTransition, forgetPage, isNavigationLocked, rememberPage, stackTransition } from './page-stack'
 
 /** iOS-like curve: fast start, long soft landing. */
 export const EASE_IOS = [0.32, 0.72, 0, 1] as const
@@ -65,10 +67,6 @@ export function useReducedMotion(): boolean {
   return prefersReducedMotion()
 }
 
-type Direction = 'forward' | 'back'
-/** crossfade: every push/pop. slide: only Home to asset detail and back. */
-type NavStyle = 'fade' | 'slide'
-
 interface ViewTransition {
   finished: Promise<void>
   ready: Promise<void>
@@ -79,14 +77,50 @@ interface ViewTransitionDocument {
   startViewTransition?: (cb: () => void | Promise<void>) => ViewTransition
 }
 
-function withViewTransition(direction: Direction, update: () => void | Promise<void>, style: NavStyle = 'fade') {
+/**
+ * Home <-> asset page: the one route that keeps the View Transitions API, so the coin
+ * icon morphs (KEEP M1) while the page slides like the rest of the stack (globals.css).
+ */
+const MORPH_PATHS = ['/transactions/']
+function isMorphPath(path: string) {
+  return MORPH_PATHS.some(p => path.startsWith(p))
+}
+
+/** Set by the edge swipe: the gesture already moved the pages; just render, then call it. */
+let interactiveDone: (() => void) | null = null
+
+/**
+ * Every route change: an iOS stack push/pop or a crossfade (shared/lib/page-stack.ts,
+ * transform/opacity only, no snapshots), or the view transition for the M1 morph.
+ */
+function transition(kind: StackKind, update: () => void | Promise<void>, morph = false) {
+  if (interactiveDone) {
+    const done = interactiveDone
+    interactiveDone = null
+    const result = update()
+    if (result instanceof Promise)
+      void result.then(done, done)
+    else
+      done()
+    return
+  }
   const doc = document as unknown as ViewTransitionDocument
-  if (!doc.startViewTransition || prefersReducedMotion()) {
+  if (prefersReducedMotion()) {
     void update()
     return
   }
-  document.documentElement.dataset.nav = direction
-  document.documentElement.dataset.navStyle = style
+  if (!morph || !doc.startViewTransition) {
+    stackTransition(kind, update)
+    return
+  }
+  finishStackTransition()
+  // Keep the edge swipe's page copies in step with the stack.
+  if (kind === 'pop')
+    forgetPage()
+  else
+    rememberPage()
+  document.documentElement.dataset.nav = kind === 'pop' ? 'back' : 'forward'
+  document.documentElement.dataset.navStyle = 'slide'
   const vt = doc.startViewTransition(update)
   // A skipped transition (hidden tab, a second navigation) rejects these promises.
   // The route change itself still happens; only the animation is lost.
@@ -98,64 +132,83 @@ function withViewTransition(direction: Direction, update: () => void | Promise<v
   })
 }
 
-/** Pages reached with the slide push; leaving them slides back. */
-const SLIDE_PATHS = ['/transactions/']
-
-/** Steps inside one flow (Send amount -> recipient) push like iOS too. */
-function isSlidePath(path: string) {
-  return SLIDE_PATHS.some(p => path.startsWith(p)) || /[?&]step=/.test(path)
-}
-
 /**
- * Push navigation with the View Transitions API: a 160 ms crossfade, like
- * Telegram Wallet. Home to asset detail slides instead, with the coin icon as a
- * shared element (`view-transition-name`). Falls back to an instant route
- * change where the API is missing (older iOS/Android WebViews) or motion is reduced.
+ * Push navigation (KEEP M2): the next page slides in from the right over the current
+ * one (iOS, 350 ms). Home -> asset page also morphs the coin icon (M1).
  */
 export function navigateForward(to: string, options?: { state?: unknown, replace?: boolean }) {
-  withViewTransition('forward', () => {
-    // The View Transitions API snapshots the DOM when this callback returns, so the
-    // route must be committed synchronously.
+  transition('push', () => {
+    // The route renders synchronously, so the push starts on the next frame.
     // eslint-disable-next-line react-dom/no-flush-sync
     flushSync(() => navigate(to, options))
-  }, isSlidePath(to) ? 'slide' : 'fade')
+  }, isMorphPath(to))
 }
 
 /**
- * Runs a state change that navigates (e.g. `authenticate()`, which routes to
- * the passcode screen itself) inside the same 160 ms crossfade as
- * navigateForward. `update` must navigate synchronously.
+ * Runs a state change that navigates (e.g. `authenticate()`, which routes to the
+ * passcode screen itself) inside a 150 ms crossfade. `update` must navigate synchronously.
  */
 export function withPageTransition(update: () => void) {
-  withViewTransition('forward', () => {
+  transition('fade', () => {
     // eslint-disable-next-line react-dom/no-flush-sync
     flushSync(update)
   })
 }
 
 /**
- * Pop navigation (Telegram BackButton) inside a view transition.
- * - No fallback: history.back(), and the snapshot waits for popstate (async).
- * - With a fallback (a pushState navigation, no popstate): it is committed with
- *   flushSync and the callback resolves at once, so the page never freezes for
- *   the 400 ms safety timeout.
+ * Pop navigation (Telegram BackButton, edge swipe): the reverse of the push.
+ * - No fallback: history.back(); the leaving page's copy covers the screen until the
+ *   router's popstate render, then slides out.
+ * - With a fallback (a pushState navigation, no popstate): committed with flushSync.
  */
 export function navigateBack(fallback?: () => void) {
-  const style: NavStyle = isSlidePath(window.location.pathname + window.location.search) ? 'slide' : 'fade'
+  const morph = isMorphPath(window.location.pathname)
   if (fallback) {
-    withViewTransition('back', () => {
+    transition('pop', () => {
       // eslint-disable-next-line react-dom/no-flush-sync
       flushSync(fallback)
-    }, style)
+    }, morph)
     return
   }
-  withViewTransition('back', () => new Promise<void>((resolve) => {
-    const done = () => requestAnimationFrame(() => resolve())
-    window.addEventListener('popstate', () => setTimeout(done, 0), { once: true })
+  transition('pop', () => new Promise<void>((resolve) => {
+    // Resolve right after the router's popstate render (React flushes the sync update
+    // before the next task). Never wait for a frame here: rendering is paused while a
+    // view transition's update callback runs, so a requestAnimationFrame only fired at
+    // the 400 ms safety timeout and froze every Back for ~0.4 s (perf, docs/perf).
+    window.addEventListener('popstate', () => setTimeout(resolve, 0), { once: true })
     window.history.back()
     // Never leave the transition hanging if no popstate arrives.
     setTimeout(resolve, 400)
-  }), style)
+  }), morph)
+}
+
+/**
+ * The user's Back (Telegram BackButton, edge swipe): to the page that opened this one
+ * (a `path` in history.state), else one step back. False when there is nowhere to go.
+ */
+export function goBack(): boolean {
+  // A pop or an edge swipe is under way: a second Back would step history twice.
+  if (isNavigationLocked())
+    return true
+  const path = (window.history.state as { path?: string } | null)?.path
+  if (path) {
+    navigateBack(() => navigate(path))
+    return true
+  }
+  if (window.history.length > 1) {
+    navigateBack()
+    return true
+  }
+  return false
+}
+
+/** Edge swipe commit: the pages are already in place; `done` runs once the route rendered. */
+export function goBackInteractive(done: () => void): boolean {
+  interactiveDone = done
+  const went = goBack()
+  if (!went)
+    interactiveDone = null
+  return went
 }
 
 /** True where the View Transitions API exists (Chromium, Safari 18+, recent Firefox). */
