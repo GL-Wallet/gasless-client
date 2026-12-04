@@ -1,6 +1,6 @@
-Fluent Emoji by Microsoft, from https://github.com/microsoft/fluentui-emoji (3D)
-and https://github.com/microsoft/fluentui-emoji-animated (animated). Both repos
-ship this MIT licence. Files here are resized WebP conversions (docs/design/ASSETS.md).
+Fluent Emoji Animated by Microsoft, from https://github.com/microsoft/fluentui-emoji-animated.
+The repo ships this MIT licence. Files here are WebP conversions of its animated PNGs
+(animation + first frame), see docs/design/ASSETS.md.
 
 MIT License
 

@@ -1,96 +1,86 @@
-import type { StickerName, StickerSpec } from './sticker-registry'
+import type { StickerName } from './sticker-registry'
 import { cn } from '@/shared/lib/utils'
-import { m, useReducedMotion } from 'motion/react'
+import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { POP_SPRING } from './motion'
 import { STICKERS } from './sticker-registry'
-import { useOffscreenPause } from './useOffscreenPause'
-import './illustrations.css'
 
-interface StickerProps {
-  name: StickerName
-  /** Square size in CSS px, reserved before anything loads (no layout shift). */
-  size?: number
-  /** Animated stickers: true loops while on screen; a number plays that many times. Default 1. */
-  plays?: true | number
-  /** Change it to play again (a new success, a new attempt). Reuses the downloaded file. */
-  playKey?: number
-  /**
-   * Entrance. 'fade': 160 ms crossfade (default). 'pop': the success check pop, the
-   * only bouncy spring in the app.
-   */
-  entrance?: 'fade' | 'pop'
-  className?: string
-}
+/** Walt-like sizes: 120 pt for states and steps, 160 pt for hero moments. */
+export const STICKER_SIZE = { default: 120, hero: 160 } as const
+
+/** Pause between gentle loops (the poster rests), so the sticker never fidgets. */
+const REST_MS = 2500
 
 const REDUCED = '(prefers-reduced-motion: reduce)'
 
+interface StickerProps {
+  name: StickerName
+  /** Square size in CSS px, reserved before anything loads (no layout shift). Default 120. */
+  size?: number
+  /**
+   * 'gentle' (default): play once, then rest on the first frame for 2.5 s and play
+   * again, while on screen. 'once': play once, then rest.
+   */
+  loop?: 'gentle' | 'once'
+  /** Change it to play again now (a new success, a retry). Reuses the downloaded file. */
+  playKey?: number
+  className?: string
+}
+
+/** One download per file per session; a failed fetch is dropped so a later play retries. */
+const blobCache = new Map<string, Promise<Blob>>()
+function getBlob(src: string) {
+  let p = blobCache.get(src)
+  if (!p) {
+    p = fetch(src).then((r) => {
+      if (!r.ok)
+        throw new Error(`HTTP ${r.status}`)
+      return r.blob()
+    })
+    p.catch(() => blobCache.delete(src))
+    blobCache.set(src, p)
+  }
+  return p
+}
+
 /**
- * Telegram-style sticker (animated emoji, as Walt uses on onboarding and states).
+ * A Telegram-style animated sticker: Microsoft Fluent Emoji Animated (MIT),
+ * animated WebP 256 px with a still first frame (sticker-registry.ts).
  *
- * - Lazy: a still loads like any image (2-5 KB). An animated one shows its poster
- *   (3-5 KB) first and downloads the animation (150-215 KB) only when it is on
- *   screen, the Mini App is visible and motion is allowed.
- * - Play count: animated WebP loops forever, so each play gets a fresh object URL
- *   (restarts the animation) and the poster comes back after `ms * plays`.
- * - Off screen or hidden: back to the poster (no decoding in the background).
- * - prefers-reduced-motion (live): the poster or the still only; no float.
+ * Rendering rule: the sticker sits alone on the plain background (no card, tile
+ * or backdrop), centred, 120 pt (160 pt on hero moments). In a TGUI Placeholder
+ * it goes in the image slot (children).
+ *
+ * - Lazy: the still first frame (4-7 KB) shows at once; the animation
+ *   (110-280 KB, once per session) downloads only when the sticker is on screen,
+ *   the Mini App is visible and motion is allowed.
+ * - Each play gets a fresh object URL (restarts the animation); the still returns
+ *   `ms` after the animation is decoded, so no frames are cut off.
+ * - Off screen or hidden: back to the still, nothing decodes in the background.
+ * - prefers-reduced-motion (live): the still only.
  * - Decorative (aria-hidden): the screen's text carries the meaning.
  */
-export function Sticker({ name, size = 120, plays = 1, playKey = 0, entrance = 'fade', className }: StickerProps) {
-  const spec: StickerSpec = STICKERS[name]
-  const reduced = useReducedMotion()
-  const enter = entrance === 'pop' && !reduced
-    ? { initial: { opacity: 0, scale: 0.4 }, animate: { opacity: 1, scale: 1 }, transition: POP_SPRING }
-    : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.16, ease: 'easeOut' } as const }
-
-  return (
-    <m.div
-      key={`${name}-${entrance === 'pop' ? playKey : 0}`}
-      aria-hidden
-      {...enter}
-      className={cn('relative shrink-0 select-none', className)}
-      style={{ width: size, height: size }}
-    >
-      {spec.kind === 'still'
-        ? <StillSticker src={spec.src} />
-        : <AnimatedSticker spec={spec} plays={plays} playKey={playKey} />}
-    </m.div>
-  )
-}
-
-function StillSticker({ src }: { src: string }) {
-  const pauseRef = useOffscreenPause<HTMLDivElement>()
-  return (
-    <div ref={pauseRef} className="ill-float size-full">
-      <img src={src} alt="" draggable={false} decoding="async" className="size-full" />
-    </div>
-  )
-}
-
-function AnimatedSticker({ spec, plays, playKey }: {
-  spec: Extract<StickerSpec, { kind: 'animated' }>
-  plays: true | number
-  playKey: number
-}) {
+export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', playKey = 0, className }: StickerProps) {
+  const spec = STICKERS[name]
   const boxRef = useRef<HTMLDivElement>(null)
+  const onFrameLoadRef = useRef<() => void>(() => {})
   const [frameUrl, setFrameUrl] = useState<string | null>(null)
 
   useEffect(() => {
     const box = boxRef.current
     if (!box)
       return
+    setFrameUrl(null)
     let cancelled = false
     let inView = false
-    let left = plays === true ? Infinity : plays
-    let blob: Promise<Blob> | null = null
+    let playing = false // set synchronously: a second event during the download is a no-op
+    let done = false // 'once' has played
     let url: string | null = null
     let timer: ReturnType<typeof setTimeout> | undefined
     const reducedQuery = window.matchMedia(REDUCED)
 
-    function stop() {
-      clearTimeout(timer)
-      timer = undefined
+    const canPlay = () => inView && document.visibilityState === 'visible' && !reducedQuery.matches && !done
+
+    function hide() {
       if (url) {
         URL.revokeObjectURL(url)
         url = null
@@ -99,45 +89,55 @@ function AnimatedSticker({ spec, plays, playKey }: {
         setFrameUrl(null)
     }
 
-    function playOnce() {
-      blob ??= fetch(spec.src).then((r) => {
-        if (!r.ok)
-          throw new Error(`HTTP ${r.status}`)
-        return r.blob()
-      })
-      blob.then((b) => {
-        if (cancelled || !canPlay())
+    function stop() {
+      playing = false
+      clearTimeout(timer)
+      timer = undefined
+      hide()
+    }
+
+    function play() {
+      playing = true
+      getBlob(spec.src).then((b) => {
+        if (cancelled || !playing)
           return
+        if (!canPlay()) {
+          stop()
+          return
+        }
         if (url)
           URL.revokeObjectURL(url)
         url = URL.createObjectURL(b) // a new URL restarts the animation
         setFrameUrl(url)
-        timer = setTimeout(() => {
-          left -= 1
-          if (left > 0)
-            playOnce()
-          else
-            stop()
-        }, spec.ms)
       }).catch((error) => {
-        // A missing sticker never breaks the screen: the poster stays.
+        playing = false
+        // A missing sticker never breaks the screen: the still stays.
         console.warn('[sticker] could not load', spec.src, error)
       })
     }
 
-    function canPlay() {
-      return inView && document.visibilityState === 'visible' && !reducedQuery.matches && left > 0
+    // Count one play from the moment the animation is decoded and shown.
+    onFrameLoadRef.current = () => {
+      if (!playing)
+        return
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        hide()
+        if (loop === 'once') {
+          done = true
+          playing = false
+          return
+        }
+        timer = setTimeout(() => (canPlay() ? play() : stop()), REST_MS)
+      }, spec.ms)
     }
 
     function sync() {
       if (canPlay()) {
-        if (!timer)
-          playOnce()
+        if (!playing)
+          play()
       }
-      else if (timer) {
-        // Interrupted: a finite count does not resume mid-way (Walt-like: once is enough).
-        if (plays !== true)
-          left = 0
+      else if (playing) {
         stop()
       }
     }
@@ -155,16 +155,35 @@ function AnimatedSticker({ spec, plays, playKey }: {
       document.removeEventListener('visibilitychange', sync)
       reducedQuery.removeEventListener('change', sync)
       clearTimeout(timer)
+      onFrameLoadRef.current = () => {}
       if (url)
         URL.revokeObjectURL(url)
     }
-    // playKey: a new key starts a new play cycle (the blob is cached by the browser).
-  }, [spec.src, spec.ms, plays, playKey])
+    // playKey: a new key starts again from the first play.
+  }, [spec.src, spec.ms, loop, playKey])
 
   return (
-    <div ref={boxRef} className="relative size-full">
-      <img src={spec.poster} alt="" draggable={false} decoding="async" className="absolute inset-0 size-full" />
-      {frameUrl && <img src={frameUrl} alt="" draggable={false} className="absolute inset-0 size-full" />}
-    </div>
+    <m.div
+      ref={boxRef}
+      aria-hidden
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.16, ease: 'easeOut' }}
+      className={cn('relative mx-auto shrink-0 select-none', className)}
+      style={{ width: size, height: size }}
+    >
+      <img src={spec.poster} alt="" width={size} height={size} draggable={false} decoding="async" className="absolute inset-0 size-full" />
+      {frameUrl && (
+        <img
+          src={frameUrl}
+          alt=""
+          width={size}
+          height={size}
+          draggable={false}
+          onLoad={() => onFrameLoadRef.current()}
+          className="absolute inset-0 size-full"
+        />
+      )}
+    </m.div>
   )
 }

@@ -28,7 +28,7 @@ if (import.meta.env.VITE_TELEGRAM_ANALYTICS_TOKEN) {
 
 // Dev only: the visual-direction showcase (spec 011). It runs without the backend, so it
 // is mounted before the startup loaders. DEV is a build-time constant: production builds
-// drop the route and its chunk (FF components, Lottie, Inter).
+// drop the route and its chunk (the sticker gallery).
 const VISUAL_SHOWCASE_PATH = '/__visual'
 const VisualShowcasePage = import.meta.env.DEV
   ? lazy(() => import('@/pages/(dev)/visual/VisualShowcasePage').then(m => ({ default: m.VisualShowcasePage })))
