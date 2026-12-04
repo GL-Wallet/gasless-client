@@ -1,4 +1,10 @@
 /** @type {import('tailwindcss').Config} */
+
+/** Colour from a CSS variable holding a full colour (hex, rgb, color-mix). */
+function c(name) {
+  return `color-mix(in srgb, var(${name}) calc(<alpha-value> * 100%), transparent)`
+}
+
 export const darkMode = ['class']
 export const content = [
   './pages/**/*.{ts,tsx}',
@@ -16,45 +22,71 @@ export const theme = {
     },
   },
   extend: {
+    // Every colour is a CSS variable (spec 005, src/app/_styles/tokens.css).
+    // color-mix keeps Tailwind opacity modifiers (bg-card/40) working on full colours.
     colors: {
-      border: 'hsl(var(--border))',
-      input: 'hsl(var(--input))',
-      ring: 'hsl(var(--ring))',
-      background: 'hsl(var(--background))',
-      foreground: 'hsl(var(--foreground))',
-      primary: {
-        DEFAULT: 'hsl(var(--primary))',
-        foreground: 'hsl(var(--primary-foreground))',
-      },
-      secondary: {
-        DEFAULT: 'hsl(var(--secondary))',
-        foreground: 'hsl(var(--secondary-foreground))',
-      },
-      destructive: {
-        DEFAULT: 'hsl(var(--destructive))',
-        foreground: 'hsl(var(--destructive-foreground))',
-      },
-      muted: {
-        DEFAULT: 'hsl(var(--muted))',
-        foreground: 'hsl(var(--muted-foreground))',
-      },
-      accent: {
-        DEFAULT: 'hsl(var(--accent))',
-        foreground: 'hsl(var(--accent-foreground))',
-      },
-      popover: {
-        DEFAULT: 'hsl(var(--popover))',
-        foreground: 'hsl(var(--popover-foreground))',
-      },
-      card: {
-        DEFAULT: 'hsl(var(--card))',
-        foreground: 'hsl(var(--card-foreground))',
+      'border': c('--border'),
+      'input': c('--input'),
+      'ring': c('--ring'),
+      'background': c('--background'),
+      'foreground': c('--foreground'),
+      'primary': { DEFAULT: c('--primary'), foreground: c('--primary-foreground') },
+      'secondary': { DEFAULT: c('--secondary'), foreground: c('--secondary-foreground') },
+      'destructive': { DEFAULT: c('--destructive'), foreground: c('--destructive-foreground') },
+      'muted': { DEFAULT: c('--muted'), foreground: c('--muted-foreground') },
+      'accent': { DEFAULT: c('--accent'), foreground: c('--accent-foreground') },
+      'popover': { DEFAULT: c('--popover'), foreground: c('--popover-foreground') },
+      'card': { DEFAULT: c('--card'), foreground: c('--card-foreground') },
+      'ds': {
+        'bg': c('--ds-bg'),
+        'surface': c('--ds-surface'),
+        'text': c('--ds-text'),
+        'text-secondary': c('--ds-text-secondary'),
+        'text-tertiary': c('--ds-text-tertiary'),
+        'section-header': c('--ds-section-header'),
+        'accent': c('--ds-accent'),
+        'on-accent': c('--ds-on-accent'),
+        'accent-tint': c('--ds-accent-tint'),
+        'link': c('--ds-link'),
+        'separator': c('--ds-separator'),
+        'fill': c('--ds-fill'),
+        'fill-strong': c('--ds-fill-strong'),
+        'success': c('--ds-success'),
+        'success-bg': c('--ds-success-bg'),
+        'warning': c('--ds-warning'),
+        'warning-bg': c('--ds-warning-bg'),
+        'danger': c('--ds-danger'),
+        'danger-bg': c('--ds-danger-bg'),
+        'danger-solid': c('--ds-danger-solid'),
       },
     },
+    // iOS-style type ramp: [size, { lineHeight, letterSpacing, fontWeight }].
+    fontSize: {
+      'display': ['2.5rem', { lineHeight: '2.75rem', letterSpacing: '-0.02em', fontWeight: '700' }],
+      'title1': ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.01em', fontWeight: '700' }],
+      'title2': ['1.375rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em', fontWeight: '700' }],
+      'title3': ['1.25rem', { lineHeight: '1.5625rem', fontWeight: '600' }],
+      'headline': ['1.0625rem', { lineHeight: '1.375rem', fontWeight: '600' }],
+      'body': ['1.0625rem', { lineHeight: '1.375rem' }],
+      'callout': ['1rem', { lineHeight: '1.3125rem' }],
+      'subhead': ['0.9375rem', { lineHeight: '1.25rem' }],
+      'footnote': ['0.8125rem', { lineHeight: '1.125rem' }],
+      'caption': ['0.75rem', { lineHeight: '1rem' }],
+    },
     borderRadius: {
-      lg: 'var(--radius)',
-      md: 'calc(var(--radius) - 2px)',
-      sm: 'calc(var(--radius) - 4px)',
+      'sm': '0.5rem',
+      'md': '0.625rem',
+      'lg': 'var(--radius)',
+      'xl': '1rem',
+      '2xl': '1.25rem',
+    },
+    boxShadow: {
+      e1: 'var(--ds-e1)',
+      e2: 'var(--ds-e2)',
+    },
+    spacing: {
+      'safe-top': 'var(--ds-safe-top)',
+      'safe-bottom': 'var(--ds-safe-bottom)',
     },
 
     animation: {

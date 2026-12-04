@@ -1,8 +1,6 @@
 /* eslint-disable react/no-nested-component-definitions */
 import type { Wallet } from '@/entities/wallet'
 import { useWalletStore } from '@/entities/wallet'
-import { cn } from '@/shared/lib/utils'
-import AnimatedShinyText from '@/shared/magicui/animated-shiny-text'
 
 import { Avatar } from '@/shared/ui/avatar'
 import {
@@ -49,19 +47,11 @@ export function WalletManagerDrawer() {
   const MemoizedDrawerTrigger = React.memo(
     ({ onClick, walletName }: { onClick: () => void, walletName: string }) => (
       <DrawerTrigger onClick={onClick} className="outline-none w-fit">
-        <div
-          className={cn(
-            'group rounded-full bg-transparent border border-neutral-300 dark:border-input dark:bg-card/40 text-md transition-all ease-in hover:cursor-pointer hover:bg-neutral-200 dark:border-white/5 dark:bg-neutral-900 dark:hover:bg-neutral-800',
-          )}
-        >
-          <AnimatedShinyText className="inline-flex items-center justify-center px-4 py-1 transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-            <span className="flex items-center space-x-2">
-              <Wallet2 className="size-5" />
-              <span>{walletName}</span>
-            </span>
-            <ChevronDown className="ml-1 size-5 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
-          </AnimatedShinyText>
-        </div>
+        <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ds-fill-strong px-3.5 text-subhead font-semibold text-ds-text transition-opacity active:opacity-70">
+          <Wallet2 className="size-4 text-ds-text-secondary" />
+          <span className="max-w-40 truncate">{walletName}</span>
+          <ChevronDown className="size-4 text-ds-text-secondary" />
+        </span>
       </DrawerTrigger>
     ),
   )

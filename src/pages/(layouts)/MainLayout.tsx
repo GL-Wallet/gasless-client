@@ -1,15 +1,15 @@
 import type { PropsWithChildren } from 'react'
 
+/**
+ * Page frame on the design tokens (spec 005): Telegram's secondary background,
+ * 16 px side insets like Telegram's own lists, safe areas in fullscreen.
+ */
 export function MainLayout(props: PropsWithChildren) {
   return (
     <>
-      <div className="fixed left-0 top-0 -z-10 h-full w-full">
-        <div className="relative h-full w-full dark:bg-black">
-          <div className="hidden dark:block absolute left-0 right-0 top-0 h-[1200px] w-[900px] rounded-full bg-[radial-gradient(circle_400px_at_50%_400px,#fbfbfb45,#000)]"></div>
-        </div>
-      </div>
+      <div className="fixed inset-0 -z-10 bg-ds-bg" />
 
-      <main className="flex relative min-h-svh min-w-svw px-6 pt-4 pb-8">
+      <main className="relative flex min-h-svh min-w-svw px-4 pb-[calc(var(--ds-safe-bottom)+24px)] pt-[calc(var(--ds-safe-top)+var(--ds-content-safe-top)+12px)] text-ds-text">
         {props.children}
       </main>
     </>

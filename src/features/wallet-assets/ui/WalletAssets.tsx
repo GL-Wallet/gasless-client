@@ -2,75 +2,46 @@ import type { PropsWithClassname } from '@/shared/types/react'
 import { useWallet } from '@/entities/wallet'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
-import { cn } from '@/shared/lib/utils'
 
-import AnimatedShinyText from '@/shared/magicui/animated-shiny-text'
-import { Button } from '@/shared/ui/button'
-import { FormattedNumber } from '@/shared/ui/formatted-number'
-import { urlJoin } from '@/shared/utils/urlJoin'
-import { Send } from 'lucide-react'
-import React, { useCallback } from 'react'
+import { Amount } from '@/shared/ui/amount'
+import { Cell, Section } from '@/shared/ui/section'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'wouter'
-import { navigate } from 'wouter/use-browser-location'
 
 const Icons: Record<AVAILABLE_TOKENS, string> = {
   TRX: '/icons/tron.png',
   USDT: '/icons/usdt.png',
 }
 
-export function WalletAssets({ className }: PropsWithClassname) {
+const Names: Record<AVAILABLE_TOKENS, string> = {
+  TRX: 'TRON',
+  USDT: 'Tether USD · TRC-20',
+}
+
+/** Token list as an inset grouped Section. A row opens that token's history. */
+export function WalletAssets({ className, loading }: PropsWithClassname<{ loading?: boolean }>) {
   const wallet = useWallet()
   const { t } = useTranslation()
 
-  const handleNavigate = useCallback(
-    (token: AVAILABLE_TOKENS) => (e: React.MouseEvent) => {
-      e.preventDefault()
-      navigate(urlJoin(ROUTES.WALLET_TRANSFER, token))
-    },
-    [],
-  )
-
   return (
-    <div className={cn('w-full space-y-3', className)}>
-      <h3 className="text-neutral-600 text-md font-bold dark:text-muted-foreground mb-1">
-        {t('wallet.assets.title')}
-      </h3>
-
-      <div className="w-full flex flex-col space-y-2">
-        {Object.keys(AVAILABLE_TOKENS).map((token, idx) => (
-          <Link
-            href={[ROUTES.TRANSACTIONS, token].join('/')}
-            className="border bg-card/40 dark:bg-secondary/60 dark:border-neutral-700 relative flex h-full w-full items-center justify-between overflow-hidden rounded-md p-3 dark:shadow-md"
-            key={idx}
-          >
-            <div className="flex items-center space-x-4">
-              <img src={Icons[token as AVAILABLE_TOKENS]} className="size-8" />
-              <div className="z-10 whitespace-pre-wrap text-center text-lg font-medium tracking-tighter text-black dark:text-white">
-                <AnimatedShinyText className="transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-                  {token}
-                </AnimatedShinyText>
-              </div>
-            </div>
-            <div className="space-x-4">
-              <span className="primary-gradient">
-                <FormattedNumber
-                  number={wallet.balances[token as AVAILABLE_TOKENS]}
-                />
-              </span>
-
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={handleNavigate(token as AVAILABLE_TOKENS)}
-                className="border border-gray-300 dark:border-neutral-700"
-              >
-                <Send className="size-4" />
-              </Button>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </div>
+    <Section header={t('wallet.assets.title')} className={className}>
+      {(Object.keys(AVAILABLE_TOKENS) as AVAILABLE_TOKENS[]).map(token => (
+        <Cell
+          asChild
+          key={token}
+          before={<img src={Icons[token]} alt="" className="size-10 rounded-full" />}
+          title={<span className="font-semibold">{token}</span>}
+          subtitle={Names[token]}
+          after={(
+            <Amount
+              className="font-semibold text-ds-text"
+              value={loading ? undefined : wallet.balances[token]}
+            />
+          )}
+        >
+          <Link href={[ROUTES.TRANSACTIONS, token].join('/')} />
+        </Cell>
+      ))}
+    </Section>
   )
 }

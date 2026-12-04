@@ -1,7 +1,7 @@
 import type { PropsWithClassname } from '@/shared/types/react'
-import { cn } from '@/shared/lib/utils'
 
-import { SwitchItem } from '@/shared/ui/switch-item'
+import { Cell, Section } from '@/shared/ui/section'
+import { Switch } from '@/shared/ui/switch'
 import { Fingerprint } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -12,26 +12,20 @@ export function FinishSettingUp({ className }: PropsWithClassname) {
 
   const { t } = useTranslation()
 
-  const isShowFinishSettingUp = !isBiometryEnabled
+  if (isBiometryEnabled)
+    return null
 
   return (
-    isShowFinishSettingUp && (
-      <div className={cn('w-full space-y-3', className)}>
-        <h3 className="primary-gradient text-md font-bold">
-          {t('setting.finishSettingUp')}
-        </h3>
-        <div className="space-y-4">
-          {!isBiometryEnabled && (
-            <SwitchItem
-              title={t('setting.useBiometrics')}
-              checked={isBiometryEnabled}
-              onCheckedChange={handleSwitchBiometry}
-              className="dark:bg-secondary/60"
-              icon={<Fingerprint className="h-5 w-5" />}
-            />
-          )}
-        </div>
-      </div>
-    )
+    <Section header={t('setting.finishSettingUp')} className={className}>
+      <Cell
+        before={(
+          <span className="flex size-8 items-center justify-center rounded-lg bg-ds-accent text-ds-on-accent">
+            <Fingerprint className="size-5" />
+          </span>
+        )}
+        title={t('setting.useBiometrics')}
+        after={<Switch checked={isBiometryEnabled} onCheckedChange={handleSwitchBiometry} />}
+      />
+    </Section>
   )
 }

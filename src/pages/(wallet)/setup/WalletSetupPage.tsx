@@ -2,7 +2,6 @@ import { useCreateWallet } from '@/features/wallet-setup/model/useCreateWallet'
 import { useAuth } from '@/kernel/auth'
 
 import { ROUTES } from '@/shared/constants/routes'
-import ShinyButton from '@/shared/magicui/shiny-button'
 import { Button } from '@/shared/ui/button'
 import { LogoDark } from '@/shared/ui/logo/logo-dark'
 import { LogoLight } from '@/shared/ui/logo/logo-light'
@@ -33,30 +32,25 @@ export function WalletSetupPage() {
   const Comp = theme === 'light' ? LogoLight : LogoDark
 
   return (
-    <div className="relative flex-1 flex flex-col items-center justify-end">
-      {/* Content Section */}
-      <div className="grow flex flex-col justify-between">
-        {/* Heading and Description */}
-        <div className="grow flex flex-col justify-center items-center">
-          <Comp className="size-72 opacity-75" />
-        </div>
+    <div className="relative flex flex-1 flex-col">
+      <div className="flex grow flex-col items-center justify-center text-center">
+        <Comp className="size-56" />
+        <h1 className="-mt-6 text-title1 text-ds-text">
+          {t('wallet.setup.title', 'Your USDT wallet in Telegram')}
+        </h1>
+        <p className="mt-2 max-w-72 text-body text-ds-text-secondary">
+          {t('wallet.setup.subtitle', 'Create a new TRON wallet or import one you already use.')}
+        </p>
+      </div>
 
-        {/* Buttons */}
-        <div className="space-y-3">
-          <Button
-            onClick={() => handleImportWallet()}
-            className="w-full"
-            variant="outline"
-          >
-            {t('wallet.setup.import.button.import')}
-          </Button>
-
-          <ShinyButton
-            onClick={() => handleCreateWallet()}
-            text={t('wallet.setup.create.button')}
-            className="w-full py-4"
-          />
-        </div>
+      {/* One primary action; import is a quieter alternative. */}
+      <div className="space-y-2">
+        <Button variant="primary" size="lg" className="w-full" onClick={handleCreateWallet}>
+          {t('wallet.setup.create.button')}
+        </Button>
+        <Button variant="ghost" size="lg" className="w-full" onClick={handleImportWallet}>
+          {t('wallet.setup.import.button.import')}
+        </Button>
       </div>
     </div>
   )

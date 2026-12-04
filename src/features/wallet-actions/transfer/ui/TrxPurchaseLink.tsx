@@ -1,8 +1,9 @@
 import type { Balances } from '@/kernel/tron'
 
 import { ROUTES } from '@/shared/constants/routes'
-import { LinkItem } from '@/shared/ui/link-item'
-import { Coins } from 'lucide-react'
+import { Button } from '@/shared/ui/button'
+import { InlineStatus } from '@/shared/ui/status'
+import { Link } from 'wouter'
 
 interface Props {
   need?: number
@@ -16,11 +17,16 @@ export function TrxPurchaseLink({ need, balances }: Props) {
     return null
 
   return (
-    <LinkItem
-      icon={<Coins className="size-5" />}
-      description="Buy TRX using USDT"
-      href={ROUTES.WALLET_EXCHANGE}
-      className="bg-secondary/60 dark:border-neutral-500"
-    />
+    <InlineStatus
+      tone="warning"
+      title="Not enough TRX for the fee"
+      action={(
+        <Button asChild variant="secondary" size="sm">
+          <Link href={ROUTES.WALLET_EXCHANGE}>Buy TRX using USDT</Link>
+        </Button>
+      )}
+    >
+      This transfer needs a little TRX for the network fee. You can buy it with USDT.
+    </InlineStatus>
   )
 }

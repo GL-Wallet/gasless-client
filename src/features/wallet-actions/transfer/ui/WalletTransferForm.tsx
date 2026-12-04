@@ -9,9 +9,8 @@ import { useAuth } from '@/kernel/auth'
 import { ROUTES } from '@/shared/constants/routes'
 
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
-import ShinyButton from '@/shared/magicui/shiny-button'
-import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { useAlert } from '@/shared/ui/alert/Alert'
+import { Amount, formatAmount } from '@/shared/ui/amount'
 import { Button } from '@/shared/ui/button'
 import {
   Drawer,
@@ -29,15 +28,15 @@ import {
   FormLabel,
   FormMessage,
 } from '@/shared/ui/form'
-import { FormattedNumber } from '@/shared/ui/formatted-number'
 import { Input } from '@/shared/ui/input'
 import { QrScannerButton } from '@/shared/ui/qr-scanner-button'
-import { Separator } from '@/shared/ui/separator'
+import { Cell, Section } from '@/shared/ui/section'
+import { InlineStatus } from '@/shared/ui/status'
 import { truncateString } from '@/shared/utils/truncateString'
 import { urlJoin } from '@/shared/utils/urlJoin'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { CircleAlert, LucideArrowDown, Wallet2 } from 'lucide-react'
+import { ArrowDown, Wallet2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
@@ -365,19 +364,17 @@ export function WalletTransferForm(props: Props) {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(handleFormSubmit)}
-        className="h-full flex flex-col justify-between"
+        className="flex h-full flex-col justify-between gap-6"
       >
-        <div className="space-y-2">
-          <div className="relative py-3 space-y-4">
-            <AddressInput form={form} />
+        <div className="space-y-5">
+          <AddressInput form={form} />
 
-            <TokenAmountInput
-              form={form}
-              balances={wallet.balances}
-              token={token}
-              onTokenChange={setToken}
-            />
-          </div>
+          <TokenAmountInput
+            form={form}
+            balances={wallet.balances}
+            token={token}
+            onTokenChange={setToken}
+          />
 
           {isUsdtToken && (
             <TrxPurchaseLink
@@ -386,65 +383,55 @@ export function WalletTransferForm(props: Props) {
             />
           )}
 
-          <div className="flex flex-col gap-4 bg-secondary/50 p-4 rounded-md">
-            <div className="flex items-center justify-between">
-              <span className="text-sm">
-                {t('transfer.available')}
-                :
-              </span>
-              <span className="text-sm">
-                {wallet.balances[token as keyof typeof wallet.balances]}
-                {' '}
-                {token}
-              </span>
-            </div>
+          {transferInfo?.optimization === false && (
+            <InlineStatus tone="warning">
+              {t('transfer.optimizationDisabled')}
+            </InlineStatus>
+          )}
+
+          <Section>
+            <Cell
+              title={t('transfer.available', 'Available')}
+              after={(
+                <Amount
+                  className="text-ds-text"
+                  value={wallet.balances[token as keyof typeof wallet.balances]}
+                  token={token}
+                />
+              )}
+            />
 
             {isUsdtToken && isOptimizationEnabled && (
-              <div className="flex items-center justify-between">
-                <span>
-                  {t('transfer.fee')}
-                  :
-                </span>
-                <div className="text-md space-x-1">
-                  <span>
-                    <ReducedFee
-                      form={form}
-                      transferInfo={transferInfo}
-                      prevFee={prevFee}
-                    />
-                  </span>
-                </div>
-              </div>
+              <Cell
+                title={t('transfer.fee')}
+                after={(
+                  <ReducedFee
+                    form={form}
+                    transferInfo={transferInfo}
+                    prevFee={prevFee}
+                  />
+                )}
+              />
             )}
 
-            {transferInfo?.optimization === false && (
-              <div className="flex items-center space-x-1 text-muted-foreground">
-                <CircleAlert className="size-4" />
-                <span className="text-sm">
-                  {t('transfer.optimizationDisabled')}
-                </span>
-              </div>
-            )}
-
-            <Separator className="mt-2" />
-
-            <div className="flex items-center justify-between">
-              <span className="text-lg">
-                {t('transfer.total')}
-                :
-              </span>
-              <span className="text-lg">
-                {form.watch('amount')}
-                {' '}
-                {token}
-              </span>
-            </div>
-          </div>
+            <Cell
+              className="min-h-14"
+              title={<span className="font-semibold">{t('transfer.total')}</span>}
+              after={(
+                <Amount
+                  size="title"
+                  className={amount ? 'text-ds-text' : 'text-ds-text-tertiary'}
+                  value={amount || 0}
+                  token={token}
+                />
+              )}
+            />
+          </Section>
         </div>
 
         <Button
-          className="dark:text-white bg-secondary/80 dark:border-neutral-500"
-          variant="outline"
+          variant="primary"
+          size="lg"
           type="submit"
           disabled={!form.formState.isValid}
         >
@@ -468,6 +455,10 @@ export function WalletTransferForm(props: Props) {
   )
 }
 
+/**
+ * Fee row. Never renders "-": a hint before the address is valid, a skeleton
+ * while the fee loads, then the old price struck through next to ours.
+ */
 function ReducedFee({
   transferInfo,
   prevFee,
@@ -477,23 +468,39 @@ function ReducedFee({
   prevFee: number | undefined
   form: UseFormReturn<FormFields>
 }) {
-  if (!transferInfo?.fee || !form.watch('address')) {
-    return <span>-</span>
+  const { t } = useTranslation()
+  const address = form.watch('address')
+
+  if (!address || !TronWeb.isAddress(address)) {
+    return (
+      <span className="text-subhead text-ds-text-tertiary">
+        {t('transfer.feeHint', 'Enter an address')}
+      </span>
+    )
+  }
+
+  if (!transferInfo?.fee) {
+    return <Amount value={undefined} />
   }
 
   return (
-    <div className="flex items-center space-x-1">
-      <span className="text-muted-foreground line-through text-md">
-        <FormattedNumber number={prevFee!} />
-      </span>
-      <span className="flex text-md">
-        <FormattedNumber number={transferInfo?.fee + BANDWIDTH_COST} />
-        {' '}
-        {AVAILABLE_TOKENS.TRX}
-      </span>
-    </div>
+    <span className="flex items-baseline gap-2">
+      {prevFee !== undefined && (
+        <span className="tabular text-subhead text-ds-text-tertiary line-through">
+          {formatAmount(prevFee)}
+        </span>
+      )}
+      <Amount
+        className="font-semibold text-ds-success"
+        tokenClassName="text-ds-success"
+        value={transferInfo.fee + BANDWIDTH_COST}
+        token={AVAILABLE_TOKENS.TRX}
+      />
+    </span>
   )
 }
+
+const fieldLabel = 'px-4 text-footnote font-medium uppercase tracking-wide text-ds-section-header'
 
 // Address input component
 function AddressInput({ form }: { form: UseFormReturn<FormFields> }) {
@@ -503,22 +510,25 @@ function AddressInput({ form }: { form: UseFormReturn<FormFields> }) {
     <FormField
       control={form.control}
       name="address"
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel className="text-lg primary-gradient">
+      render={({ field, fieldState }) => (
+        <FormItem className="space-y-1.5">
+          <FormLabel className={fieldLabel}>
             {t('transfer.sendTo')}
           </FormLabel>
           <FormControl>
             <div className="relative">
               <Input
                 {...field}
-                placeholder={t('transfer.address')}
-                className="h-14 bg-transparent pr-12 text-[12px] dark:border-white/40"
+                aria-invalid={!!fieldState.error}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={t('transfer.addressPlaceholder', 'TRON address (T...)')}
+                className="h-14 pr-14 font-mono text-subhead placeholder:font-sans placeholder:text-body"
               />
               <QrScannerButton
                 setValue={value => form.setValue('address', value)}
-                className="absolute top-1/2 -translate-y-1/2 right-1"
-                size={7}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2"
+                size={6}
               />
             </div>
           </FormControl>
@@ -542,21 +552,22 @@ const TokenAmountInput: React.FC<{
     <FormField
       control={form.control}
       name="amount"
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel className="text-lg primary-gradient">
+      render={({ field, fieldState }) => (
+        <FormItem className="space-y-1.5">
+          <FormLabel className={fieldLabel}>
             {t('transfer.amount')}
           </FormLabel>
           <FormControl>
             <div className="relative">
               <Input
-                className="bg-transparent h-14 text-lg dark:border-white/40 placeholder:text-sm"
+                className="tabular h-16 pr-40 text-title2 font-semibold placeholder:font-normal"
                 type="number"
                 min="0"
                 inputMode="decimal"
                 pattern="[0-9]*"
                 step="any"
-                placeholder="Amount"
+                placeholder="0"
+                aria-invalid={!!fieldState.error}
                 {...field}
                 // temporary
                 onFocus={(e) => {
@@ -569,19 +580,21 @@ const TokenAmountInput: React.FC<{
                   }
                 }}
               />
-              <div
-                className="absolute top-1/2 right-24 -translate-y-1/2 text-sm dark:text-white text-blue-500"
-                onClick={() => {
-                  form.setValue(
-                    'amount',
-                    balances[token as keyof typeof balances],
-                  )
-                }}
-              >
-                MAX
-              </div>
-
-              <div className="absolute top-1/2 right-3 -translate-y-1/2">
+              <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  className="h-8 rounded-full px-3 text-footnote"
+                  onClick={() => {
+                    form.setValue(
+                      'amount',
+                      balances[token as keyof typeof balances],
+                    )
+                  }}
+                >
+                  MAX
+                </Button>
                 <TokenPicker value={token} onValueChange={onTokenChange} />
               </div>
             </div>
@@ -617,36 +630,38 @@ const TransactionDrawer: React.FC<{
 
   return (
     <Drawer open={isOpen} onClose={onClose}>
-      <DrawerContent className="px-6 h-fit">
-        <DrawerHeader>
-          <DrawerTitle>{t('transfer.confirm')}</DrawerTitle>
+      <DrawerContent className="h-fit px-4 pb-[calc(var(--ds-safe-bottom)+16px)]">
+        <DrawerHeader className="pb-2">
+          <DrawerTitle className="text-center text-headline">{t('transfer.confirm')}</DrawerTitle>
         </DrawerHeader>
-        <div className="flex flex-col items-center">
-          <h2 className="text-2xl primary-gradient">{t('transfer.title')}</h2>
-          <h3 className="font-bold text-xl mt-2 space-x-2">
-            <span>{values?.amount}</span>
-            <span>{token}</span>
-          </h3>
-          <div className="flex flex-col items-center mt-12">
-            <TransactionAlert
-              title={t('transfer.from')}
-              description={walletAddress}
-            />
-            <LucideArrowDown className="my-4" />
-            <TransactionAlert
-              title={t('transfer.to')}
-              description={values?.address ?? ''}
-            />
-          </div>
+        <div className="flex flex-col items-center pb-6">
+          <p className="text-subhead text-ds-text-secondary">{t('transfer.title')}</p>
+          <Amount size="display" className="mt-1" value={values?.amount} token={token} />
         </div>
-        <DrawerFooter className="space-y-2 mt-10">
-          <ShinyButton
-            text={t('transfer.button.sign')}
-            onClick={onSign}
-            disabled={isSigning || !canSign}
+        <Section>
+          <Cell
+            before={<Wallet2 className="size-5 text-ds-text-secondary" />}
+            title={t('transfer.from')}
+            after={<span className="tabular font-mono text-subhead">{truncateString(walletAddress, 14)}</span>}
           />
+          <Cell
+            before={<ArrowDown className="size-5 text-ds-text-secondary" />}
+            title={t('transfer.to')}
+            after={<span className="tabular font-mono text-subhead text-ds-text">{truncateString(values?.address ?? '', 14)}</span>}
+          />
+        </Section>
+        <DrawerFooter className="mt-4 gap-2 px-0 pb-0">
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={onSign}
+            isLoading={isSigning}
+            disabled={!canSign}
+          >
+            {t('transfer.button.sign')}
+          </Button>
           <DrawerClose asChild>
-            <Button variant="outline" onClick={onClose}>
+            <Button variant="ghost" size="lg" onClick={onClose}>
               {t('transfer.button.reject')}
             </Button>
           </DrawerClose>
@@ -655,15 +670,3 @@ const TransactionDrawer: React.FC<{
     </Drawer>
   )
 }
-
-// Transaction alert component
-const TransactionAlert: React.FC<{ title: string, description: string }> = ({
-  title,
-  description,
-}) => (
-  <Alert>
-    <Wallet2 className="h-4 w-4" />
-    <AlertTitle>{title}</AlertTitle>
-    <AlertDescription>{truncateString(description, 14)}</AlertDescription>
-  </Alert>
-)

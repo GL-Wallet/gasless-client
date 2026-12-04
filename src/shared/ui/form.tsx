@@ -87,7 +87,7 @@ const FormLabel = React.forwardRef<
   return (
     <Label
       ref={ref}
-      className={cn(error && 'text-destructive', className)}
+      className={cn(error && 'text-ds-danger', className)}
       htmlFor={formItemId}
       {...props}
     />
@@ -152,7 +152,7 @@ const FormMessage = React.forwardRef<
     <p
       ref={ref}
       id={formMessageId}
-      className={cn('text-sm font-medium text-destructive', className)}
+      className={cn('flex items-start gap-1.5 px-1 text-footnote font-medium text-ds-danger', className)}
       {...props}
     >
       {/* temporary */}

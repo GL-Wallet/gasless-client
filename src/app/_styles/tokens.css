@@ -1,0 +1,105 @@
+/*
+ * Design tokens (spec 005).
+ *
+ * Inputs are only the plain CSS variables that the Telegram SDK binds
+ * (tma.js `themeParams.bindCssVars()` / `viewport.bindCssVars()`, SDK v1
+ * `bindThemeParamsCSSVars`): --tg-theme-*-color and --tg-viewport-*.
+ * Each has an iOS-default fallback so the browser dev mode and old clients work.
+ * Components read only the --ds-* tokens (and the shadcn aliases below).
+ */
+
+:root {
+  --ds-surface: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, var(--ds-fb-bg)));
+
+  /* Fallbacks for Telegram theme params (light). */
+  --ds-fb-bg: #ffffff;
+  --ds-fb-secondary-bg: #f2f2f7;
+  --ds-fb-text: #000000;
+  --ds-fb-hint: #8e8e93;
+  --ds-fb-link: #007aff;
+  --ds-fb-button: #007aff;
+  --ds-fb-button-text: #ffffff;
+  --ds-fb-separator: #c6c6c8;
+
+  /* Status colours: fixed, AA (>= 5.7:1) on surface and on their own tint. */
+  --ds-success: #116329;
+  --ds-warning: #7a5200;
+  --ds-danger: #b3141f;
+  --ds-danger-solid: #cf222e; /* white text 5.4:1 */
+  --ds-tint-amount: 12%;
+
+  --ds-e1: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.03);
+  --ds-e2: 0 8px 28px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06);
+}
+
+.dark {
+  --ds-fb-bg: #1c1c1e;
+  --ds-fb-secondary-bg: #000000;
+  --ds-fb-text: #ffffff;
+  --ds-fb-hint: #98989e;
+  --ds-fb-link: #3e88f7;
+  --ds-fb-button: #3e88f7;
+  --ds-fb-button-text: #ffffff;
+  --ds-fb-separator: #38383a;
+
+  --ds-success: #3fb950;
+  --ds-warning: #d29922;
+  --ds-danger: #ff7b72;
+  --ds-danger-solid: #da3633; /* white text 4.6:1 */
+  --ds-tint-amount: 16%;
+  /* Clients without section_bg_color send bg darker than secondary_bg in dark
+     mode; raise cards off the page instead of falling back to pure black. */
+  --ds-surface: var(--tg-theme-section-bg-color, color-mix(in srgb, var(--ds-text) 9%, var(--ds-bg)));
+
+  --ds-e1: none;
+  --ds-e2: 0 8px 28px rgb(0 0 0 / 0.5);
+}
+
+:root,
+.dark {
+  /* Semantic tokens. */
+  --ds-bg: var(--tg-theme-secondary-bg-color, var(--ds-fb-secondary-bg));
+  --ds-text: var(--tg-theme-text-color, var(--ds-fb-text));
+  --ds-hint: var(--tg-theme-hint-color, var(--ds-fb-hint));
+  /* Raw hint is 3.3:1 on white; mixing 25% towards text gives 5.4:1 (light) / 8:1 (dark). */
+  --ds-text-secondary: color-mix(in srgb, var(--tg-theme-subtitle-text-color, var(--ds-hint)) 75%, var(--ds-text));
+  --ds-text-tertiary: var(--ds-hint);
+  --ds-section-header: color-mix(in srgb, var(--tg-theme-section-header-text-color, var(--ds-hint)) 75%, var(--ds-text));
+  --ds-accent: var(--tg-theme-button-color, var(--ds-fb-button));
+  --ds-on-accent: var(--tg-theme-button-text-color, var(--ds-fb-button-text));
+  --ds-link: var(--tg-theme-accent-text-color, var(--tg-theme-link-color, var(--ds-fb-link)));
+  --ds-separator: var(--tg-theme-section-separator-color, var(--ds-fb-separator));
+  --ds-fill: color-mix(in srgb, var(--ds-text) 6%, transparent);
+  --ds-fill-strong: color-mix(in srgb, var(--ds-text) 10%, transparent);
+  --ds-accent-tint: color-mix(in srgb, var(--ds-accent) var(--ds-tint-amount), transparent);
+  --ds-success-bg: color-mix(in srgb, var(--ds-success) var(--ds-tint-amount), transparent);
+  --ds-warning-bg: color-mix(in srgb, var(--ds-warning) var(--ds-tint-amount), transparent);
+  --ds-danger-bg: color-mix(in srgb, var(--ds-danger) var(--ds-tint-amount), transparent);
+
+  /* Safe areas (Bot API 8+); env() fallback for browsers / older clients. */
+  --ds-safe-top: max(var(--tg-viewport-safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
+  --ds-safe-bottom: max(var(--tg-viewport-safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
+  --ds-content-safe-top: var(--tg-viewport-content-safe-area-inset-top, 0px);
+
+  /* shadcn aliases: unmigrated screens follow the Telegram theme too. */
+  --background: var(--ds-bg);
+  --foreground: var(--ds-text);
+  --card: var(--ds-surface);
+  --card-foreground: var(--ds-text);
+  --popover: var(--ds-surface);
+  --popover-foreground: var(--ds-text);
+  --primary: var(--ds-accent);
+  --primary-foreground: var(--ds-on-accent);
+  --secondary: var(--ds-fill-strong);
+  --secondary-foreground: var(--ds-text);
+  --muted: var(--ds-fill);
+  --muted-foreground: var(--ds-text-secondary);
+  --accent: var(--ds-fill);
+  --accent-foreground: var(--ds-text);
+  --destructive: var(--ds-danger-solid);
+  --destructive-foreground: #ffffff;
+  --border: var(--ds-separator);
+  --input: var(--ds-separator);
+  --ring: var(--ds-accent);
+  --radius: 0.75rem;
+}

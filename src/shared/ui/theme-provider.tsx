@@ -1,73 +1,28 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import type { ColorScheme } from '@/shared/lib/telegram-theme'
+import { useTelegramColorScheme } from '@/shared/lib/telegram-theme'
+import { createContext, useContext, useMemo } from 'react'
 
-type Theme = 'dark' | 'light' | 'system'
-
-interface ThemeProviderProps {
-  children: React.ReactNode
-  defaultTheme?: Theme
-  storageKey?: string
-}
-
+/**
+ * The theme follows Telegram (themeParams) or, outside Telegram, the system
+ * setting. There is no in-app toggle any more (spec 005).
+ */
 interface ThemeProviderState {
-  theme: Theme
-  setTheme: (theme: Theme) => void
+  theme: ColorScheme
 }
 
-const initialState: ThemeProviderState = {
-  theme: 'system',
-  setTheme: () => null,
-}
+const ThemeProviderContext = createContext<ThemeProviderState>({ theme: 'light' })
 
-const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
-
-export function ThemeProvider({
-  children,
-  defaultTheme = 'dark',
-  storageKey = 'vite-ui-theme',
-  ...props
-}: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme,
-  )
-
-  useEffect(() => {
-    const root = window.document.documentElement
-
-    root.classList.remove('light', 'dark')
-
-    if (theme === 'system') {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-        .matches
-        ? 'dark'
-        : 'light'
-
-      root.classList.add(systemTheme)
-      return
-    }
-
-    root.classList.add(theme)
-  }, [theme])
-
-  const value = {
-    theme,
-    setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme)
-      setTheme(theme)
-    },
-  }
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const theme = useTelegramColorScheme()
+  const value = useMemo(() => ({ theme }), [theme])
 
   return (
-    <ThemeProviderContext.Provider {...props} value={value}>
+    <ThemeProviderContext.Provider value={value}>
       {children}
     </ThemeProviderContext.Provider>
   )
 }
 
 export function useTheme() {
-  const context = useContext(ThemeProviderContext)
-
-  if (context === undefined)
-    throw new Error('useTheme must be used within a ThemeProvider')
-
-  return context
+  return useContext(ThemeProviderContext)
 }

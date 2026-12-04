@@ -1,169 +1,66 @@
-import type { MouseEvent } from 'react'
+import type { LucideIcon } from 'lucide-react'
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { useWallet } from '@/entities/wallet'
 import { ROUTES } from '@/shared/constants/routes'
-
-import AnimatedShinyText from '@/shared/magicui/animated-shiny-text'
-import BoxReveal from '@/shared/magicui/box-reveal'
-import ShinyButton from '@/shared/magicui/shiny-button'
+import { Button } from '@/shared/ui/button'
+import { Coins, Gift, Zap } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import Stories from 'react-insta-stories'
 import { navigate } from 'wouter/use-browser-location'
 
-function FirstStory() {
-  const { t } = useTranslation()
+const features: { key: 'second' | 'third' | 'fourth', Icon: LucideIcon, tile: string }[] = [
+  { key: 'second', Icon: Zap, tile: 'bg-[#ff9500]' },
+  { key: 'third', Icon: Coins, tile: 'bg-[#34c759]' },
+  { key: 'fourth', Icon: Gift, tile: 'bg-[#5856d6]' },
+]
 
-  return (
-    <div className="flex-1 flex flex-col pt-28 items-center space-y-8">
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <h1 className="text-4xl font-semibold primary-gradient">
-          {t('onBoarding.story.first.title')}
-        </h1>
-      </BoxReveal>
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <AnimatedShinyText className="inline-block pr-8 text-xl transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-          {t('onBoarding.story.first.description')}
-        </AnimatedShinyText>
-      </BoxReveal>
-    </div>
-  )
+/** Strip the leading emoji the story texts carry. */
+function plain(text: string) {
+  return text.replace(/^\P{L}+/u, '')
 }
 
-function SecondStory() {
-  const { t } = useTranslation()
-
-  return (
-    <div className="h-full w-full flex flex-col pt-28 space-y-8">
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <h1 className="text-4xl font-semibold primary-gradient">
-          {' '}
-          {t('onBoarding.story.second.title')}
-        </h1>
-      </BoxReveal>
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <AnimatedShinyText className="inline-block pr-8 text-xl transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-          {t('onBoarding.story.second.description')}
-        </AnimatedShinyText>
-      </BoxReveal>
-    </div>
-  )
-}
-
-function ThirdStory() {
-  const { t } = useTranslation()
-
-  return (
-    <div className="h-full w-full flex flex-col pt-28 space-y-8">
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <h1 className="text-3xl font-semibold primary-gradient">
-          {t('onBoarding.story.third.title')}
-        </h1>
-      </BoxReveal>
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <AnimatedShinyText className="inline-block pr-8 text-xl transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-          {t('onBoarding.story.third.description')}
-        </AnimatedShinyText>
-      </BoxReveal>
-    </div>
-  )
-}
-
-function FourthStory() {
-  const { t } = useTranslation()
-
-  return (
-    <div className="h-full w-full flex flex-col pt-28 space-y-8">
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <h1 className="text-4xl font-semibold primary-gradient">
-          {t('onBoarding.story.fourth.title')}
-        </h1>
-      </BoxReveal>
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <AnimatedShinyText className="inline-block pr-8 text-xl transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-          {t('onBoarding.story.fourth.description')}
-        </AnimatedShinyText>
-      </BoxReveal>
-    </div>
-  )
-}
-
-function FifthStory() {
+/**
+ * One screen instead of five auto-advancing stories (spec 005 prototype):
+ * the promise, three reasons, one primary action. Same keys and the same
+ * continue logic as the last story had.
+ */
+export function OnboardingPage() {
   const wallet = useWallet()
-  const updateAppSettings = useAppSettingsStore(
-    store => store.updateSettings,
-  )
-
+  const updateAppSettings = useAppSettingsStore(store => store.updateSettings)
   const { t } = useTranslation()
 
-  const handleContinue = (e: MouseEvent) => {
-    e.stopPropagation()
-
+  const handleContinue = () => {
     navigate(wallet ? ROUTES.HOME : ROUTES.WALLET_SETUP)
     updateAppSettings({ isNewest: false })
   }
 
   return (
-    <div className="h-full w-full flex flex-col justify-between pt-28">
-      <div className="space-y-8">
-        <BoxReveal boxColor="#37373790" duration={0.5}>
-          <h1 className="text-4xl font-semibold primary-gradient">
-            {t('onBoarding.story.fifth.title')}
-          </h1>
-        </BoxReveal>
+    <div className="flex flex-1 flex-col">
+      <div className="flex grow flex-col justify-center">
+        <h1 className="text-title1 text-ds-text">{t('onBoarding.story.first.title')}</h1>
+        <p className="mt-2 text-body text-ds-text-secondary">
+          {t('onBoarding.tagline', 'A TRON wallet for USDT, right inside Telegram.')}
+        </p>
 
-        <BoxReveal boxColor="#37373790" duration={0.5}>
-          <AnimatedShinyText className="inline-block pr-8 text-xl transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-            {t('onBoarding.story.fifth.description')}
-          </AnimatedShinyText>
-        </BoxReveal>
+        <ul className="mt-8 space-y-5">
+          {features.map(({ key, Icon, tile }) => (
+            <li key={key} className="flex gap-4">
+              <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl text-white ${tile}`}>
+                <Icon className="size-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-headline text-ds-text">{t(`onBoarding.story.${key}.title`)}</span>
+                <span className="mt-0.5 block text-subhead text-ds-text-secondary">
+                  {plain(t(`onBoarding.story.${key}.description`))}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <ShinyButton
-        text={t('onBoarding.story.fifth.button')}
-        onClick={handleContinue}
-        className="w-full"
-        style={{ zIndex: 1000 }}
-      />
+      <Button variant="primary" size="lg" className="w-full" onClick={handleContinue}>
+        {t('onBoarding.story.fifth.button')}
+      </Button>
     </div>
-  )
-}
-
-const stories = [
-  {
-    content: FirstStory,
-  },
-  {
-    content: SecondStory,
-  },
-  {
-    content: ThirdStory,
-  },
-  {
-    content: FourthStory,
-  },
-  {
-    duration: 25000,
-    content: FifthStory,
-  },
-]
-
-export function OnboardingPage() {
-  return (
-    <Stories
-      loop
-      stories={stories}
-      defaultInterval={5000}
-      height="100%"
-      width="100%"
-      storyContainerStyles={{
-        background: 'none',
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        bottom: 0,
-        right: 0,
-        padding: '16px 24px 44px 24px',
-      }}
-    />
   )
 }

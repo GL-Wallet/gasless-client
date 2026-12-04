@@ -14,8 +14,8 @@ interface TokenPickerProps {
 export function TokenPicker({ value, onValueChange }: TokenPickerProps) {
   return (
     <Select defaultValue={value} onValueChange={onValueChange}>
-      <SelectTrigger className="w-fit bg-transparent px-2 h-9 dark:border-white/40">
-        <span className="text-sm text-muted-foreground">{value}</span>
+      <SelectTrigger className="h-8 w-fit gap-1 rounded-full border-0 bg-ds-fill-strong px-3 text-footnote font-semibold text-ds-text focus:ring-0 focus:ring-offset-0">
+        <span>{value}</span>
       </SelectTrigger>
       <SelectContent>
         {Object.values(AVAILABLE_TOKENS).map((token, idx) => (
