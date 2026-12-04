@@ -6,13 +6,13 @@ import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { getErrorInfo } from '@/shared/lib/api-error'
 import { SPRING } from '@/shared/lib/motion'
 import { hapticNotify, useMainButton } from '@/shared/lib/telegram'
+import { PillActions } from '@/shared/ui/bottom-actions'
 import { ErrorState } from '@/shared/ui/error-state'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { AmountDisplay } from '@/shared/ui/walt'
 import { formatToken } from '@/widgets/wallet-home'
 import NumberFlow from '@number-flow/react'
 import { Button, ButtonCell, Caption, Section, Spinner, Subheadline, Title } from '@telegram-apps/telegram-ui'
-import { Save } from 'lucide-react'
 import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -359,17 +359,10 @@ export function CreateBatch({ id, txs }: BatchProps) {
             </Subheadline>
           </div>
           {!listSaved && (
-            <Button
-              mode="bezeled"
-              size="l"
-              stretched
-              className="!rounded-pill"
-              data-testid="batch-done-save"
-              before={<Save className="size-5" aria-hidden />}
-              onClick={() => void saveDoneList()}
-            >
-              {t('payroll.rows.save', 'Save as payroll list')}
-            </Button>
+            // The shared secondary pill (same as every other secondary action).
+            <div data-testid="batch-done-save">
+              <PillActions secondary={{ label: t('payroll.rows.save', 'Save as payroll list'), onClick: () => void saveDoneList() }} />
+            </div>
           )}
           {!native && (
             <Button mode="filled" size="l" stretched onClick={goToList}>
