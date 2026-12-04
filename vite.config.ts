@@ -85,7 +85,8 @@ export default defineConfig(({ mode }) => {
       devInitData(devEnv, isBrowserMode && !isLocalTg),
       devApiGuard(devEnv, isBrowserMode, process.env.VITE_API_BASE_URL),
 
-      vitePluginCacheBuster(),
+      // Writes public/RELEASE on every start; mock servers (preview hub) must not dirty worktrees.
+      ...(isMock ? [] : [vitePluginCacheBuster()]),
 
       sentryVitePlugin({
         authToken: process.env.SENTRY_AUTH_TOKEN,
