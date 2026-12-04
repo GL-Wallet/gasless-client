@@ -1,17 +1,12 @@
 import { WalletSwitcher } from '@/features/wallet-switcher'
-import { Text } from '@telegram-apps/telegram-ui'
-import { useTranslation } from 'react-i18next'
 
 /**
- * The label above the Home balance (owner decision): no wallet pill. One
- * wallet: "Total Balance" (17 regular, owner reference). Two or more: ui/own-wallet's WalletLabelPicker,
- * the active wallet's name with a chevron that opens the Wallets sheet.
+ * The label above the Home balance (owner 2026-12-04, KEEP U7): no wallet pill
+ * and no "Total Balance": ALWAYS the active wallet's name with a chevron
+ * ("Main ⌄"), even with one wallet. It opens the Wallets sheet (the list,
+ * "Add or import wallet", "Connect a wallet"). Hiding the balance stays a tap
+ * on the number, never on this label.
  */
 export function WalletLabel() {
-  const { t } = useTranslation()
-  return (
-    <WalletSwitcher>
-      <Text className="text-ds-text">{t('wallet.balance.totalTitle', 'Total Balance')}</Text>
-    </WalletSwitcher>
-  )
+  return <WalletSwitcher className="!text-ds-text" />
 }
