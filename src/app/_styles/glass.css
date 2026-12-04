@@ -144,8 +144,12 @@ html[data-perf="low"] [data-tabbar] [role="list"] { background: var(--glass-soli
   --fs-inset: 10px;
   left: var(--fs-inset) !important;
   right: var(--fs-inset) !important;
-  bottom: calc(var(--ds-safe-bottom, 0px) + var(--fs-inset)) !important;
-  max-height: calc(100% - var(--ds-safe-top, 0px) - var(--ds-safe-bottom, 0px) - 2 * var(--fs-inset) - 16px) !important;
+  /* iOS floating-sheet style (owner 2026-12-04: "too high over the edge"): the sheet sits
+     8 pt above the screen edge, over the home-indicator zone; its own padding keeps the
+     content clear of the indicator instead of lifting the whole sheet by the safe area. */
+  bottom: 8px !important;
+  padding-bottom: max(0px, calc(var(--ds-safe-bottom, 0px) - 18px));
+  max-height: calc(100% - var(--ds-safe-top, 0px) - 8px - 16px) !important;
   border-radius: var(--r-sheet) !important;
   overflow: hidden;
   box-shadow: var(--glass-shadow);
@@ -178,7 +182,7 @@ html.dark .ds-floating-sheet {
 .ds-floating-sheet::after { display: none !important; }
 /* Closed: off screen past the inset and the safe area (vaul's 100% would leave a strip). */
 .ds-floating-sheet[vaul-drawer-direction="bottom"]:not([vaul-drawer-visible="true"]) {
-  transform: translate3d(0, calc(100% + var(--fs-inset) + var(--ds-safe-bottom, 0px) + 24px), 0);
+  transform: translate3d(0, calc(100% + 8px + 24px), 0);
 }
 html.dark .ds-floating-sheet { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1), var(--glass-shadow); }
 @media (min-width: 520px) {
