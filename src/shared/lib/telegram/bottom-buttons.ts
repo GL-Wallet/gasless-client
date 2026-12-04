@@ -1,4 +1,4 @@
-import { mainButton, secondaryButton, useSignal } from '@tma.js/sdk-react'
+import { mainButton, secondaryButton, themeParams, useSignal } from '@tma.js/sdk-react'
 import { useEffect, useRef } from 'react'
 import { hapticImpact } from './haptics'
 import { safe } from './safe'
@@ -13,6 +13,44 @@ export interface BottomButtonParams {
   /** Default true. */
   visible?: boolean
   shine?: boolean
+}
+
+type Hex = `#${string}`
+
+function mix(a: Hex, b: Hex, amount: number): Hex {
+  const pa = [1, 3, 5].map(i => Number.parseInt(a.slice(i, i + 2), 16))
+  const pb = [1, 3, 5].map(i => Number.parseInt(b.slice(i, i + 2), 16))
+  return `#${pa.map((v, i) => Math.round(v + (pb[i] - v) * amount).toString(16).padStart(2, '0')).join('')}`
+}
+
+/**
+ * The section surface as an RGB value (the native button needs a colour, not a
+ * CSS variable): section_bg, else the --ds-surface fallback (text mixed 9% into
+ * the page in dark, white in light). Never pure black on the grey page.
+ */
+function surfaceColor(): Hex | undefined {
+  const section = themeParams.sectionBgColor() as Hex | undefined
+  if (section)
+    return section
+  const page = (themeParams.secondaryBgColor() ?? themeParams.bgColor()) as Hex | undefined
+  const text = themeParams.textColor() as Hex | undefined
+  if (!page || !text)
+    return undefined
+  return themeParams.isDark() ? mix(page, text, 0.09) : '#ffffff'
+}
+
+/**
+ * Colours per state (Walt ref-08): enabled main = accent; disabled main = a
+ * neutral surface with a grey label ("waiting", not "broken": a dimmed accent
+ * read as a fault); secondary = accent label on the surface.
+ */
+function buttonColors(which: 'mainButton' | 'secondaryButton', enabled: boolean): { bgColor?: Hex, textColor?: Hex } {
+  const surface = surfaceColor()
+  if (which === 'secondaryButton')
+    return { bgColor: surface, textColor: (themeParams.linkColor() ?? themeParams.buttonColor()) as Hex | undefined }
+  if (!enabled)
+    return { bgColor: surface, textColor: themeParams.hintColor() as Hex | undefined }
+  return { bgColor: themeParams.buttonColor() as Hex | undefined, textColor: themeParams.buttonTextColor() as Hex | undefined }
 }
 
 type AnyBottomButton = typeof mainButton | typeof secondaryButton
@@ -34,7 +72,7 @@ const RELABEL_COOLDOWN_MS = 700
  * Pass `null` to hide the button. The button is hidden when the screen unmounts.
  * Only one screen at a time should drive each button.
  */
-function useBottomButton(button: AnyBottomButton, label: string, params: BottomButtonParams | null): boolean {
+function useBottomButton(button: AnyBottomButton, label: 'mainButton' | 'secondaryButton', params: BottomButtonParams | null): boolean {
   const isMounted = useSignal(button.isMounted)
   const latest = useRef(params)
   latest.current = params
@@ -73,9 +111,11 @@ function useBottomButton(button: AnyBottomButton, label: string, params: BottomB
     prevText.current = text
   }, [text])
 
+  const isDark = useSignal(themeParams.isDark)
   useEffect(() => {
     if (!isMounted)
       return
+    const colors = buttonColors(label, enabled || loading)
     safe(`${label} setParams`, () => button.setParams({
       text: text || ' ',
       isVisible: visible,
@@ -84,8 +124,10 @@ function useBottomButton(button: AnyBottomButton, label: string, params: BottomB
       isEnabled: enabled || loading,
       isLoaderVisible: loading,
       hasShineEffect: shine,
+      ...(colors.bgColor && { bgColor: colors.bgColor }),
+      ...(colors.textColor && { textColor: colors.textColor }),
     }))
-  }, [button, isMounted, label, text, visible, enabled, loading, shine])
+  }, [button, isMounted, label, text, visible, enabled, loading, shine, isDark])
 
   useEffect(() => () => {
     safe(`${label} hide`, () => button.setParams({ isVisible: false, isLoaderVisible: false }))
