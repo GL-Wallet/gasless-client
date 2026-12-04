@@ -1,0 +1,382 @@
+{
+  "onboarding.welcome.title": {
+    "en": "Send USDT on TRON in Telegram",
+    "ru": "Отправляйте USDT в сети TRON прямо в Telegram",
+    "uk": "Надсилайте USDT у мережі TRON просто в Telegram"
+  },
+  "onboarding.welcome.lead": {
+    "en": "Fee about $1, no hidden costs. Only you hold the keys.",
+    "ru": "Комиссия около $1, без скрытых платежей. Ключи есть только у вас.",
+    "uk": "Комісія близько $1, без прихованих платежів. Ключі є лише у вас."
+  },
+  "onboarding.welcome.start": {
+    "en": "Get started",
+    "ru": "Начать",
+    "uk": "Почати"
+  },
+  "onboarding.welcome.continue": {
+    "en": "Continue",
+    "ru": "Продолжить",
+    "uk": "Продовжити"
+  },
+  "onboarding.welcome.terms": {
+    "en": "By continuing, you agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>.",
+    "ru": "Продолжая, вы принимаете <terms>Условия использования</terms> и <privacy>Политику конфиденциальности</privacy>.",
+    "uk": "Продовжуючи, ви приймаєте <terms>Умови використання</terms> та <privacy>Політику конфіденційності</privacy>."
+  },
+  "onboarding.choose.title": {
+    "en": "Your own TRON wallet",
+    "ru": "Ваш собственный TRON-кошелёк",
+    "uk": "Ваш власний TRON-гаманець"
+  },
+  "onboarding.choose.lead": {
+    "en": "Create a new TRON address. Only you hold its keys.",
+    "ru": "Создайте новый TRON-адрес. Ключи от него будут только у вас.",
+    "uk": "Створіть нову TRON-адресу. Ключі від неї будуть лише у вас."
+  },
+  "onboarding.choose.existing": {
+    "en": "Already have a wallet?",
+    "ru": "Уже есть кошелёк?",
+    "uk": "Вже маєте гаманець?"
+  },
+  "onboarding.choose.import": {
+    "en": "Import a wallet",
+    "ru": "Импортировать кошелёк",
+    "uk": "Імпортувати гаманець"
+  },
+  "onboarding.choose.importFacts": {
+    "en": "12-word recovery phrase",
+    "ru": "Фраза восстановления из 12 слов",
+    "uk": "Фраза відновлення з 12 слів"
+  },
+  "onboarding.choose.connect": {
+    "en": "Connect wallet",
+    "ru": "Подключить кошелёк",
+    "uk": "Підключити гаманець"
+  },
+  "onboarding.choose.connectFacts": {
+    "en": "Keep your keys in your own wallet",
+    "ru": "Ключи остаются в вашем кошельке",
+    "uk": "Ключі залишаються у вашому гаманці"
+  },
+  "onboarding.choose.create": {
+    "en": "Create new wallet",
+    "ru": "Создать новый кошелёк",
+    "uk": "Створити новий гаманець"
+  },
+  "onboarding.passcode.intro.title": {
+    "en": "Protect your wallet with a passcode",
+    "ru": "Защитите кошелёк код-паролем",
+    "uk": "Захистіть гаманець код-паролем"
+  },
+  "onboarding.passcode.intro.lead": {
+    "en": "You’ll enter it to open Gasless and to approve every transfer.",
+    "ru": "Он понадобится, чтобы открыть Gasless и подтвердить каждый перевод.",
+    "uk": "Він знадобиться, щоб відкрити Gasless і підтвердити кожен переказ."
+  },
+  "onboarding.passcode.intro.hint": {
+    "en": "Forgot it? You can restore the wallet with its recovery phrase.",
+    "ru": "Забыли код? Кошелёк можно восстановить по фразе восстановления.",
+    "uk": "Забули код? Гаманець можна відновити за фразою відновлення."
+  },
+  "onboarding.passcode.intro.button": {
+    "en": "Set passcode",
+    "ru": "Задать код-пароль",
+    "uk": "Задати код-пароль"
+  },
+  "onboarding.passcode.create.title": {
+    "en": "Create a passcode",
+    "ru": "Придумайте код-пароль",
+    "uk": "Придумайте код-пароль"
+  },
+  "onboarding.passcode.create.lead": {
+    "en": "Enter {{count}} digits.",
+    "ru": "Введите {{count}} цифр.",
+    "uk": "Введіть {{count}} цифр."
+  },
+  "onboarding.passcode.confirm.title": {
+    "en": "Repeat the passcode",
+    "ru": "Повторите код-пароль",
+    "uk": "Повторіть код-пароль"
+  },
+  "onboarding.passcode.confirm.lead": {
+    "en": "Enter the same {{count}} digits again.",
+    "ru": "Введите те же {{count}} цифр ещё раз.",
+    "uk": "Введіть ті самі {{count}} цифр ще раз."
+  },
+  "onboarding.passcode.mismatch": {
+    "en": "Passcodes didn’t match. Try again.",
+    "ru": "Коды не совпали. Попробуйте ещё раз.",
+    "uk": "Коди не збіглися. Спробуйте ще раз."
+  },
+  "onboarding.biometry.title.face": {
+    "en": "Turn on Face ID",
+    "ru": "Включите Face ID",
+    "uk": "Увімкніть Face ID"
+  },
+  "onboarding.biometry.title.finger": {
+    "en": "Turn on fingerprint",
+    "ru": "Включите вход по отпечатку",
+    "uk": "Увімкніть вхід за відбитком"
+  },
+  "onboarding.biometry.title.other": {
+    "en": "Turn on biometrics",
+    "ru": "Включите биометрию",
+    "uk": "Увімкніть біометрію"
+  },
+  "onboarding.biometry.lead": {
+    "en": "Open the wallet and approve transfers without typing the passcode.",
+    "ru": "Открывайте кошелёк и подтверждайте переводы без ввода кода.",
+    "uk": "Відкривайте гаманець і підтверджуйте перекази без введення коду."
+  },
+  "onboarding.biometry.later": {
+    "en": "Maybe later",
+    "ru": "Не сейчас",
+    "uk": "Не зараз"
+  },
+  "onboarding.biometry.denied": {
+    "en": "Telegram couldn’t turn it on. Allow biometrics for Telegram in your phone’s settings, or continue with the passcode.",
+    "ru": "Telegram не смог это включить. Разрешите Telegram биометрию в настройках телефона или продолжайте с кодом.",
+    "uk": "Telegram не зміг це увімкнути. Дозвольте Telegram біометрію в налаштуваннях телефона або продовжуйте з кодом."
+  },
+  "onboarding.biometry.reason": {
+    "en": "Unlock your Gasless wallet",
+    "ru": "Разблокировать кошелёк Gasless",
+    "uk": "Розблокувати гаманець Gasless"
+  },
+  "onboarding.seed.words": {
+    "en": "Recovery phrase, {{count}} words",
+    "ru": "Фраза восстановления, слов: {{count}}",
+    "uk": "Фраза відновлення, слів: {{count}}"
+  },
+  "onboarding.seed.later": {
+    "en": "Back up later",
+    "ru": "Сохранить позже",
+    "uk": "Зберегти пізніше"
+  },
+  "onboarding.seed.laterTitle": {
+    "en": "Back up later?",
+    "ru": "Сохранить позже?",
+    "uk": "Зберегти пізніше?"
+  },
+  "onboarding.seed.laterText": {
+    "en": "If you lose this phone or your Telegram account before you back up, the money in this wallet is gone. We’ll remind you on Home.",
+    "ru": "Если до сохранения вы потеряете телефон или аккаунт Telegram, деньги в этом кошельке пропадут. Мы напомним на главном экране.",
+    "uk": "Якщо до збереження ви втратите телефон чи акаунт Telegram, гроші в цьому гаманці зникнуть. Ми нагадаємо на головному екрані."
+  },
+  "onboarding.seed.backUpNow": {
+    "en": "Back up now",
+    "ru": "Сохранить сейчас",
+    "uk": "Зберегти зараз"
+  },
+  "onboarding.seed.laterConfirm": {
+    "en": "Remind me later",
+    "ru": "Напомнить позже",
+    "uk": "Нагадати пізніше"
+  },
+  "onboarding.seed.showAgain": {
+    "en": "Show the words again",
+    "ru": "Показать слова ещё раз",
+    "uk": "Показати слова ще раз"
+  },
+  "onboarding.seed.check": {
+    "en": "Words to check",
+    "ru": "Слова для проверки",
+    "uk": "Слова для перевірки"
+  },
+  "onboarding.import.lead": {
+    "en": "Your 12-word recovery phrase brings the same address and funds here.",
+    "ru": "Фраза восстановления из 12 слов перенесёт сюда тот же адрес и средства.",
+    "uk": "Фраза відновлення з 12 слів перенесе сюди ту саму адресу й кошти."
+  },
+  "onboarding.import.placeholder": {
+    "en": "Enter or paste 12 words",
+    "ru": "Введите или вставьте 12 слов",
+    "uk": "Введіть або вставте 12 слів"
+  },
+  "onboarding.import.count": {
+    "en": "{{count}} of 12 words",
+    "ru": "{{count}} из 12 слов",
+    "uk": "{{count}} з 12 слів"
+  },
+  "onboarding.import.paste": {
+    "en": "Paste",
+    "ru": "Вставить",
+    "uk": "Вставити"
+  },
+  "onboarding.import.pasteFailed": {
+    "en": "Couldn’t read the clipboard. Press and hold the field, then tap Paste.",
+    "ru": "Не удалось прочитать буфер обмена. Нажмите и удерживайте поле, затем выберите «Вставить».",
+    "uk": "Не вдалося прочитати буфер обміну. Натисніть і утримуйте поле, потім виберіть «Вставити»."
+  },
+  "onboarding.import.scan": {
+    "en": "Scan QR code",
+    "ru": "Сканировать QR-код",
+    "uk": "Сканувати QR-код"
+  },
+  "onboarding.import.suggestions": {
+    "en": "Suggestions",
+    "ru": "Подсказки",
+    "uk": "Підказки"
+  },
+  "onboarding.import.unknownWord": {
+    "en": "Word #{{number}} “{{word}}” isn’t a recovery phrase word. Check the spelling.",
+    "ru": "Слово №{{number}} «{{word}}» не из фразы восстановления. Проверьте написание.",
+    "uk": "Слово №{{number}} «{{word}}» не з фрази відновлення. Перевірте написання."
+  },
+  "onboarding.import.tooMany": {
+    "en": "Use exactly 12 words. This has {{count}}.",
+    "ru": "Нужно ровно 12 слов, а здесь {{count}}.",
+    "uk": "Потрібно рівно 12 слів, а тут {{count}}."
+  },
+  "onboarding.import.tooFew": {
+    "en": "Use exactly 12 words. This has {{count}}.",
+    "ru": "Нужно ровно 12 слов, а здесь {{count}}.",
+    "uk": "Потрібно рівно 12 слів, а тут {{count}}."
+  },
+  "onboarding.import.checksum": {
+    "en": "These 12 words don’t make a valid phrase. Check the spelling and the order.",
+    "ru": "Эти 12 слов не образуют верную фразу. Проверьте написание и порядок.",
+    "uk": "Ці 12 слів не утворюють правильну фразу. Перевірте написання й порядок."
+  },
+  "onboarding.import.button": {
+    "en": "Import wallet",
+    "ru": "Импортировать кошелёк",
+    "uk": "Імпортувати гаманець"
+  },
+  "addToHome.title": {
+    "en": "Open Gasless in one tap",
+    "ru": "Открывайте Gasless в одно касание",
+    "uk": "Відкривайте Gasless одним дотиком"
+  },
+  "addToHome.text": {
+    "en": "Open your wallet straight from your home screen, no chat needed.",
+    "ru": "Открывайте кошелёк прямо с главного экрана, без поиска чата.",
+    "uk": "Відкривайте гаманець просто з головного екрана, без пошуку чату."
+  },
+  "addToHome.add": {
+    "en": "Add to Home Screen",
+    "ru": "На экран «Домой»",
+    "uk": "На головний екран"
+  },
+  "addToHome.notNow": {
+    "en": "Not now",
+    "ru": "Не сейчас",
+    "uk": "Не зараз"
+  },
+  "addToHome.cardText": {
+    "en": "Add it to your home screen.",
+    "ru": "Добавьте его на главный экран.",
+    "uk": "Додайте його на головний екран."
+  },
+  "addToHome.hide": {
+    "en": "Hide",
+    "ru": "Скрыть",
+    "uk": "Сховати"
+  },
+  "keypad.label": {
+    "en": "Number pad",
+    "ru": "Цифровая клавиатура",
+    "uk": "Цифрова клавіатура"
+  },
+  "keypad.backspace": {
+    "en": "Delete",
+    "ru": "Удалить",
+    "uk": "Видалити"
+  },
+  "keypad.decimal": {
+    "en": "Decimal separator",
+    "ru": "Десятичный разделитель",
+    "uk": "Десятковий роздільник"
+  },
+  "keypad.dots": {
+    "en": "{{filled}} of {{length}} digits entered",
+    "ru": "Введено цифр: {{filled}} из {{length}}",
+    "uk": "Введено цифр: {{filled}} з {{length}}"
+  },
+  "onboarding.seed.continue": {
+    "en": "Continue",
+    "ru": "Продолжить",
+    "uk": "Продовжити"
+  },
+  "onboarding.seed.wrong": {
+    "en": "Not word #{{number}}. Check your note.",
+    "ru": "Это не слово №{{number}}. Сверьтесь с записью.",
+    "uk": "Це не слово №{{number}}. Звіртеся із записом."
+  },
+  "onboarding.import.hint": {
+    "en": "Type your phrase only here. Never share it with anyone.",
+    "ru": "Вводите фразу только здесь. Никогда никому её не сообщайте.",
+    "uk": "Вводьте фразу лише тут. Ніколи нікому її не повідомляйте."
+  },
+  "addToHome.addShort": {
+    "en": "Add",
+    "ru": "Добавить",
+    "uk": "Додати"
+  },
+  "onboarding.import.ready": {
+    "en": "Phrase looks valid.",
+    "ru": "Фраза выглядит верной.",
+    "uk": "Фраза виглядає правильною."
+  },
+  "onboarding.seed.copyOff": {
+    "en": "Copying is off for safety",
+    "ru": "Копирование отключено для безопасности",
+    "uk": "Копіювання вимкнено для безпеки"
+  },
+  "onboarding.seed.doneTitle": {
+    "en": "Phrase backed up",
+    "ru": "Фраза сохранена",
+    "uk": "Фразу збережено"
+  },
+  "onboarding.seed.doneLead": {
+    "en": "Keep the paper somewhere safe and private.",
+    "ru": "Храните листок в надёжном месте, подальше от чужих глаз.",
+    "uk": "Зберігайте папірець у надійному місці, подалі від чужих очей."
+  },
+  "onboarding.seed.gotIt": {
+    "en": "Got it",
+    "ru": "Понятно",
+    "uk": "Зрозуміло"
+  },
+  "onboarding.seed.hint": {
+    "en": "Paper only. Never share it.",
+    "ru": "Только на бумаге. Никому не показывайте.",
+    "uk": "Лише на папері. Нікому не показуйте."
+  },
+  "onboarding.seed.lead": {
+    "en": "The only way to restore your wallet.",
+    "ru": "Единственный способ восстановить кошелёк.",
+    "uk": "Єдиний спосіб відновити гаманець."
+  },
+  "onboarding.seed.tapToReveal": {
+    "en": "Tap to reveal",
+    "ru": "Нажмите, чтобы показать",
+    "uk": "Натисніть, щоб показати"
+  },
+  "onboarding.seed.why": {
+    "en": "Why?",
+    "ru": "Почему?",
+    "uk": "Чому?"
+  },
+  "onboarding.seed.whyTitle": {
+    "en": "Keep your phrase safe",
+    "ru": "Берегите фразу",
+    "uk": "Бережіть фразу"
+  },
+  "onboarding.seed.tip.paper": {
+    "en": "Write it on paper, in this order.",
+    "ru": "Запишите её на бумаге, в этом порядке.",
+    "uk": "Запишіть її на папері, у цьому порядку."
+  },
+  "onboarding.seed.tip.noShare": {
+    "en": "Never share it. Whoever has it owns the funds.",
+    "ru": "Никому её не сообщайте: у кого фраза, у того и деньги.",
+    "uk": "Нікому її не повідомляйте: у кого фраза, у того й гроші."
+  },
+  "onboarding.seed.tip.noRecovery": {
+    "en": "If it’s lost, no one can restore it, us included.",
+    "ru": "Если она потеряется, её никто не восстановит, даже мы.",
+    "uk": "Якщо вона загубиться, її ніхто не відновить, навіть ми."
+  }
+}
