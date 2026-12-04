@@ -22,7 +22,8 @@ import { ArrowDown, ArrowLeftRight, ArrowUp, Gift, Link2, LoaderCircle, Plus } f
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
-import { coinTransitionName, formatToken, formatUsd, TOKENS, useExchangeAddress, useRecentActivity, useUsdPrices } from '../model'
+import { formatToken, formatUsd, TOKENS, useExchangeAddress, useRecentActivity, useUsdPrices } from '../model'
+import { CoinIcon } from './CoinIcon'
 import { ReceiveHub } from './hubs/ReceiveHub'
 import { SendHub } from './hubs/SendHub'
 import { BalanceHeadline, HistoryFooterButton, HistorySheet } from './shared'
@@ -191,7 +192,7 @@ function AssetList({ loading, onReceive }: { loading: boolean, onReceive: () => 
             <RowCard
               key={token}
               label={loading || hidden ? name : [name, amount, usd].filter(Boolean).join(', ')}
-              icon={<Avatar size={48} src={TOKENS[token].icon} alt="" style={coinTransitionName(token)} />}
+              icon={<CoinIcon token={token} size={48} />}
               title={name}
               subtitle={loading ? <Skeleton className="mt-1 h-4 w-20" /> : <span className="tabular"><HiddenAmount>{amount}</HiddenAmount></span>}
               after={loading ? <Skeleton className="h-5 w-14" /> : <HiddenAmount>{usd ?? ''}</HiddenAmount>}

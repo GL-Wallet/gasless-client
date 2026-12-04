@@ -132,3 +132,8 @@ export function navigateBack(fallback?: () => void) {
     setTimeout(resolve, 400)
   }), style)
 }
+
+/** True where the View Transitions API exists (Chromium, Safari 18+, recent Firefox). */
+export function supportsViewTransitions(): boolean {
+  return typeof document !== 'undefined' && 'startViewTransition' in document
+}

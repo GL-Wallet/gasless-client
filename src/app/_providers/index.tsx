@@ -2,6 +2,7 @@ import type { PropsWithChildren } from 'react'
 
 import { AuthProvider } from '@/kernel/auth'
 import { ControlledDialogEmitter } from '@/shared/lib/dialog-promise'
+import { supportsViewTransitions } from '@/shared/lib/motion'
 import { queryClient } from '@/shared/lib/react-query'
 import { getTguiPlatform } from '@/shared/lib/telegram'
 import { AlertProvider } from '@/shared/ui/alert/Alert'
@@ -11,6 +12,13 @@ import { AppRoot } from '@telegram-apps/telegram-ui'
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import { AnalyticsBridge } from './EventsBridge'
 
+// Without the View Transitions API the coin morph (keep-list M1) falls back to a
+// motion `layoutId` shared element, which needs the layout features (domMax),
+// loaded on demand only there.
+const motionFeatures = supportsViewTransitions()
+  ? domAnimation
+  : () => import('motion/react').then(m => m.domMax)
+
 // The 1.x <SDKProvider> is gone: the SDK is initialized in main.tsx (initTelegram).
 export function Providers(props: PropsWithChildren) {
   return (
@@ -18,7 +26,7 @@ export function Providers(props: PropsWithChildren) {
       {/* Motion (spec 005): honour the OS reduced-motion setting everywhere;
           `m` components load only the DOM animation features. */}
       <MotionConfig reducedMotion="user">
-        <LazyMotion features={domAnimation}>
+        <LazyMotion features={motionFeatures}>
           <TelegramUIRoot>
             <QueryClientProvider client={queryClient}>
               <AuthProvider>

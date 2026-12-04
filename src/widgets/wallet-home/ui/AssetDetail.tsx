@@ -10,10 +10,11 @@ import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { RoundAction, RoundActions } from '@/shared/ui/round-action'
-import { Avatar, Caption, Spinner, Subheadline } from '@telegram-apps/telegram-ui'
+import { Caption, Spinner, Subheadline } from '@telegram-apps/telegram-ui'
 import { ArrowDown, ArrowLeftRight, ArrowUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { coinTransitionName, TOKENS, useExchangeAddress, useHistoryPages, useUsdPrices } from '../model'
+import { TOKENS, useExchangeAddress, useHistoryPages, useUsdPrices } from '../model'
+import { CoinIcon } from './CoinIcon'
 import { BalanceHeadline, FlowAmount, HistoryFooterButton, HistorySheet } from './shared'
 
 function AssetHistory({ token }: { token: AVAILABLE_TOKENS }) {
@@ -57,7 +58,7 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
   return (
     <div className="flex min-h-full w-full flex-col">
       <div className="flex flex-col items-center pb-5 pt-6 text-center">
-        <Avatar size={96} src={TOKENS[token].icon} alt="" style={coinTransitionName(token)} />
+        <CoinIcon token={token} size={96} />
         <Subheadline level="1" Component="h1" className="mt-4 text-ds-text-secondary">
           {t('wallet.asset.balance', { defaultValue: '{{name}} balance', name: TOKENS[token].name })}
         </Subheadline>
