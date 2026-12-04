@@ -142,6 +142,15 @@ export const theme = {
       'lg': 'var(--radius)',
       'xl': '1rem',
       '2xl': '1.25rem',
+      // Radius scale (GLASS-AND-LIFE B): screens use only these.
+      'badge': 'var(--r-xs)',
+      'icon': 'var(--r-sm)',
+      'tile': 'var(--r-md)',
+      'input': 'var(--r-input)',
+      'card': 'var(--r-lg)',
+      'hero': 'var(--r-xl)',
+      'sheet': 'var(--r-sheet)',
+      'pill': 'var(--r-pill)',
     },
     boxShadow: {
       e1: 'var(--ds-e1)',

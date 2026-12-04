@@ -4,6 +4,7 @@
 @import "@telegram-apps/telegram-ui/dist/styles.css";
 @import "./tokens.css";
 @import "./walt.css";
+@import "./glass.css";
 
 @tailwind base;
 @tailwind components;
@@ -85,13 +86,6 @@ body:has([vaul-drawer]) [data-tabbar] {
   visibility: hidden;
 }
 
-/* Reduced transparency: the tab bar pill becomes a solid surface. */
-@media (prefers-reduced-transparency: reduce) {
-  [data-tabbar] ul {
-    background-color: var(--ds-surface);
-    backdrop-filter: none;
-  }
-}
 
 /* Page transitions (spec 005 motion, Telegram Wallet timing): View Transitions API.
    html[data-nav] / [data-nav-style] are set by navigateForward/navigateBack in

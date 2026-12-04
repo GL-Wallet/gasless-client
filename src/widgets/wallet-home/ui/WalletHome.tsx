@@ -39,7 +39,7 @@ function TotalBalance({ loading, refreshing, onReceive, label }: { loading: bool
 
   return (
     <div className="relative flex flex-col items-center pb-6 pt-6 text-center">
-      {/* Walt ref-36: a 28 pt round eye toggle in the header, right side. */}
+      {/* Walt ref-36 + GLASS A: a 36 pt thin-glass eye toggle in the header, right side. */}
       <IconButton
         mode="plain"
         size="m"
@@ -51,7 +51,7 @@ function TotalBalance({ loading, refreshing, onReceive, label }: { loading: bool
         }}
         className="!absolute right-0 top-1 !flex !size-11 !items-center !justify-center !rounded-full !p-0"
       >
-        <span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-ds-fill text-ds-text-secondary">
+        <span aria-hidden className="glass--thin flex size-9 items-center justify-center rounded-full text-ds-text">
           {hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         </span>
       </IconButton>

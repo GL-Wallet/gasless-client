@@ -13,7 +13,8 @@
  */
 
 :root {
-  --walt-radius: 12px;
+  /* Cards: --r-lg (glass.css, radius scale B). */
+  --walt-radius: var(--r-lg, 20px);
   --walt-inset: 16px;
   --walt-section-gap: 22px;
   --walt-header-gap: 6px;
@@ -25,7 +26,7 @@
   --walt-button-h: 50px;
 }
 
-/* Section card: inset grouped, radius 12, section_bg, no border or shadow.
+/* Section card: inset grouped, radius 20 (--r-lg), section_bg, no border or shadow.
    The header lives OUTSIDE the card on both platforms. */
 .tgui-3dfa44f9f78f9a22 .tgui-db9be63c4fecf79b {
   background: transparent;
