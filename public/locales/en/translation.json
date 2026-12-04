@@ -3,7 +3,10 @@
     "title": "Wallet",
     "button": {
       "send": "Send",
-      "getTrx": "Get TRX"
+      "getTrx": "Get TRX",
+      "receive": "Receive",
+      "exchange": "Exchange",
+      "buy": "Buy"
     },
     "setup": {
       "import": {
@@ -105,6 +108,29 @@
     },
     "assets": {
       "title": "Assets"
+    },
+    "date": {
+      "today": "Today at {{time}}",
+      "yesterday": "Yesterday",
+      "dayAt": "{{date}} at {{time}}"
+    },
+    "balance": {
+      "total": "Total balance",
+      "trxUnpriced": "TRX value not included"
+    },
+    "asset": {
+      "balance": "{{name}} balance"
+    },
+    "history": {
+      "title": "Transaction history",
+      "sent": "Sent",
+      "received": "Received",
+      "errorTitle": "History is unavailable",
+      "errorText": "Your funds are safe. Check your connection and try again.",
+      "emptyTitle": "No transactions yet",
+      "emptyText": "Receive {{token}} to get started.",
+      "seeAll": "See all",
+      "showMore": "Show more"
     }
   },
   "transfer": {
@@ -194,7 +220,7 @@
       }
     },
     "list": {
-      "title": "Transfer Batches",
+      "title": "Batch transfers",
       "item": {
         "title": "Transactions",
         "status": {
@@ -453,7 +479,10 @@
       "feeNote": "Sending costs about $1 in TRX. Need TRX? Swap a little USDT for TRX right here.",
       "copy": "Copy address",
       "copied": "Address copied",
-      "toWallet": "Go to wallet"
+      "toWallet": "Go to wallet",
+      "qrLabel": "QR code of your address",
+      "addressLabel": "Your TRON address",
+      "share": "Share address"
     }
   },
   "transaction": {
@@ -473,8 +502,9 @@
     },
     "result": {
       "submitted": "Transaction submitted",
-      "failed": "Transaction Failed",
-      "button": "Back to Home"
+      "failed": "Transaction failed",
+      "button": "Back to Home",
+      "done": "Done"
     },
     "outcome": {
       "failed": {
@@ -498,8 +528,46 @@
         },
         "historyButton": "Check history",
         "txLabel": "Transaction hash"
+      },
+      "submitted": {
+        "transfer": {
+          "title": "Sending…"
+        },
+        "exchange": {
+          "title": "Exchanging…"
+        },
+        "description": "Waiting for the TRON network to confirm it. You can leave this screen.",
+        "slow": "This is taking longer than usual. Check your history in a few minutes.",
+        "noTxid": "Check your history in a minute to see the result."
+      },
+      "confirmed": {
+        "transfer": {
+          "title": "Sent",
+          "description": "The TRON network confirmed your {{token}} transfer."
+        },
+        "exchange": {
+          "title": "Exchange sent",
+          "description": "Your USDT is on its way. TRX usually arrives within a few minutes."
+        }
+      },
+      "chainFailed": {
+        "transfer": {
+          "title": "The network rejected the transfer"
+        },
+        "exchange": {
+          "title": "The network rejected the exchange"
+        },
+        "description": "Your {{token}} did not move. The network fee in TRX may have been used. You can try again."
       }
-    }
+    },
+    "details": "Transaction details",
+    "state": {
+      "confirmed": "Confirmed",
+      "failed": "Failed",
+      "pending": "Pending",
+      "unavailable": "Unavailable"
+    },
+    "viewInExplorer": "View in explorer"
   },
   "referral": {
     "link": "Get 10% of your friends transaction fees",
@@ -533,12 +601,12 @@
   "setting": {
     "editWalletName": "Edit wallet name",
     "useBiometrics": "Use biometrics",
-    "backupMnemonic": "Backup mnemonic",
-    "backupPrivateKey": "Backup private key",
+    "backupMnemonic": "Back up recovery phrase",
+    "backupPrivateKey": "Back up private key",
     "appVersion": "App version",
-    "finishSettingUp": "Finish Setting Up",
+    "finishSettingUp": "Finish setting up",
     "language": {
-      "title": "Select a Language"
+      "title": "Language"
     },
     "backup": {
       "button": "Back to Home",
@@ -564,6 +632,19 @@
         "signOutWallet": "Sign out of the",
         "signOut": "Sign Out"
       }
+    },
+    "title": "Settings",
+    "section": {
+      "general": "General",
+      "security": "Security",
+      "securityFooter": "Anyone with your recovery phrase or private key controls your wallet. Never share them."
+    },
+    "remove": {
+      "button": "Remove {{name}}",
+      "footer": "Removes this wallet from this device only. You can restore it later with its recovery phrase.",
+      "confirmTitle": "Remove {{name}}?",
+      "confirmText": "Without its recovery phrase this wallet and its funds cannot be restored. Make sure you have backed it up.",
+      "confirmButton": "Remove wallet"
     }
   },
   "auth": {
@@ -652,7 +733,8 @@
       "tryAgain": "Please try again in a moment.",
       "outcomeUnknown": "The request may have gone through. Check your history before trying again.",
       "id": "Error ID",
-      "contactSupport": "Contact support"
+      "contactSupport": "Contact support",
+      "retry": "Try again"
     },
     "startup": {
       "title": "Could not start the app",
