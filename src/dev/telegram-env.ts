@@ -332,7 +332,7 @@ function viewportPayload() {
 
 function handleMethod(name: string, params: any, themeParams: Record<string, string>) {
   // Test hook: the chrome colour calls (header / background / bottom bar), in order.
-  if (/_color$/.test(name))
+  if (name.endsWith('_color'))
     ((window as any).__tmaColorEvents ??= []).push(`${name.replace('web_app_set_', '')} ${JSON.stringify(params)}`)
   switch (name) {
     case 'web_app_invoke_custom_method': {
