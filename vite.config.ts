@@ -72,9 +72,9 @@ export default defineConfig(({ mode }) => {
     cacheDir: devCacheDir(process.cwd(), Number(devEnv.DEV_PORT) || undefined, mode),
     optimizeDeps: isMock ? { include: ['msw', '@mswjs/interceptors', '@mswjs/interceptors/fetch', '@mswjs/interceptors/XMLHttpRequest'] } : undefined,
     build: {
-      // Maps are generated for the Sentry upload but not referenced from the bundles.
-      // The Sentry plugin deletes them after upload and Caddy answers 404 for *.map.
-      sourcemap: 'hidden',
+      // Maps exist only for the Sentry upload (CI with a token), are not referenced from
+      // the bundles, and the plugin deletes them after upload; Caddy answers 404 for *.map.
+      sourcemap: process.env.SENTRY_AUTH_TOKEN && process.env.CI ? 'hidden' : false,
       outDir: 'dist',
       rollupOptions: {
         // claim.html: static landing for check links (spec 003).
@@ -126,15 +126,18 @@ export default defineConfig(({ mode }) => {
       // Writes public/RELEASE on every start; mock servers (preview hub) must not dirty worktrees.
       ...(isMock ? [] : [vitePluginCacheBuster()]),
 
-      sentryVitePlugin({
-        authToken: process.env.SENTRY_AUTH_TOKEN,
-        org: 'xpaid',
-        project: 'javascript-react',
-        // Never ship source maps: remove them from dist once uploaded (S4).
-        sourcemaps: {
-          filesToDeleteAfterUpload: ['./dist/**/*.map'],
-        },
-      }),
+      // Upload source maps only from CI with a token; local builds never reach Sentry.
+      ...(process.env.SENTRY_AUTH_TOKEN && process.env.CI
+        ? [sentryVitePlugin({
+            authToken: process.env.SENTRY_AUTH_TOKEN,
+            org: 'xpaid',
+            project: 'javascript-react',
+            // Never ship source maps: remove them from dist once uploaded (S4).
+            sourcemaps: {
+              filesToDeleteAfterUpload: ['./dist/**/*.map'],
+            },
+          })]
+        : []),
 
       obfuscator({
         compact: true,
