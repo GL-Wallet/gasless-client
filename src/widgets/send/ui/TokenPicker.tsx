@@ -1,9 +1,9 @@
 import type { SendTransfer } from '@/features/wallet-actions/transfer'
 import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { SheetHeader, SheetOverlay } from '@/shared/ui/sheet'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { formatUsd, TOKENS } from '@/widgets/wallet-home'
-import { Avatar, Button, Cell, Chip, Headline, Modal, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, Cell, Chip, Headline, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { ChevronDown } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -62,12 +62,12 @@ export function TokenPicker({ s, onBeforeOpen, onAfterClose }: { s: SendTransfer
         </Subheadline>
       </Chip>
 
-      <Modal
+      <FloatingSheet
         className="!bg-ds-bg"
         open={open}
         onOpenChange={o => (o ? setOpen(true) : dismiss())}
-        overlayComponent={<SheetOverlay />}
-        header={<SheetHeader title={t('send.tokenPicker.title', 'Select asset')} closeLabel={t('send.close', 'Close')} />}
+        title={t('send.tokenPicker.title', 'Select asset')}
+        closeLabel={t('send.close', 'Close')}
       >
         <div className="flex flex-col gap-2 px-4 pb-[calc(var(--ds-safe-bottom)+12px)]" role="radiogroup" aria-label={t('send.tokenPicker.title', 'Select asset')}>
           {CHOICES.map((tk) => {
@@ -122,7 +122,7 @@ export function TokenPicker({ s, onBeforeOpen, onAfterClose }: { s: SendTransfer
             {t('send.tokenPicker.confirm', 'Confirm')}
           </Button>
         </div>
-      </Modal>
+      </FloatingSheet>
     </>
   )
 }

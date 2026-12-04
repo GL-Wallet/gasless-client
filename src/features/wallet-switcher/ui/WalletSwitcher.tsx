@@ -8,9 +8,9 @@ import { navigateForward } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
-import { ModalHeader, SHEET_OVERLAY } from '@/shared/ui/modal-header'
-import { Cell, Modal, Navigation, Section, Selectable, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
+import { Cell, Navigation, Section, Selectable, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
 import { ChevronDown, Link2, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -132,12 +132,11 @@ export function WalletSwitcherSheet({ open, onOpenChange, onSelect }: WalletSwit
   }
 
   return (
-    <Modal
+    <FloatingSheet
       className="ds-aa !bg-ds-bg"
-      overlayComponent={SHEET_OVERLAY}
       open={open}
       onOpenChange={onOpenChange}
-      header={<ModalHeader titleOnAndroid close>{t('wallet.manager.title', 'Wallets')}</ModalHeader>}
+      title={t('wallet.manager.title', 'Wallets')}
     >
       <div className="flex max-h-[80vh] flex-col gap-5 overflow-y-auto px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-1 [&>section]:!m-0" data-testid="wallet-switcher">
         <Section
@@ -213,7 +212,7 @@ export function WalletSwitcherSheet({ open, onOpenChange, onSelect }: WalletSwit
         onClose={() => setToRemove(undefined)}
         onConfirm={wallet => void confirmRemove(wallet)}
       />
-    </Modal>
+    </FloatingSheet>
   )
 }
 

@@ -4,12 +4,13 @@ import { getErrorInfo } from '@/shared/lib/api-error'
 import { hapticNotify, hapticSelection, useMainButton } from '@/shared/lib/telegram'
 import { formatAmount } from '@/shared/ui/amount'
 import { ErrorState } from '@/shared/ui/error-state'
-import { ModalCloseHeader, ModalHeader, SheetTitle } from '@/shared/ui/modal-header'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
+import { SheetTitle } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { ActionPill, AmountDisplay, InsetSection, KeyValueCell, SwapAmountInput, SwapAmountOutput, SwapAsideAction, SwapDivider, SwapField } from '@/shared/ui/walt'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { Avatar, Button, Caption, Modal, Tappable, Text, Title } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, Caption, Tappable, Text, Title } from '@telegram-apps/telegram-ui'
 import { Info } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -243,11 +244,10 @@ export function WalletExchangeForm() {
         )}
       </div>
 
-      <Modal
+      <FloatingSheet
         className="!bg-ds-bg"
         open={rateOpen}
         onOpenChange={setRateOpen}
-        header={<ModalCloseHeader />}
       >
         <div className="flex flex-col items-center px-4 pb-[calc(var(--ds-safe-bottom)+16px)] text-center">
           <TokenPair from={direction.from} to={direction.to} size={64} />
@@ -263,13 +263,13 @@ export function WalletExchangeForm() {
           </InsetSection>
           <ActionPill type="button" className="mt-6" onClick={() => setRateOpen(false)}>{t('exchange.rateSheet.ok', 'Got it')}</ActionPill>
         </div>
-      </Modal>
+      </FloatingSheet>
 
-      <Modal
+      <FloatingSheet
         className="!bg-ds-bg"
         open={confirmOpen}
         onOpenChange={open => !isSigning && setConfirmOpen(open)}
-        header={<ModalHeader>{t('exchange.confirm.title', 'Confirm exchange')}</ModalHeader>}
+        title={t('exchange.confirm.title', 'Confirm exchange')}
       >
         <div className="flex flex-col px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2">
           <div className="flex flex-col items-center gap-3 pb-6 text-center">
@@ -301,7 +301,7 @@ export function WalletExchangeForm() {
             </Button>
           )}
         </div>
-      </Modal>
+      </FloatingSheet>
     </form>
   )
 }

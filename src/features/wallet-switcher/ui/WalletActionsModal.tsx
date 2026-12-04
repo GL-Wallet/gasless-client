@@ -4,8 +4,8 @@ import { isExternalWallet, useWalletStore } from '@/entities/wallet'
 import { WALLET_NAME_MAX } from '@/entities/wallet/constants'
 import { track } from '@/shared/lib/analytics'
 import { hapticImpact } from '@/shared/lib/telegram'
-import { ModalHeader, SHEET_OVERLAY } from '@/shared/ui/modal-header'
-import { Button, Cell, Input, Modal, Section } from '@telegram-apps/telegram-ui'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
+import { Button, Cell, Input, Section } from '@telegram-apps/telegram-ui'
 import { Link2Off, Pencil, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -56,17 +56,12 @@ export function WalletActionsModal({ wallet, onClose, onRemove }: {
   }
 
   return (
-    <Modal
+    <FloatingSheet
       className="ds-aa !bg-ds-bg"
-      overlayComponent={SHEET_OVERLAY}
       nested
       open={!!wallet}
       onOpenChange={open => !open && onClose()}
-      header={(
-        <ModalHeader titleOnAndroid close>
-          {renaming ? t('ownWallet.switcher.renameTitle', 'Rename wallet') : (wallet?.name ?? '')}
-        </ModalHeader>
-      )}
+      title={renaming ? t('ownWallet.switcher.renameTitle', 'Rename wallet') : (wallet?.name ?? '')}
     >
       <div className="flex flex-col gap-3 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-1 [&>section]:!m-0" data-testid="wallet-actions">
         {renaming
@@ -126,6 +121,6 @@ export function WalletActionsModal({ wallet, onClose, onRemove }: {
               </Section>
             )}
       </div>
-    </Modal>
+    </FloatingSheet>
   )
 }

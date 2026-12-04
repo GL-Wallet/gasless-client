@@ -5,18 +5,11 @@ import type {
   ReactNode,
   SetStateAction,
 } from 'react'
-import { createContext, memo, useContext, useState } from 'react'
+import { Button, Subheadline } from '@telegram-apps/telegram-ui'
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '../alert-dialog'
+import { Drawer } from '@xelene/vaul-with-scroll-fix'
+import { createContext, memo, useContext, useState } from 'react'
+import { FloatingSheet } from '../floating-sheet'
 
 interface AlertState {
   title: ReactNode
@@ -59,22 +52,17 @@ export const AlertProvider = memo(({ children }: PropsWithChildren) => {
     <AlertContext.Provider
       value={{ isOpen, state, setActions, setIsOpen, setState }}
     >
-      <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
-        <AlertDialogContent className="max-w-[90%] rounded-md">
-          <AlertDialogHeader>
-            <AlertDialogTitle>{state.title}</AlertDialogTitle>
-            <AlertDialogDescription>{state.description}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="flex-row items-center space-x-2">
-            <AlertDialogCancel className="w-full mt-0" onClick={handleCancel}>
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction className="w-full" onClick={handleContinue}>
-              Continue
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <FloatingSheet className="!bg-ds-bg" open={isOpen} onOpenChange={setIsOpen} title={state.title}>
+        <div className="flex flex-col gap-5 px-4 pb-4">
+          <Drawer.Description asChild>
+            <Subheadline level="1" Component="p" className="text-center text-ds-text-secondary">{state.description}</Subheadline>
+          </Drawer.Description>
+          <div className="flex gap-2">
+            <Button mode="bezeled" size="l" stretched onClick={handleCancel}>Cancel</Button>
+            <Button mode="filled" size="l" stretched onClick={handleContinue}>Continue</Button>
+          </div>
+        </div>
+      </FloatingSheet>
       {children}
     </AlertContext.Provider>
   )

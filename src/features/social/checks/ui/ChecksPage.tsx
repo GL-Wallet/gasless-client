@@ -9,12 +9,12 @@ import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact, hapticNotify, shareURL, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
-import { ModalHeader } from '@/shared/ui/modal-header'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
 import { InsetSection } from '@/shared/ui/walt'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, ButtonCell, Cell, Headline, Modal, Navigation, Subheadline } from '@telegram-apps/telegram-ui'
+import { Button, ButtonCell, Cell, Headline, Navigation, Subheadline } from '@telegram-apps/telegram-ui'
 import { ExternalLink, Share, Ticket, TicketCheck, Undo2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -25,7 +25,6 @@ import { Amount } from '../../ui/kit/Amount'
 import { Illustration } from '../../ui/kit/Illustration'
 import { InfoRows } from '../../ui/kit/InfoRows'
 import { PageIntro } from '../../ui/kit/PageIntro'
-import { sheetOverlay } from '../../ui/kit/sheet-overlay'
 import { useSnack } from '../../ui/kit/Snack'
 import { getCheckChainState } from '../model/chain'
 import { buildCheckLink } from '../model/check-key'
@@ -170,16 +169,15 @@ export function ChecksPage() {
         {!isNative && <Button mode="filled" size="l" stretched onClick={create}>{t('social.checks.new', 'New check')}</Button>}
       </div>
 
-      <Modal
-
-        overlayComponent={sheetOverlay}
+      <FloatingSheet
+        keepMainButton
         className="!bg-ds-bg"
         open={!!open}
         onOpenChange={o => !o && setOpen(null)}
-        header={<ModalHeader visible>{t('social.checks.detailTitle', 'Check')}</ModalHeader>}
+        title={t('social.checks.detailTitle', 'Check')}
       >
         {open && <CheckDetail check={open} onDone={() => setOpen(null)} />}
-      </Modal>
+      </FloatingSheet>
       {snack}
     </div>
   )

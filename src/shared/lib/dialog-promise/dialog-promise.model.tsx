@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Drawer, DrawerContent } from '@/shared/ui/drawer'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { useCallback } from 'react'
 import { create } from 'zustand'
 
@@ -60,8 +60,8 @@ export function ControlledDialogEmitter() {
   )
 
   return (
-    <Drawer open={isOpen} onOpenChange={onOpenChange}>
-      <DrawerContent>{content}</DrawerContent>
-    </Drawer>
+    <FloatingSheet open={isOpen} onOpenChange={onOpenChange} className="!bg-ds-bg">
+      {content}
+    </FloatingSheet>
   )
 }

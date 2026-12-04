@@ -4,9 +4,9 @@ import { feeIsInTrx, FLAGS, isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
-import { ModalHeader } from '@/shared/ui/modal-header'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { RecipientChip } from '@/widgets/send'
-import { Caption, Modal } from '@telegram-apps/telegram-ui'
+import { Caption } from '@telegram-apps/telegram-ui'
 import { AtSign, Layers, ScanLine, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { HubOption, HubSection } from './HubOption'
@@ -28,7 +28,7 @@ export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (
   }
 
   return (
-    <Modal className="!bg-ds-bg" open={open} onOpenChange={onOpenChange} header={<ModalHeader>{t('hub.send.title', 'Send')}</ModalHeader>}>
+    <FloatingSheet className="!bg-ds-bg" open={open} onOpenChange={onOpenChange} title={t('hub.send.title', 'Send')}>
       <div className="flex flex-col gap-5 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2 [&>section]:!m-0">
         {recipients.length > 0 && (
           <section aria-label={t('hub.send.recent', 'Recent')} className="flex flex-col gap-2">
@@ -83,6 +83,6 @@ export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (
           </HubSection>
         )}
       </div>
-    </Modal>
+    </FloatingSheet>
   )
 }

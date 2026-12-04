@@ -8,8 +8,9 @@ import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { getErrorInfo } from '@/shared/lib/api-error'
 import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { ModalCloseHeader, SHEET_OVERLAY, SheetTitle } from '@/shared/ui/modal-header'
+import { SheetTitle } from '@/shared/ui/modal-header'
 import { ActionPill, InsetSection, NavCell, NumberedCell, SettingsIcon } from '@/shared/ui/walt'
 import { formatToken } from '@/widgets/wallet-home'
 import { Avatar, ButtonCell, Caption, Cell, Modal, Placeholder, Skeleton, Spinner, Subheadline, Tappable, Text } from '@telegram-apps/telegram-ui'
@@ -251,12 +252,10 @@ export function RewardsFaq({ minClaim }: { minClaim: number | undefined }) {
           <Subheadline level="1" className="text-ds-link-strong">{t('rewards.terms', 'Referral program terms')}</Subheadline>
         </Tappable>
       )}
-      <Modal
+      <FloatingSheet
         className="walt-sheet--plain !bg-ds-bg"
         open={open !== null}
         onOpenChange={o => !o && setOpen(null)}
-        overlayComponent={SHEET_OVERLAY}
-        header={<ModalCloseHeader />}
       >
         <div className="flex flex-col px-5 pb-[calc(var(--ds-safe-bottom)+16px)]">
           <span className="mt-6 flex justify-center"><Sticker name={item.sticker} size={104} /></span>
@@ -285,7 +284,7 @@ export function RewardsFaq({ minClaim }: { minClaim: number | undefined }) {
             </Caption>
           )}
         </div>
-      </Modal>
+      </FloatingSheet>
     </div>
   )
 }

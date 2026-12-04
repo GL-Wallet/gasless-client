@@ -1,16 +1,16 @@
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { createDialogPromiser } from '@/shared/lib/dialog-promise'
-import { Button } from '@/shared/ui/button'
-import { DrawerDescription, DrawerTitle } from '@/shared/ui/drawer'
+import { SheetTitle } from '@/shared/ui/modal-header'
 import { formatToken } from '@/widgets/wallet-home'
+import { Button, Subheadline, Title } from '@telegram-apps/telegram-ui'
+import { Drawer } from '@xelene/vaul-with-scroll-fix'
 import { useTranslation } from 'react-i18next'
 import { useCreateBatchStore } from '../Batch.stores/store'
 
 /**
  * Last step before signing: what will happen, then "Sign and send" or Cancel.
- * Rendered inside the app's dialog host (a vaul drawer portalled to <body>),
- * so it uses the token-styled Button, not TGUI (TGUI vars exist only inside
- * AppRoot). Closing the drawer rejects, exactly as before.
+ * Rendered inside the app's dialog host (a FloatingSheet inside AppRoot), so it
+ * uses TGUI. Closing the sheet rejects, exactly as before.
  */
 export const AskConfirmTx = createDialogPromiser({
   Component({ resolve, reject }) {
@@ -20,24 +20,26 @@ export const AskConfirmTx = createDialogPromiser({
     const total = txs.reduce((sum, tx) => sum + tx.amount, 0)
 
     return (
-      <div className="flex flex-col gap-5 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-4">
+      <div className="flex flex-col gap-5 px-4 pb-4">
         <div className="space-y-2 text-center">
-          <DrawerTitle className="text-title3 font-semibold text-ds-text">
-            {t('payroll.sign.title', 'Sign the batch?')}
-          </DrawerTitle>
-          <DrawerDescription className="text-subhead text-ds-text-secondary">
-            {t('payroll.sign.text', {
-              defaultValue: 'You send {{amount}} to {{count}} addresses. Signed transfers can\'t be cancelled.',
-              amount: formatToken(total, AVAILABLE_TOKENS.USDT, i18n.language),
-              count: txs.length,
-            })}
-          </DrawerDescription>
+          <SheetTitle>
+            <Title level="3" weight="2" Component="span" className="text-ds-text">{t('payroll.sign.title', 'Sign the batch?')}</Title>
+          </SheetTitle>
+          <Drawer.Description asChild>
+            <Subheadline level="1" Component="p" className="text-ds-text-secondary">
+              {t('payroll.sign.text', {
+                defaultValue: 'You send {{amount}} to {{count}} addresses. Signed transfers can\'t be cancelled.',
+                amount: formatToken(total, AVAILABLE_TOKENS.USDT, i18n.language),
+                count: txs.length,
+              })}
+            </Subheadline>
+          </Drawer.Description>
         </div>
         <div className="flex flex-col gap-2">
-          <Button variant="primary" size="lg" onClick={() => resolve()}>
+          <Button mode="filled" size="l" stretched onClick={() => resolve()}>
             {t('payroll.sign.button', 'Sign and send')}
           </Button>
-          <Button variant="neutral" size="lg" onClick={reject}>
+          <Button mode="bezeled" size="l" stretched onClick={reject}>
             {t('payroll.sign.cancel', 'Cancel')}
           </Button>
         </div>

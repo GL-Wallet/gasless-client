@@ -1,5 +1,5 @@
 import { mainButton, secondaryButton, themeParams, useSignal } from '@tma.js/sdk-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { hapticImpact } from './haptics'
 import { safe } from './safe'
 
@@ -69,6 +69,41 @@ function buttonColors(which: 'mainButton' | 'secondaryButton', enabled: boolean,
 
 type AnyBottomButton = typeof mainButton | typeof secondaryButton
 
+/*
+ * Sheets step over the native bottom buttons (GLASS-AND-LIFE G.5): while a
+ * FloatingSheet is open the screen's MainButton/SecondaryButton hide, and they
+ * come back with the same params when it closes. A sheet whose own action IS
+ * the MainButton (send review, signing) opts out with `keepMainButton`.
+ */
+let suppressors = 0
+const suppressListeners = new Set<() => void>()
+function emitSuppress() {
+  suppressListeners.forEach(l => l())
+}
+/** Hides the bottom buttons while `active`. Returns nothing; restores on cleanup. */
+export function useSuppressBottomButtons(active: boolean): void {
+  useEffect(() => {
+    if (!active)
+      return
+    suppressors += 1
+    emitSuppress()
+    return () => {
+      suppressors -= 1
+      emitSuppress()
+    }
+  }, [active])
+}
+function useBottomButtonsSuppressed(): boolean {
+  return useSyncExternalStore(
+    (l) => {
+      suppressListeners.add(l)
+      return () => suppressListeners.delete(l)
+    },
+    () => suppressors > 0,
+    () => false,
+  )
+}
+
 /**
  * Taps this soon after the button changed its label are ignored. "Send" and
  * "Sign" are the same native button in the same place: without this, a quick
@@ -110,8 +145,9 @@ function useBottomButton(button: AnyBottomButton, label: 'mainButton' | 'seconda
     }
   }, [button, isMounted, label])
 
+  const suppressed = useBottomButtonsSuppressed()
   const text = params?.text
-  const visible = !!params && params.visible !== false
+  const visible = !!params && params.visible !== false && !suppressed
   const enabled = params?.enabled !== false
   const loading = !!params?.loading
   const shine = !!params?.shine

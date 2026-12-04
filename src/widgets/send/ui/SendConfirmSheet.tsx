@@ -1,10 +1,10 @@
 import type { ConfirmValues, FeeView } from '@/features/wallet-actions/transfer'
 import type { ReactNode } from 'react'
 import { formatAmountInput, formatFee, numberToUnits, toUnits, unitsToAmount } from '@/features/wallet-actions/transfer'
-import { SheetHeader, SheetOverlay } from '@/shared/ui/sheet'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { InlineStatus } from '@/shared/ui/status'
 import { formatUsd, TOKENS } from '@/widgets/wallet-home'
-import { Avatar, Button, Caption, Cell, LargeTitle, Modal, Section, Text } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, Caption, Cell, LargeTitle, Section, Text } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 import { FeeCell, useFeeNote } from './FeeRow'
 import { AddressText } from './RecipientIdentity'
@@ -66,7 +66,8 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
     : ''
 
   return (
-    <Modal
+    <FloatingSheet
+      keepMainButton
       // Hugs its content (header, hero, four rows, CTA): no void under the Total row.
       className="!bg-ds-bg"
       open={open}
@@ -74,8 +75,8 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
         if (!o)
           onClose()
       }}
-      overlayComponent={<SheetOverlay />}
-      header={<SheetHeader title={t('send.confirm.title', 'Review transfer')} closeLabel={t('send.close', 'Close')} />}
+      title={t('send.confirm.title', 'Review transfer')}
+      closeLabel={t('send.close', 'Close')}
     >
       {values && (
         <div className="flex flex-col gap-5 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] [&>section]:!m-0">
@@ -156,6 +157,6 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
           )}
         </div>
       )}
-    </Modal>
+    </FloatingSheet>
   )
 }

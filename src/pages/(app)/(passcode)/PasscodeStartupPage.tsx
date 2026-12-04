@@ -3,19 +3,10 @@ import { useSignOut } from '@/features/wallet-setup'
 import { PasscodeRequired, useAuth, useAuthStore } from '@/kernel/auth'
 
 import { ROUTES } from '@/shared/constants/routes'
-import { AnimatedSubscribeButton } from '@/shared/magicui/animated-subscribe-button'
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/shared/ui/alert-dialog'
-import { Button } from '@/shared/ui/button'
-import { CheckIcon, ChevronRightIcon } from 'lucide-react'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
+import { Button, Subheadline } from '@telegram-apps/telegram-ui'
+import { Drawer } from '@xelene/vaul-with-scroll-fix'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
 
@@ -30,6 +21,7 @@ export function PasscodeStartupPage() {
   const { t } = useTranslation()
 
   const { signOut } = useSignOut()
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   const handleReset = () => {
     // temporary
@@ -52,48 +44,28 @@ export function PasscodeStartupPage() {
       />
 
       {!unreadable && (
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button className="w-full" variant="outline">
-              {t('setting.signOut.button.signOut')}
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent className="max-w-[90%] rounded-md">
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                {t('setting.signOut.modal.title')}
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                {t('setting.signOut.modal.description')}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>
-                {t('setting.signOut.modal.button.cancel')}
-              </AlertDialogCancel>
-
-              <AnimatedSubscribeButton
-                buttonColor="#000000"
-                buttonTextColor="#ffffff"
-                subscribeStatus={false}
-                className="w-full"
-                onClick={() => handleReset()}
-                initialText={(
-                  <span className="group inline-flex items-center">
-                    {t('setting.signOut.modal.button.signOut.initial')}
-                    <ChevronRightIcon className="ml-1 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                  </span>
-                )}
-                changeText={(
-                  <span className="group inline-flex items-center">
-                    <CheckIcon className="mr-2 h-4 w-4" />
-                    {t('setting.signOut.modal.button.signOut.confirm')}
-                  </span>
-                )}
-              />
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <>
+          <Button mode="plain" size="l" stretched onClick={() => setConfirmOpen(true)}>
+            {t('setting.signOut.button.signOut')}
+          </Button>
+          <FloatingSheet className="!bg-ds-bg" open={confirmOpen} onOpenChange={setConfirmOpen} title={t('setting.signOut.modal.title')}>
+            <div className="flex flex-col gap-5 px-4 pb-4">
+              <Drawer.Description asChild>
+                <Subheadline level="1" Component="p" className="text-center text-ds-text-secondary">
+                  {t('setting.signOut.modal.description')}
+                </Subheadline>
+              </Drawer.Description>
+              <div className="flex flex-col gap-2">
+                <Button mode="filled" size="l" stretched className="!bg-ds-danger-solid" onClick={() => handleReset()}>
+                  {t('setting.signOut.modal.button.signOut.initial')}
+                </Button>
+                <Button mode="bezeled" size="l" stretched onClick={() => setConfirmOpen(false)}>
+                  {t('setting.signOut.modal.button.cancel')}
+                </Button>
+              </div>
+            </div>
+          </FloatingSheet>
+        </>
       )}
     </div>
   )

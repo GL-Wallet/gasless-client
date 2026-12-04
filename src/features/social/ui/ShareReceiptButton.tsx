@@ -5,10 +5,10 @@ import { FLAGS } from '@/shared/config/flags'
 import { SPRING } from '@/shared/lib/motion'
 import { hapticImpact, shareURL, shareWithFallback, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { ModalHeader } from '@/shared/ui/modal-header'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Caption, Cell, Modal, Section, Subheadline } from '@telegram-apps/telegram-ui'
+import { Button, Caption, Cell, Section, Subheadline } from '@telegram-apps/telegram-ui'
 import { Clock, ExternalLink, ReceiptText, ShieldCheck, Wallet } from 'lucide-react'
 import { m } from 'motion/react'
 import { useEffect, useState } from 'react'
@@ -21,7 +21,6 @@ import { useChainStatus } from '../model/useChainStatus'
 import { Amount } from './kit/Amount'
 import { Illustration } from './kit/Illustration'
 import { PersonAvatar } from './kit/PersonAvatar'
-import { sheetOverlay } from './kit/sheet-overlay'
 import './social.css'
 
 /** A fresh transaction may not be indexed yet: one retry after 3 s. */
@@ -77,15 +76,15 @@ export function ShareReceiptButton({ txid, variant = 'bezeled', onOpen }: { txid
         {t('social.receipt.share', 'Share receipt')}
       </Button>
       {!onOpen && (
-        <Modal
-          overlayComponent={sheetOverlay}
+        <FloatingSheet
+          keepMainButton
           className="!bg-ds-bg"
           open={open}
           onOpenChange={setOpen}
-          header={<ModalHeader visible>{t('social.receipt.title', 'Receipt')}</ModalHeader>}
+          title={t('social.receipt.title', 'Receipt')}
         >
           {open && <ReceiptSheet txid={txid} />}
-        </Modal>
+        </FloatingSheet>
       )}
     </>
   )
