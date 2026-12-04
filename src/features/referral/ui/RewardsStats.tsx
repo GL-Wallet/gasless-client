@@ -65,9 +65,9 @@ export function RewardsStats({ invited, earned, earnedPartial, toClaim, minClaim
                 <Text className="text-ds-text-secondary">{t('rewards.claimAvailable', 'Available to claim')}</Text>
                 {loading.toClaim
                   ? <Skeleton visible className="mt-1 w-32 overflow-hidden rounded-md"><span className="walt-amount walt-amount--claim">0.0 TRX</span></Skeleton>
-                  : <span className="walt-amount walt-amount--claim mt-0.5" aria-live="polite">{toClaim !== undefined ? trx(toClaim) : '—'}</span>}
+                  : <span className="walt-amount walt-amount--claim mt-1" aria-live="polite">{toClaim !== undefined ? trx(toClaim) : '—'}</span>}
                 <ActionPill
-                  className="mt-4 !rounded-xl"
+                  className="walt-pill--card mt-4"
                   disabled={!canClaim}
                   loading={claiming}
                   onClick={onClaim}

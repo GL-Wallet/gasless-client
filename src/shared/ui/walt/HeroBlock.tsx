@@ -22,12 +22,12 @@ export function HeroBlock({ media, title, subtitle, actions, tone = 'plain', tit
   const accent = tone === 'accent'
   return (
     <div className={cn('flex flex-col items-center px-4 pb-6 pt-4 text-center', accent && 'walt-hero', className)}>
-      {media && <div className="mb-4 flex items-center justify-center">{media}</div>}
-      <Title level="1" weight="1" Component={titleAs} id={titleId} className={cn('!text-[28px] !leading-[34px]', accent ? '!text-white' : '!text-ds-text')}>{title}</Title>
+      {media && <div className="walt-hero__media mb-4 flex items-center justify-center">{media}</div>}
+      <Title level="1" weight="1" Component={titleAs} id={titleId} className={cn('walt-hero__title !text-[28px] !leading-[34px]', accent ? '!text-white' : '!text-ds-text')}>{title}</Title>
       {subtitle && (
-        <Text className={cn('mt-2 block', accent ? '!text-white/85' : '!text-ds-text-secondary')}>{subtitle}</Text>
+        <Text className={cn('walt-hero__sub mt-2 block', accent ? '!text-white/85' : '!text-ds-text-secondary')}>{subtitle}</Text>
       )}
-      {actions && <div className="mt-6 flex w-full items-center gap-3">{actions}</div>}
+      {actions && <div className="walt-hero__actions mt-6 flex w-full items-center gap-3">{actions}</div>}
     </div>
   )
 }

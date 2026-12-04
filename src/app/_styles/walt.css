@@ -167,3 +167,48 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 }
 .walt-steps .tgui-b8dfba0b5c3d054c:not(:last-child)::after { top: calc(50% + 22px); bottom: 0; }
 .walt-steps .tgui-b8dfba0b5c3d054c:not(:first-child)::before { top: 0; bottom: calc(50% + 22px); }
+
+/* Rewards tab (pattern 1, ref-26/27). Hero rhythm: art, 24, title, 8, subtitle, 32,
+   CTA row (44 white pill + 44 glass circle, 12 apart), 24 of band that fades out. */
+.walt-hero--referral {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent);
+}
+.walt-hero--referral .walt-hero__media { margin-bottom: 24px; }
+.walt-hero--referral .walt-hero__title { line-height: 32px !important; max-width: 300px; }
+.walt-hero--referral .walt-hero__sub {
+  margin-top: 8px;
+  max-width: 320px;
+  font-size: 17px;
+  line-height: 22px;
+  color: rgb(255 255 255 / 0.85) !important;
+}
+.walt-hero--referral .walt-hero__actions { margin-top: 32px; gap: 12px; }
+.walt-hero--referral .walt-pill { height: 44px !important; }
+.walt-hero--referral .walt-pill--white,
+.walt-hero--referral .walt-pill--white:hover { background: #fff !important; color: #000 !important; }
+.walt-hero--referral .walt-pill * { font-size: 17px; line-height: 22px; font-weight: 600; }
+.walt-hero--referral .walt-pill svg { width: 20px; height: 20px; }
+.walt-hero--referral .walt-round { width: 44px; height: 44px; }
+.walt-hero--referral .walt-round svg { width: 22px; height: 22px; }
+
+/* Rewards page: 28 between blocks; section headers 17 semibold, secondary colour, 10 above the card. */
+.walt-rewards { gap: 28px; }
+.walt-rewards header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) { padding-bottom: 10px; }
+.walt-rewards header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde6 {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--tgui--hint_color);
+}
+/* Claim button inside a card: 50 tall, radius 12 (not a pill). */
+.walt-pill.walt-pill--card { border-radius: 12px !important; }
+/* FAQ rows (ref-27): 48 tall, 17 text, a small tertiary chevron. */
+.walt-faq .tgui-b8dfba0b5c3d054c { min-height: 48px; --tgui--cell--middle--padding: 13px 0; }
+.walt-faq .tgui-b8dfba0b5c3d054c svg { width: 12px; height: 12px; color: var(--tgui--hint_color); opacity: 0.6; }
+/* Sticker sheet title (ref-07): 24 bold, 28 line. */
+.walt-sheet-title { margin-bottom: 0; font-size: 24px; line-height: 28px; font-weight: 700; color: var(--tgui--text_color); }
+/* Sticker sheet chrome (ref-07): no grabber, only the 30 pt close circle 12 from the corner,
+   floating over the content so the art sits 24 from the sheet top. */
+.walt-sheet--plain header.tgui-f67c8fb3553eee55 { position: absolute; top: 0; right: 0; z-index: 1; padding: 12px; }
+.walt-sheet--plain header.tgui-f67c8fb3553eee55::before { display: none; }

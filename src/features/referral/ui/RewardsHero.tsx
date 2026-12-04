@@ -41,18 +41,18 @@ export function RewardsHero({ userId }: { userId: string | undefined }) {
       aria-labelledby="rewards-title"
       // Walt ref-26: the offer on a full-bleed accent band that runs up under Telegram's header.
       // Negative margins cancel MainLayout's insets so the band reaches the screen edges and top.
-      className="walt-hero -mx-4"
+      className="walt-hero walt-hero--referral -mx-4"
       style={{ marginTop: `calc(-1 * ${TOP_INSET})`, paddingTop: `calc(${TOP_INSET} + 16px)` }}
     >
       <HeroBlock
         tone="accent"
-        className="!bg-none !px-6 !pb-5 !pt-2"
+        className="!bg-none !px-6 !pb-12 !pt-2"
         media={<Sticker name={STICKER_FOR.rewardEarned} size={120} />}
         titleAs="h1"
         titleId="rewards-title"
         title={<span className="block text-balance">{t('rewards.title', { defaultValue: 'Get {{percent}}% of your friends\' fees', percent: REFERRAL_PERCENT })}</span>}
         subtitle={(
-          <span className="mx-auto block max-w-[34ch] text-pretty">
+          <span className="block text-pretty">
             {t('rewards.lead', { defaultValue: 'Invite friends to Gasless. Each time they send USDT, {{percent}}% of the network fee comes back to you in TRX.', percent: REFERRAL_PERCENT })}
           </span>
         )}
@@ -61,7 +61,7 @@ export function RewardsHero({ userId }: { userId: string | undefined }) {
             <ActionPill
               tone="white"
               disabled={!ready}
-              before={<Forward className="size-5" fill="currentColor" aria-hidden />}
+              before={<Forward fill="currentColor" aria-hidden />}
               onClick={onShare}
             >
               {t('rewards.share', 'Share link')}
@@ -71,7 +71,7 @@ export function RewardsHero({ userId }: { userId: string | undefined }) {
               label={isCopied ? t('rewards.linkCopied', 'Invite link copied') : t('rewards.copyLink', 'Copy invite link')}
               onClick={ready ? onCopy : undefined}
             >
-              {isCopied ? <Check className="size-6" aria-hidden /> : <Copy className="size-6" aria-hidden />}
+              {isCopied ? <Check aria-hidden /> : <Copy aria-hidden />}
             </ActionRound>
           </>
         )}
