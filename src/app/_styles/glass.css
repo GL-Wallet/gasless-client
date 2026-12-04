@@ -7,6 +7,9 @@
  */
 
 :root {
+  /* Font (owner: the iOS Telegram Wallet reference, SF Pro). System fonts only, no web fonts. */
+  --ds-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, Roboto, "Helvetica Neue", sans-serif;
+
   /* B. Radius scale. Concentric rule: inner = outer - gap, minimum 6. */
   --r-xs: 6px;      /* badges, status chip inner */
   --r-sm: 8px;      /* settings icons, address pills inside cards */
@@ -295,3 +298,11 @@ html:has(.ds-floating-sheet[data-state="open"]) [data-ambient] { filter: hue-rot
 .tgui-8ca550c2fc85eff5 .tgui-0f5050defacbf813 { background: var(--tgui--section_bg_color, var(--ds-surface)) !important; }
 .tgui-8ca550c2fc85eff5 { background: transparent; }
 .tgui-8ca550c2fc85eff5 .tgui-9f9a52f695b85cc9 { background: var(--tgui--section_bg_color, var(--ds-surface)); }
+
+/* ---- Typography: TGUI (AppRoot) inherits the app font; big numbers tighten ---- */
+.tgui-6a12827a138e8827 { --tgui--font-family: var(--ds-font) !important; font-family: var(--ds-font); }
+/* LargeTitle (34) and Title 1 (28): -0.02em, like SF Pro Display at that size. */
+.tgui-c6d7432a5c12debe,
+.tgui-2fc52ee93e8068a6 { letter-spacing: -0.02em; }
+/* Amounts: equal-width digits everywhere they are marked (.tabular, amount utilities). */
+.tabular, [class*="text-amount"] { font-variant-numeric: tabular-nums; }

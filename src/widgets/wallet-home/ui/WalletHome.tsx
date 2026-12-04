@@ -77,7 +77,7 @@ function TotalBalance({ loading, refreshing, label }: { loading: boolean, refres
           <span id="balance-hide-hint" className="sr-only">
             {hidden ? t('wallet.balance.hiddenLabel', 'Balance hidden. Tap to show.') : t('wallet.balance.hideLabel', 'Total balance. Tap to hide.')}
           </span>
-          <HiddenAmount className="rounded-xl">
+          <HiddenAmount className="rounded-input">
             <span className={cn('block', refreshing && !loading && 'hl-shimmer')}>
               <BalanceHeadline value={total} loading={loading} dim={refreshing} />
             </span>

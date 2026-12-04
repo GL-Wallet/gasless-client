@@ -18,8 +18,8 @@
   body {
     @apply bg-background text-foreground;
     @apply select-none;
-    /* System fonts only, like Telegram itself (no web font download). */
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Roboto", "Segoe UI", system-ui, sans-serif;
+    /* System fonts only, like Telegram itself (no web font download): --ds-font (glass.css). */
+    font-family: var(--ds-font);
     -webkit-font-smoothing: antialiased;
     font-optical-sizing: auto;
     font-weight: 400;
