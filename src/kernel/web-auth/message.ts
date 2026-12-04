@@ -54,8 +54,12 @@ export function parseSignInMessage(message: string): SignInMessageFields | null 
 export interface ChallengeCheck {
   expectedDomain: string
   expectedAddress: string
+  /** Default: TRON mainnet. */
+  expectedChainId?: string
   now?: number
 }
+
+export const TRON_MAINNET_CHAIN_ID = '0x2b6653dc'
 
 /** Why a challenge must not be signed, or null when it is fine. */
 export function checkChallenge(message: string, check: ChallengeCheck): string | null {
@@ -66,6 +70,10 @@ export function checkChallenge(message: string, check: ChallengeCheck): string |
     return `Sign-in message is for ${fields.domain}, not ${check.expectedDomain}`
   if (fields.address !== check.expectedAddress)
     return 'Sign-in message is for another address'
+  if (fields.uri !== `https://${check.expectedDomain}`)
+    return `Sign-in message URI is ${fields.uri}`
+  if (fields.chainId !== (check.expectedChainId ?? TRON_MAINNET_CHAIN_ID))
+    return `Sign-in message is for chain ${fields.chainId}`
   if (!/^[A-Z0-9]{16,}$/i.test(fields.nonce))
     return 'Weak nonce'
   const expires = Date.parse(fields.expirationTime)

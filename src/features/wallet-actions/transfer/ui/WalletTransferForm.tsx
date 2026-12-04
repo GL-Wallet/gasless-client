@@ -304,7 +304,10 @@ export function WalletTransferForm(props: Props) {
         // status === 'rejected': the backend did not broadcast, so it is safe
         // to offer a retry with the standard fee (USDT only). Not when the
         // wallet refused or failed to sign: the relay was never asked.
-        if (outcome.status === 'rejected' && token === AVAILABLE_TOKENS.USDT && !isSignerError(outcome.error)) {
+        // Not for a connected wallet either: its relayed USDT tx stays valid
+        // for ~15 min, so a direct resend could pay the recipient twice if the
+        // 4xx came after the tx was forwarded (spec 007).
+        if (outcome.status === 'rejected' && token === AVAILABLE_TOKENS.USDT && !isSignerError(outcome.error) && !signer.external) {
           processTransferResult(
             formValues.address,
             formValues.amount,

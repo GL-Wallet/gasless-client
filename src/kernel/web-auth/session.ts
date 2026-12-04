@@ -74,13 +74,17 @@ export async function signInWithWallet(api: AxiosInstance, signer: Signer): Prom
   return session
 }
 
-/** Adds `Authorization: Wallet <token>` outside Telegram when a session exists. */
-export function installWebAuthHeader(api: AxiosInstance) {
+/**
+ * Adds `Authorization: Wallet <token>` outside Telegram when a session exists
+ * for the active wallet. A session of another (removed / switched) wallet is
+ * never sent.
+ */
+export function installWebAuthHeader(api: AxiosInstance, getActiveAddress: () => string | undefined) {
   api.interceptors.request.use((config) => {
     if (isTelegramRuntime())
       return config
     const session = getWebSession()
-    if (session)
+    if (session && session.address === getActiveAddress())
       config.headers.set('Authorization', `Wallet ${session.token}`)
     else
       config.headers.delete('Authorization')

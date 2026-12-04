@@ -23,6 +23,8 @@ describe('web sign-in message', () => {
     expect(checkChallenge(buildSignInMessage({ ...fields, domain: 'gasless-app.evil' }), check)).toMatch(/not app\.gasless/)
     expect(checkChallenge(buildSignInMessage({ ...fields, address: 'TLa2f6VPqDgRE67v1736s7bJ8Ray5wYjU7' }), check)).toMatch(/another address/)
     expect(checkChallenge(buildSignInMessage({ ...fields, nonce: '123' }), check)).toMatch(/nonce/)
+    expect(checkChallenge(buildSignInMessage({ ...fields, uri: 'https://gasless-app.evil' }), check)).toMatch(/URI/)
+    expect(checkChallenge(buildSignInMessage({ ...fields, chainId: '0x94a9059e' }), check)).toMatch(/chain/)
     expect(checkChallenge(buildSignInMessage({ ...fields, expirationTime: new Date(now - 1).toISOString() }), check)).toMatch(/expiry/)
     expect(checkChallenge(buildSignInMessage({ ...fields, expirationTime: new Date(now + 3600_000).toISOString() }), check)).toMatch(/expiry/)
   })

@@ -3,8 +3,9 @@ import { cloudStorageService } from '@/kernel/cloud-storage'
 
 import { disconnectWallet, isExternalKind } from '@/kernel/signer'
 import { tronService } from '@/kernel/tron'
-import { produce } from 'immer'
+import { clearWebSession, getWebSession } from '@/kernel/web-auth'
 
+import { produce } from 'immer'
 import { create } from 'zustand'
 import { WALLET_STORAGE_KEY } from '../constants'
 import { walletStoreSchema } from './schema'
@@ -110,6 +111,9 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
       const sameKindLeft = get().addresses.some((w, i) => i !== walletIndex && w.kind === removed.kind)
       if (!sameKindLeft && isExternalKind(removed.kind))
         void disconnectWallet(removed.kind)
+      // Its web sign-in must not outlive it (spec 007).
+      if (getWebSession()?.address === removed.address)
+        clearWebSession()
     }
     set(
       produce((draft) => {

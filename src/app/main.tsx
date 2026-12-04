@@ -8,6 +8,7 @@ import { initAnalytics } from '@/shared/lib/analytics'
 import { axiosInstance } from '@/shared/lib/axios'
 import { installWebAuthHeader, installWebAuthMock, isWebAuthEnabled } from '@/kernel/web-auth'
 import { setRuntimeMode } from '@/shared/lib/runtime'
+import { getWallet } from '@/entities/wallet'
 import { getInitDataRaw, initTelegram } from '@/shared/lib/telegram'
 
 import * as Sentry from '@sentry/react'
@@ -56,7 +57,7 @@ const blocked = !telegramReady && !!getInitDataRaw()
 // connected wallets only, data in localStorage, optional wallet sign-in.
 setRuntimeMode(telegramReady ? 'telegram' : 'web')
 if (!telegramReady) {
-  installWebAuthHeader(axiosInstance)
+  installWebAuthHeader(axiosInstance, () => getWallet()?.address)
   if (import.meta.env.DEV && isWebAuthEnabled() && import.meta.env.VITE_WEB_AUTH_MOCK === '1')
     installWebAuthMock(axiosInstance)
 }

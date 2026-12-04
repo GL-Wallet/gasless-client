@@ -1,6 +1,7 @@
+import type { ComponentType } from 'react'
 import { withWallet, withWalletAuth } from '@/entities/wallet'
-import { withOnboarding } from '@/features/app-settings'
 
+import { withOnboarding } from '@/features/app-settings'
 import { OnboardingPage } from '@/pages/(app)/(onboarding)/OnboardingPage'
 import { PasscodeRequestPage } from '@/pages/(app)/(passcode)/PasscodeRequestPage'
 import { PasscodeSetupPage } from '@/pages/(app)/(passcode)/PasscodeSetupPage'
@@ -28,9 +29,22 @@ import { BatchPage } from '@/pages/Batch/BatchPage'
 import { CreateBatchPage } from '@/pages/Batch/CreateBatchPage'
 import { PrepareBatchPage } from '@/pages/Batch/PrepareBatchPage'
 import { ROUTES } from '@/shared/constants/routes'
+import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { PageLoader } from '@/shared/ui/page-loader'
 import { lazy, Suspense } from 'react'
-import { Route, Switch } from 'wouter'
+import { Redirect, Route, Switch } from 'wouter'
+
+/**
+ * Screens that create, import or protect a recovery phrase exist only inside
+ * Telegram. On the plain web nothing may ask for a phrase (spec 007).
+ */
+function telegramOnly<P extends object>(Component: ComponentType<P>) {
+  return function TelegramOnly(props: P) {
+    if (!isTelegramRuntime())
+      return <Redirect to={ROUTES.CONNECT_WALLET} replace />
+    return <Component {...props} />
+  }
+}
 
 // Dev only: this page decrypts and shows mnemonics. The DEV check is a build-time constant,
 // so in production the route and the dynamic import are removed from the bundle.
@@ -41,6 +55,15 @@ const CloudStorageDebugPage = import.meta.env.DEV
 // Receive screen (WS B). Lazy so it does not grow the startup bundle.
 // TODO(coordinator): replace the literal with ROUTES.RECEIVE once routes.ts has it.
 const RECEIVE_PATH = '/receive'
+// Module level: a new component per render would remount the screen.
+const TgOnlyWalletImportPage = telegramOnly(WalletImportPage)
+const TgOnlyPasscodeSetupPage = telegramOnly(PasscodeSetupPage)
+const TgOnlyPasscodeUpdatePage = telegramOnly(PasscodeUpdatePage)
+const TgOnlySeedPhrasePage = telegramOnly(SeedPhrasePage)
+const TgOnlySeedPhraseConfirmationPage = telegramOnly(SeedPhraseConfirmationPage)
+const TgOnlyBackupMnemonic = telegramOnly(BackupMnemonic)
+const TgOnlyBackupPrivateKey = telegramOnly(BackupPrivateKey)
+
 const ReceivePage = lazy(() => import('@/pages/(wallet)/receive/ReceivePage').then(m => ({ default: m.ReceivePage })))
 const ReceiveRoute = withWallet(ReceivePage, ROUTES.WALLET_SETUP)
 
@@ -72,7 +95,7 @@ export function Routes() {
 
         {/* Wallet setup flow routes */}
         <Route path={ROUTES.WALLET_SETUP} component={WalletSetupPage} />
-        <Route path={ROUTES.WALLET_IMPORT} component={WalletImportPage} />
+        <Route path={ROUTES.WALLET_IMPORT} component={TgOnlyWalletImportPage} />
         <Route path={ROUTES.CONNECT_WALLET} component={ConnectWalletPage} />
         <Route
           path={ROUTES.WALLET_CUSTOMIZATION}
@@ -87,17 +110,17 @@ export function Routes() {
         <Route path={ROUTES.WALLET_UPDATE} component={WalletUpdatePage} />
 
         {/* Seed phrase management routes */}
-        <Route path={ROUTES.SEED_PHRASE} component={SeedPhrasePage} />
+        <Route path={ROUTES.SEED_PHRASE} component={TgOnlySeedPhrasePage} />
         <Route
           path={ROUTES.SEED_PHRASE_CONFIRMATION}
-          component={SeedPhraseConfirmationPage}
+          component={TgOnlySeedPhraseConfirmationPage}
         />
 
         {/* Seed phrase management routes */}
         <Route path={ROUTES.PASSCODE_STARTUP} component={PasscodeStartupPage} />
         <Route path={ROUTES.PASSCODE_REQUEST} component={PasscodeRequestPage} />
-        <Route path={ROUTES.PASSCODE_SETUP} component={PasscodeSetupPage} />
-        <Route path={ROUTES.PASSCODE_UPDATE} component={PasscodeUpdatePage} />
+        <Route path={ROUTES.PASSCODE_SETUP} component={TgOnlyPasscodeSetupPage} />
+        <Route path={ROUTES.PASSCODE_UPDATE} component={TgOnlyPasscodeUpdatePage} />
 
         {/* Token actions flow */}
         <Route
@@ -137,8 +160,8 @@ export function Routes() {
         <Route path={ROUTES.REFERRAL} component={ReferralPage} />
 
         {/* Backup */}
-        <Route path={ROUTES.BACKUP_MNEMONIC} component={BackupMnemonic} />
-        <Route path={ROUTES.BACKUP_PRIVATE_KEY} component={BackupPrivateKey} />
+        <Route path={ROUTES.BACKUP_MNEMONIC} component={TgOnlyBackupMnemonic} />
+        <Route path={ROUTES.BACKUP_PRIVATE_KEY} component={TgOnlyBackupPrivateKey} />
 
         {/* Debug (dev builds only) */}
         {CloudStorageDebugPage && (

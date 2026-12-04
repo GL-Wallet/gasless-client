@@ -70,6 +70,10 @@ phrase to a new app, before they can use the relay. Both are friction and a trus
    - The in-progress screen shows "Request X of Y — Confirm in your wallet", an
      "Open wallet" button (WalletConnect) and Cancel. Inside Telegram it also says to
      come back to Telegram after signing.
+   - On the web, the import, seed-phrase, passcode and backup routes redirect to
+     `/connect-wallet`.
+   - The web sign-in token is sent only for the active wallet. It is cleared on
+     sign-out and when its wallet is removed.
    - Batch ("Multiple") and Referral are hidden for connected wallets (batch signs N+1
      txs with the in-app key; follow-up).
 7. **Sessions**:
@@ -240,4 +244,22 @@ For every wallet, also check:
   on the connect page.
 - **Batch / exchange.** Exchange is wired through the signer (1 signature). Batch is
   hidden for connected wallets.
+- **Address not proven at connect.** The address comes from the adapter or the
+  WalletConnect peer. A rogue extension or peer could register an address it does not
+  control; signing would then fail, but the user could deposit to it via Receive.
+  Follow-up: require a `signMessage` proof (the sign-in message) before saving the
+  wallet, for every wallet that supports it.
+- `/connect-wallet?wallet=<kind>` starts the wallet's connect prompt right away (made
+  for the DApp-browser links). It only shares an address, but a stranger's link can
+  open the prompt. Follow-up: auto-connect only inside a wallet's DApp browser.
+- Telegram users who have only connected wallets get no startup passcode, so balances
+  and history are visible on an unlocked phone. Every transfer still needs the
+  wallet's approval.
+- Expiry checks use the device clock. A clock that runs more than ~13 min fast gives
+  false `WALLET_TX_EXPIRING` errors.
+- If Telegram init fails with empty initData inside Telegram, the app runs as the web
+  app and the in-app wallets are not shown. Follow-up: detect the webview proxy and
+  show the init-failed screen instead.
+- After a relay 4xx, a connected wallet is not offered the "retry with the standard
+  fee" direct send. Its USDT tx stays valid for 15 min, so a resend could pay twice.
 - `tronweb` is pinned to 6.0.3 (exact). The adapters bring 6.2.2 as types only.
