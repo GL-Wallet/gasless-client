@@ -59,8 +59,11 @@
         // Telegram iOS page colours, so a Light/Dark choice never flashes the other theme.
         var a = localStorage.getItem('gasless-appearance')
         if (a === 'light' || a === 'dark') {
-          document.documentElement.style.background = a === 'dark' ? '#000000' : '#efeff4'
-          document.documentElement.style.color = a === 'dark' ? '#ffffff' : '#000000'
+          var ov = document.documentElement.style, ob = a === 'dark' ? '#000000' : '#efeff4', ot = a === 'dark' ? '#ffffff' : '#000000'
+          ov.background = ob; ov.color = ot
+          // The splash reads these too: without them it kept Telegram's theme and flipped at the passcode.
+          ov.setProperty('--gl-bg', ob); ov.setProperty('--gl-text', ot)
+          ov.setProperty('--gl-logo-a', a === 'dark' ? '#fbfbfb60' : '#2b2b2b'); ov.setProperty('--gl-logo-b', a === 'dark' ? '#222222' : '#e6e6dd')
           document.documentElement.style.colorScheme = a
           document.documentElement.classList.add(a)
         }
