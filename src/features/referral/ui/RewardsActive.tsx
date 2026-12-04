@@ -148,15 +148,18 @@ function Tile({ label, value, loading, suffix, testId }: { label: string, value:
   const { i18n } = useTranslation()
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-card bg-tg-section px-3 py-3" data-testid={testId} data-value={value}>
-      {loading
-        ? <Skeleton visible className="w-14 overflow-hidden rounded-icon"><Text weight="2">00</Text></Skeleton>
-        : (
-            <Text weight="2" className="tabular truncate text-ds-text">
-              {value === undefined
-                ? '—'
-                : <NumberFlow value={value} locales={i18n.language} format={TRX_DIGITS} suffix={suffix ? ` ${suffix}` : undefined} />}
-            </Text>
-          )}
+      {/* One fixed line for the skeleton and the number: the swap moves nothing below. */}
+      <div className="flex h-[22px] items-center">
+        {loading
+          ? <Skeleton visible className="w-14 overflow-hidden rounded-icon"><Text weight="2">00</Text></Skeleton>
+          : (
+              <Text weight="2" className="tabular truncate text-ds-text">
+                {value === undefined
+                  ? '—'
+                  : <NumberFlow value={value} locales={i18n.language} format={TRX_DIGITS} suffix={suffix ? ` ${suffix}` : undefined} />}
+              </Text>
+            )}
+      </div>
       <Subheadline level="1" className="text-balance leading-5 text-ds-text-secondary">{label}</Subheadline>
     </div>
   )

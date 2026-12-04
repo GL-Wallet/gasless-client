@@ -86,9 +86,6 @@ export function AddressAvatar({ address, size = 40 }: { address: string, size?: 
   )
 }
 
-/** History rows stagger in once per app session (first paint, M5). */
-let historyStaggered = false
-
 const MotionCell = m.create(Cell)
 
 /**
@@ -285,17 +282,13 @@ export function useTxActions(tx: TransactionItem, address: string, exchangeAddre
   return { press, sheet }
 }
 
-/** Wraps history rows so they stagger in once per app session (M5). */
-export function HistoryStagger({ children, skip }: { children: ReactNode, skip?: boolean }) {
+/**
+ * Wraps history rows. They render in place, never staggered in (owner 2026-12-04: the
+ * first-paint stagger "reads as a jump"; KEEP-LIST M5). `skip` is kept for callers.
+ */
+export function HistoryStagger({ children }: { children: ReactNode, skip?: boolean }) {
   return (
-    <m.div
-      initial={historyStaggered || skip ? false : 'hidden'}
-      animate="show"
-      variants={listStagger.container}
-      onAnimationComplete={() => {
-        historyStaggered = true
-      }}
-    >
+    <m.div initial={false} animate="show" variants={listStagger.container}>
       {children}
     </m.div>
   )
