@@ -223,15 +223,31 @@ html:not(.dark) .ds-aa {
   box-shadow: none !important;
 }
 .gl-pill--tinted {
-  /* Walt 'Maybe later': the accent ~12% over the page (light was too faint). */
-  background-color: color-mix(in srgb, var(--ds-accent) 13%, var(--ds-plain-bg)) !important;
+  /* Walt 'Maybe later': the accent ~8-10% over the page, a quiet second choice. */
+  background-color: color-mix(in srgb, var(--ds-accent) 11%, var(--ds-plain-bg)) !important;
 }
 .dark .gl-pill--tinted {
-  background-color: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-plain-bg)) !important;
+  background-color: color-mix(in srgb, var(--ds-accent) 10%, var(--ds-plain-bg)) !important;
 }
 .gl-pill--off {
   opacity: 0.4;
   cursor: default;
+}
+/* A filled capsule that is not ready yet: Telegram's disabled look (the
+   secondary fill with hint text), not a faded accent that reads as broken. */
+.gl-pill--filled.gl-pill--off {
+  opacity: 1;
+  background-color: var(--ds-surface) !important;
+  color: var(--ds-text-secondary) !important;
+  box-shadow: none;
+}
+
+/* IconTile fills: the tone with a soft top-to-bottom gradient (Walt rows). */
+.gl-tile--accent {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--ds-accent) 78%, #fff), var(--ds-accent));
+}
+.gl-tile--green {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--ds-success-fill) 78%, #fff), var(--ds-success-fill));
 }
 
 /* Welcome scene idle motion (WelcomeHero): a slow float and sparkle twinkle. */
@@ -243,10 +259,25 @@ html:not(.dark) .ds-aa {
   .gl-twinkle {
     animation: gl-twinkle 2.8s ease-in-out infinite;
   }
+  .gl-coin-in {
+    animation: gl-coin-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 @keyframes gl-float {
-  from { transform: translate3d(0, -5px, 0) rotate(-2deg); }
-  to { transform: translate3d(0, 6px, 0) rotate(2deg); }
+  from { transform: translate3d(0, -6px, 0) rotate(-4deg); }
+  to { transform: translate3d(0, 6px, 0) rotate(4deg); }
+}
+@keyframes gl-ring {
+  0% { transform: scale(1); opacity: 0.7; }
+  70%, 100% { transform: scale(1.45); opacity: 0; }
+}
+@keyframes gl-dot-pop {
+  from { transform: scale(0.6); }
+  to { transform: scale(1); }
+}
+@keyframes gl-coin-in {
+  from { translate: var(--gl-coin-from, 0 24px); scale: 0.92; }
+  to { translate: 0 0; scale: 1; }
 }
 @keyframes gl-twinkle {
   0%, 100% { opacity: 0.35; transform: scale(0.7); }

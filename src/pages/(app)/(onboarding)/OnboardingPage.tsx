@@ -7,11 +7,11 @@ import { track } from '@/shared/lib/analytics'
 import { navigateForward, withPageTransition } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
-import { WelcomeHero } from '@/shared/ui/illustration'
+import { HeroBackdrop, WelcomeHero } from '@/shared/ui/illustration'
 import { Wordmark } from '@/shared/ui/logo/wordmark'
 import { StepActions } from '@/shared/ui/step-actions'
 import { useTheme } from '@/shared/ui/theme-provider'
-import { Title } from '@telegram-apps/telegram-ui'
+import { Caption, Title } from '@telegram-apps/telegram-ui'
 import { useEffect } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
@@ -55,34 +55,33 @@ export function OnboardingPage() {
     }
   }, [theme])
 
-  // Navigate first: once isNewest is false, "/" would redirect on its own.
+  // Navigate first, inside the transition: once isNewest is false, "/" would
+  // redirect to the wallet chooser on its own. startViewTransition runs its
+  // callback later, so the flag must flip in there too, or the chooser
+  // renders for a frame and becomes the outgoing snapshot.
   const start = (go: () => void) => {
     hapticImpact('light')
-    withPageTransition(go)
-    updateAppSettings({ isNewest: false })
+    withPageTransition(() => {
+      go()
+      updateAppSettings({ isNewest: false })
+    })
   }
 
   const link = (url: string | undefined) => url
-    ? (
-        <button
-          type="button"
-          className="font-semibold text-white"
-          onClick={() => openExternalLink(url)}
-        />
-      )
-    : <span className="font-semibold text-white" />
+    ? <Caption level="1" weight="2" Component="button" className="text-ds-on-hero" onClick={() => openExternalLink(url)} />
+    : <Caption level="1" weight="2" Component="span" className="text-ds-on-hero" />
 
   return (
-    <div className="flex flex-1 flex-col text-white">
-      {/* Full-bleed surface under MainLayout's padding (fixed, behind the content). */}
-      <div aria-hidden className="fixed inset-0 -z-[5] bg-[image:var(--gl-welcome-grad)]" />
+    <div className="flex flex-1 flex-col text-ds-on-hero">
+      {/* Full-bleed sky and coins under MainLayout's padding (fixed, behind the content). */}
+      <HeroBackdrop glowSize={0} />
       <WelcomeHero className="-z-[4]" />
 
       <div className="flex-[1.25]" />
-      <div className="flex flex-none flex-col items-center gap-2 px-6 text-center">
-        <Wordmark size={24} title="Gasless" />
-        <Title level="1" weight="1" Component="h1" className="max-w-[15ch] text-balance [text-shadow:0_1px_12px_rgb(0_60_140/0.25)]">
-          {t('onboarding.welcome.title2', 'Send USDT on TRON in Telegram for about $1')}
+      <div className="flex flex-none flex-col items-center gap-4 px-6 text-center">
+        <Wordmark size={20} title="Gasless" />
+        <Title level="1" weight="1" Component="h1" className="max-w-[19ch] text-balance [text-shadow:0_1px_12px_rgb(0_60_140/0.25)]">
+          {t('onboarding.welcome.title3', 'Send USDT in Telegram for about $1')}
         </Title>
       </div>
       <div className="flex-1" />

@@ -14,7 +14,7 @@ import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { celebrate } from '@/shared/lib/celebrate'
 import { describeError } from '@/shared/lib/error-copy'
-import { hapticNotify, maybePromptAddToHomeScreen, shareURL, useMainButton, useSecondaryButton } from '@/shared/lib/telegram'
+import { canOfferAddToHome, hapticNotify, markAddToHomeOffered, shareURL, useMainButton, useSecondaryButton } from '@/shared/lib/telegram'
 import { ErrorState } from '@/shared/ui/error-state'
 import { ResultHero, ResultSteps } from '@/shared/ui/result-hero'
 import { useQuery } from '@tanstack/react-query'
@@ -306,21 +306,35 @@ export function TransactionResultPage({ txid }: { txid: string }) {
 
   // Haptic for failed/unknown at once (unknown = warning: it may have been sent).
   // Submitted waits for the chain (SubmittedResult). After a submitted one only
-  // (once per device), the home-screen prompt.
+  // (once per device), "Done" opens the full-screen "Open Gasless in one tap"
+  // promo instead of Home (Walt: after the first meaningful action).
+  const [offerHome, setOfferHome] = useState(false)
   useEffect(() => {
     if (status !== 'submitted') {
       hapticNotify(status === 'unknown' ? 'warning' : 'error')
       return
     }
-    const timer = setTimeout(() => {
-      void maybePromptAddToHomeScreen()
-    }, 1500)
-    return () => clearTimeout(timer)
+    let cancelled = false
+    void canOfferAddToHome().then((ok) => {
+      if (!cancelled)
+        setOfferHome(ok)
+    })
+    return () => {
+      cancelled = true
+    }
   }, [status])
+  const done = () => {
+    if (offerHome && !chainFailed) {
+      markAddToHomeOffered()
+      navigate(ROUTES.ADD_TO_HOME)
+      return
+    }
+    navigate(ROUTES.HOME)
+  }
 
   // One primary action per outcome, as the native BottomButton.
   const primary = status === 'submitted' && !chainFailed
-    ? { text: t('transaction.result.done', 'Done'), onClick: () => navigate(ROUTES.HOME) }
+    ? { text: t('transaction.result.done', 'Done'), onClick: done }
     : (status === 'failed' && copy?.action !== 'history') || chainFailed
         ? { text: t('transaction.outcome.failed.retryButton'), onClick: () => navigate(retryHref) }
         : { text: t('transaction.outcome.unknown.historyButton'), onClick: () => navigate(historyHref) }

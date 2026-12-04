@@ -1,2 +1,6 @@
+export { HeroBackdrop } from './HeroBackdrop'
+export { HomeScreenArt } from './HomeScreenArt'
+export { MonkeyArt } from './MonkeyArt'
+export type { MonkeyMood } from './MonkeyArt'
 export { STEP_ART_SIZE, STEP_ART_SIZE_SMALL, StepHero } from './StepHero'
 export { WelcomeHero } from './WelcomeHero'

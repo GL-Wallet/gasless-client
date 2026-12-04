@@ -10,7 +10,8 @@
          the launch hash; outside Telegram the OS scheme decides. -->
     <style>
       html, body { margin: 0; background: #f2f2f7; }
-      @media (prefers-color-scheme: dark) { html, body { background: #1c1c1e; } }
+      html { color: #000; }
+      @media (prefers-color-scheme: dark) { html, body { background: #1c1c1e; } html { color: #fff; } }
     </style>
     <script>
       try {
@@ -19,12 +20,15 @@
           var p = JSON.parse(decodeURIComponent(m[1]))
           var bg = p.secondary_bg_color || p.bg_color
           if (bg) document.documentElement.style.background = bg
+          if (p.text_color) document.documentElement.style.color = p.text_color
         }
       } catch (e) {}
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Pre-JS splash: the Gasless lockup, centred, so the first paint is never
+         a blank page. React replaces it on mount (SplashPage looks the same). -->
+    <div id="root"><div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--tg-theme-text-color,currentColor);opacity:.9"><svg viewBox="0 0 112 28" style="height:36px;width:144px" aria-label="Gasless" role="img"><circle cx="14" cy="14" r="14" fill="currentColor" opacity=".24"/><path d="M15.7 4.9 7.8 15.4h5l-1.2 7.7 8.2-10.9h-5.1l1-7.3Z" fill="currentColor"/><text x="34" y="21" fill="currentColor" textLength="76" lengthAdjust="spacingAndGlyphs" style="font:700 21px/1 -apple-system,BlinkMacSystemFont,'SF Pro Display',Roboto,'Helvetica Neue',sans-serif;letter-spacing:-.02em">Gasless</text></svg></div></div>
     <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>

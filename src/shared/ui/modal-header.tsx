@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next'
  * Modal `overlayComponent`.
  */
 export function ModalScrim() {
-  return <Modal.Overlay style={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }} />
+  return <Modal.Overlay style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }} />
 }
 
 /** The same scrim as an element, for `overlayComponent={SHEET_OVERLAY}` (spec 015). */

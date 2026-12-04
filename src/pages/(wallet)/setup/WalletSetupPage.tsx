@@ -6,8 +6,8 @@ import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { IconTile } from '@/shared/ui/icon-tile'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { Cell, Navigation, Section, Text, Title } from '@telegram-apps/telegram-ui'
-import { KeyRound, Link2, Plus } from 'lucide-react'
+import { Caption, Cell, Navigation, Section, Subheadline, Title } from '@telegram-apps/telegram-ui'
+import { KeyRound, Link2, Lock, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -65,19 +65,19 @@ export function WalletSetupPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="min-h-6 flex-1" />
-      <div className="flex flex-none flex-col items-center px-2 text-center">
-        <Sticker name={STICKER_FOR.createOrImport} size={120} />
+      {/* Hero centred in the space above the cards; the cards sit low, in thumb reach. */}
+      <div className="flex min-h-6 flex-1 flex-col items-center justify-center px-2 pt-6 text-center">
+        <Sticker name={STICKER_FOR.createOrImport} size={112} />
         <Title level="1" weight="1" Component="h1" className="mt-5 max-w-[18ch] text-balance text-ds-text">
           {t('onboarding.choose.title', 'Your own TRON wallet')}
         </Title>
-        <Text Component="p" weight="3" className="mt-2.5 max-w-[30ch] text-balance text-ds-text">
-          {t('onboarding.choose.lead2', 'Only you hold its keys. Choose how to start.')}
-        </Text>
+        <Subheadline level="1" Component="p" className="mt-2 max-w-[32ch] text-balance text-ds-text-secondary">
+          {t('onboarding.choose.lead3', 'Only you hold its keys.')}
+        </Subheadline>
       </div>
 
       {/* Rows from an array: a `false` child would still get a separator under the last row. */}
-      <Section className="mt-8">
+      <Section className="mt-6">
         {rows.map(row => (
           <Cell
             key={row.key}
@@ -94,7 +94,11 @@ export function WalletSetupPage() {
           </Cell>
         ))}
       </Section>
-      <div className="min-h-6 flex-[1.4]" />
+      {/* Bottom chrome like every other step: a quiet footnote 16 pt above the safe area. */}
+      <Caption level="1" Component="p" className="-mb-2 mt-6 flex items-center justify-center gap-1.5 text-ds-text-secondary">
+        <Lock aria-hidden className="size-3.5" strokeWidth={2.2} />
+        {t('onboarding.choose.footnote', 'Your keys never leave this device')}
+      </Caption>
     </div>
   )
 }

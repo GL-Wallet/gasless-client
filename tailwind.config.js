@@ -69,6 +69,7 @@ export const theme = {
         'accent-tint': c('--ds-accent-tint'),
         'hero': c('--ds-hero'),
         'hero-top': c('--ds-hero-top'),
+        'on-hero': c('--ds-on-hero'),
         'link': c('--ds-link'),
         'link-strong': c('--ds-link-strong'),
         'destructive': c('--ds-destructive'),

@@ -3,12 +3,13 @@ import { useAuth } from '@/kernel/auth'
 import { PASSCODE_LENGTH } from '@/kernel/auth/constants'
 import { useBiometry } from '@/shared/hooks/useBiometry'
 import { hapticImpact, hapticNotify, useMainButton } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
 import { StepHero } from '@/shared/ui/illustration'
 import { Keypad, PinDots } from '@/shared/ui/keypad'
 import { ModalHeader, ModalScrim } from '@/shared/ui/modal-header'
 import { InlineStatus } from '@/shared/ui/status'
 import { StepActions } from '@/shared/ui/step-actions'
-import { Button, Modal, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { Button, Modal, Text } from '@telegram-apps/telegram-ui'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -236,12 +237,13 @@ export function PasscodeSetupPage() {
   const pinTitle = step === 'create'
     ? t('onboarding.passcode.create.title', 'Create a passcode')
     : t('onboarding.passcode.confirm.title', 'Repeat the passcode')
-  const pinLead = mismatch || (step === 'create' && mismatchCount > 0)
+  // The error sits in the lead slot until the first digit of the new try.
+  const showsError = mismatch || (step === 'create' && mismatchCount > 0 && digits.length === 0)
+  const pinLead = showsError
     ? t('onboarding.passcode.mismatch', 'Passcodes didn’t match. Try again.')
     : step === 'create'
       ? t('onboarding.passcode.create.lead', { defaultValue: 'Enter {{count}} digits.', count: PASSCODE_LENGTH })
       : t('onboarding.passcode.confirm.lead', { defaultValue: 'Enter the same {{count}} digits again.', count: PASSCODE_LENGTH })
-  const showsError = mismatch || (step === 'create' && mismatchCount > 0 && digits.length === 0)
 
   return (
     <div className="grid flex-1 grid-cols-1 grid-rows-1">
@@ -263,9 +265,11 @@ export function PasscodeSetupPage() {
 
         {isPin && (
           <m.div key="pin" {...fade} className={cellStack}>
-            <div className="min-h-6 flex-1" />
+            {/* Content centred in the space above the docked keypad. */}
+            <div className="min-h-4 flex-1" />
             <StepHero
-              art="passcode"
+              enter={false}
+              art={mismatch ? 'passcodeWrong' : 'passcode'}
               playKey={mismatchCount}
               className="!pt-0"
               title={(
@@ -274,27 +278,35 @@ export function PasscodeSetupPage() {
                 </AnimatePresence>
               )}
               lead={(
-                // One line tall in both states, so nothing under it moves.
-                <span role={showsError ? 'alert' : undefined} aria-live="polite" className="flex min-h-[22px] items-center justify-center">
-                  {showsError || (step === 'create' && mismatchCount > 0)
-                    ? <Subheadline level="2" Component="span" className={showsError ? 'text-ds-destructive' : 'text-ds-text'}>{pinLead}</Subheadline>
-                    : pinLead}
+                // One line tall in both states, so nothing under it moves; the
+                // error crossfades in the same slot in the destructive colour.
+                <span role={showsError ? 'alert' : undefined} aria-live="polite" className="grid min-h-5 place-items-center">
+                  <AnimatePresence initial={false} mode="popLayout">
+                    <m.span
+                      key={pinLead}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1, transition: { duration: 0.15 } }}
+                      exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                      className={cn('col-start-1 row-start-1', showsError && 'text-ds-destructive')}
+                    >
+                      {pinLead}
+                    </m.span>
+                  </AnimatePresence>
                 </span>
               )}
             />
             <PinDots
-              className="mt-8 self-center"
+              className="mt-10 self-center"
               length={PASSCODE_LENGTH}
               filled={digits.length}
               state={mismatch ? 'error' : 'idle'}
               errorKey={mismatchCount}
             />
-            {/* Free space split above the art and under the dots (each < 120 pt). */}
-            <div className="min-h-4 flex-1" />
+            {/* 40 pt under the dots, 24 pt over the keys. Only on confirm it starts over. */}
             <Button
               mode="plain"
               size="s"
-              className="mb-4 self-center"
+              className="mb-6 mt-10 self-center"
               onClick={step === 'confirm' ? startOver : () => setWhyOpen(true)}
             >
               {step === 'confirm'
@@ -319,7 +331,7 @@ export function PasscodeSetupPage() {
               className="!pt-[clamp(0px,16svh,140px)]"
               art="faceId"
               title={bioTitle}
-              lead={t('onboarding.biometry.lead', 'Open the wallet and approve transfers without typing the passcode.')}
+              lead={t('onboarding.biometry.lead2', 'Open the wallet and approve transfers without the passcode.')}
             />
             {bioDenied && (
               <InlineStatus tone="warning" className="mt-2 w-full text-left">

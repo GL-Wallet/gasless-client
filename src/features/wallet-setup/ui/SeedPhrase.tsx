@@ -4,7 +4,8 @@ import { DURATION, EASE_EXIT, EASE_IOS } from '@/shared/lib/motion'
 import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ParticleField } from '@/shared/ui/particle-field'
-import { Button, Caption } from '@telegram-apps/telegram-ui'
+import { WordGrid, wordGridHeight } from '@/shared/ui/word-grid'
+import { Button, Caption, Tappable } from '@telegram-apps/telegram-ui'
 import { Eye, EyeOff } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useState } from 'react'
@@ -24,12 +25,19 @@ interface Props {
   hideControl?: boolean
 }
 
-// Telegram spoiler timing: reveal 200 ms ease-out, hide 180 ms; the two
-// states crossfade in one grid cell, so there is never an empty frame.
+// Telegram spoiler timing: the words fade in over 200 ms while the dot field
+// dissolves over 300 ms (it fades, blurs and spreads a little, like the
+// particles scattering); hiding again is 180 ms. Both states share one grid
+// cell, so there is never an empty frame.
 const fade = {
   initial: { opacity: 0 },
   animate: { opacity: 1, transition: { duration: 0.2, ease: EASE_IOS } },
   exit: { opacity: 0, transition: { duration: DURATION.fast, ease: EASE_EXIT } },
+}
+const dissolve = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, scale: 1, filter: 'blur(0px)', transition: { duration: DURATION.fast, ease: EASE_IOS } },
+  exit: { opacity: 0, scale: 1.04, filter: 'blur(6px)', transition: { duration: 0.3, ease: [0, 0, 0.2, 1] as const } },
 }
 
 const block = (e: ClipboardEvent | MouseEvent) => e.preventDefault()
@@ -87,19 +95,9 @@ export function SeedPhrase({
     onReveal?.()
   }
 
-  const rows = Math.ceil(count / 2)
   const showWords = isRevealed && !concealed && !!seedPhrase
-
-  // One inset grouped card (12 pt radius) with two columns of 40 pt rows and
-  // hairline separators (1-6 left, 7-12 right, the way people write it down).
-  // The hidden card has the same geometry, so revealing moves nothing.
-  const gridStyle = { gridTemplateRows: `repeat(${rows}, 40px)` }
-  const row = (i: number) => cn(
-    'relative flex items-center gap-3 px-3.5',
-    i < rows && 'border-r-[0.5px] border-ds-separator',
-    // Hairline under every row but the last of each column, inset to the text.
-    (i + 1) % rows !== 0 && 'after:absolute after:bottom-0 after:left-3.5 after:right-0 after:h-px after:origin-bottom after:scale-y-50 after:bg-ds-separator',
-  )
+  // The hidden block is as tall as the word cards, so revealing moves nothing.
+  const height = wordGridHeight(count)
 
   return (
     <div className={cn('w-full', className)}>
@@ -107,45 +105,37 @@ export function SeedPhrase({
         <AnimatePresence initial={false}>
           {showWords
             ? (
-                <m.ol
+                <m.div
                   key="words"
                   {...fade}
                   aria-label={t('onboarding.seed.words', 'Recovery phrase, {{count}} words', { count })}
                   onCopy={block}
                   onCut={block}
                   onContextMenu={block}
-                  className="col-start-1 row-start-1 grid select-none grid-flow-col grid-cols-2 overflow-hidden rounded-xl bg-ds-surface [-webkit-touch-callout:none] [-webkit-user-select:none]"
-                  style={gridStyle}
+                  className="col-start-1 row-start-1 select-none [-webkit-touch-callout:none] [-webkit-user-select:none]"
                 >
-                  {(seedPhrase ?? []).map((word, i) => (
-                    // Position is the identity of a word in the phrase.
-                    // eslint-disable-next-line react/no-array-index-key
-                    <li key={i} className={row(i)}>
-                      <span className="tabular w-5 shrink-0 text-right text-subhead text-ds-text-secondary">{i + 1}</span>
-                      <span className="truncate text-body font-semibold text-ds-text">{word}</span>
-                    </li>
-                  ))}
-                </m.ol>
+                  <WordGrid words={seedPhrase ?? []} />
+                </m.div>
               )
             : (
-                <m.div key="hidden" {...fade} className="relative col-start-1 row-start-1">
-                  {/* Same card, no words in it: Telegram's spoiler dots drift over it. */}
-                  <div aria-hidden className="relative grid grid-flow-col grid-cols-2 overflow-hidden rounded-xl bg-ds-surface text-ds-text" style={gridStyle}>
-                    {Array.from({ length: count }, (_, i) => <span key={i} className={row(i)} />)}
-                    <ParticleField />
+                <m.div key="hidden" {...dissolve} className="relative col-start-1 row-start-1">
+                  {/* One block, no rows or separators: Telegram's spoiler dots drift over it. */}
+                  <div aria-hidden className="relative overflow-hidden rounded-xl bg-ds-surface text-ds-hint dark:text-ds-text" style={{ height }}>
+                    <ParticleField className="opacity-55 dark:opacity-100" />
                   </div>
-                  <button
+                  <Tappable
+                    Component="button"
                     type="button"
                     onClick={reveal}
                     disabled={!seedPhrase || concealed}
-                    className="group absolute inset-0 z-[2] flex items-center justify-center rounded-xl text-ds-text outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
+                    className="group !absolute inset-0 z-[2] flex items-center justify-center rounded-xl text-ds-text outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
                   >
                     {/* One centred affordance on the particle field (Telegram spoiler grammar). */}
                     <span className="flex flex-col items-center gap-1 rounded-2xl bg-ds-surface/80 px-5 py-3 backdrop-blur-md group-active:opacity-80">
                       <Eye className="size-6" strokeWidth={1.75} aria-hidden />
                       <Caption level="1" weight="2">{t('onboarding.seed.tapToReveal', 'Tap to reveal')}</Caption>
                     </span>
-                  </button>
+                  </Tappable>
                 </m.div>
               )}
         </AnimatePresence>
