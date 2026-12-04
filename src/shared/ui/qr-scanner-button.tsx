@@ -1,6 +1,6 @@
 import type { PropsWithClassname } from '@/shared/types/react'
 import type { MouseEvent } from 'react'
-import { initQRScanner } from '@telegram-apps/sdk-react'
+import { scanQrCode } from '@/shared/lib/telegram'
 import { ScanLine } from 'lucide-react'
 import { Button } from './button'
 
@@ -14,22 +14,17 @@ export function QrScannerButton({
   size = 5,
   className,
 }: PropsWithClassname<Props>) {
-  const qrScanner = initQRScanner()
-
   const handleScan = async (e: MouseEvent) => {
     e.preventDefault()
 
     try {
-      const valueFromQRCode = await qrScanner.open()
+      const valueFromQRCode = await scanQrCode()
       if (typeof valueFromQRCode === 'string') {
         setValue(valueFromQRCode)
       }
     }
     catch (error) {
       console.error('Error scanning QR code:', error)
-    }
-    finally {
-      qrScanner.close()
     }
   }
 

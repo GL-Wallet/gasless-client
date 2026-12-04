@@ -1,7 +1,7 @@
+import { shareURL } from '@/shared/lib/telegram'
 import { Button } from '@/shared/ui/button'
-import { CopyToClipboard } from '@/shared/ui/copy-to-clipboard'
 
-import { useUtils } from '@telegram-apps/sdk-react'
+import { CopyToClipboard } from '@/shared/ui/copy-to-clipboard'
 import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -11,12 +11,11 @@ interface Props {
 
 export function ReferralCard({ userId }: Props) {
   const { t } = useTranslation()
-  const utils = useUtils()
 
   const shareUrl = `${import.meta.env.VITE_APP_SHARE_LINK}?startapp=${userId}`
 
   const handleShareInvite = () => {
-    utils.shareURL(
+    shareURL(
       shareUrl,
       'Join Gasless Wallet - a decentralized wallet on Tron that reduces gas fees by up to 50%',
     )

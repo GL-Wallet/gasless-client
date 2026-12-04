@@ -64,6 +64,10 @@ export function devInitData(env: DevInitDataEnv, isBrowserMode: boolean): Plugin
         auth_date: String(Math.floor(Date.now() / 1000)),
         query_id: `dev-${Date.now()}`,
         user: JSON.stringify(user),
+        // Bot API 8.0+ clients send an Ed25519 `signature`; @tma.js/sdk 3.x requires
+        // the field. It is part of the HMAC data-check-string like any other field,
+        // so the backend's hash check still passes. Its value is a placeholder.
+        signature: 'dev-unsigned-ed25519',
       }
       if (env.DEV_TG_START_PARAM)
         fields.start_param = env.DEV_TG_START_PARAM

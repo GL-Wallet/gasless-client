@@ -5,6 +5,7 @@
 import '@/dev/telegram-env'
 import { Buffer } from 'buffer'
 import { axiosInstance } from '@/shared/lib/axios'
+import { initTelegram } from '@/shared/lib/telegram'
 
 import * as Sentry from '@sentry/react'
 import { createRoot } from 'react-dom/client'
@@ -37,5 +38,9 @@ if (import.meta.env.PROD) {
 if (import.meta.env.DEV) {
   import('@/dev/eruda').then(m => m.maybeLoadEruda())
 }
+
+// Telegram SDK (@tma.js/sdk-react 3.x): init + mount native components before
+// the first render, so screens can use them right away. Replaces 1.x <SDKProvider>.
+initTelegram()
 
 createRoot(document.getElementById('root')!).render(<App />)

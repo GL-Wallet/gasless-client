@@ -1,9 +1,7 @@
-import { retrieveLaunchParams } from '@telegram-apps/sdk-react'
+import { getPlatform } from '@/shared/lib/telegram/launch'
 
 export function isDesktop() {
-  const lp = retrieveLaunchParams()
-
-  if (['macos', 'tdesktop', 'weba', 'web', 'webk'].includes(lp.platform)) {
+  if (['macos', 'tdesktop', 'weba', 'web', 'webk'].includes(getPlatform())) {
     return true
   }
 

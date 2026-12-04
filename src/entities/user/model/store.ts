@@ -1,4 +1,4 @@
-import type { User as TelegramUser } from '@telegram-apps/sdk-react'
+import type { TelegramUser } from '@/shared/lib/telegram'
 
 import type { CreateUser, User } from './types'
 import { api } from '@/kernel/api'

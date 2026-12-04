@@ -1,60 +1,84 @@
-import { initBiometryManager } from '@telegram-apps/sdk-react'
+import { biometry } from '@tma.js/sdk-react'
 import { useCallback, useEffect, useState } from 'react'
-
-type BiometryAction = 'requestAccess' | 'authenticate' | 'updateToken'
 
 interface Options {
   reason?: string
 }
 
+// Biometry mounts on first use (it asks the client for biometry info). Shared,
+// so screens that use the hook at the same time do not mount twice.
+let mounting: Promise<boolean> | undefined
+
+function ensureMounted(): Promise<boolean> {
+  if (biometry.isMounted())
+    return Promise.resolve(true)
+  if (!biometry.isSupported())
+    return Promise.resolve(false)
+  mounting ??= Promise.resolve(biometry.mount({ timeout: 5000 }))
+    .then(() => true)
+    .catch(() => {
+      mounting = undefined
+      return false
+    })
+  return mounting
+}
+
+/**
+ * Same contract as the 1.x hook (initBiometryManager):
+ * - requestAccess -> boolean | null
+ * - authenticate  -> the stored token (the passcode) | null
+ * - updateToken   -> true when saved/removed | null
+ * Every failure (unsupported, unavailable, denied, timeout) resolves null.
+ */
 export function useBiometry() {
-  const [bm, cleanup] = initBiometryManager()
   const [isEnabled, setIsEnabled] = useState(false)
 
   useEffect(() => {
-    bm.then((biometryManager) => {
-      if (biometryManager.accessGranted)
+    let cancelled = false
+    ensureMounted().then((ok) => {
+      if (!cancelled && ok && biometry.state().accessGranted)
         setIsEnabled(true)
-    }).catch(() => {})
-  }, [bm])
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
-  const executeBiometryAction = useCallback(
-    async (action: BiometryAction, options: object) => {
-      try {
-        const biometryManager = await bm
-
-        const result = await biometryManager[action](options)
-
-        return result
-      }
-      catch {
+  const requestAccess = useCallback(async ({ reason }: Options = {}) => {
+    try {
+      if (!(await ensureMounted()))
         return null
-      }
-    },
-    [bm],
-  )
+      return await biometry.requestAccess({ reason })
+    }
+    catch {
+      return null
+    }
+  }, [])
 
-  const requestAccess = useCallback(
-    async ({ reason }: Options = {}) =>
-      executeBiometryAction('requestAccess', { reason }) as Promise<
-        boolean | null
-      >,
-    [executeBiometryAction],
-  )
+  const authenticate = useCallback(async ({ reason }: Options = {}) => {
+    try {
+      if (!(await ensureMounted()))
+        return null
+      const { status, token } = await biometry.authenticate({ reason })
+      return status === 'authorized' ? (token ?? null) : null
+    }
+    catch {
+      return null
+    }
+  }, [])
 
-  const authenticate = useCallback(
-    async ({ reason }: Options = {}) =>
-      executeBiometryAction('authenticate', { reason }) as Promise<
-        string | null
-      >,
-    [executeBiometryAction],
-  )
+  const updateToken = useCallback(async (token: string | null) => {
+    try {
+      if (!(await ensureMounted()))
+        return null
+      const status = await biometry.updateToken({ token })
+      return status === 'updated' || status === 'removed'
+    }
+    catch {
+      return null
+    }
+  }, [])
 
-  const updateToken = useCallback(
-    async (token: string | null) =>
-      executeBiometryAction('updateToken', { token }) as Promise<string | null>,
-    [executeBiometryAction],
-  )
-
-  return { isEnabled, requestAccess, authenticate, updateToken, cleanup }
+  // 1.x also returned an unused `cleanup`; the shared mount needs none.
+  return { isEnabled, requestAccess, authenticate, updateToken }
 }

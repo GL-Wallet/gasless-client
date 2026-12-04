@@ -1,58 +1,79 @@
+import { useTelegramColorScheme } from '@/shared/lib/telegram'
 import { createContext, useContext, useEffect, useState } from 'react'
 
-type Theme = 'dark' | 'light' | 'system'
+type ResolvedTheme = 'dark' | 'light'
+/** 'system' = follow Telegram's theme (or the OS outside Telegram). */
+type ThemePreference = ResolvedTheme | 'system'
 
 interface ThemeProviderProps {
   children: React.ReactNode
-  defaultTheme?: Theme
   storageKey?: string
 }
 
 interface ThemeProviderState {
-  theme: Theme
-  setTheme: (theme: Theme) => void
+  /** The theme in effect. Existing consumers compare it with 'light' / 'dark'. */
+  theme: ResolvedTheme
+  /** What the user chose: a manual override, or 'system'. */
+  preference: ThemePreference
+  /**
+   * Manual override. Choosing the theme Telegram already uses clears the
+   * override, so the app follows Telegram again from then on.
+   */
+  setTheme: (theme: ResolvedTheme | 'system') => void
 }
 
-const initialState: ThemeProviderState = {
-  theme: 'system',
+const ThemeProviderContext = createContext<ThemeProviderState>({
+  theme: 'dark',
+  preference: 'system',
   setTheme: () => null,
-}
+})
 
-const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
+function useOsColorScheme(): ResolvedTheme {
+  const query = '(prefers-color-scheme: dark)'
+  const [dark, setDark] = useState(() => window.matchMedia?.(query).matches ?? true)
+  useEffect(() => {
+    const mql = window.matchMedia?.(query)
+    if (!mql)
+      return
+    const onChange = (e: MediaQueryListEvent) => setDark(e.matches)
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }, [])
+  return dark ? 'dark' : 'light'
+}
 
 export function ThemeProvider({
   children,
-  defaultTheme = 'dark',
   storageKey = 'vite-ui-theme',
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme,
+  // Before 004 the default was 'dark' and 'system' meant the OS. Only users who
+  // tapped the toggle have a stored value, and that stays their override.
+  const [preference, setPreference] = useState<ThemePreference>(
+    () => (localStorage.getItem(storageKey) as ThemePreference) || 'system',
   )
+  const telegramScheme = useTelegramColorScheme()
+  const osScheme = useOsColorScheme()
+  const followed = telegramScheme ?? osScheme
+  const theme: ResolvedTheme = preference === 'system' ? followed : preference
 
   useEffect(() => {
     const root = window.document.documentElement
-
     root.classList.remove('light', 'dark')
-
-    if (theme === 'system') {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-        .matches
-        ? 'dark'
-        : 'light'
-
-      root.classList.add(systemTheme)
-      return
-    }
-
     root.classList.add(theme)
   }, [theme])
 
-  const value = {
+  const value: ThemeProviderState = {
     theme,
-    setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme)
-      setTheme(theme)
+    preference,
+    setTheme: (next) => {
+      if (next === 'system' || next === followed) {
+        localStorage.removeItem(storageKey)
+        setPreference('system')
+        return
+      }
+      localStorage.setItem(storageKey, next)
+      setPreference(next)
     },
   }
 

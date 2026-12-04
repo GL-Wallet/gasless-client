@@ -1,7 +1,6 @@
 import type { Passcode } from '../model/types'
 import { PageHeader } from '@/shared/ui/page-header'
 
-import { useCloudStorage } from '@telegram-apps/sdk-react'
 import { useEffect, useState } from 'react'
 
 import { useTranslation } from 'react-i18next'
@@ -26,8 +25,6 @@ export function PasscodeSetup({ onPasscodeSuccess }: Props) {
 
   const { t } = useTranslation()
 
-  const cloudStorage = useCloudStorage()
-
   useEffect(() => {
     if (passcode?.length === 6) {
       if (setupStatus === 'initial') {
@@ -43,7 +40,6 @@ export function PasscodeSetup({ onPasscodeSuccess }: Props) {
     passcode,
     confirmedPasscode,
     setupStatus,
-    cloudStorage,
     onPasscodeSuccess,
   ])
 

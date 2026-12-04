@@ -9,13 +9,16 @@
  *  - launch params with initData. If the Vite dev server was started with
  *    DEV_BOT_TOKEN, the initData is validly signed for that bot (see
  *    `vite/dev-init-data.ts`), so a local backend using the same token accepts it.
- *  - a fake `TelegramWebviewProxy` that answers the Mini App methods this app
- *    uses: CloudStorage (backed by localStorage), biometry (unavailable), QR
- *    scanner (window.prompt), theme and viewport requests.
+ *  - answers to the Mini App methods this app uses, through `mockTelegramEnv`'s
+ *    `onEvent` hook (@tma.js/sdk 3.x): CloudStorage (backed by localStorage),
+ *    biometry (unavailable), QR scanner (window.prompt), theme, viewport and
+ *    safe areas, home screen (unsupported), SecureStorage (unsupported, as on
+ *    Telegram Desktop), and a fake bottom bar that renders MainButton and
+ *    SecondaryButton so the native-button flows can be clicked in the browser.
  *
  * See docs/dev-setup.md.
  */
-import { mockTelegramEnv } from '@telegram-apps/sdk-react'
+import { emitEvent, mockTelegramEnv } from '@tma.js/sdk-react'
 
 declare global {
   interface Window {
@@ -28,6 +31,7 @@ declare global {
 
 const STORAGE_PREFIX = 'tma-mock-cloud:'
 const MOCK_MARKER = 'gasless-tma-mocked'
+const MOCK_VERSION = '9.1'
 
 /**
  * Real Telegram clients either inject TelegramWebviewProxy (mobile, desktop),
@@ -41,11 +45,11 @@ function isInsideTelegram(): boolean {
   if (window.location.hash.includes('tgWebAppData'))
     return true
   // Telegram Web A/K embed the app in an iframe and pass launch params in the
-  // hash on load; the SDK then keeps them in sessionStorage.
+  // hash on load; the SDK then keeps them in sessionStorage ("tapps/launchParams").
   // MOCK_MARKER: launch params in this tab were written by this mock, not by Telegram.
   return inIframe()
     && !sessionStorage.getItem(MOCK_MARKER)
-    && Object.keys(sessionStorage).some(k => k.includes('launch-params'))
+    && Object.keys(sessionStorage).some(k => k.toLowerCase().includes('launchparams'))
 }
 
 function mockPlatform(): 'ios' | 'android' | 'tdesktop' {
@@ -57,14 +61,9 @@ function mockPlatform(): 'ios' | 'android' | 'tdesktop' {
   return 'tdesktop'
 }
 
-/** Sends an event to the SDK the same way a Telegram client does. */
-function emit(eventType: string, eventData: unknown) {
-  setTimeout(() => {
-    window.dispatchEvent(new MessageEvent('message', {
-      data: JSON.stringify({ eventType, eventData }),
-      source: window.parent,
-    }))
-  }, 0)
+/** Answers asynchronously, like a Telegram client. */
+function emit(eventType: string, eventData?: unknown) {
+  setTimeout(() => (emitEvent as (t: string, d?: unknown) => void)(eventType, eventData), 0)
 }
 
 function storageKeys(): string[] {
@@ -93,23 +92,118 @@ function invokeCustomMethod(method: string, params: any): unknown {
   }
 }
 
-function handlePostEvent(eventType: string, rawData?: string) {
-  const data = rawData ? JSON.parse(rawData) : undefined
-  switch (eventType) {
+// --- Fake bottom bar (MainButton / SecondaryButton) ------------------------
+
+interface BottomButtonState {
+  is_visible?: boolean
+  is_active?: boolean
+  is_progress_visible?: boolean
+  text?: string
+  color?: string
+  text_color?: string
+}
+
+const BAR_HEIGHT = 64
+const bar = { main: {} as BottomButtonState, secondary: {} as BottomButtonState }
+
+function renderBottomBar() {
+  let el = document.getElementById('tma-mock-bottom-bar')
+  if (!el) {
+    el = document.createElement('div')
+    el.id = 'tma-mock-bottom-bar'
+    el.setAttribute('data-tma-mock', '')
+    Object.assign(el.style, {
+      position: 'fixed',
+      left: '0',
+      right: '0',
+      bottom: '0',
+      height: `${BAR_HEIGHT}px`,
+      display: 'flex',
+      gap: '8px',
+      padding: '8px 12px',
+      boxSizing: 'border-box',
+      background: 'var(--tg-bottom-bar-color, #111)',
+      borderTop: '1px dashed rgba(128,128,128,.5)',
+      zIndex: '2147483647',
+    })
+    document.body.appendChild(el)
+  }
+  el.replaceChildren()
+
+  const buttons: Array<[BottomButtonState, string]> = [
+    [bar.secondary, 'secondary_button_pressed'],
+    [bar.main, 'main_button_pressed'],
+  ]
+  for (const [state, event] of buttons) {
+    if (!state.is_visible)
+      continue
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = state.is_progress_visible ? '…' : (state.text ?? '')
+    button.setAttribute('data-tma-mock-button', event === 'main_button_pressed' ? 'main' : 'secondary')
+    Object.assign(button.style, {
+      flex: '1',
+      border: '0',
+      borderRadius: '10px',
+      font: '600 15px/1 system-ui, sans-serif',
+      background: state.color ?? '#2ea6ff',
+      color: state.text_color ?? '#fff',
+      opacity: state.is_active === false ? '0.5' : '1',
+      cursor: 'pointer',
+    })
+    // Telegram still reports presses on an inactive button; the app must ignore them.
+    button.addEventListener('click', () => emit(event))
+    el.appendChild(button)
+  }
+
+  const visible = !!(bar.main.is_visible || bar.secondary.is_visible)
+  el.style.display = visible ? 'flex' : 'none'
+  // Like Telegram, the bottom bar takes height from the webview, not the page.
+  const root = document.getElementById('root')
+  if (root)
+    root.style.height = visible ? `calc(100% - ${BAR_HEIGHT}px)` : ''
+}
+
+// --- Method handling --------------------------------------------------------
+
+function viewportPayload() {
+  return {
+    height: window.innerHeight - (bar.main.is_visible || bar.secondary.is_visible ? BAR_HEIGHT : 0),
+    width: window.innerWidth,
+    is_expanded: true,
+    is_state_stable: true,
+  }
+}
+
+function handleMethod(name: string, params: any, themeParams: Record<string, string>) {
+  switch (name) {
     case 'web_app_invoke_custom_method': {
       try {
-        emit('custom_method_invoked', { req_id: data.req_id, result: invokeCustomMethod(data.method, data.params) })
+        emit('custom_method_invoked', { req_id: params.req_id, result: invokeCustomMethod(params.method, params.params) })
       }
       catch (error) {
-        emit('custom_method_invoked', { req_id: data.req_id, error: String(error) })
+        emit('custom_method_invoked', { req_id: params.req_id, error: String(error) })
       }
       return
     }
-    // Biometry is reported unavailable; requests that would otherwise wait forever
-    // (SDK has no timeout for them) are answered as failed.
-    case 'web_app_biometry_get_info':
-      emit('biometry_info_received', { available: false })
+    case 'web_app_request_theme':
+      emit('theme_changed', { theme_params: themeParams })
       return
+    case 'web_app_request_viewport':
+      emit('viewport_changed', viewportPayload())
+      return
+    case 'web_app_request_safe_area':
+      emit('safe_area_changed', { top: 0, bottom: 0, left: 0, right: 0 })
+      return
+    case 'web_app_request_content_safe_area':
+      emit('content_safe_area_changed', { top: 0, bottom: 0, left: 0, right: 0 })
+      return
+    case 'web_app_request_fullscreen':
+      emit('fullscreen_failed', { error: 'UNSUPPORTED' })
+      return
+    // Biometry is reported unavailable; requests that would otherwise wait
+    // for an answer are answered as failed.
+    case 'web_app_biometry_get_info':
     case 'web_app_biometry_request_access':
       emit('biometry_info_received', { available: false })
       return
@@ -121,16 +215,39 @@ function handlePostEvent(eventType: string, rawData?: string) {
       return
     case 'web_app_open_scan_qr_popup': {
       // eslint-disable-next-line no-alert
-      const text = window.prompt(data?.text || 'QR scanner (dev mock): paste the QR text')
-      emit(text ? 'qr_text_received' : 'scan_qr_popup_closed', text ? { data: text } : {})
+      const text = window.prompt(params?.text || 'QR scanner (dev mock): paste the QR text')
+      if (text)
+        emit('qr_text_received', { data: text })
+      else
+        emit('scan_qr_popup_closed', {})
       return
     }
     case 'web_app_close_scan_qr_popup':
       emit('scan_qr_popup_closed', {})
       return
+    case 'web_app_check_home_screen':
+      emit('home_screen_checked', { status: 'unsupported' })
+      return
+    // Telegram Desktop behaviour: the version says 9.x, the storage says no.
+    case 'web_app_secure_storage_get_key':
+    case 'web_app_secure_storage_save_key':
+    case 'web_app_secure_storage_restore_key':
+    case 'web_app_secure_storage_clear':
+      emit('secure_storage_failed', { req_id: params?.req_id, error: 'UNSUPPORTED' })
+      return
+    case 'web_app_setup_main_button':
+      bar.main = params ?? {}
+      renderBottomBar()
+      emit('viewport_changed', viewportPayload())
+      return
+    case 'web_app_setup_secondary_button':
+      bar.secondary = params ?? {}
+      renderBottomBar()
+      emit('viewport_changed', viewportPayload())
+      return
     default:
       // eslint-disable-next-line no-console
-      console.debug('[tma-mock] postEvent', eventType, data)
+      console.debug('[tma-mock] method', name, params)
   }
 }
 
@@ -139,6 +256,8 @@ function unsignedInitData(): string {
   return new URLSearchParams({
     user: JSON.stringify(user),
     auth_date: String(Math.floor(Date.now() / 1000)),
+    // The SDK 3.x schema requires `signature` (Bot API 8.0+); its value is not checked client-side.
+    signature: 'dev-unsigned',
     hash: 'unsigned-dev-init-data',
   }).toString()
 }
@@ -153,8 +272,8 @@ function inIframe(): boolean {
 }
 
 if (import.meta.env.DEV && !isInsideTelegram() && inIframe()) {
-  // Inside an iframe the SDK talks to window.parent, not to TelegramWebviewProxy,
-  // so this mock cannot answer it (and cross-origin parents cannot be patched).
+  // Inside an iframe the SDK talks to window.parent; the dev setup supports
+  // top-level tabs only (see docs/dev-setup.md).
   console.warn('[tma-mock] Running in an iframe outside Telegram is not supported. Open the dev URL in a top-level browser tab.')
 }
 else if (import.meta.env.DEV && !isInsideTelegram()) {
@@ -163,18 +282,24 @@ else if (import.meta.env.DEV && !isInsideTelegram()) {
     console.warn('[tma-mock] DEV_BOT_TOKEN is not set for the Vite dev server: initData is unsigned and the backend will answer 403. See docs/dev-setup.md.')
   }
 
-  window.TelegramWebviewProxy = { postEvent: handlePostEvent }
   window.__GASLESS_TMA_MOCKED__ = true
   sessionStorage.setItem(MOCK_MARKER, '1')
 
   const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches
+  const themeParams: Record<string, string> = dark
+    ? { bg_color: '#000000', text_color: '#ffffff', hint_color: '#8e8e93', button_color: '#2ea6ff', button_text_color: '#ffffff', secondary_bg_color: '#1c1c1e', link_color: '#2ea6ff', header_bg_color: '#000000', bottom_bar_bg_color: '#000000' }
+    : { bg_color: '#ffffff', text_color: '#000000', hint_color: '#8e8e93', button_color: '#2ea6ff', button_text_color: '#ffffff', secondary_bg_color: '#f2f2f7', link_color: '#2ea6ff', header_bg_color: '#ffffff', bottom_bar_bg_color: '#ffffff' }
+
   mockTelegramEnv({
-    themeParams: dark
-      ? { bgColor: '#000000', textColor: '#ffffff', hintColor: '#8e8e93', buttonColor: '#2ea6ff', buttonTextColor: '#ffffff', secondaryBgColor: '#1c1c1e', linkColor: '#2ea6ff' }
-      : { bgColor: '#ffffff', textColor: '#000000', hintColor: '#8e8e93', buttonColor: '#2ea6ff', buttonTextColor: '#ffffff', secondaryBgColor: '#f2f2f7', linkColor: '#2ea6ff' },
-    initDataRaw: signed ?? unsignedInitData(),
-    version: '7.10',
-    platform: mockPlatform(),
+    launchParams: {
+      tgWebAppThemeParams: themeParams,
+      tgWebAppData: signed ?? unsignedInitData(),
+      tgWebAppVersion: MOCK_VERSION,
+      tgWebAppPlatform: mockPlatform(),
+    },
+    // Outside an iframe this defines window.TelegramWebviewProxy, so every
+    // Mini App method the app posts lands here.
+    onEvent: ({ name, params }) => handleMethod(name, params, themeParams),
   })
 
   // eslint-disable-next-line no-console

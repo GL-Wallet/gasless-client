@@ -1,8 +1,8 @@
 import type { z } from 'zod'
 import { tronService } from '@/kernel/tron'
 import { ROUTES } from '@/shared/constants/routes'
+import { scanQrCode } from '@/shared/lib/telegram'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { initQRScanner } from '@telegram-apps/sdk-react'
 import { useCallback } from 'react'
 import { useForm } from 'react-hook-form'
 import { navigate } from 'wouter/use-browser-location'
@@ -13,7 +13,6 @@ const SeedPhraseLength = 12
 
 export function useWalletImportForm() {
   const { isLoading, importWallet } = useImportWallet()
-  const qrScanner = initQRScanner()
 
   const form = useForm<z.infer<typeof importWalletFormSchema>>({
     resolver: zodResolver(importWalletFormSchema),
@@ -56,7 +55,7 @@ export function useWalletImportForm() {
 
   const handleOpenQRScanner = useCallback(async () => {
     try {
-      const valueFromQRCode = await qrScanner.open()
+      const valueFromQRCode = await scanQrCode()
       if (valueFromQRCode) {
         handleQRCodeScanned(valueFromQRCode)
       }
@@ -64,10 +63,7 @@ export function useWalletImportForm() {
     catch (error) {
       console.error('Error scanning QR code:', error)
     }
-    finally {
-      qrScanner.close()
-    }
-  }, [qrScanner, handleQRCodeScanned])
+  }, [handleQRCodeScanned])
 
   return {
     isLoading,

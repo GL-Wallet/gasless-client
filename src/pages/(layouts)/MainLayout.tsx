@@ -1,4 +1,17 @@
-import type { PropsWithChildren } from 'react'
+import type { CSSProperties, PropsWithChildren } from 'react'
+
+// Device safe area + Telegram's own UI (fullscreen header) from viewport.bindCssVars()
+// (spec 004). Each var is 0px outside Telegram and on clients before Bot API 8.0.
+function inset(side: 'top' | 'bottom' | 'left' | 'right') {
+  return `(var(--tg-viewport-safe-area-inset-${side}, 0px) + var(--tg-viewport-content-safe-area-inset-${side}, 0px))`
+}
+
+const safeAreaPadding: CSSProperties = {
+  paddingTop: `calc(1rem + ${inset('top')})`,
+  paddingBottom: `calc(2rem + ${inset('bottom')})`,
+  paddingLeft: `calc(1.5rem + ${inset('left')})`,
+  paddingRight: `calc(1.5rem + ${inset('right')})`,
+}
 
 export function MainLayout(props: PropsWithChildren) {
   return (
@@ -9,7 +22,7 @@ export function MainLayout(props: PropsWithChildren) {
         </div>
       </div>
 
-      <main className="flex relative min-h-svh min-w-svw px-6 pt-4 pb-8">
+      <main className="flex relative min-h-svh min-w-svw" style={safeAreaPadding}>
         {props.children}
       </main>
     </>

@@ -4,13 +4,14 @@ import { useAppSettingsStore } from '@/entities/app-settings'
 import { useUserStore } from '@/entities/user'
 import { useWalletStore } from '@/entities/wallet'
 import { SplashPage } from '@/pages/(app)/(splash)/SplashPage'
+import { getStartParam, getTelegramUser } from '@/shared/lib/telegram'
 import { handleNewRelease } from '@/shared/utils/handleNewRelease'
-import { useInitData } from '@telegram-apps/sdk-react'
 import { useEffect, useState } from 'react'
 
 export function Loaders(props: PropsWithChildren) {
   const [isLoading, setIsLoading] = useState(true)
-  const initData = useInitData()
+  // 1.x useInitData() -> read once from launch params (they never change in a session).
+  const [initData] = useState(() => ({ user: getTelegramUser(), startParam: getStartParam() }))
 
   const userLoader = useUserStore(store => store.loadUser)
   const walletLoader = useWalletStore(store => store.loadWallets)

@@ -1,24 +1,18 @@
-import type { RGB } from '@telegram-apps/sdk-react'
 import type { PropsWithChildren } from 'react'
 import { useAuth } from '@/kernel/auth'
 
 import { ROUTES } from '@/shared/constants/routes'
+import { setBottomButtonColors, setChromeColors } from '@/shared/lib/telegram'
 import { useTheme } from '@/shared/ui/theme-provider'
-import {
-  postEvent,
-  useBackButton,
-  useSettingsButton,
-} from '@telegram-apps/sdk-react'
-import { useEffect, useState } from 'react'
+import { backButton, settingsButton } from '@tma.js/sdk-react'
+import { useEffect } from 'react'
 import { navigate, usePathname } from 'wouter/use-browser-location'
 
+// Startup setup (main button hidden, settings button shown, vertical swipes
+// off, expand, ready) moved to initTelegram() in src/shared/lib/telegram/init.ts.
 const Config = {
   COLOR: { light: '#ffffff', dark: '#000000' },
-  MAIN_BUTTON_VISIBLE: false,
-  BACK_BUTTON_VISIBLE: true,
-  SETTINGS_BUTTON_VISIBLE: true,
-  ALLOW_VERTICAL_SWIPE: false,
-}
+} as const
 
 const BackButtonVisibleConfig: Record<ROUTES, boolean> = {
   [ROUTES.HOME]: false,
@@ -56,47 +50,33 @@ const BackButtonVisibleConfig: Record<ROUTES, boolean> = {
   [ROUTES.UPDATE_BATCH_PARAMS]: true,
 }
 
-function getColorBasedOnTheme(theme: string): RGB {
-  return (Config.COLOR[theme as keyof typeof Config.COLOR]
-    ?? Config.COLOR.dark) as RGB
+function safeCall(fn: () => void) {
+  try {
+    fn()
+  }
+  catch {
+    // Not in Telegram, or the client does not support the button.
+  }
+}
+
+function isBackButtonVisible(pathname: string): boolean {
+  return BackButtonVisibleConfig[pathname as ROUTES]
+    || pathname
+      .split('/')
+      .some(path => BackButtonVisibleConfig[`/${path}` as ROUTES])
 }
 
 export function MiniAppConfig(props: PropsWithChildren) {
-  const [isLoading, setIsLoading] = useState(true)
   const pathname = usePathname()
   const { theme } = useTheme()
   const { passcode } = useAuth()
 
-  const sb = useSettingsButton()
-  const bb = useBackButton()
-
+  // Header, background and bottom bar follow the app surface (black/white),
+  // which follows Telegram's theme unless the user picked one (ThemeProvider).
   useEffect(() => {
-    postEvent('web_app_set_header_color', {
-      color: getColorBasedOnTheme(theme),
-    })
-    postEvent('web_app_set_background_color', {
-      color: getColorBasedOnTheme(theme),
-    })
-
-    postEvent('web_app_setup_main_button', {
-      is_visible: Config.MAIN_BUTTON_VISIBLE,
-    })
-    postEvent('web_app_setup_back_button', {
-      is_visible: Config.BACK_BUTTON_VISIBLE,
-    })
-    postEvent('web_app_setup_settings_button', {
-      is_visible: Config.SETTINGS_BUTTON_VISIBLE,
-    })
-    postEvent('web_app_setup_swipe_behavior', {
-      allow_vertical_swipe: Config.ALLOW_VERTICAL_SWIPE,
-    })
-
-    postEvent('iframe_ready')
-    postEvent('web_app_ready')
-
-    postEvent('web_app_expand')
-
-    setIsLoading(false)
+    const scheme = theme === 'light' ? 'light' : 'dark'
+    setChromeColors(Config.COLOR[scheme])
+    setBottomButtonColors(scheme)
   }, [theme])
 
   useEffect(() => {
@@ -112,27 +92,17 @@ export function MiniAppConfig(props: PropsWithChildren) {
       }
     }
 
-    if (
-      BackButtonVisibleConfig[pathname as ROUTES]
-      || pathname
-        .split('/')
-        .some(path => BackButtonVisibleConfig[`/${path}` as ROUTES])
-    ) {
-      bb.show()
-    }
-    else {
-      bb.hide()
-    }
+    safeCall(() => (isBackButtonVisible(pathname) ? backButton.show() : backButton.hide()))
 
-    bb.on('click', handleClick)
-
-    return () => {
-      bb.off('click', handleClick)
-    }
-  }, [bb, pathname, theme])
+    let off: VoidFunction | undefined
+    safeCall(() => {
+      off = backButton.onClick(handleClick)
+    })
+    return () => off?.()
+  }, [pathname])
 
   useEffect(() => {
-    sb.on('click', () => {
+    const handleClick = () => {
       ![
         ROUTES.WALLET_SETUP,
         ROUTES.PASSCODE_SETUP,
@@ -141,8 +111,14 @@ export function MiniAppConfig(props: PropsWithChildren) {
       ].includes(pathname as ROUTES)
       && passcode
       && navigate(ROUTES.APP_SETTINGS, { state: { path: ROUTES.HOME } })
+    }
+    let off: VoidFunction | undefined
+    safeCall(() => {
+      off = settingsButton.onClick(handleClick)
     })
-  }, [passcode, pathname, sb])
+    // 1.x never removed this listener, so handlers piled up per route change.
+    return () => off?.()
+  }, [passcode, pathname])
 
-  return !isLoading && props.children
+  return props.children
 }

@@ -1,0 +1,145 @@
+/**
+ * Launch parameters, read leniently.
+ *
+ * The SDK (`@tma.js/sdk` 3.x) validates launch params strictly: initData must
+ * contain `signature` (Bot API 8.0+). An older Telegram client that omits it
+ * would make `retrieveLaunchParams()` and `init()` throw, and the app would not
+ * start. So the app reads the raw values itself, and the SDK gets a copy that
+ * passes its schema (see `ensureSdkCanParse`). The raw initData sent to the
+ * backend is never modified.
+ */
+import { retrieveLaunchParams } from '@tma.js/sdk-react'
+
+const OWN_KEY = 'gasless/launchParams'
+const SDK_KEY = 'tapps/launchParams'
+
+export interface TelegramUser {
+  id: number
+  username?: string
+  firstName?: string
+  languageCode?: string
+}
+
+function fromUrl(url: string): string {
+  return url.replace(/^[^?#]*[?#]/, '').replace(/[?#]/g, '&')
+}
+
+function sdkStored(): string | null {
+  const raw = sessionStorage.getItem(SDK_KEY)
+  if (!raw)
+    return null
+  try {
+    return JSON.parse(raw) as string
+  }
+  catch {
+    return null
+  }
+}
+
+let cached: URLSearchParams | undefined
+
+/** Launch params from the URL, the navigation entry, or this tab's session storage. */
+export function getRawLaunchParams(): URLSearchParams | undefined {
+  if (cached)
+    return cached
+  const sources: Array<() => string | null | undefined> = [
+    () => fromUrl(window.location.href),
+    () => {
+      const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+      return entry && fromUrl(entry.name)
+    },
+    () => sessionStorage.getItem(OWN_KEY),
+    sdkStored,
+  ]
+  for (const source of sources) {
+    let value: string | null | undefined
+    try {
+      value = source()
+    }
+    catch {
+      continue
+    }
+    if (!value)
+      continue
+    const params = new URLSearchParams(value)
+    if (params.get('tgWebAppData') && params.get('tgWebAppVersion') && params.get('tgWebAppPlatform')) {
+      sessionStorage.setItem(OWN_KEY, value)
+      cached = params
+      return params
+    }
+  }
+  return undefined
+}
+
+/** Raw initData for `Authorization: tma <initData>`. Empty outside Telegram. */
+export function getInitDataRaw(): string {
+  return getRawLaunchParams()?.get('tgWebAppData') ?? ''
+}
+
+export function getPlatform(): string {
+  return getRawLaunchParams()?.get('tgWebAppPlatform') ?? 'unknown'
+}
+
+export function getVersion(): string {
+  return getRawLaunchParams()?.get('tgWebAppVersion') ?? '0.0'
+}
+
+function initDataParams(): URLSearchParams {
+  return new URLSearchParams(getInitDataRaw())
+}
+
+/** The Telegram user from initData (camelCase, as the 1.x SDK returned it). */
+export function getTelegramUser(): TelegramUser | undefined {
+  const raw = initDataParams().get('user')
+  if (!raw)
+    return undefined
+  try {
+    const u = JSON.parse(raw)
+    return {
+      id: u.id,
+      username: u.username,
+      firstName: u.first_name,
+      languageCode: u.language_code,
+    }
+  }
+  catch {
+    return undefined
+  }
+}
+
+export function getStartParam(): string | undefined {
+  return initDataParams().get('start_param')
+    ?? getRawLaunchParams()?.get('tgWebAppStartParam')
+    ?? undefined
+}
+
+/**
+ * Makes the SDK able to parse launch params when the client omitted fields the
+ * SDK requires (initData `signature`). Writes a patched copy into the SDK's
+ * session storage slot. Returns false when this is not a Telegram launch.
+ */
+export function ensureSdkCanParse(): boolean {
+  try {
+    retrieveLaunchParams()
+    return true
+  }
+  catch {
+    const params = getRawLaunchParams()
+    if (!params)
+      return false
+    const patched = new URLSearchParams(params)
+    const initData = new URLSearchParams(patched.get('tgWebAppData') ?? '')
+    if (!initData.has('signature'))
+      initData.set('signature', '')
+    patched.set('tgWebAppData', initData.toString())
+    sessionStorage.setItem(SDK_KEY, JSON.stringify(patched.toString()))
+    try {
+      retrieveLaunchParams()
+      return true
+    }
+    catch (error) {
+      console.error('[telegram] launch params are not parseable', error)
+      return false
+    }
+  }
+}
