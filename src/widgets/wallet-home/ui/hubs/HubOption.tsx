@@ -19,14 +19,15 @@ export function HubOption({ icon, title, subtitle, onClick, soon, tone }: {
     <Cell
       Component="button"
       type="button"
-      disabled={soon}
-      className={cn('walt-hub-option w-full text-left', soon && 'opacity-60')}
+      // Not tappable yet, but at full contrast: a "Soon" badge says why (a faded row read as broken).
+      aria-disabled={soon || undefined}
+      className={cn('walt-hub-option w-full text-left', soon && 'pointer-events-none')}
       before={(
         <Avatar
           size={40}
           aria-hidden
-          className={cn('!text-ds-on-accent [&_svg]:size-5', !tone && '!bg-ds-accent')}
-          style={tone ? { background: `var(--ds-tile-${tone})` } : undefined}
+          className={cn('[&_svg]:size-5', soon ? '!bg-ds-fill !text-ds-text-secondary' : '!text-ds-on-accent', !soon && !tone && '!bg-ds-accent')}
+          style={tone && !soon ? { background: `var(--ds-tile-${tone})` } : undefined}
         >
           {icon}
         </Avatar>
@@ -36,7 +37,7 @@ export function HubOption({ icon, title, subtitle, onClick, soon, tone }: {
       after={soon
         ? <span className="rounded-full bg-ds-fill px-2 py-0.5 text-caption text-ds-text-secondary">{t('hub.soon', 'Soon')}</span>
         : <Navigation />}
-      onClick={onClick}
+      onClick={soon ? undefined : onClick}
     >
       {title}
     </Cell>

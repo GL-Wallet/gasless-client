@@ -5,8 +5,9 @@ import { getErrorInfo } from '@/shared/lib/api-error'
 import { SPRING } from '@/shared/lib/motion'
 import { getTelegramUser, hapticNotify, hapticSelection, shareWithFallback, useMainButton } from '@/shared/lib/telegram'
 import { ErrorState } from '@/shared/ui/error-state'
+import { ActionPill, ActionRound, AmountDisplay, HeroBlock } from '@/shared/ui/walt'
 import { useMutation } from '@tanstack/react-query'
-import { Button, Caption, Cell, Headline, IconButton, Input, Section, Subheadline } from '@telegram-apps/telegram-ui'
+import { Button, Input, Section, Subheadline } from '@telegram-apps/telegram-ui'
 import { Check, Copy, QrCode } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
@@ -15,8 +16,8 @@ import QRCode from 'react-qr-code'
 import { parseAmount } from '../model/amount'
 import { socialApi } from '../model/api'
 import { shortAddress, toUsdtUnits } from '../model/format'
-import { Amount } from './kit/Amount'
 import { AmountField } from './kit/AmountField'
+import { InfoRows } from './kit/InfoRows'
 import { PageIntro } from './kit/PageIntro'
 import { PersonAvatar } from './kit/PersonAvatar'
 import { useSnack } from './kit/Snack'
@@ -85,7 +86,6 @@ function RequestAmount({ onCreated }: { onCreated: (r: CreatedPaymentRequest) =>
       <PageIntro
         className="pt-2"
         illustration="request"
-        size={64}
         title={t('social.request.title', 'Request USDT')}
       />
       <AmountField
@@ -98,7 +98,7 @@ function RequestAmount({ onCreated }: { onCreated: (r: CreatedPaymentRequest) =>
         hint={t('social.request.toWallet', { defaultValue: 'Paid to {{name}}', name: wallet.name })}
         presets={['5', '10', '25', '50'].map(v => ({ label: v, value: v }))}
       />
-      <div className="flex flex-col gap-2">
+      <Section footer={t('social.request.noteFooter', 'The payer sees the note. Do not add passwords or private details.')}>
         <div className="social-field">
           <Input
             data-testid="request-note"
@@ -110,8 +110,7 @@ function RequestAmount({ onCreated }: { onCreated: (r: CreatedPaymentRequest) =>
             after={note.length > NOTE_MAX - 30 ? <span className="tabular text-footnote text-ds-text-secondary">{NOTE_MAX - note.length}</span> : undefined}
           />
         </div>
-        <Caption level="1" Component="p" className="px-4 text-ds-text-secondary">{t('social.request.noteFooter', 'The payer sees the note. Do not add passwords or private details.')}</Caption>
-      </div>
+      </Section>
       {create.isError && (
         <ErrorState
           title={t('social.request.createFailed', 'Could not create the request')}
@@ -136,8 +135,9 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
   const me = getTelegramUser()
   const { copy, isCopied } = useCopyToClipboard()
   const { snack, show } = useSnack()
-  const [qr, setQr] = useState(true)
-  const amount = `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(request.amount)} USDT`
+  const [qr, setQr] = useState(false)
+  const amountValue = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(request.amount)
+  const amount = `${amountValue} USDT`
   const validUntil = new Intl.DateTimeFormat(i18n.language, { month: 'long', day: 'numeric' }).format(new Date(request.expiresAt))
   const link = request.link
 
@@ -170,85 +170,81 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
   }
 
   return (
-    <div className="social-ink flex w-full flex-1 flex-col gap-4 pt-2 [&>*]:shrink-0" data-testid="request-created">
+    <div className="social-ink flex w-full flex-1 flex-col [&>*]:shrink-0" data-testid="request-created">
+      <HeroBlock
+        className="!pb-5"
+        media={<PersonAvatar address={wallet.address} name={me?.firstName} size={88} />}
+        title={me?.firstName
+          ? t('social.request.cardFrom', { defaultValue: '{{name}} requests', name: me.firstName })
+          : t('social.request.cardTitle', 'Payment request')}
+        subtitle={request.note ?? t('social.request.validUntil', { defaultValue: 'Valid until {{date}}', date: validUntil })}
+      />
       <m.section
         initial={{ opacity: 0, scale: 0.96, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={SPRING.layout}
         aria-label={t('social.request.cardLabel', 'Payment request')}
-        className="overflow-hidden rounded-2xl bg-[var(--tgui--bg_color)]"
+        className="walt-card flex flex-col items-center px-4 pb-4 pt-5 text-center"
       >
-        <Section className="[&>div]:!rounded-none [&>div]:!bg-transparent [&>div]:!shadow-none">
-          <Cell
-            className="!bg-transparent"
-            before={<PersonAvatar address={wallet.address} name={me?.firstName} size={48} />}
-            subtitle={<span className="text-ds-text-secondary">{t('social.request.validUntil', { defaultValue: 'Valid until {{date}}', date: validUntil })}</span>}
-          >
-            {me?.firstName
-              ? t('social.request.cardFrom', { defaultValue: '{{name}} requests', name: me.firstName })
-              : t('social.request.cardTitle', 'Payment request')}
-          </Cell>
-        </Section>
-        <div className="flex flex-col items-center gap-1 px-4 pb-4 text-center">
-          <Amount>{amount}</Amount>
-          {request.note && <Headline weight="3" Component="p" className="max-w-72 break-words text-ds-text">{request.note}</Headline>}
-          <Caption level="1" Component="p" className="tabular mt-1 font-mono text-ds-text-secondary">
-            {t('social.request.toAddress', { defaultValue: 'To {{address}} · TRON', address: shortAddress(request.address, 6, 6) })}
-          </Caption>
+        <AmountDisplay size="s" value={amountValue} unit="USDT" />
+        <Subheadline level="1" Component="p" className="tabular mt-1 !text-ds-text-secondary">
+          {t('social.request.toAddress', { defaultValue: 'To {{address}} · TRON', address: shortAddress(request.address, 6, 6) })}
+        </Subheadline>
 
-          <AnimatePresence initial={false}>
-            {qr && link && (
-              <m.div
-                key="qr"
-                initial={{ opacity: 0, scale: 0.94 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }}
-                transition={SPRING.layout}
-                className="mt-4 rounded-2xl bg-white p-3"
-              >
+        <AnimatePresence initial={false}>
+          {qr && link && (
+            <m.div
+              key="qr"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0, transition: { duration: 0.12 } }}
+              transition={SPRING.layout}
+              className="overflow-hidden"
+            >
+              <div className="social-qr mt-4">
                 <QRCode value={link} size={168} aria-label={t('social.request.qrLabel', 'QR code of the payment link')} />
-              </m.div>
-            )}
-          </AnimatePresence>
+              </div>
+            </m.div>
+          )}
+        </AnimatePresence>
 
-          {link
-            ? (
-                <div className="mt-4 flex w-full items-center gap-2">
-                  <Button
-                    mode="bezeled"
-                    size="l"
-                    stretched
-                    before={isCopied ? <Check className="size-5" aria-hidden /> : <Copy className="size-5" aria-hidden />}
-                    onClick={copyLink}
-                  >
-                    {isCopied ? t('social.request.copied', 'Link copied') : t('social.request.copy', 'Copy link')}
-                  </Button>
-                  <IconButton
-                    mode={qr ? 'bezeled' : 'gray'}
-                    size="l"
-                    className="!size-[50px] shrink-0"
-                    aria-expanded={qr}
-                    aria-label={qr ? t('social.request.hideQr', 'Hide QR code') : t('social.request.showQr', 'Show QR code')}
-                    onClick={() => {
-                      hapticSelection()
-                      setQr(v => !v)
-                    }}
-                  >
-                    <QrCode className="size-6" />
-                  </IconButton>
-                </div>
-              )
-            : (
-                <Subheadline level="2" Component="p" className="mt-4 text-ds-warning">{t('social.request.noLink', 'Links are not available right now. Share your address instead.')}</Subheadline>
-              )}
-        </div>
+        {link
+          ? (
+              <div className="mt-4 flex w-full items-center gap-3">
+                <ActionPill
+                  before={isCopied ? <Check className="size-5" aria-hidden /> : <Copy className="size-5" aria-hidden />}
+                  onClick={copyLink}
+                >
+                  {isCopied ? t('social.request.copied', 'Link copied') : t('social.request.copy', 'Copy link')}
+                </ActionPill>
+                <ActionRound
+                  label={qr ? t('social.request.hideQr', 'Hide QR code') : t('social.request.showQr', 'Show QR code')}
+                  onClick={() => {
+                    hapticSelection()
+                    setQr(v => !v)
+                  }}
+                >
+                  <QrCode className="size-6" aria-hidden />
+                </ActionRound>
+              </div>
+            )
+          : (
+              <Subheadline level="2" Component="p" className="mt-4 text-ds-warning">{t('social.request.noLink', 'Links are not available right now. Share your address instead.')}</Subheadline>
+            )}
       </m.section>
 
-      <Caption level="1" Component="p" className="px-4 text-center text-ds-text-secondary">
-        {t('social.request.howItWorks', 'The link opens Gasless with your address and the amount filled in. The payer checks it and pays the network fee in TRX.')}
-      </Caption>
+      <div className="mt-6">
+        <InfoRows
+          footer={t('social.request.howItWorks', 'The link opens Gasless with your address and the amount filled in. The payer checks it and pays the network fee in TRX.')}
+          rows={[
+            { key: 'network', label: t('social.request.network', 'Network'), value: 'Tron (TRC20)' },
+            { key: 'to', label: t('social.request.paidTo', 'Paid to'), value: wallet.name },
+            { key: 'valid', label: t('social.request.validLabel', 'Valid until'), value: validUntil },
+          ]}
+        />
+      </div>
 
-      <div className="mt-auto flex flex-col gap-2">
+      <div className="mt-auto flex flex-col gap-2 pt-4">
         {!isNative && link && (
           <Button mode="filled" size="l" stretched onClick={share}>{t('social.request.share', 'Share to chat')}</Button>
         )}

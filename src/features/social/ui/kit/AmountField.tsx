@@ -27,11 +27,14 @@ export function AmountField({ value, onChange, token = 'USDT', label, hint, erro
 }) {
   const id = useId()
   const length = Math.max(value.length, 1)
-  const size = length > 9 ? 'text-[34px]' : length > 6 ? 'text-[44px]' : 'text-[56px]'
+  // Walt amount entry (ref-08): 56 bold, stepping down to 44 and 34 as the number grows.
+  const size = length > 9 ? 'walt-amount--m' : length > 6 ? 'walt-amount--l' : ''
   return (
     <div className="flex flex-col items-center gap-2 py-4">
+      {/* kit-exception: screen-reader label for the bare amount input (TGUI Input is a boxed field) */}
       <label htmlFor={id} className="sr-only">{label}</label>
-      <div className={cn('flex max-w-full items-baseline justify-center gap-2 font-bold leading-none tracking-tight', size)}>
+      <div className={cn('walt-amount flex max-w-full items-baseline justify-center gap-2', size)}>
+        {/* kit-exception: Walt's borderless big-number entry; TGUI has no such input */}
         <input
           id={id}
           data-testid={testId}
@@ -50,7 +53,7 @@ export function AmountField({ value, onChange, token = 'USDT', label, hint, erro
           style={{ width: `${length + 0.4}ch` }}
           className="tabular min-w-[1.4ch] bg-transparent text-right text-ds-text caret-ds-accent outline-none placeholder:text-ds-text-tertiary"
         />
-        <span className="text-ds-text-secondary">{token}</span>
+        <span className="walt-amount__unit">{token}</span>
       </div>
       <Subheadline level="1" Component="p" className={cn('min-h-5', error ? 'text-ds-danger' : 'text-ds-text-secondary')} aria-live="polite">
         {error ?? hint}
@@ -63,7 +66,7 @@ export function AmountField({ value, onChange, token = 'USDT', label, hint, erro
               type="button"
               mode={p.value === value ? 'bezeled' : 'gray'}
               size="s"
-              className="min-h-11 min-w-16 !rounded-full"
+              className="walt-chip min-w-14"
               aria-pressed={p.value === value}
               onClick={() => {
                 hapticSelection()

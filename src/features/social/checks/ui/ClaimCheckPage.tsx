@@ -140,14 +140,13 @@ export function ClaimCheckPage() {
       <PageIntro
         className="pt-2"
         illustration="check-claim"
-        size={64}
         title={t('social.claim.title', 'Claim a check')}
-        lead={t('social.claim.lead', 'Paste the check link you got. The USDT goes to this wallet; the check pays its own fee.')}
+        lead={t('social.claim.lead', 'Paste the check link. The USDT lands in this wallet and the check pays the fee.')}
       />
 
       {checkAddress
         ? (
-            <Section className="[&>div]:!rounded-2xl">
+            <Section footer={t('social.claim.safety', 'Claiming never needs your recovery phrase or passcode. Anyone who asks for them is a scammer.')}>
               <Cell
                 data-testid="claim-input-ok"
                 multiline
@@ -164,29 +163,31 @@ export function ClaimCheckPage() {
             </Section>
           )
         : (
-            <div className="social-field">
-              <Input
-                ref={inputRef}
-                data-testid="claim-input"
-                aria-label={t('social.claim.inputLabel', 'Check link')}
-                placeholder={t('social.claim.placeholder', 'Check link')}
-                value={input}
-                autoComplete="off"
-                spellCheck={false}
-                onChange={e => setInput(e.target.value)}
-                status={input && !checkAddress ? 'error' : undefined}
-                after={(
-                  <span className="flex gap-1">
-                    <IconButton mode="plain" size="l" className="!size-11" aria-label={t('social.claim.paste', 'Paste')} onClick={() => void paste()}>
-                      <ClipboardPaste className="size-5" />
-                    </IconButton>
-                    <IconButton mode="plain" size="l" className="!size-11" aria-label={t('social.claim.scan', 'Scan QR code')} onClick={() => void scan()}>
-                      <ScanLine className="size-5" />
-                    </IconButton>
-                  </span>
-                )}
-              />
-            </div>
+            <Section footer={t('social.claim.safety', 'Claiming never needs your recovery phrase or passcode. Anyone who asks for them is a scammer.')}>
+              <div className="social-field">
+                <Input
+                  ref={inputRef}
+                  data-testid="claim-input"
+                  aria-label={t('social.claim.inputLabel', 'Check link')}
+                  placeholder={t('social.claim.placeholder', 'Check link')}
+                  value={input}
+                  autoComplete="off"
+                  spellCheck={false}
+                  onChange={e => setInput(e.target.value)}
+                  status={input && !checkAddress ? 'error' : undefined}
+                  after={(
+                    <span className="flex gap-2">
+                      <IconButton mode="plain" size="l" className="!size-11" aria-label={t('social.claim.paste', 'Paste')} onClick={() => void paste()}>
+                        <ClipboardPaste className="size-5" />
+                      </IconButton>
+                      <IconButton mode="plain" size="l" className="!size-11" aria-label={t('social.claim.scan', 'Scan QR code')} onClick={() => void scan()}>
+                        <ScanLine className="size-5" />
+                      </IconButton>
+                    </span>
+                  )}
+                />
+              </div>
+            </Section>
           )}
       {input && !checkAddress && (
         <Subheadline level="1" Component="p" className="-mt-2 px-4 text-ds-danger" role="alert">{t('social.claim.invalid', 'This is not a Gasless check link. Copy the whole link again.')}</Subheadline>
@@ -228,10 +229,6 @@ export function ClaimCheckPage() {
       {result?.kind === 'failed' && (
         <ErrorState title={t('social.claim.failedTitle', 'The claim did not go through')} description={t('social.claim.failed', 'Nothing was moved. Try again.')} error={getErrorInfo(result.error)} />
       )}
-
-      <Caption level="1" Component="p" className="px-4 text-center text-ds-text-secondary">
-        {t('social.claim.safety', 'Claiming never needs your recovery phrase or passcode. Anyone who asks for them is a scammer.')}
-      </Caption>
 
       <div className="mt-auto">
         {!isNative && (
@@ -278,7 +275,7 @@ function ClaimDone({ txid, amount, isNative }: { txid: string, amount: number, i
         {/* Sticker slot: the check pops in only once the chain confirms. */}
         <ResultSticker confirmed={confirmed} />
       </Placeholder>
-      <Section className="[&>div]:!rounded-2xl">
+      <Section>
         <Steps
           steps={[
             t('social.claim.stepChecked', 'Check link verified'),

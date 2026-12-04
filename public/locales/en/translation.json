@@ -1505,7 +1505,8 @@
       "warn4": "A link that asks you to “verify” a wallet is a scam.",
       "warn4Title": "We never ask you to verify",
       "warnTitle": "Before you create it",
-      "yourTrx": "Your TRX"
+      "yourTrx": "Your TRX",
+      "acceptAmount": "I understand that anyone with the link can take {{amount}}"
     },
     "claim": {
       "button": "Claim",
@@ -1523,7 +1524,7 @@
       "holds": "This check holds",
       "inputLabel": "Check link",
       "invalid": "This is not a Gasless check link. Copy the whole link again.",
-      "lead": "Paste the check link you got. The USDT goes to this wallet; the check pays its own fee.",
+      "lead": "Paste the check link. The USDT lands in this wallet and the check pays the fee.",
       "linkOk": "Check link added",
       "linkOkHint": "Only this screen sees it",
       "loadError": "Could not load the check",
@@ -1555,7 +1556,7 @@
       "elsewhereTitle": "Linked to another wallet",
       "failed": "Could not change the setting",
       "failedHint": "Check your connection and try again.",
-      "footer": "Turning it on asks Telegram to let our bot message you. The bot uses it to confirm your username and to tell you when a friend sends.",
+      "footer": "Turning it on lets our bot message you, to confirm your username and tell you when a friend sends.",
       "lead": "Friends who know your @username can send you USDT without asking for your address.",
       "loadFailed": "Could not load this setting",
       "noUsername": "Set one in Telegram Settings → Username, then come back.",
@@ -1571,7 +1572,9 @@
       "privacyWallet": "Only this wallet is linked. Other wallets in Gasless stay private.",
       "switch": "Find me by username",
       "title": "Find me by username",
-      "useThis": "Link this wallet instead"
+      "useThis": "Link this wallet instead",
+      "asking": "Waiting for Telegram permission…",
+      "denied": "Permission not given"
     },
     "invites": {
       "cta": "Turn it on",
@@ -1629,7 +1632,11 @@
       "totalValue": "{{amount}} + about {{fee}}",
       "unknownRequester": "Payment request",
       "validUntil": "Valid until {{date}}",
-      "viaGasless": "Request via Gasless"
+      "viaGasless": "Request via Gasless",
+      "addressCopied": "Address copied",
+      "requests": "{{name}} requests",
+      "tronNetwork": "Tron (TRC20)",
+      "to": "To"
     },
     "receipt": {
       "back": "Back to the payment",
@@ -1643,7 +1650,13 @@
       "to": "To",
       "txid": "Transaction",
       "unverified": "Not verified yet. The link opens the transaction on Tronscan.",
-      "verified": "Amount and addresses checked on the TRON blockchain"
+      "verified": "Amount and addresses checked on the TRON blockchain",
+      "feeValue": "about {{fee}} TRX",
+      "fee": "Network fee",
+      "status": "Status",
+      "confirmed": "Confirmed",
+      "failed": "Failed",
+      "pending": "Pending"
     },
     "request": {
       "addressCopied": "Address copied",
@@ -1678,7 +1691,10 @@
       "toAddress": "To {{address}} · TRON",
       "toWallet": "Paid to {{name}}",
       "tooBig": "Up to 1,000,000 USDT per request",
-      "validUntil": "Valid until {{date}}"
+      "validUntil": "Valid until {{date}}",
+      "network": "Network",
+      "paidTo": "Paid to",
+      "validLabel": "Valid until"
     },
     "settings": {
       "section": "Payments"

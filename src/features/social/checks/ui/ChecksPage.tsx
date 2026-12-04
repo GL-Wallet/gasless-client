@@ -12,8 +12,9 @@ import { ErrorState } from '@/shared/ui/error-state'
 import { ModalHeader } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
+import { InsetSection } from '@/shared/ui/walt'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, ButtonCell, Cell, Modal, Navigation, Placeholder, Section, Subheadline } from '@telegram-apps/telegram-ui'
+import { Button, ButtonCell, Cell, Headline, Modal, Navigation, Subheadline } from '@telegram-apps/telegram-ui'
 import { ExternalLink, Share, Ticket, TicketCheck, Undo2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -122,48 +123,48 @@ export function ChecksPage() {
   return (
     <div className="social-ink flex w-full flex-1 flex-col gap-5 [&>*]:shrink-0" data-testid="checks-page">
       <PageIntro
-        className="pt-2"
+        className="!pb-1 pt-2"
         illustration="check"
         title={t('social.checks.title', 'Checks')}
         lead={t('social.checks.lead', 'Send USDT as a link. Your friend claims it into their own Gasless wallet.')}
       />
 
-      {checks.isLoading && <Skeleton className="h-[136px] w-full rounded-2xl" />}
+      {checks.isLoading && <Skeleton className="h-[136px] rounded-xl" />}
 
       {checks.isError && (
         <ErrorState title={t('social.checks.listFailed', 'Could not load your checks')} actions={<Button mode="bezeled" size="m" onClick={() => checks.refetch()}>{t('social.common.retry', 'Try again')}</Button>} />
       )}
 
-      {checks.isSuccess && list.length === 0 && (
-        <Section className="[&>div]:!rounded-2xl" data-testid="checks-empty">
-          <Placeholder
-            className="!py-6"
-            header={t('social.checks.emptyTitle', 'No checks yet')}
-            description={<span className="text-ds-text-secondary">{t('social.checks.emptyText', 'Checks you create appear here with their status.')}</span>}
-          />
-        </Section>
-      )}
-
-      {list.length > 0 && (
-        <Section className="[&>div]:!rounded-2xl" header={<Section.Header className="[&_*]:!normal-case">{t('social.checks.mine', 'Your checks')}</Section.Header>} data-testid="my-checks">
-          {list.map(c => <CheckRow key={c.address} check={c} onOpen={() => setOpen(c)} />)}
-        </Section>
-      )}
-
-      <Section className="[&>div]:!rounded-2xl">
+      <InsetSection>
         <Cell
           multiline
           Component="button"
           type="button"
           className="w-full text-left"
-          before={<span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-ds-accent-tint text-ds-link"><TicketCheck className="size-5" /></span>}
+          before={<span aria-hidden className="walt-glyph"><TicketCheck /></span>}
           subtitle={<span className="text-ds-text-secondary">{t('social.checks.haveLinkFacts', 'Paste or scan the link you got')}</span>}
           after={<Navigation />}
           onClick={() => navigateForward(ROUTES.CLAIM_CHECK)}
         >
           {t('social.checks.haveLink', 'Claim a check')}
         </Cell>
-      </Section>
+      </InsetSection>
+
+      {checks.isSuccess && list.length === 0 && (
+        <InsetSection header={t('social.checks.mine', 'Your checks')} data-testid="checks-empty">
+          <div className="flex flex-col items-center px-4 py-6 text-center">
+            <Illustration name="check" size={64} className="mb-3" />
+            <Headline weight="2" Component="p" className="text-ds-text">{t('social.checks.emptyTitle', 'No checks yet')}</Headline>
+            <Subheadline level="1" Component="p" className="mt-1 text-balance !text-ds-text-secondary">{t('social.checks.emptyText', 'Checks you create appear here with their status.')}</Subheadline>
+          </div>
+        </InsetSection>
+      )}
+
+      {list.length > 0 && (
+        <InsetSection header={t('social.checks.mine', 'Your checks')} data-testid="my-checks">
+          {list.map(c => <CheckRow key={c.address} check={c} onOpen={() => setOpen(c)} />)}
+        </InsetSection>
+      )}
 
       <div className="mt-auto">
         {!isNative && <Button mode="filled" size="l" stretched onClick={create}>{t('social.checks.new', 'New check')}</Button>}

@@ -1487,7 +1487,8 @@
       "warn4": "Ссылка, которая просит «подтвердить» кошелёк, — мошенничество.",
       "warn4Title": "Мы не просим «проверять»",
       "warnTitle": "Прочитайте, прежде чем создавать",
-      "yourTrx": "Ваш TRX"
+      "yourTrx": "Ваш TRX",
+      "acceptAmount": "Я понимаю, что любой, у кого есть ссылка, может забрать {{amount}}"
     },
     "claim": {
       "button": "Получить",
@@ -1553,7 +1554,9 @@
       "privacyWallet": "Привязан только этот кошелёк. Другие кошельки в Gasless остаются приватными.",
       "switch": "Найти меня по username",
       "title": "Находить меня по username",
-      "useThis": "Привязать этот кошелёк"
+      "useThis": "Привязать этот кошелёк",
+      "asking": "Ждём разрешения Telegram…",
+      "denied": "Разрешение не получено"
     },
     "invites": {
       "cta": "Включить",
@@ -1611,7 +1614,11 @@
       "totalValue": "{{amount}} + около {{fee}}",
       "unknownRequester": "Запрос платежа",
       "validUntil": "Действует до {{date}}",
-      "viaGasless": "Запрос через Gasless"
+      "viaGasless": "Запрос через Gasless",
+      "addressCopied": "Адрес скопирован",
+      "requests": "{{name}} просит",
+      "tronNetwork": "Tron (TRC20)",
+      "to": "Кому"
     },
     "receipt": {
       "back": "Назад к платежу",
@@ -1625,7 +1632,13 @@
       "to": "Кому",
       "txid": "Транзакция",
       "unverified": "Пока не проверено. Ссылка откроет транзакцию в Tronscan.",
-      "verified": "Сумма и адреса проверены в блокчейне TRON"
+      "verified": "Сумма и адреса проверены в блокчейне TRON",
+      "feeValue": "около {{fee}} TRX",
+      "fee": "Комиссия сети",
+      "status": "Статус",
+      "confirmed": "Подтверждено",
+      "failed": "Не прошло",
+      "pending": "В обработке"
     },
     "request": {
       "addressCopied": "Адрес скопирован",
@@ -1660,7 +1673,10 @@
       "toAddress": "На {{address}} · TRON",
       "toWallet": "Получатель: {{name}}",
       "tooBig": "До 1 000 000 USDT за запрос",
-      "validUntil": "Действует до {{date}}"
+      "validUntil": "Действует до {{date}}",
+      "network": "Сеть",
+      "paidTo": "Куда",
+      "validLabel": "Действует до"
     },
     "settings": {
       "section": "Платежи"

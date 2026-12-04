@@ -18,15 +18,17 @@ import { ErrorState } from '@/shared/ui/error-state'
 import { ModalHeader } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
+import { AmountDisplay, HeroBlock, InsetSection } from '@/shared/ui/walt'
 import { useQuery } from '@tanstack/react-query'
 import { Avatar, Button, Cell, Headline, Modal, Placeholder, Section, Subheadline, Switch } from '@telegram-apps/telegram-ui'
-import { ArrowLeft, ExternalLink } from 'lucide-react'
+import { ArrowLeft, ExternalLink, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { TronWeb } from 'tronweb'
 import { navigate } from 'wouter/use-browser-location'
 import { socialApi } from '../model/api'
+import { shortAddress } from '../model/format'
 import { useIncomingRequestStore } from '../model/incoming-request'
 import { findPaidRequest, forgetPaidRequest, isExpired, isPayableAmount, rememberPaidRequest } from '../model/paid-requests'
 import { usePayFlowStore } from '../model/pay-request-flow'
@@ -47,7 +49,9 @@ const BANDWIDTH_COST = 0.345
 function useFormat() {
   const { i18n } = useTranslation()
   return {
+    num: (n: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(n),
     usdt: (n: number) => `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(n)} USDT`,
+    usd: (n: number) => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(n),
     trx: (n: number) => `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(n)} TRX`,
     date: (d: Date | string | number, time = false) => new Intl.DateTimeFormat(i18n.language, time
       ? { weekday: 'long', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }
@@ -167,6 +171,9 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
   })
 
   const feeTrx = info.data ? info.data.fee + BANDWIDTH_COST : undefined
+  // Display only: the ≈ $ value of the fee (same cache as Home and Send).
+  const rate = useQuery({ queryKey: ['exchange-info'], queryFn: api.exchangeInfo, staleTime: 60_000, retry: 1 })
+  const trxUsd = rate.data?.rate ? 1 / rate.data.rate : undefined
   const lowUsdt = wallet.balances.USDT < request.amount
   const lowTrx = feeTrx !== undefined && wallet.balances.TRX < feeTrx
   const blocked = expired || own || !validAddress || !validAmount || !!paid
@@ -221,7 +228,7 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
     })
     if (outcome.status === 'success') {
       if (FLAGS.receipts)
-        rememberSentTransfer({ txid: outcome.txid, to: request.address, amount: request.amount, token: AVAILABLE_TOKENS.USDT, at: Date.now() })
+        rememberSentTransfer({ txid: outcome.txid, to: request.address, amount: request.amount, token: AVAILABLE_TOKENS.USDT, at: Date.now(), fee: fee.fee + BANDWIDTH_COST })
       rememberPaidRequest(request.id, { txid: outcome.txid, at: Date.now(), status: 'paid' })
       dismissBanner()
       setFlow(request.id, { phase: 'sent', txid: outcome.txid, at: Date.now() })
@@ -266,49 +273,56 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
         loading: flow.phase === 'paying',
       })
 
-  const half = Math.ceil(request.address.length / 2)
+  const feeUsd = feeTrx !== undefined && trxUsd !== undefined ? feeTrx * trxUsd : undefined
+  const copyTo = () => {
+    void navigator.clipboard?.writeText(request.address).then(() => {
+      hapticNotify('success')
+      toast.success(t('social.pay.addressCopied', 'Address copied'))
+    }, () => {})
+  }
 
   return (
-    <div className="flex w-full flex-1 flex-col gap-4 [&>*]:shrink-0" data-testid="pay-checkout">
-      <div style={{ viewTransitionName: 'pay-request' }} className="overflow-hidden rounded-2xl bg-[var(--tgui--bg_color)]">
-        <Section className="[&>div]:!rounded-none [&>div]:!bg-transparent [&>div]:!shadow-none">
-          <Cell
-            className="!bg-transparent"
-            before={<PersonAvatar address={request.address} name={request.requesterName} size={48} />}
-            subtitle={<span className="text-ds-text-secondary">{t('social.pay.viaGasless', 'Request via Gasless')}</span>}
-          >
-            {request.requesterName ?? t('social.pay.unknownRequester', 'Payment request')}
-          </Cell>
-        </Section>
-        <div className="flex flex-col gap-1 px-4 pb-4">
-          {request.note && <Headline weight="2" Component="p" className="break-words text-ds-text">{request.note}</Headline>}
-          <Amount testId="pay-amount">{f.usdt(request.amount)}</Amount>
-          <Subheadline level="2" Component="p" className="text-ds-text-secondary">
-            {expired
-              ? t('social.pay.expired', 'This request has expired')
-              : request.expiresAt
-                ? t('social.pay.validUntil', { defaultValue: 'Valid until {{date}}', date: f.date(request.expiresAt) })
-                : t('social.pay.created', { defaultValue: 'Requested {{date}}', date: f.date(request.createdAt) })}
-          </Subheadline>
+    <div className="flex w-full flex-1 flex-col [&>*]:shrink-0" data-testid="pay-checkout">
+      <HeroBlock
+        className="!pb-5"
+        media={<PersonAvatar address={request.address} name={request.requesterName} size={88} />}
+        title={request.requesterName
+          ? t('social.pay.requests', { defaultValue: '{{name}} requests', name: request.requesterName })
+          : t('social.pay.unknownRequester', 'Payment request')}
+        subtitle={request.note ?? t('social.pay.viaGasless', 'Request via Gasless')}
+      />
+      <div style={{ viewTransitionName: 'pay-request' }} className="walt-card px-4 pb-5 pt-5">
+        <AmountDisplay
+          size="s"
+          value={<span data-testid="pay-amount">{f.num(request.amount)}</span>}
+          unit="USDT"
+          sub={expired
+            ? t('social.pay.expired', 'This request has expired')
+            : request.expiresAt
+              ? t('social.pay.validUntil', { defaultValue: 'Valid until {{date}}', date: f.date(request.expiresAt) })
+              : t('social.pay.created', { defaultValue: 'Requested {{date}}', date: f.date(request.createdAt) })}
+        />
+      </div>
+
+      {/* Walt info banner: neutral card, a tinted warning tile, 15 pt text (ref-16 "Important to know"). */}
+      <div className="walt-card mt-6 flex items-start gap-3 px-4 py-3" role="note">
+        <span aria-hidden className="walt-tile walt-tile--orange mt-0.5"><TriangleAlert /></span>
+        <div className="min-w-0">
+          <Subheadline level="1" weight="2" Component="p" className="!text-ds-text">{t('social.pay.fakeTitle', 'Requests can be faked')}</Subheadline>
+          <Subheadline level="1" Component="p" className="!text-ds-text-secondary">{t('social.pay.fakeText', 'Pay only if you know who asked. Payments cannot be reversed.')}</Subheadline>
         </div>
       </div>
 
-      <InlineStatus tone="warning" title={t('social.pay.fakeTitle', 'Requests can be faked')}>
-        {t('social.pay.fakeText', 'Pay only if you know who asked. Payments cannot be reversed.')}
-      </InlineStatus>
-
-      <Section className="[&>div]:!rounded-2xl">
+      <InsetSection className="mt-6">
         {[
           <Cell
             key="to"
-            multiline
-            subhead={<span className="text-ds-text-secondary">{t('social.pay.toNetwork', 'To · TRON network')}</span>}
+            onClick={copyTo}
+            before={<PersonAvatar address={request.address} name={request.requesterName} />}
+            subtitle={<span className="text-ds-text-secondary">{t('social.pay.tronNetwork', 'Tron (TRC20)')}</span>}
+            after={<span className="tabular text-ds-text" data-testid="pay-to" title={request.address}>{shortAddress(request.address, 6, 6)}</span>}
           >
-            {/* Two even halves, so the full address never leaves one orphan character on a line. */}
-            <span className="tabular block font-mono text-[15px] leading-5 text-ds-text" data-testid="pay-to">
-              <span className="block">{request.address.slice(0, half)}</span>
-              <span className="block">{request.address.slice(half)}</span>
-            </span>
+            <span className="text-ds-text-secondary">{t('social.pay.to', 'To')}</span>
           </Cell>,
           <Cell
             key="from"
@@ -322,65 +336,78 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
             key="fee"
             after={info.isLoading
               ? <Skeleton className="h-5 w-20" />
-              : <span className={cn('tabular', lowTrx ? 'text-ds-danger' : 'text-ds-text')}>{feeTrx !== undefined ? t('social.pay.feeValue', { defaultValue: 'about {{fee}}', fee: f.trx(feeTrx) }) : '—'}</span>}
+              : (
+                  <span className={cn('tabular text-right', lowTrx ? 'text-ds-danger' : 'text-ds-text')}>
+                    {feeTrx !== undefined ? t('social.pay.feeValue', { defaultValue: 'about {{fee}}', fee: f.trx(feeTrx) }) : '—'}
+                    {feeUsd !== undefined && <span className="text-ds-text-secondary">{` ≈ ${f.usd(feeUsd)}`}</span>}
+                  </span>
+                )}
           >
             <span className="text-ds-text-secondary">{t('social.pay.fee', 'Network fee')}</span>
           </Cell>,
+        ]}
+      </InsetSection>
+
+      <InsetSection className="mt-6">
+        {[
           <Cell
             key="total"
             after={(
-              <span className="tabular font-semibold text-ds-text">
+              <Headline weight="2" Component="span" className="tabular text-ds-text">
                 {feeTrx !== undefined
                   ? t('social.pay.totalValue', { defaultValue: '{{amount}} + about {{fee}}', amount: f.usdt(request.amount), fee: f.trx(feeTrx) })
                   : f.usdt(request.amount)}
-              </span>
+              </Headline>
             )}
           >
-            <span className="font-semibold text-ds-text">{t('social.pay.total', 'Total')}</span>
+            <Headline weight="2" Component="span" className="text-ds-text">{t('social.pay.total', 'Total')}</Headline>
           </Cell>,
         ]}
-      </Section>
+      </InsetSection>
 
-      {own && <InlineStatus tone="info">{t('social.pay.own', 'This is your own request. Share it with the person who pays you.')}</InlineStatus>}
-      {paid && (
-        <InlineStatus
-          tone="info"
-          action={<Button mode="bezeled" size="s" className="min-h-11" onClick={() => navigate(`${ROUTES.TRANSACTIONS}/USDT`)}>{t('social.pay.history', 'Open history')}</Button>}
-          title={paid.status === 'paid' ? t('social.pay.alreadyPaid', 'You already paid this request') : t('social.pay.maybePaid', 'This request may already be paid')}
-        >
-          {t('social.pay.alreadyPaidText', 'Look in your history before paying again. Ask for a new request if needed.')}
-        </InlineStatus>
-      )}
-      {!validAmount && <InlineStatus tone="danger">{t('social.pay.badAmount', 'This request has an invalid amount. Do not pay it.')}</InlineStatus>}
-      {!validAddress && <InlineStatus tone="danger">{t('social.pay.badAddress', 'This request has an invalid address. Do not pay it.')}</InlineStatus>}
-      {info.isError && (
-        <ErrorState
-          title={t('social.pay.feeFailed', 'Could not load the network fee')}
-          error={getErrorInfo(info.error)}
-          actions={<Button mode="bezeled" size="m" onClick={() => info.refetch()}>{t('social.common.retry', 'Try again')}</Button>}
-        />
-      )}
-      {!blocked && lowUsdt && (
-        <InlineStatus
-          tone="danger"
-          title={t('social.pay.lowUsdt', 'Not enough USDT')}
-          action={<Button mode="bezeled" size="s" className="min-h-11" onClick={() => navigateForward(receivePath('home', { token: 'USDT' }))}>{t('social.pay.receive', 'Receive USDT')}</Button>}
-        >
-          {t('social.pay.lowUsdtText', { defaultValue: 'You need {{amount}}.', amount: f.usdt(request.amount) })}
-        </InlineStatus>
-      )}
-      {!blocked && !lowUsdt && lowTrx && feeTrx !== undefined && (
-        <InlineStatus
-          tone="danger"
-          title={t('social.pay.lowTrx', 'Not enough TRX for the fee')}
-          action={<Button mode="bezeled" size="s" className="min-h-11" onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)}>{t('social.pay.getTrx', 'Get TRX')}</Button>}
-        >
-          {t('social.pay.lowTrxText', { defaultValue: 'The fee is about {{fee}}. You have {{have}}.', fee: f.trx(feeTrx), have: f.trx(wallet.balances.TRX) })}
-        </InlineStatus>
-      )}
+      <div className="mt-4 flex flex-col gap-4 empty:hidden">
+        {own && <InlineStatus tone="info">{t('social.pay.own', 'This is your own request. Share it with the person who pays you.')}</InlineStatus>}
+        {paid && (
+          <InlineStatus
+            tone="info"
+            action={<Button mode="bezeled" size="s" className="min-h-11" onClick={() => navigate(`${ROUTES.TRANSACTIONS}/USDT`)}>{t('social.pay.history', 'Open history')}</Button>}
+            title={paid.status === 'paid' ? t('social.pay.alreadyPaid', 'You already paid this request') : t('social.pay.maybePaid', 'This request may already be paid')}
+          >
+            {t('social.pay.alreadyPaidText', 'Look in your history before paying again. Ask for a new request if needed.')}
+          </InlineStatus>
+        )}
+        {!validAmount && <InlineStatus tone="danger">{t('social.pay.badAmount', 'This request has an invalid amount. Do not pay it.')}</InlineStatus>}
+        {!validAddress && <InlineStatus tone="danger">{t('social.pay.badAddress', 'This request has an invalid address. Do not pay it.')}</InlineStatus>}
+        {info.isError && (
+          <ErrorState
+            title={t('social.pay.feeFailed', 'Could not load the network fee')}
+            error={getErrorInfo(info.error)}
+            actions={<Button mode="bezeled" size="m" onClick={() => info.refetch()}>{t('social.common.retry', 'Try again')}</Button>}
+          />
+        )}
+        {!blocked && lowUsdt && (
+          <InlineStatus
+            tone="danger"
+            title={t('social.pay.lowUsdt', 'Not enough USDT')}
+            action={<Button mode="bezeled" size="s" className="min-h-11" onClick={() => navigateForward(receivePath('home', { token: 'USDT' }))}>{t('social.pay.receive', 'Receive USDT')}</Button>}
+          >
+            {t('social.pay.lowUsdtText', { defaultValue: 'You need {{amount}}.', amount: f.usdt(request.amount) })}
+          </InlineStatus>
+        )}
+        {!blocked && !lowUsdt && lowTrx && feeTrx !== undefined && (
+          <InlineStatus
+            tone="danger"
+            title={t('social.pay.lowTrx', 'Not enough TRX for the fee')}
+            action={<Button mode="bezeled" size="s" className="min-h-11" onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)}>{t('social.pay.getTrx', 'Get TRX')}</Button>}
+          >
+            {t('social.pay.lowTrxText', { defaultValue: 'The fee is about {{fee}}. You have {{have}}.', fee: f.trx(feeTrx), have: f.trx(wallet.balances.TRX) })}
+          </InlineStatus>
+        )}
+
+      </div>
 
       {!isNative && (
-        <div className="mt-auto">
+        <div className="mt-auto pt-4">
           {blocked
             ? <Button mode="plain" size="l" stretched onClick={onDone}>{t('social.common.close', 'Close')}</Button>
             : (
@@ -478,7 +505,7 @@ function PaidRequest({ request, flow, onDone }: { request: PaymentRequest, flow:
         <ResultSticker confirmed={confirmed} />
       </Placeholder>
 
-      <Section className="[&>div]:!rounded-2xl">
+      <Section>
         <Steps
           steps={[
             t('social.pay.stepSigned', 'Signed with your passcode'),
@@ -507,7 +534,7 @@ function PaidRequest({ request, flow, onDone }: { request: PaymentRequest, flow:
       </div>
 
       {FLAGS.payReminders && confirmed && (
-        <Section className="[&>div]:!rounded-2xl" footer={<Section.Footer><span className="text-ds-text-secondary">{t('social.pay.remindFooter', 'The bot reminds you; you confirm each payment yourself.')}</span></Section.Footer>}>
+        <Section footer={<Section.Footer><span className="text-ds-text-secondary">{t('social.pay.remindFooter', 'The bot reminds you; you confirm each payment yourself.')}</span></Section.Footer>}>
           <Cell
             Component="label"
             after={(

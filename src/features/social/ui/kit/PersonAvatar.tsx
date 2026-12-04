@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/utils'
  * comes from the address, so the same wallet keeps the same colour. Matches
  * AddressAvatar in wallet-home, which has no name input.
  */
-export function PersonAvatar({ address, name, size = 40 }: { address: string, name?: string | null, size?: 40 | 48 }) {
+export function PersonAvatar({ address, name, size = 40 }: { address: string, name?: string | null, size?: 40 | 48 | 72 | 88 }) {
   let h = 0
   for (const ch of address) h = (h * 31 + ch.charCodeAt(0)) % 360
   const initials = name?.trim()
@@ -16,7 +16,7 @@ export function PersonAvatar({ address, name, size = 40 }: { address: string, na
     <span
       className={cn(
         'walt-initials flex shrink-0 items-center justify-center rounded-full',
-        size === 40 ? 'walt-initials--s size-10' : 'size-12',
+        size === 40 ? 'walt-initials--s size-10' : size === 72 ? 'walt-initials--l size-[72px]' : size === 88 ? 'walt-initials--l size-[88px]' : 'size-12',
       )}
       // Generated per address, so it cannot be a token. White text stays >= 3:1 (large, bold).
       style={{ background: `linear-gradient(135deg, hsl(${h} 60% 52%), hsl(${(h + 40) % 360} 65% 40%))` }}

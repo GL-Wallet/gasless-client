@@ -1,11 +1,10 @@
 import type { LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { Cell, Section } from '@telegram-apps/telegram-ui'
 import { Link2, MessagesSquare, RotateCcw, ShieldAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-/** The four things a sender must know before a check exists (spec 003 §5). `children`: the consent row, in the same card. */
-export function CheckWarnings({ children }: { children?: ReactNode }) {
+/** The four things a sender must know before a check exists (spec 003 §5), as 28 pt tinted tiles. */
+export function CheckWarnings() {
   const { t } = useTranslation()
   const items: { key: string, Icon: LucideIcon, title: string, text: string }[] = [
     {
@@ -35,8 +34,7 @@ export function CheckWarnings({ children }: { children?: ReactNode }) {
   ]
   return (
     <Section
-      className="[&>div]:!rounded-2xl"
-      header={<Section.Header className="[&_*]:!normal-case">{t('social.checks.warnTitle', 'Before you create it')}</Section.Header>}
+      header={t('social.checks.warnTitle', 'Before you create it')}
       data-testid="check-warnings"
     >
       {items.map(({ key, Icon, title, text }) => (
@@ -44,8 +42,8 @@ export function CheckWarnings({ children }: { children?: ReactNode }) {
           key={key}
           multiline
           before={(
-            <span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-ds-warning-bg text-ds-warning">
-              <Icon className="size-[18px]" />
+            <span aria-hidden className="walt-tile walt-tile--orange">
+              <Icon />
             </span>
           )}
           subtitle={<span className="text-ds-text-secondary">{text}</span>}
@@ -53,7 +51,6 @@ export function CheckWarnings({ children }: { children?: ReactNode }) {
           {title}
         </Cell>
       ))}
-      {children}
     </Section>
   )
 }

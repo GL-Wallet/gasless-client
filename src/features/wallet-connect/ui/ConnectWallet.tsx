@@ -1,6 +1,7 @@
 import type { ExternalSignerKind } from '@/kernel/signer'
 import type { ConnectMethodsProps } from './ConnectMethods'
-import { LargeTitle, Text } from '@telegram-apps/telegram-ui'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
+import { HeroBlock } from '@/shared/ui/walt'
 import { useTranslation } from 'react-i18next'
 import { WALLET_LABELS } from '../model/wallets'
 import { ConnectMethods } from './ConnectMethods'
@@ -26,20 +27,18 @@ export function ConnectWallet({ entry, autoKind, reconnectKind, reconnectAddress
   const { t } = useTranslation()
   return (
     <div className="ds-aa flex flex-1 flex-col gap-6 pb-[calc(var(--ds-safe-bottom)+16px)] pt-4" data-testid="connect-wallet">
-      <header>
-        <LargeTitle weight="1" Component="h1" className="text-ds-text">
-          {reconnectKind
-            ? t('ownWallet.connect.reconnectTitle', { wallet: WALLET_LABELS[reconnectKind], defaultValue: 'Reconnect {{wallet}}' })
-            : t('ownWallet.connect.title', { defaultValue: 'Connect your wallet' })}
-        </LargeTitle>
-        <Text Component="p" className="mt-2 text-ds-text-secondary">
-          {reconnectKind && reconnectAddress
-            ? t('ownWallet.connect.reconnectText', { address: `${reconnectAddress.slice(0, 4)}…${reconnectAddress.slice(-4)}`, defaultValue: 'Connect it again on the same account ({{address}}) to keep sending.' })
-            : t('ownWallet.connect.description', {
-                defaultValue: 'Send USDT from the wallet you already use. Your keys stay in your wallet: Gasless only asks it to sign.',
-              })}
-        </Text>
-      </header>
+      <HeroBlock
+        className="!pb-0 !pt-2"
+        media={<Sticker name={STICKER_FOR.connectWallet} size={88} />}
+        title={reconnectKind
+          ? t('ownWallet.connect.reconnectTitle', { wallet: WALLET_LABELS[reconnectKind], defaultValue: 'Reconnect {{wallet}}' })
+          : t('ownWallet.connect.title', { defaultValue: 'Connect your wallet' })}
+        subtitle={reconnectKind && reconnectAddress
+          ? t('ownWallet.connect.reconnectText', { address: `${reconnectAddress.slice(0, 4)}…${reconnectAddress.slice(-4)}`, defaultValue: 'Connect it again on the same account ({{address}}) to keep sending.' })
+          : t('ownWallet.connect.description', {
+              defaultValue: 'Send USDT from the wallet you already use. Your keys stay in your wallet: Gasless only asks it to sign.',
+            })}
+      />
       <ConnectMethods
         entry={entry}
         autoKind={autoKind}

@@ -260,7 +260,7 @@ export function RewardsFaq({ minClaim }: { minClaim: number | undefined }) {
       >
         <div className="flex flex-col px-5 pb-[calc(var(--ds-safe-bottom)+16px)]">
           <span className="mt-6 flex justify-center"><Sticker name={item.sticker} size={104} /></span>
-          <SheetTitle className="walt-sheet-title mt-6 text-balance text-center">{item.q}</SheetTitle>
+          <SheetTitle className="walt-sheet-title walt-sheet-title--sticker mt-6 text-balance text-center">{item.q}</SheetTitle>
           <div role="list" className="mt-3 flex flex-col gap-4 py-2">
             {item.rows.map(r => (
               <div role="listitem" key={r.title} className="flex items-start gap-4">

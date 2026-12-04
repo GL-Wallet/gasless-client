@@ -9,7 +9,7 @@ import { ModalHeader } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useQuery } from '@tanstack/react-query'
 import { Button, Caption, Cell, Modal, Section, Subheadline } from '@telegram-apps/telegram-ui'
-import { Clock, ReceiptText, ShieldCheck } from 'lucide-react'
+import { Clock, ExternalLink, ReceiptText, ShieldCheck, Wallet } from 'lucide-react'
 import { m } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,6 +17,7 @@ import { socialApi } from '../model/api'
 import { shortAddress } from '../model/format'
 import { findSentTransfer } from '../model/sent-transfers'
 import { useSocialSheetStore } from '../model/sheet'
+import { useChainStatus } from '../model/useChainStatus'
 import { Amount } from './kit/Amount'
 import { Illustration } from './kit/Illustration'
 import { PersonAvatar } from './kit/PersonAvatar'
@@ -101,6 +102,13 @@ export function ReceiptSheet({ txid, embedded = false, toName }: { txid: string,
   const to = receipt.data?.to ?? sent.to
   const from = receipt.data?.from
   const fmt = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 })
+  const feeFmt = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 })
+  const status = useChainStatus(txid)
+  const statusLabel = status === 'confirmed'
+    ? t('social.receipt.confirmed', 'Confirmed')
+    : status === 'failed'
+      ? t('social.receipt.failed', 'Failed')
+      : t('social.receipt.pending', 'Pending')
   const when = new Intl.DateTimeFormat(i18n.language, { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(sent.at))
   const fallbackText = t('social.receipt.fallbackText', { defaultValue: 'Sent {{amount}} {{token}} to {{to}} with Gasless', amount: fmt.format(sent.amount), token: sent.token, to: shortAddress(sent.to) })
 
@@ -144,24 +152,49 @@ export function ReceiptSheet({ txid, embedded = false, toName }: { txid: string,
                   className="!bg-transparent"
                   before={<PersonAvatar address={to} name={toName} size={40} />}
                   subhead={<span className="text-ds-text-secondary">{t('social.receipt.to', 'To')}</span>}
-                  subtitle={toName ? <span className="tabular font-mono text-ds-text-secondary">{shortAddress(to, 6, 6)}</span> : undefined}
+                  subtitle={toName ? <span className="tabular text-ds-text-secondary">{shortAddress(to, 6, 6)}</span> : undefined}
                 >
-                  {toName ?? <span className="tabular font-mono">{shortAddress(to, 6, 6)}</span>}
+                  {toName ?? <span className="tabular">{shortAddress(to, 6, 6)}</span>}
                 </Cell>
                 {from && (
                   <Cell
                     className="!bg-transparent"
-                    before={<PersonAvatar address={from} name={from === wallet.address ? wallet.name : undefined} size={40} />}
+                    before={from === wallet.address
+                      ? <span className="walt-glyph" aria-hidden><Wallet className="size-5" /></span>
+                      : <PersonAvatar address={from} size={40} />}
                     subhead={<span className="text-ds-text-secondary">{t('social.receipt.from', 'From')}</span>}
-                    subtitle={from === wallet.address ? <span className="tabular font-mono text-ds-text-secondary">{shortAddress(from, 6, 6)}</span> : undefined}
+                    subtitle={from === wallet.address ? <span className="tabular text-ds-text-secondary">{shortAddress(from, 6, 6)}</span> : undefined}
                   >
-                    {from === wallet.address ? wallet.name : <span className="tabular font-mono">{shortAddress(from, 6, 6)}</span>}
+                    {from === wallet.address ? wallet.name : <span className="tabular">{shortAddress(from, 6, 6)}</span>}
                   </Cell>
                 )}
-                <Cell className="!bg-transparent" after={<span className="text-ds-text">TRON · USDT (TRC-20)</span>}>
+                <Cell className="!bg-transparent" after={<span className="text-ds-text">Tron (TRC20)</span>}>
                   <span className="text-ds-text-secondary">{t('social.receipt.network', 'Network')}</span>
                 </Cell>
-                <Cell className="!bg-transparent" after={<span className="tabular font-mono text-ds-text">{shortAddress(txid, 6, 6)}</span>}>
+                {sent.fee !== undefined && (
+                  <Cell className="!bg-transparent" after={<span className="tabular text-ds-text">{t('social.receipt.feeValue', { defaultValue: 'about {{fee}} TRX', fee: feeFmt.format(sent.fee) })}</span>}>
+                    <span className="text-ds-text-secondary">{t('social.receipt.fee', 'Network fee')}</span>
+                  </Cell>
+                )}
+                <Cell
+                  className="!bg-transparent"
+                  after={<span className={cn(status === 'confirmed' ? 'text-ds-success' : status === 'failed' ? 'text-ds-danger' : 'text-ds-text-secondary')}>{statusLabel}</span>}
+                >
+                  <span className="text-ds-text-secondary">{t('social.receipt.status', 'Status')}</span>
+                </Cell>
+                <Cell
+                  className="!bg-transparent"
+                  Component="a"
+                  href={getTronscanLink(txid)}
+                  target="_blank"
+                  rel="noreferrer"
+                  after={(
+                    <span className="flex items-center gap-1 text-ds-link">
+                      <span className="tabular">{shortAddress(txid, 6, 6)}</span>
+                      <ExternalLink className="size-4" aria-hidden />
+                    </span>
+                  )}
+                >
                   <span className="text-ds-text-secondary">{t('social.receipt.txid', 'Transaction')}</span>
                 </Cell>
               </Section>

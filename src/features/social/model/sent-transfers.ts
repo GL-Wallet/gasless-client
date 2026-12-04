@@ -9,6 +9,8 @@ export interface SentTransfer {
   amount: number
   token: string
   at: number
+  /** Network fee in TRX, when the sender knew it (display only). */
+  fee?: number
 }
 
 function read(): SentTransfer[] {

@@ -14,7 +14,7 @@ import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact, hapticNotify, openExternalLink } from '@/shared/lib/telegram'
 import { ErrorState } from '@/shared/ui/error-state'
 import { Button, ButtonCell, Cell, Navigation, Section, Spinner, Subheadline } from '@telegram-apps/telegram-ui'
-import { Check, Copy, ExternalLink, QrCode, ShieldCheck } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, QrCode } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import QRCode from 'react-qr-code'
@@ -53,7 +53,7 @@ function MethodIcon({ children }: { children: ReactNode }) {
 }
 
 function Header({ children }: { children: string }) {
-  return <Section.Header className="[&_*]:!normal-case">{children}</Section.Header>
+  return <Section.Header>{children}</Section.Header>
 }
 
 function Footer({ children }: { children: ReactNode }) {
@@ -90,6 +90,7 @@ export function ConnectMethods({ entry, autoKind, reconnectKind, reconnectAddres
   const { copy, isCopied } = useCopyToClipboard()
   // Its own state: the two copy buttons must not show each other's "Copied".
   const pageCopy = useCopyToClipboard()
+  const neverPhrase = t('ownWallet.connect.neverPhrase', { defaultValue: 'Gasless never asks for your recovery phrase.' })
 
   // Extensions inject after load; check again a few times, and whenever the
   // user comes back (e.g. after installing one).
@@ -234,8 +235,8 @@ export function ConnectMethods({ entry, autoKind, reconnectKind, reconnectAddres
             ),
             wcUri && !mobile && (
               <div key="qr" className="flex flex-col items-center gap-3 px-4 py-5" data-testid="wc-pairing">
-                {/* White on purpose: QR codes need a light quiet zone to scan in dark mode. */}
-                <div className="rounded-2xl bg-white p-3 shadow-e1">
+                {/* kit-exception: white on purpose, QR codes need a light quiet zone to scan in dark mode. */}
+                <div className="rounded-xl bg-white p-3 shadow-e1">
                   <QRCode value={wcUri} size={200} />
                 </div>
                 <Subheadline level="1" Component="p" className="max-w-72 text-center text-ds-text-secondary">
@@ -251,7 +252,7 @@ export function ConnectMethods({ entry, autoKind, reconnectKind, reconnectAddres
                     type="button"
                     className="w-full text-left"
                     before={<WalletMark id={wallet.id} />}
-                    after={<ExternalLink className="size-5 text-ds-text-secondary" aria-hidden />}
+                    after={<ArrowUpRight className="size-[17px] text-ds-text-tertiary" aria-hidden />}
                     onClick={() => {
                       hapticImpact('light')
                       wcWallet.current = wallet.id
@@ -311,7 +312,7 @@ export function ConnectMethods({ entry, autoKind, reconnectKind, reconnectAddres
                 type="button"
                 className="w-full text-left"
                 before={<WalletMark id={kind} />}
-                after={<ExternalLink className="size-5 text-ds-text-secondary" aria-hidden />}
+                after={<ArrowUpRight className="size-[17px] text-ds-text-tertiary" aria-hidden />}
                 onClick={() => {
                   hapticImpact('light')
                   openExternalLink(link ?? WALLET_HOMEPAGES[kind])
@@ -324,24 +325,22 @@ export function ConnectMethods({ entry, autoKind, reconnectKind, reconnectAddres
               </Cell>
             )
           })}
-          {appLinks
-            ? [
-                <ButtonCell
-                  key="copy-page"
-                  before={pageCopy.isCopied ? <Check aria-hidden /> : <Copy aria-hidden />}
-                  onClick={() => pageCopy.copy(`${window.location.origin}/connect-wallet`, 2000)}
-                >
-                  {pageCopy.isCopied ? t('shared.copied', 'Copied') : t('ownWallet.connect.copyPageLink', { defaultValue: 'Copy page link' })}
-                </ButtonCell>,
-              ]
-            : []}
         </Section>
       )}
 
-      <Subheadline level="2" Component="p" className="px-4 text-center text-ds-text-secondary">
-        <ShieldCheck className="mr-1.5 inline-block size-4 align-[-3px] text-ds-success" aria-hidden />
-        {t('ownWallet.connect.neverPhrase', { defaultValue: 'Gasless never asks for your recovery phrase.' })}
-      </Subheadline>
+      {/* Walt: a link action is its own card; the safety line is that card's footer. */}
+      {notDetected.length > 0 && !wcUri && appLinks
+        ? (
+            <Section footer={<Footer>{neverPhrase}</Footer>}>
+              <ButtonCell
+                before={pageCopy.isCopied ? <Check aria-hidden /> : <Copy aria-hidden />}
+                onClick={() => pageCopy.copy(`${window.location.origin}/connect-wallet`, 2000)}
+              >
+                {pageCopy.isCopied ? t('shared.copied', 'Copied') : t('ownWallet.connect.copyPageLink', { defaultValue: 'Copy page link' })}
+              </ButtonCell>
+            </Section>
+          )
+        : <Footer>{neverPhrase}</Footer>}
     </div>
   )
 }

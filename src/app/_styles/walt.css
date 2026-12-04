@@ -220,6 +220,7 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 .walt-initials { color: #fff; font-weight: 600; font-size: 17px; line-height: 22px; }
 .walt-initials--s { font-size: 15px; line-height: 20px; }
 .walt-initials--xs { font-size: 13px; line-height: 16px; }
+.walt-initials--l { font-size: 28px; line-height: 34px; }
 /* Secondary amount line (17 hint), e.g. the token amount under a fiat hero. */
 .walt-amount-sub { font-size: 17px; line-height: 22px; font-weight: 400; color: var(--tgui--hint_color); }
 /* Claim card value (pattern 1): 28 bold. */
@@ -277,7 +278,7 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 .walt-faq .tgui-b8dfba0b5c3d054c { min-height: 48px; --tgui--cell--middle--padding: 13px 0; }
 .walt-faq .tgui-b8dfba0b5c3d054c svg { width: 12px; height: 12px; color: var(--tgui--hint_color); opacity: 0.6; }
 /* Sticker sheet title (ref-07): 24 bold, 28 line. */
-.walt-sheet-title { margin-bottom: 0; font-size: 24px; line-height: 28px; font-weight: 700; color: var(--tgui--text_color); }
+.walt-sheet-title.walt-sheet-title--sticker { margin-bottom: 0; -webkit-line-clamp: unset; font-size: 24px; line-height: 28px; font-weight: 700; color: var(--tgui--text_color); }
 /* Sticker sheet chrome (ref-07): no grabber, only the 30 pt close circle 12 from the corner,
    floating over the content so the art sits 24 from the sheet top. */
 .walt-sheet--plain header.tgui-f67c8fb3553eee55 { position: absolute; top: 0; right: 0; z-index: 1; padding: 12px; }
@@ -451,3 +452,58 @@ html:not(.dark) .walt-empty-ghosts { opacity: 0.3; }
 /* Banner (TGUI Banner, section type) as a Walt card: radius 12, section fill, 16 padding,
    title 17 semibold, body 15 hint, the button row 12 pt below and left-aligned. */
 .walt-banner { border-radius: 12px; background: var(--tgui--section_bg_color); }
+
+/* 40 pt glyph avatar (own wallet, direction glyphs): accent tint, accent glyph. */
+.walt-glyph {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--tgui--link_color) 16%, transparent);
+  color: var(--tgui--link_color);
+}
+
+/* Sheets (TGUI Modal on vaul): the height is capped under Telegram's header, the
+   header stays put and only the body scrolls, so a tall sheet never overflows a
+   short (360 x 640) Android viewport. */
+.tgui-cc76354712c6e8d9 {
+  max-height: calc(100% - var(--ds-safe-top, 0px) - 24px);
+}
+.tgui-cc76354712c6e8d9 > .tgui-5dc6ad1ca3ac3ed4 {
+  flex: 1 1 auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+/* Sheet backdrop (ref-07, ref-19): Walt dims the page under every sheet with a 40%
+   black scrim. TGUI's overlay is an inline wash of the theme background, which reads
+   as no backdrop at all, so override it for every Modal. */
+[vaul-overlay] { background: rgb(0 0 0 / 0.4) !important; }
+
+/* 28 pt tinted icon tile (info and warning lists): a 16% tint of --tile with the glyph
+   in --tile. Default tint is the link colour. */
+.walt-tile {
+  --tile: var(--tgui--link_color);
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tile) 16%, transparent);
+  color: var(--tile);
+}
+.walt-tile > svg { width: 17px; height: 17px; }
+.walt-tile--round { border-radius: 9999px; }
+.walt-tile--orange { --tile: #ff9500; }
+.walt-tile--green { --tile: #34c759; }
+.walt-tile--red { --tile: var(--tgui--destructive_text_color); }
+.walt-tile--gray { --tile: var(--tgui--hint_color); }
+.walt-glyph > svg { width: 22px; height: 22px; }
+
+/* 32 pt preset pills (Walt amount entry), 8 pt apart. */
+.walt-chip { height: 32px !important; min-height: 32px !important; padding: 0 14px !important; border-radius: 9999px !important; }
