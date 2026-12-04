@@ -72,6 +72,8 @@ export function useConnectWallet(entry: string, onConnected?: (address: string) 
         name: `${WALLET_LABELS[kind]} ${address.slice(-4)}`,
         wcWalletId: kind === 'walletconnect' ? (options.getWcWalletId?.() ?? 'other') : undefined,
       })
+      if (!current())
+        return
       updateSettings({ isNewest: false })
       track('wallet_connected', { wallet_type: kind, entry, runtime: getRuntimeMode() })
 
@@ -85,6 +87,9 @@ export function useConnectWallet(entry: string, onConnected?: (address: string) 
         }
       }
 
+      // Closed or cancelled during sign-in: no late navigation.
+      if (!current())
+        return
       setState({ status: 'idle' })
       if (onConnected)
         onConnected(address)

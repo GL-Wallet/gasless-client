@@ -171,6 +171,7 @@ body:has([vaul-drawer]) [data-tabbar] {
   --tgui--button_color: var(--ds-aa-button);
   /* TGUI hint text (iOS section headers, Timeline details) at 4.5:1. */
   --tgui--hint_color: var(--ds-text-secondary);
+  --tgui--section_header_text_color: var(--ds-text-secondary);
 }
 /* A dark sheet over a dark page: a hairline so its edge shows. */
 html.dark [vaul-drawer].ds-aa {

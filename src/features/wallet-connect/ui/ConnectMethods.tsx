@@ -88,11 +88,22 @@ export function ConnectMethods({ entry, autoKind, reconnectKind, reconnectAddres
   const wcEnabled = isWalletConnectConfigured() || wcForced
   const autoStarted = useRef(false)
   const { copy, isCopied } = useCopyToClipboard()
+  // Its own state: the two copy buttons must not show each other's "Copied".
+  const pageCopy = useCopyToClipboard()
 
-  // Extensions inject after load; check again a few times.
+  // Extensions inject after load; check again a few times, and whenever the
+  // user comes back (e.g. after installing one).
   useEffect(() => {
-    const timers = [300, 1000, 2500].map(ms => setTimeout(() => setInjected(detectInjected()), ms))
-    return () => timers.forEach(clearTimeout)
+    const recheck = () => setInjected(detectInjected())
+    const timers = [300, 1000, 2500].map(ms => setTimeout(recheck, ms))
+    const onVisible = () => document.visibilityState === 'visible' && recheck()
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', recheck)
+    return () => {
+      timers.forEach(clearTimeout)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', recheck)
+    }
   }, [])
 
   useEffect(() => {
@@ -123,9 +134,12 @@ export function ConnectMethods({ entry, autoKind, reconnectKind, reconnectAddres
       {state.status === 'error' && (
         <ErrorState
           title={t('ownWallet.connect.errorTitle', { wallet: WALLET_LABELS[state.kind], defaultValue: '{{wallet}} did not connect' })}
-          description={t(`ownWallet.connect.error.${state.code}`, { defaultValue: ERROR_TEXT[state.code] ?? 'Could not connect the wallet.' })}
+          // A reconnect on the wrong account carries its own words ("Switch it to …").
+          description={reconnectAddress && state.message && state.code === 'WALLET_NOT_CONNECTED'
+            ? state.message
+            : t(`ownWallet.connect.error.${state.code}`, { defaultValue: ERROR_TEXT[state.code] ?? 'Could not connect the wallet.' })}
           error={{ code: state.code, operationId: '', serverMessage: undefined, outcomeUnknown: false }}
-          actions={<Button mode="bezeled" size="m" onClick={reset}>{t('ownWallet.connect.tryAgain', { defaultValue: 'Try again' })}</Button>}
+          actions={<Button mode="bezeled" size="m" onClick={() => start(state.kind)}>{t('ownWallet.connect.tryAgain', { defaultValue: 'Try again' })}</Button>}
         />
       )}
 
@@ -282,9 +296,9 @@ export function ConnectMethods({ entry, autoKind, reconnectKind, reconnectAddres
             <Footer>
               {appLinks
                 ? telegram
-                  ? t('ownWallet.connect.telegramHint', { defaultValue: 'Gasless opens inside the wallet app. A wallet you connect there works only in that app.' })
+                  ? t('ownWallet.connect.telegramHint', { defaultValue: 'Each wallet app opens Gasless in its own browser. Connect there to send from that app.' })
                   : t('ownWallet.connect.appHint', { defaultValue: 'The wallet opens Gasless in its own browser, where you connect and sign.' })
-                : t('ownWallet.connect.getWalletHint', { defaultValue: 'Install, then come back here' })}
+                : t('ownWallet.connect.getWalletHint', { defaultValue: 'Install, then come back here.' })}
             </Footer>
           )}
         >
@@ -314,10 +328,10 @@ export function ConnectMethods({ entry, autoKind, reconnectKind, reconnectAddres
             ? [
                 <ButtonCell
                   key="copy-page"
-                  before={<Copy aria-hidden />}
-                  onClick={() => copy(`${window.location.origin}/connect-wallet`, 2000)}
+                  before={pageCopy.isCopied ? <Check aria-hidden /> : <Copy aria-hidden />}
+                  onClick={() => pageCopy.copy(`${window.location.origin}/connect-wallet`, 2000)}
                 >
-                  {t('ownWallet.connect.copyPageLink', { defaultValue: 'Copy page link' })}
+                  {pageCopy.isCopied ? t('shared.copied', 'Copied') : t('ownWallet.connect.copyPageLink', { defaultValue: 'Copy page link' })}
                 </ButtonCell>,
               ]
             : []}
