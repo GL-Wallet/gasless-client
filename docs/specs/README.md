@@ -36,3 +36,4 @@ How we know it works: tests, manual steps, metric to watch.
 | # | Title | Status | Backlog |
 |---|---|---|---|
 | 001 | [Browser and tunnel dev mode](001-browser-dev-mode.md) | in progress | DX |
+| 004 | [Telegram SDK upgrade and native Mini App UX](004-sdk-v3-native.md) | in progress | platform 4, 5, 6; DX |
