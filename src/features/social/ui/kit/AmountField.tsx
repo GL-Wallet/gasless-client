@@ -66,7 +66,7 @@ export function AmountField({ value, onChange, token = 'USDT', label, hint, erro
               type="button"
               mode={p.value === value ? 'bezeled' : 'gray'}
               size="s"
-              className="min-h-11 min-w-16 !rounded-full"
+              className="walt-chip min-w-14"
               aria-pressed={p.value === value}
               onClick={() => {
                 hapticSelection()

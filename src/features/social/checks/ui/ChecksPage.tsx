@@ -123,7 +123,7 @@ export function ChecksPage() {
   return (
     <div className="social-ink flex w-full flex-1 flex-col gap-5 [&>*]:shrink-0" data-testid="checks-page">
       <PageIntro
-        className="pt-2"
+        className="!pb-1 pt-2"
         illustration="check"
         title={t('social.checks.title', 'Checks')}
         lead={t('social.checks.lead', 'Send USDT as a link. Your friend claims it into their own Gasless wallet.')}
@@ -141,7 +141,7 @@ export function ChecksPage() {
           Component="button"
           type="button"
           className="w-full text-left"
-          before={<span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-ds-accent-tint text-ds-link"><TicketCheck className="size-5" /></span>}
+          before={<span aria-hidden className="walt-glyph"><TicketCheck /></span>}
           subtitle={<span className="text-ds-text-secondary">{t('social.checks.haveLinkFacts', 'Paste or scan the link you got')}</span>}
           after={<Navigation />}
           onClick={() => navigateForward(ROUTES.CLAIM_CHECK)}
@@ -153,6 +153,7 @@ export function ChecksPage() {
       {checks.isSuccess && list.length === 0 && (
         <InsetSection header={t('social.checks.mine', 'Your checks')} data-testid="checks-empty">
           <div className="flex flex-col items-center px-4 py-6 text-center">
+            <Illustration name="check" size={64} className="mb-3" />
             <Headline weight="2" Component="p" className="text-ds-text">{t('social.checks.emptyTitle', 'No checks yet')}</Headline>
             <Subheadline level="1" Component="p" className="mt-1 text-balance !text-ds-text-secondary">{t('social.checks.emptyText', 'Checks you create appear here with their status.')}</Subheadline>
           </div>

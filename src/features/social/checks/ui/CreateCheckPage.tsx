@@ -102,7 +102,7 @@ function CheckForm() {
   if (step === 'amount') {
     return (
       <div className="social-ink flex w-full flex-1 flex-col gap-4 [&>*]:shrink-0">
-        <PageIntro className="pt-2" illustration="check" title={t('social.checks.newTitle', 'New check')} />
+        <PageIntro className="!pb-0 pt-2" illustration="check" title={t('social.checks.newTitle', 'New check')} />
         <AmountField
           testId="check-amount"
           autoFocus
@@ -116,7 +116,7 @@ function CheckForm() {
             ...(wallet.balances.USDT >= MIN_CHECK ? [{ label: t('social.checks.max', 'Max'), value: String(Math.floor(wallet.balances.USDT * 1e6) / 1e6) }] : []),
           ]}
         />
-        <Caption level="1" Component="p" className="px-4 text-center text-ds-text-secondary">
+        <Caption level="1" Component="p" className="px-8 pt-4 text-center text-ds-text-secondary">
           {t('social.checks.amountHint', 'Anyone you send the link to can claim it into their own Gasless wallet.')}
         </Caption>
         <div className="mt-auto">
@@ -133,7 +133,8 @@ function CheckForm() {
   return (
     <div className="social-ink flex w-full flex-1 flex-col gap-5 pt-2 [&>*]:shrink-0" data-testid="check-review">
       {/* Walt amount card: the amount stays at the top and in the consent line, so it is on screen when the box is ticked. */}
-      <div className="walt-card flex flex-col items-center px-4 pb-4 pt-4 text-center">
+      <div className="flex flex-col items-center px-4 text-center">
+        <Illustration name="check" size={72} className="mb-3" />
         <Subheadline level="1" Component="p" className="text-ds-text-secondary">{t('social.checks.reviewTitle', 'Check for')}</Subheadline>
         <Tappable
           Component="button"
@@ -176,8 +177,9 @@ function CheckForm() {
         </div>
       )}
 
-      {/* The warnings come first; the consent closes the same card, right above the CTA. */}
-      <CheckWarnings>
+      {/* The warnings come first; the consent is its own card under them, right above the CTA. */}
+      <CheckWarnings />
+      <Section>
         <Cell
           Component="label"
           multiline
@@ -194,7 +196,7 @@ function CheckForm() {
         >
           {t('social.checks.acceptAmount', { defaultValue: 'I understand that anyone with the link can take {{amount}}', amount: f.usdt(parsed) })}
         </Cell>
-      </CheckWarnings>
+      </Section>
 
       <div className="mt-auto">
         {!isNative && (
