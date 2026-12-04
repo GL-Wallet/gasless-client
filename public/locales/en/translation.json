@@ -164,6 +164,13 @@
     "switcher": {
       "title": "Wallets",
       "active": "Active"
+    },
+    "txMenu": {
+      "title": "Transaction",
+      "copyHash": "Copy transaction hash",
+      "sendAgain": "Send again",
+      "share": "Share receipt",
+      "tronscan": "View on Tronscan"
     }
   },
   "transfer": {
@@ -1453,7 +1460,13 @@
     "toTelegramUser": "Send to a Telegram user",
     "toTelegramUserHint": "By @username, no address needed",
     "byCheck": "Send by check",
-    "byCheckHint": "A link that anyone can claim"
+    "byCheckHint": "A link that anyone can claim",
+    "pasteChip": "Paste {{address}}",
+    "quickAmounts": "Quick amounts",
+    "saved": {
+      "fees": "Fee {{fee}} TRX · typical wallet ≈ {{typical}} TRX",
+      "label": "You saved ≈"
+    }
   },
   "ownWallet": {
     "badge": {

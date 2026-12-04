@@ -6,6 +6,7 @@
 export { useBottomButtonsVisible, useMainButton, useSecondaryButton, useSuppressBottomButtons } from './bottom-buttons'
 export type { BottomButtonParams } from './bottom-buttons'
 export { detectSecureStorage } from './capabilities'
+export { readClipboardQuietly } from './clipboard'
 export { holdClosingConfirmation } from './closing'
 export { canDownloadFile, canShareToStory, downloadFile, shareToStory } from './files'
 export { hapticImpact, hapticNotify, hapticSelection } from './haptics'

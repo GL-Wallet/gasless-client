@@ -4,6 +4,7 @@ import { applyKey, decimalSeparator, formatAmountInput } from '@/features/wallet
 import { useReducedMotion } from '@/shared/lib/motion'
 import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
+import { AmountChips } from '@/shared/ui/amount-chips'
 import { Keypad, KEYPAD_DOCK_STYLE, KEYPAD_SAFE_PADDING } from '@/shared/ui/keypad'
 import { formatUsd } from '@/widgets/wallet-home'
 import NumberFlow from '@number-flow/react'
@@ -290,6 +291,14 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
       {cta && (
         // The asset sheet owns the bottom while open: the CTA steps aside with the keypad.
         <div className={cn('shrink-0 px-2 pb-2 transition-opacity duration-150', keypadAway && 'pointer-events-none invisible opacity-0')} aria-hidden={keypadAway || undefined}>
+          <AmountChips
+            limit={s.maxAmountUnits / 1e6}
+            locale={lng}
+            label={t('send.quickAmounts', 'Quick amounts')}
+            maxLabel={t('send.max', 'Max')}
+            onPick={v => rollFrom(() => s.setAmount(String(v)))}
+            onMax={tapMax}
+          />
           <Button
             data-send-cta
             mode={cta.enabled ? 'filled' : 'gray'}

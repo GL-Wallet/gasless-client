@@ -14,9 +14,10 @@ import { Button, Cell, Section, Subheadline, Tappable } from '@telegram-apps/tel
 import { AnimatePresence, LayoutGroup, m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useArrivedTxId } from '../arrived'
 import { classifyTx, useExchangeAddress, useRecentActivity } from '../model'
 import { MAX_RECENT_ROWS, pinPending, relativeTime } from '../recent'
-import { TxAvatar, TxDetailSheet } from './shared'
+import { TxAvatar, TxDetailSheet, useTxActions } from './shared'
 
 /** A row younger than this may still be outside a block: ask the full node. */
 const PENDING_WINDOW_MS = 3 * 60_000
@@ -32,32 +33,40 @@ function RecentRow({ tx, pending, address, exchangeAddress, onOpen }: { tx: Tran
   const name = isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : contact?.name ?? shortAddress(counterparty)
   const amount = `${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(tx.amount)} ${tx.token}`
   const when = relativeTime(tx.timestamp, Date.now(), i18n.language, t)
+  const menu = useTxActions(tx, address, exchangeAddress)
+  // Money arrived: the new row slides in from above and flashes green once.
+  const arrived = useArrivedTxId() === tx.txid
   return (
-    <MotionCell
-      layout="position"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: DURATION.base, ease: EASE_IOS }}
-      Component="button"
-      type="button"
-      aria-label={`${hidden ? '' : `${amount}, `}${name}, ${pending ? t('home.recent.pending', 'Pending…') : when}`}
-      className="hl-row-56 w-full text-left"
-      before={(
-        <span className="relative block">
-          <TxAvatar tx={tx} address={address} exchangeAddress={exchangeAddress} />
-          {pending && <span aria-hidden className="hl-pending-dot" />}
-        </span>
-      )}
-      subtitle={<span className={cn('hl-row-sub tabular', pending && '!text-ds-link')}>{pending ? t('home.recent.pending', 'Pending…') : when}</span>}
-      after={<span className={cn('hl-row-amount whitespace-nowrap', sent ? 'text-ds-text' : 'text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></span>}
-      onClick={() => {
-        hapticImpact('light')
-        onOpen(tx)
-      }}
-    >
-      <span className={cn('hl-row-title block truncate', !contact && !isExchange && 'tabular')}>{name}</span>
-    </MotionCell>
+    <>
+      <MotionCell
+        {...menu.press}
+        layout="position"
+        initial={arrived ? { opacity: 0, y: -16 } : { opacity: 0 }}
+        animate={{ opacity: 1, y: 0 }}
+        data-arrived={arrived || undefined}
+        exit={{ opacity: 0 }}
+        transition={{ duration: DURATION.base, ease: EASE_IOS }}
+        Component="button"
+        type="button"
+        aria-label={`${hidden ? '' : `${amount}, `}${name}, ${pending ? t('home.recent.pending', 'Pending…') : when}`}
+        className={cn('hl-row-56 w-full text-left', arrived && 'tx-arrived')}
+        before={(
+          <span className="relative block">
+            <TxAvatar tx={tx} address={address} exchangeAddress={exchangeAddress} />
+            {pending && <span aria-hidden className="hl-pending-dot" />}
+          </span>
+        )}
+        subtitle={<span className={cn('hl-row-sub tabular', pending && '!text-ds-link')}>{pending ? t('home.recent.pending', 'Pending…') : when}</span>}
+        after={<span className={cn('hl-row-amount whitespace-nowrap', sent ? 'text-ds-text' : 'text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></span>}
+        onClick={() => {
+          hapticImpact('light')
+          onOpen(tx)
+        }}
+      >
+        <span className={cn('hl-row-title block truncate', !contact && !isExchange && 'tabular')}>{name}</span>
+      </MotionCell>
+      {menu.sheet}
+    </>
   )
 }
 

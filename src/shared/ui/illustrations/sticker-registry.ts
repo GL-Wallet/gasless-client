@@ -83,6 +83,8 @@ export const STICKER_FOR = {
   // Receive
   depositWaiting: 'eyes',
   depositReceived: 'money-bag',
+  // Home pull to refresh (an approved sticker, small)
+  homeRefresh: 'money-bag',
   // Exchange
   exchangeInProgress: 'hourglass',
   exchangeDone: 'party-popper',

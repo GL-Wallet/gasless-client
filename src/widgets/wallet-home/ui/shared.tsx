@@ -3,13 +3,14 @@ import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import type { SheetAction } from '@/shared/ui/floating-sheet'
 import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
-import { getTransactionLink, useTransactionReceipt } from '@/entities/transaction'
+import { getTransactionLink, getTronscanLink, useTransactionReceipt } from '@/entities/transaction'
 import { sendPath } from '@/features/wallet-actions/transfer'
 import { ROUTES } from '@/shared/constants/routes'
 import { shortAddress, useContactResolver } from '@/shared/lib/contacts'
 import { useBalanceHidden } from '@/shared/lib/hide-balance'
 import { listStagger, navigateForward } from '@/shared/lib/motion'
-import { hapticImpact, shareURL } from '@/shared/lib/telegram'
+import { hapticImpact, openExternalLink, shareURL } from '@/shared/lib/telegram'
+import { useLongPress } from '@/shared/lib/use-long-press'
 import { cn } from '@/shared/lib/utils'
 /**
  * Shared pieces of the Wallet-style screens (spec 005, skill gasless-ui):
@@ -22,9 +23,10 @@ import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Skeleton } from '@/shared/ui/skeleton'
 import NumberFlow from '@number-flow/react'
 import { Avatar, Button, ButtonCell, Caption, Cell, Placeholder, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Copy, ExternalLink, Repeat, Share } from 'lucide-react'
 import { m } from 'motion/react'
 import { Fragment, useState } from 'react'
+import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { classifyTx, formatUsd, formatWalletDate, moneyDigits, TOKENS, useUsdPrices } from '../model'
 import { TxDetail, txState, TxStatusChip } from './TxDetail'
@@ -164,35 +166,120 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly, liv
     : dayLabel(tx.timestamp, t, i18n.language)
   const detail = isExchange ? (sent ? `${tx.token} → ${other}` : `${other} → ${tx.token}`) : when
   const short = shortAddress(counterparty)
+  const menu = useTxActions(tx, address, exchangeAddress)
   return (
-    <MotionCell
-      Component="button"
-      type="button"
-      variants={listStagger.item}
-      aria-label={`${hidden ? kind : `${kind} ${amount}`}, ${contact ? `${contact.name}, ` : ''}${short}, ${formatWalletDate(tx.timestamp, t, i18n.language)}`}
-      before={<TxAvatar tx={tx} address={address} exchangeAddress={exchangeAddress} pending={pill === 'pending'} />}
-      className="w-full !min-h-[60px] text-left"
-      // WALT-SYSTEM 12: "Received · 14:02" / "Exchange · USDT → TRX" under the name.
-      subtitle={<span className="tabular">{`${kind} · ${detail}`}</span>}
-      // The amount (17 semibold, green when received) over its 13 hint fiat value.
-      after={(
-        <span className="flex shrink-0 flex-col items-end gap-0.5 whitespace-nowrap">
-          <Text weight="2" className={cn('tabular !leading-5', sent ? '!text-ds-text' : '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
-          {pill
-            ? <TxStatusChip state={pill} pulse={false} className="!leading-4" />
-            : usd !== undefined && <Caption level="1" weight="3" className="tabular !leading-4 !text-ds-text-secondary"><HiddenAmount>{usd}</HiddenAmount></Caption>}
+    <>
+      <MotionCell
+        {...menu.press}
+        Component="button"
+        type="button"
+        variants={listStagger.item}
+        aria-label={`${hidden ? kind : `${kind} ${amount}`}, ${contact ? `${contact.name}, ` : ''}${short}, ${formatWalletDate(tx.timestamp, t, i18n.language)}`}
+        before={<TxAvatar tx={tx} address={address} exchangeAddress={exchangeAddress} pending={pill === 'pending'} />}
+        className="w-full !min-h-[60px] text-left"
+        // WALT-SYSTEM 12: "Received · 14:02" / "Exchange · USDT → TRX" under the name.
+        subtitle={<span className="tabular">{`${kind} · ${detail}`}</span>}
+        // The amount (17 semibold, green when received) over its 13 hint fiat value.
+        after={(
+          <span className="flex shrink-0 flex-col items-end gap-0.5 whitespace-nowrap">
+            <Text weight="2" className={cn('tabular !leading-5', sent ? '!text-ds-text' : '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
+            {pill
+              ? <TxStatusChip state={pill} pulse={false} className="!leading-4" />
+              : usd !== undefined && <Caption level="1" weight="3" className="tabular !leading-4 !text-ds-text-secondary"><HiddenAmount>{usd}</HiddenAmount></Caption>}
+          </span>
+        )}
+        onClick={() => {
+          hapticImpact('light')
+          onOpen(tx)
+        }}
+      >
+        <span className={cn('block truncate', !contact && !isExchange && 'tabular')}>
+          {isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : contact?.name ?? short}
         </span>
-      )}
-      onClick={() => {
-        hapticImpact('light')
-        onOpen(tx)
-      }}
-    >
-      <span className={cn('block truncate', !contact && !isExchange && 'tabular')}>
-        {isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : contact?.name ?? short}
-      </span>
-    </MotionCell>
+      </MotionCell>
+      {menu.sheet}
+    </>
   )
+}
+
+/**
+ * Long-press on a history row (delight pack): after 450 ms (a move over 8 px
+ * cancels it, so scrolling never opens it) an impact haptic and a sheet with
+ * Copy tx hash, Send again (outgoing transfers: recipient and amount prefilled),
+ * Share receipt and View on Tronscan. A normal tap still opens the details.
+ */
+export function useTxActions(tx: TransactionItem, address: string, exchangeAddress?: string) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const press = useLongPress(() => {
+    hapticImpact('medium')
+    setOpen(true)
+  })
+  const { sent, counterparty, isExchange } = classifyTx(tx, address, exchangeAddress)
+  const close = () => setOpen(false)
+  const act = (fn: () => void) => () => {
+    hapticImpact('light')
+    close()
+    fn()
+  }
+  const rows = [
+    {
+      key: 'copy',
+      icon: <Copy />,
+      label: t('wallet.txMenu.copyHash', 'Copy transaction hash'),
+      run: () => {
+        void navigator.clipboard?.writeText(tx.txid).then(
+          () => toast(t('send.copied', 'Copied'), { id: 'tx-hash-copied' }),
+          () => {},
+        )
+      },
+    },
+    sent && !isExchange && {
+      key: 'again',
+      icon: <Repeat />,
+      label: t('wallet.txMenu.sendAgain', 'Send again'),
+      run: () => navigateForward(sendPath({ to: counterparty, amount: String(tx.amount), token: tx.token as 'USDT' | 'TRX' })),
+    },
+    {
+      key: 'share',
+      icon: <Share />,
+      label: t('wallet.txMenu.share', 'Share receipt'),
+      run: () => shareURL(getTransactionLink(tx.txid)),
+    },
+    {
+      key: 'tronscan',
+      icon: <ExternalLink />,
+      label: t('wallet.txMenu.tronscan', 'View on Tronscan'),
+      run: () => openExternalLink(getTronscanLink(tx.txid)),
+    },
+  ].filter(Boolean) as Array<{ key: string, icon: ReactNode, label: string, run: () => void }>
+  const sheet = (
+    <FloatingSheet
+      className="walt-sheet !bg-ds-bg"
+      open={open}
+      onOpenChange={o => !o && close()}
+      title={t('wallet.txMenu.title', 'Transaction')}
+    >
+      <div data-testid="tx-actions" className="px-4 pb-[calc(var(--ds-safe-bottom)+16px)] [&>section]:!m-0">
+        <Section>
+          {rows.map(r => (
+            <Cell
+              key={r.key}
+              Component="button"
+              type="button"
+              data-tx-action={r.key}
+              className="w-full text-left"
+              before={<span aria-hidden className="flex size-7 items-center justify-center text-ds-link [&>svg]:size-5">{r.icon}</span>}
+              onClick={act(r.run)}
+            >
+              {r.label}
+            </Cell>
+          ))}
+        </Section>
+      </div>
+    </FloatingSheet>
+  )
+  return { press, sheet }
 }
 
 /** Wraps history rows so they stagger in once per app session (M5). */

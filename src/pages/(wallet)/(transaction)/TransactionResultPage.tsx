@@ -9,8 +9,9 @@ import { findSentTransfer } from '@/features/social/model/sent-transfers'
 import { useSocialSheetStore } from '@/features/social/model/sheet'
 import { ReceiptSheet } from '@/features/social/ui/ShareReceiptButton'
 import { getLastOutcome, isWalletErrorCode, useRelayResolution, WalletErrorState } from '@/features/wallet-actions'
-import { getSendSummary, shortAddress } from '@/features/wallet-actions/transfer'
+import { feeSavingUsd, getSendSummary, shortAddress, TYPICAL_USDT_TRANSFER_FEE_TRX } from '@/features/wallet-actions/transfer'
 import { walletKindLabel } from '@/features/wallet-connect'
+import { api } from '@/kernel/api'
 import { FLAGS } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
@@ -23,6 +24,7 @@ import { ErrorState } from '@/shared/ui/error-state'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { ResultHero, ResultSteps } from '@/shared/ui/result-hero'
 import { InsetSection, NavCell, SettingsIcon } from '@/shared/ui/walt'
+import NumberFlow from '@number-flow/react'
 import { useQuery } from '@tanstack/react-query'
 import { Button, Caption, Cell, Section, Snackbar, Subheadline } from '@telegram-apps/telegram-ui'
 import { ArrowDownLeft, ArrowLeftRight, CheckCheck, Copy, ExternalLink, Share } from 'lucide-react'
@@ -165,6 +167,43 @@ function TopUpOptions({ token }: { token: string }) {
         {t('send.result.topUpReceive', { defaultValue: 'Receive {{token}}', token })}
       </NavCell>
     </InsetSection>
+  )
+}
+
+/**
+ * "You saved" (delight pack): under a CONFIRMED USDT send whose fee is known,
+ * "Fee 3.2 TRX · typical wallet ≈ 13 TRX" and "You saved ≈ $2.70", the dollars
+ * rolling up (NumberFlow) right after the success pop. Hidden when the fee or
+ * the TRX price is unknown, or when there is nothing saved.
+ */
+function YouSaved({ token }: { token: string }) {
+  const { t, i18n } = useTranslation()
+  const summary = getSendSummary(token)
+  const { data: info } = useQuery({ queryKey: ['exchange-info'], queryFn: api.exchangeInfo, staleTime: 60_000, retry: 1 })
+  const fee = summary?.token === 'USDT' ? summary.fee : undefined
+  const saved = feeSavingUsd(fee, info?.rate ? 1 / info.rate : undefined)
+  const [shown, setShown] = useState(0)
+  useEffect(() => {
+    if (saved === undefined)
+      return
+    // After the success check pop (M6) has landed.
+    const id = window.setTimeout(() => setShown(saved), 650)
+    return () => window.clearTimeout(id)
+  }, [saved])
+  if (saved === undefined || fee === undefined)
+    return null
+  const num = (v: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(v)
+  return (
+    <div data-testid="you-saved" data-saved={saved} className="flex flex-col items-center gap-0.5 text-center">
+      <Caption level="1" className="tabular text-ds-text-secondary">
+        {t('send.saved.fees', { defaultValue: 'Fee {{fee}} TRX · typical wallet ≈ {{typical}} TRX', fee: num(fee), typical: num(TYPICAL_USDT_TRANSFER_FEE_TRX) })}
+      </Caption>
+      <Subheadline level="1" weight="2" className="tabular text-ds-success">
+        {t('send.saved.label', 'You saved ≈')}
+        {' '}
+        <NumberFlow value={shown} locales={i18n.language} format={{ style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }} />
+      </Subheadline>
+    </div>
   )
 }
 
@@ -334,6 +373,7 @@ function SubmittedResult({ txid, kind, token, status, timedOut }: { txid: string
       >
         {hero && (timedOut || kind !== 'transfer') && <Caption level="1" className="max-w-80 text-ds-text-secondary">{description}</Caption>}
       </ResultHero>
+      {confirmed && kind === 'transfer' && <YouSaved token={token} />}
       {kind === 'transfer' && <ResultSteps steps={steps} />}
       {/* While it confirms, say what the user may do now; Done and Share receipt are the bottom pills. */}
       {status === 'pending' && !timedOut && (

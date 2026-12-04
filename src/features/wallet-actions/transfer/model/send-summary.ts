@@ -9,7 +9,29 @@ export interface SendSummary {
   token: 'USDT' | 'TRX'
   address: string
   label?: string
+  /** The fee this send paid, in TRX (from the confirmed quote). */
+  fee?: number
   at: number
+}
+
+/**
+ * What a typical wallet charges for one USDT TRC-20 transfer when the sender has
+ * no energy: the network burns ~13–27 TRX (65k–131k energy at 210 sun; TRON
+ * energy price and USDT transfer energy, tronscan.org/#/data/resource and
+ * developers.tron.network "Resource model"). We use the conservative 13 so the
+ * "You saved" line never overstates the saving.
+ */
+export const TYPICAL_USDT_TRANSFER_FEE_TRX = 13
+
+/**
+ * "You saved ≈ $X" for a confirmed USDT send: the typical fee minus ours, in USD.
+ * Undefined when the fee or the TRX price is unknown, or there is no saving.
+ */
+export function feeSavingUsd(fee: number | undefined, usdPerTrx: number | undefined): number | undefined {
+  if (fee === undefined || !Number.isFinite(fee) || fee < 0 || !usdPerTrx || usdPerTrx <= 0)
+    return undefined
+  const saved = (TYPICAL_USDT_TRANSFER_FEE_TRX - fee) * usdPerTrx
+  return saved >= 0.01 ? Math.round(saved * 100) / 100 : undefined
 }
 
 const KEY = 'send:last-summary'

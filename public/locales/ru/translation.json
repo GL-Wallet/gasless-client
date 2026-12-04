@@ -164,6 +164,13 @@
     "switcher": {
       "title": "Кошельки",
       "active": "Активный"
+    },
+    "txMenu": {
+      "title": "Транзакция",
+      "copyHash": "Скопировать хеш транзакции",
+      "sendAgain": "Отправить ещё раз",
+      "share": "Поделиться квитанцией",
+      "tronscan": "Открыть в Tronscan"
     }
   },
   "transfer": {
@@ -1461,7 +1468,13 @@
     "toTelegramUser": "Пользователю Telegram",
     "toTelegramUserHint": "По @username, без адреса",
     "byCheck": "Отправить чеком",
-    "byCheckHint": "Ссылка, которую может забрать любой"
+    "byCheckHint": "Ссылка, которую может забрать любой",
+    "pasteChip": "Вставить {{address}}",
+    "quickAmounts": "Быстрые суммы",
+    "saved": {
+      "fees": "Комиссия {{fee}} TRX · в обычном кошельке ≈ {{typical}} TRX",
+      "label": "Вы сэкономили ≈"
+    }
   },
   "ownWallet": {
     "badge": {
