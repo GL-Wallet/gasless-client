@@ -11,6 +11,22 @@ describe('scrubText', () => {
     expect(out).not.toContain(KEY)
     expect(out).toContain('end')
   })
+  it('removes a capitalised or numbered phrase', () => {
+    const words = SEED.split(' ')
+    const capital = words.map(w => w[0].toUpperCase() + w.slice(1)).join(' ')
+    const numbered = words.map((w, i) => `${i + 1}. ${w}`).join(' ')
+    const paren = words.map((w, i) => `${i + 1}) ${w}`).join('\n')
+    for (const text of [capital, numbered, paren, SEED.toUpperCase()])
+      expect(scrubText(`phrase: ${text} end`).toLowerCase(), text).not.toContain('abandon')
+  })
+  it('removes hex runs longer than 64 (signatures, raw_data_hex)', () => {
+    const signature = 'ab'.repeat(65)
+    const raw = `0a02${'f'.repeat(200)}`
+    const out = scrubText(`sig ${signature} raw ${raw} end`)
+    expect(out).not.toContain(signature)
+    expect(out).not.toContain(raw)
+    expect(out).toContain('end')
+  })
   it('keeps ordinary messages', () => {
     expect(scrubText('Request failed with status code 409')).toBe('Request failed with status code 409')
     expect(scrubText('Not enough balance for this payment and the fee')).toBe('Not enough balance for this payment and the fee')

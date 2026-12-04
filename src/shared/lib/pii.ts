@@ -10,10 +10,12 @@ export const REDACTED = '[redacted]'
 /** Keys whose value is never sent, whatever it holds. */
 const SECRET_KEY = /mnemonic|seed|private_?key|privkey|secret|passcode|password|^pin$|authorization|cookie|init_?data|tgwebappdata|signature|raw_data_hex|^signed|signed_?tx|encrypted/i
 
-// 12+ lowercase words of 3-8 letters in a row: a BIP-39 phrase (12/15/18/21/24 words).
-const SEED_RUN = /\b(?:[a-z]{3,8}[\s,]+){11,}[a-z]{3,8}\b/g
-// A raw private key (or any 32-byte hex secret). Transaction ids look the same and are dropped too.
-const HEX_64 = /\b(?:0x)?[0-9a-f]{64}\b/gi
+// 12+ words of 3-8 letters in a row, any case, optionally numbered ("1. word 2) word"):
+// a BIP-39 phrase (12/15/18/21/24 words) as typed, pasted or listed.
+const SEED_WORD = String.raw`(?:\d{1,2}[.)]?\s*)?[a-z]{3,8}`
+const SEED_RUN = new RegExp(String.raw`\b(?:${SEED_WORD}[\s,;]+){11,}${SEED_WORD}\b`, 'gi')
+// A raw private key or any longer hex run: tx ids, 65-byte signatures, raw_data_hex.
+const HEX_64 = /\b(?:0x)?[0-9a-f]{64,}\b/gi
 // Telegram initData: the "tma <initData>" header, the #tgWebAppData= hash, or a raw query string.
 const INIT_DATA = /(?:tma\s+|tgWebAppData=)[^\s"']+|(?:query_id|user|auth_date|hash|signature)=[^\s&"']+(?:&[^\s"']*)?/gi
 
