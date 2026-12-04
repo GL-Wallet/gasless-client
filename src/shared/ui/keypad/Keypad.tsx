@@ -4,6 +4,7 @@ import { cn } from '@/shared/lib/utils'
 import { Delete } from 'lucide-react'
 import { useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { keypadKeyFromKeyboard } from './keyboard'
 
 export type KeypadDigit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
 export type KeypadKey = KeypadDigit | 'decimal' | 'backspace'
@@ -139,13 +140,11 @@ export function Keypad({
       const target = e.target as HTMLElement | null
       if (target?.closest('input, textarea, select, [contenteditable="true"]') || e.metaKey || e.ctrlKey || e.altKey)
         return
-      if (/^\d$/.test(e.key))
-        press(e.key as KeypadDigit)
-      else if ((e.key === '.' || e.key === ',') && decimal)
-        press('decimal')
-      else if (e.key === 'Backspace')
-        press('backspace')
-      else
+      const key = keypadKeyFromKeyboard(e, !!decimal)
+      // A held digit is swallowed, not typed again.
+      if (key)
+        press(key)
+      else if (!(e.repeat && /^[\d.,]$/.test(e.key)))
         return
       e.preventDefault()
     }
