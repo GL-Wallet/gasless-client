@@ -43,8 +43,14 @@ export function prefersReducedMotion(): boolean {
 
 type Direction = 'forward' | 'back'
 
+interface ViewTransition {
+  finished: Promise<void>
+  ready: Promise<void>
+  updateCallbackDone: Promise<void>
+}
+
 interface ViewTransitionDocument {
-  startViewTransition?: (cb: () => void | Promise<void>) => { finished: Promise<void> }
+  startViewTransition?: (cb: () => void | Promise<void>) => ViewTransition
 }
 
 function withViewTransition(direction: Direction, update: () => void | Promise<void>) {
@@ -55,7 +61,11 @@ function withViewTransition(direction: Direction, update: () => void | Promise<v
   }
   document.documentElement.dataset.nav = direction
   const vt = doc.startViewTransition(update)
-  vt.finished.finally(() => {
+  // A skipped transition (hidden tab, a second navigation) rejects these promises.
+  // The route change itself still happens; only the animation is lost.
+  vt.ready.catch(() => {})
+  vt.updateCallbackDone.catch(() => {})
+  vt.finished.catch(() => {}).finally(() => {
     delete document.documentElement.dataset.nav
   })
 }
@@ -74,15 +84,25 @@ export function navigateForward(to: string, options?: { state?: unknown }) {
   })
 }
 
-/** Pop navigation (Telegram BackButton): history.back() inside a view transition. */
+/**
+ * Pop navigation (Telegram BackButton) inside a view transition.
+ * - No fallback: history.back(), and the snapshot waits for popstate (async).
+ * - With a fallback (a pushState navigation, no popstate): it is committed with
+ *   flushSync and the callback resolves at once, so the page never freezes for
+ *   the 400 ms safety timeout.
+ */
 export function navigateBack(fallback?: () => void) {
+  if (fallback) {
+    withViewTransition('back', () => {
+      // eslint-disable-next-line react-dom/no-flush-sync
+      flushSync(fallback)
+    })
+    return
+  }
   withViewTransition('back', () => new Promise<void>((resolve) => {
     const done = () => requestAnimationFrame(() => resolve())
     window.addEventListener('popstate', () => setTimeout(done, 0), { once: true })
-    if (fallback)
-      fallback()
-    else
-      window.history.back()
+    window.history.back()
     // Never leave the transition hanging if no popstate arrives.
     setTimeout(resolve, 400)
   }))
