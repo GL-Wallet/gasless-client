@@ -38,7 +38,7 @@ function DetailSkeleton() {
         <Skeleton visible className="overflow-hidden rounded-icon h-4 w-32" />
       </div>
       <Skeleton visible className="overflow-hidden h-11 w-full rounded-full" />
-      <div className="overflow-hidden rounded-input bg-tg-section">
+      <div className="walt-card">
         {[0, 1, 2, 3].map(i => (
           <Cell key={i} before={<Skeleton visible className="overflow-hidden size-10 rounded-full" />} subtitle={<Skeleton visible className="overflow-hidden rounded-icon mt-1 h-4 w-16" />} after={<Skeleton visible className="overflow-hidden rounded-icon h-5 w-20" />}>
             <Skeleton visible className="overflow-hidden rounded-icon h-5 w-28" />

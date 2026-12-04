@@ -41,7 +41,7 @@ export function SignSteps({ steps, current, className }: { steps: SignStep[], cu
 
   return (
     <div
-      className={cn('rounded-input bg-ds-surface', className)}
+      className={cn('walt-card', className)}
       // TGUI greys are below 4.5:1 on this surface: the address lines use the
       // DS secondary text, the dots of requests still to come a 3:1 grey.
       style={{

@@ -20,7 +20,7 @@ export function BatchList({ data }: { data: BatchTypesDto.BatchDto[] | undefined
 
   if (data.length === 0) {
     return (
-      <div className="rounded-xl bg-tg-section py-2">
+      <div className="walt-card py-2">
         <Placeholder
           header={t('activity.batch.emptyTitle', 'No batch transfers yet')}
           description={<span className="text-ds-text-secondary">{t('payroll.emptyText', 'Paste a list of addresses and amounts, check the fee, sign once.')}</span>}

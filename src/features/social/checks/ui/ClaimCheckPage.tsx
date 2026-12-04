@@ -181,7 +181,7 @@ export function ClaimCheckPage() {
           )}
 
       {checkAddress && (
-        <section className="flex min-h-[148px] flex-col items-center justify-center gap-1 rounded-hero bg-ds-surface px-5 py-6 text-center" data-testid="claim-preview" aria-live="polite">
+        <section className="flex min-h-[148px] flex-col items-center justify-center gap-1 walt-card rounded-hero px-5 py-6 text-center" data-testid="claim-preview" aria-live="polite">
           {state.isLoading && (
             <>
               <Skeleton className="h-5 w-24" />

@@ -1,4 +1,5 @@
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
+import { Button, IconButton } from '@telegram-apps/telegram-ui'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAddToHome } from '../model/useAddToHome'
@@ -25,23 +26,14 @@ export function AddToHomeCard({ className }: { className?: string }) {
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
         <h2 id="a2hs-card-title" className="text-balance text-headline">{t('addToHome.title', 'Open Gasless in one tap')}</h2>
         <p className="text-subhead">{t('addToHome.cardText', 'Add it to your home screen.')}</p>
-        <button
-          type="button"
-          onClick={() => add()}
-          className="mt-2 h-11 rounded-full bg-ds-on-accent px-5 text-headline text-ds-hero outline-none active:opacity-80 focus-visible:ring-2 focus-visible:ring-ds-on-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ds-hero"
-        >
+        <Button type="button" mode="white" size="m" className="mt-2 !text-ds-hero" onClick={() => add()}>
           {t('addToHome.addShort', 'Add')}
-        </button>
+        </Button>
       </div>
       <Sticker name={STICKER_FOR.addToHome} size={72} className="mr-3 mt-10 self-center" />
-      <button
-        type="button"
-        onClick={hide}
-        aria-label={t('addToHome.hide', 'Hide')}
-        className="absolute right-1 top-1 flex size-11 items-center justify-center rounded-full text-ds-on-accent outline-none active:bg-black/10 focus-visible:ring-2 focus-visible:ring-ds-on-accent"
-      >
+      <IconButton type="button" mode="plain" size="m" onClick={hide} aria-label={t('addToHome.hide', 'Hide')} className="glass-on-color !absolute right-2 top-2 !size-9 !text-ds-on-accent">
         <X className="size-5" aria-hidden />
-      </button>
+      </IconButton>
     </section>
   )
 }

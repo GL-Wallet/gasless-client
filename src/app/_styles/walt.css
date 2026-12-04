@@ -559,6 +559,7 @@ html.dark [vaul-drawer] {
 
 /* 32 pt preset pills (Walt amount entry), 8 pt apart. */
 .walt-chip { height: 32px !important; min-height: 32px !important; padding: 0 14px !important; border-radius: 9999px !important; }
+.walt-chip--sm { height: 26px !important; min-height: 26px !important; padding: 0 10px !important; }
 
 /* ==== Moved here so hashed TGUI selectors live in ONE theme file (check-kit `no-hashed-tgui`) ==== */
 /* From glass.css (GLASS-AND-LIFE B): */

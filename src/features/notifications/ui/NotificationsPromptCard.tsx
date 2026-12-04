@@ -19,7 +19,7 @@ export function NotificationsPromptCard({ className }: { className?: string }) {
 
   if (status === 'enabled') {
     return (
-      <div role="status" className={cn('flex items-center gap-2 rounded-card bg-tg-section px-4 py-3 text-subhead text-ds-text', className)}>
+      <div role="status" className={cn('flex items-center gap-2 walt-card px-4 py-3 text-subhead text-ds-text', className)}>
         <CheckCheck className="size-5 shrink-0 text-ds-success" aria-hidden />
         <span>{t('notifications.prompt.enabled')}</span>
       </div>

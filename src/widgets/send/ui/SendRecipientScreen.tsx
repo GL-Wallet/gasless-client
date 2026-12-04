@@ -11,7 +11,7 @@ import { AddressField } from '@/shared/ui/form'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { InlineStatus } from '@/shared/ui/status'
 import { formatUsd } from '@/widgets/wallet-home'
-import { Button, Cell, Section, Subheadline, Tappable, Title } from '@telegram-apps/telegram-ui'
+import { Button, Cell, Section, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { AtSign, ChevronRight, Pencil, Ticket } from 'lucide-react'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
@@ -139,20 +139,23 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
         <Title level="3" weight="2" Component="h1" className="text-ds-text">
           {t('send.titleToken', { defaultValue: 'Send {{token}}', token: s.token })}
         </Title>
-        <Tappable
-          Component="button"
+        <Button
           type="button"
+          mode="plain"
+          size="s"
           onClick={onEditAmount}
           aria-label={t('send.editAmount', 'Change amount')}
-          className="flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1"
-          style={{ background: 'var(--tgui--section_bg_color)' }}
+          // A thin-glass chip over the page (GLASS-AND-LIFE A: chips over content).
+          className="walt-chip glass--thin"
+          after={<Pencil className="size-3.5 text-ds-link" strokeWidth={2.4} aria-hidden />}
         >
-          <Subheadline level="1" weight="2" className="tabular text-ds-text">
-            {`${formatAmountInput(s.amountText, lng)} ${s.token}`}
-          </Subheadline>
-          {usd && <Subheadline level="1" className="tabular text-ds-text-secondary">{`≈ ${usd}`}</Subheadline>}
-          <Pencil className="size-3.5 text-ds-link" strokeWidth={2.4} aria-hidden />
-        </Tappable>
+          <span className="flex items-center gap-1.5">
+            <Subheadline level="1" weight="2" className="tabular text-ds-text">
+              {`${formatAmountInput(s.amountText, lng)} ${s.token}`}
+            </Subheadline>
+            {usd && <Subheadline level="1" className="tabular text-ds-text-secondary">{`≈ ${usd}`}</Subheadline>}
+          </span>
+        </Button>
       </header>
 
       {/* ONE filled field (Paste inside, a glass Scan circle next to it) and one reserved status line. */}
