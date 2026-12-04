@@ -48,7 +48,7 @@ html[data-perf='low'] .ml-ambient { display: none; }
 button.ml-chip > svg:last-child { color: var(--tgui--hint_color); }
 .ml-chip--success { color: var(--ds-success, #34c759); background: color-mix(in srgb, var(--ds-success, #34c759) 14%, transparent); }
 .ml-chip--warning { color: var(--ds-tile-orange, #ff9500); background: color-mix(in srgb, var(--ds-tile-orange, #ff9500) 16%, transparent); }
-.ml-chip--neutral { color: var(--tgui--hint_color); background: color-mix(in srgb, var(--tgui--text_color) 7%, transparent); }
+.ml-chip--neutral { color: var(--tgui--text_color); background: color-mix(in srgb, var(--tgui--text_color) 7%, transparent); }
 
 /* --- A red dot on a settings icon (backup not done) --- */
 .ml-badge-wrap { position: relative; display: inline-flex; }
