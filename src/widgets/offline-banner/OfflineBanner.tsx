@@ -4,8 +4,10 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /**
- * One banner for the whole app while the device is offline or the server
- * cannot be reached. Data on screen may be stale; nothing is lost.
+ * One status for the whole app while the device is offline or the server
+ * cannot be reached (GLASS G: a glass toast pill).
+ * It floats at the bottom, above the tab bar or the screen's pills, so it never
+ * covers a title or the balance. Data on screen may be stale; nothing is lost.
  */
 export function OfflineBanner() {
   const { t } = useTranslation()
@@ -18,12 +20,14 @@ export function OfflineBanner() {
       role="status"
       aria-live="polite"
       data-testid="offline-banner"
-      // kit-exception: a top status pill that floats over every route (GLASS G: a glass Snackbar in Part 2)
-      className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4"
-      style={{ top: 'calc(var(--ds-safe-top, 0px) + var(--ds-content-safe-top, 0px) + 4px)' }}
+      // kit-exception: a status pill that floats over every route (TGUI Snackbar is dismissible and times out; this one stays while offline)
+      className="ds-offline-pill pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4"
+      style={{ bottom: 'calc(var(--ds-safe-bottom, 0px) + var(--ds-tabbar-space, 0px) + var(--ds-bottom-actions-space, 0px) + 20px)' }}
     >
-      <div className="flex items-center gap-2 glass rounded-pill px-3 py-1.5 text-[13px] font-medium text-ds-text">
-        <WifiOff className="size-4 shrink-0" aria-hidden />
+      {/* kit-exception: rendered outside TGUI's AppRoot (next to the crash fallback), so no TGUI Typography */}
+      <div className="glass flex h-12 items-center gap-2.5 rounded-pill pl-4 pr-5 text-[15px] font-medium text-ds-text">
+        {/* An icon, not the sticker: offline, the sticker image may not load. */}
+        <WifiOff className="size-5 shrink-0 text-ds-text-secondary" aria-hidden />
         <span>{offline ? t('network.offline', 'No internet connection') : t('network.unreachable', 'Can’t reach Gasless. Retrying…')}</span>
       </div>
     </div>
