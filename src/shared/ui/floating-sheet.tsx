@@ -1,11 +1,12 @@
 import type { ComponentProps, ReactNode } from 'react'
 import type { PillAction } from './bottom-actions'
 import { BottomButtonsScope, useBottomButtonsStore, useBottomSlot, useSuppressBottomButtons } from '@/shared/lib/telegram/bottom-buttons'
+import { setChromeDimmed } from '@/shared/lib/telegram/theme'
 import { cn } from '@/shared/lib/utils'
 import { IconButton, Modal } from '@telegram-apps/telegram-ui'
 import { Drawer } from '@xelene/vaul-with-scroll-fix'
 import { X } from 'lucide-react'
-import { forwardRef } from 'react'
+import { forwardRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PillActions, toPillAction } from './bottom-actions'
 
@@ -89,6 +90,7 @@ export const FloatingSheet = forwardRef<HTMLDivElement, FloatingSheetProps>(({
   ...modal
 }, ref) => {
   useSuppressBottomButtons(!!open)
+  useDimChrome(!!open)
   const scope = useBottomButtonsStore()
   const scopedMain = useBottomSlot(scope, 'main')
   const scopedSecondary = useBottomSlot(scope, 'secondary')
@@ -119,3 +121,13 @@ export const SheetClose = Modal.Close
 
 /** The sheet's accessible description (Radix Dialog.Description via vaul). */
 export const SheetDescription = Drawer.Description
+
+/** Tints Telegram's header and bottom bar like the scrim while the sheet is open. */
+function useDimChrome(open: boolean) {
+  useEffect(() => {
+    if (!open)
+      return
+    setChromeDimmed(true)
+    return () => setChromeDimmed(false)
+  }, [open])
+}
