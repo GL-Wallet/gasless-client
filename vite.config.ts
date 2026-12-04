@@ -148,12 +148,15 @@ export default defineConfig(({ mode }) => {
     server: {
       host: isBrowserMode ? 'localhost' : true,
       // Vite skips its own Host check under HTTPS; devAccessGuard enforces hosts.
-      allowedHosts: isTunnel ? ['.trycloudflare.com', '.ngrok-free.app'] : isBrowserMode ? undefined : ['.local'],
+      allowedHosts: isTunnel
+        ? ['.trycloudflare.com', '.ngrok-free.app', ...(devEnv.DEV_TUNNEL_HOST ? [devEnv.DEV_TUNNEL_HOST.trim()] : [])]
+        : isBrowserMode ? undefined : ['.local'],
       fs: {
         // Vite 5 default deny list plus repo internals the dev server must not serve.
         deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.claude/**'],
       },
-      port: 5173,
+      // DEV_PORT: run a second dev server (another worktree) next to one on 5173.
+      port: Number(devEnv.DEV_PORT) || 5173,
       strictPort: true,
       hmr: isTunnel ? { clientPort: 443 } : undefined,
       // Dev only: forward /api to a local backend so the browser and a tunnelled

@@ -24,6 +24,9 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 
 export interface DevInitDataEnv {
   DEV_TUNNEL?: string
+  DEV_PORT?: string
+  /** Fixed hostname of a named Cloudflare tunnel (e.g. gasless-dev.example.com). Tunnel mode only. */
+  DEV_TUNNEL_HOST?: string
   DEV_API_PROXY_TARGET?: string
   DEV_BOT_TOKEN?: string
   DEV_TG_USER_ID?: string
@@ -152,6 +155,7 @@ export function isValidInitData(raw: string, botToken: string): boolean {
  */
 export function devAccessGuard(env: DevInitDataEnv, opts: { isBrowserMode: boolean, isTunnel: boolean }): Plugin {
   const tunnelHost = /\.(?:trycloudflare\.com|ngrok-free\.app)$/i
+  const namedTunnelHost = env.DEV_TUNNEL_HOST?.trim().toLowerCase()
   const lanHost = /^(?:[\w-]+\.local|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)(?::\d+)?$/i
   return {
     name: 'gasless:dev-access-guard',
@@ -162,7 +166,7 @@ export function devAccessGuard(env: DevInitDataEnv, opts: { isBrowserMode: boole
         const host = String(req.headers.host ?? req.headers[':authority'] ?? '')
         const hostname = host.replace(/:\d+$/, '')
         const allowed = LOOPBACK_HOST.test(host)
-          || (opts.isTunnel && tunnelHost.test(hostname))
+          || (opts.isTunnel && (tunnelHost.test(hostname) || (!!namedTunnelHost && hostname.toLowerCase() === namedTunnelHost)))
           || (!opts.isBrowserMode && !opts.isTunnel && lanHost.test(host))
         if (!allowed) {
           res.statusCode = 403

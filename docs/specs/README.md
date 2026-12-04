@@ -36,3 +36,4 @@ How we know it works: tests, manual steps, metric to watch.
 | # | Title | Status | Backlog |
 |---|---|---|---|
 | 001 | [Browser and tunnel dev mode](001-browser-dev-mode.md) | in progress | DX |
+| 006 | [Test in real Telegram during development](006-real-telegram-dev.md) | in progress | DX |
