@@ -295,8 +295,8 @@ export function TransactionResultPage({ txid }: { txid: string }) {
   const primary = status === 'submitted' && !chainFailed
     ? { text: t('transaction.result.done', 'Done'), onClick: () => navigate(ROUTES.HOME) }
     : (status === 'failed' && copy?.action !== 'history') || chainFailed
-      ? { text: t('transaction.outcome.failed.retryButton'), onClick: () => navigate(retryHref) }
-      : { text: t('transaction.outcome.unknown.historyButton'), onClick: () => navigate(historyHref) }
+        ? { text: t('transaction.outcome.failed.retryButton'), onClick: () => navigate(retryHref) }
+        : { text: t('transaction.outcome.unknown.historyButton'), onClick: () => navigate(historyHref) }
   // A social sheet (receipt) drives the bottom buttons while it is open.
   const sheetOpen = useSocialSheetStore(st => st.open)
   const isNativeButton = useMainButton(sheetOpen ? null : primary)

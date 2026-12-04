@@ -116,13 +116,13 @@ describe('standard-fee retry is only for a relay refusal (known issue 1)', () =>
 })
 
 describe('transfer outcome after dispatch', () => {
-  it('NOT_SENT and FAILED are refusals', () => {
+  it('nOT_SENT and FAILED are refusals', () => {
     expect(classifyDispatchedError(envelope(400, 'TX_EXPIRES_SOON', 'NOT_SENT'), 'u1').status).toBe('rejected')
     expect(classifyDispatchedError(envelope(503, 'SERVICE_UNAVAILABLE', 'NOT_SENT'), 'u1').status).toBe('rejected')
     expect(classifyDispatchedError(envelope(400, 'TX_REVERTED', 'FAILED'), 'u1').status).toBe('rejected')
     expect(classifyDispatchedError(envelope(429, 'RATE_LIMITED', 'NOT_SENT'), 'u1').status).toBe('rejected')
   })
-  it('UNKNOWN is indeterminate with the txid from details', () => {
+  it('uNKNOWN is indeterminate with the txid from details', () => {
     expect(classifyDispatchedError(envelope(409, 'OUTCOME_UNKNOWN', 'UNKNOWN', { details: { usdtTxid: 'chain-tx' } }), 'u1'))
       .toMatchObject({ status: 'indeterminate', txid: 'chain-tx' })
     expect(classifyDispatchedError(envelope(500, 'INTERNAL', 'UNKNOWN'), 'u1')).toMatchObject({ status: 'indeterminate', txid: 'u1' })
@@ -169,7 +169,7 @@ describe('relay status settles an unknown outcome', () => {
     expect(relayStatusToOutcome('transfer', 'USDT', { ...base, state: 'SUCCESS' })).toMatchObject({ status: 'submitted', txid: 't1' })
     expect(relayStatusToOutcome('transfer', 'USDT', { ...base, state: 'PENDING', final: false })).toBeNull()
   })
-  it('NOT_SENT / FAILED only when final', () => {
+  it('nOT_SENT / FAILED only when final', () => {
     expect(relayStatusToOutcome('transfer', 'USDT', { ...base, state: 'NOT_SENT' })).toMatchObject({ status: 'failed', error: { code: 'TX_EXPIRED' } })
     expect(relayStatusToOutcome('transfer', 'USDT', { ...base, state: 'FAILED' })).toMatchObject({ status: 'failed', error: { code: 'TX_REVERTED', outcome: 'FAILED' } })
     expect(relayStatusToOutcome('transfer', 'USDT', { ...base, state: 'FAILED', final: false })).toBeNull()
