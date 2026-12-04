@@ -104,7 +104,9 @@ async function createAndSignTrc20Transaction(
 
       {
         type: 'uint256',
-        value: amount * 1e6,
+        // Integer base units: amount * 1e6 is often fractional in floating
+        // point (1.005 * 1e6 = 1004999.9999999999) and TronWeb throws on it.
+        value: Math.round(amount * 1e6),
       },
     ],
     tronWeb.address.toHex(senderAddress),
@@ -140,7 +142,7 @@ async function createAndSignTrxTransaction(
 
   let transaction = await tronWeb.transactionBuilder.sendTrx(
     address,
-    amount * 1e6,
+    Math.round(amount * 1e6),
     senderAddres,
   )
 
