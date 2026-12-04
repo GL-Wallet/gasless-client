@@ -2,7 +2,7 @@ import type { PaymentRequest } from '../model/api'
 import type { PayFlow } from '../model/pay-request-flow'
 import type { PricedRequest } from '../model/usePayRequest'
 import { getTronscanLink } from '@/entities/transaction'
-import { isExternalWallet, useWallet } from '@/entities/wallet'
+import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { SigningSheet } from '@/features/wallet-actions'
 import { reportOutcome } from '@/features/wallet-actions/model/outcome'
 import { useObtainSigner } from '@/features/wallet-actions/model/useSigner'
@@ -23,7 +23,7 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
 import { AmountDisplay, InsetSection } from '@/shared/ui/walt'
 import { useQuery } from '@tanstack/react-query'
-import { Avatar, Button, Cell, Headline, Placeholder, Section, Subheadline, Switch } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, Caption, Cell, Headline, Placeholder, Section, Subheadline, Switch } from '@telegram-apps/telegram-ui'
 import { ArrowLeft, ExternalLink, TriangleAlert } from 'lucide-react'
 import { m } from 'motion/react'
 import { useEffect, useState } from 'react'
@@ -134,13 +134,15 @@ export function PayRequestCheckout({ id, inSheet = false, onDone }: { id: string
   let content
   if (query.isError) {
     content = (
-      <ErrorState
-        className="w-full"
-        title={t('social.pay.loadFailed', 'Could not open this request')}
-        description={t('social.pay.loadFailedHint', 'The link may be wrong or the request was removed. Ask for a new link.')}
-        error={getErrorInfo(query.error)}
-        actions={<Button mode="bezeled" size="m" onClick={() => query.refetch()}>{t('social.common.retry', 'Try again')}</Button>}
-      />
+      <div className="w-full" data-testid="pay-not-found">
+        <ErrorState
+          className="w-full"
+          title={t('social.pay.loadFailed', 'Could not open this request')}
+          description={t('social.pay.loadFailedHint', 'The link may be wrong or the request was removed. Ask for a new link.')}
+          error={getErrorInfo(query.error)}
+          actions={<Button mode="bezeled" size="m" onClick={() => query.refetch()}>{t('social.common.retry', 'Try again')}</Button>}
+        />
+      </div>
     )
   }
   else if (!query.data) {
@@ -268,9 +270,15 @@ function Checkout({ request, flow, onDone, openAmount = false, onChangeAmount }:
   const { t } = useTranslation()
   const f = useFormat()
   const wallet = useWallet()
+  const fetchWalletBalances = useWalletStore(store => store.fetchWalletBalances)
   const obtainSigner = useObtainSigner()
   const { transferUsdt } = useTrc20Transfer()
   const dismissBanner = useIncomingRequestStore(s => s.dismiss)
+  // Opened from a link, the checkout can be the first screen after the passcode (Home never
+  // loaded the balances): fetch them here, so "Not enough USDT" is never judged on stale zeros.
+  useEffect(() => {
+    void fetchWalletBalances(wallet.address)
+  }, [fetchWalletBalances, wallet.address])
   const closeSheet = useIncomingRequestStore(s => s.closeSheet)
 
   const validAddress = TronWeb.isAddress(request.address)
@@ -397,6 +405,8 @@ function Checkout({ request, flow, onDone, openAmount = false, onChangeAmount }:
           value={<span data-testid="pay-amount">{f.num(request.amount)}</span>}
           unit="USDT"
         />
+        {/* USDT tracks the dollar: shown as an approximation, like everywhere else in the app. */}
+        <Caption level="1" className="tabular text-ds-text-secondary" data-testid="pay-amount-usd">{`≈ ${f.usd(request.amount)}`}</Caption>
         {onChangeAmount && !sheet.open && !sheet.signing && (
           <Button mode="plain" size="s" className="min-h-11" data-testid="pay-change-amount" onClick={onChangeAmount}>
             {t('social.pay.changeAmount', 'Change amount')}
@@ -492,7 +502,7 @@ function Checkout({ request, flow, onDone, openAmount = false, onChangeAmount }:
           <InlineStatus
             tone="danger"
             title={t('social.pay.lowUsdt', 'Not enough USDT')}
-            action={<Button mode="bezeled" size="s" className="min-h-11" onClick={() => navigateForward(receivePath('home', { token: 'USDT' }))}>{t('social.pay.receive', 'Receive USDT')}</Button>}
+            action={<Button mode="bezeled" size="s" className="min-h-11" onClick={() => navigateForward(receivePath('home', { token: 'USDT' }))}>{t('social.pay.topUp', 'Top up')}</Button>}
           >
             {t('social.pay.lowUsdtText', { defaultValue: 'You need {{amount}}.', amount: f.usdt(request.amount) })}
           </InlineStatus>
@@ -501,7 +511,7 @@ function Checkout({ request, flow, onDone, openAmount = false, onChangeAmount }:
           <InlineStatus
             tone="danger"
             title={t('social.pay.lowTrx', 'Not enough TRX for the fee')}
-            action={<Button mode="bezeled" size="s" className="min-h-11" onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)}>{t('social.pay.getTrx', 'Get TRX')}</Button>}
+            action={<Button mode="bezeled" size="s" className="min-h-11" onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)}>{t('social.pay.exchangeTrx', 'Exchange TRX')}</Button>}
           >
             {t('social.pay.lowTrxText', { defaultValue: 'The fee is about {{fee}}. You have {{have}}.', fee: f.trx(feeTrx), have: f.trx(wallet.balances.TRX) })}
           </InlineStatus>

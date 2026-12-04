@@ -96,11 +96,11 @@ export function ReceiveMethods({ source, back, depth, onPick }: {
       {/* The way in people miss most: its own card, first. */}
       <Section className="walt-row-58" data-testid="receive-request-link">
         <HubOption
-          tone="purple"
+          // No tone: the accent tile, the one accent-coloured option in the list.
           icon={<Link2 />}
           title={t('receive.method.request', 'Request via link')}
-          subtitle={t('receive.method.requestSub', 'Ask a friend: amount and note in one link, paid in two taps')}
-          badge={t('receive.method.requestBadge', 'Easiest')}
+          subtitle={t('receive.method.requestSub', 'Send a link: they pay in one tap')}
+          badge={t('receive.method.requestBadge', 'New')}
           onClick={friend}
         />
       </Section>

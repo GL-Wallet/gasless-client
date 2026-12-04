@@ -35,3 +35,8 @@ export function startScreenPath(screen: StartScreen, flags: StartRouteFlags): st
 export function startTxPath(_txid: string): string {
   return ROUTES.ACTIVITY
 }
+
+/** The payer's checkout for a payment request link (startapp=pay_<id>). */
+export function payRequestPath(requestId: string): string {
+  return ROUTES.PAY_REQUEST_PARAMS.replace(':id', encodeURIComponent(requestId))
+}
