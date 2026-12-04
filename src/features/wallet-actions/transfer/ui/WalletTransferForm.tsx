@@ -9,7 +9,7 @@ import { useWallet } from '@/entities/wallet'
 import { useAddressBookStore } from '@/features/social/model/address-book'
 import { parseUsername } from '@/features/social/model/format'
 import { rememberSentTransfer } from '@/features/social/model/sent-transfers'
-import { useTransferDraftStore } from '@/features/social/model/transfer-draft'
+import { freshDraft, useTransferDraftStore } from '@/features/social/model/transfer-draft'
 import { RecipientChips } from '@/features/social/ui/RecipientChips'
 import { RequestBanner } from '@/features/social/ui/RequestBanner'
 import { SaveContactInline } from '@/features/social/ui/SaveContactInline'
@@ -136,7 +136,7 @@ export function WalletTransferForm(props: Props) {
 
   // Prefill from a payment request / contact (social payments prototype).
   // Read once, cleared in an effect (StrictMode-safe).
-  const [draft] = useState(() => useTransferDraftStore.getState().draft)
+  const [draft] = useState(() => freshDraft(useTransferDraftStore.getState().draft))
   const [resolvedUsername, setResolvedUsername] = useState<{ username: string, address: string } | null>(null)
   const touchContact = useAddressBookStore(store => store.touch)
 
@@ -150,10 +150,9 @@ export function WalletTransferForm(props: Props) {
   })
 
   useEffect(() => {
-    if (!draft)
-      return
     useTransferDraftStore.getState().setDraft(null)
-    form.trigger()
+    if (draft)
+      form.trigger()
   }, [draft, form])
 
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false)

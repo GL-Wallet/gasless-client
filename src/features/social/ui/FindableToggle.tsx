@@ -1,4 +1,5 @@
 import { useWallet } from '@/entities/wallet'
+import { requestWriteAccess } from '@/shared/lib/telegram'
 import { Switch } from '@/shared/ui/switch'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
@@ -20,8 +21,13 @@ export function FindableToggle() {
   })
 
   const update = useMutation({
-    mutationFn: (findable: boolean) =>
-      socialApi.setDirectory(findable ? { findable, address: wallet.address } : { findable }),
+    mutationFn: async (findable: boolean) => {
+      // Lookups are verified against Telegram (getChat), which only works once
+      // the user has allowed the bot to message them.
+      if (findable)
+        await requestWriteAccess().catch(() => false)
+      return socialApi.setDirectory(findable ? { findable, address: wallet.address } : { findable })
+    },
     onSuccess: data => qc.setQueryData(['social-directory-me'], data),
     onError: (error) => {
       const noUsername = isAxiosError(error) && error.response?.status === 400

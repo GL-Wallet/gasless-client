@@ -56,17 +56,21 @@ them in one place (names per docs.telegram-mini-apps.com/platform/methods and /e
 - Client only. Saved labels live in Telegram CloudStorage key `address_book_v1` (max 30 entries,
   labels ≤24 chars, about 3 KB of the 4 KB value limit). Labelled entries are never evicted first.
 - Chips above the address field merge saved entries with outgoing USDT history from TronGrid
-  (last 50 txs), newest first, 6 max. A successful send updates `lastUsedAt` (and the @username if
+  (last 50 txs), newest first, 6 max. Zero-amount history rows are ignored: a zero-value
+  `transferFrom` ("address poisoning") looks like an outgoing tx to a look-alike address. Chips show
+  8+6 address characters. A successful send updates `lastUsedAt` (and the @username if
   it came from a lookup). "Save as contact" appears under any valid address.
 
 ### 4. Send to @username
-- Typing `@name` (4–32 chars) in the Send address field looks it up
-  (`GET /api/social/directory/lookup/:name`). Found: the field is set to the address and
-  "Sending to @name" is shown. Not found (same 404 for "not on Gasless" and "not findable"):
+- Typing `@name` (4–32 chars) in the Send address field looks it up after a 600 ms pause
+  (`GET /api/social/directory/lookup/:name`). Found: "@name · address" with a **Use** button; the
+  field changes only on that tap (a pause at `@alice` while typing `@alice_smith` must not fill in
+  @alice), then "Sending to @name" is shown. Not found (same 404 for "not on Gasless" and "not findable"):
   **Invite @name** requests bot write access (`web_app_request_write_access`, needed for the
   "your friend joined" message), creates the invite and shares the inviter's referral link.
-- Opt-in: Settings → **Find me by username** (off by default) publishes this wallet's address for
-  the initData username. The copy says plainly that anyone who knows the username sees the address.
+- Opt-in: Settings → **Find me by username** (off by default) first requests bot write access (the
+  backend verifies each lookup with `getChat`, which fails for users who never started the bot),
+  then publishes this wallet's address for the initData username. The copy says plainly that anyone who knows the username sees the address.
 - Home banner when someone invited me: "Alice wants to send you USDT. Turn on find by username".
 - The sender is notified by the bot when the invitee turns findable. No custody: the sender sends
   only after the friend publishes an address.
@@ -77,14 +81,18 @@ Design ("linkdrop"):
    enters the passcode.
 2. App generates a one-time TRON keypair. The key is AES-encrypted with the passcode and saved to
    CloudStorage (`chk_<address>`) **before any money moves**.
-3. App sends TRX to the check address: `relay fee for an empty recipient + 0.7 TRX bandwidth`. This
-   activates the account (network burns ~1.1 TRX from the sender) and prepays the claim fee.
+3. App sends TRX to the check address: `(relay fee for an empty recipient + 0.7 TRX bandwidth) × 1.25`,
+   computed in integer sun (`checks/model/cost.ts`). This activates the account (network burns
+   ~1.1 TRX from the sender) and prepays the claim fee with a margin for fee increases. The app
+   waits until the account exists on chain before step 4.
 4. App sends the USDT to the check address through the normal relay (`useTrc20Transfer`).
-5. Link: `https://<app-origin>/claim.html#k=<64 hex key>&app=<t.me Mini App link>`. Shared with
+   The key save in step 2 is verified by reading it back; if CloudStorage fails, nothing moves.
+5. Link: `https://<app-origin>/claim.html#k=<64 hex key>`. Shared with
    `shareURL` (client side) or copied/QR. Never through `savePreparedInlineMessage`: that would
    send the key to our server.
-- Claim: the friend opens the link → static `public/claim.html` (no scripts from elsewhere, no
-  network calls) explains the steps, copies the link and opens `t.me/<bot>/<app>?startapp=claim`
+- Claim: the friend opens the link → `claim.html` (second Vite HTML entry; the "Open Gasless" link
+  is `VITE_APP_SHARE_LINK` baked in at build time, never read from the URL; no scripts from
+  elsewhere, no network calls) explains the steps, copies the link and opens `t.me/<bot>/<app>?startapp=claim`
   → `/claim` screen → paste or scan → app derives the address, shows the on-chain balance →
   **Claim to my wallet** signs, with the check key, a USDT transfer of the whole balance to the
   claimer plus the TRX fee tx, and posts both to `/api/transfer`. The claimer needs no TRX.
@@ -131,13 +139,18 @@ Recommendation: ship 2 now; test 3 for invites and checks once the funnel is mea
 - **Checks: phishing.** "Claim your USDT" pages that ask for a seed phrase. The landing page says
   Gasless never asks to verify a wallet; the real flow never asks for a seed or passcode to claim.
 - **Checks: partial creation.** If step 4 fails, the check holds only TRX and is marked
-  `fund_failed`; the list shows it. Reclaim today sweeps USDT only, so leftover TRX dust (about 1
-  TRX after a claim, or the full prepaid TRX after a failed funding) stays on the check address.
-  Add a TRX sweep before shipping.
+  `fund_failed`. Reclaim also sweeps a TRX-only check (minus 0.3 TRX kept for bandwidth), so the
+  prepaid TRX and post-claim leftovers are recoverable by the sender.
+- **Checks: sign-out.** Sign-out keeps `chk_*` CloudStorage keys (check keys are random, not
+  derived from the mnemonic). They stay encrypted with the old passcode; after re-import with a
+  different passcode they cannot be decrypted. Deriving check keys from the mnemonic (HD index) is
+  the proper fix before shipping.
 - **Checks: expiry.** No expiry: a check stays claimable until reclaimed. A "reclaim reminder" bot
   message after 7 days is a follow-up.
 - **Checks: cost.** About 2× empty-recipient fee + 2.5 TRX per check, paid by the sender in TRX.
   Shown before creation. Pricing option 3 would make checks much cheaper.
+- **Deep links and the passcode.** `startapp` actions run only after the startup passcode is
+  entered; payment-request prefills expire after 60 s so a late response never fills a later Send.
 - **Requests: phishing.** A request can carry any note. Send shows the full address and the
   requester name from our DB, plus the "requests can be faked" line.
 - **Privacy (@username).** Opt-in, revocable, same 404 for both cases, rate-limited lookups

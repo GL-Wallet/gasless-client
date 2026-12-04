@@ -15,14 +15,23 @@ export interface StoredCheck {
   fundTxid?: string
 }
 
+/**
+ * Throws unless the value is stored and reads back identical. Money must not
+ * move before the key is safely saved (cloudStorageService.set swallows errors).
+ */
 export async function saveCheck(check: StoredCheck) {
-  await cloudStorageService.set(`${PREFIX}${check.address}`, check)
+  const key = `${PREFIX}${check.address}`
+  const value = JSON.stringify(check)
+  await cloudStorageService.cloudStorage.set(key, value)
+  const readBack = await cloudStorageService.cloudStorage.get(key)
+  if (readBack !== value)
+    throw new Error('Could not save the check key to Telegram CloudStorage')
 }
 
 export async function updateCheck(address: string, patch: Partial<StoredCheck>) {
   const current = await cloudStorageService.get<StoredCheck>(`${PREFIX}${address}`)
   if (current)
-    await saveCheck({ ...current, ...patch })
+    await saveCheck({ ...current, ...patch }).catch(() => {})
 }
 
 export async function listChecks(): Promise<StoredCheck[]> {

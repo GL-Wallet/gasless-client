@@ -1,7 +1,7 @@
 // Non-custodial "linkdrop" checks. The sender creates a one-time TRON keypair,
 // funds it, and shares a link that carries the PRIVATE KEY in the URL fragment:
 //
-//   https://<app-origin>/claim.html#k=<64 hex>&app=<t.me Mini App link>
+//   https://<app-origin>/claim.html#k=<64 hex>
 //
 // Browsers never send the fragment to the server. The key must never go into
 // startapp / start_param: that value is part of initData (sent to our backend
@@ -33,11 +33,7 @@ function appOrigin(): string {
 }
 
 export function buildCheckLink(privateKey: string): string {
-  const params = new URLSearchParams({ k: privateKey })
-  const tmaLink = import.meta.env.VITE_APP_SHARE_LINK as string | undefined
-  if (tmaLink)
-    params.set('app', tmaLink)
-  return `${appOrigin()}/claim.html#${params.toString()}`
+  return `${appOrigin()}/claim.html#${new URLSearchParams({ k: privateKey }).toString()}`
 }
 
 /** Accepts a full check link, a "#k=..." fragment, or the raw 64-hex key. */

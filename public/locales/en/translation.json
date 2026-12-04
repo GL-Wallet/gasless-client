@@ -900,7 +900,7 @@
       "created": "Check for {{amount}} USDT is ready",
       "description": "Send USDT as a link. The friend opens it and claims to their own Gasless wallet, with no TRX needed.",
       "failed": "The check was not completed",
-      "fundRejected": "The USDT transfer was refused. The check holds only TRX; you can reclaim it from “Your checks”.",
+      "fundRejected": "The USDT transfer was refused. The check holds only TRX; you can take it back with Reclaim in “Your checks”.",
       "haveLink": "I received a check",
       "keyError": "Could not unlock this check",
       "linkIsMoney": "This link is the money. Share it with one person, privately.",
@@ -924,7 +924,9 @@
       "warn2": "Telegram stores chat messages on its servers. Do not post the link in groups or channels.",
       "warn3": "If nobody claims it, take it back any time in “Your checks”. Until then the person you sent it to can still claim it.",
       "warn4": "Gasless never asks you to open a check to “verify” a wallet. Links that do are scams.",
-      "warnTitle": "Read before you create a check"
+      "warnTitle": "Read before you create a check",
+      "activationTimeout": "The check address was not activated in time. No USDT was sent. If TRX arrived later, reclaim it from “Your checks”.",
+      "reclaimedTrx": "Reclaimed {{trx}} TRX"
     },
     "claim": {
       "button": "Claim to my wallet",
@@ -1002,7 +1004,8 @@
       "notFoundHint": "They may not use Gasless, or they have not turned on “Find me by username”. Invite them; we will notify you when they can receive.",
       "placeholder": "Address or @username",
       "rateLimited": "Too many lookups. Try again in a few minutes.",
-      "sendingTo": "Sending to @{{username}}"
+      "sendingTo": "Sending to @{{username}}",
+      "use": "Use"
     }
   }
 }

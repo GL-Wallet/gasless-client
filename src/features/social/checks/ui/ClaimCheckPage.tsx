@@ -26,7 +26,16 @@ export function ClaimCheckPage() {
   const [claiming, setClaiming] = useState(false)
 
   const key = useMemo(() => parseCheckInput(input), [input])
-  const checkAddress = useMemo(() => (key ? addressFromKey(key) : null), [key])
+  const checkAddress = useMemo(() => {
+    if (!key)
+      return null
+    try {
+      return addressFromKey(key)
+    }
+    catch {
+      return null // e.g. all-zero key: not a valid secp256k1 private key
+    }
+  }, [key])
 
   const { data: state, isLoading, isError } = useQuery({
     queryKey: ['claim-check-state', checkAddress],
@@ -81,7 +90,7 @@ export function ClaimCheckPage() {
           size={7}
         />
       </div>
-      {input && !key && (
+      {input && !checkAddress && (
         <p className="text-sm text-destructive">{t('social.claim.invalid', 'This is not a Gasless check link')}</p>
       )}
 

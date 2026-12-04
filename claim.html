@@ -7,7 +7,10 @@
   <meta name="robots" content="noindex" />
   <title>Gasless check</title>
   <!--
-    Landing page for Gasless check links: /claim.html#k=<key>&app=<t.me link>.
+    Landing page for Gasless check links: /claim.html#k=<key>.
+    Built by Vite (second HTML entry) so the Mini App link below comes from
+    VITE_APP_SHARE_LINK at build time, never from the URL (a crafted link could
+    otherwise point "Open Gasless" at another bot).
     The key lives in the URL fragment, which browsers never send to a server.
     This page loads no scripts from other origins and makes no network requests.
     See docs/specs/003-social-payments.md.
@@ -39,11 +42,12 @@
       Gasless will never ask you to “verify” or “unlock” a check on a website.</p>
   </div>
   <p id="bad" class="err" style="display:none">This check link is incomplete. Ask the sender to copy it again.</p>
+  <meta name="gasless-app" content="%VITE_APP_SHARE_LINK%" />
   <script>
     (function () {
       var params = new URLSearchParams(location.hash.slice(1));
       var key = params.get('k');
-      var app = params.get('app');
+      var app = document.querySelector('meta[name=gasless-app]').getAttribute('content');
       if (!key || !/^[0-9a-fA-F]{64}$/.test(key)) {
         document.getElementById('ok').style.display = 'none';
         document.getElementById('bad').style.display = 'block';

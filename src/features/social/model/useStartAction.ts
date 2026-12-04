@@ -1,5 +1,6 @@
 // Runs the startapp action once per launch, after the wallet is unlocked
 // (called from HomePage, which sits behind withAuth).
+import { useAuth } from '@/kernel/auth'
 import { FLAGS } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { getStartParam } from '@/shared/lib/telegram'
@@ -15,8 +16,13 @@ const HANDLED_KEY = 'gasless:start-action-handled'
 
 export function useStartAction() {
   const { t } = useTranslation()
+  // withAuth renders Home before the startup passcode is entered: wait for it,
+  // or navigating away would skip the passcode screen.
+  const { authenticated } = useAuth()
 
   useEffect(() => {
+    if (!authenticated)
+      return
     const raw = getStartParam()
     if (!raw || sessionStorage.getItem(HANDLED_KEY) === raw)
       return
@@ -38,6 +44,7 @@ export function useStartAction() {
             return
           }
           useTransferDraftStore.getState().setDraft({
+            createdAt: Date.now(),
             address: request.address,
             amount: request.amount,
             context: {
@@ -51,5 +58,5 @@ export function useStartAction() {
         })
         .catch(() => toast.error(t('social.request.notFound', 'Payment request not found')))
     }
-  }, [t])
+  }, [authenticated, t])
 }

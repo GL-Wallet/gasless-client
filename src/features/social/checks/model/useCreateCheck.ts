@@ -7,23 +7,22 @@ import { ROUTES } from '@/shared/constants/routes'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toUsdtUnits } from '../../model/format'
+import { getCheckChainState } from './chain'
 import { buildCheckLink, generateCheckKey } from './check-key'
+import { checkCostTrx } from './cost'
 import { useCheckFlowStore } from './flow'
 import { encryptCheckKey, saveCheck, updateCheck } from './store'
-import { BANDWIDTH_RESERVE_TRX } from './sweep'
 
-/** TRX burned by the network to create (activate) a new account. */
-export const ACTIVATION_TRX = 1.1
-
-/**
- * TRX the sender pays to create a check of any amount:
- *  - TRX moved into the check: relay fee for the claim (worst case: empty recipient) + bandwidth
- *  - account activation (burned)
- *  - relay fee for funding the check with USDT (recipient is empty, so the higher fee)
- */
-export function checkCostTrx(emptyRecipientFee: number) {
-  const reserve = emptyRecipientFee + BANDWIDTH_RESERVE_TRX
-  return { reserve, total: reserve + ACTIVATION_TRX + emptyRecipientFee + 0.7 }
+/** TronWeb can return a txid for a refused broadcast: wait until the account exists. */
+async function waitForActivation(address: string, timeoutMs = 45_000) {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    const state = await getCheckChainState(address).catch(() => null)
+    if (state?.exists && state.trxSun > 0)
+      return true
+    await new Promise(r => setTimeout(r, 3000))
+  }
+  return false
 }
 
 export function useCreateCheck() {
@@ -63,6 +62,8 @@ export function useCreateCheck() {
       setFlow({ phase: 'working', step: t('social.checks.stepActivate', 'Step 1/2: activating the check address…') })
       const walletKey = getPrivateKeyFromPasscode(wallet.encryptedMnemonic, passcode)
       await tronService.sendTrx(key.address, reserve, walletKey)
+      if (!await waitForActivation(key.address))
+        throw new Error(t('social.checks.activationTimeout', 'The check address was not activated in time. No USDT was sent. If TRX arrived later, reclaim it from “Your checks”.'))
 
       setFlow({ phase: 'working', step: t('social.checks.stepFund', 'Step 2/2: moving {{amount}} USDT into the check…', { amount }) })
       const outcome = await transferUsdt({
@@ -75,7 +76,7 @@ export function useCreateCheck() {
       })
 
       if (outcome.status === 'rejected')
-        throw new Error(t('social.checks.fundRejected', 'The USDT transfer was refused. The check holds only TRX; you can reclaim it from “Your checks”.'))
+        throw new Error(t('social.checks.fundRejected', 'The USDT transfer was refused. The check holds only TRX; you can take it back with Reclaim in “Your checks”.'))
 
       await updateCheck(key.address, {
         status: 'funded',

@@ -20,10 +20,11 @@ import { navigate } from 'wouter/use-browser-location'
 import { shortAddress } from '../../model/format'
 import { getCheckChainState } from '../model/chain'
 import { buildCheckLink } from '../model/check-key'
+import { checkCostTrx } from '../model/cost'
 import { useCheckFlowStore } from '../model/flow'
 import { decryptCheckKey, listChecks } from '../model/store'
 import { sweepCheck } from '../model/sweep'
-import { checkCostTrx, useCreateCheck } from '../model/useCreateCheck'
+import { useCreateCheck } from '../model/useCreateCheck'
 import { CheckWarnings } from './CheckWarnings'
 
 /** Create / list / reclaim checks (VITE_FF_CHECKS). Prototype: strong warnings. */
@@ -193,6 +194,8 @@ function CheckRow({ check }: { check: StoredCheck }) {
   })
 
   const unclaimed = (state?.usdt ?? 0) > 0
+  // TRX left after a failed funding or a claim can be recovered by the sender.
+  const hasTrx = (state?.trxSun ?? 0) > 300_000
   const status = isLoading
     ? '…'
     : unclaimed
@@ -223,9 +226,11 @@ function CheckRow({ check }: { check: StoredCheck }) {
   const reclaim = () => withKey(async (key) => {
     if (!user)
       return
-    const outcome = await sweepCheck({ checkKey: key, to: wallet.address, userId: user.id })
+    const outcome = await sweepCheck({ checkKey: key, to: wallet.address, userId: user.id, allowTrxOnly: true })
     if (outcome.status === 'success')
       toast.success(t('social.checks.reclaimed', 'Reclaimed {{amount}} USDT', { amount: outcome.amount }))
+    else if (outcome.status === 'success-trx')
+      toast.success(t('social.checks.reclaimedTrx', 'Reclaimed {{trx}} TRX', { trx: outcome.trx }))
     else if (outcome.status === 'empty')
       toast(t('social.checks.alreadyEmpty', 'This check is already empty'))
     else if (outcome.status === 'indeterminate')
@@ -253,14 +258,14 @@ function CheckRow({ check }: { check: StoredCheck }) {
           {status}
         </p>
       </div>
-      {(unclaimed || (state?.trx ?? 0) > 0) && (
+      {(unclaimed || hasTrx) && (
         <div className="flex gap-1 shrink-0">
           {unclaimed && (
             <Button size="sm" variant="ghost" disabled={busy} onClick={reshare}>
               <Share2 className="size-4" />
             </Button>
           )}
-          {unclaimed && (
+          {(unclaimed || hasTrx) && (
             <Button size="sm" variant="outline" disabled={busy} onClick={reclaim}>
               {t('social.checks.reclaim', 'Reclaim')}
             </Button>

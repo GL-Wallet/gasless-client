@@ -59,11 +59,11 @@ export function RecipientChips({ selected, onPick }: Props) {
             }`}
           >
             <span className="block font-medium leading-tight">
-              {r.label || (r.username ? `@${r.username}` : shortAddress(r.address))}
+              {r.label || (r.username ? `@${r.username}` : shortAddress(r.address, 8, 6))}
             </span>
             {(r.label || r.username) && (
               <span className="block text-[10px] text-muted-foreground leading-tight">
-                {shortAddress(r.address)}
+                {shortAddress(r.address, 8, 6)}
               </span>
             )}
           </button>

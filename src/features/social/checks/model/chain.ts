@@ -6,6 +6,8 @@ export interface CheckChainState {
   /** Account exists on chain (activated by a TRX transfer). */
   exists: boolean
   trx: number
+  /** TRX balance in sun (integer). Compare in sun, never in float TRX. */
+  trxSun: number
   /** USDT in base units (6 decimals), as a string to avoid float rounding. */
   usdtUnits: string
   usdt: number
@@ -17,12 +19,13 @@ export async function getCheckChainState(address: string): Promise<CheckChainSta
   })
   const account = data?.data?.[0]
   if (!account)
-    return { exists: false, trx: 0, usdtUnits: '0', usdt: 0 }
+    return { exists: false, trx: 0, trxSun: 0, usdtUnits: '0', usdt: 0 }
   const trc20 = (account.trc20 ?? []) as Record<string, string>[]
   const usdtUnits = trc20.find(t => t[USDT_CONTRACT_ADDRESS] !== undefined)?.[USDT_CONTRACT_ADDRESS] ?? '0'
   return {
     exists: true,
     trx: (account.balance ?? 0) / 1e6,
+    trxSun: Number(account.balance ?? 0),
     usdtUnits,
     usdt: Number(usdtUnits) / 1e6,
   }

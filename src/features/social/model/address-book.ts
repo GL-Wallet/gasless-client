@@ -5,8 +5,9 @@ import { cloudStorageService } from '@/kernel/cloud-storage'
 import { create } from 'zustand'
 
 export const ADDRESS_BOOK_KEY = 'address_book_v1'
-// CloudStorage values are limited to 4096 chars; ~95 chars per entry.
+// CloudStorage values are limited to 4096 chars.
 const MAX_ENTRIES = 30
+const MAX_SERIALIZED = 3800
 export const MAX_LABEL = 24
 
 export interface AddressBookEntry {
@@ -32,9 +33,12 @@ function sanitizeLabel(label: string) {
 
 /** Keep labelled entries first, then most recent; drop the oldest unlabelled. */
 export function trimEntries(entries: AddressBookEntry[]): AddressBookEntry[] {
-  return [...entries]
+  const sorted = [...entries]
     .sort((a, b) => Number(!!b.label) - Number(!!a.label) || (b.lastUsedAt ?? 0) - (a.lastUsedAt ?? 0))
     .slice(0, MAX_ENTRIES)
+  while (sorted.length && JSON.stringify(sorted).length > MAX_SERIALIZED)
+    sorted.pop()
+  return sorted
 }
 
 export const useAddressBookStore = create<State>((set, get) => {
@@ -81,13 +85,15 @@ export interface RecentRecipient {
 /** Saved entries + outgoing history, de-duplicated, newest first. */
 export function mergeRecipients(
   saved: AddressBookEntry[],
-  history: { to: string, from: string, timestamp: number }[],
+  history: { to: string, from: string, timestamp: number, amount: number }[],
   ownAddress: string,
   limit = 6,
 ): RecentRecipient[] {
   const map = new Map<string, RecentRecipient>()
   for (const tx of history) {
-    if (tx.from !== ownAddress || tx.to === ownAddress)
+    // amount > 0: zero-value transferFrom "address poisoning" shows up as an
+    // outgoing tx to a look-alike address; never offer it as a recipient.
+    if (tx.from !== ownAddress || tx.to === ownAddress || !(tx.amount > 0))
       continue
     const prev = map.get(tx.to)
     if (!prev || prev.lastUsedAt < tx.timestamp)

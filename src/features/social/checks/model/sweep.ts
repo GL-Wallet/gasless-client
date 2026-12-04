@@ -7,12 +7,14 @@ import { isAxiosError } from 'axios'
 import { TronWeb } from 'tronweb'
 import { getCheckChainState } from './chain'
 import { addressFromKey } from './check-key'
+import { sweepNeedSun, trxToSun } from './cost'
 
-/** TRX kept for bandwidth on top of the relay fee (2 txs, ~700 bytes). */
-export const BANDWIDTH_RESERVE_TRX = 0.7
+/** Left behind by a TRX-only sweep so its own bandwidth can be paid if needed. */
+const TRX_SWEEP_KEEP_SUN = 300_000
 
 export type SweepOutcome =
   | { status: 'success', txid: string, amount: number }
+  | { status: 'success-trx', txid: string, trx: number }
   | { status: 'empty' }
   | { status: 'underfunded', needTrx: number, haveTrx: number }
   | { status: 'rejected', error: unknown }
@@ -50,21 +52,36 @@ export async function sweepCheck(opts: {
   checkKey: string
   to: string
   userId: string
+  /** Sender reclaim: also recover TRX from a check that holds no USDT. */
+  allowTrxOnly?: boolean
 }): Promise<SweepOutcome> {
   const checkAddress = addressFromKey(opts.checkKey)
   let submitted = false
   try {
     const state = await getCheckChainState(checkAddress)
-    if (state.usdtUnits === '0' || !state.exists)
+    if (!state.exists)
       return { status: 'empty' }
 
+    if (state.usdtUnits === '0') {
+      const sun = state.trxSun - TRX_SWEEP_KEEP_SUN
+      if (!opts.allowTrxOnly || sun <= 0)
+        return { status: 'empty' }
+      // Direct TRX transfer: uses the account's free daily bandwidth.
+      submitted = true
+      const signed = await signTrxSun(opts.to, sun, opts.checkKey)
+      const result = await tronWebFor(opts.checkKey).trx.sendRawTransaction(signed)
+      if (!result?.result)
+        return { status: 'rejected', error: new Error('TRX sweep broadcast refused') }
+      return { status: 'success-trx', txid: signed.txID, trx: sun / 1e6 }
+    }
+
     const info = await api.transferInfo(opts.to)
-    const needTrx = info.fee + BANDWIDTH_RESERVE_TRX
-    if (state.trx < needTrx)
-      return { status: 'underfunded', needTrx, haveTrx: state.trx }
+    const needSun = sweepNeedSun(info.fee)
+    if (state.trxSun < needSun)
+      return { status: 'underfunded', needTrx: needSun / 1e6, haveTrx: state.trx }
 
     const signedUsdtTransaction = await signUsdtUnits(opts.to, state.usdtUnits, opts.checkKey)
-    const signedTrxTransaction = await signTrxSun(info.address, Math.round(info.fee * 1e6), opts.checkKey)
+    const signedTrxTransaction = await signTrxSun(info.address, trxToSun(info.fee), opts.checkKey)
 
     submitted = true
     const { txid } = await api.transfer(opts.userId, { signedTrxTransaction, signedUsdtTransaction })

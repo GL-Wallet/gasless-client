@@ -3,7 +3,7 @@ import { Button } from '@/shared/ui/button'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { AtSign, Loader2, UserPlus } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { socialApi } from '../model/api'
@@ -14,24 +14,33 @@ interface Props {
   onResolved: (address: string, username: string) => void
 }
 
+function useDebounced<T>(value: T, ms: number): T {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    const id = setTimeout(setDebounced, ms, value)
+    return () => clearTimeout(id)
+  }, [value, ms])
+  return debounced
+}
+
 /**
  * Resolves "@username" to a Gasless user's address (VITE_FF_SEND_TO_USERNAME).
  * Only users who opted in ("findable") resolve. Otherwise: invite them.
+ * The lookup is debounced and the address is used only after an explicit tap,
+ * so a pause at "@alice" while typing "@alice_smith" never fills in @alice.
  */
-export function UsernameResolver({ username, onResolved }: Props) {
+export function UsernameResolver({ username: typed, onResolved }: Props) {
   const { t } = useTranslation()
+  const username = useDebounced(typed, 600)
+  const settled = username === typed
 
   const lookup = useQuery({
     queryKey: ['social-lookup', username],
     queryFn: () => socialApi.lookupUsername(username),
+    enabled: settled,
     retry: false,
     staleTime: 60_000,
   })
-
-  useEffect(() => {
-    if (lookup.data?.address)
-      onResolved(lookup.data.address, username)
-  }, [lookup.data, onResolved, username])
 
   const invite = useMutation({
     mutationFn: async () => {
@@ -54,7 +63,7 @@ export function UsernameResolver({ username, onResolved }: Props) {
     onError: () => toast.error(t('social.username.inviteFailed', 'Could not create the invite')),
   })
 
-  if (lookup.isLoading) {
+  if (!settled || lookup.isLoading) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" />
@@ -64,14 +73,21 @@ export function UsernameResolver({ username, onResolved }: Props) {
   }
 
   if (lookup.data) {
+    const found = lookup.data
     return (
-      <div className="flex items-center gap-2 text-sm">
-        <AtSign className="size-4 text-green-500" />
-        <span>
-          @
-          {lookup.data.username}
-        </span>
-        <span className="text-muted-foreground">{shortAddress(lookup.data.address)}</span>
+      <div className="flex items-center justify-between gap-2 rounded-md border p-3 text-sm" data-testid="username-found">
+        <div className="flex items-center gap-2 min-w-0">
+          <AtSign className="size-4 text-green-500 shrink-0" />
+          <span className="truncate">
+            @
+            {found.username}
+            {' · '}
+            <span className="text-muted-foreground">{shortAddress(found.address, 8, 6)}</span>
+          </span>
+        </div>
+        <Button type="button" size="sm" onClick={() => onResolved(found.address, username)}>
+          {t('social.username.use', 'Use')}
+        </Button>
       </div>
     )
   }

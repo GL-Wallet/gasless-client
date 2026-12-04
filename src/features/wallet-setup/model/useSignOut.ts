@@ -17,7 +17,11 @@ export function useSignOut() {
 
     const keys = await cloudStorage.getKeys()
 
-    await Promise.all(keys.map(key => cloudStorage.deleteItem(key)))
+    // Check keys (spec 003) are random, not derived from the mnemonic: deleting
+    // them would make unclaimed checks impossible to reclaim. Keep them.
+    await Promise.all(
+      keys.filter(key => !key.startsWith('chk_')).map(key => cloudStorage.deleteItem(key)),
+    )
   }
 
   return {
