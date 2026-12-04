@@ -150,3 +150,34 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 .walt-initials--xs { font-size: 13px; line-height: 16px; }
 /* Secondary amount line (17 hint), e.g. the token amount under a fiat hero. */
 .walt-amount-sub { font-size: 17px; line-height: 22px; font-weight: 400; color: var(--tgui--hint_color); }
+
+/* Exchange (pattern 9, ref-23..25): two flat halves on the page background, a hairline
+   between them with the round swap button on its right end. Label row 17, amount 56 bold
+   (shrinks for long values), the unit 44 bold in hint colour, the sub line 15. */
+.walt-swap { padding: 20px var(--walt-inset) 32px; }
+.walt-swap__label { font-size: 17px; line-height: 22px; color: var(--tgui--text_color); }
+.walt-swap__aside { font-size: 17px; line-height: 22px; color: var(--tgui--hint_color); font-variant-numeric: tabular-nums; }
+.walt-swap__amount {
+  font-size: 56px; line-height: 64px; font-weight: 700; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums; color: var(--tgui--text_color);
+  background: transparent; border: 0; outline: none; padding: 0; margin: 0;
+  min-width: 0; width: 100%; caret-color: var(--tgui--button_color);
+}
+.walt-swap__amount::placeholder { color: var(--tgui--text_color); opacity: 1; }
+.walt-swap__amount--m { font-size: 44px; }
+.walt-swap__amount--s { font-size: 34px; }
+.walt-swap__amount--muted { color: var(--tgui--hint_color); }
+.walt-swap--error .walt-swap__amount { color: var(--tgui--destructive_text_color); }
+.walt-swap__unit { font-size: 40px; line-height: 64px; font-weight: 700; letter-spacing: -0.01em; color: var(--tgui--hint_color); flex-shrink: 0; }
+.walt-swap__sub { font-size: 15px; line-height: 20px; min-height: 20px; color: var(--tgui--hint_color); font-variant-numeric: tabular-nums; }
+.walt-swap--error .walt-swap__sub { color: var(--tgui--destructive_text_color); }
+.walt-swap-divider { position: relative; height: 0.5px; background: var(--tgui--outline, var(--tgui--divider)); margin: 0; }
+.walt-swap-divider__button {
+  position: absolute; right: var(--walt-inset); top: -20px; width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--tgui--section_bg_color, var(--tgui--secondary_bg_color)); color: var(--tgui--hint_color);
+  box-shadow: 0 0 0 0.5px var(--tgui--outline, transparent);
+}
+.walt-swap-divider__button--active { color: var(--tgui--link_color); }
+.walt-swap-divider__button > svg { width: 22px; height: 22px; }
+.walt-rate-line { font-size: 15px; line-height: 20px; color: var(--tgui--hint_color); font-variant-numeric: tabular-nums; }
