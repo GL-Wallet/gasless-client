@@ -14,7 +14,7 @@ import { authContext } from '../model/auth-context'
 import { passcodeAction, successWritesHash } from '../model/policy'
 import { useAuthStore } from '../model/store'
 import { readStoredPasscode } from '../utils/readStoredPasscode'
-import { saveHashedPasscodeToStorage } from '../utils/savePasscodeHash'
+import { writePasscodeHashStrict } from '../utils/savePasscodeHash'
 
 const actions = ['setup', 'startup', 'required', 'update'].map(
   action => `/passcode-${action}`,
@@ -87,8 +87,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
           return
         }
       }
-      if (writesHash)
-        await saveHashedPasscodeToStorage(enteredPasscode)
+      if (writesHash) {
+        // Strict: a wallet must never be encrypted with a passcode whose hash
+        // is not stored (the next launch would offer setup again).
+        try {
+          await writePasscodeHashStrict(enteredPasscode)
+        }
+        catch {
+          toast.error(i18n.t('auth.setup.saveFailed', 'Couldn’t save the passcode. Nothing was created. Try again.'))
+          navigate(returnPathRef.current && !actions.includes(returnPathRef.current) ? returnPathRef.current : ROUTES.HOME, { replace: true })
+          return
+        }
+      }
 
       try {
         setAuthStore({

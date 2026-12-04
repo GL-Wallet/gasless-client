@@ -8,7 +8,7 @@ import { tronService } from '@/kernel/tron'
 import { clearWebSession, getWebSession } from '@/kernel/web-auth'
 import { produce } from 'immer'
 import { create } from 'zustand'
-import { CONNECTED_WALLETS_STORAGE_KEY, WALLET_NAME_MAX, WALLET_STORAGE_KEY } from '../constants'
+import { CONNECTED_WALLETS_STORAGE_KEY, WALLET_ARCHIVE_PREFIX, WALLET_NAME_MAX, WALLET_STORAGE_KEY } from '../constants'
 import { connectedContainerSchema, legacyContainerSchema, walletSchema } from './schema'
 import { isExternalWallet, isMnemonicWallet } from './types'
 import { getPrivateKey } from './utils'
@@ -39,7 +39,7 @@ interface Actions {
    * Replaces the encrypted phrase of the listed in-app wallets (passcode
    * change, recovery). The wallet list is written to storage first and the
    * write is awaited; a failed write throws and nothing changes in the app.
-   * The replaced blobs stay in `previousEncryptedMnemonics` (see Rekey).
+   * Every replaced blob is archived first (readWalletArchive).
    */
   rekeyWallets: (updates: Rekey[]) => Promise<void>
   updateWalletDetails: (data: Partial<Wallet>) => void
@@ -66,6 +66,18 @@ const initialState: State = {
 
 // Persistence state, see the storage layout below the store.
 let persistReady = false
+// Storage writes run one after another, in order (see rekeyWallets): a write
+// starts at once when none is pending, else after the pending ones.
+let writeQueue: Promise<unknown> = Promise.resolve()
+let pendingWrites = 0
+function enqueueWrite<T>(job: () => Promise<T>): Promise<T> {
+  const run = pendingWrites === 0 ? job() : writeQueue.then(job, job)
+  pendingWrites++
+  writeQueue = run.then(() => {}, () => {}).finally(() => {
+    pendingWrites--
+  })
+  return run
+}
 let keptLegacy: unknown[] = []
 let keptConnected: unknown[] = []
 
@@ -117,13 +129,27 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
       return
     }
 
-    set(
-      produce((draft) => {
-        const name = data.name ?? get().getNextWalletName()
-        draft.addresses.push({ ...data, kind, name, balances: { TRX: 0, USDT: 0 } })
-        draft.activeIndex = draft.addresses.length - 1
-      }),
-    )
+    const push = produce<State>((draft) => {
+      const name = data.name ?? get().getNextWalletName()
+      draft.addresses.push({ ...data, kind, name, balances: { TRX: 0, USDT: 0 } } as Wallet)
+      draft.activeIndex = draft.addresses.length - 1
+    })
+
+    if (kind === 'mnemonic') {
+      // An in-app wallet exists only once its encrypted phrase is stored: a
+      // strict write first (a failure throws and nothing is added or shown).
+      if (!persistReady)
+        throw new Error('Wallet storage was not read; refusing to write')
+      await enqueueWrite(async () => {
+        // Wallets another device stored meanwhile are kept, never written over.
+        const extra = await storedOnlyWallets(get().addresses)
+        const next = push({ ...get(), addresses: [...get().addresses, ...extra] })
+        await cloudStorageService.backend.setItem(WALLET_STORAGE_KEY, JSON.stringify(legacyPayload(next)))
+        set(next)
+      })
+      return
+    }
+    set(push)
   },
 
   async rekeyWallets(updates) {
@@ -132,17 +158,30 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
     if (!persistReady)
       throw new Error('Wallet storage was not read; refusing to write')
     const byAddress = new Map(updates.map(u => [u.address, u]))
-    const current = get()
-    const addresses = current.addresses.map((w) => {
+    const apply = (addresses: Wallet[]) => addresses.map((w) => {
       const u = isMnemonicWallet(w) ? byAddress.get(w.address) : undefined
-      return u ? { ...w, encryptedMnemonic: u.encryptedMnemonic, previousEncryptedMnemonics: u.previousEncryptedMnemonics } : w
+      return u ? { ...w, encryptedMnemonic: u.encryptedMnemonic } : w
     })
-    if (addresses.filter((w, i) => w !== current.addresses[i]).length !== byAddress.size)
-      throw new Error('Some wallets to re-encrypt are not in the list')
-    const next = { activeIndex: current.activeIndex, addresses }
-    // Strict: a storage error throws here, before the app state changes.
-    await cloudStorageService.backend.setItem(WALLET_STORAGE_KEY, JSON.stringify(legacyPayload(next)))
-    set(next)
+    // Queued behind any pending write (none can land after it with older
+    // blobs), built from the list as it is when it runs (a wallet added
+    // meanwhile stays). Every step is strict: a failure throws, and nothing
+    // after it is written.
+    await enqueueWrite(async () => {
+      // Wallets another device stored meanwhile are kept, never written over.
+      const extra = await storedOnlyWallets(get().addresses)
+      const current = { ...get(), addresses: [...get().addresses, ...extra] }
+      for (const address of byAddress.keys()) {
+        const blobs = current.addresses.filter(w => isMnemonicWallet(w) && w.address === address).map(w => w.encryptedMnemonic!)
+        if (!blobs.length)
+          throw new Error('A wallet to re-encrypt is not in the list')
+        // 1. Every blob being replaced goes to the wallet's archive first.
+        await archiveBlobs(address, blobs)
+      }
+      // 2. The list with the new blobs (one key: all in-app wallets at once).
+      const addresses = apply(current.addresses)
+      await cloudStorageService.backend.setItem(WALLET_STORAGE_KEY, JSON.stringify(legacyPayload({ activeIndex: current.activeIndex, addresses })))
+      set(state => ({ ...state, addresses: apply([...state.addresses, ...extra.filter(e => !state.addresses.some(w => w.address === e.address && w.kind === e.kind))]) }))
+    })
   },
 
   updateWalletDetails(data) {
@@ -360,17 +399,86 @@ useWalletStore.subscribe(async (state) => {
   const { activeIndex, addresses } = storable(state)
   const active = addresses[activeIndex]
   const connected = addresses.filter(isExternalWallet)
-  const writes: Promise<void>[] = []
-  if (cloudStorageService.isTelegram)
-    writes.push(cloudStorageService.set(WALLET_STORAGE_KEY, legacyPayload({ activeIndex, addresses })))
-  writes.push(cloudStorageService.set(CONNECTED_WALLETS_STORAGE_KEY, {
+  const legacy = cloudStorageService.isTelegram ? legacyPayload({ activeIndex, addresses }) : undefined
+  const connectedBox = {
     active: active ? { address: active.address, kind: active.kind } : null,
     addresses: [...connected, ...keptConnected],
     // The user's order across both lists (spec 015). Older builds ignore it.
     order: addresses.map(orderKey),
-  }))
-  await Promise.all(writes)
+  }
+  const job = () => Promise.all([
+    legacy && cloudStorageService.set(WALLET_STORAGE_KEY, legacy),
+    cloudStorageService.set(CONNECTED_WALLETS_STORAGE_KEY, connectedBox),
+  ])
+  await enqueueWrite(job)
 })
+
+/**
+ * Archive of encrypted phrases a wallet had before a re-encryption (passcode
+ * change, recovery), in its own CloudStorage key that no older build reads or
+ * writes. Append-only; when the value would pass Telegram's 4096-character
+ * limit the oldest archived blob goes first (the current blob, verified by a
+ * round trip, always stays in WALLET_STORAGE_KEY).
+ */
+export function walletArchiveKey(address: string) {
+  return `${WALLET_ARCHIVE_PREFIX}${address}`
+}
+
+const ARCHIVE_MAX_CHARS = 4000
+
+/** Blobs archived for `address`, oldest first. Throws when storage can't be read. */
+export async function readWalletArchive(address: string): Promise<string[]> {
+  const raw = await cloudStorageService.backend.getItem(walletArchiveKey(address))
+  if (!raw || raw === 'undefined' || raw === 'null')
+    return []
+  try {
+    const value = JSON.parse(raw) as unknown
+    return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
+  }
+  catch {
+    // Damaged: never overwrite it with a shorter list.
+    throw new Error('Wallet archive is damaged')
+  }
+}
+
+/**
+ * In-app wallets in storage that this session does not hold (added on another
+ * device since the list was read). Strict: a read or parse error throws, so a
+ * strict write never replaces a list it could not read.
+ */
+async function storedOnlyWallets(inMemory: Wallet[]): Promise<Wallet[]> {
+  const raw = await cloudStorageService.backend.getItem(WALLET_STORAGE_KEY)
+  if (!raw || raw === 'undefined' || raw === 'null')
+    return []
+  const box = legacyContainerSchema.parse(JSON.parse(raw))
+  const known = new Set(inMemory.filter(isMnemonicWallet).map(w => w.address))
+  const extra: Wallet[] = []
+  for (const entry of box.addresses) {
+    const parsed = walletSchema.safeParse(entry)
+    const wallet = parsed.success ? parsed.data as Wallet : undefined
+    if (wallet && isMnemonicWallet(wallet) && !known.has(wallet.address)) {
+      known.add(wallet.address)
+      extra.push(wallet)
+    }
+  }
+  return extra
+}
+
+/** Archives the current blob of every in-app wallet (before sign-out wipes the list). */
+export async function archiveAllWalletBlobs(): Promise<void> {
+  for (const w of useWalletStore.getState().addresses.filter(isMnemonicWallet))
+    await archiveBlobs(w.address, [w.encryptedMnemonic])
+}
+
+async function archiveBlobs(address: string, blobs: string[]) {
+  const archive = await readWalletArchive(address)
+  const next = [...archive, ...blobs.filter(b => !archive.includes(b))]
+  while (next.length > 1 && JSON.stringify(next).length > ARCHIVE_MAX_CHARS)
+    next.shift()
+  if (next.length === archive.length && next.every((b, i) => b === archive[i]))
+    return
+  await cloudStorageService.backend.setItem(walletArchiveKey(address), JSON.stringify(next))
+}
 
 /** Pre-007 shape of WALLET_STORAGE_KEY: no `kind`, activeIndex into the mnemonic list. */
 function legacyPayload({ activeIndex, addresses }: State) {

@@ -29,7 +29,8 @@ export function useRemoveWallet() {
       return
     // A wallet locked with a previous passcode can't be backed up yet: never
     // removed until it is unlocked (its blob may be the only copy).
-    if (isMnemonicWallet(wallet) && lockedWalletAddresses([wallet], getPasscode()).length) {
+    const session = getPasscode()
+    if (isMnemonicWallet(wallet) && (!session || lockedWalletAddresses([wallet], session).length)) {
       toast.error(t('wallet.vault.locked.cantRemove', 'Unlock this wallet first: it can’t be removed while it’s locked.'))
       return
     }

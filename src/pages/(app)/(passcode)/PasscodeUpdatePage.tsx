@@ -1,10 +1,13 @@
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { toastAddWalletError } from '@/features/wallet-setup/model/app-passcode'
 import { changePasscode } from '@/features/wallet-setup/model/changePasscode'
+import { VaultError } from '@/entities/wallet'
 import { PasscodeUpdate, useAuth } from '@/kernel/auth'
 import { ROUTES } from '@/shared/constants/routes'
 import { useBiometry } from '@/shared/hooks/useBiometry'
 import { useRef } from 'react'
+import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
 
 /**
@@ -14,6 +17,7 @@ import { navigate } from 'wouter/use-browser-location'
  */
 export function PasscodeUpdatePage() {
   const { _passcodeHash, _onPasscodeSuccess } = useAuth()
+  const { t } = useTranslation()
   const biometry = useBiometry()
   const { isBiometryEnabled, updateSettings } = useAppSettingsStore(s => ({
     isBiometryEnabled: s.isBiometryEnabled,
@@ -30,8 +34,12 @@ export function PasscodeUpdatePage() {
       await changePasscode(current, next)
     }
     catch (error) {
-      // Nothing changed: the old passcode stays.
-      toastAddWalletError(error)
+      // Wrong current passcode: nothing written. Anything else: every wallet
+      // still opens with one of the two passcodes (see changePasscode).
+      if (error instanceof VaultError)
+        toastAddWalletError(error)
+      else
+        toast.error(t('wallet.vault.changeFailed', 'Couldn’t change the passcode. Your wallets are safe. Try again.'))
       navigate(ROUTES.HOME, { replace: true })
       return
     }

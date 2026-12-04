@@ -1,5 +1,5 @@
 import type { MnemonicWallet } from '@/entities/wallet'
-import { isMnemonicWallet, planUnlockWithOldPasscode, useWalletStore, VaultError } from '@/entities/wallet'
+import { isMnemonicWallet, planUnlockWithOldPasscode, readWalletArchive, useWalletStore, VaultError } from '@/entities/wallet'
 import { getPasscode, PinPad } from '@/kernel/auth'
 import { PASSCODE_LENGTH } from '@/kernel/auth/constants'
 import { hapticNotify } from '@/shared/lib/telegram'
@@ -58,7 +58,9 @@ export function UnlockWithOldPasscode({ wallet, onClose }: Props) {
         try {
           // The wallet as stored now (not as it was when the sheet opened).
           const latest = useWalletStore.getState().addresses.find(w => isMnemonicWallet(w) && w.address === wallet.address)
-          const plan = isMnemonicWallet(latest) ? planUnlockWithOldPasscode(latest, code, current) : null
+          // Blobs it had before (archived by an earlier re-encryption) are tried too.
+          const archive = await readWalletArchive(wallet.address).catch(() => [])
+          const plan = isMnemonicWallet(latest) ? planUnlockWithOldPasscode(latest, code, current, archive) : null
           if (!plan) {
             fail(t('wallet.vault.locked.wrong', 'This passcode doesn’t open this wallet. Try another one.'))
             return
@@ -87,13 +89,13 @@ export function UnlockWithOldPasscode({ wallet, onClose }: Props) {
           onClose()
       }}
       titleHidden
-      title={t('wallet.vault.locked.enterOld', 'Enter the old passcode')}
+      title={t('wallet.vault.locked.enterOld', 'Enter a previous passcode')}
       closeLabel={t('send.close', 'Close')}
     >
       <div data-testid="unlock-old-passcode" className="flex flex-col pb-[var(--ds-safe-bottom)]">
         <PinPad
-          title={t('wallet.vault.locked.enterOld', 'Enter the old passcode')}
-          subtitle={error ?? t('wallet.vault.locked.enterOldLead', 'The passcode this wallet was locked with before.')}
+          title={t('wallet.vault.locked.enterOld', 'Enter a previous passcode')}
+          subtitle={error ?? t('wallet.vault.locked.enterOldLead', 'The passcode this wallet was saved with before (or the one you just set).')}
           subtitleError={!!error}
           length={PASSCODE_LENGTH}
           value={value}

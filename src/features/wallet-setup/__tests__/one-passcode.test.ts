@@ -9,12 +9,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const storage = vi.hoisted(() => {
   const data = new Map<string, string>()
-  const state = { failWrites: new Set<string>(), writes: [] as string[] }
+  const state = { failWrites: new Set<string>(), failReads: new Set<string>(), writes: [] as string[], beforeWrite: null as null | ((key: string) => void) }
   const backend = {
     async getItem(key: string) {
+      if (state.failReads.has(key))
+        throw new Error('CloudStorage read failed')
       return data.get(key) ?? ''
     },
+    async getKeys() {
+      return [...data.keys()]
+    },
     async setItem(key: string, value: string) {
+      state.beforeWrite?.(key)
       if (state.failWrites.has(key))
         throw new Error('CloudStorage refused')
       state.writes.push(key)
@@ -58,7 +64,7 @@ vi.mock('@/kernel/auth', async () => ({
   ...(await import('@/kernel/auth/utils/savePasscodeHash')),
 }))
 
-const { useWalletStore } = await import('@/entities/wallet/model/store')
+const { readWalletArchive, useWalletStore } = await import('@/entities/wallet/model/store')
 const { lockedWalletAddresses, planUnlockWithOldPasscode, tryDecrypt, VaultError } = await import('@/entities/wallet/model/vault')
 const { useAuthStore } = await import('@/kernel/auth/model/store')
 const { passcodeAction, successWritesHash } = await import('@/kernel/auth/model/policy')
@@ -67,6 +73,7 @@ const { obtainAppPasscode } = await import('../model/app-passcode')
 const { addCreatedWallet } = await import('../model/useCreateWallet')
 const { importWithPasscode } = await import('../model/useImportWallet')
 const { changePasscode } = await import('../model/changePasscode')
+const { decryptCheckKey } = await import('@/features/social/checks/model/store')
 
 const WALLETS = 'wallet-storage'
 const HASH = 'passcode-storage'
@@ -77,7 +84,8 @@ const PHRASE_B = 'legal winner thank year wave sausage worth useful legal winner
 const addressOf = (phrase: string) => TronWeb.fromMnemonic(phrase).address
 const balances = { TRX: 0, USDT: 0 }
 
-const storedWallets = () => (JSON.parse(storage.data.get(WALLETS) ?? '{"addresses":[]}').addresses as Array<{ address: string, encryptedMnemonic: string, previousEncryptedMnemonics?: string[] }>)
+const storedWallets = () => (JSON.parse(storage.data.get(WALLETS) ?? '{"addresses":[]}').addresses as Array<{ address: string, encryptedMnemonic: string }>)
+const archiveOf = (address: string) => JSON.parse(storage.data.get(`wallet-archive_${address}`) ?? '[]') as string[]
 const storedHash = () => JSON.parse(storage.data.get(HASH) ?? 'null') as string | null
 const flush = () => new Promise(resolve => setTimeout(resolve, 0))
 
@@ -118,39 +126,39 @@ async function seed(wallets: Array<{ phrase: string, passcode: string }>, hashOf
 beforeEach(() => {
   storage.data.clear()
   storage.state.failWrites.clear()
+  storage.state.failReads.clear()
+  storage.state.beforeWrite = null
   storage.state.writes = []
   useWalletStore.getState().resetStore()
   useAuthStore.getState().resetStore()
 })
 
 describe('the old behaviour (before this fix) could lose keys', () => {
-  it('setup over an existing passcode left wallet A under P1 while the hash moved to P2', async () => {
-    // Old kernel: authenticate({actionType:'setup'}) opened setup although a
-    // hash existed, and every successful screen wrote the hash it accepted.
+  // The old kernel opened setup for authenticate({ actionType: 'setup' }) even
+  // when a hash existed, and every successful passcode screen wrote the hash
+  // of the code it accepted. These tests replay the storage writes that flow
+  // made and show what the next launch could open.
+  it('adding wallet #2 with a new passcode P2 left wallet A under P1 while the hash moved to P2', async () => {
     await seed([{ phrase: PHRASE_A, passcode: P1 }], P1)
-    const oldTarget = 'setup' // `/passcode-${requiresSetup ? 'setup' : actionType}` with actionType 'setup'
-    expect(oldTarget).toBe('setup')
-    storage.data.set(HASH, JSON.stringify(md5(P2))) // old handlePasscodeSuccess: saveHashedPasscodeToStorage(P2)
+    storage.data.set(HASH, JSON.stringify(md5(P2)))
     await useWalletStore.getState().addNewWallet({ address: addressOf(PHRASE_B), encryptedMnemonic: encrypt(PHRASE_B, P2) })
     await flush()
 
-    // Next launch: only P2 passes the unlock screen, and P2 does not open A.
     expect(() => unlock(P1)).toThrow('wrong passcode')
     unlock(P2)
     expect(tryDecrypt(storedWallets()[0].encryptedMnemonic, P2)).toBeNull()
     expect(lockedWalletAddresses(useWalletStore.getState().addresses, P2)).toEqual([addressOf(PHRASE_A)])
-    // Without a recovery phrase backup, wallet A was unreachable in the app.
   })
 
-  it('change passcode (Settings ▸ Security) wrote only the new hash: every wallet became unreadable', async () => {
+  it('change passcode wrote only the new hash: every wallet became unreadable', async () => {
     await seed([{ phrase: PHRASE_A, passcode: P1 }, { phrase: PHRASE_B, passcode: P1 }], P1)
-    storage.data.set(HASH, JSON.stringify(md5(P2))) // old PasscodeUpdate → _onPasscodeSuccess → hash only
+    storage.data.set(HASH, JSON.stringify(md5(P2)))
     unlock(P2)
     expect(lockedWalletAddresses(useWalletStore.getState().addresses, P2)).toHaveLength(2)
   })
 
-  it('a biometry token for another passcode unlocked and its hash was written (old success path)', () => {
-    // Fixed: only first-time setup writes a hash; unlock/confirm never does.
+  it('now: setup is unreachable while a hash exists and only first-time setup writes a hash', () => {
+    expect(passcodeAction('found', 'setup')).toBe('request')
     expect(successWritesHash('/passcode-setup')).toBe(true)
     for (const path of ['/passcode-request', '/passcode-startup', '/passcode-update', '/'])
       expect(successWritesHash(path)).toBe(false)
@@ -273,12 +281,13 @@ describe('recovery: legacy state (wallet A under P1, wallet B and the hash under
 
     expect(allOpenWith(P2)).toBe(true)
     expect(lockedWalletAddresses(useWalletStore.getState().addresses, P2)).toEqual([])
-    // Nothing lost: the P1 blob is kept and still opens with P1.
-    expect(storedWallets()[0].previousEncryptedMnemonics).toEqual([originalBlob])
-    expect(tryDecrypt(storedWallets()[0].previousEncryptedMnemonics![0], P1)).toBe(PHRASE_A)
-    // Survives a reload (the schema keeps the field).
+    // Nothing lost: the P1 blob is archived in its own key and still opens with P1.
+    expect(archiveOf(a.address)).toEqual([originalBlob])
+    expect(tryDecrypt(archiveOf(a.address)[0], P1)).toBe(PHRASE_A)
+    // A reload keeps both (the archive is a key no wallet-list write touches).
     await useWalletStore.getState().loadWallets()
-    expect(useWalletStore.getState().addresses[0].previousEncryptedMnemonics).toEqual([originalBlob])
+    expect(allOpenWith(P2)).toBe(true)
+    expect(await readWalletArchive(a.address)).toEqual([originalBlob])
   })
 
   it('"Restore with recovery phrase" re-encrypts the same entry (no duplicate, old blob kept)', async () => {
@@ -287,7 +296,7 @@ describe('recovery: legacy state (wallet A under P1, wallet B and the hash under
     await flush()
     expect(storedWallets()).toHaveLength(2)
     expect(allOpenWith(P2)).toBe(true)
-    expect(storedWallets()[0].previousEncryptedMnemonics).toEqual([originalBlob])
+    expect(archiveOf(addressOf(PHRASE_A))).toEqual([originalBlob])
   })
 
   it('a failed write during recovery changes nothing', async () => {
@@ -308,7 +317,7 @@ describe('change passcode re-encrypts every wallet atomically', () => {
     await flush()
     expect(storedHash()).toBe(md5(P2))
     expect(allOpenWith(P2)).toBe(true)
-    expect(storedWallets().every(w => w.previousEncryptedMnemonics?.length === 1)).toBe(true)
+    expect(storedWallets().every(w => archiveOf(w.address).length === 1 && tryDecrypt(archiveOf(w.address)[0], P1) !== null)).toBe(true)
   })
 
   it('wrong current passcode: nothing written', async () => {
@@ -333,7 +342,133 @@ describe('change passcode re-encrypts every wallet atomically', () => {
     await flush()
     expect(storedHash()).toBe(md5(P1))
     expect(allOpenWith(P1)).toBe(true)
-    // The P2 blobs were kept too: nothing is ever dropped.
-    expect(storedWallets().every(w => tryDecrypt(w.previousEncryptedMnemonics!.at(-1), P2) !== null)).toBe(true)
+    // The P2 blobs were archived too: nothing is ever dropped.
+    expect(storedWallets().every(w => tryDecrypt(archiveOf(w.address).at(-1), P2) !== null)).toBe(true)
+  })
+})
+
+describe('review findings', () => {
+  it('a failed write on add: the wallet is not added (its phrase is never shown unsaved)', async () => {
+    await seed([{ phrase: PHRASE_A, passcode: P1 }], P1)
+    storage.state.failWrites.add(WALLETS)
+    await expect(addCreatedWallet({ passcode: P1 })).rejects.toThrow()
+    expect(useWalletStore.getState().addresses).toHaveLength(1)
+  })
+
+  it('a wallet another device stored meanwhile is kept by add and by re-encryption', async () => {
+    await seed([{ phrase: PHRASE_A, passcode: P1 }], P1)
+    const box = JSON.parse(storage.data.get(WALLETS)!)
+    box.addresses.push({ name: 'Phone', address: addressOf(PHRASE_B), balances, encryptedMnemonic: encrypt(PHRASE_B, P1) })
+    storage.data.set(WALLETS, JSON.stringify(box))
+    unlock(P1)
+    await addCreatedWallet({ passcode: P1 })
+    await flush()
+    expect(storedWallets().map(w => w.address)).toContain(addressOf(PHRASE_B))
+    expect(storedWallets()).toHaveLength(3)
+    await changePasscode(P1, P2)
+    await flush()
+    expect(storedWallets()).toHaveLength(3)
+    expect(allOpenWith(P2)).toBe(true)
+  })
+
+  it('a wallet added while a re-encryption waits is not dropped', async () => {
+    await seed([{ phrase: PHRASE_A, passcode: P1 }, { phrase: PHRASE_B, passcode: P2 }], P1)
+    unlock(P1)
+    const b = useWalletStore.getState().addresses[1]
+    const plan = planUnlockWithOldPasscode(b as never, P2, P1)!
+    const add = addCreatedWallet({ passcode: P1 })
+    const rekey = useWalletStore.getState().rekeyWallets([plan])
+    await Promise.all([add, rekey])
+    await flush()
+    expect(storedWallets()).toHaveLength(3)
+    expect(allOpenWith(P1)).toBe(true)
+  })
+
+  it('duplicate entries of one address (older builds) are re-encrypted together, both blobs archived', async () => {
+    await seed([{ phrase: PHRASE_A, passcode: P1 }, { phrase: PHRASE_A, passcode: P2 }], P1)
+    unlock(P1)
+    await changePasscode(P1, '333333')
+    await flush()
+    expect(storedWallets()).toHaveLength(2)
+    expect(allOpenWith('333333')).toBe(true)
+    const archive = archiveOf(addressOf(PHRASE_A))
+    expect(archive.some(b => tryDecrypt(b, P1) === PHRASE_A)).toBe(true)
+    expect(archive.some(b => tryDecrypt(b, P2) === PHRASE_A)).toBe(true)
+  })
+
+  it('change passcode leaves a wallet the old passcode does not open untouched', async () => {
+    await seed([{ phrase: PHRASE_A, passcode: P1 }, { phrase: PHRASE_B, passcode: '999999' }], P1)
+    unlock(P1)
+    const lockedBlob = storedWallets()[1].encryptedMnemonic
+    await changePasscode(P1, P2)
+    await flush()
+    expect(storedWallets()[1].encryptedMnemonic).toBe(lockedBlob)
+    expect(tryDecrypt(storedWallets()[0].encryptedMnemonic, P2)).toBe(PHRASE_A)
+  })
+
+  it('change passcode re-encrypts check keys; they open with either passcode', async () => {
+    await seed([{ phrase: PHRASE_A, passcode: P1 }], P1)
+    const key = 'ab'.repeat(32)
+    storage.data.set('chk_TCheck1', JSON.stringify({ address: 'TCheck1', encKey: encrypt(key, P1), amount: 5, createdAt: 1, status: 'funded' }))
+    unlock(P1)
+    await changePasscode(P1, P2)
+    const check = JSON.parse(storage.data.get('chk_TCheck1')!)
+    expect(decryptCheckKey(check, P2)).toBe(key)
+    expect(decryptCheckKey(check, P1)).toBe(key)
+    expect(() => decryptCheckKey(check, '999999')).toThrow()
+  })
+
+  it('the hash write errors but landed: the change stands (no rollback to a hash that is gone)', async () => {
+    await seed([{ phrase: PHRASE_A, passcode: P1 }], P1)
+    unlock(P1)
+    const real = storage.service.backend.setItem
+    storage.service.backend.setItem = async (k: string, v: string) => {
+      await real(k, v)
+      if (k === HASH)
+        throw new Error('timeout after write')
+    }
+    try {
+      await changePasscode(P1, P2)
+    }
+    finally {
+      storage.service.backend.setItem = real
+    }
+    await flush()
+    expect(storedHash()).toBe(md5(P2))
+    expect(allOpenWith(P2)).toBe(true)
+  })
+
+  it('restore with the phrase works even when every wallet is locked', async () => {
+    await seed([{ phrase: PHRASE_A, passcode: P1 }], P2)
+    unlock(P2)
+    expect(await importWithPasscode(PHRASE_A, P2)).toBe('restored')
+    await flush()
+    expect(allOpenWith(P2)).toBe(true)
+  })
+
+  it('a storage read error on re-encryption writes nothing', async () => {
+    await seed([{ phrase: PHRASE_A, passcode: P1 }], P1)
+    unlock(P1)
+    storage.state.failReads.add(WALLETS)
+    storage.state.writes = []
+    await expect(changePasscode(P1, P2)).rejects.toThrow()
+    expect(storage.state.writes).toEqual([])
+    expect(storedHash()).toBe(md5(P1))
+  })
+
+  it('the archive stays under the 4096-character CloudStorage limit (oldest dropped only when full)', async () => {
+    await seed([{ phrase: PHRASE_A, passcode: P1 }], P1)
+    unlock(P1)
+    let current = P1
+    for (let i = 0; i < 30; i++) {
+      const next = String(300000 + i)
+      useAuthStore.getState().set({ hashedPasscode: md5(current) })
+      await changePasscode(current, next)
+      current = next
+    }
+    const raw = storage.data.get(`wallet-archive_${addressOf(PHRASE_A)}`)!
+    expect(raw.length).toBeLessThanOrEqual(4096)
+    expect(storage.data.get(WALLETS)!.length).toBeLessThan(1000)
+    expect(allOpenWith(current)).toBe(true)
   })
 })

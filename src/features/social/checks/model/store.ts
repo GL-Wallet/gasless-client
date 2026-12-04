@@ -19,6 +19,11 @@ export interface StoredCheck {
    * is blocked: sweeping the fee reserve early would strand USDT that lands later.
    */
   fundPendingUntil?: number
+  /**
+   * The check key as it was encrypted before a passcode change (newest last).
+   * Kept so the key still opens with either passcode; never dropped.
+   */
+  prevEncKeys?: string[]
 }
 
 /**
@@ -60,9 +65,59 @@ export function encryptCheckKey(privateKey: string, passcode: string) {
   return encrypt(privateKey, passcode)
 }
 
+const CHECK_KEY = /^[0-9a-f]{64}$/i
+
+function tryDecryptCheckKey(blob: string, passcode: string): string | null {
+  try {
+    const key = decrypt(blob, passcode)
+    return CHECK_KEY.test(key) ? key : null
+  }
+  catch {
+    return null
+  }
+}
+
+/** The check key, from its current blob or one kept from before a passcode change. */
 export function decryptCheckKey(check: StoredCheck, passcode: string): string {
-  const key = decrypt(check.encKey, passcode)
-  if (!/^[0-9a-f]{64}$/i.test(key))
-    throw new Error('Wrong passcode')
-  return key
+  for (const blob of [check.encKey, ...[...(check.prevEncKeys ?? [])].reverse()]) {
+    const key = tryDecryptCheckKey(blob, passcode)
+    if (key)
+      return key
+  }
+  throw new Error('Wrong passcode')
+}
+
+/** Every stored check, strictly: a storage error throws (a passcode change must see them all). */
+export async function listChecksStrict(): Promise<StoredCheck[]> {
+  const keys = (await cloudStorageService.backend.getKeys()).filter(k => k.startsWith(PREFIX))
+  const checks: StoredCheck[] = []
+  for (const key of keys) {
+    const raw = await cloudStorageService.backend.getItem(key)
+    try {
+      const check = JSON.parse(raw) as StoredCheck
+      if (check?.address && check.encKey)
+        checks.push(check)
+    }
+    catch {}
+  }
+  return checks
+}
+
+/**
+ * Passcode change: each check key the old passcode opens, encrypted with the
+ * new one (round trip verified); the old blob is kept in prevEncKeys, so the
+ * check opens with either passcode whatever happens next. Throws on any failure.
+ */
+export function planCheckRekeys(checks: StoredCheck[], oldPasscode: string, newPasscode: string): StoredCheck[] {
+  const out: StoredCheck[] = []
+  for (const check of checks) {
+    const key = tryDecryptCheckKey(check.encKey, oldPasscode)
+    if (!key)
+      continue
+    const encKey = encrypt(key, newPasscode)
+    if (tryDecryptCheckKey(encKey, newPasscode) !== key)
+      throw new Error('Check key round trip failed')
+    out.push({ ...check, encKey, prevEncKeys: [...(check.prevEncKeys ?? []), check.encKey] })
+  }
+  return out
 }

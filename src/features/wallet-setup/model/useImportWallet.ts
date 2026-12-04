@@ -25,11 +25,13 @@ export async function importWithPasscode(seedPhrase: string, entered: string | n
   }
 
   const store = useWalletStore.getState()
-  const passcode = checkPasscodeForNewWallet(entered, store.addresses)
   const phrase = wallet.mnemonic.phrase
   const { address, publicKey } = wallet
 
   const index = store.addresses.findIndex(w => isMnemonicWallet(w) && w.address === address)
+  // Restoring a wallet that is here: the hash check is enough (every other
+  // wallet may be locked too). A new wallet: hash + an existing wallet opens.
+  const passcode = checkPasscodeForNewWallet(entered, index >= 0 ? [] : store.addresses)
   if (index >= 0) {
     const existing = store.addresses[index]
     let result: ImportResult = 'existing'

@@ -98,21 +98,17 @@ export function lockedWalletAddresses(wallets: Wallet[], passcode: string | null
     .map(w => w.address)
 }
 
-/** The new encrypted phrase of one wallet; the blob it replaces is kept in `previousEncryptedMnemonics`. */
+/**
+ * The new encrypted phrase of one wallet. The store archives the blob it
+ * replaces (readWalletArchive) before writing it: no blob is ever dropped.
+ */
 export interface Rekey {
   address: string
   encryptedMnemonic: string
-  previousEncryptedMnemonics: string[]
 }
 
 function rekeyed(wallet: MnemonicWallet, phrase: string, passcode: string): Rekey {
-  const encryptedMnemonic = encryptVerified(phrase, passcode)
-  return {
-    address: wallet.address,
-    encryptedMnemonic,
-    // Additive: the old blob is never dropped.
-    previousEncryptedMnemonics: [...(wallet.previousEncryptedMnemonics ?? []), wallet.encryptedMnemonic],
-  }
+  return { address: wallet.address, encryptedMnemonic: encryptVerified(phrase, passcode) }
 }
 
 /**
@@ -122,25 +118,24 @@ function rekeyed(wallet: MnemonicWallet, phrase: string, passcode: string): Reke
  * here; any failure throws before the caller writes anything.
  */
 export function planPasscodeChange(wallets: Wallet[], oldPasscode: string, newPasscode: string): Rekey[] {
-  const plan: Rekey[] = []
+  const plan = new Map<string, Rekey>()
   for (const wallet of mnemonicWallets(wallets)) {
     const phrase = tryDecrypt(wallet.encryptedMnemonic, oldPasscode)
-    if (phrase === null)
+    if (phrase === null || plan.has(wallet.address))
       continue
-    plan.push(rekeyed(wallet, phrase, newPasscode))
+    plan.set(wallet.address, rekeyed(wallet, phrase, newPasscode))
   }
-  return plan
+  return [...plan.values()]
 }
 
 /**
  * Recovery of a wallet locked with a previous passcode: `oldPasscode` is tried
- * on its current blob and on every blob it kept; the phrase must derive the
- * wallet's own address. Then it is re-encrypted with the current passcode
- * (round trip verified). Returns null when `oldPasscode` opens nothing.
+ * on its current blob, then on its archived blobs (newest first); the phrase
+ * must derive the wallet's own address. Then it is re-encrypted with the
+ * current passcode (round trip verified). Null when `oldPasscode` opens nothing.
  */
-export function planUnlockWithOldPasscode(wallet: MnemonicWallet, oldPasscode: string, currentPasscode: string): Rekey | null {
-  const blobs = [wallet.encryptedMnemonic, ...[...(wallet.previousEncryptedMnemonics ?? [])].reverse()]
-  for (const blob of blobs) {
+export function planUnlockWithOldPasscode(wallet: MnemonicWallet, oldPasscode: string, currentPasscode: string, archive: string[] = []): Rekey | null {
+  for (const blob of [wallet.encryptedMnemonic, ...[...archive].reverse()]) {
     const phrase = tryDecrypt(blob, oldPasscode)
     if (phrase === null)
       continue

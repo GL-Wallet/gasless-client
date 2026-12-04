@@ -180,15 +180,16 @@
         "footer": "This wallet was saved with an older passcode. It is safe and nothing was removed. Unlock it with that passcode, or restore it with its 12 words.",
         "unlockOld": "Unlock with old passcode",
         "restorePhrase": "Restore with recovery phrase",
-        "enterOld": "Enter the old passcode",
-        "enterOldLead": "The passcode this wallet was locked with before.",
+        "enterOld": "Enter a previous passcode",
+        "enterOldLead": "The passcode this wallet was saved with before (or the one you just set).",
         "wrong": "This passcode doesn’t open this wallet. Try another one.",
         "appLocked": "Unlock the app first.",
         "saveFailed": "Couldn’t save. Nothing was changed. Try again.",
         "notice_one": "A wallet is locked with a previous passcode. It’s safe: open More ▸ Wallets to unlock it.",
         "notice_other": "{{count}} wallets are locked with a previous passcode. They’re safe: open More ▸ Wallets to unlock them.",
         "cantRemove": "Unlock this wallet first: it can’t be removed while it’s locked."
-      }
+      },
+      "changeFailed": "Couldn’t change the passcode. Your wallets are safe. Try again."
     }
   },
   "transfer": {
@@ -857,7 +858,8 @@
         "initial": "Create New Passcode",
         "confirm": "Re-enter Passcode"
       },
-      "exists": "This account already has a passcode. Enter it to continue."
+      "exists": "This account already has a passcode. Enter it to continue.",
+      "saveFailed": "Couldn’t save the passcode. Nothing was created. Try again."
     },
     "update": {
       "title": "Enter current passcode"
