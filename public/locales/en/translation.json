@@ -1672,9 +1672,10 @@
     "notifications": {
       "footer": "The bot sends these messages in your Telegram chat with Gasless.",
       "incoming": "Transfers",
-      "incomingText": "A message when USDT arrives and when a transfer finishes",
+      "incomingText": "USDT received, transfers done",
       "title": "Notifications",
-      "unsupported": "Open Gasless in the Telegram app to turn them on."
+      "unsupported": "Open Gasless in the Telegram app to turn them on.",
+      "footerOff": "Turn them off at any time in the bot chat."
     },
     "paymentLinks": "Payment links",
     "payroll": "Payroll and batch transfers",
@@ -1690,8 +1691,10 @@
       "biometryFooter": "Unlock Gasless with Face ID or your fingerprint instead of the passcode.",
       "biometryUnavailable": "Biometrics isn't available in this Telegram app or on this device.",
       "changePasscode": "Change passcode",
-      "passcodeFooter": "The passcode protects this wallet on this device. If you forget it, restore the wallet with its recovery phrase.",
-      "title": "Passcode & biometrics"
+      "passcodeFooter": "Protects this wallet on this device. Forgot it? Restore the wallet with its recovery phrase.",
+      "title": "Passcode & biometrics",
+      "passcodeHeader": "Passcode",
+      "biometryHeader": "Biometrics"
     },
     "support": {
       "contact": "Contact support",
@@ -1712,7 +1715,11 @@
     "wallet": {
       "current": "Current wallet",
       "all": "All wallets",
-      "backup": "Backup"
+      "backup": "Backup",
+      "disconnect": "Disconnect wallet"
+    },
+    "language": {
+      "footer": "More languages are coming soon."
     }
   },
   "payroll": {

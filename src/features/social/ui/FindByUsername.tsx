@@ -8,8 +8,9 @@ import { canRequestWriteAccess, getTelegramUser, hapticNotify, hapticSelection, 
 import { ErrorState } from '@/shared/ui/error-state'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
+import { InsetSection, NavCell, SettingsIcon as WaltIcon } from '@/shared/ui/walt'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, Cell, Navigation, Section, Switch } from '@telegram-apps/telegram-ui'
+import { Button, Cell, Section, Switch } from '@telegram-apps/telegram-ui'
 import { isAxiosError } from 'axios'
 import { AtSign, Eye, Ticket, ToggleLeft, Wallet2 } from 'lucide-react'
 import { useState } from 'react'
@@ -183,43 +184,35 @@ export function SocialSettingsSection() {
     return null
   const rows = [
     FLAGS.sendToUsername && (
-      <Cell
-        multiline
+      <NavCell
         key="findable"
         Component="button"
         type="button"
         className="w-full text-left"
-        before={<SettingsIcon><AtSign /></SettingsIcon>}
-        after={(
-          <span className="flex items-center gap-1 text-ds-text-secondary">
-            {me.data ? (me.data.findable ? t('social.findable.on', 'On') : t('social.findable.off', 'Off')) : null}
-            <Navigation />
-          </span>
-        )}
+        before={<WaltIcon color="teal"><AtSign /></WaltIcon>}
+        value={me.data ? (me.data.findable ? t('social.findable.on', 'On') : t('social.findable.off', 'Off')) : undefined}
         onClick={() => navigateForward(ROUTES.FIND_BY_USERNAME)}
         data-testid="settings-findable"
       >
         {t('social.findable.title', 'Find me by username')}
-      </Cell>
+      </NavCell>
     ),
     FLAGS.checks && (
-      <Cell
-        multiline
+      <NavCell
         key="checks"
         Component="button"
         type="button"
         className="w-full text-left"
-        before={<SettingsIcon><Ticket /></SettingsIcon>}
-        after={<Navigation />}
+        before={<WaltIcon color="orange"><Ticket /></WaltIcon>}
         onClick={() => navigateForward(ROUTES.CHECKS)}
       >
         {t('social.checks.mine', 'Your checks')}
-      </Cell>
+      </NavCell>
     ),
   ].filter(Boolean)
   return (
-    <Section className="social-ink" header={<Section.Header className="[&_*]:!normal-case">{t('social.settings.section', 'Payments')}</Section.Header>}>
+    <InsetSection header={t('social.settings.section', 'Payments')}>
       {rows}
-    </Section>
+    </InsetSection>
   )
 }

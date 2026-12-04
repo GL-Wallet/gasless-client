@@ -5,9 +5,9 @@ import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticSelection } from '@/shared/lib/telegram'
-import { InsetSection, NavCell, SettingsIcon } from '@/shared/ui/walt'
-import { Cell, Switch } from '@telegram-apps/telegram-ui'
-import { ArrowDownLeft, Check, KeyRound, ScanFace } from 'lucide-react'
+import { BellGlyph, InsetSection, KeyGlyph, NavCell, SettingsIcon } from '@/shared/ui/walt'
+import { Cell, Section, Switch } from '@telegram-apps/telegram-ui'
+import { Check, ScanFace } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSettingsItems } from '../model/useSettingsItems'
 
@@ -27,7 +27,7 @@ export function LanguageSettings() {
   }
 
   return (
-    <InsetSection header={t('setting.language.title', 'Language')}>
+    <InsetSection footer={t('more.language.footer', 'More languages are coming soon.')}>
       {Object.entries(supportedLanguages).map(([code, title]) => (
         <Cell
           key={code}
@@ -37,7 +37,7 @@ export function LanguageSettings() {
           aria-pressed={langCode === code}
           lang={code}
           subtitle={<span lang="en">{ENGLISH_NAMES[code as keyof typeof ENGLISH_NAMES]}</span>}
-          after={langCode === code ? <Check className="size-5 text-ds-link" aria-hidden /> : null}
+          after={langCode === code ? <Check className="size-[22px] text-ds-link" strokeWidth={2.5} aria-hidden /> : null}
           onClick={() => choose(code)}
         >
           {title}
@@ -53,17 +53,21 @@ export function NotificationsSettings() {
   const { isOn, canEnable, status, enable } = useNotificationsPrompt()
   const busy = status === 'requesting'
   const footer = status === 'error'
-    ? <span role="alert" className="text-ds-danger">{t('notifications.prompt.error', 'Could not turn on notifications. Try again.')}</span>
+    ? <Section.Footer><span role="alert" className="text-ds-danger">{t('notifications.prompt.error', 'Could not turn on notifications. Try again.')}</span></Section.Footer>
     : !isOn && !canEnable
         ? t('more.notifications.unsupported', 'Open Gasless in the Telegram app to turn them on.')
-        : t('more.notifications.footer', 'The bot sends these messages in your Telegram chat with Gasless.')
+        : (
+            <Section.Footer>
+              <span className="walt-footnote block">{t('more.notifications.footer', 'The bot sends these messages in your Telegram chat with Gasless.')}</span>
+              <span className="walt-footnote block">{t('more.notifications.footerOff', 'Turn them off at any time in the bot chat.')}</span>
+            </Section.Footer>
+          )
   return (
     <InsetSection header={t('more.notifications.title', 'Notifications')} footer={footer}>
       <Cell
         Component="label"
-        multiline
-        before={<SettingsIcon color="green"><ArrowDownLeft /></SettingsIcon>}
-        subtitle={t('more.notifications.incomingText', 'A message when USDT arrives and when a transfer finishes')}
+        before={<SettingsIcon color="red"><BellGlyph /></SettingsIcon>}
+        subtitle={t('more.notifications.incomingText', 'USDT received, transfers done')}
         after={(
           <Switch
             aria-label={t('more.notifications.incoming', 'Transfers')}
@@ -87,14 +91,18 @@ export function NotificationsSettings() {
 export function SecuritySettings() {
   const { t } = useTranslation()
   const { isBiometryEnabled, isBiometryAvailable, handleSwitchBiometry } = useSettingsItems()
+  const unavailable = isBiometryAvailable === false
   return (
     <>
-      <InsetSection footer={t('more.security.passcodeFooter', 'The passcode protects this wallet on this device. If you forget it, restore the wallet with its recovery phrase.')}>
+      <InsetSection
+        header={t('more.security.passcodeHeader', 'Passcode')}
+        footer={t('more.security.passcodeFooter', 'Protects this wallet on this device. Forgot it? Restore the wallet with its recovery phrase.')}
+      >
         <NavCell
           Component="button"
           type="button"
           className="w-full text-left"
-          before={<SettingsIcon color="gray"><KeyRound /></SettingsIcon>}
+          before={<SettingsIcon color="green"><KeyGlyph /></SettingsIcon>}
           onClick={() => navigateForward(ROUTES.PASSCODE_UPDATE)}
         >
           {t('more.security.changePasscode', 'Change passcode')}
@@ -102,14 +110,17 @@ export function SecuritySettings() {
       </InsetSection>
       {isTelegramRuntime() && (
         <InsetSection
-          footer={isBiometryAvailable === false
+          header={t('more.security.biometryHeader', 'Biometrics')}
+          footer={unavailable
             ? t('more.security.biometryUnavailable', 'Biometrics isn\'t available in this Telegram app or on this device.')
             : t('more.security.biometryFooter', 'Unlock Gasless with Face ID or your fingerprint instead of the passcode.')}
         >
           <Cell
-            Component="label"
-            before={<SettingsIcon color="green"><ScanFace /></SettingsIcon>}
-            after={<Switch checked={!!isBiometryEnabled} disabled={isBiometryAvailable === false} onChange={e => handleSwitchBiometry(e.target.checked)} />}
+            Component={unavailable ? 'div' : 'label'}
+            className={unavailable ? 'walt-cell--disabled' : undefined}
+            aria-disabled={unavailable || undefined}
+            before={<SettingsIcon color="blue"><ScanFace /></SettingsIcon>}
+            after={<Switch checked={!!isBiometryEnabled} disabled={unavailable} onChange={e => handleSwitchBiometry(e.target.checked)} />}
           >
             {t('setting.useBiometrics', 'Use biometrics')}
           </Cell>

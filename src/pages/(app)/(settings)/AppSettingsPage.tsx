@@ -11,7 +11,7 @@ import { List } from '@telegram-apps/telegram-ui'
  */
 export function AppSettingsPage() {
   return (
-    <List className="flex w-full flex-col !bg-transparent !p-0 pt-2">
+    <List className="walt-page flex w-full flex-col">
       <AddToHomeCard />
       <AppSettingsItems>
         <SocialSettingsSection />

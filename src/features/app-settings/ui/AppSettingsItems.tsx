@@ -8,23 +8,25 @@ import { supportedLanguages } from '@/shared/constants/languages'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { openExternalLink } from '@/shared/lib/telegram'
-import { InsetSection, NavCell, SettingsIcon } from '@/shared/ui/walt'
-import { Caption, Cell, Text } from '@telegram-apps/telegram-ui'
 import {
-  Bell,
-  CircleHelp,
-  DollarSign,
-  Globe,
-  Layers,
-  Link2,
-  Megaphone,
-  MessageCircle,
-  ScanFace,
-  Wallet2,
-} from 'lucide-react'
+  BellGlyph,
+  ChatGlyph,
+  DollarGlyph,
+  GlobeGlyph,
+  HelpGlyph,
+  InsetSection,
+  LayersGlyph,
+  LinkGlyph,
+  LockGlyph,
+  MegaphoneGlyph,
+  NavCell,
+  SettingsIcon,
+  WalletGlyph,
+} from '@/shared/ui/walt'
+import { Caption, Cell, Section, Text } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 import { useSettingsItems } from '../model/useSettingsItems'
-import { AppVersion } from './AppVersion'
+import { AppVersion, StickerCredit } from './AppVersion'
 
 function Row({ icon, color, children, value, onClick }: {
   icon: ReactNode
@@ -36,7 +38,7 @@ function Row({ icon, color, children, value, onClick }: {
   const before = <SettingsIcon color={color}>{icon}</SettingsIcon>
   // Without onClick the row is a static fact: the value, no chevron.
   if (!onClick)
-    return <Cell before={before} after={<Text className="text-ds-text-secondary">{value}</Text>}>{children}</Cell>
+    return <Cell before={before} after={<Text className="walt-nav__value text-ds-text-secondary">{value}</Text>}>{children}</Cell>
   return (
     <NavCell Component="button" type="button" className="w-full text-left" before={before} value={value} onClick={onClick}>
       {children}
@@ -63,18 +65,18 @@ export function AppSettingsItems({ children }: { children?: ReactNode }) {
   const link = (url: string | undefined) => url ? () => openExternalLink(url) : undefined
 
   const support = [
-    LINKS.support && <Row key="support" color="orange" icon={<MessageCircle />} onClick={link(LINKS.support)}>{t('more.support.contact', 'Contact support')}</Row>,
-    LINKS.faq && <Row key="faq" color="teal" icon={<CircleHelp />} onClick={link(LINKS.faq)}>{t('more.support.faq', 'FAQ')}</Row>,
-    LINKS.news && <Row key="news" color="yellow" icon={<Megaphone />} onClick={link(LINKS.news)}>{t('more.support.news', 'News channel')}</Row>,
+    LINKS.support && <Row key="support" color="orange" icon={<ChatGlyph />} onClick={link(LINKS.support)}>{t('more.support.contact', 'Contact support')}</Row>,
+    LINKS.faq && <Row key="faq" color="teal" icon={<HelpGlyph />} onClick={link(LINKS.faq)}>{t('more.support.faq', 'FAQ')}</Row>,
+    LINKS.news && <Row key="news" color="yellow" icon={<MegaphoneGlyph />} onClick={link(LINKS.news)}>{t('more.support.news', 'News channel')}</Row>,
   ].filter(Boolean)
   const legal = [
     LINKS.terms && (
-      <Cell key="terms" Component="button" type="button" className="w-full text-left" onClick={link(LINKS.terms)}>
+      <Cell key="terms" Component="button" type="button" className="walt-link-cell w-full text-left" onClick={link(LINKS.terms)}>
         <Text className="text-ds-link">{t('more.about.terms', 'Terms of use')}</Text>
       </Cell>
     ),
     LINKS.privacy && (
-      <Cell key="privacy" Component="button" type="button" className="w-full text-left" onClick={link(LINKS.privacy)}>
+      <Cell key="privacy" Component="button" type="button" className="walt-link-cell w-full text-left" onClick={link(LINKS.privacy)}>
         <Text className="text-ds-link">{t('more.about.privacy', 'Privacy policy')}</Text>
       </Cell>
     ),
@@ -83,37 +85,37 @@ export function AppSettingsItems({ children }: { children?: ReactNode }) {
   return (
     <>
       <InsetSection header={t('more.section.general', 'General settings')}>
-        <Row color="red" icon={<Bell />} value={onOff(notifications.isOn)} onClick={go(ROUTES.SETTINGS_NOTIFICATIONS)}>
+        <Row color="red" icon={<BellGlyph />} value={notifications.isOn || notifications.canEnable ? undefined : onOff(false)} onClick={go(ROUTES.SETTINGS_NOTIFICATIONS)}>
           {t('more.notifications.title', 'Notifications')}
         </Row>
         {external
           ? null
           : (
-              <Row color="green" icon={<ScanFace />} value={onOff(!!settings.isBiometryEnabled)} onClick={go(ROUTES.SETTINGS_SECURITY)}>
+              <Row color="green" icon={<LockGlyph />} value={onOff(!!settings.isBiometryEnabled)} onClick={go(ROUTES.SETTINGS_SECURITY)}>
                 {t('more.security.title', 'Passcode & biometrics')}
               </Row>
             )}
-        <Row color="purple" icon={<Globe />} value={supportedLanguages[langCode]} onClick={go(ROUTES.SETTINGS_LANGUAGE)}>
+        <Row color="purple" icon={<GlobeGlyph />} value={supportedLanguages[langCode]} onClick={go(ROUTES.SETTINGS_LANGUAGE)}>
           {t('shared.lang.label', 'Language')}
         </Row>
-        <Row color="gray" icon={<DollarSign />} value="USD">
+        <Row color="gray" icon={<DollarGlyph />} value="USD">
           {t('more.currency', 'Currency')}
         </Row>
       </InsetSection>
 
       <InsetSection>
         {[
-          <Row key="wallets" color="blue" icon={<Wallet2 />} value={activeName} onClick={go(ROUTES.SETTINGS_WALLET)}>
+          <Row key="wallets" color="blue" icon={<WalletGlyph />} value={activeName} onClick={go(ROUTES.SETTINGS_WALLET)}>
             {t('more.wallets.title', 'Wallets')}
           </Row>,
           // Batch signs N+1 txs with the in-app key: not for a connected wallet (spec 007).
           !external && (
-            <Row key="batch" color="indigo" icon={<Layers />} onClick={go(ROUTES.BATCH)}>
+            <Row key="batch" color="indigo" icon={<LayersGlyph />} onClick={go(ROUTES.BATCH)}>
               {t('more.payroll', 'Payroll and batch transfers')}
             </Row>
           ),
           !external && isFlagOn('paymentLinks') && (
-            <Cell key="links" before={<SettingsIcon color="blue"><Link2 /></SettingsIcon>} after={<Caption level="1" className="text-ds-text-secondary">{t('hub.soon', 'Soon')}</Caption>}>
+            <Cell key="links" before={<SettingsIcon color="blue"><LinkGlyph /></SettingsIcon>} after={<Caption level="1" className="text-ds-text-secondary">{t('hub.soon', 'Soon')}</Caption>}>
               {t('more.paymentLinks', 'Payment links')}
             </Cell>
           ),
@@ -122,8 +124,8 @@ export function AppSettingsItems({ children }: { children?: ReactNode }) {
 
       {children}
 
-      {support.length > 0 && <InsetSection>{support}</InsetSection>}
-      <InsetSection footer={<AppVersion />}>
+      {support.length > 0 && <InsetSection footer={<Section.Footer><StickerCredit /></Section.Footer>}>{support}</InsetSection>}
+      <InsetSection footer={<Section.Footer><AppVersion /></Section.Footer>}>
         {legal.length > 0 ? legal : null}
       </InsetSection>
     </>

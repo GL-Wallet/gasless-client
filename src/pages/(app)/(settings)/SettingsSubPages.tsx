@@ -8,7 +8,7 @@ import { List } from '@telegram-apps/telegram-ui'
  * header and BackButton, no in-page title; the first section header names the page.
  */
 function SettingsPage({ children }: { children: ReactNode }) {
-  return <List className="flex w-full flex-col !bg-transparent !p-0 pt-2">{children}</List>
+  return <List className="walt-page flex w-full flex-col">{children}</List>
 }
 
 export function LanguagePage() {
