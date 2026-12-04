@@ -1,17 +1,21 @@
 import { prefersReducedMotion, SPRING } from '@/shared/lib/motion'
 import { hapticNotify } from '@/shared/lib/telegram'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Spinner } from '@telegram-apps/telegram-ui'
-import { Check } from 'lucide-react'
 import { m } from 'motion/react'
 import { useEffect, useRef } from 'react'
 
 /**
  * Sticker slot of a result Placeholder (spec 016): a spinner while the chain
- * confirms, then the check pops in with a short confetti burst. The confetti
+ * confirms, then the moment's sticker pops in (M6, plays once) with a short confetti burst. The confetti
  * draws on its own canvas around the sticker, above the text, so it never
  * covers the title, the amount or the actions. Confirmed only, never "submitted".
  */
-export function ResultSticker({ confirmed }: { confirmed: boolean }) {
+export function ResultSticker({ confirmed, moment = 'requestPaid' }: {
+  confirmed: boolean
+  /** The success sticker: a paid request (🎉) or a claimed check (💝). */
+  moment?: 'requestPaid' | 'checkClaimed'
+}) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const fired = useRef(false)
 
@@ -46,7 +50,7 @@ export function ResultSticker({ confirmed }: { confirmed: boolean }) {
   }, [confirmed])
 
   return (
-    <span className="relative flex size-24 items-center justify-center">
+    <span className="relative flex size-[120px] items-center justify-center">
       {/* Burst area: the sticker's row only (no text inside it). */}
       <canvas ref={canvas} aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 h-36 w-72 -translate-x-1/2" />
       {confirmed
@@ -57,9 +61,9 @@ export function ResultSticker({ confirmed }: { confirmed: boolean }) {
               animate={{ scale: 1, opacity: 1 }}
               transition={SPRING.pop}
               aria-hidden
-              className="relative flex size-24 items-center justify-center rounded-full bg-ds-success-bg text-ds-success"
+              className="relative flex size-[120px] items-center justify-center"
             >
-              <Check className="size-12" strokeWidth={2.6} />
+              <Sticker name={STICKER_FOR[moment]} size={120} loop="once" />
             </m.span>
           )
         : (

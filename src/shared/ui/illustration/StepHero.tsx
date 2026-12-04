@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useReducedMotion } from '@/shared/lib/motion'
+import { SPRING, useReducedMotion } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Subheadline, Title } from '@telegram-apps/telegram-ui'
@@ -24,7 +24,7 @@ export const STEP_ART_SIZE_SMALL = 92
  * and the buttons (Walt's title is at ~51% of the screen), a little lower
  * than the geometric middle of the free space.
  */
-export function StepHero({ art, artNode, artSize, playKey, title, lead, center = false, compact = false, enter = true, className }: {
+export function StepHero({ art, artNode, artSize, playKey, title, lead, center = false, compact = false, enter = true, className, success = false }: {
   /** The moment's sticker (STICKER_FOR key, spec 011). */
   art?: keyof typeof STICKER_FOR
   /** Custom art instead of a sticker (e.g. the Face ID glyph). */
@@ -41,11 +41,13 @@ export function StepHero({ art, artNode, artSize, playKey, title, lead, center =
   /** Page-in motion on mount (default on). */
   enter?: boolean
   className?: string
+  /** A success moment (keep-list M6): the art pops in from 0.6 on a spring and plays once, then rests. */
+  success?: boolean
 }) {
   const reduced = useReducedMotion()
   const animateIn = enter && !reduced
   const size = artSize ?? (center ? STEP_ART_SIZE : STEP_ART_SIZE_SMALL)
-  const artEl = artNode ?? (art ? <Sticker name={STICKER_FOR[art]} size={size} playKey={playKey} /> : null)
+  const artEl = artNode ?? (art ? <Sticker name={STICKER_FOR[art]} size={size} playKey={playKey} loop={success ? 'once' : undefined} /> : null)
   return (
     <div
       className={cn(
@@ -57,9 +59,9 @@ export function StepHero({ art, artNode, artSize, playKey, title, lead, center =
     >
       {!compact && artEl && (
         <m.div
-          initial={animateIn ? { scale: 0.9 } : false}
+          initial={animateIn ? { scale: success ? 0.6 : 0.9 } : false}
           animate={{ scale: 1 }}
-          transition={ART_IN}
+          transition={success ? SPRING.pop : ART_IN}
           className={cn(
             'mb-6 flex items-center justify-center',
             // Steps with content under the hero drop the art on short webviews.
