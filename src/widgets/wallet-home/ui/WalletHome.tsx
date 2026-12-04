@@ -13,14 +13,15 @@ import { hapticImpact, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { Caption, Cell, IconButton, Section, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
-import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { Caption, Cell, Section, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
+import { LoaderCircle } from 'lucide-react'
 import { m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatToken, formatUnitPrice, formatUsd, HOME_NAME, TOKENS, useUsdPrices } from '../model'
+import { formatToken, formatUnitPrice, formatUsd, HOME_NAME, TOKENS, useRecentActivity, useUsdPrices } from '../model'
 import { CoinIcon } from './CoinIcon'
 import { HomeActions } from './HomeActions'
+import { HomeBlocks } from './HomeBlocks'
 import { HomeRecent } from './HomeRecent'
 import { ReceiveHub } from './hubs/ReceiveHub'
 import { SendHub } from './hubs/SendHub'
@@ -42,19 +43,6 @@ function TotalBalance({ loading, refreshing, label }: { loading: boolean, refres
 
   return (
     <div className="hl-top relative flex flex-col items-center text-center">
-      {/* Walt ref-36: a 36 pt thin-glass eye circle, top right. */}
-      <IconButton
-        mode="plain"
-        size="m"
-        aria-label={hidden ? t('wallet.balance.show', 'Show balance') : t('wallet.balance.hide', 'Hide balance')}
-        aria-pressed={hidden}
-        onClick={toggle}
-        className="!absolute right-0 top-1 !flex !size-11 !items-center !justify-center !rounded-full !p-0"
-      >
-        <span aria-hidden className="hl-glass-thin flex size-9 items-center justify-center rounded-full text-ds-text-secondary">
-          {hidden ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
-        </span>
-      </IconButton>
       {refreshing
         ? (
             // U1: "Updating" in the title slot over the cached balance; the digits shimmer.
@@ -195,7 +183,8 @@ function CryptoHeader() {
  * Wallet tab (GLASS-AND-LIFE C + F, Walt ref-04/44). Job: "how much do I have,
  * and what can I do with it?" Order: balance on an ambient glow (eye toggle,
  * wallet picker label, "Updating" shimmer), the setup pill, four action tiles,
- * notices, the promo carousel, the asset group, then a 3-row "Recent activity".
+ * notices, the promo carousel, the asset group, a 3-row "Recent activity", then the
+ * blocks (rewards, fee fuel, quick send, saved this month) that keep Home useful.
  */
 export function WalletHome({ loading, refreshing = false, header, balanceLabel, setup, notices, backupPending = false, className }: {
   loading: boolean
@@ -211,6 +200,8 @@ export function WalletHome({ loading, refreshing = false, header, balanceLabel, 
   className?: string
 }) {
   const [hub, setHub] = useState<'send' | 'receive' | null>(null)
+  const wallet = useWallet()
+  const hasHistory = !!useRecentActivity(wallet.address, 30).items?.length
 
   return (
     <div className={cn('hl-home flex min-h-full w-full flex-col gap-3', className)}>
@@ -221,9 +212,12 @@ export function WalletHome({ loading, refreshing = false, header, balanceLabel, 
       {notices}
       <PromoCarousel backupPending={backupPending} />
       <AssetList loading={loading} refreshing={refreshing} />
+      {/* The blocks follow the history teaser, or lead it while there is no history yet. */}
+      {!hasHistory && <HomeBlocks />}
       <div className="pt-3">
         <HomeRecent />
       </div>
+      {hasHistory && <HomeBlocks />}
       <SendHub open={hub === 'send'} onOpenChange={o => setHub(o ? 'send' : null)} />
       <ReceiveHub open={hub === 'receive'} onOpenChange={o => setHub(o ? 'receive' : null)} />
     </div>

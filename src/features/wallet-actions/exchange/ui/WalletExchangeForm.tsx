@@ -49,6 +49,12 @@ function usePresetDirection(): number {
   return Math.max(index, 0)
 }
 
+/** Preset amount from `?amount=` (a plain decimal, up to 6 places), else empty. */
+function usePresetAmount(): string {
+  const raw = new URLSearchParams(useSearch()).get('amount') ?? ''
+  return /^\d{1,9}(?:\.\d{1,6})?$/.test(raw) && Number(raw) > 0 ? raw : ''
+}
+
 export function WalletExchangeForm() {
   const { t, i18n } = useTranslation()
   const lng = i18n.language
@@ -63,7 +69,8 @@ export function WalletExchangeForm() {
   // Synchronous guard: two native taps can arrive before isSigning re-renders.
   const signingRef = useRef(false)
   // The canonical amount ("12.5"): changed only by keypad keys, Max, or a valid paste.
-  const [amountText, setAmountText] = useState('')
+  const presetAmount = usePresetAmount()
+  const [amountText, setAmountText] = useState(presetAmount)
   // Max and a swap roll the number (NumberFlow) instead of retyping it; a key ends the roll.
   const [payRoll, setPayRoll] = useState<number>()
   // "Minimum 5 USDT" is a hint until Review is tapped; after that it is the error.

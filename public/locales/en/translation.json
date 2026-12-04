@@ -899,6 +899,34 @@
       "pending": "Pending…",
       "emptyTitle": "No activity yet",
       "emptyText": "Your transfers will appear here"
+    },
+    "fuel": {
+      "gauge": "TRX for fees",
+      "emptyTitle": "Add TRX to send USDT",
+      "title_one": "Your TRX covers about {{count}} transfer",
+      "title_other": "Your TRX covers about {{count}} transfers",
+      "emptyText": "Each transfer costs about {{amount}} TRX",
+      "low": "Running low: top up to keep sending",
+      "text": "Network fees are paid in TRX",
+      "swap": "Swap USDT → TRX",
+      "topUp": "Top up TRX"
+    },
+    "quick": {
+      "title": "Quick send",
+      "text": "Send again in two taps",
+      "new": "New",
+      "to": "Send to {{name}}"
+    },
+    "saved": {
+      "prefix": "You saved ",
+      "suffix": " on fees this month",
+      "text_one": "vs the standard network fee, {{count}} transfer",
+      "text_other": "vs the standard network fee, {{count}} transfers"
+    },
+    "rewards": {
+      "title": "{{amount}} TRX to claim",
+      "text": "Your invite rewards",
+      "claim": "Claim"
     }
   },
   "notifications": {

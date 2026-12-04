@@ -4,7 +4,7 @@
  * (e2e/own-wallet-shots.spec.ts). The route and this module are removed from
  * production builds (import.meta.env.DEV).
  *
- * /__own-wallet?state=<state>
+ * /__own-wallet?state=<state>  (home-trust: Home on "Trust savings", a connected wallet with 0 TRX)
  */
 import type { Wallet } from '@/entities/wallet'
 import type { SignStep } from '@/features/wallet-actions'
@@ -46,7 +46,7 @@ export function OwnWalletGalleryPage() {
     const signing = state.startsWith('sign') || state === 'home-connected'
     // Signing states run on the TronLink wallet; the rest on the in-app one.
     // Keep the made-up balances: Home's refresh would replace them with the mock's.
-    useWalletStore.setState({ addresses: FIXTURES, activeIndex: signing ? 1 : 0, fetchWalletBalances: async () => true })
+    useWalletStore.setState({ addresses: FIXTURES, activeIndex: signing ? 1 : state === 'home-trust' ? 2 : 0, fetchWalletBalances: async () => true })
     if (state === 'sign-progress-1' || state === 'sign-progress-2') {
       const step = state === 'sign-progress-1' ? 1 : 2
       useSigningProgress.setState({

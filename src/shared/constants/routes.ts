@@ -80,12 +80,15 @@ export type ReceiveSource = 'home' | 'empty_state' | 'asset'
  * the params are read once the form supports both directions (spec 006).
  * Use the preset only where TRX is truly needed (the TRX fee path).
  */
-export function exchangePath(opts: { from?: 'USDT' | 'TRX', to?: 'USDT' | 'TRX' } = {}) {
+export function exchangePath(opts: { from?: 'USDT' | 'TRX', to?: 'USDT' | 'TRX', amount?: string } = {}) {
   const params = new URLSearchParams()
   if (opts.from)
     params.set('from', opts.from)
   if (opts.to)
     params.set('to', opts.to)
+  // A starting amount in the "from" token (Home's "Swap USDT → TRX" for about two transfers).
+  if (opts.amount)
+    params.set('amount', opts.amount)
   const query = params.toString()
   return query ? `${ROUTES.WALLET_EXCHANGE}?${query}` : ROUTES.WALLET_EXCHANGE
 }

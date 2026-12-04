@@ -2,18 +2,15 @@ import { useWallet, useWalletStore } from '@/entities/wallet'
 import { useStartAction } from '@/features/social/model/useStartAction'
 import { IncomingInvitesBanner } from '@/features/social/ui/IncomingInvitesBanner'
 import { IncomingRequestBanner } from '@/features/social/ui/IncomingRequestBanner'
-import { WalletKindBadge } from '@/features/wallet-connect'
 import { useWalletSetupEntry } from '@/features/wallet-setup'
-import { feeIsInTrx } from '@/shared/config/flags'
 import {
   HomeFinishSetup,
-  TrxNeededNotice,
   useDepositDetection,
   useHomeBalanceState,
   WalletLabel,
 } from '@/widgets/home'
 import { TabBar } from '@/widgets/tab-bar'
-import { WalletHome } from '@/widgets/wallet-home'
+import { FeeFuel, WalletHome } from '@/widgets/wallet-home'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import PullToRefresh from 'react-simple-pull-to-refresh'
 
@@ -32,7 +29,7 @@ export function HomePage() {
   const [isFetching, setIsFetching] = useState(true)
   const isFirstLoad = isFetching && !hasCache
   const { entry, loaded } = useWalletSetupEntry(wallet.address)
-  const { isEmpty, needsTrx, minTrx } = useHomeBalanceState(wallet)
+  const { isEmpty } = useHomeBalanceState(wallet)
 
   useDepositDetection(wallet, entry?.origin, loaded, fetchCount)
 
@@ -65,13 +62,12 @@ export function HomePage() {
           refreshing={isFetching && hasCache}
           // Owner decision: no wallet pill above the balance; the label itself picks the wallet (2+ wallets).
           balanceLabel={<WalletLabel />}
-          // Spec 007: a connected wallet shows which app holds its keys (nothing for in-app wallets).
-          header={<div className="flex justify-center empty:hidden"><WalletKindBadge wallet={wallet} /></div>}
           // Walt ref-04: the setup pill leads, under the balance, above the actions.
           setup={<HomeFinishSetup backupPending={entry?.backup === 'pending'} hasFunds={!isEmpty || isFirstLoad} />}
           notices={(
             <div className="flex flex-col gap-3 empty:hidden [&>section]:!m-0">
-              {feeIsInTrx() && needsTrx && minTrx !== undefined && <TrxNeededNotice minTrx={minTrx} />}
+              {/* No TRX for the fee: the fee-fuel card in its empty state (one component with the OK state on Home). */}
+              <FeeFuel placement="notice" />
               <IncomingRequestBanner />
               <IncomingInvitesBanner />
             </div>

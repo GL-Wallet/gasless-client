@@ -216,6 +216,17 @@ export function WalletSwitcherSheet({ open, onOpenChange, onSelect }: WalletSwit
   )
 }
 
+/** The wallet app's logo at 20 pt (WalletIdentity is 40: scaled, so the mark stays crisp). */
+function LogoBadge({ wallet }: { wallet: Wallet }) {
+  return (
+    <span aria-hidden className="relative size-5 shrink-0 overflow-hidden rounded-full">
+      <span className="absolute left-0 top-0 origin-top-left scale-50">
+        <WalletIdentity wallet={wallet} />
+      </span>
+    </span>
+  )
+}
+
 export interface WalletLabelPickerProps {
   wallets: Wallet[]
   /** The active wallet's id, `kind:address` (see `walletId`). */
@@ -236,9 +247,20 @@ export interface WalletLabelPickerProps {
 export function WalletLabelPicker({ wallets, activeId, onSelect, children, className }: WalletLabelPickerProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  if (wallets.length < 2)
-    return <>{children ?? null}</>
   const active = wallets.find(w => walletId(w) === activeId) ?? wallets[0]
+  const connected = !!active && active.kind !== 'mnemonic'
+  if (wallets.length < 2) {
+    // One connected wallet: its name with the app's logo in a thin-glass pill (no picker).
+    if (connected) {
+      return (
+        <span className={cn('glass--thin inline-flex h-7 max-w-full items-center gap-1.5 rounded-pill pl-1 pr-2.5', className)} data-testid="wallet-kind-badge">
+          <LogoBadge wallet={active} />
+          <span className="max-w-56 truncate">{active.name}</span>
+        </span>
+      )
+    }
+    return <>{children ?? null}</>
+  }
   return (
     <>
       <Tappable
@@ -257,8 +279,17 @@ export function WalletLabelPicker({ wallets, activeId, onSelect, children, class
         )}
         data-testid="wallet-label-picker"
       >
-        <span className="max-w-56 truncate">{active.name}</span>
-        <ChevronDown className="size-4 shrink-0" aria-hidden />
+        {/* A connected wallet: the app's logo before its name, on a thin-glass pill. */}
+        {connected
+          ? (
+              <span className="glass--thin inline-flex h-7 max-w-full items-center gap-1.5 rounded-pill pl-1 pr-2" data-testid="wallet-kind-badge">
+                <LogoBadge wallet={active} />
+                <span className="max-w-56 truncate">{active.name}</span>
+                <ChevronDown className="size-4 shrink-0" aria-hidden />
+              </span>
+            )
+          : <span className="max-w-56 truncate">{active.name}</span>}
+        {!connected && <ChevronDown className="size-4 shrink-0" aria-hidden />}
       </Tappable>
       <WalletSwitcherSheet open={open} onOpenChange={setOpen} onSelect={onSelect} />
     </>
