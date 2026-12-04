@@ -1,5 +1,6 @@
 /**
- * Classes for a TGUI `Section` drawn as one Walt card: radius 16, no shadow,
- * same on iOS and Android. Stack cards in a TGUI `List` with 8 px gaps.
+ * Kept for older call sites: walt.css now draws every TGUI `Section` as a Walt card
+ * (radius 12, section_bg, no shadow, header outside) on iOS and Android alike.
+ * @deprecated Use a bare TGUI `Section` or `InsetSection` from '@/shared/ui/walt'.
  */
-export const CARD_SECTION = '[&>div]:!rounded-2xl [&>div]:!overflow-hidden [&>div>div]:!rounded-2xl [&>div]:!shadow-none'
+export const CARD_SECTION = ''

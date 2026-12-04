@@ -1,0 +1,30 @@
+import type { ReactNode } from 'react'
+import { cn } from '@/shared/lib/utils'
+import { Text, Title } from '@telegram-apps/telegram-ui'
+
+/**
+ * Walt hero (ref-26 referral, ref-16 receive): a centred sticker or icon, a bold title
+ * (28), a subtitle (17) and an actions row. `tone="accent"` is the full-width gradient
+ * band with white text; `tone="plain"` keeps the page background and text colours.
+ */
+export function HeroBlock({ media, title, subtitle, actions, tone = 'plain', className }: {
+  media?: ReactNode
+  title: ReactNode
+  subtitle?: ReactNode
+  /** Usually an ActionPill plus an ActionRound. */
+  actions?: ReactNode
+  tone?: 'plain' | 'accent'
+  className?: string
+}) {
+  const accent = tone === 'accent'
+  return (
+    <div className={cn('flex flex-col items-center px-4 pb-6 pt-4 text-center', accent && 'walt-hero', className)}>
+      {media && <div className="mb-4 flex items-center justify-center">{media}</div>}
+      <Title level="1" weight="1" className={cn('!text-[28px] !leading-[34px]', accent ? '!text-white' : '!text-ds-text')}>{title}</Title>
+      {subtitle && (
+        <Text className={cn('mt-2 block', accent ? '!text-white/85' : '!text-ds-text-secondary')}>{subtitle}</Text>
+      )}
+      {actions && <div className="mt-6 flex w-full items-center gap-3">{actions}</div>}
+    </div>
+  )
+}

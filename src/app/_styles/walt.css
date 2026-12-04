@@ -1,0 +1,145 @@
+/*
+ * Walt layer (docs/design/WALT-SYSTEM.md "Global"). One place for the grouped-list
+ * metrics, so every screen that uses TGUI Section / Cell inherits them on BOTH
+ * platforms (ios and base). TGUI class names are TGUI 2.1.13's (the version is pinned).
+ *
+ *   section root    .tgui-3dfa44f9f78f9a22 (+ base .tgui-8e15431b81f6601e / ios .tgui-97eca24324122dbc)
+ *   header + body   .tgui-db9be63c4fecf79b   (base draws the card HERE, header inside)
+ *   card body       .tgui-4b78bed6e925088e   (ios draws the card here)
+ *   header          .tgui-d0251b46536ac046 (ios .tgui-b7217abb24e8763a, large .tgui-34fd1a25cc171439)
+ *   header text     .tgui-9c200683b316fde6
+ *   footer          .tgui-dbb364e8ced00cc8 (ios .tgui-8c4c6f82ba895475, centred .tgui-8ebba379083b615a)
+ *   cell            .tgui-b8dfba0b5c3d054c (ios .tgui-7b5bccbb645b495f, multiline .tgui-6c49dadccf648a5b)
+ */
+
+:root {
+  --walt-radius: 12px;
+  --walt-inset: 16px;
+  --walt-section-gap: 22px;
+  --walt-header-gap: 6px;
+  --walt-cell-h: 52px;
+  --walt-cell-h-2: 62px;
+  --walt-icon: 30px;
+  --walt-icon-radius: 7px;
+  --walt-avatar: 44px;
+  --walt-button-h: 50px;
+}
+
+/* Section card: inset grouped, radius 12, section_bg, no border or shadow.
+   The header lives OUTSIDE the card on both platforms. */
+.tgui-3dfa44f9f78f9a22 .tgui-db9be63c4fecf79b {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.tgui-3dfa44f9f78f9a22 .tgui-4b78bed6e925088e {
+  background: var(--tgui--section_bg_color);
+  border-radius: var(--walt-radius);
+  overflow: hidden;
+}
+.tgui-3dfa44f9f78f9a22 .tgui-4b78bed6e925088e > :first-child { border-top-left-radius: var(--walt-radius); border-top-right-radius: var(--walt-radius); }
+.tgui-3dfa44f9f78f9a22 .tgui-4b78bed6e925088e > :last-child { border-bottom-left-radius: var(--walt-radius); border-bottom-right-radius: var(--walt-radius); }
+
+/* Section header: 15 pt regular, hint colour, sentence case, inset 16 from the
+   card edge, 6 pt above the card. Never accent (base TGUI paints it link-blue). */
+header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) {
+  color: var(--tgui--section_header_text_color, var(--tgui--hint_color));
+  padding: 0 var(--walt-inset) var(--walt-header-gap);
+}
+header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde6 {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Section footer: 13 pt hint under the card, inset 16 from the card edge. */
+.tgui-dbb364e8ced00cc8:not(.tgui-8ebba379083b615a) {
+  padding: 6px var(--walt-inset) 0;
+  color: var(--tgui--hint_color);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* TGUI List: the gap between grouped sections (Walt 20–24). */
+.tgui-389a43acd684137a > :not(:last-child) {
+  margin-bottom: var(--walt-section-gap);
+}
+
+/* Cell: padding 16, gap 16 on both platforms; one-line 52, two-line 62.
+   (base TGUI uses 24/24, which squeezes amount columns at 360 px.) */
+.tgui-b8dfba0b5c3d054c {
+  gap: 16px;
+  padding: 0 var(--walt-inset);
+  min-height: var(--walt-cell-h);
+  --tgui--cell--middle--padding: 10px 0;
+}
+
+/* Walt wrappers (src/shared/ui/walt). */
+.walt-section-header {
+  padding: 0 var(--walt-inset) var(--walt-header-gap);
+  color: var(--tgui--section_header_text_color, var(--tgui--hint_color));
+}
+.walt-section-footer {
+  padding: 6px var(--walt-inset) 0;
+  color: var(--tgui--hint_color);
+}
+.walt-card {
+  background: var(--tgui--section_bg_color);
+  border-radius: var(--walt-radius);
+  overflow: hidden;
+}
+.walt-settings-icon {
+  width: var(--walt-icon);
+  height: var(--walt-icon);
+  border-radius: var(--walt-icon-radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: #fff;
+}
+.walt-settings-icon > svg { width: 18px; height: 18px; }
+.walt-number {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: var(--tgui--secondary_fill, color-mix(in srgb, var(--tgui--hint_color) 18%, transparent));
+  color: var(--tgui--text_color);
+}
+.walt-pill {
+  height: var(--walt-button-h) !important;
+  border-radius: 9999px !important;
+}
+.walt-pill--white {
+  background: #fff !important;
+  color: #000 !important;
+}
+.walt-round {
+  width: var(--walt-button-h);
+  height: var(--walt-button-h);
+  border-radius: 9999px;
+  flex: none;
+}
+.walt-round--glass { background: rgb(255 255 255 / 0.2); color: #fff; }
+.walt-hero {
+  background: linear-gradient(180deg, var(--tgui--button_color) 0%, color-mix(in oklab, var(--tgui--button_color) 60%, black) 100%);
+  color: #fff;
+}
+.walt-amount {
+  font-size: 56px;
+  line-height: 64px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--tgui--text_color);
+}
+.walt-amount--m { font-size: 34px; line-height: 41px; }
+.walt-amount--l { font-size: 44px; line-height: 52px; }
+.walt-amount__unit { color: var(--tgui--hint_color); }

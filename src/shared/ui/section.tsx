@@ -27,14 +27,14 @@ export function Section({
       {(header || action) && (
         <div className="flex items-end justify-between px-4 pb-1.5">
           {header && (
-            <h2 className="text-footnote font-medium uppercase tracking-wide text-ds-section-header">
+            <h2 className="text-subhead text-ds-text-secondary">
               {header}
             </h2>
           )}
           {action}
         </div>
       )}
-      <div className="overflow-hidden rounded-xl bg-ds-surface shadow-e1 [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:left-4 [&>*+*]:before:right-0 [&>*+*]:before:top-0 [&>*+*]:before:h-px [&>*+*]:before:scale-y-50 [&>*+*]:before:bg-ds-separator [&>*+*]:before:content-['']">
+      <div className="overflow-hidden rounded-xl bg-ds-surface [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:left-4 [&>*+*]:before:right-0 [&>*+*]:before:top-0 [&>*+*]:before:h-px [&>*+*]:before:scale-y-50 [&>*+*]:before:bg-ds-separator [&>*+*]:before:content-['']">
         {children}
       </div>
       {footer && (
@@ -77,7 +77,7 @@ export const Cell = React.forwardRef<HTMLElement, CellProps>(
     )
     const classes = cn(
       'flex w-full items-center gap-3 px-4 text-left',
-      subtitle ? 'min-h-14 py-2' : 'min-h-11 py-2.5',
+      subtitle ? 'min-h-[62px] py-2' : 'min-h-[52px] py-2.5',
       interactive && 'cursor-pointer transition-colors active:bg-ds-fill',
       className,
     )
