@@ -49,6 +49,9 @@ const BackButtonVisibleConfig: Record<ROUTES, boolean> = {
   [ROUTES.PAYMENT_REQUEST]: true,
   [ROUTES.CHECKS]: true,
   [ROUTES.CLAIM_CHECK]: true,
+  [ROUTES.PAY_REQUEST_PARAMS]: true,
+  [ROUTES.CHECKS_NEW]: true,
+  [ROUTES.FIND_BY_USERNAME]: true,
 }
 
 function safeCall(fn: () => void) {

@@ -1,5 +1,5 @@
-import { isFlagOn } from '@/shared/config/flags'
-import { receivePath } from '@/shared/constants/routes'
+import { FLAGS, isFlagOn } from '@/shared/config/flags'
+import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { ModalHeader } from '@/shared/ui/modal-header'
 import { Modal } from '@telegram-apps/telegram-ui'
@@ -50,11 +50,11 @@ export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange
               subtitle={t('hub.receive.fromExchangeFacts', 'Withdraw USDT with the TRC-20 network')}
               onClick={() => go(receivePath('home', { token: 'USDT', tips: 'exchange' }))}
             />,
-            social && (
-              <HubOption key="request" soon icon={<Receipt />} title={t('hub.receive.request', 'Request a specific amount')} subtitle={t('hub.receive.requestFacts', 'Send a link or QR with the amount')} />
+            (social || FLAGS.paymentRequests) && (
+              <HubOption key="request" soon={!FLAGS.paymentRequests} icon={<Receipt />} title={t('hub.receive.request', 'Request a specific amount')} subtitle={t('hub.receive.requestFacts', 'Send a link or QR with the amount')} onClick={() => go(ROUTES.PAYMENT_REQUEST)} />
             ),
-            social && (
-              <HubOption key="claim" soon icon={<Ticket />} title={t('hub.receive.claim', 'Claim a check')} subtitle={t('hub.receive.claimFacts', 'Open a check link someone sent you')} />
+            (social || FLAGS.checks) && (
+              <HubOption key="claim" soon={!FLAGS.checks} icon={<Ticket />} title={t('hub.receive.claim', 'Claim a check')} subtitle={t('hub.receive.claimFacts', 'Open a check link someone sent you')} onClick={() => go(ROUTES.CLAIM_CHECK)} />
             ),
           ]}
         </HubSection>

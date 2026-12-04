@@ -45,6 +45,8 @@ export const FLAGS = {
   addressBook: SOCIAL || on(import.meta.env.VITE_FF_ADDRESS_BOOK),
   sendToUsername: SOCIAL || on(import.meta.env.VITE_FF_SEND_TO_USERNAME),
   checks: SOCIAL || on(import.meta.env.VITE_FF_CHECKS),
+  /** "Remind me monthly" after paying a request. Off even with the umbrella: needs its own spec (bot reminders). */
+  payReminders: on(import.meta.env.VITE_FF_PAY_REMINDERS),
 } as const
 
 export type FeatureFlag = keyof typeof FLAGS

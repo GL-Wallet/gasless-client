@@ -40,8 +40,12 @@ export enum ROUTES {
 
   // Social payments prototype (feature-flagged)
   PAYMENT_REQUEST = '/request',
+  /** Pay an incoming payment request (checkout sheet). */
+  PAY_REQUEST_PARAMS = '/request/:id',
   CHECKS = '/checks',
+  CHECKS_NEW = '/checks/new',
   CLAIM_CHECK = '/claim',
+  FIND_BY_USERNAME = '/find-by-username',
 }
 
 export type ReceiveSource = 'home' | 'empty_state' | 'asset'

@@ -13,7 +13,10 @@ import { AppSettingsPage } from '@/pages/(app)/(settings)/AppSettingsPage'
 import { HomePage } from '@/pages/(app)/HomePage'
 import { ChecksPage } from '@/pages/(social)/ChecksPage'
 import { ClaimCheckPage } from '@/pages/(social)/ClaimCheckPage'
+import { CreateCheckPage } from '@/pages/(social)/CreateCheckPage'
+import { FindByUsernamePage } from '@/pages/(social)/FindByUsernamePage'
 import { PaymentRequestPage } from '@/pages/(social)/PaymentRequestPage'
+import { PayRequestPage } from '@/pages/(social)/PayRequestPage'
 import { BackupMnemonic } from '@/pages/(wallet)/(backup)/BackupMnemonic'
 import { BackupPrivateKey } from '@/pages/(wallet)/(backup)/BackupPrivateKey'
 import { TransactionInProgress } from '@/pages/(wallet)/(transaction)/TransactionInProgress'
@@ -175,10 +178,28 @@ export function Routes() {
             component={withWallet(PaymentRequestPage, ROUTES.WALLET_SETUP)}
           />
         )}
+        {FLAGS.paymentRequests && (
+          <Route
+            path={ROUTES.PAY_REQUEST_PARAMS}
+            component={withWallet(PayRequestPage, ROUTES.WALLET_SETUP)}
+          />
+        )}
         {FLAGS.checks && (
           <Route
             path={ROUTES.CHECKS}
             component={withWallet(ChecksPage, ROUTES.WALLET_SETUP)}
+          />
+        )}
+        {FLAGS.checks && (
+          <Route
+            path={ROUTES.CHECKS_NEW}
+            component={withWallet(CreateCheckPage, ROUTES.WALLET_SETUP)}
+          />
+        )}
+        {FLAGS.sendToUsername && (
+          <Route
+            path={ROUTES.FIND_BY_USERNAME}
+            component={withWallet(FindByUsernamePage, ROUTES.WALLET_SETUP)}
           />
         )}
         {FLAGS.checks && (
