@@ -17,25 +17,14 @@ export interface SendSummary {
 }
 
 /**
- * The usual network fee for one USDT TRC-20 transfer when the sender has no
- * energy, for the SAME kind of recipient (owner 2026-12-04: real numbers):
- * energy x the energy price + bandwidth.
- * - Energy: ~64,285 to a wallet that already holds USDT, ~130,285 to one that
- *   holds none (the contract writes a new storage slot). TRON "Resource model",
- *   developers.tron.network, and tronscan.org/#/data/resource.
- * - Energy price: 100 sun (chain parameter getEnergyFee, since the 2024
- *   proposal; /wallet/getchainparameters).
- * - Bandwidth: ~345 bytes burnt at 1,000 sun = 0.345 TRX.
- * Active: 6.43 + 0.345 ≈ 6.8 TRX. New: 13.03 + 0.345 ≈ 13.4 TRX.
+ * The usual fee for this send: the plain TRON network fee from /fees/range
+ * (chain parameters, computed by the backend) for the SAME kind of recipient:
+ * networkMinFee to an active one, networkMaxFee to a new one. Undefined when an
+ * older backend sends none: then nothing is claimed.
  */
-export const USDT_ENERGY_ACTIVE = 64_285
-export const USDT_ENERGY_NEW = 130_285
-export const ENERGY_PRICE_SUN = 100
-export const BANDWIDTH_BURN_TRX = 0.345
-
-export function usualUsdtFeeTrx(newRecipient: boolean): number {
-  const energy = newRecipient ? USDT_ENERGY_NEW : USDT_ENERGY_ACTIVE
-  return Math.round((energy * ENERGY_PRICE_SUN / 1e6 + BANDWIDTH_BURN_TRX) * 100) / 100
+export function usualUsdtFeeTrx(range: { networkMinFee?: number, networkMaxFee?: number } | undefined, newRecipient: boolean): number | undefined {
+  const usual = newRecipient ? range?.networkMaxFee : range?.networkMinFee
+  return usual !== undefined && Number.isFinite(usual) && usual > 0 ? usual : undefined
 }
 
 /**
@@ -48,14 +37,14 @@ export function isNewUsdtRecipient(relayFee: number | undefined, minFee: number 
 }
 
 /**
- * "You saved ≈ $X" for a confirmed USDT send: the usual fee for this kind of
- * recipient minus ours, in USD. Undefined when the fee or the TRX price is
- * unknown, or there is no saving.
+ * "You saved ≈ $X" for a confirmed USDT send: the usual fee minus ours, in USD.
+ * Undefined when the fee, the usual fee or the TRX price is unknown, or when the
+ * usual fee is not above ours (an old backend echoing its own fee).
  */
-export function feeSavingUsd(fee: number | undefined, usdPerTrx: number | undefined, newRecipient = false): number | undefined {
-  if (fee === undefined || !Number.isFinite(fee) || fee < 0 || !usdPerTrx || usdPerTrx <= 0)
+export function feeSavingUsd(fee: number | undefined, usdPerTrx: number | undefined, usual: number | undefined): number | undefined {
+  if (fee === undefined || !Number.isFinite(fee) || fee < 0 || !usdPerTrx || usdPerTrx <= 0 || usual === undefined || usual <= fee)
     return undefined
-  const saved = (usualUsdtFeeTrx(newRecipient) - fee) * usdPerTrx
+  const saved = (usual - fee) * usdPerTrx
   return saved >= 0.01 ? Math.round(saved * 100) / 100 : undefined
 }
 

@@ -17,14 +17,14 @@ describe('smart paste', () => {
 })
 
 describe('you saved', () => {
-  it('compares with the usual fee for the same kind of recipient', () => {
-    // 64,285 / 130,285 energy at 100 sun + 0.345 TRX bandwidth.
-    expect(usualUsdtFeeTrx(false)).toBe(6.77)
-    expect(usualUsdtFeeTrx(true)).toBe(13.37)
-    // Active: 6.77 - 3.2 = 3.57 TRX at $0.2755 = $0.98
-    expect(feeSavingUsd(3.2, 0.2755)).toBe(0.98)
-    // New: 13.37 - 6.2 = 7.17 TRX at $0.2755 = $1.98
-    expect(feeSavingUsd(6.2, 0.2755, true)).toBe(1.98)
+  const range = { networkMinFee: 6.8, networkMaxFee: 13.3 }
+  it('compares with the network fee for the same kind of recipient', () => {
+    expect(usualUsdtFeeTrx(range, false)).toBe(6.8)
+    expect(usualUsdtFeeTrx(range, true)).toBe(13.3)
+    // Active: 6.8 - 3.2 = 3.6 TRX at $0.2755 = $0.99
+    expect(feeSavingUsd(3.2, 0.2755, usualUsdtFeeTrx(range, false))).toBe(0.99)
+    // New: 13.3 - 6.2 = 7.1 TRX at $0.2755 = $1.96
+    expect(feeSavingUsd(6.2, 0.2755, usualUsdtFeeTrx(range, true))).toBe(1.96)
   })
   it('reads the recipient type from the relay fee', () => {
     expect(isNewUsdtRecipient(2.85, 2.85)).toBe(false)
@@ -32,9 +32,12 @@ describe('you saved', () => {
     expect(isNewUsdtRecipient(undefined, 2.85)).toBe(false)
     expect(isNewUsdtRecipient(5.7, undefined)).toBe(false)
   })
-  it('hides when the fee or price is unknown or nothing is saved', () => {
-    expect(feeSavingUsd(undefined, 0.27)).toBeUndefined()
-    expect(feeSavingUsd(3, undefined)).toBeUndefined()
-    expect(feeSavingUsd(7, 0.27)).toBeUndefined()
+  it('claims nothing without a network fee, at or under ours, or without a price', () => {
+    expect(usualUsdtFeeTrx(undefined, false)).toBeUndefined()
+    expect(usualUsdtFeeTrx({}, true)).toBeUndefined()
+    expect(feeSavingUsd(3.2, 0.27, undefined)).toBeUndefined()
+    expect(feeSavingUsd(3.2, 0.27, 3.2)).toBeUndefined()
+    expect(feeSavingUsd(undefined, 0.27, 6.8)).toBeUndefined()
+    expect(feeSavingUsd(3, undefined, 6.8)).toBeUndefined()
   })
 })
