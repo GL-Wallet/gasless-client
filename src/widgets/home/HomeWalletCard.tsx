@@ -1,5 +1,6 @@
 import type { PropsWithClassname } from '@/shared/types/react'
 import { useWallet } from '@/entities/wallet'
+import { WalletKindBadge } from '@/features/wallet-connect'
 import { ROUTES } from '@/shared/constants/routes'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -34,9 +35,12 @@ export function HomeWalletCard({
       )}
     >
       <div className="flex items-center justify-between">
-        <p className="dark:text-muted-foreground">
-          {truncateString(wallet.address, 12)}
-        </p>
+        <div className="flex items-center gap-2 min-w-0">
+          <p className="dark:text-muted-foreground">
+            {truncateString(wallet.address, 12)}
+          </p>
+          <WalletKindBadge wallet={wallet} />
+        </div>
         <div className="flex items-center gap-3">
           <CopyToClipboard value={wallet.address} />
           <button

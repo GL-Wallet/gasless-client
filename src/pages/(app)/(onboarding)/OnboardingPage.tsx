@@ -3,6 +3,7 @@ import { useWallet } from '@/entities/wallet'
 import { useWalletSetupActions } from '@/features/wallet-setup'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
+import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { Button } from '@/shared/ui/button'
 import { Fuel, KeyRound, Wallet } from 'lucide-react'
 import { useEffect } from 'react'
@@ -36,6 +37,14 @@ export function OnboardingPage() {
   const onImport = () => {
     finish()
     void handleImport()
+  }
+
+  // Spec 007: use your own wallet (TronLink, WalletConnect...). Outside
+  // Telegram this is the only way in: no mnemonic is ever stored on the web.
+  const telegram = isTelegramRuntime()
+  const onConnect = () => {
+    finish()
+    navigate(`${ROUTES.CONNECT_WALLET}?entry=onboarding`)
   }
 
   // Someone who already has a wallet only needs to get past this screen.
@@ -97,21 +106,36 @@ export function OnboardingPage() {
                 {t('onBoarding.value.button.continue')}
               </Button>
             )
-          : (
-              <>
-                <Button className="w-full" onClick={onCreate} disabled={isBusy}>
-                  {t('onBoarding.value.button.create')}
+          : telegram
+            ? (
+                <>
+                  <Button className="w-full" onClick={onCreate} disabled={isBusy}>
+                    {t('onBoarding.value.button.create')}
+                  </Button>
+                  <Button
+                    className="w-full"
+                    variant="ghost"
+                    onClick={onImport}
+                    disabled={isBusy}
+                  >
+                    {t('onBoarding.value.button.import')}
+                  </Button>
+                  <Button
+                    className="w-full"
+                    variant="ghost"
+                    onClick={onConnect}
+                    disabled={isBusy}
+                    data-testid="onboarding-connect"
+                  >
+                    {t('ownWallet.entry.connect', { defaultValue: 'Connect your wallet (TronLink, WalletConnect)' })}
+                  </Button>
+                </>
+              )
+            : (
+                <Button className="w-full" onClick={onConnect} data-testid="onboarding-connect">
+                  {t('ownWallet.entry.connectPrimary', { defaultValue: 'Connect your wallet' })}
                 </Button>
-                <Button
-                  className="w-full"
-                  variant="ghost"
-                  onClick={onImport}
-                  disabled={isBusy}
-                >
-                  {t('onBoarding.value.button.import')}
-                </Button>
-              </>
-            )}
+              )}
       </div>
     </div>
   )

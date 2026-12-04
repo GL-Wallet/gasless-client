@@ -1,6 +1,6 @@
 /* eslint-disable react/no-nested-component-definitions */
 import type { Wallet } from '@/entities/wallet'
-import { useWalletStore } from '@/entities/wallet'
+import { isExternalWallet, useWalletStore } from '@/entities/wallet'
 import { cn } from '@/shared/lib/utils'
 import AnimatedShinyText from '@/shared/magicui/animated-shiny-text'
 
@@ -15,7 +15,7 @@ import {
   DrawerTrigger,
 } from '@/shared/ui/drawer'
 import { Separator } from '@/shared/ui/separator'
-import { Check, ChevronDown, Wallet2, X } from 'lucide-react'
+import { Check, ChevronDown, Link2, Wallet2, X } from 'lucide-react'
 import React, { memo, useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -117,6 +117,7 @@ function WalletItem({
   isLast: boolean
   onClick: () => void
 }) {
+  const { t } = useTranslation()
   return (
     <>
       <div
@@ -125,10 +126,18 @@ function WalletItem({
       >
         <div className="flex items-center space-x-4">
           <Avatar className="flex items-center justify-center bg-secondary">
-            <Wallet2 className="size-5" />
+            {isExternalWallet(wallet) ? <Link2 className="size-5" /> : <Wallet2 className="size-5" />}
           </Avatar>
 
-          <span>{wallet.name}</span>
+          <div className="flex flex-col">
+            <span>{wallet.name}</span>
+            {/* Spec 007: a connected wallet; its keys are in the wallet app. */}
+            {isExternalWallet(wallet) && (
+              <span className="text-[11px] text-muted-foreground" data-testid="wallet-item-connected">
+                {t('ownWallet.badge.connected', { defaultValue: 'Connected wallet' })}
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="flex space-x-2">

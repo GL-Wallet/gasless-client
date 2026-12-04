@@ -1,4 +1,4 @@
-import { useWallet, useWalletStore } from '@/entities/wallet'
+import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { AppSettingsItems, AppVersion } from '@/features/app-settings'
 
 import { ROUTES } from '@/shared/constants/routes'
@@ -31,7 +31,9 @@ export function AppSettingsPage() {
           variant="outline"
           className="w-full bg-transparent"
         >
-          {t('setting.signOut.button.signOutWallet')}
+          {isExternalWallet(wallet)
+            ? t('ownWallet.settings.disconnect', { defaultValue: 'Disconnect' })
+            : t('setting.signOut.button.signOutWallet')}
           {' '}
           <span className="underline font-fold ml-1">{wallet.name}</span>
         </Button>

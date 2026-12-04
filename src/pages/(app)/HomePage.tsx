@@ -1,9 +1,10 @@
-import { useWallet, useWalletStore } from '@/entities/wallet'
+import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { AppSettingsLink } from '@/features/app-settings'
 import { BatchLink } from '@/features/Batch'
 import { ReferralLink } from '@/features/referral'
 import { WalletAssets } from '@/features/wallet-assets'
 import { useWalletSetupEntry, WalletManagerDrawer } from '@/features/wallet-setup'
+import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { ModeToggle } from '@/shared/ui/mode-toggle'
 import {
   HomeEmptyState,
@@ -57,8 +58,9 @@ export function HomePage() {
           <TrxNeededNotice className="mt-4" minTrx={minTrx} />
         )}
         <MemoizedWalletAssets className="mt-4" />
-        <MemoizedReferralLink className="mt-4" />
-        <MemoizedBatchLink className="mt-2" />
+        {/* Referral needs the Telegram user; batch signs N+1 txs with the in-app key (spec 007). */}
+        {isTelegramRuntime() && <MemoizedReferralLink className="mt-4" />}
+        {!isExternalWallet(wallet) && <MemoizedBatchLink className="mt-2" />}
         <HomeFinishSetup
           className="mt-8"
           backupPending={entry?.backup === 'pending'}

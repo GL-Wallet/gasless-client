@@ -689,5 +689,90 @@
       "enabled": "Notifications are on. The bot will message you.",
       "error": "Could not turn on notifications. Try again."
     }
+  },
+  "ownWallet": {
+    "entry": {
+      "connect": "Connect your wallet (TronLink, WalletConnect)",
+      "connectPrimary": "Connect your wallet"
+    },
+    "switcher": {
+      "connect": {
+        "title": "Connect wallet",
+        "description": "TronLink, Trust Wallet and others. Keys stay in your wallet"
+      }
+    },
+    "badge": {
+      "connected": "Connected wallet",
+      "hint": "Connected wallet: keys stay in the wallet app"
+    },
+    "settings": {
+      "disconnect": "Disconnect"
+    },
+    "error": {
+      "reconnect": "Reconnect your wallet to continue."
+    },
+    "connect": {
+      "title": "Connect your wallet",
+      "reconnectTitle": "Reconnect {{wallet}}",
+      "description": "Send USDT from the wallet you already use. Your keys stay in your wallet: Gasless only asks it to sign.",
+      "detected": "Found in this browser",
+      "connectWith": "Connect {{wallet}}",
+      "approve": "Approve in your wallet…",
+      "preparing": "Preparing…",
+      "wcTitle": "WalletConnect: Trust Wallet, SafePal and others",
+      "wcButton": "Connect with WalletConnect",
+      "wcScan": "Scan with your wallet app (WalletConnect).",
+      "wcReturn": "Approve in the wallet, then come back to this page.",
+      "wcReturnTelegram": "Approve in the wallet, then come back to Telegram. This screen continues by itself.",
+      "copyLink": "Copy connection link",
+      "copyPageLink": "Copy page link",
+      "openInApp": "Open Gasless inside your wallet app",
+      "install": "Other wallets",
+      "openWallet": "Open in {{wallet}}",
+      "getWallet": "Get {{wallet}}",
+      "telegramHint": "The wallet opens Gasless in its own browser. That copy works on its own; come back to Telegram when you are done.",
+      "never": "Gasless will never ask for your recovery phrase or private key.",
+      "tryAgain": "Try again",
+      "signInFailed": "Connected, but sign-in failed. Sending still works.",
+      "error": {
+        "WALLET_REJECTED": "You declined the connection in your wallet.",
+        "WALLET_NOT_CONNECTED": "The wallet did not connect. Unlock it and try again.",
+        "WALLET_UNSUPPORTED": "This connection method is not available.",
+        "WALLET_TIMEOUT": "The wallet did not answer in time.",
+        "WALLET_ERROR": "Could not connect the wallet."
+      }
+    },
+    "sign": {
+      "title_one": "Your wallet will ask you to sign {{count}} transaction",
+      "title_other": "Your wallet will ask you to sign {{count}} transactions",
+      "signOnly": "Only sign. Gasless sends them together; each is valid for about 15 minutes. If a request in your wallet shows different amounts or addresses, reject it.",
+      "never": "Gasless never asks for your recovery phrase, token approvals or account permission changes.",
+      "purpose": {
+        "payment": {
+          "title": "Payment",
+          "hint": "The transfer to the recipient."
+        },
+        "fee": {
+          "title": "Gasless fee",
+          "hint": "Pays for the energy, so you do not burn TRX. Goes to the Gasless fee address."
+        },
+        "exchange": {
+          "title": "Exchange",
+          "hint": "Your USDT goes to Gasless; you get TRX back."
+        },
+        "trx": {
+          "title": "TRX transfer",
+          "hint": "A plain TRX transfer to the recipient."
+        }
+      }
+    },
+    "prompt": {
+      "step": "Request {{step}} of {{total}}",
+      "title": "Confirm in your wallet",
+      "wc": "Open your wallet app to see the request, then come back here.",
+      "wcTelegram": "Open your wallet app to see the request. After signing, come back to Telegram.",
+      "openWallet": "Open wallet",
+      "cancel": "Cancel"
+    }
   }
 }

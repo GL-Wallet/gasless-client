@@ -18,7 +18,8 @@ export function BackupMnemonic() {
   const { t } = useTranslation()
 
   useEffect(() => {
-    if (mnemonic || !passcode)
+    // A connected (external) wallet has no phrase in the app.
+    if (mnemonic || !passcode || !encryptedMnemonic)
       return
 
     const decryptedMnemonic = decrypt(encryptedMnemonic, passcode!)

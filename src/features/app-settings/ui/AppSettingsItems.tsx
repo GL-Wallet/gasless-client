@@ -1,5 +1,7 @@
+import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { useAuth } from '@/kernel/auth'
 import { ROUTES } from '@/shared/constants/routes'
+import { isTelegramRuntime } from '@/shared/lib/runtime'
 
 import { ActionItem } from '@/shared/ui/action-item'
 import { LinkItem } from '@/shared/ui/link-item'
@@ -19,6 +21,8 @@ export function AppSettingsItems() {
   const { isBiometryEnabled, handleSwitchBiometry } = useSettingsItems()
 
   const { authenticate } = useAuth()
+  // A connected wallet has no phrase or key in the app (spec 007).
+  const external = isExternalWallet(useWallet())
 
   const { t } = useTranslation()
 
@@ -36,27 +40,33 @@ export function AppSettingsItems() {
         className="bg-transparent"
       />
 
-      <SwitchItem
-        title={t('setting.useBiometrics')}
-        checked={isBiometryEnabled}
-        onCheckedChange={handleSwitchBiometry}
-        icon={<Fingerprint className="size-5" />}
-        className="bg-transparent"
-      />
+      {isTelegramRuntime() && !external && (
+        <SwitchItem
+          title={t('setting.useBiometrics')}
+          checked={isBiometryEnabled}
+          onCheckedChange={handleSwitchBiometry}
+          icon={<Fingerprint className="size-5" />}
+          className="bg-transparent"
+        />
+      )}
 
-      <ActionItem
-        title={t('setting.backupMnemonic')}
-        onClick={() => authenticate({ redirectTo: ROUTES.BACKUP_MNEMONIC })}
-        icon={<FilePenLine className="size-5" />}
-        className="bg-transparent"
-      />
+      {!external && (
+        <ActionItem
+          title={t('setting.backupMnemonic')}
+          onClick={() => authenticate({ redirectTo: ROUTES.BACKUP_MNEMONIC })}
+          icon={<FilePenLine className="size-5" />}
+          className="bg-transparent"
+        />
+      )}
 
-      <ActionItem
-        title={t('setting.backupPrivateKey')}
-        onClick={() => authenticate({ redirectTo: ROUTES.BACKUP_PRIVATE_KEY })}
-        icon={<KeyRound className="size-5" />}
-        className="bg-transparent"
-      />
+      {!external && (
+        <ActionItem
+          title={t('setting.backupPrivateKey')}
+          onClick={() => authenticate({ redirectTo: ROUTES.BACKUP_PRIVATE_KEY })}
+          icon={<KeyRound className="size-5" />}
+          className="bg-transparent"
+        />
+      )}
 
     </div>
   )
