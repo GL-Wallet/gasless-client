@@ -1,0 +1,533 @@
+{
+ "judge": "A",
+ "round": "r4",
+ "states": [
+  {
+   "state": "01-welcome",
+   "screen": "welcome",
+   "scores": {
+    "clarity": 14,
+    "walt": 13,
+    "native": 8,
+    "hierarchy": 11,
+    "spacing": 8,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 87,
+    "light-android-390": 87,
+    "dark-ios-390": 87,
+    "dark-android-390": 87,
+    "light-ios-360": 88,
+    "light-android-360": 88,
+    "dark-ios-360": 88,
+    "dark-android-360": 88
+   },
+   "top_fixes": [
+    "Close the ~150 pt dead band between the sticker and the title: grow the money-with-wings sticker toward 200 pt and centre the sticker+title block in the space above the CTA (Walt keeps art and headline as one composition).",
+    "Raise the legal line from ~11 pt to Caption 13 pt and drop the bold on 'Terms of Use'/'Privacy Policy' in favour of the white-underline link style; at 11 pt white on mid-blue it reads as fine print.",
+    "Ship the animated sticker (subtle idle loop) and a 160 ms fade-up of title+CTA on first paint; static art makes the hero feel flat next to Walt's sparkle coins."
+   ]
+  },
+  {
+   "state": "02-choose",
+   "screen": "create",
+   "scores": {
+    "clarity": 14,
+    "walt": 13,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 8,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 88,
+    "light-android-390": 88,
+    "dark-ios-390": 88,
+    "dark-android-390": 88,
+    "light-ios-360": 88,
+    "light-android-360": 88,
+    "dark-ios-360": 88,
+    "dark-android-360": 88
+   },
+   "top_fixes": [
+    "iOS: the 'Already have a wallet?' section header is ~11 pt grey and nearly vanishes; use the TGUI Section header at its native size (13 pt uppercase or 15 pt Subheadline) so the secondary path is discoverable.",
+    "Make 'Connect wallet' visibly disabled (dim the whole cell to secondary text colour, drop the link icon tint) instead of only a 'Soon' badge, so it does not look tappable.",
+    "Pull the hero block down ~40 pt or shrink the top gap so the cells sit closer to the MainButton; the lower third is empty on 390x844."
+   ]
+  },
+  {
+   "state": "03-passcode-intro",
+   "screen": "passcode-intro",
+   "scores": {
+    "clarity": 14,
+    "walt": 14,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 7,
+    "states": 9,
+    "copy": 8,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 89,
+    "light-android-390": 89,
+    "dark-ios-390": 89,
+    "dark-android-390": 89,
+    "light-ios-360": 89,
+    "light-android-360": 89,
+    "dark-ios-360": 89,
+    "dark-android-360": 89
+   },
+   "top_fixes": [
+    "Vertically centre the sticker+title+subtitle block (Walt places it at ~45% height); right now it floats in the upper third with a large void above the footnote.",
+    "Raise subtitle contrast: the hint grey on #F2F2F7 / #1C1C1E looks under 4.5:1; use --tg-theme-hint-color only for captions and subtitle_text_color for the body line.",
+    "Animate the lock sticker (closing shackle) on mount; it is the emotional beat of the screen."
+   ]
+  },
+  {
+   "state": "04-passcode-create",
+   "screen": "passcode-set",
+   "scores": {
+    "clarity": 14,
+    "walt": 13,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 7,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 87,
+    "light-android-390": 87,
+    "dark-ios-390": 87,
+    "dark-android-390": 87,
+    "light-ios-360": 87,
+    "light-android-360": 87,
+    "dark-ios-360": 87,
+    "dark-android-360": 87
+   },
+   "top_fixes": [
+    "Remove the ~120 pt empty band between the dots and the keypad: anchor the keypad to the bottom safe area and place the dots ~32 pt above it, or move the title block down; Walt keeps dots close to the title.",
+    "Widen the keypad to the TGUI PinInput spacing (keys ~76 pt, 24 pt gutters) so it spans the width like Walt; the cluster looks small at 390.",
+    "Add a 'Passcode options' (4/6 digits) text link under the dots like Walt, or a step indicator so the user knows confirm comes next."
+   ]
+  },
+  {
+   "state": "05-passcode-mismatch",
+   "screen": "passcode-set",
+   "scores": {
+    "clarity": 14,
+    "walt": 13,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 7,
+    "states": 8,
+    "copy": 7,
+    "a11y": 6,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 85,
+    "light-android-390": 85,
+    "dark-ios-390": 85,
+    "dark-android-390": 85,
+    "light-ios-360": 85,
+    "light-android-360": 85,
+    "dark-ios-360": 85,
+    "dark-android-360": 85
+   },
+   "top_fixes": [
+    "After the shake, clear the dots and swap the red line back to a neutral 'Enter it again' state; six solid red dots read as stuck, not as 'try again'.",
+    "Add haptic notificationOccurred('error') with the shake and keep the error line for 2 s; colour alone (red dots) should not carry the state - the text does, keep it.",
+    "Same layout fix as 04: close the gap between dots and keypad."
+   ]
+  },
+  {
+   "state": "06-biometry",
+   "screen": "face-id",
+   "scores": {
+    "clarity": 14,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 7,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 4,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 85,
+    "light-android-390": 85,
+    "dark-ios-390": 85,
+    "dark-android-390": 85,
+    "light-ios-360": 85,
+    "light-android-360": 85,
+    "dark-ios-360": 85,
+    "dark-android-360": 85
+   },
+   "top_fixes": [
+    "Replace the generic shield with a Face ID / fingerprint sticker per platform; Walt uses the Face ID glyph, and the shield does not say 'biometry'.",
+    "Centre the sticker+title block vertically (it sits at ~30% height with a large void above the buttons).",
+    "Light theme: 'Maybe later' SecondaryButton is a white slab on #F2F2F7; acceptable natively, but verify it uses secondary_bg so it does not look like a card."
+   ]
+  },
+  {
+   "state": "07-seed-hidden",
+   "screen": "seed",
+   "scores": {
+    "clarity": 13,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 10,
+    "spacing": 6,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 83,
+    "light-android-390": 83,
+    "dark-ios-390": 85,
+    "dark-android-390": 85,
+    "light-ios-360": 84,
+    "light-android-360": 84,
+    "dark-ios-360": 85,
+    "dark-android-360": 85
+   },
+   "top_fixes": [
+    "The tips Section is cut mid-row by the MainButton at 390 ('Never share it. Whoever has it owns the'); either move the two tips above the grid as a compact footer or end the scroll content with 16 pt of space so the fold lands between sections.",
+    "Light theme Spoiler looks like dirty static (grey noise on white cells); reduce particle density/opacity or use the surface colour behind it so it reads as Telegram's soft shimmer like in dark.",
+    "Move the 'Tap to reveal' pill so it does not overlap the 9/10 row labels (centre it over a blank gap, or hide the numbers under the spoiler)."
+   ]
+  },
+  {
+   "state": "08-seed-revealed",
+   "screen": "seed",
+   "scores": {
+    "clarity": 14,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 7,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 86,
+    "light-android-390": 86,
+    "dark-ios-390": 86,
+    "dark-android-390": 86,
+    "light-ios-360": 86,
+    "light-android-360": 86,
+    "dark-ios-360": 86,
+    "dark-android-360": 86
+   },
+   "top_fixes": [
+    "Same fold problem: tips Section is cut mid-row by the MainButton at 390; restructure so the fold falls on a section boundary.",
+    "'Copying is off for safety' is ~12 pt hint grey; make it Caption 13 pt and give the lock icon 3:1 contrast.",
+    "Use tabular numerals for the 1-12 indices and right-align them in a fixed 20 pt column so 1-digit and 2-digit rows line up."
+   ]
+  },
+  {
+   "state": "09-seed-later-sheet",
+   "screen": "seed",
+   "scores": {
+    "clarity": 14,
+    "walt": 13,
+    "native": 9,
+    "hierarchy": 10,
+    "spacing": 8,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 4,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 86,
+    "light-android-390": 86,
+    "dark-ios-390": 86,
+    "dark-android-390": 86,
+    "light-ios-360": 86,
+    "light-android-360": 86,
+    "dark-ios-360": 86,
+    "dark-android-360": 86
+   },
+   "top_fixes": [
+    "Add a small warning sticker (e.g. 48 pt warning or paper sticker) above 'Back up later?' and make the title Title-3 weight; the sheet header is under-weighted for a risk decision.",
+    "Make 'Remind me later' a plain text button (bezeled/secondary) so 'Back up now' is the single obvious action; two full-width slabs compete.",
+    "iOS: centre-aligned body with left-aligned buttons edges is fine, but tighten body-to-button spacing to 16 pt (currently ~12)."
+   ]
+  },
+  {
+   "state": "10-seed-check-wrong",
+   "screen": "seed",
+   "scores": {
+    "clarity": 13,
+    "walt": 12,
+    "native": 8,
+    "hierarchy": 10,
+    "spacing": 6,
+    "states": 8,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 83,
+    "light-android-390": 83,
+    "dark-ios-390": 83,
+    "dark-android-390": 83,
+    "light-ios-360": 81,
+    "light-android-360": 81,
+    "dark-ios-360": 81,
+    "dark-android-360": 71
+   },
+   "top_fixes": [
+    "360: the magnifier sticker is clipped at the top edge and 'remember' is truncated to 'rememb...' in a word chip (dark-android-360); a truncated seed word is a real defect - let chips shrink font or use 2 columns/auto width so every word fits.",
+    "Show the wrongly picked word in the active slot (red outline, word visible) instead of '?' so the user sees what they picked; the slot + chip + message currently need three glances.",
+    "Build the word slots from TGUI (Chip/Selectable or Cell in a Section) rather than custom boxes, and reduce the sticker to ~72 pt on this screen so the whole quiz fits 360x740 without scrolling."
+   ]
+  },
+  {
+   "state": "11-seed-check-done",
+   "screen": "seed",
+   "scores": {
+    "clarity": 14,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 6,
+    "states": 9,
+    "copy": 8,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 86,
+    "light-android-390": 86,
+    "dark-ios-390": 86,
+    "dark-android-390": 86,
+    "light-ios-360": 86,
+    "light-android-360": 86,
+    "dark-ios-360": 86,
+    "dark-android-360": 86
+   },
+   "top_fixes": [
+    "The bottom 55% is empty; centre the success block or switch to a Placeholder-style centred result (sticker, title, confirmed words) as in Walt result screens.",
+    "Animate the check sticker with a spring pop and haptic success; this is the reward moment and it is static.",
+    "Drop the redundant green 'All correct. Your phrase is backed up.' line or make it the subtitle; title already says 'Phrase backed up'."
+   ]
+  },
+  {
+   "state": "12a-import-empty",
+   "screen": "import",
+   "scores": {
+    "clarity": 14,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 8,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 87,
+    "light-android-390": 87,
+    "dark-ios-390": 87,
+    "dark-android-390": 87,
+    "light-ios-360": 87,
+    "light-android-360": 87,
+    "dark-ios-360": 87,
+    "dark-android-360": 87
+   },
+   "top_fixes": [
+    "Raise '0 of 12 words' from ~11 pt to Caption 13 pt; it is the main progress cue.",
+    "Give the scan icon a visible label or accessible name and 44 pt hit area; a bare QR-corners glyph next to 'Paste' is ambiguous.",
+    "Move the safety note into the textarea footer (TGUI Section footer) so it sits flush with the field edges instead of floating."
+   ]
+  },
+  {
+   "state": "12b-import-suggestions",
+   "screen": "import",
+   "scores": {
+    "clarity": 14,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 8,
+    "states": 8,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 86,
+    "light-android-390": 86,
+    "dark-ios-390": 86,
+    "dark-android-390": 86,
+    "light-ios-360": 86,
+    "light-android-360": 86,
+    "dark-ios-360": 86,
+    "dark-android-360": 86
+   },
+   "top_fixes": [
+    "Show 3-4 suggestions for a prefix like 'aba' (abandon, ability, able, about...) - one chip looks like an autocomplete bug.",
+    "Style suggestion chips with TGUI Chip (mode outline/elevated) so they read as tappable; white pill on white card area in light mode lacks contrast.",
+    "Same '3 of 12 words' caption size fix as 12a."
+   ]
+  },
+  {
+   "state": "12c-import-unknown-word",
+   "screen": "import",
+   "scores": {
+    "clarity": 14,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 7,
+    "states": 8,
+    "copy": 8,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 86,
+    "light-android-390": 86,
+    "dark-ios-390": 86,
+    "dark-android-390": 86,
+    "light-ios-360": 84,
+    "light-android-360": 86,
+    "dark-ios-360": 84,
+    "dark-android-360": 86
+   },
+   "top_fixes": [
+    "Suggestions for 'abacuz' include 'bacon' and 'about' - rank by edit distance from the typed word (abacus not in list; show closest: 'about','above','absurd') or hide the row on error.",
+    "iOS 360: the last chip 'able' is cut by the right edge with no scroll affordance; add 16 pt end padding or a fade mask so it reads as a horizontal scroller.",
+    "Highlight the bad word inside the textarea (red underline) so the user can find word #3 without counting."
+   ]
+  },
+  {
+   "state": "13-import-ready",
+   "screen": "import",
+   "scores": {
+    "clarity": 14,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 8,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 4
+   },
+   "variant_totals": {
+    "light-ios-390": 86,
+    "light-android-390": 86,
+    "dark-ios-390": 86,
+    "dark-android-390": 86,
+    "light-ios-360": 86,
+    "light-android-360": 86,
+    "dark-ios-360": 86,
+    "dark-android-360": 86
+   },
+   "top_fixes": [
+    "Before 'Import wallet', show the derived TRON address (short form T...xyz) in a Cell so the user can confirm it is the right wallet - a strong trust cue missing here.",
+    "Mask or blur the phrase once 12 valid words are in (tap to show), so it is not left in plain sight on screen.",
+    "'Phrase looks valid.' should be stronger: green check + 'Valid recovery phrase' at Subheadline size; currently tiny."
+   ]
+  },
+  {
+   "state": "14-settings-add-to-home",
+   "screen": "add-to-home",
+   "scores": {
+    "clarity": 13,
+    "walt": 12,
+    "native": 8,
+    "hierarchy": 10,
+    "spacing": 8,
+    "states": 9,
+    "copy": 7,
+    "a11y": 6,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 83,
+    "light-android-390": 83,
+    "dark-ios-390": 83,
+    "dark-android-390": 83,
+    "light-ios-360": 83,
+    "light-android-360": 83,
+    "dark-ios-360": 83,
+    "dark-android-360": 83
+   },
+   "top_fixes": [
+    "Build the promo with TGUI Banner (type section, with before illustration and close) instead of a custom gradient card; the title and subtitle sizes are too close (15 vs 13 pt) - use Headline semibold + Subheadline.",
+    "The sticker crowds the close X and is cropped by the card's right inset; move it lower-right with 16 pt clearance from the X, and make the X a 44 pt target with an aria-label.",
+    "Subtitle white on the lighter left end of the gradient looks below 4.5:1; darken the gradient start or use full white at Subheadline weight."
+   ]
+  },
+  {
+   "state": "15-add-to-home-sheet",
+   "screen": "add-to-home",
+   "scores": {
+    "clarity": 14,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 8,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 87,
+    "light-android-390": 87,
+    "dark-ios-390": 87,
+    "dark-android-390": 87,
+    "light-ios-360": 87,
+    "light-android-360": 87,
+    "dark-ios-360": 87,
+    "dark-android-360": 87
+   },
+   "top_fixes": [
+    "Lean closer to Walt's add-to-home promo: give the sheet a Telegram-blue header area or a phone/home-screen illustration so it does not look like every other white sheet.",
+    "Android: title is centred while TGUI base sheets left-align headers elsewhere (09); pick one per platform consistently.",
+    "Animate the sticker (arrow sliding into the phone) to show the action."
+   ]
+  }
+ ]
+}

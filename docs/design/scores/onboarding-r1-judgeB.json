@@ -1,0 +1,533 @@
+{
+ "judge": "B",
+ "round": "r1",
+ "states": [
+  {
+   "state": "01-welcome",
+   "screen": "welcome",
+   "scores": {
+    "clarity": 14,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 8,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 87,
+    "light-android-390": 87,
+    "dark-ios-390": 87,
+    "dark-android-390": 87,
+    "light-ios-360": 87,
+    "light-android-360": 87,
+    "dark-ios-360": 87,
+    "dark-android-360": 87
+   },
+   "top_fixes": [
+    "Close the ~120pt dead band between the coin cluster and the headline: let coins fill to ~55% of height and bleed off the left/right edges like Walt (one coin partly off-screen each side)",
+    "Make the coins glossy: add specular highlight sweep + 2-3 sparkle stars and a slow float/rotate loop (respect reduced-motion); current flat green/red discs read as clip-art next to Walt",
+    "Add a small Gasless wordmark/logo above the headline (Walt shows 'walt' mark) and raise the legal line to >=13pt with links underlined, not just bold, so it passes 4.5:1 on the lighter bottom gradient"
+   ]
+  },
+  {
+   "state": "02-choose",
+   "screen": "create",
+   "scores": {
+    "clarity": 13,
+    "walt": 11,
+    "native": 8,
+    "hierarchy": 10,
+    "spacing": 6,
+    "states": 8,
+    "copy": 7,
+    "a11y": 5,
+    "delight": 3,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 78,
+    "light-android-390": 77,
+    "dark-ios-390": 78,
+    "dark-android-390": 77,
+    "light-ios-360": 77,
+    "light-android-360": 76,
+    "dark-ios-360": 77,
+    "dark-android-360": 76
+   },
+   "top_fixes": [
+    "Fill the empty top half: replace the 80pt icon tile placeholder with a real sticker (~140pt) and vertically center hero+text in the space above the 'Already have a wallet?' section",
+    "Raise contrast of the disabled 'Connect wallet' row's 'Soon' pill and subtitle (currently ~2:1); keep the row dimmed but make the 'Soon' label 4.5:1 so the meaning is readable",
+    "Android 360: 'Import with recovery phrase' wraps to 2 lines and subtitle to 2 lines; shorten to 'Import a wallet' / '12-word recovery phrase' so cells stay single-line"
+   ]
+  },
+  {
+   "state": "03-passcode-intro",
+   "screen": "passcode-intro",
+   "scores": {
+    "clarity": 14,
+    "walt": 11,
+    "native": 10,
+    "hierarchy": 11,
+    "spacing": 8,
+    "states": 9,
+    "copy": 8,
+    "a11y": 7,
+    "delight": 3,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 86,
+    "light-android-390": 86,
+    "dark-ios-390": 86,
+    "dark-android-390": 86,
+    "light-ios-360": 86,
+    "light-android-360": 86,
+    "dark-ios-360": 86,
+    "dark-android-360": 86
+   },
+   "top_fixes": [
+    "Replace the lock icon tile with an emoji-style sticker (~120-160pt, e.g. safe/lock sticker) as Walt does with the duck+safe; the tile is the main gap",
+    "Move the content block down to optical center (Walt sits at ~45% height); right now hero sits high and leaves a 200pt void above the footnote",
+    "Bump the 'Forgot it?...' footnote from ~11pt to 13pt secondary text and keep it 16pt above the MainButton"
+   ]
+  },
+  {
+   "state": "04-passcode-create",
+   "screen": "passcode-set",
+   "scores": {
+    "clarity": 14,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 8,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 3,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 85,
+    "light-android-390": 85,
+    "dark-ios-390": 85,
+    "dark-android-390": 85,
+    "light-ios-360": 85,
+    "light-android-360": 85,
+    "dark-ios-360": 85,
+    "dark-android-360": 85
+   },
+   "top_fixes": [
+    "Swap the eye-slash icon tile for the 'see-no-evil' style sticker moment (own art, ~100pt) like Walt's keypad screen",
+    "Raise keypad key height to 56-60pt and dock it to the bottom safe area with 8pt gaps; close the ~150pt gap between dots and keypad",
+    "Add a 'Passcode options' (4/6 digits) text link under the dots as Walt does, or drop the subtitle to just '6 digits'"
+   ]
+  },
+  {
+   "state": "05-passcode-mismatch",
+   "screen": "passcode-set",
+   "scores": {
+    "clarity": 12,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 10,
+    "spacing": 7,
+    "states": 8,
+    "copy": 5,
+    "a11y": 7,
+    "delight": 3,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 78,
+    "light-android-390": 78,
+    "dark-ios-390": 78,
+    "dark-android-390": 78,
+    "light-ios-360": 78,
+    "light-android-360": 78,
+    "dark-ios-360": 78,
+    "dark-android-360": 78
+   },
+   "top_fixes": [
+    "Fix the contradiction: title says 'Repeat the passcode' but body says 'Create it again'. On mismatch reset to title 'Create a passcode' with error 'Passcodes didn't match. Try again.' (fits one line, no orphan 'again.')",
+    "After the shake, clear the dots back to empty outlines within ~600ms; six solid red dots read as 'locked/failed', not 'retry'",
+    "Add a haptic (notificationOccurred error) and keep the sticker swapping to a 'worried' variant once real stickers land"
+   ]
+  },
+  {
+   "state": "06-biometry",
+   "screen": "face-id",
+   "scores": {
+    "clarity": 14,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 8,
+    "states": 9,
+    "copy": 4,
+    "a11y": 7,
+    "delight": 4,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 86,
+    "light-android-390": 83,
+    "dark-ios-390": 86,
+    "dark-android-390": 83,
+    "light-ios-360": 86,
+    "light-android-360": 83,
+    "dark-ios-360": 86,
+    "dark-android-360": 83
+   },
+   "top_fixes": [
+    "Android variants say 'Turn on Face ID' and show a Face ID glyph; use 'Turn on fingerprint unlock' / 'biometrics' and a fingerprint icon on Android",
+    "Replace the icon tile with a larger (~140pt) Face ID/fingerprint sticker and center content at ~45% height like Walt",
+    "Stack the buttons Walt-style (primary MainButton full width, 'Maybe later' as SecondaryButton below) instead of side-by-side half-width buttons that truncate on ru/uk"
+   ]
+  },
+  {
+   "state": "07-seed-hidden",
+   "screen": "seed",
+   "scores": {
+    "clarity": 12,
+    "walt": 11,
+    "native": 8,
+    "hierarchy": 10,
+    "spacing": 6,
+    "states": 8,
+    "copy": 7,
+    "a11y": 6,
+    "delight": 4,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 81,
+    "light-android-390": 78,
+    "dark-ios-390": 81,
+    "dark-android-390": 78,
+    "light-ios-360": 78,
+    "light-android-360": 77,
+    "dark-ios-360": 78,
+    "dark-android-360": 77
+   },
+   "top_fixes": [
+    "Keep 'Back up later' and the 'Show the words to continue' hint above the fold on every variant: at 360 and Android-390 they sit under the MainButton strip (hint text is cut). Shrink the reveal card to ~160pt or move 'Back up later' into the SecondaryButton",
+    "Android: the warning list renders as full-bleed white cells with 2-line wrap; use the same inset rounded section as iOS or shorten lines ('Write it on paper, no screenshots')",
+    "Reduce the header: icon tile + 2-line title + 2-line subtitle eats 40% of 360 height; drop the icon tile on this screen or shrink to 56pt"
+   ]
+  },
+  {
+   "state": "08-seed-revealed",
+   "screen": "seed",
+   "scores": {
+    "clarity": 13,
+    "walt": 11,
+    "native": 8,
+    "hierarchy": 11,
+    "spacing": 7,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 4,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 84,
+    "light-android-390": 82,
+    "dark-ios-390": 84,
+    "dark-android-390": 82,
+    "light-ios-360": 82,
+    "light-android-360": 82,
+    "dark-ios-360": 82,
+    "dark-android-360": 82
+   },
+   "top_fixes": [
+    "At 360 and Android-390 the 3 safety bullets are mostly below the fold; collapse them into one 2-line caption under the grid so all key info is visible with the words",
+    "Move 'Hide words' into the grid card footer (right-aligned) to save 40pt and tie it to the card",
+    "Use tabular figures for the 1-12 index and right-align them so 10/11/12 line up with 1-9"
+   ]
+  },
+  {
+   "state": "09-seed-later-sheet",
+   "screen": "seed",
+   "scores": {
+    "clarity": 12,
+    "walt": 10,
+    "native": 7,
+    "hierarchy": 9,
+    "spacing": 7,
+    "states": 8,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 3,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 76,
+    "light-android-390": 75,
+    "dark-ios-390": 76,
+    "dark-android-390": 75,
+    "light-ios-360": 76,
+    "light-android-360": 75,
+    "dark-ios-360": 76,
+    "dark-android-360": 75
+   },
+   "top_fixes": [
+    "Use a real dim scrim (black 40-50%) behind the sheet and give the sheet 12-16pt rounded top corners with a shadow; the current scrim barely tints and the sheet edge blends into the page",
+    "Add a warning sticker/icon (~72pt) above 'Back up later?' and center the body text to match the centered title (title centered, body left-aligned now)",
+    "Shorten body to 2 lines: 'If you lose this phone or Telegram account, the money is gone. We'll remind you on Home.'"
+   ]
+  },
+  {
+   "state": "10-seed-check-wrong",
+   "screen": "seed",
+   "scores": {
+    "clarity": 12,
+    "walt": 10,
+    "native": 8,
+    "hierarchy": 10,
+    "spacing": 6,
+    "states": 8,
+    "copy": 7,
+    "a11y": 6,
+    "delight": 3,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 76,
+    "light-android-390": 76,
+    "dark-ios-390": 76,
+    "dark-android-390": 76,
+    "light-ios-360": 75,
+    "light-android-360": 75,
+    "dark-ios-360": 75,
+    "dark-android-360": 75
+   },
+   "top_fixes": [
+    "Fill or tighten the layout: the bottom 40% is empty; move the chip grid lower/bigger (48pt chips) or anchor 'Show the words again' just above the MainButton",
+    "Make the active slot more obvious than a thin blue border: filled tint + 'Pick word #2' label; raise 'Word #2' labels from ~10pt to 13pt (currently low contrast)",
+    "Shorten the error to fit one line at 360 ('Not word #2. Check your note.') to avoid the orphan 'again.'"
+   ]
+  },
+  {
+   "state": "11-seed-check-done",
+   "screen": "seed",
+   "scores": {
+    "clarity": 12,
+    "walt": 10,
+    "native": 8,
+    "hierarchy": 10,
+    "spacing": 7,
+    "states": 8,
+    "copy": 6,
+    "a11y": 5,
+    "delight": 3,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 74,
+    "light-android-390": 74,
+    "dark-ios-390": 74,
+    "dark-android-390": 74,
+    "light-ios-360": 74,
+    "light-android-360": 74,
+    "dark-ios-360": 74,
+    "dark-android-360": 74
+   },
+   "top_fixes": [
+    "Add a success moment: green check sticker/confetti and title 'Phrase backed up' instead of leaving the quiz on screen",
+    "Rename MainButton 'Confirm' to 'Continue' (already validated); remove the faded leftover chip grid whose text drops to ~2.5:1",
+    "Used chips turning into bare checkmarks look like a bug; hide the grid or keep the word text in used chips"
+   ]
+  },
+  {
+   "state": "12a-import-empty",
+   "screen": "import",
+   "scores": {
+    "clarity": 13,
+    "walt": 10,
+    "native": 8,
+    "hierarchy": 9,
+    "spacing": 7,
+    "states": 7,
+    "copy": 6,
+    "a11y": 6,
+    "delight": 2,
+    "trust": 4
+   },
+   "variant_totals": {
+    "light-ios-390": 62,
+    "light-android-390": 62,
+    "dark-ios-390": 62,
+    "dark-android-390": 62,
+    "light-ios-360": 62,
+    "light-android-360": 62,
+    "dark-ios-360": 62,
+    "dark-android-360": 62
+   },
+   "top_fixes": [
+    "Make the Scan QR button a 44x44pt hit target (harness -10) and give it an aria-label 'Scan QR'",
+    "Remove the helper line that repeats the placeholder; replace with a trust line 'Your phrase stays on this device.' and add a small sticker/illustration above the title like other onboarding steps",
+    "Use the same centered title style as the other onboarding screens (this one is left-aligned large title) or switch all form-like steps to it consistently"
+   ]
+  },
+  {
+   "state": "12b-import-suggestions",
+   "screen": "import",
+   "scores": {
+    "clarity": 13,
+    "walt": 10,
+    "native": 8,
+    "hierarchy": 9,
+    "spacing": 7,
+    "states": 8,
+    "copy": 6,
+    "a11y": 6,
+    "delight": 3,
+    "trust": 4
+   },
+   "variant_totals": {
+    "light-ios-390": 64,
+    "light-android-390": 64,
+    "dark-ios-390": 64,
+    "dark-android-390": 64,
+    "light-ios-360": 64,
+    "light-android-360": 64,
+    "dark-ios-360": 64,
+    "dark-android-360": 64
+   },
+   "top_fixes": [
+    "Make the Scan QR button 44x44pt with a label (harness -10)",
+    "Show up to 3 suggestion chips in a horizontal row attached to the field (like iOS QuickType) instead of one lone chip floating left",
+    "Raise the '3 of 12 words' counter from ~11pt to 13pt and the helper contrast to 4.5:1"
+   ]
+  },
+  {
+   "state": "12c-import-unknown-word",
+   "screen": "import",
+   "scores": {
+    "clarity": 13,
+    "walt": 10,
+    "native": 8,
+    "hierarchy": 9,
+    "spacing": 6,
+    "states": 8,
+    "copy": 6,
+    "a11y": 6,
+    "delight": 2,
+    "trust": 4
+   },
+   "variant_totals": {
+    "light-ios-390": 63,
+    "light-android-390": 63,
+    "dark-ios-390": 63,
+    "dark-android-390": 63,
+    "light-ios-360": 62,
+    "light-android-360": 62,
+    "dark-ios-360": 62,
+    "dark-android-360": 62
+   },
+   "top_fixes": [
+    "Make the Scan QR button 44x44pt with a label (harness -10)",
+    "Highlight the bad word inline (red underline on 'abacuz') and tell the user what to do: 'Word #3 isn't valid. Check the spelling.' (also fits one line at 360)",
+    "Offer nearest-match suggestion chips for the invalid word (e.g. 'abacus'? not in list -> 'about', 'above')"
+   ]
+  },
+  {
+   "state": "13-import-ready",
+   "screen": "import",
+   "scores": {
+    "clarity": 13,
+    "walt": 10,
+    "native": 8,
+    "hierarchy": 9,
+    "spacing": 7,
+    "states": 8,
+    "copy": 6,
+    "a11y": 5,
+    "delight": 3,
+    "trust": 4
+   },
+   "variant_totals": {
+    "light-ios-390": 63,
+    "light-android-390": 63,
+    "dark-ios-390": 63,
+    "dark-android-390": 63,
+    "light-ios-360": 63,
+    "light-android-360": 63,
+    "dark-ios-360": 63,
+    "dark-android-360": 63
+   },
+   "top_fixes": [
+    "Make the Scan QR button 44x44pt with a label (harness -10)",
+    "Green '12 of 12 words' at ~11pt fails contrast on light (and is colour-only); use 13pt with a check icon",
+    "Mask the phrase after paste (show as numbered chips or blur-on-blur) so the full seed isn't sitting in plain text, and hide the now-irrelevant helper line"
+   ]
+  },
+  {
+   "state": "14-settings-add-to-home",
+   "screen": "add-to-home",
+   "scores": {
+    "clarity": 12,
+    "walt": 9,
+    "native": 8,
+    "hierarchy": 9,
+    "spacing": 5,
+    "states": 8,
+    "copy": 7,
+    "a11y": 6,
+    "delight": 3,
+    "trust": 4
+   },
+   "variant_totals": {
+    "light-ios-390": 73,
+    "light-android-390": 71,
+    "dark-ios-390": 73,
+    "dark-android-390": 71,
+    "light-ios-360": 73,
+    "light-android-360": 72,
+    "dark-ios-360": 73,
+    "dark-android-360": 72
+   },
+   "top_fixes": [
+    "Fix content under the floating tab bar: 'Remove Wallet 1' and the footer peek out between/under the tab bar on Android; add bottom padding = tab bar height + 16pt",
+    "Restyle the promo card: put 'Add to Home Screen' as a pill button inside the card and 'Hide' as an x in the corner, instead of a grey full-width 'Hide' cell that reads as disabled (~3:1)",
+    "Use Walt-style multicolour icon tiles per row (security green, language purple, etc.) instead of all-blue tiles so rows are scannable"
+   ]
+  },
+  {
+   "state": "15-add-to-home-sheet",
+   "screen": "add-to-home",
+   "scores": {
+    "clarity": 13,
+    "walt": 9,
+    "native": 7,
+    "hierarchy": 7,
+    "spacing": 5,
+    "states": 8,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 3,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 75,
+    "light-android-390": 71,
+    "dark-ios-390": 75,
+    "dark-android-390": 71,
+    "light-ios-360": 75,
+    "light-android-360": 71,
+    "dark-ios-360": 75,
+    "dark-android-360": 71
+   },
+   "top_fixes": [
+    "Android: sheet title 'Open Gasless in one tap' wraps at half width ('...in one / tap'); let the title span full width (and drop the close-button reserve if none is drawn)",
+    "Match Walt's promo: Telegram-blue gradient sheet with a real-looking home-screen mock and white pill CTA; replace the grey wireframe phone placeholder",
+    "Use a dark 40-50% scrim instead of the white wash over the page, and rewrite body to 2 lines ('Open your wallet straight from the home screen.') to avoid the orphan 'chat.'"
+   ]
+  }
+ ]
+}

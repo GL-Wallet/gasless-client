@@ -1,8 +1,10 @@
 import type { PropsWithClassname } from '@/shared/types/react'
+import { hapticNotify, hapticSelection, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/button'
 import { shuffle } from '@/shared/utils/shuffle'
+import { Button, Chip } from '@telegram-apps/telegram-ui'
 import { Check } from 'lucide-react'
+import { m } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -13,16 +15,20 @@ const WORDS_TO_CHECK = 3
 interface Props {
   seedPhrase: string[]
   onConfirmed: () => void
+  /** Called once, when the last word is right. */
+  onDone?: () => void
 }
 
 /**
  * Asks for WORDS_TO_CHECK words by position ("Select word #3"), in ascending
  * order, from a shuffled grid. A wrong tap shows a hint and changes nothing.
+ * The BottomButton "Confirm" unlocks when all are right.
  */
 export function SeedPhraseConfirmation({
   className,
   seedPhrase,
   onConfirmed,
+  onDone,
 }: PropsWithClassname<Props>) {
   const { t } = useTranslation()
 
@@ -43,6 +49,7 @@ export function SeedPhraseConfirmation({
 
   const [filled, setFilled] = useState<string[]>([])
   const [wrongOption, setWrongOption] = useState<number | null>(null)
+  const [wrongCount, setWrongCount] = useState(0)
 
   const step = filled.length
   const isDone = step === positions.length
@@ -55,88 +62,103 @@ export function SeedPhraseConfirmation({
     if (word === seedPhrase[positions[step]]) {
       setFilled(prev => [...prev, word])
       setWrongOption(null)
+      if (step + 1 === positions.length) {
+        hapticNotify('success')
+        onDone?.()
+      }
+      else {
+        hapticSelection()
+      }
     }
     else {
+      hapticNotify('error')
       setWrongOption(optionIdx)
+      setWrongCount(n => n + 1)
     }
   }
 
+  const confirmLabel = t('onboarding.seed.continue', 'Continue')
+  const isNative = useMainButton({ text: confirmLabel, onClick: onConfirmed, enabled: isDone })
+
   return (
-    <div
-      className={cn('grow w-full flex flex-col justify-between space-y-4', className)}
-    >
-      <div className="space-y-4">
-        <div className="grid grid-cols-3 gap-3">
-          {positions.map((position, idx) => {
-            const word = filled[idx]
-            return (
-              <div
-                key={position}
-                className={cn(
-                  'flex flex-col items-center justify-center rounded-md border px-2 py-2 h-16',
-                  {
-                    'border-green-600': !!word,
-                    'border-dashed border-primary': idx === step,
-                  },
-                )}
-              >
-                <span className="text-xs text-muted-foreground">
-                  {t('wallet.setup.confirmSeedPhrase.slot', {
-                    number: position + 1,
-                  })}
-                </span>
-                <span className="font-medium">{word ?? '—'}</span>
-              </div>
-            )
-          })}
-        </div>
+    <div className={cn('flex w-full flex-col gap-4', className)}>
+      {/* Done: the page shows the result; the words are not shown again. */}
+      <ol className={cn('grid grid-cols-3 gap-2', isDone && 'hidden')} aria-label={t('onboarding.seed.check', 'Words to check')}>
+        {positions.map((position, idx) => {
+          const word = filled[idx]
+          const current = idx === step
+          return (
+            <li
+              key={position}
+              aria-current={current ? 'step' : undefined}
+              className={cn(
+                'flex h-16 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-2',
+                word ? 'border-ds-success bg-ds-surface' : current ? 'border-ds-accent bg-ds-accent-tint' : 'border-transparent bg-ds-surface',
+              )}
+            >
+              <span className="text-footnote text-ds-text-secondary">
+                {t('wallet.setup.confirmSeedPhrase.slot', { number: position + 1 })}
+              </span>
+              <span className={cn('max-w-full truncate text-body font-semibold', word ? 'text-ds-text' : 'text-ds-text-secondary')}>
+                {word ?? (current ? '?' : '…')}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
 
-        <p
-          className={cn('text-center text-sm min-h-10', {
-            'text-destructive': wrongOption !== null,
-            'text-green-600': isDone,
-          })}
-          aria-live="polite"
-        >
-          {isDone
-            ? t('wallet.setup.confirmSeedPhrase.done')
-            : wrongOption !== null
-              ? t('wallet.setup.confirmSeedPhrase.wrong', {
-                  number: currentNumber,
-                })
-              : t('wallet.setup.confirmSeedPhrase.prompt', {
-                  number: currentNumber,
-                })}
-        </p>
+      <p
+        // Done: the page title says it; the line stays for screen readers only.
+        className={cn('min-h-6 text-center text-body', isDone && 'sr-only', wrongOption !== null ? 'text-ds-danger' : isDone ? 'text-ds-success' : 'text-ds-text')}
+        aria-live="polite"
+      >
+        {isDone
+          ? t('wallet.setup.confirmSeedPhrase.done')
+          : wrongOption !== null
+            ? t('onboarding.seed.wrong', { defaultValue: 'Not word #{{number}}. Check your note.', number: currentNumber })
+            : t('wallet.setup.confirmSeedPhrase.prompt', { number: currentNumber })}
+      </p>
 
-        <div className="grid grid-cols-3 gap-2">
-          {options.map(({ word, idx }, optionIdx) => {
-            const isUsed
-              = positions.slice(0, step).includes(idx)
-            return (
-              <button
-                type="button"
-                key={idx}
-                disabled={isUsed || isDone}
-                onClick={() => handlePick(optionIdx)}
-                className={cn(
-                  'text-base h-12 rounded-md border dark:border-neutral-700 dark:bg-secondary/20 px-1 disabled:opacity-40',
-                  {
-                    'border-destructive dark:border-destructive':
-                      wrongOption === optionIdx,
-                  },
-                )}
-              >
-                {isUsed ? <Check className="size-4 mx-auto" /> : word}
-              </button>
-            )
-          })}
-        </div>
-      </div>
+      {isDone
+        ? null
+        : (
+            <div className="grid grid-cols-3 gap-2">
+              {options.map(({ word, idx }, optionIdx) => {
+                const isUsed = positions.slice(0, step).includes(idx)
+                const isWrong = wrongOption === optionIdx
+                return (
+                  <m.div
+                    // A new key per wrong tap replays the shake on the same word.
+                    key={isWrong ? `${idx}-${wrongCount}` : idx}
+                    animate={isWrong ? { x: [0, -6, 5, -3, 0] } : { x: 0 }}
+                    transition={{ duration: 0.32, ease: 'easeOut' }}
+                  >
+                    <Chip
+                      Component="button"
+                      type="button"
+                      mode="elevated"
+                      disabled={isUsed || isDone}
+                      onClick={() => handlePick(optionIdx)}
+                      className={cn(
+                        'h-11 w-full !rounded-xl !bg-ds-surface !px-1 border-[1.5px] shadow-e1 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40 active:opacity-70',
+                        // BIP-39 words run to 8 letters: never ellipsize them.
+                        '[&>*]:!overflow-visible [&>*]:!text-callout [&>*]:!text-ds-text',
+                        isWrong ? '!bg-ds-danger/10 border-ds-danger' : 'border-transparent',
+                      )}
+                    >
+                      {isUsed ? <Check aria-label={word} className="mx-auto size-5 text-ds-success" /> : word}
+                    </Chip>
+                  </m.div>
+                )
+              })}
+            </div>
+          )}
 
-      <Button className="w-full" disabled={!isDone} onClick={onConfirmed}>
-        {t('wallet.setup.confirmSeedPhrase.confirm')}
-      </Button>
+      {!isNative && (
+        <Button mode="filled" size="l" stretched className="!flex-none" disabled={!isDone} onClick={onConfirmed}>
+          {confirmLabel}
+        </Button>
+      )}
     </div>
   )
 }

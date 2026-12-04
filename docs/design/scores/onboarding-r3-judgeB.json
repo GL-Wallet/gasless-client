@@ -1,0 +1,533 @@
+{
+ "judge": "B",
+ "round": "r3",
+ "states": [
+  {
+   "state": "01-welcome",
+   "screen": "welcome",
+   "scores": {
+    "clarity": 14,
+    "walt": 11,
+    "native": 8,
+    "hierarchy": 11,
+    "spacing": 7,
+    "states": 8,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 4
+   },
+   "variant_totals": {
+    "light-ios-390": 82,
+    "light-android-390": 82,
+    "dark-ios-390": 82,
+    "dark-android-390": 82,
+    "light-ios-360": 83,
+    "light-android-360": 83,
+    "dark-ios-360": 83,
+    "dark-android-360": 83
+   },
+   "top_fixes": [
+    "Close the ~45% dead band between the sticker and the title: move the sticker down so sticker+title+subtitle sit as one group centred in the space above the CTA (Walt keeps the hero art filling the upper 2/3 and the headline just above the button).",
+    "Swap the single banknote sticker for the owner-requested glossy coin cluster (3-5 tilted, partially off-canvas USDT/TRX coins with specular glints) so the hero reads as the Walt family without copying Walt art.",
+    "Invert the gradient so it lightens toward the bottom (Walt: deep blue top -> lighter blue behind the white pill); the current darkening to ~#2077C0 at the bottom makes the white pill and legal text feel heavy and lowers subtitle contrast to ~4.3:1."
+   ]
+  },
+  {
+   "state": "02-choose",
+   "screen": "create",
+   "scores": {
+    "clarity": 13,
+    "walt": 12,
+    "native": 8,
+    "hierarchy": 10,
+    "spacing": 7,
+    "states": 8,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 4
+   },
+   "variant_totals": {
+    "light-ios-390": 82,
+    "light-android-390": 81,
+    "dark-ios-390": 82,
+    "dark-android-390": 81,
+    "light-ios-360": 82,
+    "light-android-360": 81,
+    "dark-ios-360": 82,
+    "dark-android-360": 81
+   },
+   "top_fixes": [
+    "Fill or reduce the large empty area between the Import/Connect section and the MainButton: vertically centre the Placeholder+Section group, or add a Section footer ('Import works with any TRON wallet's 12 words') so the page does not look unfinished.",
+    "Raise the 'Soon' badge contrast (grey on grey ~3:1) and make the Connect wallet cell visually disabled (muted title, no chevron) so it is not mistaken for a tappable path.",
+    "Use one subtitle string length that fits one line at 390 ('Keep your keys in another wallet' wraps to two lines on Android 390 and both 360) to keep cell heights equal."
+   ]
+  },
+  {
+   "state": "03-passcode-intro",
+   "screen": "passcode-intro",
+   "scores": {
+    "clarity": 14,
+    "walt": 13,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 6,
+    "states": 8,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 85,
+    "light-android-390": 85,
+    "dark-ios-390": 85,
+    "dark-android-390": 85,
+    "light-ios-360": 86,
+    "light-android-360": 86,
+    "dark-ios-360": 86,
+    "dark-android-360": 86
+   },
+   "top_fixes": [
+    "Centre the sticker+title+description block vertically in the free area (Walt passcode intro sits at ~45-55% height); now it hugs the top third and leaves ~40% empty above the footer note.",
+    "Bring the 'Forgot it?' footer up to sit 16-24 pt above the MainButton as a Section footer style Caption, and keep it to one line ('Forgot it? Restore with your recovery phrase.').",
+    "Replace the static padlock with the planned animated sticker; consider a lock+keypad composition (Walt pairs the mascot with **** boxes) to explain the action at a glance."
+   ]
+  },
+  {
+   "state": "04-passcode-create",
+   "screen": "passcode-set",
+   "scores": {
+    "clarity": 14,
+    "walt": 11,
+    "native": 8,
+    "hierarchy": 11,
+    "spacing": 7,
+    "states": 8,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 85,
+    "light-android-390": 83,
+    "dark-ios-390": 85,
+    "dark-android-390": 83,
+    "light-ios-360": 85,
+    "light-android-360": 83,
+    "dark-ios-360": 85,
+    "dark-android-360": 83
+   },
+   "top_fixes": [
+    "Give keys visible key shapes like Walt/TGUI iOS keypad (rounded filled tiles or 72pt circles with secondary_bg_color) and letters under digits; bare digits on Android read as text, not buttons.",
+    "Android: the keypad rows are compressed (row pitch ~52pt vs ~68pt on iOS) and float in the middle; anchor the keypad to the bottom safe area and use the same row height on both platforms.",
+    "Add a 'Passcode options' link (4 or 6 digits) under the dots as Walt does, and reduce the gap between dots and keypad so the screen reads as one unit."
+   ]
+  },
+  {
+   "state": "05-passcode-mismatch",
+   "screen": "passcode-set",
+   "scores": {
+    "clarity": 13,
+    "walt": 11,
+    "native": 8,
+    "hierarchy": 11,
+    "spacing": 7,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 85,
+    "light-android-390": 83,
+    "dark-ios-390": 85,
+    "dark-android-390": 83,
+    "light-ios-360": 85,
+    "light-android-360": 83,
+    "dark-ios-360": 85,
+    "dark-android-360": 83
+   },
+   "top_fixes": [
+    "After the shake, clear the dots back to empty and swap the subtitle to the error text in place (keep the title 'Create a passcode' and restart step 1) so the user knows whether they are re-creating or re-confirming.",
+    "Same keypad fixes as 04: visible key tiles, identical row pitch on Android, keypad anchored to the bottom.",
+    "Pair the red dots with a haptic error (notificationOccurred('error')) and a short shake; red-only dots are colour-only meaning, the text label must stay visible until the next digit."
+   ]
+  },
+  {
+   "state": "06-biometry",
+   "screen": "face-id",
+   "scores": {
+    "clarity": 14,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 11,
+    "spacing": 6,
+    "states": 8,
+    "copy": 8,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 85,
+    "light-android-390": 85,
+    "dark-ios-390": 85,
+    "dark-android-390": 85,
+    "light-ios-360": 86,
+    "light-android-360": 86,
+    "dark-ios-360": 86,
+    "dark-android-360": 86
+   },
+   "top_fixes": [
+    "Centre the hero block vertically (now top-third with ~45% void above the buttons), matching Walt's Face ID screen layout.",
+    "Use a platform-specific glyph/sticker: Face ID frame on iOS, fingerprint on Android, instead of a generic shield that does not say 'biometrics'.",
+    "Ship the animated sticker; the static shield is the weakest illustration in the flow."
+   ]
+  },
+  {
+   "state": "07-seed-hidden",
+   "screen": "seed",
+   "scores": {
+    "clarity": 13,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 10,
+    "spacing": 5,
+    "states": 9,
+    "copy": 7,
+    "a11y": 6,
+    "delight": 6,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 84,
+    "light-android-390": 82,
+    "dark-ios-390": 84,
+    "dark-android-390": 82,
+    "light-ios-360": 83,
+    "light-android-360": 83,
+    "dark-ios-360": 83,
+    "dark-android-360": 83
+   },
+   "top_fixes": [
+    "The 'Write it on paper, in this order.' tip cell is sliced by the MainButton bar at 390 (Android shows only a white sliver); either move the tip above the grid as a Section footer or reserve bottom padding equal to the button stack height so the last item is never half-visible at rest.",
+    "At 360 the spoiler grid runs under the button stack (row 6 cut); tighten the hero (sticker 64pt, two-line subtitle) so all 12 slots fit above the fold on 360x740.",
+    "Raise contrast of the slot numbers inside the spoiler (they sit under particle noise at ~2:1) or hide numbers too, so the hidden grid looks intentional rather than dirty."
+   ]
+  },
+  {
+   "state": "08-seed-revealed",
+   "screen": "seed",
+   "scores": {
+    "clarity": 14,
+    "walt": 12,
+    "native": 9,
+    "hierarchy": 10,
+    "spacing": 5,
+    "states": 9,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 86,
+    "light-android-390": 84,
+    "dark-ios-390": 86,
+    "dark-android-390": 84,
+    "light-ios-360": 84,
+    "light-android-360": 83,
+    "dark-ios-360": 84,
+    "dark-android-360": 83
+   },
+   "top_fixes": [
+    "At 360 (esp. Android) word row 6 is cut by the button stack and the tip cell is hidden: shrink the hero or the word chips (40pt rows) so all 12 words are fully visible without scrolling - users must not miss words 6 and 12.",
+    "Raise word-number contrast (light grey ~3:1 on white chips) to at least 4.5:1; numbers carry the order meaning.",
+    "Give 'Copying is off for safety' and 'Hide words' more separation (split into left Caption and right link, or put 'Hide words' as a tappable cell) - at 390 they read as one sentence."
+   ]
+  },
+  {
+   "state": "09-seed-later-sheet",
+   "screen": "seed",
+   "scores": {
+    "clarity": 11,
+    "walt": 12,
+    "native": 7,
+    "hierarchy": 8,
+    "spacing": 6,
+    "states": 7,
+    "copy": 7,
+    "a11y": 6,
+    "delight": 3,
+    "trust": 4
+   },
+   "variant_totals": {
+    "light-ios-390": 83,
+    "light-android-390": 82,
+    "dark-ios-390": 83,
+    "dark-android-390": 82,
+    "light-ios-360": 71,
+    "light-android-360": 71,
+    "dark-ios-360": 71,
+    "dark-android-360": 71
+   },
+   "top_fixes": [
+    "Bug at 360 (all four variants): the spoiler's 'Tap to reveal' pill renders above the Modal and covers the sheet title ('Back up la...'). Hide/blur page content behind the modal or drop the pill's z-index below the Modal overlay.",
+    "Make the sheet title a proper ModalHeader (Headline weight 17pt, centred on iOS) with a close control; at present it is small and reads like body text.",
+    "Add a warning sticker (e.g. warning/hourglass) above the body text and make the body 2 lines max ('If you lose this phone before backing up, the money is gone.') - Walt sheets are illustration + short line + buttons."
+   ]
+  },
+  {
+   "state": "10-seed-check-wrong",
+   "screen": "seed",
+   "scores": {
+    "clarity": 12,
+    "walt": 11,
+    "native": 8,
+    "hierarchy": 10,
+    "spacing": 6,
+    "states": 8,
+    "copy": 6,
+    "a11y": 7,
+    "delight": 4,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 77,
+    "light-android-390": 77,
+    "dark-ios-390": 77,
+    "dark-android-390": 77,
+    "light-ios-360": 78,
+    "light-android-360": 78,
+    "dark-ios-360": 78,
+    "dark-android-360": 78
+   },
+   "top_fixes": [
+    "Rewrite the error as a full instruction: 'That's not word #1. Check your paper and try again.' and shake/haptic the wrong chip; 'Not word #1. Check your note.' is terse and 'note' is vague.",
+    "Fill the bottom half: move the word grid down/centre or add the step sticker at top (Placeholder) so the page is not top-loaded with 45% void above Continue.",
+    "Make the active slot state stronger than a light-blue box (e.g. accent outline + 'Word #1' title in accent) and use TGUI Chip mode for the word grid consistently with the slots."
+   ]
+  },
+  {
+   "state": "11-seed-check-done",
+   "screen": "seed",
+   "scores": {
+    "clarity": 13,
+    "walt": 10,
+    "native": 7,
+    "hierarchy": 9,
+    "spacing": 5,
+    "states": 8,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 4,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 75,
+    "light-android-390": 75,
+    "dark-ios-390": 75,
+    "dark-android-390": 75,
+    "light-ios-360": 76,
+    "light-android-360": 76,
+    "dark-ios-360": 76,
+    "dark-android-360": 76
+   },
+   "top_fixes": [
+    "Rebuild as a TGUI Placeholder result screen: large success sticker centred (party popper / check), title 'Phrase backed up', description below - the current order (text, then a custom green circle) is inverted and top-heavy with ~55% empty space.",
+    "Drop or shrink the three green word boxes (they re-expose seed words on a success screen); a single line 'Words #1, #2, #11 confirmed' is enough and safer.",
+    "Replace the custom green circle checkmark with the sticker slot plus a spring-in animation (Walt result pattern)."
+   ]
+  },
+  {
+   "state": "12a-import-empty",
+   "screen": "import",
+   "scores": {
+    "clarity": 13,
+    "walt": 11,
+    "native": 8,
+    "hierarchy": 10,
+    "spacing": 7,
+    "states": 8,
+    "copy": 7,
+    "a11y": 6,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 80,
+    "light-android-390": 80,
+    "dark-ios-390": 80,
+    "dark-android-390": 80,
+    "light-ios-360": 81,
+    "light-android-360": 81,
+    "dark-ios-360": 81,
+    "dark-android-360": 81
+   },
+   "top_fixes": [
+    "Raise the counter '0 of 12 words' and placeholder contrast (tiny grey Caption ~3.5:1) and make the counter 13pt; it is the main progress cue.",
+    "Use TGUI Textarea inside a Section with the hint as Section footer (16pt inset, 8pt gap) instead of a custom card + loose paragraph; the footer currently hugs the card edge at 15pt and wraps awkwardly.",
+    "Balance the page: reduce the sticker to 64pt or centre the block, so the input sits nearer thumb reach and the 40% void above the MainButton shrinks."
+   ]
+  },
+  {
+   "state": "12b-import-suggestions",
+   "screen": "import",
+   "scores": {
+    "clarity": 13,
+    "walt": 11,
+    "native": 8,
+    "hierarchy": 10,
+    "spacing": 7,
+    "states": 9,
+    "copy": 7,
+    "a11y": 6,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 81,
+    "light-android-390": 81,
+    "dark-ios-390": 81,
+    "dark-android-390": 81,
+    "light-ios-360": 82,
+    "light-android-360": 82,
+    "dark-ios-360": 82,
+    "dark-android-360": 82
+   },
+   "top_fixes": [
+    "Show 3-4 suggestion chips in a HorizontalScroll pinned just above the keyboard (where the thumb is), not a single chip under the card.",
+    "Same counter/footer contrast and Section footer fixes as 12a.",
+    "Add a subtle accent border only while focused and keep it consistent between iOS and Android (Android shows a heavier border)."
+   ]
+  },
+  {
+   "state": "12c-import-unknown-word",
+   "screen": "import",
+   "scores": {
+    "clarity": 12,
+    "walt": 11,
+    "native": 8,
+    "hierarchy": 10,
+    "spacing": 7,
+    "states": 8,
+    "copy": 7,
+    "a11y": 6,
+    "delight": 4,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 78,
+    "light-android-390": 78,
+    "dark-ios-390": 78,
+    "dark-android-390": 78,
+    "light-ios-360": 79,
+    "light-android-360": 79,
+    "dark-ios-360": 79,
+    "dark-android-360": 79
+   },
+   "top_fixes": [
+    "Suggestions for 'abacuz' list 'abandon ability able about', which do not resemble the typed word; rank by edit distance (e.g. 'about', 'abuse', 'abstract') or hide suggestions when the word is invalid, and label them 'Did you mean'.",
+    "Underline/highlight the bad word inside the textarea itself (red text or underline on 'abacuz') so the error is located, not only described below.",
+    "Shorten the error to fit one line at 360: 'Word #3 \u201cabacuz\u201d isn't a valid word.'"
+   ]
+  },
+  {
+   "state": "13-import-ready",
+   "screen": "import",
+   "scores": {
+    "clarity": 14,
+    "walt": 11,
+    "native": 8,
+    "hierarchy": 10,
+    "spacing": 7,
+    "states": 9,
+    "copy": 7,
+    "a11y": 6,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 82,
+    "light-android-390": 82,
+    "dark-ios-390": 82,
+    "dark-android-390": 82,
+    "light-ios-360": 82,
+    "light-android-360": 82,
+    "dark-ios-360": 82,
+    "dark-android-360": 82
+   },
+   "top_fixes": [
+    "Change the success line to plain words ('All 12 words look right.') and raise the small green text contrast (green Caption on light grey ~4:1) to 4.5:1+, or use the default text colour with a green check icon.",
+    "Mask or monospace-grid the 12 words with numbers once complete (like the seed screen) so users can verify order; a wrapped paragraph is hard to check.",
+    "Same Section/Textarea and spacing fixes as 12a."
+   ]
+  },
+  {
+   "state": "14-settings-add-to-home",
+   "screen": "add-to-home",
+   "scores": {
+    "clarity": 13,
+    "walt": 12,
+    "native": 8,
+    "hierarchy": 10,
+    "spacing": 8,
+    "states": 8,
+    "copy": 7,
+    "a11y": 5,
+    "delight": 5,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 81,
+    "light-android-390": 81,
+    "dark-ios-390": 81,
+    "dark-android-390": 81,
+    "light-ios-360": 81,
+    "light-android-360": 81,
+    "dark-ios-360": 81,
+    "dark-android-360": 81
+   },
+   "top_fixes": [
+    "Raise banner subtitle contrast: white 13pt text on Telegram blue (#2AABEE-ish) is ~2.8-3:1; darken the banner gradient (e.g. #1E88E5 -> #1565C0) or make the subtitle 15pt semibold.",
+    "Enlarge and simplify the banner art (current mini phone-grid icon is tiny and fussy at 48pt); use the same sticker as the sheet at 64pt bleeding off the right edge, Walt promo-card style.",
+    "Make the 'Add' pill at least 44pt tall and 72pt wide with the accent text weight matching the MainButton."
+   ]
+  },
+  {
+   "state": "15-add-to-home-sheet",
+   "screen": "add-to-home",
+   "scores": {
+    "clarity": 14,
+    "walt": 10,
+    "native": 9,
+    "hierarchy": 9,
+    "spacing": 7,
+    "states": 8,
+    "copy": 7,
+    "a11y": 7,
+    "delight": 4,
+    "trust": 5
+   },
+   "variant_totals": {
+    "light-ios-390": 80,
+    "light-android-390": 80,
+    "dark-ios-390": 80,
+    "dark-android-390": 80,
+    "light-ios-360": 80,
+    "light-android-360": 80,
+    "dark-ios-360": 80,
+    "dark-android-360": 80
+   },
+   "top_fixes": [
+    "Mirror Walt's promo layout: full-bleed blue sheet with a large home-screen/dock mockup showing the Gasless icon, title 'Open Gasless in one tap' as a big left-aligned Title, then a white pill 'Add to Home Screen'. The current generic white modal with a 64pt icon undersells it.",
+    "Promote the sheet title to Title/Headline-2 size (currently body-sized, same weight as the description) and shorten the body to one line ('Open your wallet straight from the home screen.').",
+    "Add a close (x) in the ModalHeader; 'Not now' alone as text link is easy to miss."
+   ]
+  }
+ ]
+}

@@ -42,4 +42,5 @@ How we know it works: tests, manual steps, metric to watch.
 | 006 | [Test in real Telegram during development](006-real-telegram-dev.md) | in progress | DX |
 | 010 | [Wallet-grade layout, flows and feature IA](010-wallet-ux-redesign.md) | in progress | UX-REVIEW; Walt gap analysis |
 | 011 | [Visual direction: Telegram-native, Telegram animated stickers](011-visual-direction.md) | draft | owner requests 2026-12-04 |
+| 012 | [Onboarding UI redesign](012-ui-onboarding.md) | in progress | UI redesign |
 | 017 | [Preview the UI without a backend or Telegram](017-dx-preview.md) | in review | DX |

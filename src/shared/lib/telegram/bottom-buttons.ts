@@ -13,6 +13,8 @@ export interface BottomButtonParams {
   /** Default true. */
   visible?: boolean
   shine?: boolean
+  /** SecondaryButton only: where it sits next to the MainButton. Telegram's default is 'left'. */
+  position?: 'left' | 'right' | 'top' | 'bottom'
 }
 
 type AnyBottomButton = typeof mainButton | typeof secondaryButton
@@ -63,6 +65,7 @@ function useBottomButton(button: AnyBottomButton, label: string, params: BottomB
   const enabled = params?.enabled !== false
   const loading = !!params?.loading
   const shine = !!params?.shine
+  const position = params?.position
 
   // Cooldown only when the label CHANGES on a mounted button (e.g. Send -> Sign), so a tap meant
   // for the old label can't trigger the new action. The first label on screen open is tappable at once.
@@ -84,8 +87,10 @@ function useBottomButton(button: AnyBottomButton, label: string, params: BottomB
       isEnabled: enabled || loading,
       isLoaderVisible: loading,
       hasShineEffect: shine,
+      // Always sent: a position set by one screen must not stick to the next.
+      ...(button === secondaryButton ? { position: position ?? 'left' } : {}),
     }))
-  }, [button, isMounted, label, text, visible, enabled, loading, shine])
+  }, [button, isMounted, label, text, visible, enabled, loading, shine, position])
 
   useEffect(() => () => {
     safe(`${label} hide`, () => button.setParams({ isVisible: false, isLoaderVisible: false }))
