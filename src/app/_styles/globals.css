@@ -159,7 +159,7 @@ body:has([vaul-drawer]) [data-tabbar] {
 /* Sheet scrim: TGUI's overlay is the page colour at 40 %, which barely separates
    a sheet from Home in light theme. A neutral dim reads as a modal layer. */
 .tgui-3197096cb603b35a {
-  background: rgb(0 0 0 / 0.4) !important;
+  background: rgb(0 0 0 / 0.5) !important;
 }
 
 /* SegmentedControl: the selected pill uses the section surface, which reads on

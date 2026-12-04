@@ -168,7 +168,7 @@ export function Keypad({
     // the page, lit at once on touch and fading back over 250 ms. 'pad': amount tiles.
     // 'pad': iOS keyboard geometry (Walt ref-08): keys with an 8 pt radius one
     // step lighter than the panel; press state is instant.
-    isPin ? 'size-[76px] justify-self-center rounded-full text-[36px] transition-colors duration-[250ms] ease-out active:duration-0' : 'h-[clamp(46px,6.4svh,54px)] rounded-[8px] text-keypad-digit',
+    isPin ? 'size-[76px] justify-self-center rounded-full text-[36px] transition-colors duration-[250ms] ease-out active:duration-0' : 'h-[clamp(46px,6.4svh,54px)] rounded-[12px] text-keypad-digit transition-[transform,background-color] duration-150 ease-out active:scale-[0.96] active:duration-0 motion-reduce:active:scale-100',
   )
   const digitCls = cn(base, 'tabular', isPin ? 'bg-ds-key active:bg-ds-key-pressed' : 'bg-ds-keypad-key active:bg-ds-keypad-key-pressed')
   const bare = cn(base, isPin ? 'active:bg-ds-fill' : 'active:bg-ds-keypad-key')
@@ -207,8 +207,8 @@ export function Keypad({
       aria-label={label ?? t('keypad.label', 'Number pad')}
       // A mouse click must not leave a key focused (Enter would press it again).
       onMouseDown={e => e.preventDefault()}
-      // 'pad': full-bleed panel with a 16 pt rounded top edge, 6 pt gaps and insets.
-      className={cn('grid w-full grid-cols-3', isPin ? 'mx-auto max-w-[272px] gap-[22px]' : 'gap-1.5 rounded-t-[16px] bg-ds-keypad-panel p-1.5', className)}
+      // 'pad': its own full-bleed glass surface, a 20 pt rounded top, 6 pt gaps, 12 pt keys.
+      className={cn('grid w-full grid-cols-3', isPin ? 'mx-auto max-w-[272px] gap-[22px]' : 'gap-1.5 rounded-t-[20px] bg-[color-mix(in_srgb,var(--ds-keypad-panel)_90%,transparent)] p-1.5 pt-2 shadow-[0_-0.5px_0_rgb(255_255_255/0.08)] backdrop-blur-xl backdrop-saturate-150', className)}
       style={style}
     >
       {DIGITS.map(digit)}

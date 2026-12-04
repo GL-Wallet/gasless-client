@@ -28,7 +28,14 @@ for (const theme of THEMES) {
 
       await expect(page).toHaveURL(/seed-phrase/)
       await page.getByRole('button', { name: 'Tap to reveal' }).click()
-      const words = (await page.locator('li').allTextContents()).map(w => w.replace(/^\d+/, '').trim()).slice(0, 12)
+      // Words by their number (the grid shows 1-6 and 7-12 as two columns).
+      const items = await page.getByRole('listitem').allTextContents()
+      const words: string[] = []
+      for (const item of items) {
+        const m = /^(\d+)\s*([a-z]+)$/.exec(item.trim())
+        if (m && Number(m[1]) <= 12)
+          words[Number(m[1]) - 1] = m[2]
+      }
       expect(words.every(Boolean)).toBe(true)
       await page.getByRole('button', { name: 'I wrote it down' }).click()
       await expect(page.getByText('Check your recovery phrase')).toBeVisible()
@@ -115,4 +122,21 @@ test('blocked analytics URLs: app renders, or the dev overlay explains', async (
   else {
     await expect(page.getByText(/passcode/i).first()).toBeVisible()
   }
+})
+
+// Social screens are behind the socialPayments flag (off by default, also in mock):
+// with it on, they render without a page error.
+test('social: /request and /checks/new render (flag on)', async ({ page }) => {
+  const pageErrors: string[] = []
+  page.on('pageerror', e => pageErrors.push(String(e)))
+  await page.addInitScript(() => localStorage.setItem('flag.socialPayments', '1'))
+  await openScenario(page, 'funded', 'dark')
+  await enterPin(page)
+  await expect(page.getByText('1,250.75 USDT').first()).toBeVisible()
+  for (const [path, heading] of [['/request', 'Request USDT'], ['/checks/new', 'New check']] as const) {
+    await page.evaluate(p => window.history.pushState({}, '', p), path)
+    await page.evaluate(() => window.dispatchEvent(new PopStateEvent('popstate')))
+    await expect(page.getByText(heading).first()).toBeVisible()
+  }
+  expect(pageErrors).toEqual([])
 })

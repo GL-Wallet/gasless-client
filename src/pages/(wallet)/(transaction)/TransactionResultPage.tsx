@@ -14,6 +14,7 @@ import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { celebrate } from '@/shared/lib/celebrate'
 import { describeError } from '@/shared/lib/error-copy'
+import { navigateForward } from '@/shared/lib/motion'
 import { canOfferAddToHome, hapticNotify, markAddToHomeOffered, shareURL, useMainButton, useSecondaryButton } from '@/shared/lib/telegram'
 import { ErrorState } from '@/shared/ui/error-state'
 import { ResultHero, ResultSteps } from '@/shared/ui/result-hero'
@@ -180,6 +181,13 @@ function SupportDetails({ id, message }: { id?: string, message?: string }) {
  * Failed / outcome unknown: the same hero as Sent, in danger or warning tone,
  * with one sentence; support details sit in a row under the steps.
  */
+/** "CODE · operation id" for support, without empty parts. */
+function supportIdOf(error?: { code?: string, operationId?: string }) {
+  if (!error)
+    return undefined
+  return [error.code, error.operationId].filter(Boolean).join(' · ') || undefined
+}
+
 function ProblemResult({ tone, title, description, detail, token, kind, txid, supportId }: {
   tone: 'danger' | 'warning'
   title: string
@@ -195,10 +203,12 @@ function ProblemResult({ tone, title, description, detail, token, kind, txid, su
   const state: ResultState = tone === 'danger' ? 'failed' : 'unknown'
   const hero = useSendHero(kind, token, state)
   const steps = useSendSteps(state)
+  // The mapped error copy wins (rate limit, new fee, minimum, support id); the
+  // short generic line only when the caller has nothing more specific.
   const sentence = hero
-    ? state === 'unknown'
+    ? description || (state === 'unknown'
       ? t('send.result.unknownShort', 'Check your history before sending again, or you may pay twice.')
-      : t('send.result.failedShort', 'No funds were taken from your wallet.')
+      : t('send.result.failedShort', 'No funds were taken from your wallet.'))
     : description
   return (
     <div className="flex w-full flex-col items-center gap-6">
@@ -326,7 +336,7 @@ export function TransactionResultPage({ txid }: { txid: string }) {
   const done = () => {
     if (offerHome && !chainFailed) {
       markAddToHomeOffered()
-      navigate(ROUTES.ADD_TO_HOME)
+      navigateForward(ROUTES.ADD_TO_HOME)
       return
     }
     navigate(ROUTES.HOME)
@@ -375,15 +385,17 @@ export function TransactionResultPage({ txid }: { txid: string }) {
 
         {status === 'failed' && !isWalletErrorCode(error?.code) && (
           <ProblemResult
-            tone="danger"
-            title={t(`transaction.outcome.failed.${kind}.title`)}
+            // "Already being processed" (IN_PROGRESS, BATCH_CONFIRMING...): it may go
+            // through, so it reads as unknown, never as "Not sent, try again".
+            tone={copy?.action === 'history' ? 'warning' : 'danger'}
+            title={copy?.action === 'history' ? t(`transaction.outcome.unknown.${kind}.title`) : t(`transaction.outcome.failed.${kind}.title`)}
             description={copy?.message ?? (kind === 'transfer'
               ? t('send.result.failedDescription', 'No funds were taken from your wallet. Check the amount and fee, then try again.')
               : t('transaction.outcome.failed.description'))}
             detail={copy?.known ? undefined : error?.serverMessage}
             token={token}
             kind={kind}
-            supportId={error?.operationId}
+            supportId={supportIdOf(error)}
           />
         )}
 
@@ -396,7 +408,7 @@ export function TransactionResultPage({ txid }: { txid: string }) {
             kind={kind}
             txid={hasTxid ? txid : undefined}
             detail={copy?.known ? copy.message : error?.serverMessage}
-            supportId={error ? `${error.code} · ${error.operationId}` : undefined}
+            supportId={supportIdOf(error)}
           />
         )}
       </div>

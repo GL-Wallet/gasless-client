@@ -11,7 +11,7 @@ import { generateUniqueRandomNumbers } from '../helpers/generateUniqueRandomNumb
 
 const WORDS_TO_CHECK = 3
 /** A wrong pick stays red this long, then the grid is calm again. */
-const WRONG_CLEAR_MS = 900
+const WRONG_CLEAR_MS = 800
 /** The picked word flies from the grid into its slot. */
 const FLY_S = 0.25
 
@@ -116,7 +116,7 @@ export function SeedPhraseConfirmation({
 
   return (
     <div className={cn('flex w-full flex-1 flex-col', className)}>
-      <div role="list" className="mt-auto grid grid-cols-3 gap-2" aria-label={t('onboarding.seed.check', 'Words to check')}>
+      <div role="list" className="mt-8 grid grid-cols-3 gap-2" aria-label={t('onboarding.seed.check', 'Words to check')}>
         {positions.map((position, idx) => {
           const word = filled[idx]
           const current = idx === step
@@ -130,19 +130,19 @@ export function SeedPhraseConfirmation({
               }}
               aria-current={current ? 'step' : undefined}
               className={cn(
-                'flex h-16 flex-col items-center justify-center gap-0.5 rounded-xl border-2 bg-ds-surface px-2 transition-[border-color,box-shadow] duration-200',
+                'flex h-14 flex-col items-center justify-center rounded-xl border-2 bg-ds-surface px-2 transition-[border-color,box-shadow] duration-200',
                 current
                   ? (wrongOption !== null ? 'border-ds-destructive' : 'border-ds-accent shadow-[0_0_0_4px_color-mix(in_srgb,var(--ds-accent)_18%,transparent),0_0_16px_color-mix(in_srgb,var(--ds-accent)_25%,transparent)]')
                   : 'border-transparent',
               )}
             >
-              <Caption level="1" className="tabular text-ds-text-secondary">
+              <Caption level="2" className="tabular !text-[11px] !leading-[13px] text-ds-text-secondary">
                 #
                 {position + 1}
               </Caption>
               {/* The word line is always there (an empty line until filled), so the slot never jumps. */}
               <span className={cn('block min-h-[22px] max-w-full truncate', landing && 'opacity-0')}>
-                {word && <Text weight="2" className="text-ds-text">{word}</Text>}
+                {word && <Text weight="2" className="!text-[17px] text-ds-text">{word}</Text>}
               </span>
             </div>
           )
@@ -155,15 +155,17 @@ export function SeedPhraseConfirmation({
         className={cn('mt-3 min-h-6 text-center', wrongOption !== null ? 'text-ds-destructive' : 'text-ds-text-secondary')}
         aria-live="polite"
       >
+        {/* The focused slot already says which word: the prompt stays for screen
+            readers only, and the line shows the error when there is one. */}
         {isDone
           ? t('wallet.setup.confirmSeedPhrase.done')
           : wrongOption !== null
             ? t('onboarding.seed.wrong', { defaultValue: 'Not word #{{number}}. Check your note.', number: currentNumber })
-            : t('wallet.setup.confirmSeedPhrase.prompt', { number: currentNumber })}
+            : <span className="sr-only">{t('wallet.setup.confirmSeedPhrase.prompt', { number: currentNumber })}</span>}
       </Subheadline>
 
       {/* Thumb zone: the grid sits at the bottom, like a keypad. */}
-      <div className="mt-6 grid grid-cols-3 gap-2">
+      <div className="mt-auto grid grid-cols-3 gap-2 pt-6">
         {options.map(({ word, idx }, optionIdx) => {
           const isUsed = positions.slice(0, step).includes(idx)
           const isWrong = wrongOption === optionIdx
@@ -181,7 +183,9 @@ export function SeedPhraseConfirmation({
                 disabled={isUsed || isDone}
                 onClick={() => handlePick(optionIdx)}
                 className={cn(
-                  'h-12 w-full !rounded-xl !bg-ds-surface !px-1 !shadow-none border outline-none transition-[opacity,border-color] duration-200 focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-30 active:opacity-70',
+                  'h-11 w-full !rounded-xl !bg-ds-surface !px-1 !shadow-none border outline-none transition-[opacity,border-color,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ds-accent active:opacity-70',
+                  // A used word leaves a dashed ghost where it was (it flew to its slot).
+                  isUsed && '!border-dashed !border-ds-text-secondary !bg-transparent opacity-35 [&>*]:!text-transparent',
                   // BIP-39 words run to 8 letters: never ellipsize them.
                   '[&>*]:!overflow-visible [&>*]:!text-callout [&>*]:!text-ds-text',
                   // Light: a hairline lifts the chip off the white page (Walt's light pattern).

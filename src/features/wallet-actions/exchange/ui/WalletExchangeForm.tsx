@@ -85,8 +85,8 @@ export function WalletExchangeForm() {
   const receive = info && amount - info.fee > 0 ? (amount - info.fee) * info.rate : 0
   const error = form.formState.errors.amount?.message
   const fmt = (value: number, max = 4) => formatAmount(value, max)
-  const over = amount > balance
-  const belowMin = !!info && amount > 0 && amount < info.minAmount
+  const over = numberToUnits(amount) > numberToUnits(balance)
+  const belowMin = !!info && amount > 0 && numberToUnits(amount) < numberToUnits(info.minAmount)
   // Walt: "Review order" stays grey until the amount is something we can exchange.
   // Continue still re-checks everything (handleContinue) before the sheet opens.
   const canReview = !!info && amount > 0 && !over && !belowMin
