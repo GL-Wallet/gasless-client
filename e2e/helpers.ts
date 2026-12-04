@@ -20,10 +20,11 @@ export async function openScenario(page: Page, scenario: string, theme: Theme, e
 export async function enterPin(page: Page) {
   // Every platform renders the shared number pad (desktop too, which also takes
   // keyboard digits). Language-independent on purpose.
-  const pad = page.locator('.grid.grid-cols-3 > button')
-  await expect(pad.first()).toBeAttached()
+  // PIN keys carry letters ("2 ABC"): their accessible name is the digit alone.
+  const pad = page.locator('.grid.grid-cols-3').first()
+  await expect(pad).toBeAttached()
   for (const digit of MOCK_PIN)
-    await pad.filter({ hasText: new RegExp(`^${digit}$`) }).click()
+    await pad.getByRole('button', { name: digit, exact: true }).click()
 }
 
 /** Desktop: the passcode typed on the physical keyboard into the same pad. */

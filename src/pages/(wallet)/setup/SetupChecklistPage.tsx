@@ -1,4 +1,5 @@
 import { isMnemonicWallet, useWallet, useWalletStore } from '@/entities/wallet'
+import { AddToHomePrompt, isFreshSetup, useAddToHome, useAddToHomePrompt } from '@/features/add-to-home'
 import { useSettingsItems } from '@/features/app-settings/model/useSettingsItems'
 import { useWalletSetupEntry } from '@/features/wallet-setup'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
@@ -10,7 +11,7 @@ import { ProgressRing } from '@/shared/ui/progress-ring'
 import { StepActions } from '@/shared/ui/step-actions'
 import { StepStatusIcon } from '@/shared/ui/step-status-icon'
 import { Cell, Navigation, Section, Title } from '@telegram-apps/telegram-ui'
-import { ArrowDown, Fingerprint, ShieldCheck } from 'lucide-react'
+import { ArrowDown, Fingerprint, ShieldCheck, Smartphone } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearch } from 'wouter'
@@ -36,7 +37,12 @@ export function SetupChecklistPage() {
   const fetchWalletBalances = useWalletStore(s => s.fetchWalletBalances)
   const { entry } = useWalletSetupEntry(wallet.address)
   const { isBiometryAvailable, isBiometryEnabled, handleSwitchBiometry } = useSettingsItems()
-  const source = new URLSearchParams(useSearch()).get('source') === 'post_import' ? 'post_import' : 'post_create'
+  const rawSource = new URLSearchParams(useSearch()).get('source')
+  const source = rawSource === 'post_import' ? 'post_import' : 'post_create'
+  // Home screen shortcut: a step where the client supports it, and the
+  // one-time sheet right after creating or importing the wallet.
+  const home = useAddToHome()
+  const homePrompt = useAddToHomePrompt({ confirmed: isFreshSetup(rawSource) })
   const hasUsdt = wallet.balances.USDT > 0
 
   useEffect(() => {
@@ -81,6 +87,15 @@ export function SetupChecklistPage() {
       icon: <ArrowDown />,
       onOpen: () => navigateForward(receivePath('home')),
     },
+    ...(home.step
+      ? [{
+          key: 'home-screen',
+          done: home.step === 'done',
+          title: home.step === 'done' ? t('setup.checklist.addedToHome', 'On your Home Screen') : t('setup.checklist.addToHome', 'Add Gasless to Home Screen'),
+          icon: <Smartphone />,
+          onOpen: () => navigateForward(ROUTES.ADD_TO_HOME),
+        }]
+      : []),
   ]
   const doneCount = steps.filter(s => s.done).length
   const allDone = doneCount === steps.length
@@ -120,6 +135,7 @@ export function SetupChecklistPage() {
           : { label: t('home.empty.button', 'Receive USDT'), onClick: () => navigateForward(receivePath('home')) }}
         link={hasUsdt ? undefined : { label: t('setup.checklist.later', 'Go to wallet'), onClick: () => navigateForward(ROUTES.HOME) }}
       />
+      <AddToHomePrompt {...homePrompt} />
     </div>
   )
 }
