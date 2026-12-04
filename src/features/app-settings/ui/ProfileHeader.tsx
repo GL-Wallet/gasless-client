@@ -4,12 +4,11 @@ import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { walletKindLabel } from '@/features/wallet-connect/model/wallets'
 import { useWalletSetupEntry } from '@/features/wallet-setup/model/setupStatus'
 import { shortAddress } from '@/features/wallet-switcher/model/walletId'
-import { walletHue } from '@/features/wallet-switcher/ui/WalletAvatar'
 import { ROUTES } from '@/shared/constants/routes'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { navigateForward, SPRING } from '@/shared/lib/motion'
 import { getTelegramUser, hapticNotify, hapticSelection } from '@/shared/lib/telegram'
-import { Avatar, Subheadline, Tappable, Text, Title } from '@telegram-apps/telegram-ui'
+import { Subheadline, Tappable, Text, Title } from '@telegram-apps/telegram-ui'
 import { CircleAlert, CircleCheck, Copy, Link2, Lock } from 'lucide-react'
 import { m } from 'motion/react'
 import { useState } from 'react'
@@ -52,8 +51,7 @@ function StatusChip({ chip }: { chip: Chip }) {
 }
 
 /**
- * More header (Walt ref-37 + Telegram Settings): an 80 avatar (the Telegram
- * photo, else the first letter on the wallet's colour) on the ambient glow, the
+ * More header (Walt ref-37 + Telegram Settings; owner: no avatar, no glow): the
  * name and @username, the short address in a pill (tap copies), then the
  * status chips: backed up, or "Back up your phrase" (tap backs it up), and the
  * passcode; a connected wallet shows its wallet app instead.
@@ -66,8 +64,6 @@ export function ProfileHeader() {
   const { entry } = useWalletSetupEntry(wallet.address)
   const external = isExternalWallet(wallet)
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || wallet.name || ''
-  const letter = (name.trim()[0] ?? 'G').toUpperCase()
-  const h = walletHue(wallet.address)
 
   const copyAddress = () => {
     void copy(wallet.address, 2500)
@@ -91,22 +87,6 @@ export function ProfileHeader() {
 
   return (
     <header className="ml-profile" data-testid="more-profile">
-      <span aria-hidden className="ml-ambient" />
-      <m.span
-        className="ml-avatar"
-        initial={{ scale: 0.82, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={SPRING.pop}
-      >
-        <Avatar
-          size={96}
-          src={user?.photoUrl}
-          acronym={letter}
-          className="!size-[80px] !font-semibold [&_*]:!text-white"
-          // Generated per address, so it cannot be a token. White text on it stays >= 3:1.
-          style={user?.photoUrl ? undefined : { background: `linear-gradient(135deg, hsl(${h} 62% 52%), hsl(${(h + 40) % 360} 66% 38%))` }}
-        />
-      </m.span>
       <m.div className="flex flex-col items-center" {...rise(0.04)}>
         <Title level="2" weight="1" Component="h1" className="text-ds-text">{name}</Title>
         {user?.username && <Text className="text-ds-text-secondary">{`@${user.username}`}</Text>}
