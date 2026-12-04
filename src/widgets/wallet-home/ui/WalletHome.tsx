@@ -17,7 +17,7 @@ import { CARD_SECTION } from '@/shared/ui/card-section'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { RoundAction, RoundActions } from '@/shared/ui/round-action'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { Avatar, Cell, IconButton, List, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { Avatar, Caption, Cell, IconButton, List, Section, Subheadline, Tappable, Text } from '@telegram-apps/telegram-ui'
 import { ArrowDown, ArrowLeftRight, ArrowUp, Gift, Link2, LoaderCircle, Plus } from 'lucide-react'
 import { m } from 'motion/react'
 import { useState } from 'react'
@@ -50,7 +50,8 @@ function TotalBalance({ loading, refreshing, onReceive, label }: { loading: bool
         : <div aria-live="polite" className="flex h-5 items-center">{label ?? <Subheadline className="text-ds-text">{t('wallet.balance.totalTitle', 'Total Balance')}</Subheadline>}</div>}
       <div className="mt-1 flex items-center gap-2">
         {/* Tap the number to hide it (Walt). */}
-        <button
+        <Tappable
+          Component="button"
           type="button"
           aria-pressed={hidden}
           aria-describedby="balance-hide-hint"
@@ -66,7 +67,7 @@ function TotalBalance({ loading, refreshing, onReceive, label }: { loading: bool
           <HiddenAmount className="rounded-xl">
             <BalanceHeadline value={total} loading={loading} />
           </HiddenAmount>
-        </button>
+        </Tappable>
         {/* "+" next to the number: add money (Receive hub). 44 px target around a 28 px circle. */}
         <IconButton
           mode="plain"
@@ -84,9 +85,9 @@ function TotalBalance({ loading, refreshing, onReceive, label }: { loading: bool
         </IconButton>
       </div>
       {wallet.balances.TRX > 0 && trxUsd === undefined && !prices.isLoading && (
-        <p className="text-footnote text-ds-text-secondary">
+        <Caption className="!text-ds-text-secondary">
           {t('wallet.balance.trxUnpriced', 'TRX value not included')}
-        </p>
+        </Caption>
       )}
     </div>
   )

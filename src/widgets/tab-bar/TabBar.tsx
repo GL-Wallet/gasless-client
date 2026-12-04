@@ -90,12 +90,12 @@ export function TabBar() {
         className="fixed inset-x-0 z-40 flex justify-center px-4"
         style={{ bottom: 'calc(var(--ds-safe-bottom) + 8px)' }}
       >
-        <ul className="flex w-full max-w-[420px] items-stretch justify-between rounded-[28px] bg-ds-surface/90 p-1 shadow-e2 backdrop-blur-md">
+        <div role="list" className="flex w-full max-w-[420px] items-stretch justify-between rounded-[28px] bg-ds-surface/90 p-1 shadow-e2 backdrop-blur-md">
           {/* Rewards needs a Telegram user: not on the plain web (spec 007). */}
           {TABS.filter(tab => isTelegramRuntime() || tab.path !== ROUTES.REFERRAL).map(({ path, icon: Icon, labelKey, label }) => {
             const active = path === pathname
             return (
-              <li key={path} className="flex-1">
+              <div role="listitem" key={path} className="flex-1">
                 {/* TGUI Tabbar.Item (icon + Caption, link colour when selected) inside the floating Walt pill. */}
                 <Tabbar.Item
                   selected={active}
@@ -109,10 +109,10 @@ export function TabBar() {
                 >
                   <Icon className="size-6" aria-hidden strokeWidth={active ? 2.25 : 1.75} />
                 </Tabbar.Item>
-              </li>
+              </div>
             )
           })}
-        </ul>
+        </div>
       </nav>
     </>
   )

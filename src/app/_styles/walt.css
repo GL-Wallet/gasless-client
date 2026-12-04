@@ -143,3 +143,10 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 .walt-amount--m { font-size: 34px; line-height: 41px; }
 .walt-amount--l { font-size: 44px; line-height: 52px; }
 .walt-amount__unit { color: var(--tgui--hint_color); }
+
+/* Generated-gradient initials avatar (contacts, people): white semibold initials. */
+.walt-initials { color: #fff; font-weight: 600; font-size: 17px; line-height: 22px; }
+.walt-initials--s { font-size: 15px; line-height: 20px; }
+.walt-initials--xs { font-size: 13px; line-height: 16px; }
+/* Secondary amount line (17 hint), e.g. the token amount under a fiat hero. */
+.walt-amount-sub { font-size: 17px; line-height: 22px; font-weight: 400; color: var(--tgui--hint_color); }

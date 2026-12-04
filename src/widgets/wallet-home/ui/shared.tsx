@@ -18,7 +18,7 @@ import { ModalHeader } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { truncateString } from '@/shared/utils/truncateString'
 import NumberFlow from '@number-flow/react'
-import { Avatar, Button, ButtonCell, Cell, Modal, Placeholder, Section, Text } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, ButtonCell, Cell, Modal, Placeholder, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react'
 import { m } from 'motion/react'
 import { Fragment, useState } from 'react'
@@ -31,11 +31,11 @@ import { formatWalletDate, moneyDigits } from '../model'
  */
 export function BalanceHeadline({ value, loading, size = 'xl' }: { value: number | undefined, loading?: boolean, size?: 'xl' | 'l' }) {
   const { i18n } = useTranslation()
-  const text = size === 'xl' ? 'text-[56px] leading-[64px]' : 'text-[44px] leading-[52px]'
+  const text = size === 'xl' ? undefined : 'walt-amount--l'
   if (loading || value === undefined)
     return <Skeleton className={cn('my-2 rounded-xl', size === 'xl' ? 'h-14 w-44' : 'h-11 w-36')} />
   return (
-    <span className={cn('tabular inline-flex items-baseline font-bold tracking-tight text-ds-text', text)}>
+    <span className={cn('walt-amount tabular inline-flex items-baseline tracking-tight', text)}>
       <span className="text-ds-text-secondary">$</span>
       <NumberFlow
         value={value}
@@ -116,7 +116,7 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: {
       after={(
         <span className="flex shrink-0 flex-col items-end whitespace-nowrap">
           <Text className={cn('tabular', !sent && '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
-          <span className={cn('text-[15px]', sent ? 'text-ds-text-secondary' : 'text-ds-success')}>{kind}</span>
+          <Subheadline className={sent ? '!text-ds-text-secondary' : '!text-ds-success'}>{kind}</Subheadline>
         </span>
       )}
       onClick={() => {

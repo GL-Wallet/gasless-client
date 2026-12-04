@@ -3,8 +3,9 @@ import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { hapticNotify, shareURL } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { AmountDisplay } from '@/shared/ui/walt'
 import { useQuery } from '@tanstack/react-query'
-import { ButtonCell, Cell, Section } from '@telegram-apps/telegram-ui'
+import { ButtonCell, Cell, Section, Subheadline } from '@telegram-apps/telegram-ui'
 import { Check, Copy, ExternalLink, Share } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { TransactionDateOptions } from '../constants'
@@ -28,7 +29,7 @@ function AddressRow({ label, address }: { label: string, address: string }) {
         hapticNotify('success')
       }}
     >
-      <span className="tabular break-all text-[15px]">{address}</span>
+      <Subheadline className="tabular break-all">{address}</Subheadline>
     </Cell>
   )
 }
@@ -58,12 +59,14 @@ export function Transaction({ transaction, walletAddress }: { transaction: Trans
   return (
     <div className="flex flex-col gap-4 pb-[calc(var(--ds-safe-bottom)+16px)]">
       <div className="flex flex-col items-center px-4 pt-2 text-center">
-        <p className="text-subhead text-ds-text-secondary">
+        <Subheadline className="!text-ds-text-secondary">
           {sent ? t('wallet.history.sent', 'Sent') : t('wallet.history.received', 'Received')}
-        </p>
-        <p className={cn('tabular mt-1 text-[34px] font-bold leading-[40px]', !sent && 'text-ds-success')}>
-          {`${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(transaction.amount)} ${transaction.token}`}
-        </p>
+        </Subheadline>
+        <AmountDisplay
+          size="s"
+          className={cn('mt-1', !sent && '[&_.walt-amount]:!text-ds-success')}
+          value={`${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(transaction.amount)} ${transaction.token}`}
+        />
       </div>
 
       <Section>

@@ -69,7 +69,7 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
           <FlowAmount
             value={balance}
             suffix={token}
-            className={hasUsd ? 'text-[17px] text-ds-text-secondary' : 'text-[44px] font-bold leading-[52px] text-ds-text'}
+            className={hasUsd ? 'walt-amount-sub' : 'walt-amount walt-amount--l'}
           />
         </HiddenAmount>
         <Caption level="1" className="mt-1 rounded-full bg-ds-fill px-2.5 py-0.5 text-ds-text-secondary">

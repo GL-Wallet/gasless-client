@@ -23,8 +23,8 @@ export function ContactAvatar({ address, label, size = 40 }: { address: string, 
     <span
       aria-hidden
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-full font-semibold text-white',
-        size === 28 ? 'size-7 text-caption' : size === 40 ? 'size-10 text-[15px]' : 'size-12 text-[17px]',
+        'walt-initials flex shrink-0 items-center justify-center rounded-full',
+        size === 28 ? 'walt-initials--xs size-7' : size === 40 ? 'walt-initials--s size-10' : 'size-12',
       )}
       // Same per-address gradient as AddressAvatar (generated, so not a token).
       style={{ background: `linear-gradient(135deg, hsl(${h} 60% 52%), hsl(${(h + 40) % 360} 65% 40%))` }}
