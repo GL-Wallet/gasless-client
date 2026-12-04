@@ -8,6 +8,7 @@ import type { TransferOutcome } from '../model/useUsdtTransfer'
 import { useWallet } from '@/entities/wallet'
 import { api } from '@/kernel/api'
 import { useAuth } from '@/kernel/auth'
+import { isAccountActivated } from '@/kernel/tron'
 
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
@@ -70,6 +71,8 @@ const inFlightTransfers = new Set<string>()
 const tronAddressRegex = /^T[1-9A-HJ-NP-Za-km-z]{33}$/
 
 const BANDWIDTH_COST = 0.345
+/** Sending TRX to an address that doesn't exist yet: 1 TRX activation + 0.1 TRX bandwidth. */
+const NEW_ACCOUNT_COST = 1.1
 const TRANSACTION_FEE = 13.5
 
 /** Display rounding for fees: at most 2 decimals. */
@@ -79,13 +82,14 @@ function formatFee(value: number): string {
 
 /**
  * Largest amount the user can send with MAX. TRX transfers burn bandwidth
- * (paid in TRX when the free daily bandwidth is used up), so MAX keeps
- * BANDWIDTH_COST back; the same cost is checked before enabling Send (C3).
+ * (paid in TRX when the free daily bandwidth is used up), plus the activation
+ * fee when the recipient is a new address, so MAX keeps `trxReserve` back;
+ * the same cost is checked before enabling Send (C3).
  */
-function getMaxAmount(token: string, balance: number): number {
+function getMaxAmount(token: string, balance: number, trxReserve: number): number {
   if (token !== AVAILABLE_TOKENS.TRX)
     return balance
-  return Math.max(0, Math.floor((balance - BANDWIDTH_COST) * 1e6) / 1e6)
+  return Math.max(0, Math.floor((balance - trxReserve) * 1e6) / 1e6)
 }
 
 const formSchema = z.object({
@@ -173,6 +177,17 @@ export function WalletTransferForm(props: Props) {
   })
 
   const isUsdtToken = token === AVAILABLE_TOKENS.USDT
+
+  // TRX to an address that doesn't exist yet also pays the activation fee.
+  const { data: recipientActivated } = useQuery({
+    queryKey: ['account-activated', address],
+    queryFn: () => isAccountActivated(address),
+    enabled: isAddressValid && !isUsdtToken,
+    staleTime: 60_000,
+  })
+  const isNewRecipient = !isUsdtToken && isAddressValid && recipientActivated === false
+  const trxFee = isNewRecipient ? NEW_ACCOUNT_COST : BANDWIDTH_COST
+
   const validateTransaction = useCallback(
     (values: FormFields): boolean => {
       const sourceBalance
@@ -348,7 +363,8 @@ export function WalletTransferForm(props: Props) {
       passcode: string,
       optimization?: boolean,
     ): Promise<TransferOutcome | undefined> => {
-      if (!transferInfo?.address || !transferInfo?.fee)
+      // Only USDT goes through the relay and needs its deposit address and fee.
+      if (token === AVAILABLE_TOKENS.USDT && (!transferInfo?.address || !transferInfo?.fee))
         return
 
       // Block a duplicate dispatch of the SAME transfer (same token→recipient→
@@ -364,6 +380,8 @@ export function WalletTransferForm(props: Props) {
           case AVAILABLE_TOKENS.USDT:
             navigate(ROUTES.TRANSACTION_IN_PROGRESS)
 
+            if (!transferInfo)
+              return undefined
             return await transferUsdt({
               recipientAddress: address,
               depositAddress: transferInfo.address,
@@ -410,8 +428,8 @@ export function WalletTransferForm(props: Props) {
       return t('transfer.error.cannotUseOwnAddress')
     if (amountNumber > sourceBalance)
       return t('transfer.error.insufficientBalance', { token })
-    if (token === AVAILABLE_TOKENS.TRX && amountNumber + BANDWIDTH_COST > sourceBalance + 1e-9)
-      return t('transfer.disabledReason.keepTrxForFee', { fee: formatFee(BANDWIDTH_COST) })
+    if (token === AVAILABLE_TOKENS.TRX && amountNumber + trxFee > sourceBalance + 1e-9)
+      return t('transfer.disabledReason.keepTrxForFee', { fee: formatFee(trxFee) })
     if (isUsdtToken) {
       if (transferInfoQuery.isError)
         return t('transfer.disabledReason.feeUnavailable')
@@ -442,6 +460,7 @@ export function WalletTransferForm(props: Props) {
               balances={wallet.balances}
               token={token}
               onTokenChange={setToken}
+              trxReserve={trxFee}
             />
           </div>
 
@@ -471,6 +490,8 @@ export function WalletTransferForm(props: Props) {
               infoQuery={transferInfoQuery}
               rangeQuery={feeRangeQuery}
               prevFee={prevFee}
+              trxFee={trxFee}
+              isNewRecipient={isNewRecipient}
             />
 
             <Separator className="mt-2" />
@@ -573,12 +594,16 @@ function TransferFee({
   infoQuery,
   rangeQuery,
   prevFee,
+  trxFee,
+  isNewRecipient,
 }: {
   isUsdt: boolean
   hasAddress: boolean
   infoQuery: UseQueryResult<TransferInfoResponse>
   rangeQuery: UseQueryResult<FeeRange>
   prevFee: number | undefined
+  trxFee: number
+  isNewRecipient: boolean
 }) {
   const { t } = useTranslation()
   const range = rangeQuery.data
@@ -593,10 +618,14 @@ function TransferFee({
             :
           </span>
           <span className="text-md">
-            {t('transfer.feeState.upTo', { fee: formatFee(BANDWIDTH_COST) })}
+            {isNewRecipient
+              ? t('transfer.feeState.about', { fee: formatFee(trxFee) })
+              : t('transfer.feeState.upTo', { fee: formatFee(trxFee) })}
           </span>
         </div>
-        <p className="text-xs text-muted-foreground">{t('transfer.feeState.trxHint')}</p>
+        <p className="text-xs text-muted-foreground">
+          {isNewRecipient ? t('transfer.feeState.newAccount') : t('transfer.feeState.trxHint')}
+        </p>
       </div>
     )
   }
@@ -733,7 +762,8 @@ const TokenAmountInput: React.FC<{
   balances: Balances
   token: string
   onTokenChange: (token: string) => void
-}> = ({ form, balances, token, onTokenChange }) => {
+  trxReserve: number
+}> = ({ form, balances, token, onTokenChange, trxReserve }) => {
   const { t } = useTranslation()
 
   return (
@@ -774,7 +804,7 @@ const TokenAmountInput: React.FC<{
                   // Revalidate so Send enables/disables right away (C4).
                   form.setValue(
                     'amount',
-                    getMaxAmount(token, balances[token as keyof typeof balances]),
+                    getMaxAmount(token, balances[token as keyof typeof balances], trxReserve),
                     { shouldValidate: true, shouldDirty: true, shouldTouch: true },
                   )
                 }}
@@ -790,7 +820,7 @@ const TokenAmountInput: React.FC<{
           <FormMessage tOptions={{ value: 0.1 }} />
           {token === AVAILABLE_TOKENS.TRX && (
             <p className="text-xs text-muted-foreground">
-              {t('transfer.feeState.maxKeepsFee', { fee: formatFee(BANDWIDTH_COST) })}
+              {t('transfer.feeState.maxKeepsFee', { fee: formatFee(trxReserve) })}
             </p>
           )}
         </FormItem>

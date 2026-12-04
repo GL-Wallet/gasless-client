@@ -20,7 +20,8 @@ interface Actions {
   addNewWallet: (data: CreateWallet) => Promise<void>
   updateWalletDetails: (data: Partial<Wallet>) => void
   removeWallet: (walletIndex: number) => Promise<void>
-  fetchWalletBalances: (address: string) => Promise<void>
+  /** Resolves true only when balances of `address` were fetched and stored. */
+  fetchWalletBalances: (address: string) => Promise<boolean>
   getNextWalletName: () => string
   resetStore: () => void
 }
@@ -77,17 +78,22 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
   async fetchWalletBalances(address) {
     const privateKey = getPrivateKey()
     if (!privateKey)
-      return
+      return false
 
     const balances = await tronService.fetchBalances(address, privateKey)
     if (!balances)
-      return
+      return false
 
+    // Write to the wallet that was asked for: the active wallet may have changed meanwhile.
+    const index = get().addresses.findIndex(w => w.address === address)
+    if (index === -1)
+      return false
     set(
       produce<State>((draft) => {
-        draft.addresses[draft.activeIndex].balances = balances
+        draft.addresses[index].balances = balances
       }),
     )
+    return true
   },
 
   setActiveWallet(index: number) {

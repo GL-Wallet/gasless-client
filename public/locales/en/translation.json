@@ -165,7 +165,8 @@
       "errorTitle": "Couldn't load the fee",
       "errorDescription": "Sending is paused until the fee loads. Check your connection and try again.",
       "rangeErrorDescription": "You'll see the exact fee after you enter the address. Check your connection and try again.",
-      "retry": "Retry"
+      "retry": "Retry",
+      "newAccount": "New address: includes 1 TRX to activate it on the network."
     }
   },
   "batch": {
@@ -449,7 +450,7 @@
       "title": "Receive USDT",
       "lead": "Send USDT to this address from an exchange or another wallet.",
       "network": "Send only USDT on the TRON network (TRC-20). Tokens sent from other networks can be lost.",
-      "feeNote": "Sending costs about $1. You don't need TRX from an exchange: if the fee needs some, you swap a little USDT for TRX right here.",
+      "feeNote": "Sending costs about $1 in TRX. Need TRX? Swap a little USDT for TRX right here.",
       "copy": "Copy address",
       "copied": "Address copied",
       "toWallet": "Go to wallet"
@@ -540,7 +541,12 @@
       "title": "Select a Language"
     },
     "backup": {
-      "button": "Back to Home"
+      "button": "Back to Home",
+      "privateKey": {
+        "reveal": "Tap to show the private key",
+        "warning": "Anyone with this key controls your wallet. Make sure no one can see your screen.",
+        "hide": "Hide key"
+      }
     },
     "signOut": {
       "modal": {
@@ -599,16 +605,16 @@
       }
     },
     "value": {
-      "title": "Send USDT from your own wallet without TRX",
-      "description": "A TRON wallet in Telegram that takes care of the network fee for you.",
+      "title": "Send USDT from your own wallet",
+      "description": "A TRON wallet right in Telegram.",
       "points": {
         "ownAddress": {
           "title": "Your own address",
           "description": "Transfers go out from your wallet address. No separate account, nothing to move."
         },
         "noTrx": {
-          "title": "No TRX to buy elsewhere",
-          "description": "Deposit only USDT. The fee, about $1 per transfer, is covered from it right in the app."
+          "title": "Fee about $1, paid in TRX",
+          "description": "Need TRX for it? Swap a little USDT for TRX right here."
         },
         "import": {
           "title": "Already have a TRON wallet?",
@@ -618,7 +624,7 @@
       "example": {
         "send": "You send",
         "fee": "Fee",
-        "feeValue": "about $1",
+        "feeValue": "about $1 in TRX",
         "from": "From",
         "fromValue": "your own address"
       },
@@ -664,7 +670,7 @@
     },
     "empty": {
       "title": "Deposit USDT to start",
-      "description": "Send USDT (TRC-20) to your address from an exchange or another wallet. You don't need TRX to start.",
+      "description": "Send USDT (TRC-20) to your address from an exchange or another wallet. Receiving is free.",
       "button": "Receive USDT"
     },
     "trxNeeded": {
@@ -683,7 +689,7 @@
   "notifications": {
     "prompt": {
       "title": "Get a message when USDT arrives",
-      "description": "The Gasless bot will tell you when money lands on your wallet and how each transfer ended.",
+      "description": "Turn this on to get a bot message each time USDT arrives at your wallet and when a transfer finishes. You'll enter your passcode to confirm.",
       "enable": "Turn on",
       "later": "Not now",
       "enabled": "Notifications are on. The bot will message you.",

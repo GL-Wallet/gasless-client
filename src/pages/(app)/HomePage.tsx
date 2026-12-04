@@ -33,8 +33,10 @@ export function HomePage() {
   useDepositDetection(wallet, entry?.origin, loaded, fetchCount)
 
   const handleUpdateBalance = useCallback(async () => {
-    await fetchWalletBalances(wallet.address)
-    setFetchCount(n => n + 1)
+    // Count only real updates of this wallet's balances, so deposit detection
+    // never compares against a fetch that didn't happen.
+    if (await fetchWalletBalances(wallet.address))
+      setFetchCount(n => n + 1)
   }, [fetchWalletBalances, wallet.address])
 
   useEffect(() => {

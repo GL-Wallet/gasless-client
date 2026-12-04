@@ -40,14 +40,22 @@ export const useWalletSetupStatus = create<State & Actions>((set, get) => ({
     if (get().loaded)
       return Promise.resolve()
     loading ??= cloudStorageService
-      .get<Record<string, WalletSetupEntry>>(STORAGE_KEY)
-      .then((stored) => {
-        // Entries written before the load finished win over stored ones.
-        set(state => ({
-          loaded: true,
-          entries: { ...(stored ?? {}), ...state.entries },
-        }))
-      })
+      .getStrict<Record<string, WalletSetupEntry>>(STORAGE_KEY)
+      .then(
+        (stored) => {
+          // Entries written before the load finished win over stored ones.
+          set(state => ({
+            loaded: true,
+            entries: { ...(stored ?? {}), ...state.entries },
+          }))
+        },
+        (error: unknown) => {
+          // Couldn't read (not the same as "nothing stored"): stay unloaded so nothing
+          // is saved over the real entries, and let the next load() try again.
+          console.error('Failed to read wallet setup status:', error)
+          loading = null
+        },
+      )
     return loading
   },
 

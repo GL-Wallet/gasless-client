@@ -72,7 +72,24 @@ export function scrubUrl(value: unknown): unknown {
   }
 }
 
-const URL_PROPS = ['$current_url', '$referrer', '$initial_current_url', '$initial_referrer', '$pathname', '$initial_pathname', '$prev_pageview_pathname']
+// Every URL-ish prop posthog-js sets (incl. the session-entry ones it derives from window.location).
+const URL_PROPS = [
+  '$current_url',
+  '$referrer',
+  '$initial_current_url',
+  '$initial_referrer',
+  '$pathname',
+  '$initial_pathname',
+  '$prev_pageview_pathname',
+  '$session_entry_url',
+  '$session_entry_referrer',
+  '$session_entry_host',
+  '$session_entry_pathname',
+]
+/** Any other key that names a URL, referrer or path (e.g. `$session_entry_*`, `$initial_*`). */
+const URL_LIKE_KEY = /(?:url|referrer|pathname)$/i
+/** Telegram initData marker. A value carrying it is a login token and must never leave the device. */
+const INIT_DATA = /tgWebAppData|tgWebAppStartParam|[?#&]hash=|auth_date=/i
 const DENY_KEY = /address|seed|mnemonic|private|secret|passcode|password|^pin$|signature|init_?data|^amount$|balance/i
 const TRON_ADDRESS = /^T[1-9A-HJ-NP-Za-km-z]{33}$/
 const HEX_ID = /^(?:0x)?[0-9a-f]{40,}$/i
@@ -94,9 +111,15 @@ function scrubProps(props?: Record<string, unknown>): Record<string, unknown> | 
 function scrubUrlProps(props?: Record<string, unknown>): void {
   if (!props)
     return
-  for (const key of URL_PROPS) {
-    if (key in props)
-      props[key] = key.endsWith('pathname') ? (scrubUrl(props[key]) as string | undefined)?.replace(/^https?:\/\/[^/]+/, '') : scrubUrl(props[key])
+  for (const key of Object.keys(props)) {
+    const value = props[key]
+    if (URL_PROPS.includes(key) || URL_LIKE_KEY.test(key)) {
+      const url = scrubUrl(value)
+      props[key] = key.endsWith('pathname') && typeof url === 'string' ? url.replace(/^https?:\/\/[^/]+/, '') : url
+    }
+    // Defense in depth: drop any string that still carries initData, whatever the key.
+    if (typeof props[key] === 'string' && INIT_DATA.test(props[key] as string))
+      delete props[key]
   }
 }
 
@@ -135,6 +158,9 @@ export function initAnalytics(): void {
     disable_surveys: true,
     mask_all_text: true,
     mask_all_element_attributes: true,
+    // Strips the hash (where Telegram puts #tgWebAppData=…) from $current_url and the $session_entry_* props.
+    // Only affects what is sent; window.location.hash itself is untouched (the Telegram SDK reads it).
+    disable_capture_url_hashes: true,
     tracing_headers: apiHosts(),
     // Recording is started by setRecordingAllowed() only on non-sensitive routes.
     disable_session_recording: true,
@@ -145,6 +171,8 @@ export function initAnalytics(): void {
       blockSelector: '[data-ph-mask]',
       recordHeaders: false,
       recordBody: false,
+      // posthog-js also runs the replay Meta event's page href through this fn, so it scrubs both
+      // network URLs and the page-load URL (which would otherwise include #tgWebAppData=…).
       maskCapturedNetworkRequestFn: request => ({ ...request, name: scrubUrl(request.name) as string }),
     },
     before_send: (event) => {
