@@ -35,7 +35,7 @@ export function AppearanceSheet({ open, onOpenChange }: { open: boolean, onOpenC
 
   return (
     <FloatingSheet className="!bg-ds-bg" open={open} onOpenChange={onOpenChange} title={t('more.appearance.title', 'Appearance')}>
-      <div className="px-1 pb-[calc(var(--ds-safe-bottom)+12px)]">
+      <div className="px-4 pb-[calc(var(--ds-safe-bottom)+16px)]">
         <InsetSection footer={t('more.appearance.footer', 'System follows your Telegram theme.')}>
           {(['system', 'light', 'dark'] as const).map(choice => (
             <Cell

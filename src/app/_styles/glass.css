@@ -161,6 +161,28 @@ html[data-perf="low"] [data-tabbar] [role="list"] { background: var(--glass-soli
   /* Spring entry: stiffness 300, damping 30 (sampled into linear()). */
   transition: transform 0.5s linear(0, 0.053, 0.172, 0.315, 0.457, 0.585, 0.693, 0.781, 0.849, 0.899, 0.936, 0.962, 0.979, 0.991, 0.998, 1.002, 1.004, 1.004, 1.004, 1.004, 1.003, 1.003, 1.002, 1.002, 1) !important;
 }
+/* Layering inside a sheet (owner 2026-12-04): the sheet is one step off the page
+   (light: the grey page colour, dark: #1C1C1D) and every TGUI Section in it is an
+   inset grouped card one step lighter (light: white, dark: #2C2C2E), radius 24 =
+   concentric with the sheet (40 - 16). Redefining the tokens here makes
+   bg-ds-bg / section_bg / inputs / the actions bar follow inside the sheet. */
+.ds-floating-sheet {
+  --ds-sheet-bg: var(--tg-theme-secondary-bg-color, #efeff4);
+  --ds-sheet-card: var(--tg-theme-section-bg-color, #ffffff);
+  --ds-bg: var(--ds-sheet-bg);
+  --ds-surface: var(--ds-sheet-card);
+  --tgui--bg_color: var(--ds-sheet-bg);
+  --tgui--secondary_bg_color: var(--ds-sheet-bg);
+  --tgui--section_bg_color: var(--ds-sheet-card);
+  --walt-radius: 24px;
+  background: var(--ds-sheet-bg) !important;
+}
+html.dark .ds-floating-sheet {
+  --ds-sheet-bg: var(--tg-theme-section-bg-color, #1c1c1d);
+  --ds-sheet-card: #2c2c2e;
+}
+/* Section footer in a sheet: 8 under the card, 16 in, 13 pt hint. */
+.ds-floating-sheet .tgui-dbb364e8ced00cc8:not(.tgui-8ebba379083b615a) { padding: 8px var(--walt-inset) 0; }
 /* Content inside the sheet already sits above the safe area. */
 .ds-floating-sheet > * { --ds-safe-bottom: 0px; }
 /* vaul extends the sheet's fill 200% below it for edge sheets: not for a floating one. */
@@ -180,10 +202,11 @@ html.dark .ds-floating-sheet { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1), v
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 64px;
-  padding: 18px 64px 6px;
+  /* Title row: 16 on top; the 44 close circle is centred on the title (16 + 25/2). */
+  padding: 16px 64px 8px;
 }
 .ds-floating-sheet__header--bare { min-height: 56px; padding-block: 0; }
+.ds-floating-sheet__header:not(.ds-floating-sheet__header--bare) .ds-floating-sheet__actions { top: 6.5px; }
 /* 36 x 5 grabber, 8 from the top, hint at 30%. */
 .ds-floating-sheet__grabber {
   position: absolute;

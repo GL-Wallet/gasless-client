@@ -391,6 +391,8 @@ html.dark .walt-hero--referral { --rh-low: #3f80f2; }
 /* Direction-glyph avatar: a fill that weighs like a 40 pt photo, 18 pt glyph in the label colour. */
 .walt-tx-glyph { background: rgb(255 255 255 / 0.12); color: var(--tgui--text_color); }
 html:not(.dark) .walt-tx-glyph { background: #efeff4; }
+/* In a (grey) sheet the big glyph sits on the sheet colour: one step darker. */
+html:not(.dark) .ds-floating-sheet .walt-tx-glyph { background: color-mix(in srgb, #000 7%, var(--ds-sheet-bg)); }
 .walt-tx-glyph > svg { width: 18px; height: 18px; }
 .walt-tx-glyph--l > svg { width: 30px; height: 30px; }
 /* History rows: Walt's 15/13 right column (amount over status, 2 pt apart). */
