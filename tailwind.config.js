@@ -78,6 +78,17 @@ export const theme = {
         'danger': c('--ds-danger'),
         'danger-bg': c('--ds-danger-bg'),
         'danger-solid': c('--ds-danger-solid'),
+        'tile': {
+          red: c('--ds-tile-red'),
+          orange: c('--ds-tile-orange'),
+          yellow: c('--ds-tile-yellow'),
+          green: c('--ds-tile-green'),
+          teal: c('--ds-tile-teal'),
+          blue: c('--ds-tile-blue'),
+          indigo: c('--ds-tile-indigo'),
+          purple: c('--ds-tile-purple'),
+          gray: c('--ds-tile-gray'),
+        },
       },
     },
     // iOS-style type ramp: [size, { lineHeight, letterSpacing, fontWeight }].

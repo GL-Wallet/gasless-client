@@ -9,12 +9,14 @@ export type FlagName =
   | 'ownWallet' // connect TronLink / WalletConnect (proto/own-wallet)
   | 'v2Fees' // fee in USDT, fee credits (feat/v2-api)
   | 'paymentLinks' // /pay/<id>, web send
+  | 'promoCodes' // promo codes on the Rewards tab (no backend yet)
 
 const ENV: Record<FlagName, string | undefined> = {
   socialPayments: import.meta.env.VITE_FLAG_SOCIAL_PAYMENTS,
   ownWallet: import.meta.env.VITE_FLAG_OWN_WALLET,
   v2Fees: import.meta.env.VITE_FLAG_V2_FEES,
   paymentLinks: import.meta.env.VITE_FLAG_PAYMENT_LINKS,
+  promoCodes: import.meta.env.VITE_FLAG_PROMO_CODES,
 }
 
 export function isFlagOn(name: FlagName): boolean {
