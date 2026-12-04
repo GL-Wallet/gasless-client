@@ -4,17 +4,32 @@ Every screen: page background `bg-ds-bg` (MainLayout already sets it and the saf
 16 px sides), Telegram native header, no in-app back arrow (Telegram BackButton). Light and dark
 must both match the references.
 
-## Home (`tg-wallet-home-*.png`, code `src/pages/(app)/HomePage.tsx` + `WalletHome.tsx`)
-1. Header row: wallet switcher chip centred (44 px tall, opens the wallet manager), settings
-   `IconButton size="l"` right.
-2. "Total balance" (15 px, `ds-text-secondary`), then `BalanceHeadline` 56 px: grey "$", bold number.
-3. Round actions: Send, Receive, Exchange.
-4. Asset cards: one `rounded-2xl bg-tg-section` card per token, `Cell Component="button"`, coin
-   Avatar 48, name, "250.5 USDT" subtitle, USD value after. Tap pushes to the asset detail.
-5. Cards from sprint1 (`src/widgets/home`): empty wallet (filled "Receive USDT" = the primary
-   action), "Get a little TRX" warning notice, "Finish setting up" Section, referral/batch Cells.
-6. History sheet: full-bleed, `rounded-t-[20px]`, last 5 USDT rows, "See all" ButtonCell.
-Loading: skeletons in the same shapes. Zero balance: keep the layout, show "$0".
+## Navigation: tab bar (spec 010)
+Four tabs: Wallet `/`, Activity `/activity`, Rewards `/referral`, More `/app-settings`. Only these
+pages render `<TabBar />`. No Telegram BackButton on tab roots. Flow screens never show the bar.
+
+## Wallet tab (code `src/pages/(app)/HomePage.tsx` + `WalletHome.tsx`)
+1. Wallet switcher chip centred (44 px tall). No settings gear (More is a tab).
+2. `HomeHero`: `<Illustration name="hero-emblem"/>` behind the balance; scroll-linked collapse
+   (emblem y/scale/opacity, balance scale to 0.94 only), still under reduced motion.
+   Balance block is one button: "Total balance" + eye icon, `BalanceHeadline` 56 px. Tap hides it
+   (and every `HiddenAmount`). First launch: skeleton. Later launches: stored balance with
+   "Updating…" in place of the label while it refreshes.
+3. `WalletTypeChip` (only with more than one wallet kind), then `ActionTiles`: Receive, Send
+   (hubs), Exchange, Scan (QR scanner; `parseScan` routes an address to Send prefilled).
+4. Notices: "Get a little TRX" (warning, only while `feeIsInTrx()`), then the setup card
+   (`HomeFinishSetup`: ring, "N steps left", open steps only, backup first).
+5. `QuickSend`: "+" (Send hub) and recipient chips from `useQuickSendRecipients` (keep its shape:
+   `{ recipients: { address, name? }[], isLoading }`).
+6. `AssetGrid`: two cards, token-colour edge (inset shadow), USD first. Tap pushes to the asset
+   detail (slide). `ScheduledPayments` slot behind the `scheduledPayments` flag.
+7. "Recent activity" sheet: USDT and TRX merged, 5 rows, "See all" opens the Activity tab. The
+   empty state lives inside it ("No transactions yet" + filled "Receive USDT" for a new wallet).
+
+## Activity tab (code `src/pages/(app)/(activity)/ActivityPage.tsx`)
+Title, filter chips (All, Sent, Received, Exchange, Batch), the merged history sheet with "Show
+more". Exchange rows: counterparty is the exchange address, labelled "Gasless exchange". Batch
+shows the batch list and "New batch transfer". Rows open the detail Modal.
 
 ## Asset detail (`tg-wallet-asset-light.png`, code `AssetDetail.tsx`, route `/transactions/:token`)
 96 px coin, "{Token} balance", USD headline 44 px, token amount in `ds-text-secondary`, round
@@ -43,12 +58,13 @@ Unknown tokens redirect to Home. No USD price: the token amount becomes the head
 Polling: `fetchTransactionStatus(txid)` (full node `gettransactioninfobyid`) every 3 s for 3 minutes.
 Never confetti, "Sent" or a success haptic before `confirmed`. Never offer "Try again" for unknown.
 
-## Receive (code `ReceivePage.tsx`)
-Title "Receive USDT", one-line lead, QR in a white `rounded-3xl` box (white in dark mode too),
-the full address in a Cell (`select-all`) with copy and share `IconButton`s, the network warning
-(`InlineStatus` info: "Send only USDT on the TRON network (TRC-20)…" + the TRX fee note),
-notifications card. MainButton "Copy address" (label changes to "Address copied" for 2 s,
-`hapticNotify('success')`). After wallet setup: success badge and a plain "Go to wallet".
+## Receive (code `ReceivePage.tsx`; a page, never a sheet)
+USDT | TRX `SegmentedControl` → coin 80 px with a TRON badge → "Your USDT address" → warning
+with the token and network in bold → address card (full address in mono, centred; filled
+"Copy address" = the one primary action + bezeled QR toggle that expands the card) → facts
+Section (Network, Arrives in, Fee to receive) → "Important to know" (3 one-sentence notes) →
+notifications card → bezeled "Share address". Copy: `hapticNotify('success')` + bottom toast
+"Address copied". After setup: success badge and a plain "Go to wallet". No tab bar.
 
 ## History rows and transaction detail
 Rows (`HistoryRow`): AddressAvatar 40, short address, date ("Today at 11:08 AM", "Yesterday",

@@ -1,5 +1,5 @@
 # 005: Design system: Telegram UI (TGUI), Telegram Wallet look
-Status: decided (owner, 2026-12-04). Proof of concept on branch `proto/design-system`. Full migration on a new branch from `sprint1/trust`.
+Status: in progress. Foundation built on `feat/tgui` (TGUI, tokens, motion, components, tab bar, hubs); screens continue in spec 010 and the ui/* branches.
 Backlog: UX-REVIEW app-wide items (button hierarchy, "-" before data, low-contrast errors, not Telegram-native, theme toggle)
 Repos: gaslesswallet
 Skill: `.claude/skills/gasless-ui/` (load before building or changing any screen)

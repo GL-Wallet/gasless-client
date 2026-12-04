@@ -9,6 +9,9 @@
 - Use `hapticImpact` / `hapticNotify` / `hapticSelection` per the table in `motion.md`.
 - Format money with `BalanceHeadline`, `FlowAmount` or `Amount`, and use tabular numbers.
 - Check both themes and the 360 px width.
+- Show the fee (in TRX) and every blocking error before the confirm step, each with its fix.
+- Put empty states inside the card that will hold the data.
+- Show the cached value with "Updating…" instead of a skeleton after the first launch.
 
 ## Don't
 - Add hex colours, gradients, glows, glass, or magicui effects.
@@ -24,6 +27,9 @@
 - Import the Telegram SDK outside `src/shared/lib/telegram/`.
 - Celebrate, say "Sent" or fire a success haptic before the chain confirms.
 - Write "no TRX needed" or "paid in USDT" about transfers.
+- Add list stagger, shimmer sweeps, shakes or bounces (`SPRING.pop` on the result check is the only bounce).
+- Show the tab bar on a flow screen, or a Telegram BackButton on a tab root.
+- Ask for Add to Home Screen before the first success.
 
 ## Review checklist (run before calling a screen done)
 1. [ ] Compared with the matching reference image in light and dark.
@@ -42,3 +48,5 @@
 12. [ ] Works at 360 px wide, in Russian, and with long values (1,234,567.89 USDT; 34-character addresses).
 13. [ ] tsc, eslint (0 errors) and build pass. New lazy imports resolve to chunks in `dist/`.
 14. [ ] Run `quality.md` (i18n, a11y, performance, loading states).
+15. [ ] Amounts hide with the balance toggle (home, asset rows, history) and never on forms or confirm.
+16. [ ] Every money screen shows the network ("TRON (TRC-20)") somewhere the user can check it.

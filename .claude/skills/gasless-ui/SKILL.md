@@ -11,6 +11,10 @@ not as a website. Decision and background: `docs/specs/005-design-system.md`.
 References (open them before building a screen):
 - `docs/design/references/tg-wallet-home-light.png`, `tg-wallet-home-dark.png`: Home
 - `docs/design/references/tg-wallet-asset-light.png`: asset detail
+- `docs/design/references/walt/`: Telegram Wallet (Walt) 2026 patterns: onboarding screens,
+  `frames/ref-*.png`, flows, motion timings, copy. Patterns only: no Walt brand, mascots or art.
+- Layout and IA: `docs/specs/010-wallet-ux-redesign.md` (job → design per screen, tab bar,
+  feature IA). Design from the user's job, not from the existing screen.
 
 Live code to copy from:
 - `src/widgets/wallet-home/` Home and asset detail (balance, round actions, asset cards,
@@ -18,12 +22,14 @@ Live code to copy from:
 - `src/pages/(wallet)/(transaction)/TransactionResultPage.tsx` result states and on-chain polling
 - `src/pages/(wallet)/receive/ReceivePage.tsx` Receive
 - `src/pages/(app)/(settings)/AppSettingsPage.tsx` + `src/features/app-settings/ui/` Settings list
-- `src/widgets/home/` Home cards (empty wallet, TRX notice, finish setup, more links)
+- `src/widgets/home/` Home cards (TRX notice, setup progress)
+- `src/widgets/tab-bar/` bottom tab bar; `src/pages/(app)/(activity)/` Activity tab
 
 ## Principles
 1. **One primary action per screen.** It is the Telegram BottomButton (`useMainButton`) on flow
    screens, or one filled TGUI `Button`. Everything else is `bezeled`, `plain`, `gray` or a Cell.
-2. **Wallet hierarchy, top to bottom:** big number, round actions, inset cards, history sheet.
+2. **Wallet hierarchy, top to bottom:** hero balance, action tiles, notices, Quick send, asset grid,
+   history sheet.
 3. **Telegram owns the colours.** Use only `tg-*` and `ds-*` Tailwind colours. No hex in
    components (exceptions are listed in `tokens.md`). No theme toggle.
 4. **Native parts first.** TGUI component, then our wrapper, then custom code (`components.md`).
@@ -33,7 +39,10 @@ Live code to copy from:
    "no TRX needed", "paid in USDT", "free" or "instant" about transfers (`copy.md`).
 7. **Celebrate only what is on chain.** "Submitted" is neutral ("Sending…"). Confetti and the
    success haptic fire once, after the transaction is confirmed (`templates.md`, Result).
-8. **Motion explains navigation.** Transform and opacity only, reduced motion respected (`motion.md`).
+8. **Motion explains navigation, and stays out of the way.** 160 ms crossfades, instant tabs,
+   no stagger on money lists; transform and opacity only; reduced motion respected (`motion.md`).
+9. **Prevent the expensive mistake.** Wrong network, wrong address, no TRX for the fee: warn where
+   the choice is made, in bold, with the fix one tap away.
 
 ## Files in this skill
 | File | Use it for |
