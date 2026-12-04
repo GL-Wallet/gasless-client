@@ -18,6 +18,13 @@ import { useCallback, useState } from 'react'
 import { isExpired } from './paid-requests'
 import { usePayFlowStore } from './pay-request-flow'
 
+/**
+ * A request that can be paid: the address is known (the server hides it once
+ * the request expired) and `amount` is what will be paid, the requested one
+ * or, for an open request (amount null on the server), the payer's own.
+ */
+export type PricedRequest = PaymentRequest & { amount: number, address: string }
+
 /** What the checkout does after one pay attempt. */
 export type PayStep =
   /** Already paying this request (double tap, MainButton double fire, remount). */
@@ -49,6 +56,8 @@ export interface PayDeps {
   getTransferInfo?: (address: string) => Promise<TransferInfoResponse>
   /** Text of the "request changed" refusal (translated by the caller). */
   changedMessage: string
+  /** An open request (the server's amount is null): the payer typed `request.amount`. */
+  openAmount?: boolean
 }
 
 // Module-scoped: survives the unmount/remount of the checkout (passcode
@@ -87,7 +96,7 @@ function signerStep(error: unknown, external: boolean): PayStep | null {
  * One payment of `request` with the fee quote `fee`. Pure of React: the flow
  * store is the only shared state. Never runs twice at once for the same id.
  */
-export async function payRequest(request: PaymentRequest, fee: TransferInfoResponse, deps: PayDeps): Promise<PayStep> {
+export async function payRequest(request: PricedRequest, fee: TransferInfoResponse, deps: PayDeps): Promise<PayStep> {
   if (isPaying(request.id))
     return { kind: 'busy' }
   const previous = starting.get(request.id)
@@ -118,7 +127,7 @@ export async function payRequest(request: PaymentRequest, fee: TransferInfoRespo
     setFlow('paying')
     // Pay exactly what was on screen: refetch and stop if the request changed or expired meanwhile.
     const fresh = await deps.getRequest(request.id).catch(() => null)
-    if (!fresh || fresh.amount !== request.amount || fresh.address !== request.address || isExpired(fresh)) {
+    if (!fresh || fresh.amount !== (deps.openAmount ? null : request.amount) || fresh.address !== request.address || isExpired(fresh)) {
       setFlow('idle')
       return { kind: 'outcome', maybePaid: false, outcome: { kind: 'transfer', status: 'failed', token: AVAILABLE_TOKENS.USDT, error: getErrorInfo(new Error(deps.changedMessage)) } }
     }
@@ -148,7 +157,7 @@ export async function payRequest(request: PaymentRequest, fee: TransferInfoRespo
       quoteId: quote.quoteId,
     })
     if (outcome.status === 'success') {
-      usePayFlowStore.getState().set(request.id, { phase: 'sent', txid: outcome.txid, at: Date.now() })
+      usePayFlowStore.getState().set(request.id, { phase: 'sent', txid: outcome.txid, at: Date.now(), amount: request.amount })
       return { kind: 'sent', txid: outcome.txid }
     }
     setFlow('idle')
@@ -181,7 +190,7 @@ export async function payRequest(request: PaymentRequest, fee: TransferInfoRespo
 }
 
 /** What the connected wallet will sign: payment + relay fee, or one payment when optimisation is off. */
-export function payRequestSteps(request: PaymentRequest, fee: TransferInfoResponse | undefined): SignStep[] {
+export function payRequestSteps(request: PricedRequest, fee: TransferInfoResponse | undefined): SignStep[] {
   const payment: SignStep = { purpose: 'payment', amount: request.amount, token: 'USDT', to: request.address }
   if (!fee || fee.optimization === false || !fee.fee || !fee.address)
     return [payment]

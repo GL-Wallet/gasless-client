@@ -31,9 +31,10 @@ const MIN_UNITS = USDT_UNIT / 100 // 0.01 USDT
 const MAX_UNITS = 1_000_000 * USDT_UNIT
 
 /**
- * Request a specific amount (spec 003 §1, redesign spec 016). Step 1: the
- * amount as the hero and an optional note. Step 2: the request card (amount,
- * note, your address, QR, link) with "Share to chat" as the one primary action.
+ * Request via link (spec 003 §1, redesign spec 016). Step 1: the amount as the
+ * hero (optional: left at 0 the payer chooses) and an optional note. Step 2:
+ * the request card (amount, note, your address, QR, link) with "Share to chat"
+ * as the one primary action, plus Copy link.
  */
 export function PaymentRequestForm() {
   const [created, setCreated] = useState<CreatedPaymentRequest | null>(null)
@@ -52,11 +53,14 @@ function RequestAmount({ onCreated }: { onCreated: (r: CreatedPaymentRequest) =>
   const units = amountTextToUnits(amount)
   const parsed = unitsToApiAmount(units)
   const tooBig = units > MAX_UNITS
-  const valid = units >= MIN_UNITS && !tooBig
+  // Left empty = an open request (the payer chooses the amount); a typed amount is 0.01 to 1,000,000.
+  const open = amount.trim() === ''
+  const tooSmall = !open && units < MIN_UNITS
+  const valid = open || (!tooSmall && !tooBig)
 
   const create = useMutation({
     mutationFn: () => socialApi.createRequest({
-      amount: parsed,
+      amount: open ? undefined : parsed,
       address: wallet.address,
       note: note.trim() || undefined,
     }),
@@ -92,11 +96,16 @@ function RequestAmount({ onCreated }: { onCreated: (r: CreatedPaymentRequest) =>
         onChange={setAmount}
         keypadAway={noteOpen}
         error={tooBig ? t('social.request.tooBig', 'Up to 1,000,000 USDT per request') : undefined}
-        hint={t('social.request.toWallet', { defaultValue: 'Paid to {{name}}', name: wallet.name })}
+        // Too small is a hint, not an error: "0" is on the way to "0.5" and must not shake.
+        hint={open
+          ? t('social.request.openHint', 'Optional. Leave it empty and the payer chooses')
+          : tooSmall
+            ? t('social.request.tooSmall', 'At least 0.01 USDT, or leave it empty')
+            : t('social.request.toWallet', { defaultValue: 'Paid to {{name}}', name: wallet.name })}
         presets={['5', '10', '25', '50'].map(v => ({ label: v, value: v }))}
         cta={{
           // One fixed label: the amount is on screen, and a relabel would swallow a quick tap (U6 guard).
-          label: t('social.request.create', 'Create request'),
+          label: t('social.request.createLink', 'Create link'),
           onClick: submit,
           disabled: !valid,
           loading: create.isPending,
@@ -160,8 +169,9 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
   const { copy, isCopied } = useCopyToClipboard()
   const { snack, show } = useSnack()
   const [qr, setQr] = useState(false)
-  const amountValue = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(request.amount)
-  const amount = `${amountValue} USDT`
+  // null: an open request, the payer chooses the amount.
+  const amountValue = request.amount === null ? null : new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(request.amount)
+  const amount = amountValue === null ? null : `${amountValue} USDT`
   const validUntil = new Intl.DateTimeFormat(i18n.language, { month: 'long', day: 'numeric' }).format(new Date(request.expiresAt))
   const link = request.link
 
@@ -171,7 +181,9 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
     void shareWithFallback({
       preparedMessageId: request.preparedMessageId,
       url: link,
-      text: t('social.request.shareText', { defaultValue: 'Please send me {{amount}} with Gasless', amount }),
+      text: amount
+        ? t('social.request.shareText', { defaultValue: 'Please send me {{amount}} with Gasless', amount })
+        : t('social.request.shareTextOpen', 'Please send me USDT with Gasless'),
     })
   }
 
@@ -190,7 +202,7 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
       return
     void copy(link, 2500)
     hapticNotify('success')
-    show(t('social.request.copied', 'Link copied'), { description: t('social.request.copiedHint', 'Paste it in any chat. It opens Gasless with the amount filled in.') })
+    show(t('social.request.copied', 'Link copied'), { description: amount ? t('social.request.copiedHint', 'Paste it in any chat. It opens Gasless with the amount filled in.') : t('social.request.copiedHintOpen', 'Paste it in any chat. It opens Gasless; they choose the amount.') })
   }
 
   useSecondaryButton({ text: t('social.request.another', 'New request'), onClick: onNew })
@@ -205,7 +217,7 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
           </m.div>
         )}
         title={t('social.request.readyTitle', 'Request ready')}
-        subtitle={t('social.request.readyLead', 'Share the link. It opens Gasless with the amount filled in.')}
+        subtitle={amount ? t('social.request.readyLead', 'Share the link. It opens Gasless with the amount filled in.') : t('social.request.readyLeadOpen', 'Share the link. It opens Gasless; they choose the amount.')}
       />
       <m.section
         initial={{ opacity: 0, scale: 0.96, y: 8 }}
@@ -222,7 +234,9 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
               : t('social.request.cardTitle', 'Payment request')}
           </Subheadline>
         </div>
-        <AmountDisplay size="r" className="mt-2" value={amountValue} unit="USDT" />
+        {amountValue === null
+          ? <Title level="2" weight="1" Component="p" className="mt-2 !text-ds-text" data-testid="request-any-amount">{t('social.request.anyAmount', 'Any amount')}</Title>
+          : <AmountDisplay size="r" className="mt-2" value={amountValue} unit="USDT" />}
         {request.note && <Subheadline level="1" Component="p" className="mt-1 text-balance !text-ds-text">{request.note}</Subheadline>}
         <AnimatePresence initial={false}>
           {qr && link && (
@@ -272,7 +286,9 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
 
       <div className="mt-6">
         <InfoRows
-          footer={t('social.request.howItWorks', 'The link opens Gasless with your address and the amount filled in. The payer checks it and pays the network fee in TRX.')}
+          footer={amount
+            ? t('social.request.howItWorks', 'The link opens Gasless with your address and the amount filled in. The payer checks it and pays the network fee in TRX.')
+            : t('social.request.howItWorksOpen', 'The link opens Gasless with your address filled in. The payer chooses the amount and pays the network fee in TRX.')}
           rows={[
             { key: 'network', label: t('social.request.network', 'Network'), value: 'Tron (TRC20)' },
             { key: 'to', label: t('social.request.paidTo', 'Paid to'), value: `${wallet.name} · ${shortAddress(request.address, 4, 4)}` },

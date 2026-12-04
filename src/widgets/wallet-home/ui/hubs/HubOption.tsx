@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/utils'
-import { Avatar, Cell, Navigation, Section } from '@telegram-apps/telegram-ui'
+import { Avatar, Badge, Cell, Navigation, Section } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 
 /** One option in a method hub: icon tile, title, Walt-style facts subtitle, chevron. */
-export function HubOption({ icon, title, subtitle, onClick, soon, tone }: {
+export function HubOption({ icon, title, subtitle, onClick, soon, tone, badge }: {
   icon: ReactNode
   /** Walt method-hub circle colour (a ds tile colour); default accent. Ignored for images. */
   tone?: 'red' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'indigo' | 'purple' | 'gray'
@@ -13,6 +13,8 @@ export function HubOption({ icon, title, subtitle, onClick, soon, tone }: {
   onClick?: () => void
   /** Flag on, feature not merged yet: shown, not tappable. */
   soon?: boolean
+  /** A short accent pill before the chevron that marks the recommended way ("Easiest"). */
+  badge?: string
 }) {
   const { t } = useTranslation()
   return (
@@ -36,7 +38,14 @@ export function HubOption({ icon, title, subtitle, onClick, soon, tone }: {
       multiline
       after={soon
         ? <span className="rounded-full bg-ds-fill px-2 py-0.5 text-caption text-ds-text-secondary">{t('hub.soon', 'Soon')}</span>
-        : <Navigation />}
+        : badge
+          ? (
+              <span className="flex items-center gap-2">
+                <Badge type="number" mode="primary" large>{badge}</Badge>
+                <Navigation />
+              </span>
+            )
+          : <Navigation />}
       onClick={soon ? undefined : onClick}
     >
       {title}

@@ -55,7 +55,9 @@ export function IncomingRequestBanner() {
     }
   }
 
-  const amount = request && `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(request.amount)} USDT`
+  const amount = request && (request.amount === null
+    ? t('social.request.anyAmount', 'Any amount')
+    : `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(request.amount)} USDT`)
 
   return (
     <>
@@ -76,7 +78,7 @@ export function IncomingRequestBanner() {
               ref={card}
               className="flex items-center gap-3 walt-card py-2.5 pl-3 pr-1"
             >
-              <PersonAvatar address={request.address} name={request.requesterName} size={40} />
+              {request.address && <PersonAvatar address={request.address} name={request.requesterName} size={40} />}
               <div className="min-w-0 flex-1">
                 <Subheadline level="2" Component="p" className="line-clamp-2 break-words text-ds-text-secondary">
                   {request.requesterName
