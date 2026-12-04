@@ -120,7 +120,7 @@ export function SeedPhrase({
             : (
                 <m.div key="hidden" {...dissolve} className="relative col-start-1 row-start-1">
                   {/* One block, no rows or separators: Telegram's spoiler dots drift over it. */}
-                  <div aria-hidden className="relative overflow-hidden rounded-xl bg-ds-surface text-ds-hint dark:text-ds-text" style={{ height }}>
+                  <div aria-hidden className="relative overflow-hidden rounded-input bg-ds-surface text-ds-hint dark:text-ds-text" style={{ height }}>
                     <ParticleField className="opacity-55 dark:opacity-100" />
                   </div>
                   <Tappable
@@ -128,10 +128,10 @@ export function SeedPhrase({
                     type="button"
                     onClick={reveal}
                     disabled={!seedPhrase || concealed}
-                    className="group !absolute inset-0 z-[2] flex items-center justify-center rounded-xl text-ds-text outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
+                    className="group !absolute inset-0 z-[2] flex items-center justify-center rounded-input text-ds-text outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
                   >
                     {/* One centred affordance on the particle field (Telegram spoiler grammar). */}
-                    <span className="flex flex-col items-center gap-1 rounded-2xl bg-ds-surface/80 px-5 py-3 backdrop-blur-md group-active:opacity-80">
+                    <span className="flex flex-col items-center gap-1 rounded-card bg-ds-surface/80 px-5 py-3 backdrop-blur-md group-active:opacity-80">
                       <Eye className="size-6" strokeWidth={1.75} aria-hidden />
                       <Caption level="1" weight="2">{t('onboarding.seed.tapToReveal', 'Tap to reveal')}</Caption>
                     </span>

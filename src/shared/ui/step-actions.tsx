@@ -32,28 +32,34 @@ export function StepActions({ primary, secondary, link, hint, tone = 'filled', w
   /** Text button under the capsules ("I already have a wallet"). */
   link?: StepAction
   hint?: ReactNode
-  /** 'white': white capsule with a dark label, for the blue welcome hero. */
-  tone?: 'filled' | 'white'
+  /**
+   * 'white': white capsule with a dark label, for the blue welcome hero.
+   * 'hero': the welcome (GLASS H): full-width 56 pt white pill, a translucent
+   * darker pill with a white 15% rim, a 15 pt link, terms at white 70%.
+   */
+  tone?: 'filled' | 'white' | 'hero'
   /** Walt ref-29: a full-width 50 pt CTA (16 pt insets) instead of the 296 pt capsule. */
   wide?: boolean
   className?: string
 }) {
+  const hero = tone === 'hero'
+  const white = tone === 'white' || hero
   const press = (a: StepAction) => () => {
     if (!a.disabled && !a.loading)
       a.onClick()
   }
   return (
     // -mb-2: the stack ends 16 pt above the safe area (MainLayout keeps 24).
-    <div className={cn('-mb-2 mt-auto flex w-full flex-none flex-col items-center pt-6', className)}>
-      <div className={cn('flex w-full flex-col gap-2', !wide && 'max-w-[var(--gl-pill-width)]')}>
+    <div className={cn('-mb-2 mt-auto flex w-full flex-none flex-col items-center pt-6', hero && 'gl-hero-actions', className)}>
+      <div className={cn('flex w-full flex-col', hero ? 'gap-3' : 'gap-2', !wide && !hero && 'max-w-[var(--gl-pill-width)]')}>
         {primary && (
           <Button
-            mode={tone === 'white' ? 'white' : 'filled'}
+            mode={white ? 'white' : 'filled'}
             size="l"
             stretched
             loading={primary.loading}
             aria-disabled={primary.disabled || undefined}
-            className={cn('gl-pill', tone === 'white' ? 'gl-pill--white' : 'gl-pill--filled', wide && 'walt-pill--wide', primary.disabled && 'gl-pill--off')}
+            className={cn('gl-pill', white ? 'gl-pill--white' : 'gl-pill--filled', wide && 'walt-pill--wide', primary.disabled && 'gl-pill--off')}
             onClick={press(primary)}
           >
             {primary.label}
@@ -66,7 +72,7 @@ export function StepActions({ primary, secondary, link, hint, tone = 'filled', w
             stretched
             loading={secondary.loading}
             aria-disabled={secondary.disabled || undefined}
-            className={cn('gl-pill gl-pill--tinted', secondary.disabled && 'gl-pill--off')}
+            className={cn('gl-pill', hero ? 'gl-pill--hero-glass' : 'gl-pill--tinted', secondary.disabled && 'gl-pill--off')}
             onClick={press(secondary)}
           >
             {secondary.label}
@@ -78,7 +84,7 @@ export function StepActions({ primary, secondary, link, hint, tone = 'filled', w
             size="m"
             stretched
             aria-disabled={link.disabled || undefined}
-            className={cn('gl-pill', tone === 'white' && '!text-ds-on-hero/80', link.disabled && 'gl-pill--off')}
+            className={cn('gl-pill', hero ? 'gl-hero-link' : tone === 'white' && '!text-ds-on-hero/80', link.disabled && 'gl-pill--off')}
             onClick={press(link)}
           >
             {link.label}
@@ -86,7 +92,7 @@ export function StepActions({ primary, secondary, link, hint, tone = 'filled', w
         )}
       </div>
       {hint && (
-        <Caption level="1" Component="p" className={cn('max-w-[264px] text-balance text-center', link ? 'mt-3' : 'mt-2.5', tone === 'white' ? 'text-ds-on-hero/75' : 'text-ds-text-secondary')}>
+        <Caption level="1" Component="p" className={cn('max-w-[264px] text-balance text-center', link ? 'mt-3' : 'mt-2.5', hero ? 'gl-hero-hint max-w-[300px]' : tone === 'white' ? 'text-ds-on-hero/75' : 'text-ds-text-secondary')}>
           {hint}
         </Caption>
       )}

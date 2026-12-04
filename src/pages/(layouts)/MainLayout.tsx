@@ -12,8 +12,9 @@ function inset(side: 'left' | 'right') {
 // Top/bottom use the design tokens (--ds-safe-*, tokens.css), which also honour env().
 const safeAreaPadding: CSSProperties = {
   paddingTop: 'calc(var(--ds-safe-top) + var(--ds-content-safe-top) + 12px)',
-  // --ds-tabbar-space: set by the tab bar while it is on screen.
-  paddingBottom: 'calc(var(--ds-safe-bottom) + 24px + var(--ds-tabbar-space, 0px))',
+  // --ds-tabbar-space / --ds-bottom-actions-space: set by the tab bar and the
+  // BottomActions bar while they are on screen (the bar's height includes the safe area).
+  paddingBottom: 'calc(var(--ds-safe-bottom) + 24px + var(--ds-tabbar-space, 0px) + var(--ds-bottom-actions-space, 0px))',
   paddingLeft: `calc(1rem + ${inset('left')})`,
   paddingRight: `calc(1rem + ${inset('right')})`,
 }
@@ -32,6 +33,7 @@ export function MainLayout(props: PropsWithChildren) {
 
   return (
     <>
+      {/* kit-exception: the page colour behind every route (not an overlay) */}
       <div className="fixed inset-0 -z-10 bg-ds-bg" />
 
       <main className={cn('relative flex min-h-svh text-ds-text', web ? 'mx-auto w-full max-w-[480px]' : 'min-w-svw')} style={safeAreaPadding}>

@@ -64,7 +64,7 @@ export function RewardsStats({ invited, earned, earnedPartial, toClaim, minClaim
               <div className="flex flex-col px-4 pb-4 pt-3">
                 <Text className="text-ds-text-secondary">{t('rewards.claimAvailable', 'Available to claim')}</Text>
                 {loading.toClaim
-                  ? <Skeleton visible className="mt-1 w-32 overflow-hidden rounded-md"><span className="walt-amount walt-amount--claim">0.0 TRX</span></Skeleton>
+                  ? <Skeleton visible className="mt-1 w-32 overflow-hidden rounded-icon"><span className="walt-amount walt-amount--claim">0.0 TRX</span></Skeleton>
                   : <span className="walt-amount walt-amount--claim mt-1" aria-live="polite">{toClaim !== undefined ? trx(toClaim) : '—'}</span>}
                 <ActionPill
                   className="walt-pill--card mt-4"

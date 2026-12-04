@@ -1,11 +1,11 @@
 import type { Passcode } from '../model/types'
 import { useBiometry } from '@/shared/hooks/useBiometry'
-
 import { useEffectOnce } from '@/shared/hooks/useEffectOnce'
-import { getTguiPlatform, hapticNotify } from '@/shared/lib/telegram'
-import { SheetHeader, SheetOverlay } from '@/shared/ui/sheet'
 
-import { Button, Modal, Placeholder, Text } from '@telegram-apps/telegram-ui'
+import { getTguiPlatform, hapticNotify } from '@/shared/lib/telegram'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
+
+import { Button, Placeholder, Text } from '@telegram-apps/telegram-ui'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PASSCODE_LENGTH } from '../constants'
@@ -146,12 +146,12 @@ export function PasscodeRequired({
               </Button>
             )}
       />
-      <Modal
+      <FloatingSheet
         className="!bg-ds-bg"
         open={forgotOpen}
         onOpenChange={setForgotOpen}
-        overlayComponent={<SheetOverlay />}
-        header={<SheetHeader title={t('auth.required.forgotTitle', 'Forgot your passcode?')} closeLabel={t('send.close', 'Close')} />}
+        title={t('auth.required.forgotTitle', 'Forgot your passcode?')}
+        closeLabel={t('send.close', 'Close')}
       >
         <div className="flex flex-col gap-5 px-6 pb-[calc(var(--ds-safe-bottom)+16px)] text-center">
           <Text className="text-ds-text-secondary">
@@ -161,7 +161,7 @@ export function PasscodeRequired({
             {t('auth.required.forgotOk', 'Got it')}
           </Button>
         </div>
-      </Modal>
+      </FloatingSheet>
     </>
   )
 }

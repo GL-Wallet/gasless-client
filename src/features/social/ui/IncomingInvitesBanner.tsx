@@ -45,7 +45,7 @@ export function IncomingInvitesBanner() {
   return (
     <Banner
       type="section"
-      className="social-ink !rounded-2xl !bg-ds-surface"
+      className="social-ink !rounded-card !bg-ds-surface"
       data-testid="incoming-invites"
       before={<Illustration name="username" size={64} />}
       header={title}

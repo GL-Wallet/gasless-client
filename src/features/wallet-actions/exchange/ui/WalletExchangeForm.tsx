@@ -4,12 +4,13 @@ import { getErrorInfo } from '@/shared/lib/api-error'
 import { hapticNotify, hapticSelection, useMainButton } from '@/shared/lib/telegram'
 import { formatAmount } from '@/shared/ui/amount'
 import { ErrorState } from '@/shared/ui/error-state'
-import { ModalCloseHeader, ModalHeader, SheetTitle } from '@/shared/ui/modal-header'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
+import { SheetTitle } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { ActionPill, AmountDisplay, InsetSection, KeyValueCell, SwapAmountInput, SwapAmountOutput, SwapAsideAction, SwapDivider, SwapField } from '@/shared/ui/walt'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { Avatar, Button, Caption, Modal, Tappable, Text, Title } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, Caption, Tappable, Text, Title } from '@telegram-apps/telegram-ui'
 import { Info } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -127,14 +128,11 @@ export function WalletExchangeForm() {
     }
   }
 
-  // Native MainButton: "Continue" on the form; "Exchange 20 USDT" in the confirm
-  // sheet (the relabel starts the 700 ms cooldown in useMainButton).
-  // Hidden while the rate sheet is open: the sheet has its own "Got it".
-  const isNativeButton = useMainButton(rateOpen
+  // Bottom pill: "Review order" on the form. The confirm sheet carries its own
+  // "Exchange 20 USDT" pill (FloatingSheet actions); the rate sheet has "Got it".
+  const isNativeButton = useMainButton(rateOpen || confirmOpen
     ? null
-    : confirmOpen
-      ? { text: t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from }), onClick: handleSign, loading: isSigning }
-      : { text: t('exchange.button.review', 'Review order'), onClick: submit, enabled: canReview, loading: exchangeInfoQuery.isLoading && amount > 0 })
+    : { text: t('exchange.button.review', 'Review order'), onClick: submit, enabled: canReview, loading: exchangeInfoQuery.isLoading && amount > 0 })
 
   const swap = () => {
     if (DIRECTIONS.length < 2)
@@ -229,7 +227,7 @@ export function WalletExchangeForm() {
             )
           : rateText
             ? (
-                <Tappable Component="button" type="button" data-testid="exchange-rate" onClick={() => setRateOpen(true)} className="walt-rate-line inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2">
+                <Tappable Component="button" type="button" data-testid="exchange-rate" onClick={() => setRateOpen(true)} className="walt-rate-line inline-flex min-h-11 items-center gap-1.5 rounded-tile px-2">
                   {rateText}
                   <Info aria-hidden className="size-4" />
                 </Tappable>
@@ -243,11 +241,10 @@ export function WalletExchangeForm() {
         )}
       </div>
 
-      <Modal
+      <FloatingSheet
         className="!bg-ds-bg"
         open={rateOpen}
         onOpenChange={setRateOpen}
-        header={<ModalCloseHeader />}
       >
         <div className="flex flex-col items-center px-4 pb-[calc(var(--ds-safe-bottom)+16px)] text-center">
           <TokenPair from={direction.from} to={direction.to} size={64} />
@@ -263,13 +260,14 @@ export function WalletExchangeForm() {
           </InsetSection>
           <ActionPill type="button" className="mt-6" onClick={() => setRateOpen(false)}>{t('exchange.rateSheet.ok', 'Got it')}</ActionPill>
         </div>
-      </Modal>
+      </FloatingSheet>
 
-      <Modal
+      <FloatingSheet
         className="!bg-ds-bg"
         open={confirmOpen}
         onOpenChange={open => !isSigning && setConfirmOpen(open)}
-        header={<ModalHeader>{t('exchange.confirm.title', 'Confirm exchange')}</ModalHeader>}
+        title={t('exchange.confirm.title', 'Confirm exchange')}
+        actions={{ primary: { label: t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from }), onClick: () => void handleSign(), loading: isSigning, haptic: 'medium' } }}
       >
         <div className="flex flex-col px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2">
           <div className="flex flex-col items-center gap-3 pb-6 text-center">
@@ -295,13 +293,8 @@ export function WalletExchangeForm() {
           <Caption level="1" Component="p" className="mt-3 px-4 text-ds-text-secondary">
             {t('exchange.confirm.note', 'The final TRX amount can differ slightly if the rate moves before the exchange settles.')}
           </Caption>
-          {!isNativeButton && (
-            <Button className="mt-4" mode="filled" size="l" stretched loading={isSigning} onClick={handleSign}>
-              {t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from })}
-            </Button>
-          )}
         </div>
-      </Modal>
+      </FloatingSheet>
     </form>
   )
 }

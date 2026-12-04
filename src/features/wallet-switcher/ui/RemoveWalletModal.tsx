@@ -4,9 +4,9 @@ import { walletKindLabel } from '@/features/wallet-connect/model/wallets'
 import { useWalletSetupEntry } from '@/features/wallet-setup/model/setupStatus'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
-import { ModalHeader, SHEET_OVERLAY } from '@/shared/ui/modal-header'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { InlineStatus } from '@/shared/ui/status'
-import { Button, Modal, Subheadline } from '@telegram-apps/telegram-ui'
+import { Button, Subheadline } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -39,19 +39,14 @@ export function RemoveWalletModal({ wallet, onClose, onConfirm }: {
   }
 
   return (
-    <Modal
+    <FloatingSheet
       className="ds-aa !bg-ds-bg"
-      overlayComponent={SHEET_OVERLAY}
       nested
       open={!!wallet}
       onOpenChange={open => !open && onClose()}
-      header={(
-        <ModalHeader titleOnAndroid close>
-          {external
-            ? t('ownWallet.disconnect.confirmTitle', { name, defaultValue: 'Disconnect {{name}}?' })
-            : t('setting.remove.confirmTitle', { name, defaultValue: 'Remove {{name}}?' })}
-        </ModalHeader>
-      )}
+      title={external
+        ? t('ownWallet.disconnect.confirmTitle', { name, defaultValue: 'Disconnect {{name}}?' })
+        : t('setting.remove.confirmTitle', { name, defaultValue: 'Remove {{name}}?' })}
     >
       <div className="flex flex-col gap-3 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2" data-testid="remove-wallet-modal">
         <Subheadline level="1" Component="p" className="text-ds-text">
@@ -87,6 +82,6 @@ export function RemoveWalletModal({ wallet, onClose, onConfirm }: {
           {t('setting.signOut.modal.button.cancel', 'Cancel')}
         </Button>
       </div>
-    </Modal>
+    </FloatingSheet>
   )
 }

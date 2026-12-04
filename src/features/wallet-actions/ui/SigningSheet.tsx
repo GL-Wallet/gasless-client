@@ -5,8 +5,8 @@ import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { walletKindLabel } from '@/features/wallet-connect/model/wallets'
 import { ROUTES } from '@/shared/constants/routes'
 import { hapticImpact } from '@/shared/lib/telegram'
-import { ModalHeader, SHEET_OVERLAY } from '@/shared/ui/modal-header'
-import { Button, Modal, Spinner, Subheadline, Title } from '@telegram-apps/telegram-ui'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
+import { Button, Spinner, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
@@ -125,13 +125,13 @@ export function SigningSheet({ open, onOpenChange, steps, onSign, signing, error
   const locked = phase === 'sending' || (phase === 'review' && signing)
 
   return (
-    <Modal
+    <FloatingSheet
       className="ds-aa !bg-ds-bg"
-      overlayComponent={SHEET_OVERLAY}
       open={open}
       onOpenChange={handleOpenChange}
       dismissible={!locked}
-      header={<ModalHeader titleOnAndroid close={!locked}>{title}</ModalHeader>}
+      title={title}
+      hideClose={locked}
     >
       <div className="flex flex-col gap-4 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2" data-testid="signing-sheet" data-phase={phase}>
         {phase === 'review' && (
@@ -143,6 +143,7 @@ export function SigningSheet({ open, onOpenChange, steps, onSign, signing, error
                 mode="filled"
                 size="l"
                 stretched
+                className="ds-cta-pill"
                 loading={signing}
                 disabled={signing}
                 onClick={() => {
@@ -204,6 +205,6 @@ export function SigningSheet({ open, onOpenChange, steps, onSign, signing, error
           </>
         )}
       </div>
-    </Modal>
+    </FloatingSheet>
   )
 }

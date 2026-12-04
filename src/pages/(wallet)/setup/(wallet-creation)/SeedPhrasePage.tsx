@@ -2,11 +2,12 @@ import { SeedPhrase, useSeedPhrase } from '@/features/wallet-setup'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticNotify, useMainButton } from '@/shared/lib/telegram'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { StepHero } from '@/shared/ui/illustration'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { ModalCloseHeader, ModalHeader, ModalScrim, SheetTitle } from '@/shared/ui/modal-header'
+import { SheetTitle } from '@/shared/ui/modal-header'
 import { StepActions } from '@/shared/ui/step-actions'
-import { Button, Caption, Cell, Modal, Section, Subheadline, Title } from '@telegram-apps/telegram-ui'
+import { Button, Caption, Cell, Section, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { EyeOff, Lock } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -128,12 +129,11 @@ export function SeedPhrasePage() {
         secondary={{ label: laterLabel, onClick: openLater }}
       />
 
-      <Modal
+      <FloatingSheet
         className="!bg-ds-surface"
-        overlayComponent={<ModalScrim />}
         open={whyOpen}
         onOpenChange={setWhyOpen}
-        header={<ModalHeader>{t('onboarding.seed.whyTitle', 'Keep your phrase safe')}</ModalHeader>}
+        title={t('onboarding.seed.whyTitle', 'Keep your phrase safe')}
       >
         <div className="flex flex-col gap-3 px-4 pb-[calc(var(--ds-safe-bottom)+16px)]">
           <Section className="[&>section]:!m-0">
@@ -151,14 +151,12 @@ export function SeedPhrasePage() {
             {t('onboarding.seed.gotIt', 'Got it')}
           </Button>
         </div>
-      </Modal>
+      </FloatingSheet>
 
-      <Modal
+      <FloatingSheet
         className="!bg-ds-surface"
-        overlayComponent={<ModalScrim />}
         open={laterOpen}
         onOpenChange={setLaterOpen}
-        header={<ModalCloseHeader />}
       >
         {/* Walt's warning sheets: a 96 pt sticker, 16 pt to a semibold title,
             8 pt to a 15/20 body in the hint colour. The risky choice is a
@@ -180,7 +178,7 @@ export function SeedPhrasePage() {
             </Button>
           </div>
         </div>
-      </Modal>
+      </FloatingSheet>
     </div>
   )
 }

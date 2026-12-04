@@ -1,8 +1,8 @@
 import type { SendTransfer } from '@/features/wallet-actions/transfer'
 import { hapticSelection } from '@/shared/lib/telegram'
-import { SheetHeader, SheetOverlay } from '@/shared/ui/sheet'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { formatUsd, TOKENS } from '@/widgets/wallet-home'
-import { Avatar, Cell, Chip, Modal, Section, Subheadline } from '@telegram-apps/telegram-ui'
+import { Avatar, Cell, Chip, Section, Subheadline } from '@telegram-apps/telegram-ui'
 import { Check, ChevronDown } from 'lucide-react'
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
@@ -16,7 +16,7 @@ const KEYPAD_LEAVE_MS = 150
 
 /**
  * The asset chip under the amount ("USDT ⌄" with the token icon) and the Select
- * asset sheet (Walt ref-09): a TGUI Modal with a centred title and a round close,
+ * asset sheet (Walt ref-09): the shared FloatingSheet (centred title, glass close),
  * one grouped inset Section of token Cells (icon, name, network; value over
  * balance on the right), a trailing accent check on the chosen one. Tapping a
  * row picks it and closes the sheet: no Confirm.
@@ -81,21 +81,21 @@ export function TokenPicker({ s, onBeforeOpen, onAfterClose, onPick }: {
           </span>
         )}
         after={<ChevronDown className="size-3.5 text-ds-text-secondary" strokeWidth={2.4} aria-hidden />}
-        // Compact quiet pill: 30 pt tall, faint fill, 20 pt icon, 15 pt label.
+        // Compact thin-glass pill (GLASS A, chips over content): 30 pt tall, 20 pt icon, 15 pt label.
         // The ::after strip keeps a 44 pt hit area around the 30 pt pill.
-        className="relative !h-[30px] !gap-1.5 !rounded-full !bg-ds-fill !py-0 !pl-1.5 !pr-2.5 after:absolute after:inset-x-0 after:-inset-y-[7px] after:content-[''] active:opacity-70 [&>div:first-child]:!mr-0"
+        className="relative !h-[30px] !gap-1.5 glass--thin !rounded-pill !py-0 !pl-1.5 !pr-2.5 after:absolute after:inset-x-0 after:-inset-y-[7px] after:content-[''] active:opacity-70 [&>div:first-child]:!mr-0"
       >
         <Subheadline level="1" weight="2" Component="span" className="text-ds-text">{s.token}</Subheadline>
       </Chip>
 
-      <Modal
+      <FloatingSheet
         open={open}
         onOpenChange={o => (o ? setOpen(true) : dismiss())}
-        overlayComponent={<SheetOverlay />}
-        header={<SheetHeader title={t('send.tokenPicker.title', 'Select asset')} closeLabel={t('send.close', 'Close')} />}
+        title={t('send.tokenPicker.title', 'Select asset')}
+        closeLabel={t('send.close', 'Close')}
       >
         <div className="px-4 pb-[calc(var(--ds-safe-bottom)+16px)]" data-testid="asset-sheet">
-          <Section className="walt-hairlines overflow-hidden !rounded-xl [&>section]:!m-0" role="radiogroup" aria-label={t('send.tokenPicker.title', 'Select asset')}>
+          <Section className="walt-hairlines overflow-hidden !rounded-card [&>section]:!m-0" role="radiogroup" aria-label={t('send.tokenPicker.title', 'Select asset')}>
             {CHOICES.map((tk) => {
               const balance = s.wallet.balances[tk] ?? 0
               const price = tk === 'USDT' ? s.usdPrice : s.usdPerTrx
@@ -130,7 +130,7 @@ export function TokenPicker({ s, onBeforeOpen, onAfterClose, onPick }: {
             })}
           </Section>
         </div>
-      </Modal>
+      </FloatingSheet>
     </>
   )
 }

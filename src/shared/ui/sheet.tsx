@@ -5,6 +5,7 @@ import { X } from 'lucide-react'
 import { forwardRef } from 'react'
 
 /**
+ * @deprecated Use FloatingSheet (shared/ui/floating-sheet), which owns its scrim.
  * Sheet backdrop (Walt: the page behind dims from #252527 to ~#181818). TGUI's
  * default overlay tints with bg_color at 40%, which on a dark grey page is no
  * dim at all. Black at 40% (dark) / 25% (light), fading in 120 ms so the scrim
@@ -20,6 +21,7 @@ export const SheetOverlay = forwardRef<HTMLDivElement>((_, ref) => (
 SheetOverlay.displayName = 'SheetOverlay'
 
 /**
+ * @deprecated Use FloatingSheet `title`.
  * Sheet header (Walt ref-09): a 17 pt semibold title centred, a 36 pt round
  * close button on the right (44 pt hit area). Same on iOS and Android: TGUI's
  * Modal.Header drops its text on Android. The title is the dialog's name.

@@ -1,7 +1,7 @@
 /*
  * Home "glass and life" layer (docs/design/GLASS-AND-LIFE.md C + F, Walt ref-04/44).
- * Radius and glass come from the global tokens (spec A/B); each var() carries its
- * spec value as a local fallback, so this file works before and after they land.
+ * Radius and glass come from the global tokens (glass.css: --g-* aliases of --r-* and
+ * --glass-*). The glass vars keep a local fallback where it differs from the token.
  */
 
 .hl-home {
@@ -30,19 +30,18 @@ html:not(.dark) .hl-shimmer::after { background-image: linear-gradient(100deg, t
 
 /* Thin glass circle for header controls (spec A, .glass--thin, 36). */
 .hl-glass-thin {
-  background: var(--g-glass-tint-thin, var(--glass-tint-thin, rgb(255 255 255 / 0.08)));
-  box-shadow: var(--g-glass-rim, var(--glass-rim, inset 0 0 0 0.5px rgb(255 255 255 / 0.12), inset 0 0.5px 0 rgb(255 255 255 / 0.18)));
+  background: var(--g-glass-tint-thin);
+  box-shadow: var(--g-glass-rim);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
-html:not(.dark) .hl-glass-thin {
-  background: var(--g-glass-tint-thin, var(--glass-tint-thin, rgb(0 0 0 / 0.05)));
-  box-shadow: var(--g-glass-rim, var(--glass-rim, inset 0 0 0 0.5px rgb(0 0 0 / 0.06), inset 0 0.5px 0 rgb(255 255 255 / 0.7)));
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .hl-glass-thin { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* --- Cards: radius 20 (spec B --r-lg) --- */
 .hl-card {
-  border-radius: var(--g-radius-card, var(--r-lg, 20px));
+  border-radius: var(--g-radius-card);
   background: var(--tgui--section_bg_color);
   overflow: hidden;
 }
@@ -51,7 +50,7 @@ html:not(.dark) .hl-glass-thin {
 .hl-card > section > div { border-radius: inherit !important; }
 
 /* Setup progress pill (Walt ref-04 "Unlock 15% APY": a full pill). */
-.hl-setup { border-radius: var(--g-radius-pill, var(--r-pill, 9999px)); background: var(--tgui--section_bg_color); }
+.hl-setup { border-radius: var(--g-radius-pill); background: var(--tgui--section_bg_color); }
 
 /* --- Actions (owner reference): bare accent circles on the page, accent labels --- */
 .hl-actions { display: flex; justify-content: space-around; padding: 4px 8px 12px; }
@@ -85,7 +84,7 @@ html:not(.dark) .hl-glass-thin {
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   gap: 8px;
-  border-radius: var(--g-radius-card, var(--r-lg, 20px));
+  border-radius: var(--g-radius-card);
   overscroll-behavior-x: contain;
 }
 .hl-carousel::-webkit-scrollbar { display: none; }
@@ -94,7 +93,7 @@ html:not(.dark) .hl-glass-thin {
   flex: 0 0 100%;
   height: 96px;
   scroll-snap-align: center;
-  border-radius: var(--g-radius-card, var(--r-lg, 20px));
+  border-radius: var(--g-radius-card);
   overflow: hidden;
   color: #fff;
   text-align: left;

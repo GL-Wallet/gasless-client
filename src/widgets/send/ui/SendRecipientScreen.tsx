@@ -136,7 +136,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
           type="button"
           onClick={onEditAmount}
           aria-label={t('send.editAmount', 'Change amount')}
-          className="-mx-1 flex min-h-8 items-center gap-0.5 rounded-lg px-1"
+          className="-mx-1 flex min-h-8 items-center gap-0.5 rounded-tile px-1"
         >
           <Subheadline level="2" className="tabular text-ds-text-secondary">
             {`${formatAmountInput(s.amountText, lng)} ${s.token}${usd ? ` · ≈ ${usd}` : ''}`}
@@ -165,7 +165,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
               aria-describedby="send-to-status"
               // 44 pt field on the section surface; a red 1 pt stroke when the address is wrong.
               className={cn(
-                'tabular !min-h-11 !rounded-[12px] !bg-transparent !py-0 !pl-4 !pr-1 ring-inset transition-shadow duration-150',
+                'tabular !min-h-11 !rounded-tile !bg-transparent !py-0 !pl-4 !pr-1 ring-inset transition-shadow duration-150',
                 issueMessage ? 'ring-1 ring-ds-danger' : 'ring-0',
               )}
               onChange={e => s.setRecipient(e.target.value.replace(/\s/g, ''))}

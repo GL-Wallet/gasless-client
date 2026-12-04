@@ -1,6 +1,6 @@
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { ModalHeader, ModalScrim } from '@/shared/ui/modal-header'
-import { Button, Modal, Placeholder, Title } from '@telegram-apps/telegram-ui'
+import { Button, Placeholder, Title } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -15,13 +15,13 @@ export function AddToHomePrompt({ open, onOpenChange, onAdd }: {
 }) {
   const { t } = useTranslation()
   return (
-    <Modal
+    <FloatingSheet
       className="!bg-ds-surface"
-      overlayComponent={<ModalScrim />}
       open={open}
       onOpenChange={onOpenChange}
       // The visible title is the Placeholder's; the header keeps the grabber and names the dialog.
-      header={<ModalHeader><span className="sr-only">{t('addToHome.title', 'Open Gasless in one tap')}</span></ModalHeader>}
+      title={t('addToHome.title', 'Open Gasless in one tap')}
+      titleHidden
     >
       <div className="flex flex-col items-center gap-2 px-4 pb-[calc(var(--ds-safe-bottom)+16px)]">
         <Placeholder
@@ -40,6 +40,6 @@ export function AddToHomePrompt({ open, onOpenChange, onAdd }: {
           </Button>
         </div>
       </div>
-    </Modal>
+    </FloatingSheet>
   )
 }

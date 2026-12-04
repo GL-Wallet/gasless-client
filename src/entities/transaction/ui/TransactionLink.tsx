@@ -2,8 +2,8 @@ import type { PropsWithClassname } from '@/shared/types/react'
 import { shareURL } from '@/shared/lib/telegram'
 
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/button'
 import { CopyToClipboard } from '@/shared/ui/copy-to-clipboard'
+import { Button } from '@telegram-apps/telegram-ui'
 import { Share } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -27,11 +27,12 @@ export function TransactionLink({
     >
       <Button
         onClick={() => shareURL(transactionLink)}
-        variant="outline"
-        className="w-full space-x-2"
+        mode="bezeled"
+        size="l"
+        stretched
+        after={<Share className="size-5" />}
       >
-        <span>{t('transaction.link')}</span>
-        <Share className="size-5" />
+        {t('transaction.link')}
       </Button>
 
       <div className="flex items-center space-x-5">
