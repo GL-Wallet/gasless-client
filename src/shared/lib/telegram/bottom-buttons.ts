@@ -103,3 +103,15 @@ export function useMainButton(params: BottomButtonParams | null): boolean {
 export function useSecondaryButton(params: BottomButtonParams | null): boolean {
   return useBottomButton(secondaryButton, 'secondaryButton', params)
 }
+
+/**
+ * True while Telegram's MainButton or SecondaryButton is on screen. The tab bar
+ * hides then, so it never sits on top of the native bottom bar.
+ */
+export function useBottomButtonsVisible(): boolean {
+  const mainMounted = useSignal(mainButton.isMounted)
+  const secondaryMounted = useSignal(secondaryButton.isMounted)
+  const mainVisible = useSignal(mainButton.isVisible)
+  const secondaryVisible = useSignal(secondaryButton.isVisible)
+  return (mainMounted && mainVisible) || (secondaryMounted && secondaryVisible)
+}

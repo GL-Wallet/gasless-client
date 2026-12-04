@@ -1,0 +1,106 @@
+import type { LucideIcon } from 'lucide-react'
+import { ROUTES } from '@/shared/constants/routes'
+import { hapticSelection, useBottomButtonsVisible } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
+import { Gift, LayoutGrid, ListOrdered, Wallet } from 'lucide-react'
+import { useLayoutEffect } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useLocation } from 'wouter'
+import { navigate } from 'wouter/use-browser-location'
+
+interface Tab {
+  path: string
+  icon: LucideIcon
+  labelKey: string
+  label: string
+}
+
+export const TABS: Tab[] = [
+  { path: ROUTES.HOME, icon: Wallet, labelKey: 'tabs.wallet', label: 'Wallet' },
+  { path: ROUTES.ACTIVITY, icon: ListOrdered, labelKey: 'tabs.activity', label: 'Activity' },
+  { path: ROUTES.REFERRAL, icon: Gift, labelKey: 'tabs.rewards', label: 'Rewards' },
+  { path: ROUTES.APP_SETTINGS, icon: LayoutGrid, labelKey: 'tabs.more', label: 'More' },
+]
+
+export const TAB_PATHS: string[] = TABS.map(t => t.path)
+
+// Each tab keeps its scroll position (module scope: survives the page unmount).
+const scrollByTab = new Map<string, number>()
+
+function scroller(): HTMLElement | null {
+  return document.getElementById('root')
+}
+
+/**
+ * Bottom tab bar (Telegram Wallet pattern). Rendered by the four tab root pages
+ * only, so it never appears on flow screens, onboarding or the passcode screen.
+ * It also hides while Telegram's MainButton/SecondaryButton is visible.
+ * Switching is instant (no transition) with a selection haptic. Tapping the
+ * active tab scrolls to the top.
+ */
+export function TabBar() {
+  const { t } = useTranslation()
+  const [pathname] = useLocation()
+  const bottomButtons = useBottomButtonsVisible()
+  const visible = !bottomButtons
+
+  // Restore this tab's scroll position; reserve space for the bar under the content.
+  useLayoutEffect(() => {
+    const el = scroller()
+    if (el)
+      el.scrollTop = scrollByTab.get(pathname) ?? 0
+  }, [pathname])
+
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.style.setProperty('--ds-tabbar-space', visible ? '76px' : '0px')
+    return () => {
+      root.style.setProperty('--ds-tabbar-space', '0px')
+    }
+  }, [visible])
+
+  if (!visible)
+    return null
+
+  const onSelect = (path: string) => {
+    const el = scroller()
+    if (path === pathname) {
+      el?.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    scrollByTab.set(pathname, el?.scrollTop ?? 0)
+    hapticSelection()
+    navigate(path)
+  }
+
+  return (
+    <nav
+      aria-label={t('tabs.label', 'Main')}
+      className="fixed inset-x-0 z-40 flex justify-center px-4"
+      style={{ bottom: 'calc(var(--ds-safe-bottom) + 8px)' }}
+    >
+      <ul className="flex w-full max-w-[420px] items-stretch justify-between rounded-[28px] bg-ds-surface/90 p-1 shadow-e2 backdrop-blur-md">
+        {TABS.map(({ path, icon: Icon, labelKey, label }) => {
+          const active = path === pathname
+          return (
+            <li key={path} className="flex-1">
+              <button
+                type="button"
+                aria-current={active ? 'page' : undefined}
+                onClick={() => onSelect(path)}
+                className={cn(
+                  'flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-3xl text-[11px] font-medium leading-[13px] outline-none',
+                  'focus-visible:ring-2 focus-visible:ring-ds-accent',
+                  active ? 'bg-ds-accent-tint text-ds-link-strong' : 'text-ds-text-secondary',
+                )}
+              >
+                <Icon className="size-6" aria-hidden strokeWidth={active ? 2.25 : 1.75} />
+                {t(labelKey, label)}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}

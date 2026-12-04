@@ -25,6 +25,7 @@ export enum ROUTES {
   TRANSACTION_IN_PROGRESS = '/transaction-in-progress',
 
   REFERRAL = '/referral',
+  ACTIVITY = '/activity',
 
   BACKUP_MNEMONIC = '/backup-mnemonic',
   BACKUP_PRIVATE_KEY = '/backup-private-key',
@@ -40,7 +41,15 @@ export enum ROUTES {
 
 export type ReceiveSource = 'home' | 'empty_state' | 'asset'
 
-/** Receive page. The post-setup Receive route doubles as it; `source` feeds analytics. */
-export function receivePath(source: ReceiveSource) {
-  return `${ROUTES.WALLET_CREATION_SUCCESS}?source=${source}`
+/**
+ * Receive page. The post-setup Receive route doubles as it; `source` feeds
+ * analytics, `token` picks USDT or TRX, `tips=exchange` adds withdrawal tips.
+ */
+export function receivePath(source: ReceiveSource, opts: { token?: 'USDT' | 'TRX', tips?: 'exchange' } = {}) {
+  const params = new URLSearchParams({ source })
+  if (opts.token)
+    params.set('token', opts.token)
+  if (opts.tips)
+    params.set('tips', opts.tips)
+  return `${ROUTES.WALLET_CREATION_SUCCESS}?${params.toString()}`
 }

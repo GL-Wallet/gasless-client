@@ -2,6 +2,7 @@ import { withWallet } from '@/entities/wallet'
 import { withOnboarding } from '@/features/app-settings'
 
 import { withAuth } from '@/kernel/auth'
+import { ActivityPage } from '@/pages/(app)/(activity)/ActivityPage'
 import { OnboardingPage } from '@/pages/(app)/(onboarding)/OnboardingPage'
 import { PasscodeRequestPage } from '@/pages/(app)/(passcode)/PasscodeRequestPage'
 import { PasscodeSetupPage } from '@/pages/(app)/(passcode)/PasscodeSetupPage'
@@ -48,6 +49,11 @@ const ReceiveWithWallet = withWallet(ReceivePage, ROUTES.WALLET_SETUP)
 // on every render of Routes, which remounts the Receive screen and resets its state.
 function ReceiveRoute() {
   return <ReceiveWithWallet />
+}
+
+const ActivityWithWallet = withWallet(ActivityPage, ROUTES.WALLET_SETUP)
+function ActivityRoute() {
+  return <ActivityWithWallet />
 }
 
 export function Routes() {
@@ -133,6 +139,9 @@ export function Routes() {
           path={ROUTES.TRANSACTION_IN_PROGRESS}
           component={TransactionInProgress}
         />
+
+        {/* Activity tab */}
+        <Route path={ROUTES.ACTIVITY} component={ActivityRoute} />
 
         {/* Referral */}
         <Route path={ROUTES.REFERRAL} component={ReferralPage} />

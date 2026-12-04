@@ -3,6 +3,7 @@ import { AppSettingsItems, AppVersion } from '@/features/app-settings'
 import { ROUTES } from '@/shared/constants/routes'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { ModalHeader } from '@/shared/ui/modal-header'
+import { TabBar } from '@/widgets/tab-bar'
 import { Button, ButtonCell, List, Modal, Section } from '@telegram-apps/telegram-ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -75,6 +76,7 @@ export function AppSettingsPage() {
           </Button>
         </div>
       </Modal>
+      <TabBar />
     </List>
   )
 }

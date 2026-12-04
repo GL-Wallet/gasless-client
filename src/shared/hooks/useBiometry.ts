@@ -32,11 +32,16 @@ function ensureMounted(): Promise<boolean> {
  */
 export function useBiometry() {
   const [isEnabled, setIsEnabled] = useState(false)
+  // Undefined until known: the device has biometrics the client can use.
+  const [isAvailable, setIsAvailable] = useState<boolean | undefined>(undefined)
 
   useEffect(() => {
     let cancelled = false
     ensureMounted().then((ok) => {
-      if (!cancelled && ok && biometry.state().accessGranted)
+      if (cancelled)
+        return
+      setIsAvailable(ok && !!biometry.isAvailable())
+      if (ok && biometry.state().accessGranted)
         setIsEnabled(true)
     })
     return () => {
@@ -80,5 +85,5 @@ export function useBiometry() {
   }, [])
 
   // 1.x also returned an unused `cleanup`; the shared mount needs none.
-  return { isEnabled, requestAccess, authenticate, updateToken }
+  return { isEnabled, isAvailable, requestAccess, authenticate, updateToken }
 }

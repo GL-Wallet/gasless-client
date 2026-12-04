@@ -11,6 +11,7 @@ import {
 import { api } from '@/kernel/api'
 import { Badge } from '@/shared/ui/badge'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { TabBar } from '@/widgets/tab-bar'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -128,6 +129,7 @@ export function ReferralPage() {
           onRetry={fetchReferralList}
         />
       </div>
+      <TabBar />
     </div>
   )
 }

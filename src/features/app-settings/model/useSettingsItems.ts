@@ -3,7 +3,7 @@ import { useAuthStore } from '@/kernel/auth/model/store'
 import { useBiometry } from '@/shared/hooks/useBiometry'
 
 export function useSettingsItems() {
-  const { isEnabled, requestAccess, updateToken } = useBiometry()
+  const { isEnabled, isAvailable: isBiometryAvailable, requestAccess, updateToken } = useBiometry()
 
   const { isBiometryEnabled, updateSettings } = useAppSettingsStore(
     store => ({
@@ -24,6 +24,7 @@ export function useSettingsItems() {
   }
 
   return {
+    isBiometryAvailable,
     isBiometryEnabled,
     handleSwitchBiometry,
   }

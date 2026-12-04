@@ -100,3 +100,59 @@ export function useHistoryPages(walletAddress: string, token: AVAILABLE_TOKENS) 
     retry: 1,
   })
 }
+
+/** The exchange service's address: transfers to or from it are exchanges. */
+export function useExchangeAddress() {
+  return useQuery({
+    queryKey: ['bank-address'],
+    queryFn: api.getBankAddress,
+    staleTime: Infinity,
+    retry: 1,
+  }).data
+}
+
+export type ActivityFilter = 'all' | 'sent' | 'received' | 'exchange'
+
+/**
+ * USDT and TRX history merged, newest first, with paging on both streams.
+ * Rows older than the oldest loaded row of a stream that has more pages are
+ * held back, so "Show more" never inserts rows above ones already shown.
+ */
+export function useActivity(walletAddress: string) {
+  const usdt = useHistoryPages(walletAddress, AVAILABLE_TOKENS.USDT)
+  const trx = useHistoryPages(walletAddress, AVAILABLE_TOKENS.TRX)
+  const streams = [usdt, trx]
+  const cutoff = Math.max(0, ...streams
+    .filter(s => s.hasNextPage && s.data?.length)
+    .map(s => s.data![s.data!.length - 1].timestamp))
+  const items = streams.some(s => s.data)
+    ? streams.flatMap(s => s.data ?? []).filter(tx => tx.timestamp >= cutoff).sort((a, b) => b.timestamp - a.timestamp)
+    : undefined
+  return {
+    items,
+    isLoading: streams.some(s => s.isLoading),
+    isError: streams.every(s => s.isError),
+    hasNextPage: streams.some(s => s.hasNextPage),
+    isFetchingNextPage: streams.some(s => s.isFetchingNextPage),
+    fetchNextPage: () => streams.filter(s => s.hasNextPage).forEach(s => void s.fetchNextPage()),
+    refetch: () => streams.forEach(s => void s.refetch()),
+  }
+}
+
+/** Latest USDT and TRX transactions together, for the Home preview. */
+export function useRecentActivity(walletAddress: string, limit: number) {
+  const usdt = useRecentHistory(walletAddress, AVAILABLE_TOKENS.USDT, limit)
+  const trx = useRecentHistory(walletAddress, AVAILABLE_TOKENS.TRX, limit)
+  const items = usdt.data || trx.data
+    ? [...(usdt.data ?? []), ...(trx.data ?? [])].sort((a, b) => b.timestamp - a.timestamp).slice(0, limit)
+    : undefined
+  return {
+    items,
+    isLoading: usdt.isLoading || trx.isLoading,
+    isError: usdt.isError && trx.isError,
+    refetch: () => {
+      void usdt.refetch()
+      void trx.refetch()
+    },
+  }
+}

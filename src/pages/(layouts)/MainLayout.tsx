@@ -9,7 +9,8 @@ function inset(side: 'left' | 'right') {
 // Top/bottom use the design tokens (--ds-safe-*, tokens.css), which also honour env().
 const safeAreaPadding: CSSProperties = {
   paddingTop: 'calc(var(--ds-safe-top) + var(--ds-content-safe-top) + 12px)',
-  paddingBottom: 'calc(var(--ds-safe-bottom) + 24px)',
+  // --ds-tabbar-space: set by the tab bar while it is on screen.
+  paddingBottom: 'calc(var(--ds-safe-bottom) + 24px + var(--ds-tabbar-space, 0px))',
   paddingLeft: `calc(1rem + ${inset('left')})`,
   paddingRight: `calc(1rem + ${inset('right')})`,
 }

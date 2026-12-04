@@ -13,7 +13,8 @@ import { navigate, usePathname, useSearch } from 'wouter/use-browser-location'
 
 const BackButtonVisibleConfig: Record<ROUTES, boolean> = {
   [ROUTES.HOME]: false,
-  [ROUTES.APP_SETTINGS]: true,
+  [ROUTES.APP_SETTINGS]: false,
+  [ROUTES.ACTIVITY]: false,
   [ROUTES.WALLET_IMPORT]: true,
   [ROUTES.WALLET_SETUP]: false,
   [ROUTES.WALLET_UPDATE]: true,
@@ -35,7 +36,7 @@ const BackButtonVisibleConfig: Record<ROUTES, boolean> = {
   [ROUTES.TRANSACTION_RESULT]: false,
   [ROUTES.TRANSACTION_RESULT_PARAMS]: false,
   [ROUTES.TRANSACTION_IN_PROGRESS]: false,
-  [ROUTES.REFERRAL]: true,
+  [ROUTES.REFERRAL]: false,
   [ROUTES.BACKUP_MNEMONIC]: true,
   [ROUTES.BACKUP_PRIVATE_KEY]: true,
   [ROUTES.CLOUD_STORAGE_DEBUG]: true,

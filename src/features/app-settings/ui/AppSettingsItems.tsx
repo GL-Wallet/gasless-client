@@ -2,7 +2,7 @@ import { useAuth } from '@/kernel/auth'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { Cell, Navigation, Section, Switch } from '@telegram-apps/telegram-ui'
-import { FilePenLine, Fingerprint, KeyRound, Wallet2 } from 'lucide-react'
+import { FilePenLine, Fingerprint, KeyRound, Layers, Wallet2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useSettingsItems } from '../model/useSettingsItems'
@@ -19,6 +19,19 @@ export function AppSettingsItems() {
 
   return (
     <>
+      <Section header={header(t('setting.section.tools', 'Tools'))}>
+        <Cell
+          Component="button"
+          type="button"
+          className="w-full text-left"
+          before={<SettingsIcon><Layers /></SettingsIcon>}
+          after={<Navigation />}
+          onClick={() => navigateForward(ROUTES.BATCH)}
+        >
+          {t('batch.list.title')}
+        </Cell>
+      </Section>
+
       <Section header={header(t('setting.section.general', 'General'))}>
         <LanguageDrawer />
         <Cell

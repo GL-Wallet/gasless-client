@@ -7,16 +7,15 @@ import type { TransactionItem } from '@/entities/transaction'
 import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import type { ReactNode } from 'react'
 import { isSentByWallet, Transaction } from '@/entities/transaction'
-import { listStagger } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
+import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { ModalHeader } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { truncateString } from '@/shared/utils/truncateString'
 import NumberFlow from '@number-flow/react'
 import { Button, ButtonCell, Cell, Modal, Placeholder, Section, Text } from '@telegram-apps/telegram-ui'
 import { History } from 'lucide-react'
-import { m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatWalletDate, moneyDigits } from '../model'
@@ -77,27 +76,27 @@ export function AddressAvatar({ address, size = 40 }: { address: string, size?: 
   )
 }
 
-const MotionCell = m.create(Cell)
-
 /** One history row: avatar, short counterparty, date, signed amount. Tap opens the details. */
-export function HistoryRow({ tx, address, onOpen }: { tx: TransactionItem, address: string, onOpen: (tx: TransactionItem) => void }) {
+export function HistoryRow({ tx, address, exchangeAddress, onOpen }: { tx: TransactionItem, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void }) {
   const { t, i18n } = useTranslation()
   const sent = isSentByWallet(tx.from, address)
   const counterparty = sent ? tx.to : tx.from
+  const isExchange = !!exchangeAddress && counterparty === exchangeAddress
   const amount = `${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(tx.amount)} ${tx.token}`
-  const kind = sent ? t('wallet.history.sent', 'Sent') : t('wallet.history.received', 'Received')
+  const kind = isExchange
+    ? t('wallet.history.exchange', 'Exchange')
+    : sent ? t('wallet.history.sent', 'Sent') : t('wallet.history.received', 'Received')
   return (
-    <MotionCell
+    <Cell
       Component="button"
       type="button"
-      variants={listStagger.item}
       className="w-full text-left"
       aria-label={`${kind} ${amount}, ${truncateString(counterparty, 8)}, ${formatWalletDate(tx.timestamp, t, i18n.language)}`}
       before={<AddressAvatar address={counterparty} />}
       subtitle={<span className="text-ds-text-secondary">{formatWalletDate(tx.timestamp, t, i18n.language)}</span>}
       after={(
         <span className="flex flex-col items-end">
-          <Text className={cn('tabular', !sent && '!text-ds-success')}>{amount}</Text>
+          <Text className={cn('tabular', !sent && '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
           <span className={cn('text-[15px]', sent ? 'text-ds-text-secondary' : 'text-ds-success')}>{kind}</span>
         </span>
       )}
@@ -106,8 +105,8 @@ export function HistoryRow({ tx, address, onOpen }: { tx: TransactionItem, addre
         onOpen(tx)
       }}
     >
-      <span className="tabular">{truncateString(counterparty, 8)}</span>
-    </MotionCell>
+      <span className="tabular">{isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : truncateString(counterparty, 8)}</span>
+    </Cell>
   )
 }
 
@@ -130,6 +129,14 @@ export interface HistorySheetProps {
   emptyAction?: ReactNode
   /** "See all" or "Show more". */
   footer?: ReactNode
+  /** Section title; default "Transaction history". */
+  title?: ReactNode
+  /** Empty state text; default "Receive {token} to get started." */
+  emptyText?: ReactNode
+  /** Rows with this counterparty are labelled "Exchange". */
+  exchangeAddress?: string
+  /** Rendered above the rows (filters). */
+  toolbar?: ReactNode
 }
 
 /**
@@ -137,7 +144,7 @@ export interface HistorySheetProps {
  * Telegram Wallet. Skeleton rows while loading, Placeholder for empty and error.
  * Rows open the transaction details in a TGUI Modal.
  */
-export function HistorySheet({ walletAddress, token, items, isLoading, isError, onRetry, emptyAction, footer }: HistorySheetProps) {
+export function HistorySheet({ walletAddress, token, items, isLoading, isError, onRetry, emptyAction, footer, title, emptyText, exchangeAddress, toolbar }: HistorySheetProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState<TransactionItem | null>(null)
 
@@ -158,7 +165,7 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
     body = (
       <Placeholder
         header={t('wallet.history.emptyTitle', 'No transactions yet')}
-        description={<span className="text-ds-text-secondary">{t('wallet.history.emptyText', { defaultValue: 'Receive {{token}} to get started.', token })}</span>}
+        description={<span className="text-ds-text-secondary">{emptyText ?? t('wallet.history.emptyText', { defaultValue: 'Receive {{token}} to get started.', token })}</span>}
         action={emptyAction}
       >
         <span className="flex size-14 items-center justify-center rounded-full bg-ds-accent-tint text-ds-link">
@@ -168,19 +175,19 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
     )
   }
   else {
-    body = items.map(tx => <HistoryRow key={tx.txid} tx={tx} address={walletAddress} onOpen={setOpen} />)
+    body = items.map(tx => <HistoryRow key={tx.txid} tx={tx} address={walletAddress} exchangeAddress={exchangeAddress} onOpen={setOpen} />)
   }
 
   return (
     <div className="-mx-4 min-h-40 flex-1 rounded-t-[20px] bg-tg-section pb-[calc(var(--ds-safe-bottom)+16px)] pt-1">
-      <m.div initial="hidden" animate="show" variants={listStagger.container} key={isLoading ? 'loading' : 'ready'}>
-        <Section
-          header={<Section.Header className="[&_*]:!normal-case">{t('wallet.history.title', 'Transaction history')}</Section.Header>}
-          className="[&>div]:!bg-transparent [&>div]:!shadow-none"
-        >
-          {body}
-        </Section>
-      </m.div>
+      {/* No stagger: money rows render at once (Telegram Wallet; skill motion.md). */}
+      <Section
+        header={title === null ? undefined : <Section.Header className="[&_*]:!normal-case">{title ?? t('wallet.history.title', 'Transaction history')}</Section.Header>}
+        className="[&>div]:!bg-transparent [&>div]:!shadow-none"
+      >
+        {toolbar}
+        {body}
+      </Section>
       {footer}
       <Modal
         className="!bg-ds-bg"

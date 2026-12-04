@@ -1,18 +1,16 @@
 import { useWallet, useWalletStore } from '@/entities/wallet'
 import { useWalletSetupEntry, WalletManagerDrawer } from '@/features/wallet-setup'
-import { ROUTES } from '@/shared/constants/routes'
+import { receivePath } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import {
-  HomeEmptyState,
   HomeFinishSetup,
-  HomeMoreLinks,
   TrxNeededNotice,
   useDepositDetection,
   useHomeBalanceState,
 } from '@/widgets/home'
+import { TabBar } from '@/widgets/tab-bar'
 import { WalletHome } from '@/widgets/wallet-home'
-import { IconButton } from '@telegram-apps/telegram-ui'
-import { Settings } from 'lucide-react'
+import { Button } from '@telegram-apps/telegram-ui'
 import { memo, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import PullToRefresh from 'react-simple-pull-to-refresh'
@@ -27,8 +25,11 @@ export function HomePage() {
     store => store.fetchWalletBalances,
   )
   const [fetchCount, setFetchCount] = useState(0)
-  // Skeletons until the first balance fetch settles.
-  const [isFirstLoad, setIsFirstLoad] = useState(true)
+  // First launch on this device: skeletons until the first fetch settles. Later
+  // launches show the stored balance with "Updating…" (Telegram Wallet).
+  const [hasCache] = useState(() => hasFetchedBefore(wallet.address))
+  const [isFetching, setIsFetching] = useState(true)
+  const isFirstLoad = isFetching && !hasCache
   const { entry, loaded } = useWalletSetupEntry(wallet.address)
   const { isEmpty, needsTrx, minTrx } = useHomeBalanceState(wallet)
 
@@ -38,11 +39,14 @@ export function HomePage() {
     try {
       // Count only real updates of this wallet's balances, so deposit detection
       // never compares against a fetch that didn't happen.
-      if (await fetchWalletBalances(wallet.address))
+      setIsFetching(true)
+      if (await fetchWalletBalances(wallet.address)) {
         setFetchCount(n => n + 1)
+        markFetched(wallet.address)
+      }
     }
     finally {
-      setIsFirstLoad(false)
+      setIsFetching(false)
     }
   }, [fetchWalletBalances, wallet.address])
 
@@ -52,35 +56,51 @@ export function HomePage() {
 
   // Full-bleed container: the history sheet spans edge to edge (PullToRefresh clips overflow).
   return (
-    <PullToRefresh onRefresh={handleUpdateBalance} pullingContent="" className="-mx-4 !w-auto">
-      <WalletHome
-        className="px-4"
-        loading={isFirstLoad}
-        header={(
-          <header className="grid w-full grid-cols-[2.75rem_1fr_2.75rem] items-center">
-            <span />
-            <div className="flex justify-center">
+    <>
+      <PullToRefresh onRefresh={handleUpdateBalance} pullingContent="" className="-mx-4 !w-auto">
+        <WalletHome
+          className="px-4"
+          loading={isFirstLoad}
+          refreshing={isFetching && hasCache}
+          header={(
+            <header className="flex w-full justify-center">
               <MemoizedWalletManagerDrawer />
+            </header>
+          )}
+          notices={(
+            <div className="flex flex-col gap-4 pb-4 empty:hidden [&>section]:m-0">
+              {needsTrx && minTrx !== undefined && <TrxNeededNotice minTrx={minTrx} />}
+              <HomeFinishSetup backupPending={entry?.backup === 'pending'} hasFunds={!isEmpty} />
             </div>
-            <IconButton
-              mode="plain"
-              size="l"
-              aria-label={t('setting.title', 'Settings')}
-              onClick={() => navigateForward(ROUTES.APP_SETTINGS)}
-            >
-              <Settings className="size-6" />
-            </IconButton>
-          </header>
-        )}
-        footer={(
-          <div className="flex flex-col gap-4 pb-6 [&>section]:m-0">
-            {isEmpty && !isFirstLoad && <HomeEmptyState />}
-            {needsTrx && minTrx !== undefined && <TrxNeededNotice minTrx={minTrx} />}
-            <HomeFinishSetup backupPending={entry?.backup === 'pending'} />
-            <HomeMoreLinks />
-          </div>
-        )}
-      />
-    </PullToRefresh>
+          )}
+          emptyAction={isEmpty && !isFirstLoad
+            ? (
+                <Button mode="filled" size="m" className="min-h-11" onClick={() => navigateForward(receivePath('empty_state'))}>
+                  {t('home.empty.button', 'Receive USDT')}
+                </Button>
+              )
+            : undefined}
+        />
+      </PullToRefresh>
+      <TabBar />
+    </>
   )
+}
+
+const FETCHED_KEY = 'ui.balanceFetched.'
+
+function hasFetchedBefore(address: string) {
+  try {
+    return localStorage.getItem(FETCHED_KEY + address) === '1'
+  }
+  catch {
+    return false
+  }
+}
+
+function markFetched(address: string) {
+  try {
+    localStorage.setItem(FETCHED_KEY + address, '1')
+  }
+  catch {}
 }
