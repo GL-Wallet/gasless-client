@@ -30,7 +30,8 @@ export function PasscodeStartupPage() {
       toast.error(t('auth.signOutFailed2', 'Couldn’t finish signing out. Your recovery phrases are kept. Try again.'))
       return
     }
-    navigate(ROUTES.WALLET_SETUP)
+    // Replace: the lock screen is not a page to come back to.
+    navigate(ROUTES.WALLET_SETUP, { replace: true })
   }
 
   return (

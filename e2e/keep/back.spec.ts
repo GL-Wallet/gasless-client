@@ -141,3 +141,144 @@ test('U13 existing user: passcode request → Back returns to the screen that as
   await expect(page).toHaveURL(/backup-mnemonic/)
   await expectBack(page, true)
 })
+
+/**
+ * Every route, entered with an in-app push from Home (as a tap would): Back
+ * shows (roots excepted) and lands back on Home. Pages that redirect on entry
+ * (a guard) must still leave Back working: never a loop, never nowhere.
+ */
+const PUSHED_FROM_HOME = [
+  '/settings/language',
+  '/settings/notifications',
+  '/settings/security',
+  '/settings/currency',
+  '/settings/wallet',
+  '/wallet-setup',
+  '/wallet-import',
+  '/wallet-update',
+  '/wallet-customization',
+  '/wallet-creation-success?source=home',
+  '/connect-wallet',
+  '/setup-checklist',
+  '/add-to-home',
+  '/seed-phrase?from=home',
+  '/seed-phrase-confirmation?from=home',
+  '/passcode-update',
+  '/wallet-transfer',
+  '/wallet-transfer/USDT',
+  '/wallet-exchange',
+  `/transactions/USDT`,
+  `/transaction-result/${'ab'.repeat(32)}?status=unknown&kind=transfer&token=USDT`,
+  '/transaction-in-progress',
+  '/referral/friends',
+  '/backup-private-key',
+  '/batch',
+  '/create-batch',
+  '/prepare-batch',
+  '/request',
+  '/receive?source=home',
+  '/checks',
+  '/checks/new',
+  '/claim',
+  '/find-by-username',
+  '/cloud-storage-debug',
+]
+
+const pathOf = (page: Page) => page.evaluate(() => window.location.pathname)
+
+test('U13 every route pushed from Home: Back shows and returns Home', async ({ page }) => {
+  test.setTimeout(240_000)
+  await openScenario(page, 'funded', 'dark')
+  await enterPin(page)
+  await expect(page.locator('[data-tabbar]')).toBeVisible()
+  const problems: string[] = []
+  for (const url of PUSHED_FROM_HOME) {
+    await page.evaluate(to => window.history.pushState(null, '', to), url)
+    await page.waitForTimeout(600)
+    const landed = await pathOf(page)
+    const visible = await page.evaluate(() => document.documentElement.dataset.tgBack === '1')
+    const isRoot = ['/', '/activity', '/referral', '/app-settings', '/passcode-startup'].includes(landed)
+    if (!isRoot && !visible)
+      problems.push(`${url} (at ${landed}): no Back`)
+    if (isRoot && visible)
+      problems.push(`${url} (at ${landed}): Back on a root`)
+    if (!isRoot) {
+      await tgBack(page)
+      await page.waitForTimeout(600)
+      const after = await pathOf(page)
+      if (after !== '/')
+        problems.push(`${url} (at ${landed}): Back landed on ${after}`)
+    }
+    // Home again for the next one (whatever happened).
+    if (await pathOf(page) !== '/') {
+      await page.evaluate(() => window.history.pushState(null, '', '/'))
+      await page.waitForTimeout(300)
+    }
+  }
+  expect(problems).toEqual([])
+})
+
+test('U13 real entry points: tabs, hubs and More pages go back where they came from', async ({ page }) => {
+  await openScenario(page, 'funded', 'dark')
+  await enterPin(page)
+  const tab = (name: string) => page.locator('[data-tabbar]').getByText(name)
+
+  // Home → Send hub → address step → Back = Home.
+  await page.getByRole('button', { name: 'Send', exact: true }).first().click()
+  await page.getByText('A TRON address').click()
+  await expect(page).toHaveURL(/wallet-transfer/)
+  await expectBack(page, true)
+  await tgBack(page)
+  await expect(page).toHaveURL(/localhost:\d+\/(\?.*)?$/)
+
+  // Home → asset page → Send → Back = asset page → Back = Home.
+  await page.getByRole('button', { name: /^Dollars/ }).first().click()
+  await expect(page).toHaveURL(/transactions\/USDT/)
+  await expectBack(page, true)
+  await page.getByRole('button', { name: 'Send', exact: true }).first().click()
+  await expect(page).toHaveURL(/wallet-transfer/)
+  await tgBack(page)
+  await expect(page).toHaveURL(/transactions\/USDT/)
+  await tgBack(page)
+  await expect(page).toHaveURL(/localhost:\d+\/(\?.*)?$/)
+
+  // More → Wallets → Add wallet (setup) → Back = Wallets → Back = More.
+  await tab('More').click()
+  await expectBack(page, false)
+  await page.getByTestId('more-wallets').click()
+  await expect(page).toHaveURL(/settings\/wallet$/)
+  await expectBack(page, true)
+  await page.getByTestId('wallets-import').click()
+  await expect(page).not.toHaveURL(/settings\/wallet$/)
+  await expectBack(page, true)
+  await tgBack(page)
+  await expect(page).toHaveURL(/settings\/wallet$/)
+  await tgBack(page)
+  await expect(page).toHaveURL(/app-settings/)
+
+  // More → Passcode & biometrics → Change passcode → Back = Security → Back = More.
+  await page.getByText('Passcode & biometrics').click()
+  await expect(page).toHaveURL(/settings\/security/)
+  await page.evaluate(() => window.history.pushState(null, '', '/passcode-update'))
+  await expect(page).toHaveURL(/passcode-update/)
+  await expectBack(page, true)
+  await tgBack(page)
+  await expect(page).toHaveURL(/settings\/security/)
+  await tgBack(page)
+  await expect(page).toHaveURL(/app-settings/)
+})
+
+test('U13 deep links: Back goes to the screen\'s parent, never nowhere', async ({ page }) => {
+  await openScenario(page, 'funded', 'dark')
+  await enterPin(page)
+  for (const [url, parent] of [
+    ['/settings/language', /app-settings/],
+    ['/referral/friends', /\/referral$/],
+    ['/wallet-exchange', /localhost:\d+\/(\?.*)?$/],
+  ] as const) {
+    await page.goto(url)
+    await expectBack(page, true)
+    await tgBack(page)
+    await expect(page).toHaveURL(parent)
+  }
+})

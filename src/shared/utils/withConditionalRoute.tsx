@@ -12,7 +12,8 @@ export function withConditionalRoute<P extends object>(
           <Component {...props} />
         )
       : (
-          <Redirect href={redirectTo} />
+          // Replace: a guard is not a page; Back must never land on it again (U13).
+          <Redirect href={redirectTo} replace />
         )
   }
 }

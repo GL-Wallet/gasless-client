@@ -83,7 +83,7 @@ export function BatchBySlugPage() {
   const native = useMainButton(canRetry ? { text: retryText, onClick: retry } : null)
 
   if (!id) {
-    return <Redirect to={ROUTES.HOME} />
+    return <Redirect to={ROUTES.HOME} replace />
   }
 
   const count = (f: EBatchTxTabs) => data?.txs.filter(filterTxs[f]).length ?? 0
