@@ -32,11 +32,15 @@ export interface ConnectOptions {
   expectedAddress?: string
 }
 
-export function useConnectWallet(entry: string) {
+/**
+ * `onConnected` (spec 015): the connect sheet closes itself instead of the
+ * default navigation to Home.
+ */
+export function useConnectWallet(entry: string, onConnected?: (address: string) => void, initialState?: ConnectState) {
   const { t } = useTranslation()
   const addNewWallet = useWalletStore(s => s.addNewWallet)
   const updateSettings = useAppSettingsStore(s => s.updateSettings)
-  const [state, setState] = useState<ConnectState>({ status: 'idle' })
+  const [state, setState] = useState<ConnectState>(initialState ?? { status: 'idle' })
   // Each attempt has a number; Cancel / unmount / a newer attempt make the
   // answer of an older one be ignored (no late "wallet added, go Home").
   const attempt = useRef(0)
@@ -82,7 +86,10 @@ export function useConnectWallet(entry: string) {
       }
 
       setState({ status: 'idle' })
-      navigate(ROUTES.HOME)
+      if (onConnected)
+        onConnected(address)
+      else
+        navigate(ROUTES.HOME)
     }
     catch (error) {
       if (!current())
@@ -92,7 +99,7 @@ export function useConnectWallet(entry: string) {
       track('wallet_connect_failed', { wallet_type: kind, entry, code })
       setState({ status: 'error', kind, code, message })
     }
-  }, [addNewWallet, entry, t, updateSettings])
+  }, [addNewWallet, entry, onConnected, t, updateSettings])
 
   const reset = useCallback(() => {
     attempt.current++

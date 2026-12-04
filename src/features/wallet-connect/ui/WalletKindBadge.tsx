@@ -4,21 +4,24 @@ import { isExternalWallet } from '@/entities/wallet'
 import { cn } from '@/shared/lib/utils'
 import { Link2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { WALLET_LABELS } from '../model/wallets'
+import { walletKindLabel } from '../model/wallets'
 
-/** "TronLink" / "WalletConnect" pill for a connected wallet; nothing for an in-app wallet. */
+/**
+ * "Connected · TronLink" under the wallet switcher on Home (spec 015): the
+ * keys of this wallet live in another app. Nothing for an in-app wallet.
+ */
 export function WalletKindBadge({ wallet, className }: PropsWithClassname<{ wallet: Wallet | undefined }>) {
   const { t } = useTranslation()
   if (!isExternalWallet(wallet))
     return null
   return (
     <span
-      className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] leading-none text-muted-foreground', className)}
+      className={cn('ds-aa inline-flex h-6 items-center gap-1 rounded-full bg-ds-accent-tint px-2.5 text-footnote font-medium text-ds-link-strong', className)}
       title={t('ownWallet.badge.hint', { defaultValue: 'Connected wallet: keys stay in the wallet app' })}
       data-testid="wallet-kind-badge"
     >
-      <Link2 className="size-3" />
-      {WALLET_LABELS[wallet.kind]}
+      <Link2 className="size-3.5" aria-hidden strokeWidth={2.25} />
+      {t('ownWallet.badge.connectedTo', { wallet: walletKindLabel(wallet), defaultValue: 'Connected · {{wallet}}' })}
     </span>
   )
 }
