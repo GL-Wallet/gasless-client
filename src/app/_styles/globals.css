@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
-
 /* TGUI first: its single-class rules must lose to Tailwind utilities passed via
    className, and must beat Tailwind preflight (element selectors), which they do
    by specificity regardless of order. See spec 005. */
@@ -18,7 +16,8 @@
   body {
     @apply bg-background text-foreground;
     @apply select-none;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Roboto", sans-serif;
+    /* System fonts only, like Telegram itself (no web font download). */
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Roboto", "Segoe UI", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     font-optical-sizing: auto;
     font-weight: 400;
@@ -43,11 +42,6 @@
   }
 
   input[type="number"]::-webkit-inner-spin-button,
-  /* Money: equal-width digits so amounts do not jump while loading or typing. */
-  .tabular {
-    font-variant-numeric: tabular-nums;
-  }
-
   input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
