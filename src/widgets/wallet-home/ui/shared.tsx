@@ -24,7 +24,7 @@ import NumberFlow from '@number-flow/react'
 import { Avatar, Button, ButtonCell, Caption, Cell, Placeholder, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Copy, ExternalLink, Repeat, Share } from 'lucide-react'
 import { m } from 'motion/react'
-import { Fragment, memo, useState } from 'react'
+import { Fragment, memo, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { classifyTx, formatUsd, formatWalletDate, moneyDigits, TOKENS, useUsdPrices } from '../model'
@@ -287,6 +287,10 @@ export function useTxActions(tx: TransactionItem, address: string, exchangeAddre
 
 /** Wraps history rows so they stagger in once per app session (M5). */
 export function HistoryStagger({ children, skip }: { children: ReactNode, skip?: boolean }) {
+  // One stagger per session, at the first paint of history rows; never a late one.
+  useEffect(() => {
+    historyStaggered = true
+  }, [])
   return (
     <m.div
       initial={historyStaggered || skip ? false : 'hidden'}

@@ -16,7 +16,7 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { Caption, Cell, Section, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
 import { LoaderCircle } from 'lucide-react'
 import { m } from 'motion/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatToken, formatUnitPrice, formatUsd, HOME_NAME, TOKENS, usePrefetchAssetHistory, useRecentActivity, useUsdPrices } from '../model'
 import { CoinIcon } from './CoinIcon'
@@ -98,6 +98,12 @@ function AssetList({ loading, refreshing }: { loading: boolean, refreshing: bool
   const hidden = useBalanceHidden()
   const { t, i18n } = useTranslation()
   const empty = !loading && wallet.balances.USDT === 0 && wallet.balances.TRX === 0
+  // The first paint with rows is the one stagger: when it was skipped (rows came from the
+  // cache, or while loading), a later return to Home must not stagger them instead.
+  useEffect(() => {
+    if (!loading)
+      assetsStaggered = true
+  }, [loading])
 
   const row = (token: AVAILABLE_TOKENS) => {
     const balance = wallet.balances[token]
