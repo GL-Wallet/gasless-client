@@ -139,12 +139,13 @@ for (const theme of ['dark', 'light'] as const) {
       }).toPass({ timeout: 10_000 })
 
       const stored = await page.evaluate((address) => {
-        const key = Object.keys(localStorage).find(k => k.endsWith(':wallet-storage'))!
-        return JSON.parse(localStorage.getItem(key)!).addresses.find((w: { address: string }) => w.address === address)
+        const find = (suffix: string) => localStorage.getItem(Object.keys(localStorage).find(k => k.endsWith(suffix))!)!
+        const wallet = JSON.parse(find(':wallet-storage')).addresses.find((w: { address: string }) => w.address === address)
+        return { ...wallet, archive: JSON.parse(find(`:wallet-archive_${address}`)) as string[] }
       }, OLD_ADDRESS)
       expect(CryptoJS.AES.decrypt(stored.encryptedMnemonic, MOCK_PIN).toString(CryptoJS.enc.Utf8)).toBe(OLD_PHRASE)
-      // The old blob is kept.
-      expect(CryptoJS.AES.decrypt(stored.previousEncryptedMnemonics[0], OLD_PIN).toString(CryptoJS.enc.Utf8)).toBe(OLD_PHRASE)
+      // The old blob is kept (its own archive key).
+      expect(CryptoJS.AES.decrypt(stored.archive[0], OLD_PIN).toString(CryptoJS.enc.Utf8)).toBe(OLD_PHRASE)
     })
   })
 }
