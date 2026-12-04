@@ -4,7 +4,6 @@
 // Must stay the first import: mocks the Telegram env before any module reads launch params.
 import '@/dev/telegram-env'
 import { Buffer } from 'buffer'
-import { initAnalytics } from '@/shared/lib/analytics'
 import { axiosInstance } from '@/shared/lib/axios'
 import { getInitDataRaw, initTelegram } from '@/shared/lib/telegram'
 
@@ -66,5 +65,9 @@ void mockReady.then(
   },
 )
 
-// PostHog loads lazily after first render; no-op without VITE_POSTHOG_KEY.
-initAnalytics()
+// Product analytics (PostHog) starts after the first render, through a dynamic
+// import: if a blocker drops the module or posthog, the app keeps running.
+// No-op without VITE_POSTHOG_KEY.
+void import('@/shared/lib/analytics')
+  .then(m => m.initAnalytics())
+  .catch((error: unknown) => console.warn('[analytics] Product analytics unavailable; the app runs without it', error))

@@ -22,7 +22,7 @@ type AnyBottomButton = typeof mainButton | typeof secondaryButton
  * "Sign" are the same native button in the same place: without this, a quick
  * double tap on Send would sign before the user saw the confirm drawer.
  */
-const RELABEL_COOLDOWN_MS = 700
+const RELABEL_COOLDOWN_MS = 400
 
 /**
  * Drives one native bottom button (MainButton or SecondaryButton) from a screen.
