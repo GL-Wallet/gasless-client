@@ -331,7 +331,9 @@ export function createHandlers(scenario: Scenario) {
       const { value } = await request.json() as { value: string }
       if (!seen.has(value))
         seen.set(value, Date.now())
-      if (scenario.outcomeUnknown || devOptions.txstatus === 'pending' || Date.now() - seen.get(value)! < 3_000)
+      // Fixture history rows (abab…/cdcd…) are long in a block; only fresh sends wait 3 s.
+      const fixture = /^(?:ab|cd){30}\d{4}$/.test(value)
+      if (scenario.outcomeUnknown || devOptions.txstatus === 'pending' || (!fixture && Date.now() - seen.get(value)! < 3_000))
         return HttpResponse.json({})
       if (devOptions.txstatus === 'failed')
         return HttpResponse.json({ id: value, blockNumber: 61_000_123, blockTimeStamp: Date.now(), fee: 8_345_000, result: 'FAILED', receipt: { result: 'OUT_OF_ENERGY', energy_fee: 8_345_000 } })

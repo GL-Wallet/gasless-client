@@ -1074,7 +1074,9 @@
       "shareSent": "I sent {{amount}} on TRON",
       "shareReceived": "I received {{amount}} on TRON",
       "exchangeAgain": "Exchange again",
-      "sendAgain": "Send again"
+      "sendAgain": "Send again",
+      "actShare": "Share",
+      "actTronscan": "Tronscan"
     },
     "showAll": "Show all",
     "summary": {

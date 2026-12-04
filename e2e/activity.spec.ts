@@ -58,16 +58,27 @@ test('the filter bar sticks to the top and the title collapses into it', async (
   await expect(bar.getByText('Sent', { exact: true })).toBeInViewport()
 })
 
-test('detail sheet: outcome unknown is never "Failed"; Send again lives in the sheet, no receipt until confirmed', async ({ page }) => {
+test('detail sheet: outcome unknown is never "Failed"; compact actions, no receipt until confirmed', async ({ page }) => {
   await openActivity(page, 'outcome-unknown')
   await page.getByTestId('activity-list').getByRole('button', { name: /^Sent/ }).first().click()
   const sheet = page.getByRole('dialog')
   await expect(sheet.getByTestId('tx-timeline')).toBeVisible()
   await expect(sheet.locator('[data-tx-state="pending"]')).toBeVisible()
   await expect(sheet.getByText(/failed/i)).toHaveCount(0)
-  await expect(sheet.getByTestId('sheet-actions').getByRole('button', { name: 'Send again' })).toBeVisible()
-  // "I sent …" is only shared for a confirmed transfer.
-  await expect(sheet.getByRole('button', { name: 'Share receipt' })).toHaveCount(0)
+  const actions = sheet.getByTestId('tx-detail-actions')
+  await expect(actions.getByRole('button', { name: 'Send again' })).toBeVisible()
+  await expect(actions.getByRole('button', { name: 'Tronscan' })).toBeVisible()
+  // "I sent …" is only shared for a confirmed transfer: absent or disabled while pending.
+  await expect(actions.getByRole('button', { name: 'Share' }).and(page.locator(':enabled'))).toHaveCount(0)
+  // No full-width pills in this sheet.
+  await expect(sheet.getByTestId('sheet-actions')).toHaveCount(0)
+})
+
+test('detail sheet: an old confirmed transfer shows Share from the first frame', async ({ page }) => {
+  await openActivity(page)
+  await page.getByTestId('activity-list').getByRole('button', { name: /^Received/ }).nth(1).click()
+  const share = page.getByRole('dialog').getByTestId('tx-detail-actions').getByRole('button', { name: 'Share' })
+  await expect(share).toBeEnabled({ timeout: 1000 })
 })
 
 test('the scroll position survives leaving the tab and coming back', async ({ page }) => {
