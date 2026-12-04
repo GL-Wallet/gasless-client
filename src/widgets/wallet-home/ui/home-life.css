@@ -14,7 +14,7 @@
  * tg-wallet-home-dark.png (measured by script; WALT-SYSTEM.md §6 has the table).
  * Positions are from the top of the web view (= the bottom of Telegram's header).
  */
-.hl-home { --hl-top-pad: 16.5px; --hl-label-gap: -5px; --hl-actions-gap: 15px; --hl-card-gap: 5px; }
+.hl-home { --hl-top-pad: 16.5px; --hl-label-gap: 12px; --hl-actions-gap: 15px; --hl-card-gap: 5px; }
 .hl-top { padding-top: var(--hl-top-pad, 0px); padding-bottom: var(--hl-top-gap, 0px); }
 .hl-balance-label { font-size: 13px; line-height: 16px; height: 16px; font-weight: 400; letter-spacing: -0.4px; color: var(--tgui--text_color); }
 .hl-balance-label.hl-balance-label * { font: inherit; letter-spacing: inherit; color: inherit; }
