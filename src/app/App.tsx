@@ -1,8 +1,10 @@
 import { MainLayout } from '@/pages/(layouts)/MainLayout'
 
+import { PageLoader } from '@/shared/ui/page-loader'
 import { Toaster } from '@/shared/ui/toaster'
 import * as Sentry from '@sentry/react'
 import TelegramAnalytics from '@telegram-apps/analytics'
+import { lazy, Suspense } from 'react'
 import { Configs } from './_configs'
 
 import { Loaders } from './_loaders'
@@ -24,7 +26,25 @@ if (import.meta.env.VITE_TELEGRAM_ANALYTICS_TOKEN) {
   }
 }
 
+// Dev only: the visual-direction showcase (spec 011). It runs without the backend, so it
+// is mounted before the startup loaders. DEV is a build-time constant: production builds
+// drop the route and its chunk (FF components, Lottie, Inter).
+const VISUAL_SHOWCASE_PATH = '/__visual'
+const VisualShowcasePage = import.meta.env.DEV
+  ? lazy(() => import('@/pages/(dev)/visual/VisualShowcasePage').then(m => ({ default: m.VisualShowcasePage })))
+  : null
+
 export function App() {
+  if (VisualShowcasePage && window.location.pathname === VISUAL_SHOWCASE_PATH) {
+    return (
+      <MainLayout>
+        <Suspense fallback={<PageLoader />}>
+          <VisualShowcasePage />
+        </Suspense>
+      </MainLayout>
+    )
+  }
+
   return (
     <MainLayout>
       <Sentry.ErrorBoundary fallback={<p>An error has occurred</p>}>

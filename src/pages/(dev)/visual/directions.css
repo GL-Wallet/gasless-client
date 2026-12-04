@@ -1,0 +1,161 @@
+/*
+ * Two contrasting Gasless identities for spec 011 (dev showcase only).
+ *
+ * Hard constraints: page, surfaces and text stay on the Telegram theme (--ds-*,
+ * from themeParams), in light and dark. Only the brand layer below is fixed.
+ * Every text pair here is >= 4.5:1 (checked in the spec); large numerals >= 3:1.
+ */
+@import "@fontsource-variable/unbounded/index.css";
+
+/* ---------- Direction A: Volt. Kinetic, loud, sticker-native. ---------- */
+.gl-volt {
+  --gl-brand: #c6f432;      /* volt lime */
+  --gl-ink: #0e110d;        /* near-black, green-tinted */
+  --gl-display: "Unbounded Variable", "Inter Variable", system-ui, sans-serif;
+  --gl-display-weight: 700;
+  --gl-num-weight: 650;
+  --gl-tracking: -0.02em;
+  --gl-card-radius: 28px;
+
+  /* Light: ink surfaces carry the lime (lime on white is 1.3:1, never a fill there). */
+  --gl-accent-text: #3f6b00;                  /* 6.3:1 on white */
+  --gl-primary-bg: var(--gl-ink);
+  --gl-primary-fg: var(--gl-brand);           /* 14.8:1 */
+  --gl-card-bg: var(--gl-ink);
+  --gl-card-fg: #ffffff;
+  --gl-card-num: var(--gl-brand);
+  --gl-action-bg: var(--gl-ink);
+  --gl-action-fg: var(--gl-brand);
+  --gl-plate: var(--gl-brand);
+  --gl-plate-ring: transparent;
+  /* Secondary ("quiet") buttons: a neutral tint, never lime on lime. */
+  --gl-quiet-bg: color-mix(in srgb, var(--gl-ink) 7%, transparent);
+  --gl-quiet-fg: var(--gl-ink);
+
+  /* Illustrations (src/shared/ui/illustrations) */
+  --mascot-body: var(--gl-brand);
+  --mascot-ink: var(--gl-ink);
+  --coin-face: var(--gl-brand);
+  --coin-edge: #7fa10f;
+  --coin-glyph: var(--gl-ink);
+  --coin-sparkle: var(--gl-brand);
+  --gl-icon-bg: var(--gl-ink);
+  --gl-icon-fg: var(--gl-brand);
+  --gl-wallpaper: radial-gradient(80% 60% at 70% 20%, #c6f43299, transparent 60%), linear-gradient(170deg, #1d2618, #0e110d);
+  /* Full-bleed onboarding (welcome, add to home): ink in both schemes. */
+  --gl-hero-bg: var(--gl-ink);
+  --gl-hero-fg: #ffffff;
+  --gl-hero-cta-bg: var(--gl-brand);
+  --gl-hero-cta-fg: var(--gl-ink);
+}
+
+/* Dark: the inversion. Lime becomes the surface, ink the text. */
+.dark .gl-volt {
+  --gl-accent-text: var(--gl-brand);          /* 13:1 on #1c1c1e */
+  --gl-primary-bg: var(--gl-brand);
+  --gl-primary-fg: var(--gl-ink);
+  --gl-card-bg: var(--gl-brand);
+  --gl-card-fg: var(--gl-ink);
+  --gl-card-num: var(--gl-ink);
+  --gl-action-bg: var(--gl-brand);
+  --gl-action-fg: var(--gl-ink);
+  --gl-plate: color-mix(in srgb, var(--gl-brand) 16%, transparent);
+  --gl-plate-ring: color-mix(in srgb, var(--gl-brand) 45%, transparent);
+  --gl-quiet-bg: color-mix(in srgb, var(--gl-brand) 14%, transparent);
+  --gl-quiet-fg: var(--gl-brand);
+}
+
+/* ---------- Direction B: Weightless. Airy, premium, orb-and-light. ---------- */
+.gl-weightless {
+  --gl-brand: #5b3df5;      /* ultraviolet */
+  --gl-brand-2: #1565e8;    /* deep sky */
+  --gl-glow: #ff7ac6;       /* rose, used only as light, never as text */
+  --gl-display: "Inter Variable", system-ui, sans-serif;
+  --gl-display-weight: 550;
+  --gl-num-weight: 300;
+  --gl-tracking: -0.035em;
+  --gl-card-radius: 32px;
+
+  --gl-accent-text: var(--gl-brand);          /* 6.1:1 on white */
+  --gl-primary-bg: var(--gl-brand);
+  --gl-primary-fg: #ffffff;                   /* 6.1:1 */
+  --gl-card-bg:
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--gl-glow) 55%, transparent) 0%, transparent 55%),
+    linear-gradient(135deg, #6a4bff 0%, #4b2be0 45%, var(--gl-brand-2) 100%); /* white >= 5.1:1 everywhere */
+  --gl-card-fg: #ffffff;
+  --gl-card-num: #ffffff;
+  --gl-action-bg: color-mix(in srgb, var(--gl-brand) 12%, transparent);
+  --gl-action-fg: var(--gl-brand);            /* 4.6:1 on its tint */
+  --gl-quiet-bg: var(--gl-action-bg);
+  --gl-quiet-fg: var(--gl-accent-text);
+
+  --mascot-body: #8f7bff;
+  --mascot-ink: #1b1440;
+  --coin-face: #f4f2ff;
+  --coin-edge: #b9adff;
+  --coin-glyph: var(--gl-brand);
+  --coin-sparkle: #ffffff;
+  --gl-icon-bg: #5b3df5;              /* SVG fill: solid colour only */
+  --gl-icon-fg: #ffffff;
+  --gl-wallpaper: radial-gradient(70% 50% at 80% 15%, #ff7ac699, transparent 60%), linear-gradient(160deg, #6a4bff, #1565e8);
+  /* Full-bleed onboarding: the card gradient, white text (>= 5.1:1). */
+  --gl-hero-bg: var(--gl-card-bg);
+  --gl-hero-fg: #ffffff;
+  --gl-hero-cta-bg: #ffffff;
+  --gl-hero-cta-fg: #3a22c9;
+}
+
+.dark .gl-weightless {
+  --gl-accent-text: #a99bff;                  /* 7.2:1 on #1c1c1e */
+  --gl-primary-bg: #9a8aff;
+  --gl-primary-fg: #0b0a1f;                   /* 6.9:1 */
+  --gl-action-bg: color-mix(in srgb, #9a8aff 18%, transparent);
+  --gl-action-fg: #b9a8ff;                    /* 6.1:1 on its tint */
+}
+
+/* Brand layer reaches TGUI and Fluid Functionalism inside the direction. */
+.gl-volt,
+.gl-weightless {
+  --tgui--button_color: var(--gl-primary-bg);
+  --tgui--button_text_color: var(--gl-primary-fg);
+  --tgui--link_color: var(--gl-accent-text);
+  --tgui--accent_text_color: var(--gl-accent-text);
+  --fluid-accent: var(--gl-accent-text);
+  --focus-ring: var(--gl-accent-text);
+}
+
+.gl-display {
+  font-family: var(--gl-display);
+  font-weight: var(--gl-display-weight);
+  letter-spacing: var(--gl-tracking);
+}
+
+.gl-num {
+  font-family: var(--gl-display);
+  font-weight: var(--gl-num-weight);
+  letter-spacing: var(--gl-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Weightless page light: two pre-blurred radial gradients, moved with transform
+   only (no filter: blur, which is costly on low-end Android WebViews). */
+.gl-aurora {
+  background:
+    radial-gradient(40% 50% at 30% 40%, color-mix(in srgb, var(--gl-brand) 45%, transparent), transparent 70%),
+    radial-gradient(35% 45% at 75% 30%, color-mix(in srgb, var(--gl-glow) 40%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 60% 75%, color-mix(in srgb, var(--gl-brand-2) 35%, transparent), transparent 70%);
+  animation: gl-drift 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.dark .gl-aurora { opacity: 0.55; }
+
+@keyframes gl-drift {
+  from { transform: translate3d(-4%, -2%, 0) scale(1); }
+  to { transform: translate3d(4%, 3%, 0) scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-aurora {
+    animation: none;
+  }
+}
