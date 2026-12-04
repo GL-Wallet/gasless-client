@@ -1,4 +1,5 @@
 import { useWallet, useWalletStore } from '@/entities/wallet'
+import { WalletKindBadge } from '@/features/wallet-connect'
 import { useWalletSetupEntry, WalletManagerDrawer } from '@/features/wallet-setup'
 import { receivePath } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
@@ -63,8 +64,10 @@ export function HomePage() {
           loading={isFirstLoad}
           refreshing={isFetching && hasCache}
           header={(
-            <header className="flex w-full justify-center">
+            <header className="flex w-full flex-col items-center gap-1">
               <MemoizedWalletManagerDrawer />
+              {/* Spec 007: a connected wallet shows which app holds its keys. */}
+              <WalletKindBadge wallet={wallet} />
             </header>
           )}
           notices={(

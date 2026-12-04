@@ -1,8 +1,10 @@
 import type { PropsWithClassname } from '@/shared/types/react'
 import type { ReactNode } from 'react'
+import { isMnemonicWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { useSettingsItems } from '@/features/app-settings/model/useSettingsItems'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
+import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { ProgressRing } from '@/shared/ui/progress-ring'
 import { Cell, Navigation, Section } from '@telegram-apps/telegram-ui'
@@ -35,10 +37,16 @@ export function HomeFinishSetup({
 }: PropsWithClassname<{ backupPending: boolean, hasFunds: boolean }>) {
   const { isBiometryAvailable, isBiometryEnabled, handleSwitchBiometry } = useSettingsItems()
   const { t } = useTranslation()
+  // Biometrics unlock the passcode, which only guards in-app (mnemonic)
+  // wallets. Connected wallets and the plain web have nothing to unlock (spec 007).
+  const hasMnemonic = useWalletStore(s => s.addresses.some(isMnemonicWallet))
+  const activeIsMnemonic = isMnemonicWallet(useWallet())
+  const offerBiometry = isBiometryAvailable && hasMnemonic && isTelegramRuntime()
 
   const steps = [
     { key: 'created', done: true },
-    { key: 'passcode', done: true },
+    // A connected wallet has no passcode in Gasless (spec 007).
+    activeIsMnemonic && { key: 'passcode', done: true },
     {
       key: 'backup',
       done: !backupPending,
@@ -59,7 +67,7 @@ export function HomeFinishSetup({
       ),
     },
     // Only a step when this device has biometrics (never a step the user cannot finish).
-    isBiometryAvailable && {
+    offerBiometry && {
       key: 'biometry',
       done: isBiometryEnabled,
       row: (

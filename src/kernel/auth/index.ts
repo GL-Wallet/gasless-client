@@ -1,5 +1,6 @@
 export { withAuth } from './hocs/withAuth'
 export { getPasscode, useAuthStore } from './model/store'
+export type { AuthParams } from './model/types'
 export { useAuth } from './model/useAuth'
 export { AuthProvider } from './ui/AuthProvider'
 export { PasscodeRequired } from './ui/PasscodeRequired'

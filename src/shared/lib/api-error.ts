@@ -52,6 +52,12 @@ export function getErrorInfo(error: unknown): AppErrorInfo {
       outcomeUnknown: status !== undefined && status >= 500,
     }
   }
+  // Signing errors (spec 007): the wallet refused, altered the tx, timed out...
+  // Raised before anything is sent, so the outcome is known.
+  const walletCode = (error as { code?: unknown } | null)?.code
+  if (error instanceof Error && typeof walletCode === 'string' && walletCode.startsWith('WALLET_')) {
+    return { code: walletCode, serverMessage: error.message.slice(0, 300), operationId: localId(), outcomeUnknown: false }
+  }
   if (error instanceof Error) {
     return { code: 'CLIENT', serverMessage: error.message.slice(0, 300), operationId: localId(), outcomeUnknown: false }
   }

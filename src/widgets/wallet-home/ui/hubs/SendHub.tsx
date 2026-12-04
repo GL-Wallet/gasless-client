@@ -1,6 +1,6 @@
 import type { TransactionItem } from '@/entities/transaction'
 import { isSentByWallet } from '@/entities/transaction'
-import { useWallet } from '@/entities/wallet'
+import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
@@ -81,17 +81,20 @@ export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (
             ),
           ]}
         </HubSection>
-        <HubSection title={t('hub.send.many', 'Many people')}>
-          {[
-            <HubOption
-              key="batch"
-              icon={<Layers />}
-              title={t('hub.send.batch', 'Batch transfer / payroll')}
-              subtitle={t('hub.send.batchFacts', 'Up to 100 addresses in one go')}
-              onClick={() => go(ROUTES.PREPARE_BATCH)}
-            />,
-          ]}
-        </HubSection>
+        {/* Batch signs N+1 txs with the in-app key: not for a connected wallet (spec 007). */}
+        {!isExternalWallet(wallet) && (
+          <HubSection title={t('hub.send.many', 'Many people')}>
+            {[
+              <HubOption
+                key="batch"
+                icon={<Layers />}
+                title={t('hub.send.batch', 'Batch transfer / payroll')}
+                subtitle={t('hub.send.batchFacts', 'Up to 100 addresses in one go')}
+                onClick={() => go(ROUTES.PREPARE_BATCH)}
+              />,
+            ]}
+          </HubSection>
+        )}
       </div>
     </Modal>
   )

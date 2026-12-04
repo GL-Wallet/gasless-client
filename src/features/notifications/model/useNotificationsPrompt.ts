@@ -1,6 +1,6 @@
 import type { Wallet } from '@/entities/wallet'
 import type { NotificationSettings } from '../api/notifications.api'
-import { useWalletStore } from '@/entities/wallet'
+import { isMnemonicWallet, useWalletStore } from '@/entities/wallet'
 import { getPasscode, useAuth } from '@/kernel/auth'
 import { decryptAndGetWallet, signMessageV2 } from '@/kernel/tron'
 import { track } from '@/shared/lib/analytics'
@@ -79,7 +79,8 @@ function signAddresses(wallets: Wallet[], addresses: string[], telegramId: numbe
   const signatures: Record<string, string> = {}
   for (const address of addresses) {
     const wallet = wallets.find(w => w.address === address)
-    if (!wallet)
+    // Only in-app wallets can sign silently here; a connected wallet has no key (spec 007).
+    if (!isMnemonicWallet(wallet))
       continue
     try {
       const { address: derived, privateKey } = decryptAndGetWallet(wallet.encryptedMnemonic, passcode)
@@ -114,8 +115,10 @@ export function useNotificationsPrompt() {
   const wallets = useWalletStore(state => state.addresses)
   const activeIndex = useWalletStore(state => state.activeIndex)
   const addresses = useMemo(() => {
-    const active = wallets[activeIndex]?.address
-    const all = wallets.map(w => w.address).filter(Boolean)
+    // In-app wallets only: ownership is signed with the in-app key (spec 007).
+    const mine = wallets.filter(isMnemonicWallet)
+    const active = isMnemonicWallet(wallets[activeIndex]) ? wallets[activeIndex].address : undefined
+    const all = mine.map(w => w.address).filter(Boolean)
     const ordered = active ? [active, ...all.filter(a => a !== active)] : all
     return ordered.slice(0, MAX_ADDRESSES)
   }, [wallets, activeIndex])

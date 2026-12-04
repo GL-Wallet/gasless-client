@@ -1,6 +1,7 @@
 import { ROUTES } from '@/shared/constants/routes'
-import ShinyButton from '@/shared/magicui/shiny-button'
+import { isTelegramRuntime } from '@/shared/lib/runtime'
 
+import ShinyButton from '@/shared/magicui/shiny-button'
 import {
   Drawer,
   DrawerClose,
@@ -10,7 +11,7 @@ import {
   DrawerTrigger,
 } from '@/shared/ui/drawer'
 import { LinkItem } from '@/shared/ui/link-item'
-import { Import, Plus, X } from 'lucide-react'
+import { Import, Link2, Plus, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 const Actions = [
@@ -26,7 +27,20 @@ const Actions = [
     icon: <Import className="h-7 w-7" />,
     href: ROUTES.WALLET_IMPORT,
   },
+  {
+    // Spec 007: an external wallet (TronLink, WalletConnect, ...).
+    title: 'ownWallet.switcher.connect.title',
+    description: 'ownWallet.switcher.connect.description',
+    icon: <Link2 className="h-7 w-7" />,
+    href: `${ROUTES.CONNECT_WALLET}?entry=switcher`,
+    external: true,
+  },
 ]
+
+const DEFAULTS: Record<string, string> = {
+  'ownWallet.switcher.connect.title': 'Connect wallet',
+  'ownWallet.switcher.connect.description': 'TronLink, Trust Wallet and others. Keys stay in your wallet',
+}
 
 export function AddWalletDrawer() {
   const { t } = useTranslation()
@@ -52,11 +66,12 @@ export function AddWalletDrawer() {
         </DrawerHeader>
 
         <div className="space-y-2">
-          {Actions.map(({ title, description, icon, href }, idx) => (
+          {/* Outside Telegram nothing may hold a mnemonic: connect only. */}
+          {Actions.filter(a => isTelegramRuntime() || a.external).map(({ title, description, icon, href }, idx) => (
             <LinkItem
               href={href}
-              title={t(title)}
-              description={t(description)}
+              title={t(title, { defaultValue: DEFAULTS[title] })}
+              description={t(description, { defaultValue: DEFAULTS[description] })}
               icon={icon}
               key={idx}
             />

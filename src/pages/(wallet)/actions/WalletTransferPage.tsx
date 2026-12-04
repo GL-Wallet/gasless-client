@@ -1,3 +1,4 @@
+import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { PrepareBatch } from '@/features/Batch'
 import { WalletTransferForm } from '@/features/wallet-actions/transfer'
 import { WalletManagerDrawer } from '@/features/wallet-setup'
@@ -17,6 +18,20 @@ export function WalletTransferPage(props: { token?: string }) {
   const token = props.token ?? AVAILABLE_TOKENS.USDT
   // Recent-recipient chips in the Send hub open the form with the address filled in.
   const initialAddress = new URLSearchParams(useSearch()).get('to') ?? undefined
+  // Batches sign N+1 txs with the in-app key; not offered for a connected
+  // wallet yet (spec 007, follow-up).
+  const external = isExternalWallet(useWallet())
+
+  if (external) {
+    return (
+      <div className="relative flex-1 flex flex-col gap-6">
+        <div className="flex justify-center">
+          <WalletManagerDrawer />
+        </div>
+        <MemoizedWalletTransferForm token={token} initialAddress={initialAddress} />
+      </div>
+    )
+  }
 
   return (
     <div className="relative flex-1 flex flex-col gap-6">

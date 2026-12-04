@@ -1,7 +1,9 @@
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { useUserStore } from '@/entities/user'
-import { useWalletStore } from '@/entities/wallet'
-import { cloudStorage } from '@/shared/lib/telegram'
+import { isExternalWallet, useWalletStore } from '@/entities/wallet'
+import { cloudStorageService } from '@/kernel/cloud-storage'
+import { disconnectWallet, isExternalKind } from '@/kernel/signer'
+import { clearWebSession } from '@/kernel/web-auth'
 
 export function useSignOut() {
   const resetWalletStore = useWalletStore(store => store.resetStore)
@@ -11,13 +13,17 @@ export function useSignOut() {
   )
 
   const signOut = async () => {
+    // End connected wallets' sessions too, or the next "Connect" brings them back.
+    const kinds = new Set(useWalletStore.getState().addresses.filter(isExternalWallet).map(w => w.kind))
+    await Promise.all([...kinds].filter(isExternalKind).map(kind => disconnectWallet(kind)))
+
     resetWalletStore()
     resetUserStore()
     resetAppSettingsStore({ isNewest: false })
 
-    const keys = await cloudStorage.getKeys()
-
-    await Promise.all(keys.map(key => cloudStorage.deleteItem(key)))
+    // The web sign-in token is not under the storage prefix (spec 007).
+    clearWebSession()
+    await cloudStorageService.reset()
   }
 
   return {

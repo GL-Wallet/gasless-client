@@ -17,10 +17,14 @@ import {
   USDT_CONTRACT_ADDRESS,
 } from '../config'
 import { usdtAbi } from '../usdt-abi'
+import { createReadOnlyTronWeb } from './builders'
 import { getTrxBalance } from './queries'
 
-// Create a TronWeb instance
-function createTronWebInstance(privateKey: PrivateKey): TronWeb {
+// Create a TronWeb instance. Without a private key (external wallets) it can
+// only read; `address` is then the owner used for constant calls.
+function createTronWebInstance(privateKey?: PrivateKey, address?: WalletAddress): TronWeb {
+  if (!privateKey)
+    return createReadOnlyTronWeb(address)
   return new TronWeb({
     fullHost: FULL_NODE,
     solidityNode: SOLIDITY_NODE,
@@ -160,14 +164,14 @@ async function createAndSignTrxTransaction(
 // Fetch Balances
 async function fetchBalances(
   address: WalletAddress,
-  privateKey: PrivateKey,
+  privateKey?: PrivateKey,
 ): Promise<Balances> {
   if (!address) {
     throw new Error('User wallet address is required.')
   }
 
   try {
-    const tronWeb = createTronWebInstance(privateKey)
+    const tronWeb = createTronWebInstance(privateKey, address)
     const trxBalance = await getTrxBalance(address)
 
     const contract = tronWeb.contract(usdtAbi, USDT_CONTRACT_ADDRESS)
@@ -193,8 +197,8 @@ async function fetchBalances(
 }
 
 // Get Account Energy
-async function getAccountEnergy(address: string, privateKey: string) {
-  const tronWeb = createTronWebInstance(privateKey)
+async function getAccountEnergy(address: string, privateKey?: string) {
+  const tronWeb = createTronWebInstance(privateKey, address)
 
   try {
     const account = await tronWeb.trx.getAccountResources(address)
@@ -236,7 +240,7 @@ async function getBandwidthByAddress(address: string, privateKey: string) {
 // Get Transaction Status
 async function getTransactionStatus(
   transactionId: string,
-  privateKey: string,
+  privateKey?: string,
 ): Promise<string> {
   try {
     const tronWeb = createTronWebInstance(privateKey)

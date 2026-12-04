@@ -1,13 +1,14 @@
 /* eslint-disable ts/no-use-before-define */
 import type { TransferInfoResponse } from '@/kernel/api'
+import type { Signer } from '@/kernel/signer'
 import type { Balances } from '@/kernel/tron/model/types'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { UseFormReturn } from 'react-hook-form'
 import type { FeeRange } from '../model/useFeeRange'
 import type { TransferOutcome } from '../model/useUsdtTransfer'
-import { useWallet } from '@/entities/wallet'
+import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { api } from '@/kernel/api'
-import { useAuth } from '@/kernel/auth'
+import { isSignerError } from '@/kernel/signer'
 import { isAccountActivated } from '@/kernel/tron'
 
 import { ROUTES } from '@/shared/constants/routes'
@@ -54,6 +55,8 @@ import { TronWeb } from 'tronweb'
 import { navigate } from 'wouter/use-browser-location'
 import { z } from 'zod'
 import { reportOutcome } from '../../model/outcome'
+import { useObtainSigner } from '../../model/useSigner'
+import { ExternalSignNotice } from '../../ui/ExternalSignNotice'
 import { useFeeRange } from '../model/useFeeRange'
 import { useTrxTransfer } from '../model/useTrxTransfer'
 import { useTrc20Transfer } from '../model/useUsdtTransfer'
@@ -120,7 +123,7 @@ export function WalletTransferForm(props: Props) {
   const [token, setToken] = useState(props.token ?? AVAILABLE_TOKENS.USDT)
   const { transferUsdt } = useTrc20Transfer()
   const { transferTrx } = useTrxTransfer()
-  const { authenticate } = useAuth()
+  const obtainSigner = useObtainSigner()
   const { t } = useTranslation()
   const wallet = useWallet()
   const alert = useAlert()
@@ -256,6 +259,13 @@ export function WalletTransferForm(props: Props) {
         reportOutcome({ kind: 'transfer', status: 'submitted', token, txid: outcome.txid })
         return
       }
+      // The user pressed Cancel on the signing prompt: not an error, nothing
+      // was sent. Back to where they were (spec 007).
+      if (outcome.status === 'rejected' && isSignerError(outcome.error) && outcome.error.code === 'WALLET_CANCELLED') {
+        toast(t('ownWallet.cancelled', { defaultValue: 'Cancelled. Nothing was sent.' }))
+        window.history.back()
+        return
+      }
       reportOutcome({
         kind: 'transfer',
         status: outcome.status === 'indeterminate' ? 'unknown' : 'failed',
@@ -273,11 +283,23 @@ export function WalletTransferForm(props: Props) {
     signingRef.current = true
     setIsSigning(true)
     try {
-      const passcode = await authenticate()
-      if (!passcode)
-        return
       if (!formValues?.address || !formValues.amount)
         return
+      // In-app wallet: passcode, then the key signs locally (as before).
+      // Connected wallet: restore the connection; nothing to unlock.
+      let signer: Signer
+      try {
+        signer = await obtainSigner()
+      }
+      catch (error) {
+        if (isSignerError(error) && error.code === 'WALLET_NOT_CONNECTED' && isExternalWallet(wallet)) {
+          toast.error(t('ownWallet.error.reconnect', { defaultValue: 'Reconnect your wallet to continue.' }))
+          navigate(`${ROUTES.CONNECT_WALLET}?reconnect=${wallet.kind}&address=${wallet.address}`)
+          return
+        }
+        showOutcome({ status: 'rejected', error })
+        return
+      }
 
       track('transfer_started', {
         token,
@@ -295,7 +317,7 @@ export function WalletTransferForm(props: Props) {
         const outcome = await handleProcessTransaction(
           formValues.address,
           formValues.amount,
-          passcode,
+          signer,
         )
 
         if (!outcome) {
@@ -306,12 +328,16 @@ export function WalletTransferForm(props: Props) {
         showOutcome(outcome)
 
         // status === 'rejected': the backend did not broadcast, so it is safe
-        // to offer a retry with the standard fee (USDT only).
-        if (outcome.status === 'rejected' && token === AVAILABLE_TOKENS.USDT) {
+        // to offer a retry with the standard fee (USDT only). Not when the
+        // wallet refused or failed to sign: the relay was never asked.
+        // Not for a connected wallet either: its relayed USDT tx stays valid
+        // for ~15 min, so a direct resend could pay the recipient twice if the
+        // 4xx came after the tx was forwarded (spec 007).
+        if (outcome.status === 'rejected' && token === AVAILABLE_TOKENS.USDT && !isSignerError(outcome.error) && !signer.external) {
           processTransferResult(
             formValues.address,
             formValues.amount,
-            passcode,
+            signer,
           )
         }
       }
@@ -330,7 +356,7 @@ export function WalletTransferForm(props: Props) {
   const processTransferResult = (
     address: string,
     amount: number,
-    passcode: string,
+    signer: Signer,
   ) => {
     alert.setState({
       title: t('transfer.error.alert.title'),
@@ -358,7 +384,7 @@ export function WalletTransferForm(props: Props) {
         const retry = await handleProcessTransaction(
           address,
           amount,
-          passcode,
+          signer,
           false,
         )
 
@@ -373,7 +399,7 @@ export function WalletTransferForm(props: Props) {
     async (
       address: string,
       amount: number,
-      passcode: string,
+      signer: Signer,
       optimization?: boolean,
     ): Promise<TransferOutcome | undefined> => {
       // Only USDT goes through the relay and needs its deposit address and fee.
@@ -403,14 +429,17 @@ export function WalletTransferForm(props: Props) {
               depositAddress: transferInfo.address,
               transferAmount: amount,
               transactionFee: transferInfo.fee,
-              userPasscode: passcode,
+              signer,
               optimization: optimization ?? transferInfo.optimization,
             })
           case AVAILABLE_TOKENS.TRX: {
+            // A connected wallet shows its prompt on the in-progress screen.
+            if (signer.external)
+              navigate(ROUTES.TRANSACTION_IN_PROGRESS)
             return await transferTrx({
               recipientAddress: address,
               transferAmount: amount,
-              userPasscode: passcode,
+              signer,
             })
           }
           default:
@@ -574,6 +603,9 @@ export function WalletTransferForm(props: Props) {
           onClose={() => setIsDrawerOpen(false)}
           values={formValues}
           walletAddress={wallet.address}
+          externalKind={isExternalWallet(wallet) ? wallet.kind : undefined}
+          fee={transferInfo?.optimization === false ? undefined : transferInfo?.fee}
+          depositAddress={transferInfo?.address}
           onSign={handleAuthenticateAndSign}
           isSigning={isSigning}
           canSign={canSign}
@@ -872,6 +904,10 @@ const TransactionDrawer: React.FC<{
   onClose: () => void
   values?: FormFields
   walletAddress: string
+  /** Set for a connected wallet: the drawer explains the wallet prompts. */
+  externalKind?: string
+  fee?: number
+  depositAddress?: string
   onSign: () => void
   isSigning: boolean
   canSign: boolean
@@ -882,6 +918,9 @@ const TransactionDrawer: React.FC<{
   onClose,
   values,
   walletAddress,
+  externalKind,
+  fee,
+  depositAddress,
   onSign,
   isSigning,
   canSign,
@@ -891,7 +930,7 @@ const TransactionDrawer: React.FC<{
 
   return (
     <Drawer open={isOpen} onClose={onClose}>
-      <DrawerContent className="px-6 h-fit">
+      <DrawerContent className="px-6 h-fit max-h-[92%] overflow-y-auto">
         <DrawerHeader>
           <DrawerTitle>{t('transfer.confirm')}</DrawerTitle>
         </DrawerHeader>
@@ -901,7 +940,7 @@ const TransactionDrawer: React.FC<{
             <span>{values?.amount}</span>
             <span>{token}</span>
           </h3>
-          <div className="flex flex-col items-center mt-12">
+          <div className={cn('flex flex-col items-center', externalKind ? 'mt-4' : 'mt-12')}>
             <TransactionAlert
               title={t('transfer.from')}
               description={walletAddress}
@@ -913,7 +952,18 @@ const TransactionDrawer: React.FC<{
             />
           </div>
         </div>
-        <DrawerFooter className="space-y-2 mt-10">
+        {externalKind && values && (
+          <ExternalSignNotice
+            className="mt-6"
+            steps={token === AVAILABLE_TOKENS.USDT && fee !== undefined && depositAddress
+              ? [
+                  { purpose: 'payment', amount: values.amount, token: 'USDT', to: values.address },
+                  { purpose: 'fee', amount: fee, token: 'TRX', to: depositAddress },
+                ]
+              : [{ purpose: token === AVAILABLE_TOKENS.USDT ? 'payment' : 'trx', amount: values.amount, token: token as 'USDT' | 'TRX', to: values.address }]}
+          />
+        )}
+        <DrawerFooter className={cn('space-y-2', externalKind ? 'mt-4' : 'mt-10')}>
           {!isNativeSign && (
             <ShinyButton
               text={t('transfer.button.sign')}

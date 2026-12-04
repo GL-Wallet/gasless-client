@@ -1,0 +1,294 @@
+{
+  "en": {
+    "ownWallet": {
+      "entry": {
+        "connect": "Connect your wallet (TronLink, WalletConnect)",
+        "connectPrimary": "Connect your wallet"
+      },
+      "switcher": {
+        "connect": {
+          "title": "Connect wallet",
+          "description": "TronLink, Trust Wallet and others. Keys stay in your wallet"
+        }
+      },
+      "badge": {
+        "connected": "Connected wallet",
+        "hint": "Connected wallet: keys stay in the wallet app"
+      },
+      "settings": {
+        "disconnect": "Disconnect"
+      },
+      "error": {
+        "reconnect": "Reconnect your wallet to continue."
+      },
+      "connect": {
+        "title": "Connect your wallet",
+        "reconnectTitle": "Reconnect {{wallet}}",
+        "description": "Send USDT from the wallet you already use. Your keys stay in your wallet: Gasless only asks it to sign.",
+        "detected": "Found in this browser",
+        "connectWith": "Connect {{wallet}}",
+        "approve": "Approve in your wallet…",
+        "preparing": "Preparing…",
+        "wcTitle": "WalletConnect: Trust Wallet, SafePal and others",
+        "wcButton": "Connect with WalletConnect",
+        "wcScan": "Scan with your wallet app (WalletConnect).",
+        "wcReturn": "Approve in the wallet, then come back to this page.",
+        "wcReturnTelegram": "Approve in the wallet, then come back to Telegram. This screen continues by itself.",
+        "copyLink": "Copy connection link",
+        "copyPageLink": "Copy page link",
+        "openInApp": "Open Gasless inside your wallet app",
+        "install": "Other wallets",
+        "openWallet": "Open in {{wallet}}",
+        "getWallet": "Get {{wallet}}",
+        "telegramHint": "The wallet opens Gasless in its own browser. That copy works on its own; come back to Telegram when you are done.",
+        "never": "Gasless will never ask for your recovery phrase or private key.",
+        "tryAgain": "Try again",
+        "signInFailed": "Connected, but sign-in failed. Sending still works.",
+        "error": {
+          "WALLET_REJECTED": "You declined the connection in your wallet.",
+          "WALLET_NOT_CONNECTED": "The wallet did not connect. Unlock it and try again.",
+          "WALLET_UNSUPPORTED": "This connection method is not available.",
+          "WALLET_TIMEOUT": "The wallet did not answer in time.",
+          "WALLET_ERROR": "Could not connect the wallet."
+        },
+        "otherAccount": "The wallet is on another account. Switch it to {{address}} and try again."
+      },
+      "sign": {
+        "title_one": "Your wallet will ask you to sign {{count}} transaction",
+        "title_other": "Your wallet will ask you to sign {{count}} transactions",
+        "signOnly": "Only sign. Gasless sends them together; each is valid for about 15 minutes. If a request in your wallet shows different amounts or addresses, reject it.",
+        "never": "Gasless never asks for your recovery phrase, token approvals or account permission changes.",
+        "purpose": {
+          "payment": {
+            "title": "Payment",
+            "hint": "The transfer to the recipient."
+          },
+          "fee": {
+            "title": "Gasless fee",
+            "hint": "Pays for the energy, so you do not burn TRX. Goes to the Gasless fee address."
+          },
+          "exchange": {
+            "title": "Exchange",
+            "hint": "Your USDT goes to Gasless; you get TRX back."
+          },
+          "trx": {
+            "title": "TRX transfer",
+            "hint": "A plain TRX transfer to the recipient."
+          }
+        }
+      },
+      "prompt": {
+        "step": "Request {{step}} of {{total}}",
+        "title": "Confirm in your wallet",
+        "wc": "Open your wallet app to see the request, then come back here.",
+        "wcTelegram": "Open your wallet app to see the request. After signing, come back to Telegram.",
+        "openWallet": "Open wallet",
+        "cancel": "Cancel"
+      },
+      "web": {
+        "description": "Send USDT from TronLink, Trust Wallet and other TRON wallets. Gasless takes care of the network fee.",
+        "connectPoint": {
+          "title": "Keys stay in your wallet",
+          "description": "Connect TronLink or a WalletConnect wallet. You approve each transfer there; Gasless never sees your recovery phrase."
+        }
+      },
+      "cancelled": "Cancelled. Nothing was sent."
+    }
+  },
+  "ru": {
+    "ownWallet": {
+      "entry": {
+        "connect": "Подключить свой кошелёк (TronLink, WalletConnect)",
+        "connectPrimary": "Подключить свой кошелёк"
+      },
+      "switcher": {
+        "connect": {
+          "title": "Подключить кошелёк",
+          "description": "TronLink, Trust Wallet и другие. Ключи остаются в вашем кошельке"
+        }
+      },
+      "badge": {
+        "connected": "Подключённый кошелёк",
+        "hint": "Подключённый кошелёк: ключи остаются в приложении кошелька"
+      },
+      "settings": {
+        "disconnect": "Отключить"
+      },
+      "error": {
+        "reconnect": "Подключите кошелёк заново, чтобы продолжить."
+      },
+      "connect": {
+        "title": "Подключите свой кошелёк",
+        "reconnectTitle": "Переподключить {{wallet}}",
+        "description": "Отправляйте USDT с кошелька, которым уже пользуетесь. Ключи остаются у вас: Gasless только просит кошелёк подписать.",
+        "detected": "Найдено в этом браузере",
+        "connectWith": "Подключить {{wallet}}",
+        "approve": "Подтвердите в кошельке…",
+        "preparing": "Готовим…",
+        "wcTitle": "WalletConnect: Trust Wallet, SafePal и другие",
+        "wcButton": "Подключить через WalletConnect",
+        "wcScan": "Отсканируйте в приложении кошелька (WalletConnect).",
+        "wcReturn": "Подтвердите в кошельке и вернитесь на эту страницу.",
+        "wcReturnTelegram": "Подтвердите в кошельке и вернитесь в Telegram. Экран продолжит сам.",
+        "copyLink": "Скопировать ссылку подключения",
+        "copyPageLink": "Скопировать ссылку на страницу",
+        "openInApp": "Открыть Gasless в приложении кошелька",
+        "install": "Другие кошельки",
+        "openWallet": "Открыть в {{wallet}}",
+        "getWallet": "Установить {{wallet}}",
+        "telegramHint": "Кошелёк откроет Gasless в своём браузере. Там всё работает отдельно; потом вернитесь в Telegram.",
+        "never": "Gasless никогда не попросит сид-фразу или приватный ключ.",
+        "tryAgain": "Попробовать ещё раз",
+        "signInFailed": "Кошелёк подключён, но вход не удался. Отправка всё равно работает.",
+        "error": {
+          "WALLET_REJECTED": "Вы отклонили подключение в кошельке.",
+          "WALLET_NOT_CONNECTED": "Кошелёк не подключился. Разблокируйте его и попробуйте снова.",
+          "WALLET_UNSUPPORTED": "Этот способ подключения недоступен.",
+          "WALLET_TIMEOUT": "Кошелёк не ответил вовремя.",
+          "WALLET_ERROR": "Не удалось подключить кошелёк."
+        },
+        "otherAccount": "Кошелёк на другом аккаунте. Переключите его на {{address}} и попробуйте снова."
+      },
+      "sign": {
+        "title_one": "Кошелёк попросит подписать {{count}} транзакцию",
+        "title_few": "Кошелёк попросит подписать {{count}} транзакции",
+        "title_many": "Кошелёк попросит подписать {{count}} транзакций",
+        "title_other": "Кошелёк попросит подписать {{count}} транзакции",
+        "signOnly": "Только подпишите. Gasless отправит их вместе; каждая действует около 15 минут. Если в кошельке другие суммы или адреса — отклоните.",
+        "never": "Gasless никогда не просит сид-фразу, разрешения на списание токенов или смену прав аккаунта.",
+        "purpose": {
+          "payment": {
+            "title": "Платёж",
+            "hint": "Перевод получателю."
+          },
+          "fee": {
+            "title": "Комиссия Gasless",
+            "hint": "Оплачивает энергию, чтобы вы не сжигали TRX. Уходит на адрес комиссии Gasless."
+          },
+          "exchange": {
+            "title": "Обмен",
+            "hint": "Ваши USDT уходят в Gasless, вы получаете TRX."
+          },
+          "trx": {
+            "title": "Перевод TRX",
+            "hint": "Обычный перевод TRX получателю."
+          }
+        }
+      },
+      "prompt": {
+        "step": "Запрос {{step}} из {{total}}",
+        "title": "Подтвердите в кошельке",
+        "wc": "Откройте приложение кошелька, чтобы увидеть запрос, и вернитесь сюда.",
+        "wcTelegram": "Откройте приложение кошелька, чтобы увидеть запрос. После подписи вернитесь в Telegram.",
+        "openWallet": "Открыть кошелёк",
+        "cancel": "Отмена"
+      },
+      "web": {
+        "description": "Отправляйте USDT из TronLink, Trust Wallet и других TRON-кошельков. Комиссию сети Gasless берёт на себя.",
+        "connectPoint": {
+          "title": "Ключи остаются в кошельке",
+          "description": "Подключите TronLink или кошелёк через WalletConnect. Каждый перевод вы подтверждаете там; сид-фразу Gasless не видит."
+        }
+      },
+      "cancelled": "Отменено. Ничего не отправлено."
+    }
+  },
+  "uk": {
+    "ownWallet": {
+      "entry": {
+        "connect": "Підключити свій гаманець (TronLink, WalletConnect)",
+        "connectPrimary": "Підключити свій гаманець"
+      },
+      "switcher": {
+        "connect": {
+          "title": "Підключити гаманець",
+          "description": "TronLink, Trust Wallet та інші. Ключі залишаються у вашому гаманці"
+        }
+      },
+      "badge": {
+        "connected": "Підключений гаманець",
+        "hint": "Підключений гаманець: ключі залишаються в застосунку гаманця"
+      },
+      "settings": {
+        "disconnect": "Відключити"
+      },
+      "error": {
+        "reconnect": "Підключіть гаманець знову, щоб продовжити."
+      },
+      "connect": {
+        "title": "Підключіть свій гаманець",
+        "reconnectTitle": "Перепідключити {{wallet}}",
+        "description": "Надсилайте USDT з гаманця, яким уже користуєтеся. Ключі залишаються у вас: Gasless лише просить гаманець підписати.",
+        "detected": "Знайдено в цьому браузері",
+        "connectWith": "Підключити {{wallet}}",
+        "approve": "Підтвердьте в гаманці…",
+        "preparing": "Готуємо…",
+        "wcTitle": "WalletConnect: Trust Wallet, SafePal та інші",
+        "wcButton": "Підключити через WalletConnect",
+        "wcScan": "Відскануйте в застосунку гаманця (WalletConnect).",
+        "wcReturn": "Підтвердьте в гаманці й поверніться на цю сторінку.",
+        "wcReturnTelegram": "Підтвердьте в гаманці й поверніться в Telegram. Екран продовжить сам.",
+        "copyLink": "Скопіювати посилання підключення",
+        "copyPageLink": "Скопіювати посилання на сторінку",
+        "openInApp": "Відкрити Gasless у застосунку гаманця",
+        "install": "Інші гаманці",
+        "openWallet": "Відкрити в {{wallet}}",
+        "getWallet": "Встановити {{wallet}}",
+        "telegramHint": "Гаманець відкриє Gasless у своєму браузері. Там усе працює окремо; потім поверніться в Telegram.",
+        "never": "Gasless ніколи не попросить сід-фразу чи приватний ключ.",
+        "tryAgain": "Спробувати ще раз",
+        "signInFailed": "Гаманець підключено, але вхід не вдався. Надсилання все одно працює.",
+        "error": {
+          "WALLET_REJECTED": "Ви відхилили підключення в гаманці.",
+          "WALLET_NOT_CONNECTED": "Гаманець не підключився. Розблокуйте його й спробуйте знову.",
+          "WALLET_UNSUPPORTED": "Цей спосіб підключення недоступний.",
+          "WALLET_TIMEOUT": "Гаманець не відповів вчасно.",
+          "WALLET_ERROR": "Не вдалося підключити гаманець."
+        },
+        "otherAccount": "Гаманець на іншому акаунті. Перемкніть його на {{address}} і спробуйте знову."
+      },
+      "sign": {
+        "title_one": "Гаманець попросить підписати {{count}} транзакцію",
+        "title_few": "Гаманець попросить підписати {{count}} транзакції",
+        "title_many": "Гаманець попросить підписати {{count}} транзакцій",
+        "title_other": "Гаманець попросить підписати {{count}} транзакції",
+        "signOnly": "Лише підпишіть. Gasless надішле їх разом; кожна дійсна приблизно 15 хвилин. Якщо в гаманці інші суми чи адреси — відхиліть.",
+        "never": "Gasless ніколи не просить сід-фразу, дозволи на списання токенів чи зміну прав акаунта.",
+        "purpose": {
+          "payment": {
+            "title": "Платіж",
+            "hint": "Переказ одержувачу."
+          },
+          "fee": {
+            "title": "Комісія Gasless",
+            "hint": "Оплачує енергію, щоб ви не спалювали TRX. Йде на адресу комісії Gasless."
+          },
+          "exchange": {
+            "title": "Обмін",
+            "hint": "Ваші USDT йдуть у Gasless, ви отримуєте TRX."
+          },
+          "trx": {
+            "title": "Переказ TRX",
+            "hint": "Звичайний переказ TRX одержувачу."
+          }
+        }
+      },
+      "prompt": {
+        "step": "Запит {{step}} з {{total}}",
+        "title": "Підтвердьте в гаманці",
+        "wc": "Відкрийте застосунок гаманця, щоб побачити запит, і поверніться сюди.",
+        "wcTelegram": "Відкрийте застосунок гаманця, щоб побачити запит. Після підпису поверніться в Telegram.",
+        "openWallet": "Відкрити гаманець",
+        "cancel": "Скасувати"
+      },
+      "web": {
+        "description": "Надсилайте USDT з TronLink, Trust Wallet та інших TRON-гаманців. Комісію мережі Gasless бере на себе.",
+        "connectPoint": {
+          "title": "Ключі залишаються в гаманці",
+          "description": "Підключіть TronLink або гаманець через WalletConnect. Кожен переказ ви підтверджуєте там; сід-фразу Gasless не бачить."
+        }
+      },
+      "cancelled": "Скасовано. Нічого не надіслано."
+    }
+  }
+}

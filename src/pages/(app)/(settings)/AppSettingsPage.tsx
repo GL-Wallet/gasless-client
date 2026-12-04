@@ -1,4 +1,4 @@
-import { useWallet, useWalletStore } from '@/entities/wallet'
+import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { AppSettingsItems, AppVersion } from '@/features/app-settings'
 import { ROUTES } from '@/shared/constants/routes'
 import { hapticImpact } from '@/shared/lib/telegram'
@@ -24,6 +24,9 @@ export function AppSettingsPage() {
     removeWallet: store.removeWallet,
   }))
 
+  // A connected wallet is disconnected, not removed: its funds stay in the wallet app (spec 007).
+  const external = isExternalWallet(wallet)
+
   const handleRemoveWallet = async () => {
     hapticImpact('heavy')
     setRemoving(true)
@@ -42,10 +45,20 @@ export function AppSettingsPage() {
       <AppSettingsItems />
 
       <Section
-        footer={<Section.Footer><span className="text-ds-text-secondary">{t('setting.remove.footer', 'Removes this wallet from this device only. You can restore it later with its recovery phrase.')}</span></Section.Footer>}
+        footer={(
+          <Section.Footer>
+            <span className="text-ds-text-secondary">
+              {external
+                ? t('ownWallet.disconnect.footer', { defaultValue: 'Gasless forgets this address. Your funds stay in {{wallet}}; connect it again at any time.', wallet: wallet.name })
+                : t('setting.remove.footer', 'Removes this wallet from this device only. You can restore it later with its recovery phrase.')}
+            </span>
+          </Section.Footer>
+        )}
       >
         <ButtonCell mode="destructive" onClick={() => setConfirmOpen(true)}>
-          {t('setting.remove.button', { defaultValue: 'Remove {{name}}', name: wallet.name })}
+          {external
+            ? t('ownWallet.disconnect.button', { defaultValue: 'Disconnect {{name}}', name: wallet.name })
+            : t('setting.remove.button', { defaultValue: 'Remove {{name}}', name: wallet.name })}
         </ButtonCell>
       </Section>
 
@@ -55,11 +68,19 @@ export function AppSettingsPage() {
         className="!bg-ds-bg"
         open={confirmOpen}
         onOpenChange={open => !removing && setConfirmOpen(open)}
-        header={<ModalHeader>{t('setting.remove.confirmTitle', { defaultValue: 'Remove {{name}}?', name: wallet.name })}</ModalHeader>}
+        header={(
+          <ModalHeader>
+            {external
+              ? t('ownWallet.disconnect.confirmTitle', { defaultValue: 'Disconnect {{name}}?', name: wallet.name })
+              : t('setting.remove.confirmTitle', { defaultValue: 'Remove {{name}}?', name: wallet.name })}
+          </ModalHeader>
+        )}
       >
         <div className="flex flex-col gap-3 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2">
           <p className="text-subhead text-ds-text">
-            {t('setting.remove.confirmText', 'Without its recovery phrase this wallet and its funds cannot be restored. Make sure you have backed it up.')}
+            {external
+              ? t('ownWallet.disconnect.confirmText', 'Nothing moves. Your funds stay in your wallet app, and you can connect it again later.')
+              : t('setting.remove.confirmText', 'Without its recovery phrase this wallet and its funds cannot be restored. Make sure you have backed it up.')}
           </p>
           <Button
             mode="filled"
@@ -69,7 +90,9 @@ export function AppSettingsPage() {
             className="!bg-ds-danger-solid !text-white"
             onClick={handleRemoveWallet}
           >
-            {t('setting.remove.confirmButton', 'Remove wallet')}
+            {external
+              ? t('ownWallet.disconnect.confirmButton', 'Disconnect')
+              : t('setting.remove.confirmButton', 'Remove wallet')}
           </Button>
           <Button mode="gray" size="l" stretched disabled={removing} onClick={() => setConfirmOpen(false)}>
             {t('setting.signOut.modal.button.cancel')}
