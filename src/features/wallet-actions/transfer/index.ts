@@ -4,7 +4,7 @@ export { isValidTronAddress, parseScanPayload, parseUsername, pasteCandidate, sh
 export type { ScanPayload } from './model/recipient'
 export { useSendDraft } from './model/send-draft'
 export type { SendDraft } from './model/send-draft'
-export { feeSavingUsd, getSendSummary, TYPICAL_USDT_TRANSFER_FEE_TRX } from './model/send-summary'
+export { feeSavingUsd, getSendSummary, usualUsdtFeeTrx } from './model/send-summary'
 export type { SendSummary } from './model/send-summary'
 export { sendPath, useQuickSend, useRecipients } from './model/useRecipients'
 export type { RecentRecipient, SendPrefill } from './model/useRecipients'

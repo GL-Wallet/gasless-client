@@ -1472,7 +1472,7 @@
     "pasteChip": "Вставити {{address}}",
     "quickAmounts": "Швидкі суми",
     "saved": {
-      "fees": "Комісія {{fee}} TRX · у звичайному гаманці ≈ {{typical}} TRX",
+      "fees": "Комісія {{fee}} TRX · звичайна комісія ≈ {{typical}} TRX",
       "label": "Ви заощадили ≈"
     }
   },

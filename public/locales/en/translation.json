@@ -1464,7 +1464,7 @@
     "pasteChip": "Paste {{address}}",
     "quickAmounts": "Quick amounts",
     "saved": {
-      "fees": "Fee {{fee}} TRX · typical wallet ≈ {{typical}} TRX",
+      "fees": "Fee {{fee}} TRX · usual fee ≈ {{typical}} TRX",
       "label": "You saved ≈"
     }
   },
