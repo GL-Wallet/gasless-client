@@ -1,63 +1,70 @@
 import { useAuth } from '@/kernel/auth'
 import { ROUTES } from '@/shared/constants/routes'
-
-import { ActionItem } from '@/shared/ui/action-item'
-import { LinkItem } from '@/shared/ui/link-item'
-import { SwitchItem } from '@/shared/ui/switch-item'
-import {
-  FilePenLine,
-  Fingerprint,
-  KeyRound,
-  Wallet2,
-} from 'lucide-react'
+import { navigateForward } from '@/shared/lib/motion'
+import { Cell, Navigation, Section, Switch } from '@telegram-apps/telegram-ui'
+import { FilePenLine, Fingerprint, KeyRound, Wallet2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useSettingsItems } from '../model/useSettingsItems'
 import { LanguageDrawer } from './LanguageDrawer'
+import { SettingsIcon } from './SettingsIcon'
 
+/** Settings, Telegram style: inset Sections of Cells (spec 005, skill templates "Settings"). */
 export function AppSettingsItems() {
   const { isBiometryEnabled, handleSwitchBiometry } = useSettingsItems()
-
   const { authenticate } = useAuth()
-
   const { t } = useTranslation()
 
+  const header = (text: string) => <Section.Header className="[&_*]:!normal-case">{text}</Section.Header>
+
   return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h3 className="text-lg primary-gradient">{t('shared.lang.label')}</h3>
+    <>
+      <Section header={header(t('setting.section.general', 'General'))}>
         <LanguageDrawer />
-      </div>
+        <Cell
+          Component="button"
+          type="button"
+          className="w-full text-left"
+          before={<SettingsIcon><Wallet2 /></SettingsIcon>}
+          after={<Navigation />}
+          onClick={() => navigateForward(ROUTES.WALLET_UPDATE)}
+        >
+          {t('setting.editWalletName')}
+        </Cell>
+      </Section>
 
-      <LinkItem
-        title={t('setting.editWalletName')}
-        href={ROUTES.WALLET_UPDATE}
-        icon={<Wallet2 className="size-5" />}
-        className="bg-transparent"
-      />
-
-      <SwitchItem
-        title={t('setting.useBiometrics')}
-        checked={isBiometryEnabled}
-        onCheckedChange={handleSwitchBiometry}
-        icon={<Fingerprint className="size-5" />}
-        className="bg-transparent"
-      />
-
-      <ActionItem
-        title={t('setting.backupMnemonic')}
-        onClick={() => authenticate({ redirectTo: ROUTES.BACKUP_MNEMONIC })}
-        icon={<FilePenLine className="size-5" />}
-        className="bg-transparent"
-      />
-
-      <ActionItem
-        title={t('setting.backupPrivateKey')}
-        onClick={() => authenticate({ redirectTo: ROUTES.BACKUP_PRIVATE_KEY })}
-        icon={<KeyRound className="size-5" />}
-        className="bg-transparent"
-      />
-
-    </div>
+      <Section
+        header={header(t('setting.section.security', 'Security'))}
+        footer={<Section.Footer><span className="text-ds-text-secondary">{t('setting.section.securityFooter', 'Anyone with your recovery phrase or private key controls your wallet. Never share them.')}</span></Section.Footer>}
+      >
+        <Cell
+          Component="label"
+          before={<SettingsIcon><Fingerprint /></SettingsIcon>}
+          after={<Switch checked={isBiometryEnabled} onChange={e => handleSwitchBiometry(e.target.checked)} />}
+        >
+          {t('setting.useBiometrics')}
+        </Cell>
+        <Cell
+          Component="button"
+          type="button"
+          className="w-full text-left"
+          before={<SettingsIcon><FilePenLine /></SettingsIcon>}
+          after={<Navigation />}
+          onClick={() => authenticate({ redirectTo: ROUTES.BACKUP_MNEMONIC })}
+        >
+          {t('setting.backupMnemonic')}
+        </Cell>
+        <Cell
+          Component="button"
+          type="button"
+          className="w-full text-left"
+          before={<SettingsIcon><KeyRound /></SettingsIcon>}
+          after={<Navigation />}
+          onClick={() => authenticate({ redirectTo: ROUTES.BACKUP_PRIVATE_KEY })}
+        >
+          {t('setting.backupPrivateKey')}
+        </Cell>
+      </Section>
+    </>
   )
 }

@@ -1,19 +1,14 @@
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { supportedLanguages } from '@/shared/constants/languages'
-import { Button } from '@/shared/ui/button'
-
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from '@/shared/ui/drawer'
-import { Separator } from '@/shared/ui/separator'
-import { Check } from 'lucide-react'
+import { hapticSelection } from '@/shared/lib/telegram'
+import { ModalHeader } from '@/shared/ui/modal-header'
+import { Cell, Modal, Navigation, Section } from '@telegram-apps/telegram-ui'
+import { Check, Languages } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SettingsIcon } from './SettingsIcon'
 
+/** Settings row "Language · English" that opens a TGUI Modal with the languages. */
 export function LanguageDrawer() {
   const [isOpened, setIsOpened] = useState(false)
 
@@ -21,45 +16,56 @@ export function LanguageDrawer() {
   const { t, i18n } = useTranslation()
 
   const langCode = t('shared.lang.code') as keyof typeof supportedLanguages
-  const isLast = (index: number) =>
-    index === Object.values(supportedLanguages).length - 1
 
   const handleChangeLanguage = (language: string) => {
+    hapticSelection()
     i18n.changeLanguage(language)
     updateSettings({ language })
-
     setIsOpened(false)
   }
 
   return (
-    <Drawer open={isOpened} onOpenChange={setIsOpened}>
-      <DrawerTrigger asChild>
-        <Button variant="outline" className="h-10">
-          {supportedLanguages[langCode]}
-        </Button>
-      </DrawerTrigger>
-      <DrawerContent className="h-fit pb-10">
-        <DrawerHeader>
-          <DrawerTitle>{t('setting.language.title')}</DrawerTitle>
-        </DrawerHeader>
-        {Object.entries(supportedLanguages).map(([code, title], index) => (
-          <div key={index}>
-            <div
-              className="flex items-center justify-between w-full px-6 py-5"
-              onClick={() => handleChangeLanguage(code)}
-            >
-              <div className="flex items-center space-x-4">
-                <span>{title}</span>
-              </div>
-
-              <div className="flex space-x-2">
-                {langCode === code && <Check className="h-4 w-4" />}
-              </div>
-            </div>
-            {!isLast(index) && <Separator />}
-          </div>
-        ))}
-      </DrawerContent>
-    </Drawer>
+    <>
+      <Cell
+        Component="button"
+        type="button"
+        className="w-full text-left"
+        before={<SettingsIcon><Languages /></SettingsIcon>}
+        after={(
+          <span className="flex items-center gap-1 text-ds-text-secondary">
+            {supportedLanguages[langCode]}
+            <Navigation />
+          </span>
+        )}
+        onClick={() => setIsOpened(true)}
+      >
+        {t('shared.lang.label')}
+      </Cell>
+      <Modal
+        className="!bg-ds-bg"
+        open={isOpened}
+        onOpenChange={setIsOpened}
+        header={<ModalHeader>{t('setting.language.title')}</ModalHeader>}
+      >
+        <div className="pb-[calc(var(--ds-safe-bottom)+16px)]">
+          <Section>
+            {Object.entries(supportedLanguages).map(([code, title]) => (
+              <Cell
+                key={code}
+                Component="button"
+                type="button"
+                className="w-full text-left"
+                aria-pressed={langCode === code}
+                lang={code}
+                after={langCode === code ? <Check className="size-5 text-ds-link" aria-hidden /> : null}
+                onClick={() => handleChangeLanguage(code)}
+              >
+                {title}
+              </Cell>
+            ))}
+          </Section>
+        </div>
+      </Modal>
+    </>
   )
 }

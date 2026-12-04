@@ -6,9 +6,9 @@ export function AppVersion() {
   const { t } = useTranslation()
 
   return (
-    <p className="text-sm text-muted-foreground">
+    <p className="text-center text-footnote text-ds-text-secondary">
       {t('setting.appVersion')}
-      :
+      {' '}
       {version}
     </p>
   )
