@@ -1,4 +1,5 @@
 import { useWallet, useWalletStore } from '@/entities/wallet'
+import { AddToHomeCard } from '@/features/add-to-home'
 import { AppSettingsItems, AppVersion } from '@/features/app-settings'
 import { ROUTES } from '@/shared/constants/routes'
 import { hapticImpact } from '@/shared/lib/telegram'
@@ -39,6 +40,7 @@ export function AppSettingsPage() {
 
   return (
     <List className="w-full !bg-transparent !p-0 [&>section]:!m-0 flex flex-col gap-5">
+      <AddToHomeCard />
       <AppSettingsItems />
 
       <Section
