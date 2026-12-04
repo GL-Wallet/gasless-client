@@ -189,7 +189,9 @@ export function WalletTransferForm(props: Props) {
     enabled: isAddressValid && !isUsdtToken,
     staleTime: 60_000,
   })
-  const isNewRecipient = !isUsdtToken && isAddressValid && recipientActivated === false
+  // Unknown (still loading, or the lookup failed) counts as new: reserve the activation fee
+  // rather than let MAX build a tx the network rejects.
+  const isNewRecipient = !isUsdtToken && isAddressValid && recipientActivated !== true
   const trxFee = isNewRecipient ? NEW_ACCOUNT_COST : BANDWIDTH_COST
 
   const validateTransaction = useCallback(

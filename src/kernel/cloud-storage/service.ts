@@ -14,7 +14,15 @@ class CloudStorageService {
     const rawData = await this.cloudStorage.getItem(key)
     if (!rawData)
       return null
-    return JSON.parse(rawData) as P
+    try {
+      return JSON.parse(rawData) as P
+    }
+    catch {
+      // Corrupt value: treat as nothing stored, so callers can save a fresh one.
+      // Only a real storage read error is thrown.
+      console.error(`CloudStorage value for "${key}" is not valid JSON; treating it as empty.`)
+      return null
+    }
   }
 
   async get<P>(key: string): Promise<P | null> {
