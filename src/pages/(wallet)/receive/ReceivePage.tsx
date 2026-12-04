@@ -3,12 +3,14 @@ import { NotificationsPromptCard } from '@/features/notifications'
 import { ROUTES } from '@/shared/constants/routes'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { track } from '@/shared/lib/analytics'
-import { hapticNotify, shareURL, useMainButton } from '@/shared/lib/telegram'
-import { InlineStatus } from '@/shared/ui/status'
-import { Button, Cell, IconButton, Section } from '@telegram-apps/telegram-ui'
-import { Check, CircleCheck, Copy, Share } from 'lucide-react'
-import { useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
+import { DURATION, EASE_EXIT, SPRING } from '@/shared/lib/motion'
+import { hapticNotify, hapticSelection, shareURL } from '@/shared/lib/telegram'
+import { Button, Cell, IconButton, Section, SegmentedControl } from '@telegram-apps/telegram-ui'
+import { Check, CircleCheck, Copy, QrCode, Share } from 'lucide-react'
+import { AnimatePresence, m } from 'motion/react'
+import { useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
+import { Trans, useTranslation } from 'react-i18next'
 import QRCode from 'react-qr-code'
 import { useSearch } from 'wouter'
 import { navigate } from 'wouter/use-browser-location'
@@ -22,11 +24,33 @@ function useReceiveSource(fallback: ReceiveSource): ReceiveSource {
   return SOURCES.find(s => s === value) ?? fallback
 }
 
+type ReceiveToken = 'USDT' | 'TRX'
+
+const COIN: Record<ReceiveToken, string> = { USDT: '/icons/usdt.png', TRX: '/icons/tron.png' }
+
+/** Coin with a small TRON badge: the network is part of the picture. */
+function TokenNetworkBadge({ token }: { token: ReceiveToken }) {
+  return (
+    <span className="relative inline-flex">
+      <img src={COIN[token]} alt="" className="size-20 rounded-full" />
+      {token === 'USDT' && (
+        <img
+          src={COIN.TRX}
+          alt=""
+          className="absolute -bottom-0.5 -right-0.5 size-7 rounded-full ring-[3px] ring-[var(--ds-bg)]"
+        />
+      )}
+    </span>
+  )
+}
+
 /**
- * Receive USDT (Telegram Wallet style, spec 005): QR in a white box, the full
- * address with copy and share, the network warning. Copy is the primary action
- * (native MainButton, in-page fallback). Also the step right after a wallet is
- * created or imported, so the first thing a new user does is fund it.
+ * Receive. Job: "get money into this wallet without losing it". A page, not a
+ * sheet (Telegram Wallet): the token and its network up front, a bold network
+ * warning, the full address with Copy as the one primary action, the QR behind
+ * a toggle (most deposits come from a pasted address), the facts that prevent
+ * mistakes, and a short "Important to know" list. Right after setup it is the
+ * first-deposit step and also offers "Go to wallet".
  */
 export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: ReceiveSource }) {
   const wallet = useWallet()
@@ -34,6 +58,8 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
   const isSetup = source === 'post_create' || source === 'post_import'
   const { copy, isCopied } = useCopyToClipboard()
   const { t } = useTranslation()
+  const [token, setToken] = useState<ReceiveToken>('USDT')
+  const [qrOpen, setQrOpen] = useState(false)
 
   useEffect(() => {
     track('receive_viewed', { source })
@@ -44,83 +70,142 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
       navigate(ROUTES.WALLET_SETUP, { replace: true })
   }, [wallet])
 
-  const handleCopy = () => {
-    if (!wallet)
-      return
-    void copy(wallet.address, 2000)
-    hapticNotify('success')
-  }
-
-  const isNativeButton = useMainButton(wallet
-    ? { text: isCopied ? t('receive.page.copied') : t('receive.page.copy'), onClick: handleCopy }
-    : null)
-
   if (!wallet)
     return null
 
+  const handleCopy = () => {
+    void copy(wallet.address, 2500)
+    hapticNotify('success')
+    toast.success(t('receive.page.copied', 'Address copied'), { id: 'address-copied' })
+  }
+
+  const facts = [
+    { key: 'network', label: t('receive.facts.network', 'Network'), value: t('receive.facts.networkValue', 'TRON (TRC-20)') },
+    { key: 'arrival', label: t('receive.facts.arrival', 'Arrives in'), value: t('receive.facts.arrivalValue', 'About 1 minute') },
+    { key: 'fee', label: t('receive.facts.fee', 'Fee to receive'), value: t('receive.facts.feeValue', 'None') },
+  ]
+
+  const notes = [
+    t('receive.notes.tokens', 'Only USDT and TRX on the TRON network arrive here. Other tokens and networks are lost.'),
+    t('receive.notes.check', 'Before you share it, check the first and last characters of the address.'),
+    t('receive.notes.fee', 'Sending USDT later costs a network fee of about $1 in TRX.'),
+  ]
+
   return (
-    <div className="flex w-full flex-1 flex-col gap-4">
-      <header className="pt-2 text-center">
+    // [&>*]:shrink-0: the page is a flex column in a min-height frame; without it the
+    // address card shrinks and clips its buttons.
+    <div className="flex w-full flex-col gap-5 [&>*]:shrink-0">
+      <SegmentedControl className="!h-auto !flex-none !bg-ds-fill">
+        {(['USDT', 'TRX'] as ReceiveToken[]).map(tk => (
+          <SegmentedControl.Item
+            key={tk}
+            selected={token === tk}
+            onClick={() => {
+              if (tk !== token)
+                hapticSelection()
+              setToken(tk)
+            }}
+          >
+            {tk}
+          </SegmentedControl.Item>
+        ))}
+      </SegmentedControl>
+
+      <header className="flex flex-col items-center gap-3 text-center">
         {isSetup && (
-          <p className="mb-1 inline-flex items-center gap-1 text-subhead text-ds-success">
+          <p className="inline-flex items-center gap-1 text-subhead text-ds-success">
             <CircleCheck className="size-4" aria-hidden />
             {t(`receive.setup.badge.${source}`)}
           </p>
         )}
-        <h1 className="text-title2 text-ds-text">
-          {t(isSetup ? 'receive.setup.title' : 'receive.page.title')}
+        <TokenNetworkBadge token={token} />
+        <h1 className="text-title2 font-bold text-ds-text">
+          {t('receive.page.titleToken', { defaultValue: 'Your {{token}} address', token })}
         </h1>
-        <p className="mx-auto mt-1 max-w-80 text-subhead text-ds-text-secondary">
-          {t('receive.page.lead')}
+        <p className="max-w-80 text-subhead text-ds-text">
+          <Trans
+            i18nKey="receive.page.warning"
+            defaults="Send only <b>{{token}}</b> on the <b>TRON network (TRC-20)</b>. Other tokens or networks will be lost."
+            values={{ token }}
+            components={{ b: <strong className="font-semibold" /> }}
+          />
         </p>
       </header>
 
-      {/* White quiet zone in both themes so the code always scans. */}
-      <div className="mx-auto rounded-3xl bg-white p-4 shadow-e1">
-        <QRCode value={wallet.address} size={184} aria-label={t('receive.page.qrLabel', 'QR code of your address')} />
-      </div>
-
-      <Section>
-        <Cell
-          multiline
-          subhead={t('receive.page.addressLabel', 'Your TRON address')}
-          after={(
-            <span className="flex">
-              <IconButton
-                mode="plain"
-                size="l"
-                aria-label={t(isCopied ? 'receive.page.copied' : 'receive.page.copy')}
-                onClick={handleCopy}
+      <section aria-label={t('receive.page.addressLabel', 'Your TRON address')} className="overflow-hidden rounded-3xl bg-ds-surface p-4">
+        <AnimatePresence initial={false}>
+          {qrOpen && (
+            <m.div
+              key="qr"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0, transition: { duration: DURATION.exit, ease: EASE_EXIT } }}
+              transition={SPRING.layout}
+              className="flex justify-center overflow-hidden"
+            >
+              {/* White quiet zone in both themes so the code always scans. */}
+              <m.div
+                initial={{ scale: 0.96, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ delay: 0.08, duration: 0.12 }}
+                className="mb-4 rounded-2xl bg-white p-3"
               >
-                {isCopied ? <Check className="size-5 text-ds-success" /> : <Copy className="size-5" />}
-              </IconButton>
-              <IconButton
-                mode="plain"
-                size="l"
-                aria-label={t('receive.page.share', 'Share address')}
-                onClick={() => shareURL(wallet.address)}
-              >
-                <Share className="size-5" />
-              </IconButton>
-            </span>
+                <QRCode value={wallet.address} size={176} aria-label={t('receive.page.qrLabel', 'QR code of your address')} />
+              </m.div>
+            </m.div>
           )}
-        >
-          <span className="tabular select-all break-all text-[15px] text-ds-text">{wallet.address}</span>
-        </Cell>
+        </AnimatePresence>
+        <p className="tabular select-all break-all px-2 text-center font-mono text-[15px] leading-6 text-ds-text">
+          {wallet.address}
+        </p>
+        <div className="mt-4 flex items-center gap-2">
+          <Button
+            mode="filled"
+            size="l"
+            stretched
+            before={isCopied ? <Check className="size-5" aria-hidden /> : <Copy className="size-5" aria-hidden />}
+            onClick={handleCopy}
+          >
+            {t(isCopied ? 'receive.page.copied' : 'receive.page.copy')}
+          </Button>
+          <IconButton
+            mode="bezeled"
+            size="l"
+            className="!size-[50px] shrink-0"
+            aria-label={t(qrOpen ? 'receive.page.hideQr' : 'receive.page.showQr', qrOpen ? 'Hide QR code' : 'Show QR code')}
+            aria-expanded={qrOpen}
+            onClick={() => {
+              hapticSelection()
+              setQrOpen(o => !o)
+            }}
+          >
+            <QrCode className="size-6" />
+          </IconButton>
+        </div>
+      </section>
+
+      <Section className="[&>div]:!rounded-2xl">
+        {facts.map(f => (
+          <Cell key={f.key} after={<span className="text-ds-text">{f.value}</span>}>
+            <span className="text-ds-text-secondary">{f.label}</span>
+          </Cell>
+        ))}
       </Section>
 
-      <InlineStatus tone="info" title={t('receive.page.network')}>
-        <span className="text-ds-text-secondary">{t('receive.page.feeNote')}</span>
-      </InlineStatus>
+      <Section header={<Section.Header className="[&_*]:!normal-case">{t('receive.notes.title', 'Important to know')}</Section.Header>}>
+        {notes.map(note => (
+          <Cell key={note} multiline before={<span aria-hidden className="mx-1 size-1.5 rounded-full bg-ds-text-secondary" />}>
+            <span className="text-[15px] leading-5 text-ds-text">{note}</span>
+          </Cell>
+        ))}
+      </Section>
 
       <NotificationsPromptCard />
 
-      <div className="mt-auto flex flex-col gap-2">
-        {!isNativeButton && (
-          <Button mode="filled" size="l" stretched onClick={handleCopy}>
-            {t(isCopied ? 'receive.page.copied' : 'receive.page.copy')}
-          </Button>
-        )}
+      <div className="flex flex-col gap-2">
+        <Button mode="bezeled" size="l" stretched before={<Share className="size-5" aria-hidden />} onClick={() => shareURL(wallet.address)}>
+          {t('receive.page.share', 'Share address')}
+        </Button>
         {isSetup && (
           <Button
             mode="plain"
