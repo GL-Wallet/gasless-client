@@ -142,7 +142,20 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 }
 .walt-amount--m { font-size: 34px; line-height: 41px; }
 .walt-amount--l { font-size: 44px; line-height: 52px; }
+.walt-amount--40 { font-size: 40px; line-height: 48px; }
 .walt-amount__unit { color: var(--tgui--hint_color); }
+
+/* Compact key / value rows (KeyValueCell): 40 pt, hint label 15, value 17 tabular. */
+.tgui-b8dfba0b5c3d054c.walt-cell--compact { min-height: 40px; --tgui--cell--middle--padding: 8px 0; }
+.walt-kv__label { color: var(--tgui--hint_color); }
+.walt-kv__value { color: var(--tgui--text_color); font-variant-numeric: tabular-nums; }
+
+/* Sheet title in the content (Walt ref-19): 22 bold, centred, two lines at most. */
+.walt-sheet-title {
+  font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; text-align: center;
+  color: var(--tgui--text_color); margin: 0;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
 
 /* Generated-gradient initials avatar (contacts, people): white semibold initials. */
 .walt-initials { color: #fff; font-weight: 600; font-size: 17px; line-height: 22px; }
@@ -169,15 +182,22 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 .walt-swap__amount--muted { color: var(--tgui--hint_color); }
 .walt-swap--error .walt-swap__amount { color: var(--tgui--destructive_text_color); }
 .walt-swap__unit { font-size: 40px; line-height: 64px; font-weight: 700; letter-spacing: -0.01em; color: var(--tgui--hint_color); flex-shrink: 0; }
-.walt-swap__sub { font-size: 15px; line-height: 20px; min-height: 20px; color: var(--tgui--hint_color); font-variant-numeric: tabular-nums; }
+.walt-swap__approx { font-size: 0.6em; font-weight: 600; color: var(--tgui--hint_color); margin-right: 0.15em; vertical-align: 0.12em; }
+.walt-swap--error .walt-swap__unit { color: var(--tgui--destructive_text_color); }
+.walt-swap__sub { margin-top: 6px; font-size: 15px; line-height: 20px; min-height: 20px; color: var(--tgui--hint_color); font-variant-numeric: tabular-nums; }
 .walt-swap--error .walt-swap__sub { color: var(--tgui--destructive_text_color); }
-.walt-swap-divider { position: relative; height: 0.5px; background: var(--tgui--outline, var(--tgui--divider)); margin: 0; }
+.walt-swap-divider { position: relative; height: 0.5px; background: var(--tgui--outline, var(--tgui--divider)); margin: 16px 0; }
+/* Walt: bare opposing arrows on the hairline's right end, no disc; the page colour behind
+   the glyph cuts the line. 32 pt target. */
 .walt-swap-divider__button {
-  position: absolute; right: var(--walt-inset); top: -20px; width: 40px; height: 40px; border-radius: 50%;
+  position: absolute; right: calc(var(--walt-inset) - 4px); top: -16px; width: 32px; height: 32px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: var(--tgui--section_bg_color, var(--tgui--secondary_bg_color)); color: var(--tgui--hint_color);
-  box-shadow: 0 0 0 0.5px var(--tgui--outline, transparent);
+  background: var(--tgui--bg_color); color: var(--tgui--hint_color);
 }
 .walt-swap-divider__button--active { color: var(--tgui--link_color); }
-.walt-swap-divider__button > svg { width: 22px; height: 22px; }
+.walt-swap-divider__button > svg { width: 24px; height: 24px; }
 .walt-rate-line { font-size: 15px; line-height: 20px; color: var(--tgui--hint_color); font-variant-numeric: tabular-nums; }
+
+/* Banner (TGUI Banner, section type) as a Walt card: radius 12, section fill, 16 padding,
+   title 17 semibold, body 15 hint, the button row 12 pt below and left-aligned. */
+.walt-banner { border-radius: 12px; background: var(--tgui--section_bg_color); }

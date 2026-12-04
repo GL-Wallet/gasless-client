@@ -1,12 +1,45 @@
-import type { InputHTMLAttributes, ReactNode } from 'react'
+import type { InputHTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '@/shared/lib/utils'
 import { Avatar, Tappable } from '@telegram-apps/telegram-ui'
-import { ArrowDown, ArrowUpDown } from 'lucide-react'
-import { forwardRef } from 'react'
+import { ArrowUpDown } from 'lucide-react'
+import { forwardRef, useCallback, useLayoutEffect, useRef, useState } from 'react'
 
-/** 56 for short values, 44 and 34 as the digits grow, so 9+ digits still fit on 390. */
-function amountSize(text: string) {
-  return text.length > 10 ? 'walt-swap__amount--s' : text.length > 7 ? 'walt-swap__amount--m' : ''
+const STEPS = ['', 'walt-swap__amount--m', 'walt-swap__amount--s'] as const
+
+/**
+ * 56, then 44, then 34 pt: the largest step whose digits fit the field's width, so a long
+ * value never runs into the unit (the row keeps its 12 pt gap). Measured, not counted.
+ */
+function useFitStep(text: string) {
+  const ref = useRef<HTMLElement | null>(null)
+  const [step, setStep] = useState(0)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el)
+      return
+    let next = 0
+    for (; next < STEPS.length - 1; next++) {
+      el.classList.remove(...STEPS.filter(Boolean))
+      if (STEPS[next])
+        el.classList.add(STEPS[next])
+      if (el.scrollWidth <= el.clientWidth)
+        break
+    }
+    el.classList.remove(...STEPS.filter(Boolean))
+    setStep(next)
+  }, [text])
+  return { ref, className: STEPS[step] }
+}
+
+function mergeRefs<T>(...refs: Array<Ref<T> | undefined>) {
+  return (node: T | null) => {
+    for (const r of refs) {
+      if (typeof r === 'function')
+        r(node)
+      else if (r)
+        (r as { current: T | null }).current = node
+    }
+  }
 }
 
 /**
@@ -46,14 +79,24 @@ export function SwapField({ icon, label, labelFor, aside, unit, sub, error, chil
 }
 
 export const SwapAmountInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { display: string }>(
-  ({ display, className, ...props }, ref) => (
-    <input ref={ref} {...props} className={cn('walt-swap__amount', amountSize(display), className)} />
-  ),
+  ({ display, className, ...props }, ref) => {
+    const fit = useFitStep(display)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const setRef = useCallback(mergeRefs<HTMLInputElement>(ref, fit.ref as Ref<HTMLInputElement>), [ref])
+    return <input ref={setRef} {...props} className={cn('walt-swap__amount', fit.className, className)} />
+  },
 )
 SwapAmountInput.displayName = 'SwapAmountInput'
 
-export function SwapAmountOutput({ value, muted }: { value: string, muted?: boolean }) {
-  return <output className={cn('walt-swap__amount block truncate', amountSize(value), muted && 'walt-swap__amount--muted')}>{value}</output>
+/** The receive amount; `approx` puts a small hint-coloured "≈" before it, so the number stays the hero. */
+export function SwapAmountOutput({ value, muted, approx }: { value: string, muted?: boolean, approx?: boolean }) {
+  const fit = useFitStep(value)
+  return (
+    <output ref={fit.ref as Ref<HTMLOutputElement>} className={cn('walt-swap__amount block truncate', fit.className, muted && 'walt-swap__amount--muted')}>
+      {approx && <span className="walt-swap__approx">≈</span>}
+      {value}
+    </output>
+  )
 }
 
 /** The accent text action in the label row ("Max", "Deposit"). */
@@ -65,7 +108,7 @@ export function SwapAsideAction({ children, onClick }: { children: ReactNode, on
   )
 }
 
-/** The hairline between the halves with the round swap button on its right end. */
+/** The hairline between the halves with the bare ↑↓ swap glyph on its right end (32 pt target, no disc). */
 export function SwapDivider({ onSwap, label }: { onSwap?: () => void, label: string }) {
   return (
     <div className="walt-swap-divider">
@@ -75,7 +118,7 @@ export function SwapDivider({ onSwap, label }: { onSwap?: () => void, label: str
               <ArrowUpDown />
             </Tappable>
           )
-        : <span aria-hidden className="walt-swap-divider__button"><ArrowDown /></span>}
+        : <span aria-hidden className="walt-swap-divider__button"><ArrowUpDown /></span>}
     </div>
   )
 }

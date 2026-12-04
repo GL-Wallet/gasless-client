@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/utils'
 import { Subheadline } from '@telegram-apps/telegram-ui'
 
-const SIZE = { s: 'walt-amount--m', m: 'walt-amount--l', l: '' } as const
+const SIZE = { s: 'walt-amount--m', r: 'walt-amount--40', m: 'walt-amount--l', l: '' } as const
 
 /**
  * Walt big amount (ref-08 transfer, ref-32 asset): bold tabular digits with the unit in
@@ -14,7 +14,7 @@ export function AmountDisplay({ value, unit, sub, size = 'l', className }: {
   unit?: ReactNode
   /** The line under the amount (fiat value, rate, error). */
   sub?: ReactNode
-  /** l: 56 (amount entry), m: 44 (asset hero), s: 34 (cards). */
+  /** l: 56 (amount entry), m: 44 (asset hero), r: 40 (review sheet hero), s: 34 (cards). */
   size?: keyof typeof SIZE
   className?: string
 }) {

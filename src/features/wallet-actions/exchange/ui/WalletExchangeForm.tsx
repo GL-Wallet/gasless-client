@@ -4,12 +4,12 @@ import { getErrorInfo } from '@/shared/lib/api-error'
 import { hapticNotify, hapticSelection, useMainButton } from '@/shared/lib/telegram'
 import { formatAmount } from '@/shared/ui/amount'
 import { ErrorState } from '@/shared/ui/error-state'
-import { ModalHeader } from '@/shared/ui/modal-header'
+import { ModalCloseHeader, ModalHeader, SheetTitle } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { ActionPill, AmountDisplay, InsetSection, SwapAmountInput, SwapAmountOutput, SwapAsideAction, SwapDivider, SwapField } from '@/shared/ui/walt'
+import { ActionPill, AmountDisplay, InsetSection, KeyValueCell, SwapAmountInput, SwapAmountOutput, SwapAsideAction, SwapDivider, SwapField } from '@/shared/ui/walt'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { Avatar, Button, Caption, Cell, Modal, Tappable, Text, Title } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, Caption, Modal, Tappable, Text, Title } from '@telegram-apps/telegram-ui'
 import { Info } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -84,6 +84,11 @@ export function WalletExchangeForm() {
   const receive = info && amount - info.fee > 0 ? (amount - info.fee) * info.rate : 0
   const error = form.formState.errors.amount?.message
   const fmt = (value: number, max = 4) => formatAmount(value, max)
+  const over = amount > balance
+  const belowMin = !!info && amount > 0 && amount < info.minAmount
+  // Walt: "Review order" stays grey until the amount is something we can exchange.
+  // Continue still re-checks everything (handleContinue) before the sheet opens.
+  const canReview = !!info && amount > 0 && !over && !belowMin
 
   const handleContinue = (values: FormFields) => {
     if (!info)
@@ -127,7 +132,7 @@ export function WalletExchangeForm() {
     ? null
     : confirmOpen
       ? { text: t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from }), onClick: handleSign, loading: isSigning }
-      : { text: t('exchange.button.review', 'Review order'), onClick: submit, enabled: !!info })
+      : { text: t('exchange.button.review', 'Review order'), onClick: submit, enabled: canReview, loading: exchangeInfoQuery.isLoading && amount > 0 })
 
   const swap = () => {
     if (DIRECTIONS.length < 2)
@@ -142,7 +147,6 @@ export function WalletExchangeForm() {
     form.setValue('amount', balance, { shouldValidate: true, shouldDirty: true })
   }
 
-  const over = amount > balance
   const payDisplay = String(form.watch('amount') ?? '')
   const payError = error ? t(error, { value: info?.minAmount, token: direction.from }) : over ? t('exchange.error.insufficientFunds', 'Insufficient funds.') : null
   const rateText = info && t('exchange.state.rateValue', { rate: fmt(info.rate) })
@@ -153,7 +157,7 @@ export function WalletExchangeForm() {
         e.preventDefault()
         submit()
       }}
-      className="flex min-h-[calc(var(--tg-viewport-stable-height,100dvh)-64px)] w-full flex-col"
+      className="flex min-h-[calc(var(--tg-viewport-stable-height,100dvh)-48px)] w-full flex-col"
     >
       <Title level="2" weight="1" Component="h1" className="sr-only">{t('exchange.titleGeneral', 'Exchange')}</Title>
 
@@ -173,7 +177,7 @@ export function WalletExchangeForm() {
           unit={direction.from}
           sub={payError
             ? <span id={`${inputId}-error`} role="alert">{payError}</span>
-            : amount > 0 && direction.from === 'USDT'
+            : amount > 0 && !belowMin && direction.from === 'USDT'
               ? `≈ $${fmt(amount, 2)}`
               : info && t('exchange.minHint', { defaultValue: 'Minimum {{amount}} {{token}}', amount: fmt(info.minAmount), token: direction.from })}
         >
@@ -184,6 +188,8 @@ export function WalletExchangeForm() {
               setValueAs: (v: string | number) => (typeof v === 'string' ? v.replace(/,/g, '.').trim() : v),
             })}
             inputMode="decimal"
+            // Walt opens the screen with the keypad up on "You pay".
+            autoFocus
             autoComplete="off"
             placeholder="0"
             aria-invalid={!!payError}
@@ -201,7 +207,7 @@ export function WalletExchangeForm() {
           unit={direction.to}
           sub={info && t('exchange.afterFee', { defaultValue: 'After the {{fee}} {{token}} service fee', fee: fmt(info.fee), token: direction.from })}
         >
-          <SwapAmountOutput value={receive ? `≈ ${fmt(receive, 2)}` : '0'} muted={!receive} />
+          <SwapAmountOutput value={receive ? fmt(receive, 2) : '0'} approx={!!receive} muted={!receive} />
         </SwapField>
       </div>
 
@@ -229,7 +235,7 @@ export function WalletExchangeForm() {
             : <Skeleton className="h-5 w-40" />}
 
         {!isNativeButton && (
-          <Button type="submit" mode="filled" size="l" stretched disabled={!info}>
+          <Button type="submit" mode="filled" size="l" stretched disabled={!canReview}>
             {t('exchange.button.review', 'Review order')}
           </Button>
         )}
@@ -239,21 +245,21 @@ export function WalletExchangeForm() {
         className="!bg-ds-bg"
         open={rateOpen}
         onOpenChange={setRateOpen}
-        header={<ModalHeader><span className="sr-only">{t('exchange.rateSheet.title', 'How the rate is calculated')}</span></ModalHeader>}
+        header={<ModalCloseHeader />}
       >
-        <div className="flex flex-col items-center gap-4 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2 text-center">
-          <TokenPair from={direction.from} to={direction.to} />
-          <Title level="2" weight="1" aria-hidden className="text-ds-text">{t('exchange.rateSheet.title', 'How the rate is calculated')}</Title>
-          <Text className="text-ds-text">
+        <div className="flex flex-col items-center px-4 pb-[calc(var(--ds-safe-bottom)+16px)] text-center">
+          <TokenPair from={direction.from} to={direction.to} size={64} />
+          <SheetTitle className="walt-sheet-title mt-5">{t('exchange.rateSheet.title', 'How the rate is calculated')}</SheetTitle>
+          <Text className="mt-3 text-ds-text">
             {t('exchange.rateSheet.body', 'The service fee comes off the amount you pay, and the rest is converted at the current rate. The network fee is included. The rate can move slightly before the exchange settles.')}
           </Text>
-          <InsetSection className="w-full text-left">
-            <QuoteRow label={t('exchange.state.rate')} value={rateText} />
-            <QuoteRow label={t('exchange.quote.fee', 'Service fee')} value={info && `${fmt(info.fee)} ${direction.from}`} />
-            <QuoteRow label={t('exchange.quote.network', 'Network fee')} value={t('exchange.quote.networkIncluded', 'Included')} />
-            <QuoteRow label={t('exchange.rateSheet.minimum', 'Minimum')} value={info && `${fmt(info.minAmount)} ${direction.from}`} />
+          <InsetSection className="mt-6 w-full text-left">
+            <KeyValueCell label={t('exchange.state.rate')} value={rateText} />
+            <KeyValueCell label={t('exchange.quote.fee', 'Service fee')} value={info && `${fmt(info.fee)} ${direction.from}`} />
+            <KeyValueCell label={t('exchange.quote.network', 'Network fee')} value={t('exchange.quote.networkIncluded', 'Included')} />
+            <KeyValueCell label={t('exchange.rateSheet.minimum', 'Minimum')} value={info && `${fmt(info.minAmount)} ${direction.from}`} />
           </InsetSection>
-          <ActionPill type="button" onClick={() => setRateOpen(false)}>{t('exchange.rateSheet.ok', 'Got it')}</ActionPill>
+          <ActionPill type="button" className="mt-6" onClick={() => setRateOpen(false)}>{t('exchange.rateSheet.ok', 'Got it')}</ActionPill>
         </div>
       </Modal>
 
@@ -263,29 +269,32 @@ export function WalletExchangeForm() {
         onOpenChange={open => !isSigning && setConfirmOpen(open)}
         header={<ModalHeader>{t('exchange.confirm.title', 'Confirm exchange')}</ModalHeader>}
       >
-        <div className="flex flex-col gap-4 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2">
-          <div className="flex flex-col items-center gap-2 py-2 text-center">
+        <div className="flex flex-col px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2">
+          <div className="flex flex-col items-center gap-3 pb-6 text-center">
             <TokenPair from={direction.from} to={direction.to} />
             <AmountDisplay
-              size="s"
+              size="r"
               value={`≈ ${fmt(info && (confirmed ?? 0) > info.fee ? ((confirmed ?? 0) - info.fee) * info.rate : 0, 2)}`}
               unit={direction.to}
               sub={t('exchange.confirm.forAmount', { defaultValue: 'for {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from })}
             />
           </div>
+          {/* Walt review: the price in one group, where it goes in another. */}
           <InsetSection>
-            <QuoteRow label={t('exchange.state.rate')} value={rateText} />
-            <QuoteRow label={t('exchange.quote.fee', 'Service fee')} value={info && `${fmt(info.fee)} ${direction.from}`} />
-            <QuoteRow label={t('exchange.quote.network', 'Network fee')} value={t('exchange.quote.networkIncluded', 'Included')} />
-            <QuoteRow label={t('exchange.confirm.network', 'Network')} value="TRON (TRC‑20)" />
-            <QuoteRow label={t('exchange.confirm.total', 'You pay')} value={`${fmt(confirmed ?? 0, 6)} ${direction.from}`} />
-            <QuoteRow label={t('exchange.confirm.toWallet', 'To this wallet')} value={`${wallet.name} · ${wallet.address.slice(0, 4)}…${wallet.address.slice(-4)}`} />
+            <KeyValueCell label={t('exchange.confirm.total', 'You pay')} value={`${fmt(confirmed ?? 0, 6)} ${direction.from}`} />
+            <KeyValueCell label={t('exchange.state.rate')} value={rateText} />
+            <KeyValueCell label={t('exchange.quote.fee', 'Service fee')} value={info && `${fmt(info.fee)} ${direction.from}`} />
+            <KeyValueCell label={t('exchange.quote.network', 'Network fee')} value={t('exchange.quote.networkIncluded', 'Included')} />
           </InsetSection>
-          <Caption level="1" Component="p" className="px-4 text-ds-text-secondary">
+          <InsetSection className="mt-6">
+            <KeyValueCell label={t('exchange.confirm.network', 'Network')} value="TRON (TRC‑20)" />
+            <KeyValueCell label={t('exchange.confirm.toWallet', 'To this wallet')} value={`${wallet.name} · ${wallet.address.slice(0, 4)}…${wallet.address.slice(-4)}`} />
+          </InsetSection>
+          <Caption level="1" Component="p" className="mt-3 px-4 text-ds-text-secondary">
             {t('exchange.confirm.note', 'The final TRX amount can differ slightly if the rate moves before the exchange settles.')}
           </Caption>
           {!isNativeButton && (
-            <Button mode="filled" size="l" stretched loading={isSigning} onClick={handleSign}>
+            <Button className="mt-4" mode="filled" size="l" stretched loading={isSigning} onClick={handleSign}>
               {t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from })}
             </Button>
           )}
@@ -296,19 +305,12 @@ export function WalletExchangeForm() {
 }
 
 /** Walt ref-19: the two token icons, the second overlapping the first. */
-function TokenPair({ from, to }: { from: Token, to: Token }) {
+function TokenPair({ from, to, size = 48 }: { from: Token, to: Token, size?: 48 | 64 }) {
   return (
     <span aria-hidden className="flex">
-      <Avatar size={48} src={ICONS[from]} alt="" />
-      <Avatar size={48} src={ICONS[to]} alt="" className="-ml-3 ring-2 ring-ds-bg" />
+      {/* TGUI has no 64 avatar: the 96 one, sized down. */}
+      <Avatar size={size === 64 ? 96 : 48} src={ICONS[from]} alt="" className={size === 64 ? '!size-16' : undefined} />
+      <Avatar size={size === 64 ? 96 : 48} src={ICONS[to]} alt="" className={size === 64 ? '-ml-4 !size-16 ring-2 ring-ds-bg' : '-ml-3 ring-2 ring-ds-bg'} />
     </span>
-  )
-}
-
-function QuoteRow({ label, value }: { label: string, value: string | false | undefined }) {
-  return (
-    <Cell after={value ? <Text className="tabular-nums text-ds-text">{value}</Text> : <Skeleton className="h-5 w-20" />}>
-      <Text className="text-ds-text-secondary">{label}</Text>
-    </Cell>
   )
 }
