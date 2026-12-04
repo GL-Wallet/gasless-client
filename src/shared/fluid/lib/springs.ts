@@ -1,3 +1,4 @@
+// Fluid Functionalism (MIT, (c) 2026 Micka Touillaud, see ./LICENSE in src/shared/fluid). Vendored 2026-12-04, spec 011.
 // Motion tokens. Each tier's value is the ENTER transition — a critically
 // damped spring, except the largest tier which keeps a little bounce. Its
 // `.exit` is the matching EXIT transition — a plain tween, no bounce, one tier

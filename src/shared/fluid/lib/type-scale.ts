@@ -1,3 +1,4 @@
+// Fluid Functionalism (MIT, (c) 2026 Micka Touillaud, see ./LICENSE in src/shared/fluid). Vendored 2026-12-04, spec 011.
 // Six-role type scale: each role is a font size and a line height, per step
 // of the size ladder. This file is the single source: the CSS variables, the
 // Tailwind theme tokens (text-<role>) and the registry `type-scale` item are

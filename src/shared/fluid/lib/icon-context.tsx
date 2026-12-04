@@ -1,3 +1,4 @@
+// Fluid Functionalism (MIT, (c) 2026 Micka Touillaud, see ./LICENSE in src/shared/fluid). Vendored 2026-12-04, spec 011.
 // ---------------------------------------------------------------------------
 // Components never import an icon directly: they look one up by the role it
 // plays (`useIcons()["chevron-down"]`). That keeps the icon set swappable in

@@ -1,3 +1,4 @@
+// Fluid Functionalism (MIT, (c) 2026 Micka Touillaud, see ./LICENSE in src/shared/fluid). Vendored 2026-12-04, spec 011.
 // Inter (variable) weight tokens for `fontVariationSettings`. Text uses 3:
 // `normal` for text, `semibold` for headings and selected items, `bold` for
 // the display style only.

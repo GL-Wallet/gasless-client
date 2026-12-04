@@ -1,3 +1,4 @@
+// Fluid Functionalism (MIT, (c) 2026 Micka Touillaud, see ./LICENSE in src/shared/fluid). Vendored 2026-12-04, spec 011.
 import { forwardRef, type HTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/shared/lib/utils";

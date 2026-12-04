@@ -1,3 +1,4 @@
+// Fluid Functionalism (MIT, (c) 2026 Micka Touillaud, see ./LICENSE in src/shared/fluid). Vendored 2026-12-04, spec 011.
 // ---------------------------------------------------------------------------
 // One wrapper for the whole system. Put it near the root, once, and every
 // component follows the same four settings:

@@ -1,3 +1,4 @@
+// Fluid Functionalism (MIT, (c) 2026 Micka Touillaud, see ./LICENSE in src/shared/fluid). Vendored 2026-12-04, spec 011.
 /**
  * A shallow copy of `object` without `keys`: the same own properties a
  * `{ key: _key, ...rest }` destructure keeps, without the unused binding.

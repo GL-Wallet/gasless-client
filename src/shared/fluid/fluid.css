@@ -67,10 +67,11 @@
   background-color: color-mix(in oklab, var(--fluid-accent) 25%, transparent);
 }
 
+/* 2 px ring (WCAG 2.4.13); no border-radius here: it would square off pill buttons.
+   Outlines follow the element's own radius in current browsers. */
 .ff-tma :focus-visible {
-  outline: 1px solid var(--focus-ring);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-  border-radius: var(--shape-input-radius, 8px);
 }
 
 /* button.json */
