@@ -34,7 +34,7 @@ export function StepHero({ art, playKey, title, lead, center = false, compact = 
       className={cn(
         '!gap-5 !px-2 !pb-0 [&_dd]:mx-auto [&_dd]:max-w-[32ch] [&_dl]:m-0 [&_dt]:text-balance',
         center ? 'flex-1 !py-0' : '!pt-[clamp(0.5rem,4svh,2.5rem)]',
-        compact && '[@media(max-height:800px)]:!gap-3 [@media(max-height:800px)]:[&_img]:!size-[72px]',
+        compact && '[@media(max-height:800px)]:!gap-3 [@media(max-height:800px)]:[&_img]:!size-[72px] [@media(max-height:800px)]:[&_[data-illustration]>div]:!size-[72px]',
         className,
       )}
       header={<Title level="1" weight="1" Component="h1" className="text-ds-text">{title}</Title>}

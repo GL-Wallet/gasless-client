@@ -1,5 +1,7 @@
+import type { StickerName } from '@/shared/ui/illustrations'
 import { SPRING } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { m, useReducedMotion } from 'motion/react'
 import checkMark from './stickers/check-mark.webp'
 import key from './stickers/key.webp'
@@ -14,30 +16,33 @@ import shield from './stickers/shield.webp'
 
 /**
  * Illustration slots of the app. Owner decision 2026-12-04: illustrations are
- * Fluent animated emoji stickers only, no cards or backdrops behind them.
+ * animated emoji stickers only, no cards or backdrops behind them.
  *
- * Until the `Sticker` component and its animated assets land from
- * proto/visual, each slot shows the static Fluent 3D PNG of the same emoji
- * (Microsoft Fluent Emoji, MIT, `stickers/LICENSE`). Swap the body for
- * `<Sticker name=… size=… playKey=… />` then; the slot names, sizes and
- * positions stay. Illustrations are decorative (`aria-hidden`): the screen's
- * title carries the meaning.
+ * Each slot is a Telegram animated sticker (`Sticker`, spec 011). The sticker
+ * set is not yet approved for production: vite's `drop-unwired-stickers`
+ * plugin strips public/stickers/ from builds, so production builds show the
+ * static Fluent 3D still of the same emoji (Microsoft Fluent Emoji, MIT,
+ * `stickers/LICENSE`) instead. When the set is approved, drop the plugin and
+ * the FALLBACK branch. Illustrations are decorative (`aria-hidden`).
  */
-const STICKERS = {
-  'welcome-coins': moneyWithWings, // 💸
-  'wallet': moneyBag, // 💰
-  'passcode': locked, // 🔒
-  'covers-eyes': seeNoEvil, // 🙈
-  'biometry-face': shield, // 🛡️
-  'biometry-finger': shield,
-  'seed-backup': memo, // 📝
-  'seed-check': magnifyingGlass, // 🔍
-  'seed-done': checkMark, // ✅
-  'import': key, // 🔑
-  'add-to-home': mobilePhoneWithArrow, // 📲
-} as const
+const SLOTS = {
+  'welcome-coins': { sticker: STICKER_FOR.welcome, still: moneyWithWings },
+  'wallet': { sticker: STICKER_FOR.welcome, still: moneyBag },
+  'passcode': { sticker: STICKER_FOR.passcodeIntro, still: locked },
+  'covers-eyes': { sticker: STICKER_FOR.passcode, still: seeNoEvil },
+  'biometry-face': { sticker: STICKER_FOR.faceId, still: shield },
+  'biometry-finger': { sticker: STICKER_FOR.faceId, still: shield },
+  'seed-backup': { sticker: STICKER_FOR.passcodeIntro, still: memo },
+  'seed-check': { sticker: STICKER_FOR.error, still: magnifyingGlass },
+  'seed-done': { sticker: STICKER_FOR.sent, still: checkMark },
+  'import': { sticker: STICKER_FOR.passcodeIntro, still: key },
+  'add-to-home': { sticker: STICKER_FOR.addToHome, still: mobilePhoneWithArrow },
+} as const satisfies Record<string, { sticker: StickerName, still: string }>
 
-export type IllustrationName = keyof typeof STICKERS
+export type IllustrationName = keyof typeof SLOTS
+
+/** Stickers ship only where public/stickers/ is served: the dev server (incl. mock mode). */
+const STICKERS_SERVED = import.meta.env.DEV
 
 export function Illustration({ name, size = 120, playKey = 0, className }: {
   name: IllustrationName
@@ -48,10 +53,17 @@ export function Illustration({ name, size = 120, playKey = 0, className }: {
   className?: string
 }) {
   const reduced = useReducedMotion()
+  if (STICKERS_SERVED) {
+    return (
+      <span data-illustration={name} className={cn('block shrink-0', className)}>
+        <Sticker name={SLOTS[name].sticker} size={size} playKey={playKey} />
+      </span>
+    )
+  }
   return (
     <m.img
       key={playKey}
-      src={STICKERS[name]}
+      src={SLOTS[name].still}
       alt=""
       aria-hidden
       draggable={false}
