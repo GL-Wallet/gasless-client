@@ -75,27 +75,35 @@
   @apply border border-neutral-300 dark:border-none;
 }
 
-/* Page transitions (spec 005 motion): View Transitions API, iOS push/pop.
-   html[data-nav] is set by navigateForward/navigateBack in shared/lib/motion.ts.
-   Elements with a view-transition-name (coin icons) morph between pages. */
+/* Page transitions (spec 005 motion, Telegram Wallet timing): View Transitions API.
+   html[data-nav] / [data-nav-style] are set by navigateForward/navigateBack in
+   shared/lib/motion.ts. Default: a 160 ms crossfade. Slide: only Home to asset
+   detail and back (260 ms), where the coin icon morphs (view-transition-name). */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(*) {
-    animation-duration: 320ms;
+    animation-duration: 260ms;
     animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
-  html[data-nav="forward"]::view-transition-old(root) {
-    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-to-left;
+  html[data-nav-style="fade"]::view-transition-old(root) {
+    animation: 160ms cubic-bezier(0.32, 0.72, 0, 1) both vt-fade-out;
   }
-  html[data-nav="forward"]::view-transition-new(root) {
-    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-from-right;
+  html[data-nav-style="fade"]::view-transition-new(root) {
+    animation: 160ms cubic-bezier(0.32, 0.72, 0, 1) both vt-fade-in;
   }
-  html[data-nav="back"]::view-transition-old(root) {
-    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-to-right;
+
+  html[data-nav-style="slide"][data-nav="forward"]::view-transition-old(root) {
+    animation: 260ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-to-left;
+  }
+  html[data-nav-style="slide"][data-nav="forward"]::view-transition-new(root) {
+    animation: 260ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-from-right;
+  }
+  html[data-nav-style="slide"][data-nav="back"]::view-transition-old(root) {
+    animation: 260ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-to-right;
     z-index: 1;
   }
-  html[data-nav="back"]::view-transition-new(root) {
-    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-from-left;
+  html[data-nav-style="slide"][data-nav="back"]::view-transition-new(root) {
+    animation: 260ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-from-left;
   }
 }
 
@@ -107,15 +115,21 @@
   }
 }
 
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+}
 @keyframes vt-slide-from-right {
   from { transform: translateX(100%); }
 }
 @keyframes vt-slide-to-left {
-  to { transform: translateX(-30%); opacity: 0.6; }
+  to { transform: translateX(-20%); }
 }
 @keyframes vt-slide-to-right {
   to { transform: translateX(100%); }
 }
 @keyframes vt-slide-from-left {
-  from { transform: translateX(-30%); opacity: 0.6; }
+  from { transform: translateX(-20%); }
 }

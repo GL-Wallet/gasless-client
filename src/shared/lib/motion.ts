@@ -13,11 +13,18 @@ export const EASE_IOS = [0.32, 0.72, 0, 1] as const
 export const DURATION = {
   /** press feedback, toggles */
   instant: 0.1,
-  /** small enter/exit, list items */
+  /** page push/pop crossfade (default navigation, as in Telegram Wallet) */
+  swap: 0.16,
+  /** exits (sheets, toasts): about 0.75x the entrance, ease-in */
+  exit: 0.17,
+  /** small enter/exit, toasts, spoiler */
   fast: 0.18,
-  /** page push/pop, sheets */
-  base: 0.32,
+  /** the one slide push: Home to asset detail */
+  base: 0.26,
 } as const
+
+/** Ease-in for exits. */
+export const EASE_EXIT = [0.4, 0, 1, 1] as const
 
 export const SPRING = {
   /** press scale back to rest: fast, no visible overshoot */
@@ -26,11 +33,14 @@ export const SPRING = {
   pop: { type: 'spring', stiffness: 500, damping: 22 },
   /** bottom sheets and modals */
   sheet: { type: 'spring', stiffness: 420, damping: 40, mass: 0.9 },
-  /** layout/shared-element moves inside a page */
-  layout: { type: 'spring', stiffness: 380, damping: 36 },
+  /** layout moves inside a page (card expand), about 200 ms, no overshoot */
+  layout: { type: 'spring', stiffness: 500, damping: 45 },
 } satisfies Record<string, Transition>
 
-/** List stagger: rows fade up 8 px, 30 ms apart, capped so long lists do not drag. */
+/**
+ * List stagger: rows fade up 8 px, 30 ms apart. Only for the result page
+ * details; money lists (home, history, settings) render at once.
+ */
 export const listStagger = {
   container: { hidden: {}, show: { transition: { staggerChildren: 0.03, delayChildren: 0.05 } } },
   item: {
@@ -44,6 +54,8 @@ export function prefersReducedMotion(): boolean {
 }
 
 type Direction = 'forward' | 'back'
+/** crossfade: every push/pop. slide: only Home to asset detail and back. */
+type NavStyle = 'fade' | 'slide'
 
 interface ViewTransition {
   finished: Promise<void>
@@ -55,13 +67,14 @@ interface ViewTransitionDocument {
   startViewTransition?: (cb: () => void | Promise<void>) => ViewTransition
 }
 
-function withViewTransition(direction: Direction, update: () => void | Promise<void>) {
+function withViewTransition(direction: Direction, update: () => void | Promise<void>, style: NavStyle = 'fade') {
   const doc = document as unknown as ViewTransitionDocument
   if (!doc.startViewTransition || prefersReducedMotion()) {
     void update()
     return
   }
   document.documentElement.dataset.nav = direction
+  document.documentElement.dataset.navStyle = style
   const vt = doc.startViewTransition(update)
   // A skipped transition (hidden tab, a second navigation) rejects these promises.
   // The route change itself still happens; only the animation is lost.
@@ -69,13 +82,22 @@ function withViewTransition(direction: Direction, update: () => void | Promise<v
   vt.updateCallbackDone.catch(() => {})
   vt.finished.catch(() => {}).finally(() => {
     delete document.documentElement.dataset.nav
+    delete document.documentElement.dataset.navStyle
   })
 }
 
+/** Pages reached with the slide push; leaving them slides back. */
+const SLIDE_PATHS = ['/transactions/']
+
+function isSlidePath(path: string) {
+  return SLIDE_PATHS.some(p => path.startsWith(p))
+}
+
 /**
- * Push navigation with the View Transitions API (iOS push, shared coin icon via
- * `view-transition-name`). Falls back to an instant route change where the API
- * is missing (older iOS/Android WebViews) or motion is reduced.
+ * Push navigation with the View Transitions API: a 160 ms crossfade, like
+ * Telegram Wallet. Home to asset detail slides instead, with the coin icon as a
+ * shared element (`view-transition-name`). Falls back to an instant route
+ * change where the API is missing (older iOS/Android WebViews) or motion is reduced.
  */
 export function navigateForward(to: string, options?: { state?: unknown }) {
   withViewTransition('forward', () => {
@@ -83,7 +105,7 @@ export function navigateForward(to: string, options?: { state?: unknown }) {
     // route must be committed synchronously.
     // eslint-disable-next-line react-dom/no-flush-sync
     flushSync(() => navigate(to, options))
-  })
+  }, isSlidePath(to) ? 'slide' : 'fade')
 }
 
 /**
@@ -94,11 +116,12 @@ export function navigateForward(to: string, options?: { state?: unknown }) {
  *   the 400 ms safety timeout.
  */
 export function navigateBack(fallback?: () => void) {
+  const style: NavStyle = isSlidePath(window.location.pathname) ? 'slide' : 'fade'
   if (fallback) {
     withViewTransition('back', () => {
       // eslint-disable-next-line react-dom/no-flush-sync
       flushSync(fallback)
-    })
+    }, style)
     return
   }
   withViewTransition('back', () => new Promise<void>((resolve) => {
@@ -107,5 +130,5 @@ export function navigateBack(fallback?: () => void) {
     window.history.back()
     // Never leave the transition hanging if no popstate arrives.
     setTimeout(resolve, 400)
-  }))
+  }), style)
 }

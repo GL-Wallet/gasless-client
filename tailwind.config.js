@@ -117,12 +117,17 @@ export const theme = {
       'orbit': 'orbit calc(var(--duration)*1s) linear infinite',
       'shimmer': 'shimmer 8s infinite',
       'shimmer-x': 'shimmer-x 1.4s cubic-bezier(0.32, 0.72, 0, 1) infinite',
+      'skeleton-pulse': 'skeleton-pulse 1.6s ease-in-out 600ms infinite',
       'ripple': 'ripple var(--duration,2s) ease calc(var(--i, 0)*.2s) infinite',
     },
 
     keyframes: {
       'shimmer-x': {
         '100%': { transform: 'translateX(100%)' },
+      },
+      'skeleton-pulse': {
+        '0%, 100%': { opacity: '1' },
+        '50%': { opacity: '0.6' },
       },
       'accordion-down': {
         from: { height: '0' },
