@@ -181,3 +181,36 @@ export function checkAmount(c: AmountCheck): AmountIssue | null {
     return { kind: 'noTrxForFee', needUnits: c.minUsdtFeeUnits, haveUnits: c.trxBalanceUnits }
   return null
 }
+
+/**
+ * A text field being typed (social amount fields): the in-progress canonical
+ * string, or null to refuse the change. Same rules as the keypad: one "," or
+ * "." as the decimal separator, at most 6 decimals and 9 integer digits.
+ * Grouped or spaced text ("1,000.5", "1 000,5") is refused rather than guessed.
+ * Keeps "0." and trailing zeros while typing; toUnits() reads every result.
+ */
+export function normalizeTypedAmount(raw: string, maxDecimals = TOKEN_DECIMALS): string | null {
+  const text = raw.trim()
+  if (text === '')
+    return ''
+  if (!/^\d*(?:[.,]\d*)?$/.test(text))
+    return null
+  const [rawInt, frac] = text.replace(',', '.').split('.')
+  const int = rawInt.replace(/^0+(?=\d)/, '') || (frac !== undefined || rawInt ? '0' : '')
+  if (int.length > MAX_INTEGER_DIGITS || (frac !== undefined && frac.length > maxDecimals))
+    return null
+  return frac === undefined ? int : `${int}.${frac}`
+}
+
+/**
+ * Integer base units of an amount that arrived as a JS number (a payment
+ * request from the API), or null when it is not a whole number of base units
+ * (0.1 + 0.2, 1e-7, NaN, negative, too large). Exact: goes through the
+ * number's shortest decimal text, never through amount * 1e6.
+ */
+export function amountNumberToUnits(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0)
+    return null
+  const canonical = normalizeLinkAmount(String(value))
+  return canonical === null ? null : toUnits(canonical)
+}

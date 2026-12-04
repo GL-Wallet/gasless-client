@@ -1,11 +1,18 @@
 import type { ResultStep } from '@/shared/ui/result-hero'
+import { isExternalWallet, useWallet } from '@/entities/wallet'
+import { walletKindLabel } from '@/features/wallet-connect'
 import { useTranslation } from 'react-i18next'
 
 /** Signed -> sent to the network -> confirmed (Walt-light status list). */
 export function useSendSteps(stage: 'signing' | 'pending' | 'confirmed' | 'unknown' | 'failed'): ResultStep[] {
   const { t } = useTranslation()
+  const wallet = useWallet()
+  // A connected wallet signs in its own app, not with the Gasless passcode.
+  const signed = isExternalWallet(wallet)
+    ? t('send.timeline.signedIn', { defaultValue: 'Signed in {{wallet}}', wallet: walletKindLabel(wallet) })
+    : t('send.timeline.signed', 'Signed with your passcode')
   return [
-    { label: t('send.timeline.signed', 'Signed with your passcode'), state: 'done' },
+    { label: signed, state: 'done' },
     {
       label: t('send.timeline.broadcast', 'Sent to the TRON network'),
       state: stage === 'signing' ? 'current' : stage === 'failed' ? 'error' : stage === 'unknown' ? 'pending' : 'done',

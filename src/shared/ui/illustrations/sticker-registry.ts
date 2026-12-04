@@ -75,6 +75,7 @@ export const STICKER_FOR = {
   outcomeUnknown: 'hourglass',
   sendFailed: 'confused-face',
   networkError: 'thinking-face',
+  sessionExpired: 'hourglass',
   // Receive
   depositWaiting: 'eyes',
   depositReceived: 'money-bag',

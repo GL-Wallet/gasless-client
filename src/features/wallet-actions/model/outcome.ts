@@ -64,3 +64,13 @@ export function reportOutcome(outcome: TransactionOutcome) {
   trackOutcome(outcome)
   navigate(getOutcomeRoute(outcome))
 }
+
+/**
+ * An "unknown" result that the relay status settled (spec 009 §3): replaces
+ * the result page in history, so Back does not return to the unknown state.
+ */
+export function resolveOutcome(outcome: TransactionOutcome) {
+  lastOutcome = outcome
+  trackOutcome(outcome)
+  navigate(getOutcomeRoute(outcome), { replace: true })
+}

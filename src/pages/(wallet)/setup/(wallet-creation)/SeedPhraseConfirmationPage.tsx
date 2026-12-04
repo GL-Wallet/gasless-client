@@ -44,7 +44,7 @@ export function SeedPhraseConfirmationPage() {
     if (wallet)
       markBackupDone(wallet.address)
     track('seed_backup_confirmed')
-    withPageTransition(() => navigate(fromHome ? ROUTES.HOME : ROUTES.SETUP_CHECKLIST))
+    withPageTransition(() => navigate(fromHome ? ROUTES.HOME : `${ROUTES.SETUP_CHECKLIST}?source=post_create`))
   }
 
   // All words right: hold the success for a beat, then move on by itself

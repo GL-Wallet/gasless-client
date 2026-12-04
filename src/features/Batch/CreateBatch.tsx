@@ -8,7 +8,7 @@ import { useMainButton } from '@/shared/lib/telegram'
 import { ErrorState } from '@/shared/ui/error-state'
 import { formatToken } from '@/widgets/wallet-home'
 import { Button, ButtonCell, Caption, Section, Spinner, Subheadline } from '@telegram-apps/telegram-ui'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
@@ -82,7 +82,12 @@ export function CreateBatch({ id, txs }: BatchProps) {
   const additionalFee = rawTransactions.length * 0.35
   const totalFee = totalEstimatedFee + additionalFee
 
+  // Synchronous guard: a native MainButton can fire twice before isLoading re-renders.
+  const submittingRef = useRef(false)
   const handleSubmit = async () => {
+    if (submittingRef.current)
+      return
+    submittingRef.current = true
     setIsLoading(true)
     setSubmitError(null)
 
@@ -114,6 +119,7 @@ export function CreateBatch({ id, txs }: BatchProps) {
       setSubmitError(error)
     }
     finally {
+      submittingRef.current = false
       setIsLoading(false)
     }
   }

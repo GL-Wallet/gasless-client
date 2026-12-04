@@ -13,7 +13,8 @@ export function decryptAndGetWallet(
     return { address, privateKey: stripPrivateKeyPrefix(privateKey) }
   }
   catch (error) {
-    console.error('Error decrypting mnemonic or generating wallet:', error)
+    // Name only: a key-derivation error may quote its input (the phrase).
+    console.error('Error decrypting mnemonic or generating wallet:', (error as Error | null)?.name ?? 'Error')
     throw error
   }
 }

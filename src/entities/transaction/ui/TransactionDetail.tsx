@@ -56,7 +56,7 @@ export function TransactionDetail({ tx, sent, title, avatar }: { tx: Transaction
   const { t, i18n } = useTranslation()
   const status = useQuery({
     queryKey: ['tx-status', tx.txid],
-    queryFn: () => fetchTransactionStatus(tx.txid),
+    queryFn: ({ signal }) => fetchTransactionStatus(tx.txid, signal),
     staleTime: 30_000,
     retry: 1,
   })

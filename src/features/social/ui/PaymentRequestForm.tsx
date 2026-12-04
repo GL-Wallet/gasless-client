@@ -13,9 +13,9 @@ import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import QRCode from 'react-qr-code'
-import { parseAmount } from '../model/amount'
+import { amountTextToUnits, unitsToApiAmount, USDT_UNIT } from '../model/amount'
 import { socialApi } from '../model/api'
-import { shortAddress, toUsdtUnits } from '../model/format'
+import { shortAddress } from '../model/format'
 import { AmountField } from './kit/AmountField'
 import { InfoRows } from './kit/InfoRows'
 import { PageIntro } from './kit/PageIntro'
@@ -24,8 +24,8 @@ import { useSnack } from './kit/Snack'
 import './social.css'
 
 const NOTE_MAX = 140
-const MIN_AMOUNT = 0.01
-const MAX_AMOUNT = 1_000_000
+const MIN_UNITS = USDT_UNIT / 100 // 0.01 USDT
+const MAX_UNITS = 1_000_000 * USDT_UNIT
 
 /**
  * Request a specific amount (spec 003 §1, redesign spec 016). Step 1: the
@@ -44,13 +44,14 @@ function RequestAmount({ onCreated }: { onCreated: (r: CreatedPaymentRequest) =>
   const wallet = useWallet()
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
-  const parsed = parseAmount(amount)
-  const tooBig = parsed > MAX_AMOUNT
-  const valid = parsed >= MIN_AMOUNT && !tooBig
+  const units = amountTextToUnits(amount)
+  const parsed = unitsToApiAmount(units)
+  const tooBig = units > MAX_UNITS
+  const valid = units >= MIN_UNITS && !tooBig
 
   const create = useMutation({
     mutationFn: () => socialApi.createRequest({
-      amount: toUsdtUnits(parsed),
+      amount: parsed,
       address: wallet.address,
       note: note.trim() || undefined,
     }),

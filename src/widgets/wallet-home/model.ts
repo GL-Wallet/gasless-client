@@ -7,6 +7,7 @@ import type { TFunction } from 'i18next'
 import { fetchTransactionPage, isSentByWallet } from '@/entities/transaction'
 import { api } from '@/kernel/api'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import { retryReads } from '@/shared/lib/net/retry'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 
 /** Home and asset-page names (Walt says "Dollars" for its USD stablecoin). */
@@ -51,7 +52,7 @@ export function useUsdPrices(): Record<AVAILABLE_TOKENS, number | undefined> & {
     queryKey: ['exchange-info'],
     queryFn: api.exchangeInfo,
     staleTime: 60_000,
-    retry: 1,
+    retry: retryReads(1),
   })
   return { USDT: 1, TRX: data?.rate ? 1 / data.rate : undefined, isLoading }
 }
@@ -89,9 +90,9 @@ export function isVisibleTx(tx: TransactionItem) {
 export function useRecentHistory(walletAddress: string, token: AVAILABLE_TOKENS, limit: number) {
   return useQuery({
     queryKey: ['history', walletAddress, token, 'recent', limit],
-    queryFn: () => fetchTransactionPage(walletAddress, token, { limit: limit * 2 }),
+    queryFn: ({ signal }) => fetchTransactionPage(walletAddress, token, { limit: limit * 2, signal }),
     select: page => page.items.filter(isVisibleTx).slice(0, limit),
-    retry: 1,
+    retry: retryReads(1),
   })
 }
 
@@ -101,11 +102,11 @@ const PAGE_SIZE = 20
 export function useHistoryPages(walletAddress: string, token: AVAILABLE_TOKENS) {
   return useInfiniteQuery({
     queryKey: ['history', walletAddress, token, 'pages'],
-    queryFn: ({ pageParam }) => fetchTransactionPage(walletAddress, token, { limit: PAGE_SIZE, fingerprint: pageParam }),
+    queryFn: ({ pageParam, signal }) => fetchTransactionPage(walletAddress, token, { limit: PAGE_SIZE, fingerprint: pageParam, signal }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last: TransactionPage) => last.next,
     select: data => data.pages.flatMap(p => p.items).filter(isVisibleTx),
-    retry: 1,
+    retry: retryReads(1),
   })
 }
 
@@ -115,7 +116,7 @@ export function useExchangeAddress() {
     queryKey: ['bank-address'],
     queryFn: api.getBankAddress,
     staleTime: Infinity,
-    retry: 1,
+    retry: retryReads(1),
   }).data
 }
 
@@ -131,14 +132,14 @@ function useActivityStream(walletAddress: string, token: AVAILABLE_TOKENS) {
   // (before the dust filter), so a page of dust still moves the cutoff.
   return useInfiniteQuery({
     queryKey: ['history', walletAddress, token, 'pages'],
-    queryFn: ({ pageParam }) => fetchTransactionPage(walletAddress, token, { limit: PAGE_SIZE, fingerprint: pageParam }),
+    queryFn: ({ pageParam, signal }) => fetchTransactionPage(walletAddress, token, { limit: PAGE_SIZE, fingerprint: pageParam, signal }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last: TransactionPage) => last.next,
     select: (data) => {
       const raw = data.pages.flatMap(p => p.items)
       return { items: raw.filter(isVisibleTx), oldest: raw.at(-1)?.timestamp }
     },
-    retry: 1,
+    retry: retryReads(1),
   })
 }
 

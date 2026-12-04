@@ -9,8 +9,11 @@ import { installWebAuthHeader, installWebAuthMock, isWebAuthEnabled } from '@/ke
 import { setRuntimeMode } from '@/shared/lib/runtime'
 import { getWallet } from '@/entities/wallet'
 import { getInitDataRaw, initTelegram } from '@/shared/lib/telegram'
+import { installGlobalErrorHandlers } from '@/shared/lib/global-errors'
+import { scrubBreadcrumb, scrubSentryEvent } from '@/shared/lib/pii'
 
 import * as Sentry from '@sentry/react'
+import { isCancel } from 'axios'
 import { createRoot } from 'react-dom/client'
 
 import { App } from './App'
@@ -25,7 +28,11 @@ if (import.meta.env.PROD) {
   Sentry.init({
     dsn: 'https://1f49a6e04d591834453bd50acf107971@o4509326915141632.ingest.de.sentry.io/4509326917369936',
     integrations: [Sentry.replayIntegration()],
-    sendDefaultPii: true,
+    // No IPs, cookies or request bodies; every event and breadcrumb is scrubbed
+    // of seed phrases, keys, initData and signed transactions (shared/lib/pii).
+    sendDefaultPii: false,
+    beforeSend: event => scrubSentryEvent(event),
+    beforeBreadcrumb: crumb => scrubBreadcrumb(crumb),
     replaysSessionSampleRate: 0.1,
     replaysOnErrorSampleRate: 1.0,
   })
@@ -33,11 +40,16 @@ if (import.meta.env.PROD) {
   axiosInstance.interceptors.response.use(
     res => res,
     (error) => {
-      Sentry.captureException(error)
+      // A cancelled request (screen left) is not an error.
+      if (!isCancel(error))
+        Sentry.captureException(error)
       return Promise.reject(error)
     },
   )
 }
+
+// Unhandled rejections / errors -> analytics (kind, name, code only). Sentry has its own.
+installGlobalErrorHandlers()
 
 if (import.meta.env.DEV) {
   import('@/dev/eruda').then(m => m.maybeLoadEruda())

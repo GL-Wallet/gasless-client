@@ -3,11 +3,12 @@ import type { PropsWithChildren } from 'react'
 import { useAppSettingsStore } from '@/entities/app-settings'
 
 import { useUserStore } from '@/entities/user'
-import { useWalletStore } from '@/entities/wallet'
+import { useWalletStore, WalletDataCorruptError } from '@/entities/wallet'
 import { referrerIdFromStartParam } from '@/features/social/model/start-param'
 import { SplashPage } from '@/pages/(app)/(splash)/SplashPage'
 import { track } from '@/shared/lib/analytics'
 import { getErrorInfo } from '@/shared/lib/api-error'
+import { TimeoutError, withTimeout } from '@/shared/lib/net/with-timeout'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { getStartParam, getTelegramUser } from '@/shared/lib/telegram'
 import { Button } from '@/shared/ui/button'
@@ -24,6 +25,7 @@ const FALLBACK_TEXT = {
   timeout: 'Loading is taking too long. Check your connection and try again.',
   failed: 'Something went wrong while loading your data. Try again.',
   noInitData: 'Open the wallet from the Telegram bot. If it is already open, close it and open it again.',
+  corrupt: 'Your saved wallet data is damaged, so it cannot be opened. Nothing was deleted. Restore the wallet with your recovery phrase, or contact support with the ID below.',
   retry: 'Try again',
 } as const
 
@@ -33,29 +35,13 @@ const INIT_DATA_TIMEOUT_MS = 5_000
 type Status =
   | { kind: 'loading' }
   | { kind: 'ready' }
-  | { kind: 'error', reason: 'timeout' | 'failed' | 'noInitData', error?: AppErrorInfo }
+  | { kind: 'error', reason: 'timeout' | 'failed' | 'noInitData' | 'corrupt', error?: AppErrorInfo }
 
-class StartupTimeoutError extends Error {
+class StartupTimeoutError extends TimeoutError {
   constructor() {
     super('Startup timed out')
     this.name = 'StartupTimeoutError'
   }
-}
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new StartupTimeoutError()), ms)
-    promise.then(
-      (value) => {
-        clearTimeout(timer)
-        resolve(value)
-      },
-      (error) => {
-        clearTimeout(timer)
-        reject(error)
-      },
-    )
-  })
 }
 
 export function Loaders(props: PropsWithChildren) {
@@ -109,6 +95,7 @@ export function Loaders(props: PropsWithChildren) {
         handleNewRelease(),
       ]),
       STARTUP_TIMEOUT_MS,
+      () => new StartupTimeoutError(),
     )
       .then(() => {
         if (!cancelled)
@@ -118,9 +105,13 @@ export function Loaders(props: PropsWithChildren) {
         if (cancelled)
           return
         const timeout = error instanceof StartupTimeoutError
-        const info = timeout ? { ...getErrorInfo(error), code: 'STARTUP_TIMEOUT' } : getErrorInfo(error)
-        setStatus({ kind: 'error', reason: timeout ? 'timeout' : 'failed', error: info })
-        track('app_start_failed', { reason: timeout ? 'timeout' : 'failed', code: info.code })
+        // Damaged wallet data: Retry would read the same bytes again.
+        const reason = timeout ? 'timeout' : error instanceof WalletDataCorruptError ? 'corrupt' : 'failed'
+        const info = timeout
+          ? { ...getErrorInfo(error), code: 'STARTUP_TIMEOUT' }
+          : reason === 'corrupt' ? { ...getErrorInfo(error), code: 'WALLET_DATA_CORRUPT' } : getErrorInfo(error)
+        setStatus({ kind: 'error', reason, error: info })
+        track('app_start_failed', { reason, code: info.code })
       })
 
     return () => {
@@ -148,7 +139,9 @@ export function Loaders(props: PropsWithChildren) {
           title={t('shared.startup.title', { defaultValue: FALLBACK_TEXT.title })}
           description={t(`shared.startup.${status.reason}`, { defaultValue: FALLBACK_TEXT[status.reason] })}
           error={status.error}
-          actions={<Button onClick={retry}>{t('shared.startup.retry', { defaultValue: FALLBACK_TEXT.retry })}</Button>}
+          actions={status.reason === 'corrupt'
+            ? undefined
+            : <Button onClick={retry}>{t('shared.startup.retry', { defaultValue: FALLBACK_TEXT.retry })}</Button>}
         />
       </div>
     )

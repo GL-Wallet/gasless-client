@@ -1,6 +1,7 @@
 import type { HomeScreenState } from '@/shared/lib/telegram'
 import { getHomeScreenStatus, hapticImpact, onHomeScreenAdded, requestAddToHomeScreen } from '@/shared/lib/telegram'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { addToHomeStep } from './home-step'
 
 // Per device on purpose (a shortcut is per device): localStorage, not CloudStorage.
 // Same key as maybePromptAddToHomeScreen, so the two never both prompt.
@@ -33,10 +34,16 @@ export function useAddToHome() {
 
   useEffect(() => {
     let cancelled = false
-    void getHomeScreenStatus().then((s) => {
-      if (!cancelled)
-        setStatus(s)
-    })
+    getHomeScreenStatus()
+      .then((s) => {
+        if (!cancelled)
+          setStatus(s)
+      })
+      // Never stuck on 'loading', never an unhandled rejection.
+      .catch(() => {
+        if (!cancelled)
+          setStatus('unsupported')
+      })
     const off = onHomeScreenAdded(() => setStatus('added'))
     return () => {
       cancelled = true
@@ -55,7 +62,7 @@ export function useAddToHome() {
     setHidden(true)
   }, [])
 
-  return { status, canAdd: status === 'missed', hidden, add, hide }
+  return { status, canAdd: status === 'missed', step: addToHomeStep(status), hidden, add, hide }
 }
 
 /**

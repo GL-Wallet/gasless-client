@@ -19,7 +19,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import QRCode from 'react-qr-code'
 import { navigate } from 'wouter/use-browser-location'
-import { parseAmount } from '../../model/amount'
+import { amountTextToUnits, balancePresetText, numberToUnits, unitsToApiAmount, USDT_UNIT } from '../../model/amount'
 import { useNumberFormat } from '../../model/useNumberFormat'
 import { Amount } from '../../ui/kit/Amount'
 import { AmountField } from '../../ui/kit/AmountField'
@@ -34,7 +34,7 @@ import { useCreateCheck } from '../model/useCreateCheck'
 import { CheckWarnings } from './CheckWarnings'
 import '../../ui/social.css'
 
-const MIN_CHECK = 1
+const MIN_CHECK_UNITS = USDT_UNIT // 1 USDT
 /** An address with no USDT: the relay fee for it is the worst case (funding and claim). */
 const EMPTY_ADDRESS = 'T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb'
 
@@ -62,7 +62,9 @@ function CheckForm() {
   const [step, setStep] = useState<'amount' | 'review'>('amount')
   const [amount, setAmount] = useState('')
   const [accepted, setAccepted] = useState(false)
-  const parsed = parseAmount(amount)
+  const units = amountTextToUnits(amount)
+  const parsed = unitsToApiAmount(units)
+  const usdtUnits = numberToUnits(wallet.balances.USDT)
 
   const fee = useQuery({
     queryKey: ['check-empty-fee'],
@@ -72,10 +74,10 @@ function CheckForm() {
   })
   const cost = fee.data !== undefined ? checkCostTrx(fee.data) : null
 
-  const tooLow = parsed > 0 && parsed < MIN_CHECK
-  const tooMuch = parsed > wallet.balances.USDT
-  const lowTrx = !!cost && wallet.balances.TRX < cost.total
-  const amountOk = parsed >= MIN_CHECK && !tooMuch
+  const tooLow = units > 0 && units < MIN_CHECK_UNITS
+  const tooMuch = units > usdtUnits
+  const lowTrx = !!cost && numberToUnits(wallet.balances.TRX) < cost.totalSun
+  const amountOk = units >= MIN_CHECK_UNITS && !tooMuch
   const canCreate = amountOk && !!cost && !lowTrx && accepted
 
   const amountError = tooMuch
@@ -96,7 +98,7 @@ function CheckForm() {
     : {
         text: t('social.checks.createFor', { defaultValue: 'Create check for {{amount}}', amount: f.usdt(parsed) }),
         enabled: canCreate,
-        onClick: () => void createCheck(parsed),
+        onClick: () => void createCheck(units),
       })
 
   if (step === 'amount') {
@@ -112,8 +114,8 @@ function CheckForm() {
           error={amountError}
           hint={t('social.checks.available', { defaultValue: 'Available {{amount}}', amount: f.usdt(wallet.balances.USDT) })}
           presets={[
-            ...['5', '10', '25'].filter(v => Number(v) <= wallet.balances.USDT).map(v => ({ label: v, value: v })),
-            ...(wallet.balances.USDT >= MIN_CHECK ? [{ label: t('social.checks.max', 'Max'), value: String(Math.floor(wallet.balances.USDT * 1e6) / 1e6) }] : []),
+            ...['5', '10', '25'].filter(v => amountTextToUnits(v) <= usdtUnits).map(v => ({ label: v, value: v })),
+            ...(usdtUnits >= MIN_CHECK_UNITS ? [{ label: t('social.checks.max', 'Max'), value: balancePresetText(wallet.balances.USDT) }] : []),
           ]}
         />
         <Caption level="1" Component="p" className="px-8 pt-4 text-center text-ds-text-secondary">
@@ -200,7 +202,7 @@ function CheckForm() {
 
       <div className="mt-auto">
         {!isNative && (
-          <Button mode="filled" size="l" stretched disabled={!canCreate} onClick={() => void createCheck(parsed)}>
+          <Button mode="filled" size="l" stretched disabled={!canCreate} onClick={() => void createCheck(units)}>
             {t('social.checks.create', 'Create check')}
           </Button>
         )}

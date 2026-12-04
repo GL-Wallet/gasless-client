@@ -2,9 +2,9 @@ import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 
 import type { Transaction, TrxResponse, UsdtResponse } from './types'
 import { FULL_NODE, USDT_CONTRACT_ADDRESS } from '@/kernel/tron/config'
-import { TRONGRID_BASE_API_URL, TRONGRID_HEADERS } from '@/shared/constants'
+import { trongrid } from '@/kernel/tron/http'
+import { TRONGRID_BASE_API_URL } from '@/shared/constants'
 
-import axios from 'axios'
 import { extractTransactionData } from './utils'
 
 function buildUrl(address: string, tokenType: AVAILABLE_TOKENS): string {
@@ -23,10 +23,11 @@ export async function fetchTransactionList(
     only_confirmed?: boolean
     only_unconfirmed?: boolean
   } = { limit: 200 },
+  signal?: AbortSignal,
 ): Promise<Transaction[]> {
   const url = buildUrl(address, tokenType)
-  const { data } = await axios.get<{ data: unknown }>(url, {
-    headers: TRONGRID_HEADERS,
+  const { data } = await trongrid.get<{ data: unknown }>(url, {
+    signal,
     params: {
       limit,
       ...params,
@@ -51,10 +52,10 @@ export interface TransactionPage {
 export async function fetchTransactionPage(
   address: string,
   tokenType: AVAILABLE_TOKENS,
-  { limit = 20, fingerprint }: { limit?: number, fingerprint?: string } = {},
+  { limit = 20, fingerprint, signal }: { limit?: number, fingerprint?: string, signal?: AbortSignal } = {},
 ): Promise<TransactionPage> {
-  const { data } = await axios.get<{ data: unknown, meta?: { fingerprint?: string } }>(buildUrl(address, tokenType), {
-    headers: TRONGRID_HEADERS,
+  const { data } = await trongrid.get<{ data: unknown, meta?: { fingerprint?: string } }>(buildUrl(address, tokenType), {
+    signal,
     params: {
       limit,
       ...(fingerprint && { fingerprint }),
@@ -77,12 +78,12 @@ export async function fetchTransactionPage(
  */
 export type OnChainStatus = 'pending' | 'confirmed' | 'failed'
 
-export async function fetchTransactionStatus(txid: string): Promise<OnChainStatus> {
-  const { data } = await axios.post<{
+export async function fetchTransactionStatus(txid: string, signal?: AbortSignal): Promise<OnChainStatus> {
+  const { data } = await trongrid.post<{
     blockNumber?: number
     result?: string
     receipt?: { result?: string }
-  }>(`${FULL_NODE}/wallet/gettransactioninfobyid`, { value: txid }, { headers: TRONGRID_HEADERS })
+  }>(`${FULL_NODE}/wallet/gettransactioninfobyid`, { value: txid }, { signal })
   if (!data?.blockNumber)
     return 'pending'
   if (data.result === 'FAILED')

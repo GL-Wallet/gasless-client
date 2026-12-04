@@ -51,9 +51,13 @@ export interface DevOptions {
   panel: boolean
   /** `fixed`: constant mock latency (stable screenshots and CLS). `slow`: 20 s, to capture loading and "Updating" states. */
   latency?: 'fixed' | 'slow'
+  /** Mock: money POSTs answer this backend error code (src/dev/mock/errors.ts). */
+  fail?: string
+  /** Mock: GET /transfer/status answers this state (SUCCESS, FAILED, NOT_SENT final; PENDING open). */
+  relay?: string
 }
 
-type OptionKey = 'scenario' | 'theme' | 'platform' | 'lang' | 'vp' | 'panel' | 'latency'
+type OptionKey = 'scenario' | 'theme' | 'platform' | 'lang' | 'vp' | 'panel' | 'latency' | 'fail' | 'relay'
 const OPTION_PREFIX = 'gasless-dev:'
 export const DEFAULT_SCENARIO = 'funded'
 /** Must match SCENARIOS in src/dev/mock/scenarios.ts (a typo must not get its own storage). */
@@ -85,6 +89,8 @@ export function readDevOptions(): DevOptions {
     viewport: vp && /^\d{3,4}x\d{3,4}$/.test(vp) ? vp : undefined,
     panel: option('panel') !== '0',
     latency: option('latency', ['fixed', 'slow']) as 'fixed' | 'slow' | undefined,
+    fail: option('fail'),
+    relay: option('relay', ['SUCCESS', 'FAILED', 'NOT_SENT', 'PENDING']),
   }
 }
 

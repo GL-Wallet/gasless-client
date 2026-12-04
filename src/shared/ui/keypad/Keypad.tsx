@@ -4,6 +4,7 @@ import { cn } from '@/shared/lib/utils'
 import { Delete } from 'lucide-react'
 import { useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isCoveredByDialog, keypadKeyFromKeyboard } from './keyboard'
 
 export type KeypadDigit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
 export type KeypadKey = KeypadDigit | 'decimal' | 'backspace'
@@ -132,6 +133,7 @@ export function Keypad({
     tick(450)
   }, [disabled, repeatBackspace, stopRepeat])
 
+  const rootRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!captureKeyboard || disabled)
       return
@@ -139,13 +141,19 @@ export function Keypad({
       const target = e.target as HTMLElement | null
       if (target?.closest('input, textarea, select, [contenteditable="true"]') || e.metaKey || e.ctrlKey || e.altKey)
         return
-      if (/^\d$/.test(e.key))
-        press(e.key as KeypadDigit)
-      else if ((e.key === '.' || e.key === ',') && decimal)
-        press('decimal')
-      else if (e.key === 'Backspace')
-        press('backspace')
-      else
+      // A sheet or alert over the pad ("Forgot passcode?", Sign out) owns the keyboard.
+      if (isCoveredByDialog(rootRef.current))
+        return
+      // Enter / Space on a key focused by Tab would press it a second time.
+      if ((e.key === 'Enter' || e.key === ' ') && target && rootRef.current?.contains(target)) {
+        e.preventDefault()
+        return
+      }
+      const key = keypadKeyFromKeyboard(e, !!decimal)
+      // A held digit is swallowed, not typed again.
+      if (key)
+        press(key)
+      else if (!(e.repeat && /^[\d.,]$/.test(e.key)))
         return
       e.preventDefault()
     }
@@ -194,8 +202,11 @@ export function Keypad({
 
   return (
     <div
+      ref={rootRef}
       role="group"
       aria-label={label ?? t('keypad.label', 'Number pad')}
+      // A mouse click must not leave a key focused (Enter would press it again).
+      onMouseDown={e => e.preventDefault()}
       // 'pad': full-bleed panel with a 16 pt rounded top edge, 6 pt gaps and insets.
       className={cn('grid w-full grid-cols-3', isPin ? 'mx-auto max-w-[272px] gap-[22px]' : 'gap-1.5 rounded-t-[16px] bg-ds-keypad-panel p-1.5', className)}
       style={style}

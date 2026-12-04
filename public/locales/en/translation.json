@@ -125,12 +125,16 @@
       "totalTitle": "Total Balance",
       "add": "Add money",
       "show": "Show balance",
-      "hide": "Hide balance"
+      "hide": "Hide balance",
+      "usdt": "USDT balance"
     },
     "asset": {
       "balance": "{{name}} balance",
       "network": "{{token}} · TRON network",
-      "yourBalance": "Your balance"
+      "yourBalance": "Your balance",
+      "chip": "{{token}} · TRC-20",
+      "onNetwork": "This asset is on the",
+      "networkName": "TRON network"
     },
     "history": {
       "title": "Transaction history",
@@ -442,7 +446,8 @@
       "readDescription": "Check your connection and try again.",
       "emptyTitle": "No transfers to send",
       "emptyDescription": "Add recipients on the Send screen, Multiple tab, then continue.",
-      "emptyButton": "Go to Send"
+      "emptyButton": "Go to Send",
+      "openList": "Open payouts"
     }
   },
   "exchange": {
@@ -579,7 +584,8 @@
       "waitingSub": "It shows up here when it arrives.",
       "received": "{{amount}} {{token}} received",
       "receivedSub": "It is in your wallet now."
-    }
+    },
+    "hint": "Send only USDT (TRC-20) or TRX on the TRON network to this address."
   },
   "transaction": {
     "date": "Date",
@@ -759,10 +765,16 @@
       "status": {
         "initial": "Create New Passcode",
         "confirm": "Re-enter Passcode"
-      }
+      },
+      "exists": "This account already has a passcode. Enter it to continue."
     },
     "update": {
       "title": "Enter current passcode"
+    },
+    "unreadable": {
+      "title": "Couldn’t read your passcode",
+      "text": "Telegram storage did not answer. Your wallet is safe; nothing was changed. Try again.",
+      "retry": "Try again"
     }
   },
   "shared": {
@@ -791,9 +803,11 @@
       "timeout": "Loading is taking too long. Check your connection and try again.",
       "failed": "Something went wrong while loading your data. Try again.",
       "noInitData": "Open the wallet from the Telegram bot. If it is already open, close it and open it again.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "corrupt": "Your saved wallet data is damaged, so it cannot be opened. Nothing was deleted. Restore the wallet with your recovery phrase, or contact support with the ID below."
     },
-    "close": "Close"
+    "close": "Close",
+    "copied": "Copied"
   },
   "home": {
     "action": {
@@ -980,7 +994,9 @@
       "lead": "Fee about $1, no hidden costs. Only you hold the keys.",
       "start": "Get started",
       "continue": "Continue",
-      "terms": "By continuing, you agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>."
+      "terms": "By continuing, you agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>.",
+      "title2": "Send USDT on TRON in Telegram for about $1",
+      "haveWallet": "I already have a wallet"
     },
     "choose": {
       "title": "Your own TRON wallet",
@@ -990,7 +1006,11 @@
       "importFacts": "12-word recovery phrase",
       "connect": "Connect wallet",
       "connectFacts": "Keep your keys in your own wallet",
-      "create": "Create new wallet"
+      "create": "Create new wallet",
+      "createSub": "New address, new 12-word phrase",
+      "importSub": "Restore it with your 12 words",
+      "connectSub": "Use a wallet app you already have",
+      "lead2": "Only you hold its keys. Choose how to start."
     },
     "passcode": {
       "intro": {
@@ -1007,7 +1027,11 @@
         "title": "Repeat the passcode",
         "lead": "Enter the same {{count}} digits again."
       },
-      "mismatch": "Passcodes didn’t match. Try again."
+      "mismatch": "Passcodes didn’t match. Try again.",
+      "startOver": "Start over",
+      "why": "Why a passcode?",
+      "whyTitle": "Why a passcode?",
+      "whyText": "The passcode encrypts your recovery phrase. Even if someone opens your Telegram, they can’t see the phrase or send money without it."
     },
     "biometry": {
       "title": {
@@ -1044,7 +1068,8 @@
         "paper": "Write it on paper, in this order.",
         "noShare": "Never share it. Whoever has it owns the funds.",
         "noRecovery": "If it’s lost, no one can restore it, us included."
-      }
+      },
+      "revealFirst": "Reveal the words first"
     },
     "import": {
       "lead": "Your 12-word recovery phrase brings the same address and funds here.",
@@ -1221,7 +1246,8 @@
       "confirmed": "Confirmed on TRON",
       "waiting": "Usually within a minute",
       "refused": "Refused before sending, so nothing went out",
-      "final": "Final, it can’t be reversed"
+      "final": "Final, it can’t be reversed",
+      "signedIn": "Signed in {{wallet}}"
     },
     "copied": "Copied",
     "lastSent": "Last sent {{when}}",
@@ -1281,7 +1307,8 @@
       "wcMobile": "Trust Wallet, SafePal, Bitget and more",
       "wcReturn": "Approve in the wallet, then come back to this page.",
       "wcReturnTelegram": "Approve in the wallet, then come back to Telegram. This screen continues by itself.",
-      "wcScan": "Open Trust Wallet, SafePal or another wallet on your phone and scan this code."
+      "wcScan": "Open Trust Wallet, SafePal or another wallet on your phone and scan this code.",
+      "reconnectText": "Connect it again on the same account ({{address}}) to keep sending."
     },
     "disconnect": {
       "button": "Disconnect {{name}}",
@@ -1369,7 +1396,12 @@
       "signed": "Signed",
       "signing": "Signing",
       "to": "To {{address}}",
-      "waiting": "Waiting for your approval…"
+      "waiting": "Waiting for your approval…",
+      "from": "From {{name}}",
+      "headline_one": "You will sign 1 transaction",
+      "headline_other": "You will sign {{count}} transactions",
+      "allSigned_one": "Signed",
+      "allSigned_other": "All {{count}} signed"
     },
     "switcher": {
       "addHeader": "Add a wallet",
@@ -1396,7 +1428,14 @@
       "removed": "{{name}} removed",
       "reorderA11y": "Move {{name}}. Use the arrow keys.",
       "triggerA11y": "{{name}}. Switch wallet",
-      "undo": "Undo"
+      "undo": "Undo",
+      "renameTitle": "Rename wallet",
+      "save": "Save",
+      "rename": "Rename",
+      "remove": "Remove",
+      "holdHint": "Press and hold a wallet to rename or remove it.",
+      "addOrImport": "Add or import wallet",
+      "connectWallet": "Connect a wallet"
     },
     "web": {
       "connectPoint": {
@@ -1940,5 +1979,81 @@
     "claimAvailable": "Available to claim",
     "claimLeft": "{{left}} more to claim",
     "claimNothing": "Nothing to claim yet"
+  },
+  "errors": {
+    "outcomeUnknown": "It may already be sent. Check your history before trying again.",
+    "code": {
+      "TX_INVALID": "The transaction is invalid. Sign it again.",
+      "TX_EXPIRED": "The transaction expired before it was sent. Nothing was charged; sign again.",
+      "TX_REJECTED": "The network refused the transaction. Nothing was sent.",
+      "RELAY_REJECTED": "The transaction was refused. Nothing was sent.",
+      "AMOUNT_INVALID": "Enter an amount greater than zero.",
+      "AMOUNT_TOO_LOW": "The amount is below the minimum of {{minAmount}}.",
+      "AMOUNT_TOO_LOW_short": "The amount is below the minimum.",
+      "FEE_INVALID": "The network fee transaction is invalid. Sign again.",
+      "FEE_TOO_LOW": "The fee changed to {{requiredFee}} TRX. Nothing was sent; confirm the new fee.",
+      "FEE_TOO_LOW_short": "The fee changed. Nothing was sent; confirm the new fee.",
+      "INSUFFICIENT_BALANCE": "Not enough balance for this payment.",
+      "BANK_EMPTY": "The exchange cannot pay this amount now. Try a smaller amount or later.",
+      "TX_EXPIRES_SOON": "The transaction expires too soon to be sent. Nothing was sent; sign again.",
+      "FEE_PAYER_MISMATCH": "Pay the fee from the same account that sends the USDT.",
+      "ALREADY_BROADCAST": "Your wallet already sent this transfer. No fee was taken.",
+      "RATE_LIMITED": "Too many attempts. Try again in {{retryAfterSeconds}} s.",
+      "RATE_LIMITED_short": "Too many attempts. Try again in a minute.",
+      "DUPLICATE": "This signed transaction was already used. Sign a new one.",
+      "BATCH_IN_PROGRESS": "This batch is still being processed. Wait for it to finish.",
+      "BATCH_CONFIRMING": "These payments are being confirmed on the network. Do not sign them again.",
+      "NOTHING_TO_RETRY": "There is nothing to retry in this batch.",
+      "VALIDATION_FAILED": "Some details are missing or invalid.",
+      "UNAUTHORIZED": "Session expired. Reopen the app.",
+      "NOT_FOUND": "Not found.",
+      "TX_REVERTED": "The payment failed on the network. No funds were moved.",
+      "IN_PROGRESS": "This payment is already being processed. Please wait.",
+      "OUTCOME_UNKNOWN": "Your payment is being confirmed. Do not send it again.",
+      "EXCHANGE_PENDING": "Your previous exchange is still being confirmed. Wait before exchanging again.",
+      "PAYOUT_UNKNOWN": "Your USDT arrived; the TRX payout is being checked. Do not send again.",
+      "FEE_UNAVAILABLE": "Service busy: no fee quote right now. Nothing was sent. Try again.",
+      "SERVICE_UNAVAILABLE": "Service busy. Nothing was sent. Try again.",
+      "INTERNAL": "Something went wrong. Contact support with ID {{operationId}}.",
+      "INTERNAL_short": "Something went wrong. Contact support."
+    }
+  },
+  "network": {
+    "offline": "No internet connection",
+    "unreachable": "Can’t reach Gasless. Retrying…"
+  },
+  "startup": {
+    "crash": {
+      "title": "Something went wrong",
+      "text": "The app hit an error. Your funds are safe. Reload to continue.",
+      "reload": "Reload"
+    }
+  },
+  "setup": {
+    "checklist": {
+      "imported": "Wallet imported",
+      "created": "Wallet created",
+      "passcode": "Passcode set",
+      "backupOpen": "Back up recovery phrase",
+      "backup": "Recovery phrase backed up",
+      "biometry": "Biometrics on",
+      "biometryOpen": "Turn on biometrics",
+      "deposit": "First USDT received",
+      "depositOpen": "Receive your first USDT",
+      "titleDone": "Your wallet is ready",
+      "title": "Your wallet is ready. Finish setup to keep it safe",
+      "header": "Setup steps",
+      "open": "Open wallet",
+      "later": "Go to wallet",
+      "addToHome": "Add Gasless to Home Screen",
+      "addedToHome": "On your Home Screen"
+    }
+  },
+  "session": {
+    "expired": {
+      "title": "Session expired",
+      "text": "Reopen Gasless from the bot to continue. Your wallet stays on this device.",
+      "close": "Close Gasless"
+    }
   }
 }

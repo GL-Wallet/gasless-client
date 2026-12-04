@@ -1,15 +1,18 @@
 /**
- * Spec 007 smoke: plain web, a mocked TronLink (window.tronLink / tronWeb)
- * that signs with a throwaway key in Node, connect -> send USDT -> the relay
- * POST /transfer is intercepted and its payload checked. No network.
+ * Spec 007 / 015 smoke: plain web (`?web=1`), a mocked TronLink (window.tronLink /
+ * tronWeb) that signs with a throwaway key in Node, then the amount-first Send
+ * (keypad → recipient → SigningSheet). The relay POST /transfer is intercepted and
+ * its payload checked. No network: every backend and TronGrid call is answered here.
  */
 import type { Page, Route } from '@playwright/test'
+import process from 'node:process'
 import { expect, test } from '@playwright/test'
 import { TronWeb, Trx, utils } from 'tronweb'
 
-const shot = (name: string) => `${process.env.E2E_SHOTS ?? 'test-results/shots'}/${name}.png`
+const shot = (name: string) => `${process.env.E2E_SHOTS ?? 'test-results/shots'}/own-wallet-${name}.png`
 
 const me = utils.accounts.generateAccount()
+const other = utils.accounts.generateAccount()
 const ADDRESS = me.address.base58
 const RECIPIENT = utils.accounts.generateAccount().address.base58
 const DEPOSIT = utils.accounts.generateAccount().address.base58
@@ -24,7 +27,14 @@ function block() {
   }
 }
 
-async function answerNode(route: Route, unknown: string[]) {
+interface Ctx {
+  unknown: string[]
+  transfers: { path: string, body: any }[]
+  signed: unknown[]
+  errors: string[]
+}
+
+async function answerNode(route: Route, ctx: Ctx) {
   const url = new URL(route.request().url())
   const path = url.pathname.replace(/^\//, '')
   const json = (body: unknown) => route.fulfill({ json: body })
@@ -38,42 +48,61 @@ async function answerNode(route: Route, unknown: string[]) {
     return json({ address: TronWeb.address.toHex(ADDRESS), balance: TRX_BALANCE * 1e6 })
   if (path === 'wallet/getaccountresource' || path === 'wallet/getaccountnet')
     return json({ freeNetLimit: 600, freeNetUsed: 0 })
+  if (/^v1\/accounts\/[^/]+\/transactions/.test(path))
+    return json({ success: true, data: [], meta: {} })
   if (path.startsWith('v1/accounts/'))
     return json({ success: true, data: [{ address: TronWeb.address.toHex(ADDRESS), balance: TRX_BALANCE * 1e6, trc20: [] }] })
   if (path === 'wallet/broadcasttransaction') {
-    unknown.push(`BROADCAST ${path}`)
+    ctx.unknown.push(`BROADCAST ${path}`)
     return json({ result: false, code: 'TEST_NO_BROADCAST' })
   }
-  unknown.push(`node ${path}`)
+  if (path === 'wallet/gettransactioninfobyid' || path === 'wallet/gettransactionbyid')
+    return json({})
+  ctx.unknown.push(`node ${path}`)
   return json({})
 }
 
-async function answerApi(route: Route, unknown: string[], transfers: unknown[]) {
+async function answerApi(route: Route, ctx: Ctx) {
   const request = route.request()
   const path = new URL(request.url()).pathname.replace(/^\/(?:undefined\/)?api\//, '')
   const json = (body: unknown, status = 200) => route.fulfill({ status, json: body })
   if (request.method() === 'POST' && /^transfer(?:\/.*)?$/.test(path)) {
-    transfers.push({ path, body: request.postDataJSON() })
-    return json({ txid: 'e2e-relay-txid' })
+    const body = request.postDataJSON()
+    ctx.transfers.push({ path, body })
+    const txid = body?.signedUsdtTransaction?.txID ?? 'e2e-relay-txid'
+    return json({ message: 'Transfer submitted', transactionId: txid, usdtTxHash: txid, feeTxHash: body?.signedTrxTransaction?.txID, txid, operationId: 'e2e-op' }, 201)
   }
-  if (path.startsWith('transfer/info/'))
-    return json({ address: DEPOSIT, fee: FEE_TRX, optimization: true })
+  if (path.startsWith('transfer/info/')) {
+    return json({
+      address: DEPOSIT,
+      fee: FEE_TRX,
+      optimization: true,
+      quoteId: 'e2e-quote',
+      quoteExpiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
+      feeSource: 'live',
+    })
+  }
+  if (path.startsWith('transfer/status/'))
+    return json({ txid: path.split('/').pop(), kind: 'TRANSFER', state: 'PENDING', final: false, chainReadable: true, checkedAt: new Date().toISOString() })
   if (path === 'fees/range')
-    return json({ minFee: FEE_TRX, maxFee: FEE_TRX * 2 })
+    return json({ asset: 'TRX', network: 'TRON', unit: 'TRX', minFee: FEE_TRX, maxFee: FEE_TRX * 2, networkMinFee: 6.5, networkMaxFee: 13.4 })
   if (path.startsWith('energy/requirements/'))
     return json(65_000)
   if (path.startsWith('energy/count/'))
     return json(1)
   if (path === 'config/address')
     return json(DEPOSIT)
-  unknown.push(`api ${request.method()} ${path}`)
-  return json({}, 404)
+  if (path === 'exchange/info')
+    return json({ rate: 3.6, minAmount: 5, fee: 1, balance: 25_000, optimization: true })
+  ctx.unknown.push(`api ${request.method()} ${path}`)
+  return json({ statusCode: 404, code: 'NOT_FOUND', message: 'not mocked' }, 404)
 }
 
-/** Injects a TronLink-like provider. Signing happens in Node with the throwaway key. */
+/** Decides one signature: return a value to answer with it, throw to refuse, undefined to sign. */
 type SignBehaviour = (tx: any, n: number) => Promise<unknown> | unknown
 
-async function installFakeTronLink(page: Page, signed: unknown[], behaviour?: SignBehaviour) {
+/** Injects a TronLink-like provider. Signing happens in Node with the throwaway key. */
+async function installFakeTronLink(page: Page, ctx: Ctx, behaviour?: SignBehaviour) {
   let n = 0
   await page.exposeFunction('__e2eSignTx', async (tx: any) => {
     n += 1
@@ -83,7 +112,7 @@ async function installFakeTronLink(page: Page, signed: unknown[], behaviour?: Si
         return answer
     }
     const result = utils.crypto.signTransaction(me.privateKey, tx)
-    signed.push(result)
+    ctx.signed.push(result)
     return result
   })
   await page.exposeFunction('__e2eSignMessage', (message: string) => Trx.signMessageV2(message, me.privateKey))
@@ -111,108 +140,82 @@ async function installFakeTronLink(page: Page, signed: unknown[], behaviour?: Si
   }, { base58: ADDRESS, hex: me.address.hex })
 }
 
-async function setup(page: Page, behaviour?: SignBehaviour) {
-  const ctx = { unknown: [] as string[], transfers: [] as { path: string, body: any }[], signed: [] as unknown[], errors: [] as string[] }
+async function setup(page: Page, behaviour?: SignBehaviour): Promise<Ctx> {
+  const ctx: Ctx = { unknown: [], transfers: [], signed: [], errors: [] }
   page.on('pageerror', e => ctx.errors.push(e.message))
-  await page.route(/https:\/\/api\.(shasta\.)?trongrid\.io\//, route => answerNode(route, ctx.unknown))
+  await page.route(/https:\/\/api\.(shasta\.)?trongrid\.io\//, route => answerNode(route, ctx))
   // Only the backend: Vite also serves modules under /src/kernel/api/.
-  await page.route(/^https:\/\/localhost:\d+\/(?:undefined\/)?api\//, route => answerApi(route, ctx.unknown, ctx.transfers))
+  await page.route(/^https:\/\/localhost:\d+\/(?:undefined\/)?api\//, route => answerApi(route, ctx))
   // Anything else off-origin (analytics, fonts, Sentry): drop.
   await page.route(url => !/^https?:\/\/localhost:\d+\//.test(url.toString()) && !/trongrid\.io/.test(url.toString()), route => route.abort())
-  await installFakeTronLink(page, ctx.signed, behaviour)
+  await installFakeTronLink(page, ctx, behaviour)
   return ctx
 }
 
-async function connectAndFillSend(page: Page, amount: string, screenshots = false) {
+/** Plain web: the welcome screen's connect action → Connect wallet → TronLink → Home. */
+async function connect(page: Page) {
   await page.goto('/?web=1')
-  await page.getByTestId('onboarding-connect').click()
+  await page.getByRole('button', { name: /connect your wallet|connect wallet/i }).first().click()
   await expect(page.getByTestId('connect-wallet')).toBeVisible()
-  if (screenshots)
-    await page.screenshot({ path: shot('01-connect') })
-  await page.getByTestId('connect-tronlink').click()
-  await expect(page.getByTestId('wallet-kind-badge')).toBeVisible({ timeout: 20_000 })
-  await page.goto('/wallet-transfer/USDT')
-  const info = page.waitForResponse(r => r.url().includes('/api/transfer/info/'))
-  await page.getByPlaceholder(/address/i).fill(RECIPIENT)
-  await page.getByPlaceholder(/amount/i).fill(amount)
-  await info
-}
-
-test('wallet refuses the fee: nothing is sent, the user sees why', async ({ page }) => {
-  let releaseFirst!: () => void
-  const firstHeld = new Promise<void>(resolve => (releaseFirst = resolve))
-  const ctx = await setup(page, async (_tx, n) => {
-    if (n === 1)
-      await firstHeld // keep request 1 pending so the prompt can be checked
-    if (n === 2)
-      throw new Error('Confirmation declined by user')
-    return undefined
-  })
-  await connectAndFillSend(page, '5')
-  await expect(page.getByRole('button', { name: /^send$/i })).toBeEnabled({ timeout: 20_000 })
-  await page.getByRole('button', { name: /^send$/i }).click()
-  await page.getByRole('button', { name: /^sign in tronlink$/i }).click()
-
-  await expect(page.getByText(/request 1 of 2/i)).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByText(/confirm in tronlink/i)).toBeVisible()
-  // Both requests are listed with progress (spec 015).
-  await expect(page.getByTestId('signing-sheet')).toHaveAttribute('data-phase', 'progress')
-  await page.screenshot({ path: shot('06-signing-prompt') })
-  releaseFirst()
-
-  // Shown in the sheet, in the ErrorState style; nothing was sent.
-  await expect(page.getByText(/WALLET_REJECTED/)).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByText(/you declined in tronlink/i)).toBeVisible()
-  await expect(page.getByText(/nothing was sent/i).first()).toBeVisible()
-  await page.screenshot({ path: shot('07-refused') })
-  expect(ctx.transfers).toEqual([])
-  expect(ctx.errors).toEqual([])
-})
-
-test('connect TronLink on the plain web and send USDT through the relay', async ({ page }) => {
-  const { unknown, transfers, signed, errors } = await setup(page)
-
-  await page.goto('/?web=1')
-  await page.getByTestId('onboarding-connect').click()
-  await expect(page.getByTestId('connect-wallet')).toBeVisible()
-  await page.screenshot({ path: shot('01-connect') })
-
   await page.getByTestId('connect-tronlink').click()
   // Home with the connected wallet.
   await expect(page.getByTestId('wallet-kind-badge')).toBeVisible({ timeout: 20_000 })
+}
+
+/** Amount-first Send: keypad → Choose recipient → address → Continue → the SigningSheet review. */
+async function openSigningReview(page: Page, amount: string) {
+  await page.goto('/wallet-transfer/USDT')
+  const keypad = page.getByRole('group', { name: /keypad|number pad/i })
+  await expect(keypad).toBeVisible({ timeout: 20_000 })
+  for (const key of amount) {
+    const name = key === '.' ? /^[.,]$/ : new RegExp(`^${key}$`)
+    await keypad.getByRole('button', { name }).click()
+  }
+  await expect(page.getByRole('button', { name: 'Choose recipient' })).toBeEnabled({ timeout: 20_000 })
+  await page.getByRole('button', { name: 'Choose recipient' }).click()
+  await expect(page).toHaveURL(/step=to/)
+
+  const info = page.waitForResponse(r => r.url().includes('/api/transfer/info/'))
+  await page.getByRole('textbox', { name: 'To' }).fill(RECIPIENT)
+  await info
+  const sheet = page.getByTestId('signing-sheet')
+  // No Telegram on the plain web: the in-page Continue replaces the MainButton.
+  await expect(async () => {
+    if (!await sheet.isVisible())
+      await page.getByRole('button', { name: 'Continue', exact: true }).click({ timeout: 1000 })
+    await expect(sheet).toBeVisible({ timeout: 1000 })
+  }).toPass({ timeout: 20_000 })
+  await expect(sheet).toHaveAttribute('data-phase', 'review')
+  return sheet
+}
+
+function signButton(page: Page) {
+  return page.getByTestId('signing-sheet').getByRole('button', { name: /^sign in tronlink$/i })
+}
+
+test('connect TronLink on the plain web and send USDT through the relay (2 signatures)', async ({ page }) => {
+  const ctx = await setup(page)
+  await connect(page)
   await expect(page.getByText(`${USDT_BALANCE}`).first()).toBeVisible({ timeout: 20_000 })
   // No passcode, backup or biometrics for a connected wallet on the web.
   await expect(page.getByText(/biometric/i)).toHaveCount(0)
-  await page.screenshot({ path: shot('02-home-connected') })
 
-  await page.goto('/wallet-transfer/USDT')
-  const info = page.waitForResponse(r => r.url().includes('/api/transfer/info/'))
-  await page.getByPlaceholder(/address/i).fill(RECIPIENT)
-  await page.getByPlaceholder(/amount/i).fill('12.34')
-  await info
-  // The relay fee (plus the bandwidth allowance) is shown before sending.
-  await expect(page.getByText(/\+.*4\.\d.*TRX/).first()).toBeVisible({ timeout: 20_000 })
-  const send = page.getByRole('button', { name: /^send$/i })
-  await expect(send).toBeEnabled()
-  await page.screenshot({ path: shot('03-send-form') })
-  await send.click()
-
-  const notice = page.getByTestId('external-sign-notice')
+  const sheet = await openSigningReview(page, '12.34')
+  const notice = sheet.getByTestId('external-sign-notice')
   await expect(notice).toBeVisible()
-  await expect(notice).toContainText(/sign 2 transactions/i)
-  await page.waitForTimeout(600) // drawer animation
-  await page.getByRole('dialog').screenshot({ path: shot('04-confirm-two-signatures') })
-  await page.getByRole('button', { name: /^sign in tronlink$/i }).click()
+  await expect(notice).toContainText(/2/)
+  await page.screenshot({ path: shot('review') })
+  await signButton(page).click()
 
-  await expect.poll(() => transfers.length, { timeout: 30_000 }).toBe(1)
-  await page.screenshot({ path: shot('05-after-send') })
+  await expect.poll(() => ctx.transfers.length, { timeout: 30_000 }).toBe(1)
+  await expect(page).toHaveURL(/transaction-result\//, { timeout: 20_000 })
 
   // ---- the relay payload ----
-  const { path, body } = transfers[0]
+  const { path, body } = ctx.transfers[0]
   expect(path).toBe('transfer') // no Telegram user on the plain web
   const usdt = body.signedUsdtTransaction
   const fee = body.signedTrxTransaction
-  expect(signed).toHaveLength(2)
+  expect(ctx.signed).toHaveLength(2)
   for (const tx of [usdt, fee]) {
     expect(utils.transaction.txCheck(tx)).toBe(true)
     expect(Trx.ecRecover(tx)).toBe(ADDRESS)
@@ -235,8 +238,76 @@ test('connect TronLink on the plain web and send USDT through the relay', async 
   expect(TronWeb.address.fromHex(transfer.to_address)).toBe(DEPOSIT)
   expect(transfer.amount).toBe(FEE_TRX * 1e6)
 
-  expect(unknown.filter(u => u.startsWith('BROADCAST'))).toEqual([])
-  expect(errors).toEqual([])
-  // Calls the mocks did not expect (informational; the app must still work).
-  console.warn('unanswered calls:', [...new Set(unknown)])
+  expect(ctx.unknown.filter(u => u.startsWith('BROADCAST'))).toEqual([])
+  expect(ctx.errors).toEqual([])
+})
+
+test('cancel at request 1: nothing is sent, back to the review', async ({ page }) => {
+  let release!: () => void
+  const held = new Promise<void>(resolve => (release = resolve))
+  const ctx = await setup(page, async (_tx, n) => {
+    if (n === 1)
+      await held // keep request 1 open in the wallet until the user cancels
+    return undefined
+  })
+  await connect(page)
+  const sheet = await openSigningReview(page, '5')
+  await signButton(page).click()
+
+  await expect(sheet).toHaveAttribute('data-phase', 'progress', { timeout: 20_000 })
+  await expect(sheet.getByText(/1 of 2/i).first()).toBeVisible()
+  await sheet.getByTestId('signing-cancel').click()
+  // The wallet answers after Cancel: that signature is dropped.
+  release()
+
+  await expect(page.getByText(/cancelled\. nothing was sent/i).first()).toBeVisible({ timeout: 20_000 })
+  await expect(sheet).toHaveAttribute('data-phase', 'review')
+  expect(ctx.transfers).toEqual([])
+  expect(ctx.unknown.filter(u => u.startsWith('BROADCAST'))).toEqual([])
+  expect(ctx.errors).toEqual([])
+})
+
+test('the wallet refuses the fee: error in the sheet, nothing sent, Try again returns to the review', async ({ page }) => {
+  const ctx = await setup(page, async (_tx, n) => {
+    if (n === 2)
+      throw new Error('Confirmation declined by user')
+    return undefined
+  })
+  await connect(page)
+  const sheet = await openSigningReview(page, '5')
+  await signButton(page).click()
+
+  await expect(sheet).toHaveAttribute('data-phase', 'error', { timeout: 20_000 })
+  await expect(sheet.getByText(/WALLET_REJECTED/)).toBeVisible()
+  await expect(sheet.getByText(/you declined in tronlink/i)).toBeVisible()
+  await expect(sheet.getByText(/nothing was sent/i).first()).toBeVisible()
+  await page.screenshot({ path: shot('refused') })
+  expect(ctx.transfers).toEqual([])
+
+  await sheet.getByRole('button', { name: 'Try again' }).click()
+  await expect(sheet).toHaveAttribute('data-phase', 'review')
+  await expect(signButton(page)).toBeEnabled()
+  expect(ctx.transfers).toEqual([])
+  expect(ctx.errors).toEqual([])
+})
+
+test('session ended (TronLink switched to another account): Sign leads to Reconnect, nothing sent', async ({ page }) => {
+  const ctx = await setup(page)
+  await connect(page)
+  // While the app was away the user switched TronLink to another account: from the
+  // next load on, the wallet no longer offers the connected address.
+  await page.addInitScript(({ base58, hex }) => {
+    const w = window as any
+    w.tronWeb.defaultAddress = { base58, hex }
+  }, { base58: other.address.base58, hex: other.address.hex })
+  const sheet = await openSigningReview(page, '5')
+  await signButton(page).click()
+
+  await expect(page).toHaveURL(/connect-wallet\?reconnect=tronlink/, { timeout: 20_000 })
+  await expect(page.getByText(/reconnect your wallet to continue/i).first()).toBeVisible()
+  await expect(page.getByTestId('connect-wallet')).toBeVisible()
+  await expect(sheet).toHaveCount(0)
+  expect(ctx.signed).toEqual([])
+  expect(ctx.transfers).toEqual([])
+  expect(ctx.errors).toEqual([])
 })

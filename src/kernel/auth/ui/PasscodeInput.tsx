@@ -2,8 +2,6 @@ import type { SetStateAction } from 'react'
 
 import type { Passcode } from '../model/types'
 
-import { isDesktop } from '@/shared/utils/isDesktop'
-import { PasscodeOTP } from './PasscodeOTP'
 import { PasscodePad } from './PasscodePad'
 
 interface Props {
@@ -13,14 +11,10 @@ interface Props {
   handleBiometry?: () => void
 }
 
+/**
+ * Passcode entry on every platform: the shared keypad. On desktop the
+ * physical keyboard types into it too (digits, Backspace).
+ */
 export function PasscodeInput(props: Props) {
-  const isDt = isDesktop()
-
-  if (isDt) {
-    return (
-      <PasscodeOTP passcode={props.passcode} setPasscode={props.setPasscode} />
-    )
-  }
-
   return <PasscodePad {...props} />
 }

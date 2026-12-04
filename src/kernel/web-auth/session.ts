@@ -2,6 +2,7 @@ import type { Signer } from '@/kernel/signer'
 import type { AxiosInstance } from 'axios'
 import { SignerError } from '@/kernel/signer'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
+import { storageSetJson } from '@/shared/lib/safe-storage'
 import { checkChallenge } from './message'
 
 /**
@@ -70,7 +71,8 @@ export async function signInWithWallet(api: AxiosInstance, signer: Signer): Prom
     signature,
   })
   const session: WebSession = { token: data.token, expiresAt: data.expiresAt, userId: data.userId, address: signer.address }
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session))
+  // Storage full or blocked: the session still works until the page reloads.
+  storageSetJson('local', SESSION_KEY, session)
   return session
 }
 

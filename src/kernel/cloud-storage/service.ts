@@ -15,12 +15,22 @@ interface KeyValueBackend {
 const WEB_PREFIX = 'gasless-web:'
 
 /**
+ * Values older builds could write for "nothing": JSON.stringify(undefined)
+ * reached setItem as undefined and was stored as the text "undefined".
+ */
+function isEmptyRaw(raw: string | null | undefined): boolean {
+  return !raw || raw === 'undefined' || raw === 'null'
+}
+
+/**
  * Outside Telegram (plain web, wallet DApp browsers) there is no CloudStorage.
  * This localStorage stand-in only ever holds connected (external) wallets,
  * settings and the web session: the wallet store refuses to persist a
  * mnemonic wallet outside Telegram (spec 007).
  */
 const webBackend: KeyValueBackend = {
+  // Reads throw when storage is blocked (callers tell that from "empty");
+  // writes throw on quota errors and set() catches them.
   async getItem(key) {
     return localStorage.getItem(WEB_PREFIX + key) ?? ''
   },
@@ -60,7 +70,7 @@ class CloudStorageService {
    */
   async getStrict<P>(key: string): Promise<P | null> {
     const rawData = await this.backend.getItem(key)
-    if (!rawData)
+    if (isEmptyRaw(rawData))
       return null
     try {
       return JSON.parse(rawData) as P
@@ -90,14 +100,28 @@ class CloudStorageService {
    */
   async read<P>(key: string): Promise<{ value: P | null }> {
     const rawData = await this.backend.getItem(key)
-    if (!rawData)
+    if (isEmptyRaw(rawData))
       return { value: null }
+    // Any other unparsable value throws on purpose: the wallet store then never
+    // writes over it (it may be the only copy of an encrypted phrase).
     return { value: JSON.parse(rawData) as P }
   }
 
+  /**
+   * Stores `value` as JSON. Never writes undefined (nor the text "undefined"):
+   * such a call is skipped and the stored value stays. Errors (quota, size
+   * limit, storage blocked) are logged, never thrown.
+   */
   async set<V>(key: string, value: V) {
+    if (value === undefined) {
+      console.warn(`CloudStorage: refusing to store undefined for "${key}"; the stored value is kept.`)
+      return
+    }
     try {
-      await this.backend.setItem(key, JSON.stringify(value))
+      const json = JSON.stringify(value)
+      if (json === undefined)
+        return
+      await this.backend.setItem(key, json)
     }
     catch (error) {
       console.error('Failed to save to CloudStorage:', error)
@@ -121,7 +145,7 @@ class CloudStorageService {
 
       const entries: Record<string, string> = {}
       for (const key of keys) {
-        const raw = await this.backend.getItem(key)
+        const raw = await this.backend.getItem(key).catch(() => '')
         entries[key] = raw ?? ''
       }
       return entries
@@ -139,7 +163,7 @@ class CloudStorageService {
       await Promise.all(keys.filter(shouldDelete).map(k => this.backend.deleteItem(k)))
     }
     catch (error) {
-      console.error('Failed to save to CloudStorage:', error)
+      console.error('Failed to reset CloudStorage:', error)
     }
   }
 }

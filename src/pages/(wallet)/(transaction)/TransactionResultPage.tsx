@@ -6,13 +6,14 @@ import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { NotificationsPromptCard } from '@/features/notifications'
 import { useSocialSheetStore } from '@/features/social/model/sheet'
 import { ShareReceiptButton } from '@/features/social/ui/ShareReceiptButton'
-import { getLastOutcome, isWalletErrorCode, WalletErrorState } from '@/features/wallet-actions'
+import { getLastOutcome, isWalletErrorCode, useRelayResolution, WalletErrorState } from '@/features/wallet-actions'
 import { getSendSummary, shortAddress } from '@/features/wallet-actions/transfer'
 import { walletKindLabel } from '@/features/wallet-connect'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { celebrate } from '@/shared/lib/celebrate'
+import { describeError } from '@/shared/lib/error-copy'
 import { hapticNotify, maybePromptAddToHomeScreen, shareURL, useMainButton, useSecondaryButton } from '@/shared/lib/telegram'
 import { ErrorState } from '@/shared/ui/error-state'
 import { ResultHero, ResultSteps } from '@/shared/ui/result-hero'
@@ -263,6 +264,11 @@ export function TransactionResultPage({ txid }: { txid: string }) {
     ? last.error
     : undefined
 
+  // Backend code -> user message (spec 009 §4); the English server text only for unknown codes.
+  const copy = describeError(error, t)
+  // Unknown: the relay status settles it (spec 009 §3) and replaces this page.
+  useRelayResolution(status === 'unknown' && hasTxid ? txid : undefined, kind, token)
+
   // Submitted: follow the transaction on chain (confirmed / failed / still pending).
   const chain = useOnChainStatus(status === 'submitted' && hasTxid ? txid : undefined)
   const chainFailed = status === 'submitted' && chain.status === 'failed'
@@ -290,9 +296,9 @@ export function TransactionResultPage({ txid }: { txid: string }) {
   // One primary action per outcome, as the native BottomButton.
   const primary = status === 'submitted' && !chainFailed
     ? { text: t('transaction.result.done', 'Done'), onClick: () => navigate(ROUTES.HOME) }
-    : status === 'failed' || chainFailed
-      ? { text: t('transaction.outcome.failed.retryButton'), onClick: () => navigate(retryHref) }
-      : { text: t('transaction.outcome.unknown.historyButton'), onClick: () => navigate(historyHref) }
+    : (status === 'failed' && copy?.action !== 'history') || chainFailed
+        ? { text: t('transaction.outcome.failed.retryButton'), onClick: () => navigate(retryHref) }
+        : { text: t('transaction.outcome.unknown.historyButton'), onClick: () => navigate(historyHref) }
   // A social sheet (receipt) drives the bottom buttons while it is open.
   const sheetOpen = useSocialSheetStore(st => st.open)
   const isNativeButton = useMainButton(sheetOpen ? null : primary)
@@ -332,10 +338,10 @@ export function TransactionResultPage({ txid }: { txid: string }) {
           <ProblemResult
             tone="danger"
             title={t(`transaction.outcome.failed.${kind}.title`)}
-            description={kind === 'transfer'
+            description={copy?.message ?? (kind === 'transfer'
               ? t('send.result.failedDescription', 'No funds were taken from your wallet. Check the amount and fee, then try again.')
-              : t('transaction.outcome.failed.description')}
-            detail={error?.serverMessage}
+              : t('transaction.outcome.failed.description'))}
+            detail={copy?.known ? undefined : error?.serverMessage}
             token={token}
             kind={kind}
             supportId={error ? `${error.code} · ${error.operationId}` : undefined}
@@ -350,7 +356,7 @@ export function TransactionResultPage({ txid }: { txid: string }) {
             token={token}
             kind={kind}
             txid={hasTxid ? txid : undefined}
-            detail={error?.serverMessage}
+            detail={copy?.known ? copy.message : error?.serverMessage}
             supportId={error ? `${error.code} · ${error.operationId}` : undefined}
           />
         )}

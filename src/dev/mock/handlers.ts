@@ -8,6 +8,7 @@ import { readDevOptions } from '@/dev/telegram-env'
 import { FULL_NODE } from '@/kernel/tron/config'
 import { delay, http, HttpResponse } from 'msw'
 import { utils as tronUtils, TronWeb } from 'tronweb'
+import { MOCK_ERRORS } from './errors'
 import { addresses, ENERGY_TO_EMPTY, ENERGY_TO_HOLDER, errorEnvelope, FEE, MOCK_USER_ID, randomTxid, referrals, trxHistory, usdtHistory } from './fixtures'
 
 /**
@@ -15,7 +16,8 @@ import { addresses, ENERGY_TO_EMPTY, ENERGY_TO_HOLDER, errorEnvelope, FEE, MOCK_
  * (ui:score). `?latency=slow`: the chain (balances, history) takes 20 s, to capture
  * the skeleton and "Updating" states; the backend stays fast so the app starts.
  */
-const latencyOption = readDevOptions().latency
+const devOptions = readDevOptions()
+const latencyOption = devOptions.latency
 const latency = (chain = false) => delay(chain && latencyOption === 'slow' ? 20_000 : latencyOption ? 150 : 120 + Math.round(Math.random() * 180))
 
 export function createHandlers(scenario: Scenario) {
@@ -32,9 +34,70 @@ export function createHandlers(scenario: Scenario) {
     { status: 409 },
   )
 
+  // `?fail=<CODE>`: the first money POST of this page load answers that backend
+  // error (src/dev/mock/errors.ts); later ones succeed, so "Try again" works.
+  let failUsed = false
+  const injectedFailure = (txid: string) => {
+    const code = devOptions.fail
+    if (!code || failUsed)
+      return undefined
+    failUsed = true
+    if (code === 'PENDING_202') {
+      return HttpResponse.json({
+        status: 'PENDING',
+        code: 'OUTCOME_UNKNOWN',
+        message: 'The transfer is being confirmed.',
+        txid,
+        usdtTxHash: txid,
+        feeTxHash: randomTxid(),
+        statusUrl: `/api/transfer/status/${txid}`,
+        operationId: crypto.randomUUID(),
+      }, { status: 202 })
+    }
+    const mock = MOCK_ERRORS[code]
+    if (!mock) {
+      console.warn(`[mock] Unknown ?fail=${code}. Known: PENDING_202, ${Object.keys(MOCK_ERRORS).join(', ')}`)
+      return undefined
+    }
+    return HttpResponse.json(
+      errorEnvelope(mock.status, code, `Mock ${code}`, {
+        outcome: mock.outcome,
+        retryable: mock.retryable ?? false,
+        ...(mock.details && { details: mock.details(txid) }),
+      }),
+      { status: mock.status, headers: mock.headers },
+    )
+  }
+
+  const transfer = async ({ request }: { request: Request }) => {
+    const body = await request.json() as { signedUsdtTransaction?: { txID?: string }, signedTrxTransaction?: { txID?: string } }
+    const txid = body.signedUsdtTransaction?.txID ?? randomTxid()
+    const failure = injectedFailure(txid)
+    if (failure)
+      return failure
+    if (scenario.outcomeUnknown)
+      return outcomeUnknown()
+    return HttpResponse.json({
+      message: 'Transfer submitted',
+      transactionId: txid,
+      usdtTxHash: txid,
+      feeTxHash: body.signedTrxTransaction?.txID ?? randomTxid(),
+      txid,
+      operationId: crypto.randomUUID(),
+    }, { status: 201 })
+  }
+
   const api = [
     // Network-down scenario: every backend call fails like a lost connection.
     http.all('*/api/*', () => (scenario.apiDown ? HttpResponse.error() : undefined)),
+    // `?fail=SESSION_EXPIRED`: initData older than 24 h, every call is refused.
+    http.all('*/api/*', () => {
+      if (devOptions.fail !== 'SESSION_EXPIRED')
+        return undefined
+      const counter = window as unknown as { __mockAuthRefusals?: number }
+      counter.__mockAuthRefusals = (counter.__mockAuthRefusals ?? 0) + 1
+      return HttpResponse.json(errorEnvelope(403, 'UNAUTHORIZED', 'Unauthorized', { outcome: 'NOT_SENT', retryable: false }), { status: 403 })
+    }),
     http.all('*/api/*', async () => {
       await latency()
     }),
@@ -54,35 +117,34 @@ export function createHandlers(scenario: Scenario) {
       quoteExpiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
       feeSource: 'live',
     })),
-    http.post('*/api/transfer/:userId', async ({ request }) => {
-      if (scenario.outcomeUnknown)
-        return outcomeUnknown()
-      const body = await request.json() as { signedUsdtTransaction?: { txID?: string }, signedTrxTransaction?: { txID?: string } }
-      const txid = body.signedUsdtTransaction?.txID ?? randomTxid()
+    http.post('*/api/transfer', transfer),
+    http.post('*/api/transfer/:userId', transfer),
+    http.get('*/api/transfer/status/:txid', ({ params }) => {
+      // Counted for e2e (MSW answers inside the page, so Playwright sees no request).
+      const counter = window as unknown as { __mockRelayPolls?: number }
+      counter.__mockRelayPolls = (counter.__mockRelayPolls ?? 0) + 1
+      // `?relay=SUCCESS|FAILED|NOT_SENT|PENDING` settles (or keeps open) an unknown outcome.
+      const state = devOptions.relay ?? (scenario.outcomeUnknown ? 'PENDING' : 'SUCCESS')
       return HttpResponse.json({
-        message: 'Transfer submitted',
-        transactionId: txid,
-        usdtTxHash: txid,
-        feeTxHash: body.signedTrxTransaction?.txID ?? randomTxid(),
-        txid,
-        operationId: crypto.randomUUID(),
-      }, { status: 201 })
+        txid: params.txid,
+        kind: 'TRANSFER',
+        state,
+        final: state !== 'PENDING',
+        chainReadable: true,
+        chainResult: state === 'SUCCESS' ? 'SUCCESS' : state === 'FAILED' ? 'REVERT' : undefined,
+        payout: { state: state === 'SUCCESS' ? 'PAID' : 'PENDING', txid: state === 'SUCCESS' ? randomTxid() : undefined },
+        checkedAt: new Date().toISOString(),
+      })
     }),
-    http.get('*/api/transfer/status/:txid', ({ params }) => HttpResponse.json({
-      txid: params.txid,
-      kind: 'TRANSFER',
-      state: scenario.outcomeUnknown ? 'PENDING' : 'SUCCESS',
-      final: !scenario.outcomeUnknown,
-      chainReadable: true,
-      chainResult: scenario.outcomeUnknown ? undefined : 'SUCCESS',
-      checkedAt: new Date().toISOString(),
-    })),
 
     http.get('*/api/exchange/info', () => HttpResponse.json({ rate: 3.62, minAmount: 5, fee: 1, balance: 25_000, optimization: true })),
     http.post('*/api/exchange', async ({ request }) => {
+      const body = await request.json() as { txID?: string }
+      const failure = injectedFailure(body?.txID ?? randomTxid())
+      if (failure)
+        return failure
       if (scenario.outcomeUnknown)
         return outcomeUnknown()
-      const body = await request.json() as { txID?: string }
       return HttpResponse.json({ txid: randomTxid(), usdtTxid: body?.txID ?? randomTxid(), operationId: crypto.randomUUID() }, { status: 201 })
     }),
 
@@ -116,7 +178,7 @@ export function createHandlers(scenario: Scenario) {
     ])),
     http.get('*/api/batch/retryable/:id', ({ params }) => HttpResponse.json({ id: params.id, status: 'FAILED', txs: [{ id: 'mock-btx2-2', address: contacts[2], amount: 5, status: 'FAILED' }] })),
     http.get('*/api/batch/:id', ({ params }) => HttpResponse.json({ id: params.id, status: 'PENDING', txs: contacts.map((address, i) => ({ id: `mock-btx-${i}`, address, amount: 10, status: i ? 'PENDING' : 'SUCCESS' })) })),
-    http.post('*/api/batch', () => (scenario.outcomeUnknown ? outcomeUnknown() : HttpResponse.json({ success: true, batchId: 'mock-batch-3', operationId: crypto.randomUUID() }, { status: 201 }))),
+    http.post('*/api/batch', () => injectedFailure(randomTxid()) ?? (scenario.outcomeUnknown ? outcomeUnknown() : HttpResponse.json({ success: true, batchId: 'mock-batch-3', operationId: crypto.randomUUID() }, { status: 201 }))),
     http.post('*/api/batch/:id', ({ params }) => HttpResponse.json({ success: true, batchId: params.id, status: 'PENDING', retried: 1, rechecked: 0, operationId: crypto.randomUUID(), message: 'Retry started' })),
 
     // Social (payment requests, receipts, @username directory, invites).

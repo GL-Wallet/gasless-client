@@ -10,6 +10,7 @@
  *   and recording is paused on sensitive routes (see setRecordingAllowed).
  */
 import type { PostHog, PostHogConfig } from 'posthog-js'
+import { scrubText } from '@/shared/lib/pii'
 
 export type AnalyticsEvent =
   | 'onboarding_viewed'
@@ -30,6 +31,8 @@ export type AnalyticsEvent =
   | 'notifications_enabled'
   | 'app_start_failed'
   | 'app_start_retry'
+  // Unhandled error or promise rejection. Props: kind, name, code. Never the message text.
+  | 'app_error'
   // Spec 007: own wallet. Props: wallet_type, entry, runtime, code. Never the address.
   | 'wallet_connect_start'
   | 'wallet_connected'
@@ -117,7 +120,8 @@ function scrubProps(props?: Record<string, unknown>): Record<string, unknown> | 
       continue
     if (typeof value === 'string' && (TRON_ADDRESS.test(value) || HEX_ID.test(value)))
       continue
-    out[key] = value
+    // A seed phrase, key or initData inside free text never leaves the device.
+    out[key] = typeof value === 'string' ? scrubText(value) : value
   }
   return out
 }

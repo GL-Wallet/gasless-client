@@ -5,28 +5,53 @@ import { buildUsdtTransfer, EXTERNAL_EXPIRATION_MS, EXTERNAL_FEE_LIMIT_SUN, RELA
 
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
-import { getErrorInfo } from '@/shared/lib/api-error'
+import { detailString, getErrorInfo } from '@/shared/lib/api-error'
 import i18n from '@/shared/lib/i18n'
 import { holdClosingConfirmation } from '@/shared/lib/telegram'
-import { useRef } from 'react'
 import toast from 'react-hot-toast'
 import { navigate } from 'wouter/use-browser-location'
 import { reportOutcome } from '../../model/outcome'
 import { assertStillValid, signStep } from '../../model/signing'
 import { useObtainSigner } from '../../model/useSigner'
 
+/**
+ * After the signed USDT tx was handed to the server, may the exchange have
+ * happened? The backend's verdict decides (spec 009 §3: UNKNOWN, e.g.
+ * OUTCOME_UNKNOWN / PAYOUT_UNKNOWN); without one (old backend, timeout,
+ * gateway), 5xx / no response / 409 may have.
+ */
+export function exchangeMayHaveHappened(error: ReturnType<typeof getErrorInfo>): boolean {
+  // A refusal of THIS exchange because an earlier one is unresolved: nothing
+  // new was sent; its details.usdtTxid is the earlier exchange, not this one.
+  if (error.code === 'EXCHANGE_PENDING')
+    return false
+  if (error.outcome)
+    return error.outcome === 'UNKNOWN'
+  return error.outcomeUnknown || error.status === 409
+}
+
+// Module scoped, not a component ref: the passcode and in-progress screens
+// unmount the form, and a back-navigation re-tap must not start a second
+// exchange while the first is still being signed or sent. Taken once the
+// signer is there: the passcode promise never settles when the user backs
+// out, and a guard taken before it would block exchanges until a reload.
+// (Double taps before that are stopped by the form's own ref.)
+let exchangeInFlight = false
+
+/** Test hook. */
+export function resetExchangeGuard() {
+  exchangeInFlight = false
+}
+
 export function useExchange() {
   const obtainSigner = useObtainSigner()
   const wallet = useWallet()
-  // Ignores a second tap while an exchange is being signed/sent. Request
-  // payloads and signing are unchanged (see spec 002, Sprint 2 for B1).
-  const inFlight = useRef(false)
 
   const exchange = async (amount: number) => {
-    if (inFlight.current)
+    if (exchangeInFlight)
       return
-    inFlight.current = true
     track('exchange_started')
+    let owned = false
 
     // True once the signed USDT tx was handed to the server: from then on an
     // error does not prove that nothing was sent.
@@ -44,6 +69,10 @@ export function useExchange() {
       const signer = await obtainSigner({
         redirectTo: ROUTES.TRANSACTION_IN_PROGRESS,
       })
+      if (exchangeInFlight)
+        return
+      exchangeInFlight = true
+      owned = true
       // Telegram asks "close anyway?" until the exchange settles.
       releaseClosing = holdClosingConfirmation()
 
@@ -72,12 +101,12 @@ export function useExchange() {
       submitted = true
       const response = await api.exchange(signedTx)
 
-      if (response?.txid) {
+      if (response?.txid && response.status !== 'PENDING') {
         reportOutcome({ kind: 'exchange', status: 'submitted', token: 'TRX', txid: response.txid })
         return
       }
-      // The server answered without a TRX txid. The USDT may already be on its
-      // way, so the user must check history rather than pay again.
+      // The server answered without a TRX txid, or 202 PENDING. The USDT may
+      // already be on its way, so the user must check history rather than pay again.
       const error = getErrorInfo(new Error('Exchange answer has no txid'))
       reportOutcome({
         kind: 'exchange',
@@ -100,19 +129,20 @@ export function useExchange() {
         return
       }
       const error = getErrorInfo(caught)
-      // 409 = the server already has this exchange: not a failure.
-      const unknown = submitted && (error.outcomeUnknown || error.status === 409)
+      // May have happened: never "failed" (spec 009: UNKNOWN is never shown as failed).
+      const unknown = submitted && exchangeMayHaveHappened(error)
       reportOutcome({
         kind: 'exchange',
         status: unknown ? 'unknown' : 'failed',
         token: 'USDT',
-        txid: unknown ? usdtTxid : undefined,
+        txid: unknown ? (detailString(error, 'usdtTxid') ?? usdtTxid) : undefined,
         error,
       })
     }
     finally {
       releaseClosing?.()
-      inFlight.current = false
+      if (owned)
+        exchangeInFlight = false
     }
   }
 

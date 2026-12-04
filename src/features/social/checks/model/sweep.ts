@@ -1,9 +1,11 @@
+import { classifyDispatchedError } from '@/features/wallet-actions/transfer/model/useUsdtTransfer'
 // Claim / reclaim: move all USDT from the check address to `to` through the
 // gasless relay (POST /transfer). The check address holds no USDT for fees:
 // the sender pre-paid the relay fee in TRX when funding the check.
 import { api } from '@/kernel/api'
-import { FULL_NODE, USDT_CONTRACT_ADDRESS } from '@/kernel/tron/config'
-import { isAxiosError } from 'axios'
+import { EVENT_SERVER, FULL_NODE, SOLIDITY_NODE, USDT_CONTRACT_ADDRESS } from '@/kernel/tron/config'
+import { tronProvider } from '@/kernel/tron/http'
+import { OutcomePendingError } from '@/shared/lib/api-error'
 import { TronWeb } from 'tronweb'
 import { getCheckChainState } from './chain'
 import { addressFromKey } from './check-key'
@@ -19,10 +21,33 @@ export type SweepOutcome =
   | { status: 'underfunded', needTrx: number, haveTrx: number }
   | { status: 'rejected', error: unknown }
   | { status: 'indeterminate', error: unknown }
+  /** A sweep of this check is already running on this device: nothing was started. */
+  | { status: 'busy' }
+
+// Module-scoped, keyed by check address: claim and reclaim, a double tap or a
+// MainButton double fire, and a remount can never start two sweeps of one check.
+const sweeping = new Set<string>()
+
+/** One sweep per check address at a time (see `sweeping`). */
+export async function sweepCheck(opts: Parameters<typeof sweepOnce>[0]): Promise<SweepOutcome> {
+  const address = addressFromKey(opts.checkKey)
+  if (sweeping.has(address))
+    return { status: 'busy' }
+  sweeping.add(address)
+  try {
+    return await sweepOnce(opts)
+  }
+  finally {
+    sweeping.delete(address)
+  }
+}
 
 function tronWebFor(privateKey: string) {
+  // Explicit provider timeouts: no sweep call may hang the claim screen.
   return new TronWeb({
-    fullHost: FULL_NODE,
+    fullNode: tronProvider(FULL_NODE),
+    solidityNode: tronProvider(SOLIDITY_NODE),
+    eventServer: tronProvider(EVENT_SERVER),
     privateKey,
     headers: { 'TRON-PRO-API-KEY': import.meta.env.VITE_TRONGRID_API_KEY },
   })
@@ -48,7 +73,7 @@ async function signTrxSun(to: string, sun: number, privateKey: string) {
   return tronWeb.trx.sign(tx, privateKey)
 }
 
-export async function sweepCheck(opts: {
+async function sweepOnce(opts: {
   checkKey: string
   to: string
   userId: string
@@ -84,15 +109,20 @@ export async function sweepCheck(opts: {
     const signedTrxTransaction = await signTrxSun(info.address, trxToSun(info.fee), opts.checkKey)
 
     submitted = true
-    const { txid } = await api.transfer(opts.userId, { signedTrxTransaction, signedUsdtTransaction })
-    return { status: 'success', txid, amount: state.usdt }
+    const response = await api.transfer(opts.userId, { signedTrxTransaction, signedUsdtTransaction, ...(info.quoteId && { quoteId: info.quoteId }) })
+    // 202 PENDING: being confirmed, not a success yet (spec 009 §3).
+    if (response?.status === 'PENDING' || response?.code === 'OUTCOME_UNKNOWN' || !response?.txid)
+      return { status: 'indeterminate', error: new OutcomePendingError(response?.operationId, response?.usdtTxHash ?? signedUsdtTransaction.txID) }
+    return { status: 'success', txid: response.txid, amount: state.usdt }
   }
   catch (error) {
     if (!submitted)
       return { status: 'rejected', error }
-    // Same rule as the Send flow: only a 4xx (not 409) proves nothing was broadcast.
-    const code = isAxiosError(error) ? error.response?.status : undefined
-    return code !== undefined && code >= 400 && code < 500 && code !== 409
+    // Same rules as Send (spec 009): the envelope's verdict, else only a
+    // 4xx other than 409 proves nothing was broadcast. ALREADY_BROADCAST
+    // cannot happen here (the relay is the only broadcaster of a check key).
+    const outcome = classifyDispatchedError(error)
+    return outcome.status === 'rejected'
       ? { status: 'rejected', error }
       : { status: 'indeterminate', error }
   }

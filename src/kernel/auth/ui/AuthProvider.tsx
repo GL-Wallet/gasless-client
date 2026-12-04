@@ -4,13 +4,15 @@ import type { AuthParams, AuthPromiseCallback } from '../model/types'
 import { ROUTES } from '@/shared/constants/routes'
 
 import { useEffectOnce } from '@/shared/hooks/useEffectOnce'
-import { md5 } from 'js-md5'
+import i18n from '@/shared/lib/i18n'
 
+import { md5 } from 'js-md5'
 import { useCallback, useMemo, useRef } from 'react'
+import toast from 'react-hot-toast'
 import { navigate } from 'wouter/use-browser-location'
 import { authContext } from '../model/auth-context'
 import { useAuthStore } from '../model/store'
-import { getHashedPasscodeFromStorage } from '../utils/getHashedPasscodeFromStorage'
+import { readStoredPasscode } from '../utils/readStoredPasscode'
 import { saveHashedPasscodeToStorage } from '../utils/savePasscodeHash'
 
 const actions = ['setup', 'startup', 'required', 'update'].map(
@@ -20,11 +22,10 @@ const actions = ['setup', 'startup', 'required', 'update'].map(
 export function AuthProvider({ children }: PropsWithChildren) {
   const setAuthStore = useAuthStore(store => store.set)
 
-  const { passcode, passcodeHash, requiresSetup, isAuthenticated, resetStore }
+  const { passcode, passcodeHash, isAuthenticated, resetStore }
     = useAuthStore(store => ({
       passcode: store.passcode,
       passcodeHash: store.hashedPasscode,
-      requiresSetup: store.requiresSetup,
       isAuthenticated: store.isAuthenticated,
       resetStore: store.resetStore,
     }))
@@ -33,9 +34,20 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const authConfigRef = useRef<AuthParams>({})
   const returnPathRef = useRef<string>(location.pathname)
 
+  // Settles once the first stored-passcode read ended (found, none or unreadable).
+  const firstRead = useRef<{ promise: Promise<void>, resolve: () => void }>()
+  if (!firstRead.current) {
+    let resolve!: () => void
+    const promise = new Promise<void>((r) => {
+      resolve = r
+    })
+    firstRead.current = { promise, resolve }
+  }
+
   const authenticate = useCallback(
     ({ actionType = 'request', redirectTo }: AuthParams = {}) => {
-      const targetPath = `/passcode-${requiresSetup ? 'setup' : actionType}`
+      const read = useAuthStore.getState().passcodeRead
+      const targetPath = `/passcode-${read === 'none' ? 'setup' : actionType}`
 
       returnPathRef.current = location.pathname
       authConfigRef.current = { redirectTo }
@@ -44,18 +56,40 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
       return new Promise<string>((resolve) => {
         authPromiseRef.current = resolve
+        // Asked before the read ended: the unlock screen waits (pad disabled);
+        // a user with no passcode at all moves on to setup once it is known.
+        if (read === 'pending') {
+          void firstRead.current!.promise.then(() => {
+            if (authPromiseRef.current === resolve && useAuthStore.getState().passcodeRead === 'none' && location.pathname === targetPath)
+              navigate('/passcode-setup', { replace: true })
+          })
+        }
       })
     },
-    [requiresSetup],
+    [],
   )
 
   const handlePasscodeSuccess = useCallback(
-    (enteredPasscode: string) => {
-      saveHashedPasscodeToStorage(enteredPasscode)
+    async (enteredPasscode: string) => {
+      // Setup writes a new hash. Never over an existing one (the phrase is
+      // encrypted under it): read again, strictly, right before writing.
+      if (location.pathname === '/passcode-setup') {
+        const existing = await readStoredPasscode()
+        if (existing.state !== 'none') {
+          setAuthStore(existing.state === 'found'
+            ? { passcodeRead: 'found', requiresSetup: false, hashedPasscode: existing.hash }
+            : { passcodeRead: 'unreadable', requiresSetup: false, hashedPasscode: null })
+          toast(i18n.t('auth.setup.exists', 'This account already has a passcode. Enter it to continue.'))
+          navigate('/passcode-request', { replace: true })
+          return
+        }
+      }
+      await saveHashedPasscodeToStorage(enteredPasscode)
 
       try {
         setAuthStore({
           requiresSetup: false,
+          passcodeRead: 'found',
           isAuthenticated: true,
           passcode: enteredPasscode,
           // Keep the in-memory hash in step with storage, or a freshly set
@@ -80,21 +114,22 @@ export function AuthProvider({ children }: PropsWithChildren) {
   )
 
   const initializePasscode = useCallback(async () => {
-    try {
-      const hashedPasscode = await getHashedPasscodeFromStorage()
-
-      if (hashedPasscode) {
-        setAuthStore({ hashedPasscode, requiresSetup: false })
-      }
-      else {
-        setAuthStore({ requiresSetup: true })
-      }
-    }
-    catch (error) {
-      console.error('Error fetching passcode:', error)
-      setAuthStore({ requiresSetup: true })
-    }
+    const stored = await readStoredPasscode()
+    if (stored.state === 'found')
+      setAuthStore({ hashedPasscode: stored.hash, requiresSetup: false, passcodeRead: 'found' })
+    else if (stored.state === 'none')
+      setAuthStore({ requiresSetup: true, passcodeRead: 'none' })
+    // Unreadable: never offer passcode setup, which would overwrite a hash that
+    // may exist. The unlock screen offers Retry (retryPasscodeRead).
+    else
+      setAuthStore({ requiresSetup: false, hashedPasscode: null, passcodeRead: 'unreadable' })
+    firstRead.current!.resolve()
   }, [setAuthStore])
+
+  const retryPasscodeRead = useCallback(async () => {
+    setAuthStore({ passcodeRead: 'pending' })
+    await initializePasscode()
+  }, [initializePasscode, setAuthStore])
 
   useEffectOnce(initializePasscode)
 
@@ -106,6 +141,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       authenticated: isAuthenticated,
       _passcodeHash: passcodeHash,
       _onPasscodeSuccess: handlePasscodeSuccess,
+      _retryPasscodeRead: retryPasscodeRead,
     }),
     [
       authenticate,
@@ -114,6 +150,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       isAuthenticated,
       passcodeHash,
       handlePasscodeSuccess,
+      retryPasscodeRead,
     ],
   )
 

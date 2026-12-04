@@ -1,3 +1,5 @@
+import { amountNumberToUnits } from './amount'
+
 // Requests this device already paid, or may have paid (unknown outcome), so the
 // same pay_<id> link cannot be paid twice by accident, even in a new session.
 // Device-local: the backend has no paid status per request yet (spec 016 follow-up).
@@ -45,9 +47,13 @@ export function rememberPaidRequest(id: string, record: PaidRecord) {
   }
 }
 
-/** A request amount the app can pay: finite, positive, at most 6 decimals. */
+/**
+ * A request amount the app can pay: a positive whole number of base units
+ * (at most 6 decimals, exact; 0.1 + 0.2 is refused), within 9 integer digits.
+ */
 export function isPayableAmount(amount: unknown): amount is number {
-  return typeof amount === 'number' && Number.isFinite(amount) && amount > 0 && Math.abs(Math.round(amount * 1e6) - amount * 1e6) < 1e-6
+  const units = amountNumberToUnits(amount)
+  return units !== null && units > 0
 }
 
 export function isExpired(request: { expired: boolean, expiresAt?: string }) {

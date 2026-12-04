@@ -3,7 +3,7 @@ import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Button, Subheadline } from '@telegram-apps/telegram-ui'
 import { useId } from 'react'
-import { normalizeAmountInput } from '../../model/amount'
+import { normalizeTypedAmount } from '../../model/amount'
 
 /**
  * Amount as the hero (Walt keypad screen): a big centred number with the token
@@ -45,7 +45,7 @@ export function AmountField({ value, onChange, token = 'USDT', label, hint, erro
           placeholder="0"
           value={value}
           onChange={(e) => {
-            const next = normalizeAmountInput(e.target.value)
+            const next = normalizeTypedAmount(e.target.value)
             if (next !== null)
               onChange(next)
           }}

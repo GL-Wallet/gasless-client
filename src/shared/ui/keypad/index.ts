@@ -1,3 +1,4 @@
+export { keypadKeyFromKeyboard } from './keyboard'
 export { Keypad } from './Keypad'
 export type { KeypadDigit, KeypadExtraKey, KeypadKey, KeypadProps } from './Keypad'
 export { PinDots } from './PinDots'

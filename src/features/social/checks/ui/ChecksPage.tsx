@@ -278,6 +278,10 @@ function CheckDetail({ check, onDone }: { check: StoredCheck, onDone: () => void
       return
     useChecksNotice.getState().setBusy(check.address, true)
     const outcome = await sweepCheck({ checkKey: key, to: wallet.address, userId: user.id, allowTrxOnly: true })
+    if (outcome.status === 'busy') {
+      useChecksNotice.getState().setBusy(check.address, false)
+      return
+    }
     if (outcome.status === 'success') {
       await updateCheck(check.address, { status: 'reclaimed' })
       hapticNotify('success')

@@ -16,6 +16,7 @@ import {
   SOLIDITY_NODE,
   USDT_CONTRACT_ADDRESS,
 } from '../config'
+import { tronProvider } from '../http'
 import { usdtAbi } from '../usdt-abi'
 import { createReadOnlyTronWeb } from './builders'
 import { getTrxBalance } from './queries'
@@ -26,9 +27,9 @@ function createTronWebInstance(privateKey?: PrivateKey, address?: WalletAddress)
   if (!privateKey)
     return createReadOnlyTronWeb(address)
   return new TronWeb({
-    fullHost: FULL_NODE,
-    solidityNode: SOLIDITY_NODE,
-    eventServer: EVENT_SERVER,
+    fullNode: tronProvider(FULL_NODE),
+    solidityNode: tronProvider(SOLIDITY_NODE),
+    eventServer: tronProvider(EVENT_SERVER),
     privateKey,
     headers: {
       'TRON-PRO-API-KEY': import.meta.env.VITE_TRONGRID_API_KEY,
