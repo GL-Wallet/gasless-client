@@ -652,8 +652,8 @@
       "buy": "Buy USDT",
       "buySub": "On an exchange or P2P, then withdraw here",
       "request": "Request via link",
-      "requestSub": "Ask a friend: amount and note in one link, paid in two taps",
-      "requestBadge": "Easiest",
+      "requestSub": "Send a link: they pay in one tap",
+      "requestBadge": "New",
       "buySoonSub": "Coming soon · get USDT another way for now"
     },
     "friend": {
@@ -1998,7 +1998,9 @@
       "openAmountContinue": "Continue",
       "changeAmount": "Change amount",
       "expiredHint": "Nothing was paid. Ask for a new link if you still want to pay.",
-      "openAmountMin": "At least 0.01 USDT"
+      "openAmountMin": "At least 0.01 USDT",
+      "topUp": "Top up",
+      "exchangeTrx": "Exchange TRX"
     },
     "receipt": {
       "back": "Back to the payment",

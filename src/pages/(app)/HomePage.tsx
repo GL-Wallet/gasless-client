@@ -25,8 +25,13 @@ const PULL_THRESHOLD = 64
 
 /** Home, Telegram Wallet style (spec 005), on the sprint1 balance logic. */
 export function HomePage() {
+  // A payment request link opens its checkout straight after the passcode: Home does not paint first.
+  const openingPayRequest = useStartAction()
+  return openingPayRequest ? null : <HomeScreen />
+}
+
+function HomeScreen() {
   const wallet = useWallet()
-  useStartAction()
   const fetchWalletBalances = useWalletStore(
     store => store.fetchWalletBalances,
   )

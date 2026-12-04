@@ -1,13 +1,13 @@
 import { FLAGS } from '@/shared/config/flags'
-import { prefersReducedMotion, SPRING } from '@/shared/lib/motion'
+import { navigateForward, SPRING } from '@/shared/lib/motion'
 import { hapticImpact, hapticNotify } from '@/shared/lib/telegram'
 import { Button, Headline, IconButton, Subheadline } from '@telegram-apps/telegram-ui'
 import { X } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef } from 'react'
-import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useIncomingRequestStore } from '../model/incoming-request'
+import { payRequestPath } from '../model/start-route'
 import { PersonAvatar } from './kit/PersonAvatar'
 import { PaySheet } from './PayRequestCheckout'
 import './social.css'
@@ -21,7 +21,6 @@ export function IncomingRequestBanner() {
   const { t, i18n } = useTranslation()
   const pending = useIncomingRequestStore(s => s.request)
   const sheetId = useIncomingRequestStore(s => s.sheetId)
-  const openSheet = useIncomingRequestStore(s => s.openSheet)
   const dismiss = useIncomingRequestStore(s => s.dismiss)
   // The banner steps aside while its sheet is open.
   const request = sheetId ? null : pending
@@ -37,22 +36,9 @@ export function IncomingRequestBanner() {
 
   const pay = (id: string) => {
     hapticImpact('light')
-    // Shared-element morph from the banner card into the sheet card (social.css).
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
-    if (doc.startViewTransition && !prefersReducedMotion() && card.current) {
-      // Only one element may carry the name per snapshot: the banner before, the sheet card after.
-      const el = card.current
-      el.style.setProperty('view-transition-name', 'pay-request')
-      doc.startViewTransition(() => {
-        el.style.removeProperty('view-transition-name')
-        // The view transition snapshots the new state synchronously, so the sheet must render inside the callback.
-        // eslint-disable-next-line react-dom/no-flush-sync
-        flushSync(() => openSheet(id))
-      })
-    }
-    else {
-      openSheet(id)
-    }
+    // The full-page checkout (Back returns here).
+    dismiss()
+    navigateForward(payRequestPath(id))
   }
 
   const amount = request && (request.amount === null
