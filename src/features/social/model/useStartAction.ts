@@ -55,7 +55,14 @@ export function useStartAction() {
         return
       }
       socialApi.getRequest(action.requestId)
-        .then(request => useIncomingRequestStore.getState().show(request))
+        .then((request) => {
+          // Expired: the server hides who asked and where to pay; there is nothing to offer.
+          if (request.expired || request.address === null) {
+            toast(t('social.pay.expired', 'This request has expired'))
+            return
+          }
+          useIncomingRequestStore.getState().show(request)
+        })
         .catch(() => toast.error(t('social.request.notFound', 'Payment request not found. Ask for a new link.')))
     }
   }, [t])

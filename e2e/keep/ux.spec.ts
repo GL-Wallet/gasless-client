@@ -57,13 +57,16 @@ test('U8: Receive copies the address with a toast and toggles the QR', async ({ 
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await openScenario(page, 'funded', 'light')
   await enterPin(page)
-  await page.goto('/receive?scenario=funded&panel=0&method=exchange')
+  // The address screen ("From another wallet"; the exchange guide has its own Copy and no QR).
+  await page.goto('/receive?scenario=funded&panel=0&method=wallet')
   await page.getByRole('button', { name: /copy/i }).first().click()
   await expect(page.getByText(/Address copied|Copied/).first()).toBeVisible()
-  await page.getByRole('button', { name: 'Show QR code' }).click()
+  // From a wallet the QR starts open.
   await expect(page.getByLabel('QR code of your address')).toBeVisible()
   await page.getByRole('button', { name: 'Hide QR code' }).click()
   await expect(page.getByLabel('QR code of your address')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Show QR code' }).click()
+  await expect(page.getByLabel('QR code of your address')).toBeVisible()
 })
 
 test('U9: the exchange amount takes digits only; typed or pasted letters never show', async ({ page }) => {

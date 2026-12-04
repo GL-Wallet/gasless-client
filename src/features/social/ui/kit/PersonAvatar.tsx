@@ -9,8 +9,10 @@ import { cn } from '@/shared/lib/utils'
 export function PersonAvatar({ address, name, size = 40 }: { address: string, name?: string | null, size?: 40 | 48 | 72 | 88 }) {
   let h = 0
   for (const ch of address) h = (h * 31 + ch.charCodeAt(0)) % 360
-  const initials = name?.trim()
-    ? name.trim().split(/\s+/).slice(0, 2).map(w => [...w][0]).join('').toUpperCase()
+  // "@alex_m" shows "A", not "@".
+  const clean = name?.trim().replace(/^@/, '')
+  const initials = clean
+    ? clean.split(/\s+/).slice(0, 2).map(w => [...w][0]).join('').toUpperCase()
     : address.slice(1, 3).toUpperCase()
   return (
     <span

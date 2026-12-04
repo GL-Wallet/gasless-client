@@ -650,7 +650,11 @@
       "friendSub": "Share your address in Telegram",
       "friendRequestSub": "Send a request in Telegram",
       "buy": "Buy USDT",
-      "buySub": "On an exchange or P2P, then withdraw here"
+      "buySub": "On an exchange or P2P, then withdraw here",
+      "request": "Request via link",
+      "requestSub": "Ask a friend: amount and note in one link, paid in two taps",
+      "requestBadge": "Easiest",
+      "buySoonSub": "Coming soon · get USDT another way for now"
     },
     "friend": {
       "shareText": "Send me USDT on TRON (TRC-20) to this address:"
@@ -680,6 +684,30 @@
       "buySub": "Gasless does not sell crypto. Use an exchange you trust, such as Binance, Bybit or OKX.",
       "buyWithdraw": "Withdraw it to this address",
       "whereToBuy": "Where to buy USDT"
+    },
+    "exchange": {
+      "title": "Withdraw from an exchange",
+      "subtitle": "Four steps in your exchange app. USDT lands here about a minute after the exchange sends it.",
+      "pick": "Your exchange",
+      "other": "Other",
+      "steps": "In {{exchange}}",
+      "stepsOther": "In your exchange",
+      "chooseUsdt": "Open Withdraw and choose USDT",
+      "chooseUsdtSub": "Find Withdraw in the wallet or assets section, then pick USDT (Tether).",
+      "network": "Choose the network",
+      "networkSub": "Pick <b>{{network}}</b>. Not ERC20, BEP20 or any other.",
+      "paste": "Paste your address",
+      "minimum": "Check the minimum, then send",
+      "minimumSub": "The exchange shows its minimum withdrawal and its own fee. Send at least the minimum; the fee comes off the amount.",
+      "warnTitle": "Wrong network = lost funds",
+      "warnText": "Only USDT sent on {{network}} arrives here. USDT sent on ERC20, BEP20 or another network cannot be recovered."
+    },
+    "buy": {
+      "soonTitle": "Buying in Gasless is coming soon",
+      "soonText": "You can't pay by card here yet. Until then, get USDT one of these ways.",
+      "friendSub": "Ask a friend who has USDT to send it",
+      "exchangeSub": "Buy on Binance, Bybit or OKX, then withdraw here",
+      "soonNote": "Gasless does not sell crypto yet. Use a friend or an exchange you trust."
     }
   },
   "transaction": {
@@ -1953,7 +1981,14 @@
       "addressCopied": "Address copied",
       "requests": "{{name}} requests",
       "tronNetwork": "Tron (TRC20)",
-      "to": "To"
+      "to": "To",
+      "requestsAny": "{{name}} asks you to send USDT",
+      "openAmountLabel": "Amount to send",
+      "openAmountHint": "They did not set an amount. You choose how much.",
+      "openAmountContinue": "Continue",
+      "changeAmount": "Change amount",
+      "expiredHint": "Nothing was paid. Ask for a new link if you still want to pay.",
+      "openAmountMin": "At least 0.01 USDT"
     },
     "receipt": {
       "back": "Back to the payment",
@@ -2016,7 +2051,15 @@
       "noteAdd": "Add",
       "noteSave": "Save note",
       "readyTitle": "Request ready",
-      "readyLead": "Share the link. It opens Gasless with the amount filled in."
+      "readyLead": "Share the link. It opens Gasless with the amount filled in.",
+      "createLink": "Create link",
+      "tooSmall": "At least 0.01 USDT, or leave it empty",
+      "openHint": "Optional. Leave it empty and the payer chooses",
+      "shareTextOpen": "Please send me USDT with Gasless",
+      "anyAmount": "Any amount",
+      "copiedHintOpen": "Paste it in any chat. It opens Gasless; they choose the amount.",
+      "readyLeadOpen": "Share the link. It opens Gasless; they choose the amount.",
+      "howItWorksOpen": "The link opens Gasless with your address filled in. The payer chooses the amount and pays the network fee in TRX."
     },
     "settings": {
       "section": "Payments"
