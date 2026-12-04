@@ -1,0 +1,1200 @@
+{
+ "screen": "checks-manage",
+ "rubric": "docs/design/UI-SCORE.md",
+ "rounds": [
+  {
+   "round": 1,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 7,
+       "copy": 5,
+       "a11y": 5,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 63,
+      "top_fixes": [
+       "Android 360: list row truncates 'Waiting to be clai...' and wraps 'Dec / 4'; drop the chevron or move the date under the amount.",
+       "Check detail sheet: 'Reclaim to my wallet' is white on #2ea6ff (2.62:1) and competes with the MainButton 'New check' that stays visible under the sheet; hide/replace the MainButton with the sheet's primary action and fix contrast.",
+       "Detail sheet: the background Checks tile peeks above the grabber (clipped icon at top) and 'Holds now 10 USDT · 5.3 TRX' is unexplained; raise the sheet or dim the backdrop, and label the TRX as 'fee reserve, returns on reclaim'."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 7,
+       "copy": 6,
+       "a11y": 5,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 63,
+      "top_fixes": [
+       "Check detail sheet shows two primaries at once: in-sheet 'Reclaim to my wallet' (white on #2ea6ff, 2.62 contrast) and the 'New check' MainButton still visible under the sheet. Hide or relabel the MainButton while the sheet is open and make Reclaim the single primary with a passing label colour.",
+       "'Your checks' list only demonstrates 'Waiting to be claimed'; show claimed / reclaimed / expired rows with distinct status text and icons (not colour alone), and at 360 px Android the status truncates to 'Waiting to be clai...' and the date wraps to 'Dec / 4' — let the status wrap and keep the date on one line.",
+       "Ticket card: the QR toggle is an unlabeled icon button and the card never names the network or expiry; add a label, 'TRON' and created date on the card so a shared screenshot is self-explanatory."
+      ]
+     },
+     "score": 63
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Check detail sheet: 'Reclaim to my wallet' is white on #2ea6ff (2.62:1) and competes with the MainButton 'New check' that stays visible under the sheet; hide/replace the MainButton with the sheet's primary action and fix contrast.",
+       "Detail sheet: the background Checks tile peeks above the grabber (clipped icon at top) and 'Holds now 10 USDT · 5.3 TRX' is unexplained; raise the sheet or dim the backdrop, and label the TRX as 'fee reserve, returns on reclaim'.",
+       "Your checks list: only status color separates states; add a status chip/icon and keep date on one line (Android 360 wraps 'Dec / 4' and truncates 'Waiting to be clai...')."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Check detail sheet shows two primaries at once: in-sheet 'Reclaim to my wallet' (white on #2ea6ff, 2.62 contrast) and the 'New check' MainButton still visible under the sheet. Hide or relabel the MainButton while the sheet is open and make Reclaim the single primary with a passing label colour.",
+       "'Your checks' list only demonstrates 'Waiting to be claimed'; show claimed / reclaimed / expired rows with distinct status text and icons (not colour alone), and at 360 px Android the status truncates to 'Waiting to be clai...' and the date wraps to 'Dec / 4' — let the status wrap and keep the date on one line.",
+       "Ticket card: the QR toggle is an unlabeled icon button and the card never names the network or expiry; add a label, 'TRON' and created date on the card so a shared screenshot is self-explanatory."
+      ]
+     },
+     "score": 67
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 7,
+       "copy": 5,
+       "a11y": 5,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 63,
+      "top_fixes": [
+       "Android 360: list row truncates 'Waiting to be clai...' and wraps 'Dec / 4'; drop the chevron or move the date under the amount.",
+       "Check detail sheet: 'Reclaim to my wallet' is white on #2ea6ff (2.62:1) and competes with the MainButton 'New check' that stays visible under the sheet; hide/replace the MainButton with the sheet's primary action and fix contrast.",
+       "Detail sheet: the background Checks tile peeks above the grabber (clipped icon at top) and 'Holds now 10 USDT · 5.3 TRX' is unexplained; raise the sheet or dim the backdrop, and label the TRX as 'fee reserve, returns on reclaim'."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 7,
+       "copy": 6,
+       "a11y": 5,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 63,
+      "top_fixes": [
+       "Check detail sheet shows two primaries at once: in-sheet 'Reclaim to my wallet' (white on #2ea6ff, 2.62 contrast) and the 'New check' MainButton still visible under the sheet. Hide or relabel the MainButton while the sheet is open and make Reclaim the single primary with a passing label colour.",
+       "'Your checks' list only demonstrates 'Waiting to be claimed'; show claimed / reclaimed / expired rows with distinct status text and icons (not colour alone), and at 360 px Android the status truncates to 'Waiting to be clai...' and the date wraps to 'Dec / 4' — let the status wrap and keep the date on one line.",
+       "Ticket card: the QR toggle is an unlabeled icon button and the card never names the network or expiry; add a label, 'TRON' and created date on the card so a shared screenshot is self-explanatory."
+      ]
+     },
+     "score": 63
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Check detail sheet: 'Reclaim to my wallet' is white on #2ea6ff (2.62:1) and competes with the MainButton 'New check' that stays visible under the sheet; hide/replace the MainButton with the sheet's primary action and fix contrast.",
+       "Detail sheet: the background Checks tile peeks above the grabber (clipped icon at top) and 'Holds now 10 USDT · 5.3 TRX' is unexplained; raise the sheet or dim the backdrop, and label the TRX as 'fee reserve, returns on reclaim'.",
+       "Your checks list: only status color separates states; add a status chip/icon and keep date on one line (Android 360 wraps 'Dec / 4' and truncates 'Waiting to be clai...')."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Check detail sheet shows two primaries at once: in-sheet 'Reclaim to my wallet' (white on #2ea6ff, 2.62 contrast) and the 'New check' MainButton still visible under the sheet. Hide or relabel the MainButton while the sheet is open and make Reclaim the single primary with a passing label colour.",
+       "'Your checks' list only demonstrates 'Waiting to be claimed'; show claimed / reclaimed / expired rows with distinct status text and icons (not colour alone), and at 360 px Android the status truncates to 'Waiting to be clai...' and the date wraps to 'Dec / 4' — let the status wrap and keep the date on one line.",
+       "Ticket card: the QR toggle is an unlabeled icon button and the card never names the network or expiry; add a label, 'TRON' and created date on the card so a shared screenshot is self-explanatory."
+      ]
+     },
+     "score": 67
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 6,
+       "a11y": 5,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 65,
+      "top_fixes": [
+       "Check detail sheet: 'Reclaim to my wallet' is white on #2ea6ff (2.62:1) and competes with the MainButton 'New check' that stays visible under the sheet; hide/replace the MainButton with the sheet's primary action and fix contrast.",
+       "Detail sheet: the background Checks tile peeks above the grabber (clipped icon at top) and 'Holds now 10 USDT · 5.3 TRX' is unexplained; raise the sheet or dim the backdrop, and label the TRX as 'fee reserve, returns on reclaim'.",
+       "Your checks list: only status color separates states; add a status chip/icon and keep date on one line (Android 360 wraps 'Dec / 4' and truncates 'Waiting to be clai...')."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Check detail sheet shows two primaries at once: in-sheet 'Reclaim to my wallet' (white on #2ea6ff, 2.62 contrast) and the 'New check' MainButton still visible under the sheet. Hide or relabel the MainButton while the sheet is open and make Reclaim the single primary with a passing label colour.",
+       "'Your checks' list only demonstrates 'Waiting to be claimed'; show claimed / reclaimed / expired rows with distinct status text and icons (not colour alone), and at 360 px Android the status truncates to 'Waiting to be clai...' and the date wraps to 'Dec / 4' — let the status wrap and keep the date on one line.",
+       "Ticket card: the QR toggle is an unlabeled icon button and the card never names the network or expiry; add a label, 'TRON' and created date on the card so a shared screenshot is self-explanatory."
+      ]
+     },
+     "score": 65
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Check detail sheet: 'Reclaim to my wallet' is white on #2ea6ff (2.62:1) and competes with the MainButton 'New check' that stays visible under the sheet; hide/replace the MainButton with the sheet's primary action and fix contrast.",
+       "Detail sheet: the background Checks tile peeks above the grabber (clipped icon at top) and 'Holds now 10 USDT · 5.3 TRX' is unexplained; raise the sheet or dim the backdrop, and label the TRX as 'fee reserve, returns on reclaim'.",
+       "Your checks list: only status color separates states; add a status chip/icon and keep date on one line (Android 360 wraps 'Dec / 4' and truncates 'Waiting to be clai...')."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Check detail sheet shows two primaries at once: in-sheet 'Reclaim to my wallet' (white on #2ea6ff, 2.62 contrast) and the 'New check' MainButton still visible under the sheet. Hide or relabel the MainButton while the sheet is open and make Reclaim the single primary with a passing label colour.",
+       "'Your checks' list only demonstrates 'Waiting to be claimed'; show claimed / reclaimed / expired rows with distinct status text and icons (not colour alone), and at 360 px Android the status truncates to 'Waiting to be clai...' and the date wraps to 'Dec / 4' — let the status wrap and keep the date on one line.",
+       "Ticket card: the QR toggle is an unlabeled icon button and the card never names the network or expiry; add a label, 'TRON' and created date on the card so a shared screenshot is self-explanatory."
+      ]
+     },
+     "score": 67
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 6,
+       "a11y": 5,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 65,
+      "top_fixes": [
+       "Check detail sheet: 'Reclaim to my wallet' is white on #2ea6ff (2.62:1) and competes with the MainButton 'New check' that stays visible under the sheet; hide/replace the MainButton with the sheet's primary action and fix contrast.",
+       "Detail sheet: the background Checks tile peeks above the grabber (clipped icon at top) and 'Holds now 10 USDT · 5.3 TRX' is unexplained; raise the sheet or dim the backdrop, and label the TRX as 'fee reserve, returns on reclaim'.",
+       "Your checks list: only status color separates states; add a status chip/icon and keep date on one line (Android 360 wraps 'Dec / 4' and truncates 'Waiting to be clai...')."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Check detail sheet shows two primaries at once: in-sheet 'Reclaim to my wallet' (white on #2ea6ff, 2.62 contrast) and the 'New check' MainButton still visible under the sheet. Hide or relabel the MainButton while the sheet is open and make Reclaim the single primary with a passing label colour.",
+       "'Your checks' list only demonstrates 'Waiting to be claimed'; show claimed / reclaimed / expired rows with distinct status text and icons (not colour alone), and at 360 px Android the status truncates to 'Waiting to be clai...' and the date wraps to 'Dec / 4' — let the status wrap and keep the date on one line.",
+       "Ticket card: the QR toggle is an unlabeled icon button and the card never names the network or expiry; add a label, 'TRON' and created date on the card so a shared screenshot is self-explanatory."
+      ]
+     },
+     "score": 65
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Check detail sheet: 'Reclaim to my wallet' is white on #2ea6ff (2.62:1) and competes with the MainButton 'New check' that stays visible under the sheet; hide/replace the MainButton with the sheet's primary action and fix contrast.",
+       "Detail sheet: the background Checks tile peeks above the grabber (clipped icon at top) and 'Holds now 10 USDT · 5.3 TRX' is unexplained; raise the sheet or dim the backdrop, and label the TRX as 'fee reserve, returns on reclaim'.",
+       "Your checks list: only status color separates states; add a status chip/icon and keep date on one line (Android 360 wraps 'Dec / 4' and truncates 'Waiting to be clai...')."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Check detail sheet shows two primaries at once: in-sheet 'Reclaim to my wallet' (white on #2ea6ff, 2.62 contrast) and the 'New check' MainButton still visible under the sheet. Hide or relabel the MainButton while the sheet is open and make Reclaim the single primary with a passing label colour.",
+       "'Your checks' list only demonstrates 'Waiting to be claimed'; show claimed / reclaimed / expired rows with distinct status text and icons (not colour alone), and at 360 px Android the status truncates to 'Waiting to be clai...' and the date wraps to 'Dec / 4' — let the status wrap and keep the date on one line.",
+       "Ticket card: the QR toggle is an unlabeled icon button and the card never names the network or expiry; add a label, 'TRON' and created date on the card so a shared screenshot is self-explanatory."
+      ]
+     },
+     "score": 67
+    }
+   },
+   "min": 63
+  },
+  {
+   "round": 2,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 9,
+       "spacing": 6,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 78,
+      "top_fixes": [
+       "Check created screen has no success headline - it opens straight into the ticket; add 'Check created' / 'Send it to one person' above the ticket and use the empty lower half (QR shown by default as in ref-18).",
+       "Detail sheet: 'Holds now 10 USDT · 5.3 TRX' is unclear; label it 'Reclaim returns 10 USDT + 5.3 TRX'. On 360 the sheet's 'Check' title collides with the 'Checks' header behind it, and on Android 360 the list row wraps to 'Dec / 4' and 'Waiting to be / claimed'.",
+       "Ticket caption text ('Gasless check', 'Claim it into any Gasless wallet') is ~12px on a tinted panel; raise to Subheadline. 'Your checks' list mixes the 'Claim a check' action into the list; move it to its own section and show the other statuses (claimed, reclaimed)."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 77,
+      "top_fixes": [
+       "Check detail sheet at 360 px: the sheet starts right under the page title, so 'Checks' (page) and 'Check' (sheet) collide, and the page behind has no scrim; dim the page and open the sheet lower or full height. On Android the sheet has no title.",
+       "'Your checks' list at Android 360: the row wraps 'Dec / 4' and 'Waiting to be / claimed' onto two lines each; put the date in the subtitle ('Waiting · Dec 4') and keep the after-slot to the chevron. Also show at least claimed and reclaimed rows so status colour vs text can be judged.",
+       "Created check: the screen ends at the warning with ~350 px of empty space and no way back to 'Your checks'; add a secondary 'Done' / 'See my checks' and, in dark, use a theme-tinted ticket top instead of the slate blue that clashes with Telegram dark."
+      ]
+     },
+     "score": 77
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Check created screen has no success headline - it opens straight into the ticket; add 'Check created' / 'Send it to one person' above the ticket and use the empty lower half (QR shown by default as in ref-18).",
+       "Detail sheet: 'Holds now 10 USDT · 5.3 TRX' is unclear; label it 'Reclaim returns 10 USDT + 5.3 TRX'. On 360 the sheet's 'Check' title collides with the 'Checks' header behind it, and on Android 360 the list row wraps to 'Dec / 4' and 'Waiting to be / claimed'.",
+       "Ticket caption text ('Gasless check', 'Claim it into any Gasless wallet') is ~12px on a tinted panel; raise to Subheadline. 'Your checks' list mixes the 'Claim a check' action into the list; move it to its own section and show the other statuses (claimed, reclaimed)."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Check detail sheet at 360 px: the sheet starts right under the page title, so 'Checks' (page) and 'Check' (sheet) collide, and the page behind has no scrim; dim the page and open the sheet lower or full height. On Android the sheet has no title.",
+       "'Your checks' list at Android 360: the row wraps 'Dec / 4' and 'Waiting to be / claimed' onto two lines each; put the date in the subtitle ('Waiting · Dec 4') and keep the after-slot to the chevron. Also show at least claimed and reclaimed rows so status colour vs text can be judged.",
+       "Created check: the screen ends at the warning with ~350 px of empty space and no way back to 'Your checks'; add a secondary 'Done' / 'See my checks' and, in dark, use a theme-tinted ticket top instead of the slate blue that clashes with Telegram dark."
+      ]
+     },
+     "score": 80
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 9,
+       "spacing": 6,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 78,
+      "top_fixes": [
+       "Check created screen has no success headline - it opens straight into the ticket; add 'Check created' / 'Send it to one person' above the ticket and use the empty lower half (QR shown by default as in ref-18).",
+       "Detail sheet: 'Holds now 10 USDT · 5.3 TRX' is unclear; label it 'Reclaim returns 10 USDT + 5.3 TRX'. On 360 the sheet's 'Check' title collides with the 'Checks' header behind it, and on Android 360 the list row wraps to 'Dec / 4' and 'Waiting to be / claimed'.",
+       "Ticket caption text ('Gasless check', 'Claim it into any Gasless wallet') is ~12px on a tinted panel; raise to Subheadline. 'Your checks' list mixes the 'Claim a check' action into the list; move it to its own section and show the other statuses (claimed, reclaimed)."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 77,
+      "top_fixes": [
+       "Check detail sheet at 360 px: the sheet starts right under the page title, so 'Checks' (page) and 'Check' (sheet) collide, and the page behind has no scrim; dim the page and open the sheet lower or full height. On Android the sheet has no title.",
+       "'Your checks' list at Android 360: the row wraps 'Dec / 4' and 'Waiting to be / claimed' onto two lines each; put the date in the subtitle ('Waiting · Dec 4') and keep the after-slot to the chevron. Also show at least claimed and reclaimed rows so status colour vs text can be judged.",
+       "Created check: the screen ends at the warning with ~350 px of empty space and no way back to 'Your checks'; add a secondary 'Done' / 'See my checks' and, in dark, use a theme-tinted ticket top instead of the slate blue that clashes with Telegram dark."
+      ]
+     },
+     "score": 77
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Check created screen has no success headline - it opens straight into the ticket; add 'Check created' / 'Send it to one person' above the ticket and use the empty lower half (QR shown by default as in ref-18).",
+       "Detail sheet: 'Holds now 10 USDT · 5.3 TRX' is unclear; label it 'Reclaim returns 10 USDT + 5.3 TRX'. On 360 the sheet's 'Check' title collides with the 'Checks' header behind it, and on Android 360 the list row wraps to 'Dec / 4' and 'Waiting to be / claimed'.",
+       "Ticket caption text ('Gasless check', 'Claim it into any Gasless wallet') is ~12px on a tinted panel; raise to Subheadline. 'Your checks' list mixes the 'Claim a check' action into the list; move it to its own section and show the other statuses (claimed, reclaimed)."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Check detail sheet at 360 px: the sheet starts right under the page title, so 'Checks' (page) and 'Check' (sheet) collide, and the page behind has no scrim; dim the page and open the sheet lower or full height. On Android the sheet has no title.",
+       "'Your checks' list at Android 360: the row wraps 'Dec / 4' and 'Waiting to be / claimed' onto two lines each; put the date in the subtitle ('Waiting · Dec 4') and keep the after-slot to the chevron. Also show at least claimed and reclaimed rows so status colour vs text can be judged.",
+       "Created check: the screen ends at the warning with ~350 px of empty space and no way back to 'Your checks'; add a secondary 'Done' / 'See my checks' and, in dark, use a theme-tinted ticket top instead of the slate blue that clashes with Telegram dark."
+      ]
+     },
+     "score": 81
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Check created screen has no success headline - it opens straight into the ticket; add 'Check created' / 'Send it to one person' above the ticket and use the empty lower half (QR shown by default as in ref-18).",
+       "Detail sheet: 'Holds now 10 USDT · 5.3 TRX' is unclear; label it 'Reclaim returns 10 USDT + 5.3 TRX'. On 360 the sheet's 'Check' title collides with the 'Checks' header behind it, and on Android 360 the list row wraps to 'Dec / 4' and 'Waiting to be / claimed'.",
+       "Ticket caption text ('Gasless check', 'Claim it into any Gasless wallet') is ~12px on a tinted panel; raise to Subheadline. 'Your checks' list mixes the 'Claim a check' action into the list; move it to its own section and show the other statuses (claimed, reclaimed)."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Check detail sheet at 360 px: the sheet starts right under the page title, so 'Checks' (page) and 'Check' (sheet) collide, and the page behind has no scrim; dim the page and open the sheet lower or full height. On Android the sheet has no title.",
+       "'Your checks' list at Android 360: the row wraps 'Dec / 4' and 'Waiting to be / claimed' onto two lines each; put the date in the subtitle ('Waiting · Dec 4') and keep the after-slot to the chevron. Also show at least claimed and reclaimed rows so status colour vs text can be judged.",
+       "Created check: the screen ends at the warning with ~350 px of empty space and no way back to 'Your checks'; add a secondary 'Done' / 'See my checks' and, in dark, use a theme-tinted ticket top instead of the slate blue that clashes with Telegram dark."
+      ]
+     },
+     "score": 80
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Check created screen has no success headline - it opens straight into the ticket; add 'Check created' / 'Send it to one person' above the ticket and use the empty lower half (QR shown by default as in ref-18).",
+       "Detail sheet: 'Holds now 10 USDT · 5.3 TRX' is unclear; label it 'Reclaim returns 10 USDT + 5.3 TRX'. On 360 the sheet's 'Check' title collides with the 'Checks' header behind it, and on Android 360 the list row wraps to 'Dec / 4' and 'Waiting to be / claimed'.",
+       "Ticket caption text ('Gasless check', 'Claim it into any Gasless wallet') is ~12px on a tinted panel; raise to Subheadline. 'Your checks' list mixes the 'Claim a check' action into the list; move it to its own section and show the other statuses (claimed, reclaimed)."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Check detail sheet at 360 px: the sheet starts right under the page title, so 'Checks' (page) and 'Check' (sheet) collide, and the page behind has no scrim; dim the page and open the sheet lower or full height. On Android the sheet has no title.",
+       "'Your checks' list at Android 360: the row wraps 'Dec / 4' and 'Waiting to be / claimed' onto two lines each; put the date in the subtitle ('Waiting · Dec 4') and keep the after-slot to the chevron. Also show at least claimed and reclaimed rows so status colour vs text can be judged.",
+       "Created check: the screen ends at the warning with ~350 px of empty space and no way back to 'Your checks'; add a secondary 'Done' / 'See my checks' and, in dark, use a theme-tinted ticket top instead of the slate blue that clashes with Telegram dark."
+      ]
+     },
+     "score": 81
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Check created screen has no success headline - it opens straight into the ticket; add 'Check created' / 'Send it to one person' above the ticket and use the empty lower half (QR shown by default as in ref-18).",
+       "Detail sheet: 'Holds now 10 USDT · 5.3 TRX' is unclear; label it 'Reclaim returns 10 USDT + 5.3 TRX'. On 360 the sheet's 'Check' title collides with the 'Checks' header behind it, and on Android 360 the list row wraps to 'Dec / 4' and 'Waiting to be / claimed'.",
+       "Ticket caption text ('Gasless check', 'Claim it into any Gasless wallet') is ~12px on a tinted panel; raise to Subheadline. 'Your checks' list mixes the 'Claim a check' action into the list; move it to its own section and show the other statuses (claimed, reclaimed)."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Check detail sheet at 360 px: the sheet starts right under the page title, so 'Checks' (page) and 'Check' (sheet) collide, and the page behind has no scrim; dim the page and open the sheet lower or full height. On Android the sheet has no title.",
+       "'Your checks' list at Android 360: the row wraps 'Dec / 4' and 'Waiting to be / claimed' onto two lines each; put the date in the subtitle ('Waiting · Dec 4') and keep the after-slot to the chevron. Also show at least claimed and reclaimed rows so status colour vs text can be judged.",
+       "Created check: the screen ends at the warning with ~350 px of empty space and no way back to 'Your checks'; add a secondary 'Done' / 'See my checks' and, in dark, use a theme-tinted ticket top instead of the slate blue that clashes with Telegram dark."
+      ]
+     },
+     "score": 80
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Check created screen has no success headline - it opens straight into the ticket; add 'Check created' / 'Send it to one person' above the ticket and use the empty lower half (QR shown by default as in ref-18).",
+       "Detail sheet: 'Holds now 10 USDT · 5.3 TRX' is unclear; label it 'Reclaim returns 10 USDT + 5.3 TRX'. On 360 the sheet's 'Check' title collides with the 'Checks' header behind it, and on Android 360 the list row wraps to 'Dec / 4' and 'Waiting to be / claimed'.",
+       "Ticket caption text ('Gasless check', 'Claim it into any Gasless wallet') is ~12px on a tinted panel; raise to Subheadline. 'Your checks' list mixes the 'Claim a check' action into the list; move it to its own section and show the other statuses (claimed, reclaimed)."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Check detail sheet at 360 px: the sheet starts right under the page title, so 'Checks' (page) and 'Check' (sheet) collide, and the page behind has no scrim; dim the page and open the sheet lower or full height. On Android the sheet has no title.",
+       "'Your checks' list at Android 360: the row wraps 'Dec / 4' and 'Waiting to be / claimed' onto two lines each; put the date in the subtitle ('Waiting · Dec 4') and keep the after-slot to the chevron. Also show at least claimed and reclaimed rows so status colour vs text can be judged.",
+       "Created check: the screen ends at the warning with ~350 px of empty space and no way back to 'Your checks'; add a secondary 'Done' / 'See my checks' and, in dark, use a theme-tinted ticket top instead of the slate blue that clashes with Telegram dark."
+      ]
+     },
+     "score": 82
+    }
+   },
+   "min": 77
+  },
+  {
+   "round": 3,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Check created with QR (Android 360): the warning card runs into the MainButton area with no bottom padding; add safe bottom padding.",
+       "Your checks (Android 360): 'Waiting to be / claimed' wraps under the date; restructure the cell.",
+       "Check detail (Android): add the 'Check' sheet title; give the QR toggle a selected state."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "Stop the 2-line status wrap in the 'Your checks' row.",
+       "Add the detail sheet title, and demote Reclaim.",
+       "Fit the QR and the warning above the MainButton at 360."
+      ]
+     },
+     "score": 80
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Check detail (Android): add the 'Check' sheet title.",
+       "Check created: give the QR icon button a selected/'Hide QR' state and an aria-label.",
+       "Ticket (dark): use theme tokens for the slate-blue top half; reduce the detail sheet to one primary action."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 87,
+      "top_fixes": [
+       "Add the sheet title on the Android detail sheet.",
+       "Demote the Reclaim button.",
+       "Add a funded status cue on the ticket."
+      ]
+     },
+     "score": 83
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Check created with QR (Android 360): the 'This link is the money' warning runs into the MainButton divider with no bottom padding, so its last line is cut; add bottom safe padding (or a smaller QR at 360).",
+       "Your checks (Android 360): 'Waiting to be / claimed' wraps under the date; move 'Dec 4' to the subtitle or shorten the status to 'Not claimed yet'.",
+       "Check detail (Android): add the 'Check' sheet title; give the QR toggle a selected state and an aria-label."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "'Your checks' row at 360: the status 'Waiting to be claimed' wraps to 2 lines because 'Dec 4' takes the right slot; put the date in the subtitle or shorten it to 'Not claimed yet'.",
+       "Add the 'Check' title on the Android detail sheet, and demote Reclaim.",
+       "In check-created-qr the 'This link is the money' warning runs under the MainButton area at 360; shrink the QR a bit so the warning fits."
+      ]
+     },
+     "score": 80
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Check detail (Android): the sheet has no 'Check' title (iOS has one); add the ModalHeader.",
+       "Check created: give the QR icon button a selected/'Hide QR' state and an aria-label.",
+       "Check detail: reduce to one primary action and explain 'Holds now 10 USDT · 5.3 TRX'."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 87,
+      "top_fixes": [
+       "The Android check-detail sheet has no 'Check' title (iOS has one); add the ModalHeader.",
+       "Demote 'Reclaim to my wallet' so 'Send the link again' is the single primary.",
+       "Add a created or funded status cue on the 'Check created' ticket."
+      ]
+     },
+     "score": 83
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Check created: give the QR icon button a selected/'Hide QR' state and an aria-label.",
+       "Check detail: reduce to one primary action; explain 'Holds now 10 USDT · 5.3 TRX'.",
+       "Ticket (dark): use theme tokens for the slate-blue top half."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 88,
+      "top_fixes": [
+       "Add a created or funded status cue on the ticket.",
+       "Demote the Reclaim button in the detail sheet.",
+       "Clarify 'Holds now'."
+      ]
+     },
+     "score": 83
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 84,
+      "top_fixes": [
+       "Check created: give the QR icon button a selected/'Hide QR' state and an aria-label.",
+       "Check detail: reduce to one primary action; move 'View the check on Tronscan' into a cell.",
+       "Ticket (dark): the slate-blue top half is a custom colour, not a theme token; use the accent-tinted secondary background so it follows the Telegram theme."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 88,
+      "top_fixes": [
+       "Add a created or funded status cue on the 'Check created' ticket.",
+       "Demote 'Reclaim to my wallet' so the detail sheet has one primary action.",
+       "Explain the TRX in 'Holds now'. The dark slate ticket header is a custom colour, not a theme token; use a theme accent tint."
+      ]
+     },
+     "score": 84
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Check created: give the QR icon button a selected/'Hide QR' state and an aria-label.",
+       "Check detail: reduce to one primary action; move 'View the check on Tronscan' into a cell.",
+       "Check detail: explain 'Holds now 10 USDT · 5.3 TRX'; raise the ticket's 'Claim it into any Gasless wallet' caption to Subheadline."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 88,
+      "top_fixes": [
+       "Add a created or funded status cue on the ticket.",
+       "Demote the Reclaim button in the detail sheet.",
+       "Clarify 'Holds now 10 USDT · 5.3 TRX'."
+      ]
+     },
+     "score": 83
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "checks-manage",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 84,
+      "top_fixes": [
+       "Check created: the QR icon button looks the same whether the QR is hidden or shown; give it a selected state or swap it for a labelled 'Hide QR' button, with an aria-label.",
+       "Check detail sheet: three actions compete ('Reclaim to my wallet' tonal button, 'View the check on Tronscan' link, MainButton 'Send the link again'); keep the MainButton as the one primary and move Tronscan into a cell or the overflow.",
+       "Check detail: 'Holds now 10 USDT · 5.3 TRX' is unexplained; label it 'In the check' with a footnote that the TRX pays your friend's claim and comes back on reclaim. On the ticket, 'Claim it into any Gasless wallet' at ~12 px is too small; use Subheadline."
+      ]
+     },
+     "B": {
+      "screen": "checks-manage",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 88,
+      "top_fixes": [
+       "'Check created' gives no success cue or funded status (no sticker, no 'Ready, 10 USDT locked'); add a status line or a small success mark on the ticket so the user knows the money moved.",
+       "Check detail: the full-width tonal 'Reclaim to my wallet' button competes with the MainButton 'Send the link again'; make Reclaim a Cell action or a secondary text button so there is one primary.",
+       "'Holds now 10 USDT · 5.3 TRX' is unclear; say what the TRX is for ('5.3 TRX reserved for your friend's claim fee')."
+      ]
+     },
+     "score": 84
+    }
+   },
+   "min": 80
+  }
+ ]
+}
