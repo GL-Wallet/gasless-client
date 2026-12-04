@@ -20,7 +20,7 @@ test('U2: outcome unknown says "may already be sent", never "Failed"', async ({ 
   await openScenario(page, 'outcome-unknown', 'light')
   await enterPin(page)
   await page.goto(`/transaction-result/${'ab'.repeat(32)}?status=unknown&kind=transfer&token=USDT`)
-  await expect(page.getByText('Your transfer may already be sent').first()).toBeVisible()
+  await expect(page.getByText(/may already be sent/i).first()).toBeVisible()
   await expect(page.getByRole('heading', { name: /failed/i })).toHaveCount(0)
 })
 

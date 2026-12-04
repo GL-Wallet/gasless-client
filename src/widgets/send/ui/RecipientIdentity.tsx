@@ -14,7 +14,7 @@ function initials(label: string) {
  * address identicon. The hue always comes from the address, so the same
  * recipient keeps its colour with or without a name.
  */
-export function ContactAvatar({ address, label, size = 40 }: { address: string, label?: string, size?: 40 | 48 }) {
+export function ContactAvatar({ address, label, size = 40 }: { address: string, label?: string, size?: 28 | 40 | 48 }) {
   if (!label)
     return <AddressAvatar address={address} size={size} />
   let h = 0
@@ -24,7 +24,7 @@ export function ContactAvatar({ address, label, size = 40 }: { address: string, 
       aria-hidden
       className={cn(
         'flex shrink-0 items-center justify-center rounded-full font-semibold text-white',
-        size === 40 ? 'size-10 text-[15px]' : 'size-12 text-[17px]',
+        size === 28 ? 'size-7 text-caption' : size === 40 ? 'size-10 text-[15px]' : 'size-12 text-[17px]',
       )}
       // Same per-address gradient as AddressAvatar (generated, so not a token).
       style={{ background: `linear-gradient(135deg, hsl(${h} 60% 52%), hsl(${(h + 40) % 360} 65% 40%))` }}

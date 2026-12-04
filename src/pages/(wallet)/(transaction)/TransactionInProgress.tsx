@@ -1,11 +1,25 @@
 import { useSigningProgress, WalletSigningPrompt } from '@/features/wallet-actions'
-import { Spinner } from '@telegram-apps/telegram-ui'
+import { shortAddress, useSendDraft } from '@/features/wallet-actions/transfer'
+import { ResultHero, ResultSteps } from '@/shared/ui/result-hero'
 import { useTranslation } from 'react-i18next'
+import { useSendSteps } from './send-steps'
 
+/**
+ * Between the passcode and the relay's answer. It is the result page's
+ * "Sending…" state with the same geometry (Walt never leaves the screen blank
+ * while it works), so the hand-over to the result page does not move a pixel.
+ * A Send reads what is being sent from the draft, which the flow keeps on this
+ * route; an exchange has no draft and shows the plain title.
+ */
 export function TransactionInProgress() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   // A connected wallet has a prompt open: show what to approve instead (spec 015).
   const waitingForWallet = useSigningProgress(s => !!s.request)
+  const draft = useSendDraft()
+  const steps = useSendSteps('signing')
+  const isSend = !!draft.amount && !!draft.input
+  const name = draft.label || (draft.username ? `@${draft.username}` : undefined)
+  const to = name ? `${name} · ${shortAddress(draft.input)}` : shortAddress(draft.input)
 
   if (waitingForWallet) {
     return (
@@ -16,10 +30,21 @@ export function TransactionInProgress() {
   }
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 py-6 text-center" aria-live="polite">
-      <Spinner size="l" />
-      <h1 className="text-title3 text-ds-text">{t('transaction.progress.title')}</h1>
-      <p className="max-w-80 text-subhead text-ds-text-secondary">{t('transaction.progress.description')}</p>
+    <div className="flex w-full flex-1 flex-col items-center gap-6 pb-6 pt-[84px]">
+      <ResultHero
+        live
+        tone="pending"
+        title={isSend
+          ? t('send.result.title.sending', 'Sending…')
+          : t('transaction.outcome.submitted.exchange.title', 'Exchanging…')}
+        amount={isSend
+          ? `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(Number(draft.amount))} ${draft.token}`
+          : undefined}
+        detail={isSend
+          ? t('send.result.sendingTo', { defaultValue: 'Sending to {{name}}', name: to })
+          : t('send.pending.description', 'Waiting for the TRON network. Don’t close the app.')}
+      />
+      {isSend && <ResultSteps steps={steps} />}
     </div>
   )
 }

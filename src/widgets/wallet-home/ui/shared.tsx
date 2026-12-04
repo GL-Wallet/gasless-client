@@ -63,7 +63,7 @@ export function FlowAmount({ value, suffix, className }: { value: number, suffix
 }
 
 /** Deterministic avatar for an address: hue from the address, two letters. */
-export function AddressAvatar({ address, size = 40 }: { address: string, size?: 40 | 48 }) {
+export function AddressAvatar({ address, size = 40 }: { address: string, size?: 28 | 40 | 48 }) {
   let h = 0
   for (const ch of address) h = (h * 31 + ch.charCodeAt(0)) % 360
   return (

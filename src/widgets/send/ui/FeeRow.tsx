@@ -3,7 +3,7 @@ import { formatFee, numberToUnits } from '@/features/wallet-actions/transfer'
 import { cn } from '@/shared/lib/utils'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { formatUsd } from '@/widgets/wallet-home'
-import { Button, Cell } from '@telegram-apps/telegram-ui'
+import { Button, Caption, Cell, Text } from '@telegram-apps/telegram-ui'
 import { RotateCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -61,7 +61,7 @@ export function useFeeText(fee: FeeView, usdPerTrx: number | undefined) {
 }
 
 /**
- * One centred line above the keypad: the fee before anything else is known
+ * One centred caption above the CTA: the fee before anything else is known
  * (gap-analysis #1: the fee is visible before Continue).
  */
 export function FeeLine({ fee, usdPerTrx, className }: { fee: FeeView, usdPerTrx?: number, className?: string }) {
@@ -69,31 +69,29 @@ export function FeeLine({ fee, usdPerTrx, className }: { fee: FeeView, usdPerTrx
   const text = useFeeText(fee, usdPerTrx)
   if (fee.state === 'error') {
     return (
-      <p className={cn('flex min-h-6 items-center justify-center gap-1 text-footnote text-ds-text-secondary', className)}>
+      <Caption level="1" Component="div" className={cn('flex min-h-5 items-center justify-center gap-1 text-ds-text-secondary', className)}>
         {t('send.fee.unavailableShort', 'Fee not loaded.')}
-        <button type="button" onClick={fee.retry} className="inline-flex min-h-11 items-center gap-1 px-1 font-medium text-ds-link-strong">
-          <RotateCw className="size-3.5" aria-hidden />
+        <Button mode="plain" size="s" className="min-h-11" before={<RotateCw className="size-3.5" aria-hidden />} onClick={fee.retry}>
           {t('transfer.feeState.retry', 'Retry')}
-        </button>
-      </p>
+        </Button>
+      </Caption>
     )
   }
   return (
-    <p className={cn('tabular flex min-h-6 items-center justify-center gap-1 text-footnote text-ds-text-secondary', className)}>
+    <Caption level="1" Component="div" className={cn('tabular flex min-h-5 items-center justify-center gap-1 text-ds-text-secondary', className)}>
       <span>{t('send.fee.label', 'Network fee')}</span>
       {text.value
-        ? (
-            <span className="text-ds-text">
-              {text.value}
-              {text.usd && <span className="text-ds-text-secondary">{` · ≈ ${text.usd}`}</span>}
-            </span>
-          )
-        : <Skeleton className="h-4 w-24 rounded" />}
-    </p>
+        ? <span>{`${text.value}${text.usd ? ` · ≈ ${text.usd}` : ''}`}</span>
+        : <Skeleton className="h-3.5 w-24 rounded" />}
+    </Caption>
   )
 }
 
-/** The fee as a Section Cell (recipient step, confirm sheet), with its explanation. */
+/**
+ * The fee as one 44 pt Cell (review sheet): "3.14 TRX" with "≈ $0.87" after it.
+ * Its explanation ("Saves…", a new-address warning) goes in the Section footer,
+ * see `useFeeNote`.
+ */
 export function FeeCell({ fee, usdPerTrx }: { fee: FeeView, usdPerTrx?: number }) {
   const { t } = useTranslation()
   const text = useFeeText(fee, usdPerTrx)
@@ -118,21 +116,26 @@ export function FeeCell({ fee, usdPerTrx }: { fee: FeeView, usdPerTrx?: number }
       </Cell>
     )
   }
-  const note = text.warning ?? text.hint ?? text.saving
   return (
     <Cell
-      multiline
-      subtitle={note ? <span className={text.warning ? 'text-ds-warning' : 'text-ds-text-secondary'}>{note}</span> : undefined}
       after={text.value
         ? (
-            <span className="tabular flex flex-col items-end whitespace-nowrap py-1 text-right">
-              <span className="text-body text-ds-text">{text.value}</span>
-              {text.usd && <span className="text-subhead text-ds-text-secondary">{`≈ ${text.usd}`}</span>}
-            </span>
+            <Text className="tabular whitespace-nowrap text-ds-text">
+              {text.value}
+              {text.usd && <span className="text-ds-text-secondary">{` ≈ ${text.usd}`}</span>}
+            </Text>
           )
         : <Skeleton className="h-5 w-20 rounded" />}
     >
       {t('send.fee.label', 'Network fee')}
     </Cell>
   )
+}
+
+/** The fee's one-line explanation for a Section footer, and whether it is a warning. */
+export function useFeeNote(fee: FeeView, usdPerTrx?: number): { note?: string, warning: boolean } {
+  const text = useFeeText(fee, usdPerTrx)
+  if (fee.state === 'error')
+    return { warning: false }
+  return { note: text.warning ?? text.hint ?? text.saving, warning: !!text.warning }
 }

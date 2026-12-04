@@ -42,6 +42,11 @@
   --ds-tile-indigo: #5856d6;
   --ds-tile-purple: #af52de;
   --ds-tile-gray: #8e8e93;
+  /* Amount keypad: grey panel with white keys (iOS keyboard). */
+  --ds-keypad-panel: color-mix(in srgb, var(--ds-text) 13%, var(--ds-bg));
+  --ds-keypad-key: var(--ds-surface);
+  --ds-keypad-key-pressed: color-mix(in srgb, var(--ds-text) 22%, var(--ds-bg));
+  --ds-scrim: rgb(0 0 0 / 0.25);
 }
 
 .dark {
@@ -76,6 +81,12 @@
   --ds-tile-indigo: #5e5ce6;
   --ds-tile-purple: #bf5af2;
   --ds-tile-gray: #8e8e93;
+  /* Amount keypad: a darker panel with lighter keys (iOS keyboard, Walt ref-08). */
+  --ds-keypad-panel: color-mix(in srgb, #000000 40%, var(--ds-bg));
+  --ds-keypad-key: color-mix(in srgb, var(--ds-text) 12%, var(--ds-bg));
+  --ds-keypad-key-pressed: color-mix(in srgb, var(--ds-text) 24%, var(--ds-bg));
+  /* Sheet scrim: dims the page behind a modal (Walt: #252527 -> ~#181818). */
+  --ds-scrim: rgb(0 0 0 / 0.4);
 }
 
 :root,

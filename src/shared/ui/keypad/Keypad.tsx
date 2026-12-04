@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { hapticImpact, hapticNotify } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Delete } from 'lucide-react'
@@ -45,6 +45,8 @@ export interface KeypadProps {
   /** Accessible name of the backspace key. */
   backspaceLabel?: string
   className?: string
+  /** Inline style of the panel (e.g. the safe-area bottom padding). */
+  style?: CSSProperties
 }
 
 const DIGITS: KeypadDigit[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
@@ -88,6 +90,7 @@ export function Keypad({
   label,
   backspaceLabel,
   className,
+  style,
 }: KeypadProps) {
   const { t } = useTranslation()
   const latest = useRef(onKey)
@@ -155,10 +158,12 @@ export function Keypad({
     'flex select-none flex-col items-center justify-center font-normal leading-none text-ds-text outline-none [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40',
     // 'pin': iOS passcode keys (Walt): 76 pt flat circles in a low-contrast fill of
     // the page, lit at once on touch and fading back over 250 ms. 'pad': amount tiles.
-    isPin ? 'size-[76px] justify-self-center rounded-full text-[36px] transition-colors duration-[250ms] ease-out active:duration-0' : 'h-[clamp(44px,7svh,56px)] rounded-xl text-[26px]',
+    // 'pad': iOS keyboard geometry (Walt ref-08): keys with an 8 pt radius one
+    // step lighter than the panel; press state is instant.
+    isPin ? 'size-[76px] justify-self-center rounded-full text-[36px] transition-colors duration-[250ms] ease-out active:duration-0' : 'h-[clamp(46px,6.4svh,54px)] rounded-[8px] text-keypad-digit',
   )
-  const digitCls = cn(base, 'tabular', isPin ? 'bg-ds-key active:bg-ds-key-pressed' : 'bg-ds-surface active:bg-ds-fill-strong')
-  const bare = cn(base, 'active:bg-ds-fill')
+  const digitCls = cn(base, 'tabular', isPin ? 'bg-ds-key active:bg-ds-key-pressed' : 'bg-ds-keypad-key active:bg-ds-keypad-key-pressed')
+  const bare = cn(base, isPin ? 'active:bg-ds-fill' : 'active:bg-ds-keypad-key')
 
   const digit = (d: KeypadDigit) => (
     <button key={d} type="button" className={digitCls} disabled={disabled} aria-label={letters ? d : undefined} onClick={() => press(d)}>
@@ -191,7 +196,9 @@ export function Keypad({
     <div
       role="group"
       aria-label={label ?? t('keypad.label', 'Number pad')}
-      className={cn('grid w-full grid-cols-3', isPin ? 'mx-auto max-w-[272px] gap-[22px]' : 'gap-2', className)}
+      // 'pad': full-bleed panel with a 16 pt rounded top edge, 6 pt gaps and insets.
+      className={cn('grid w-full grid-cols-3', isPin ? 'mx-auto max-w-[272px] gap-[22px]' : 'gap-1.5 rounded-t-[16px] bg-ds-keypad-panel p-1.5', className)}
+      style={style}
     >
       {DIGITS.map(digit)}
       {bottomLeft}
@@ -214,7 +221,7 @@ export function Keypad({
         onPointerCancel={stopRepeat}
         onContextMenu={e => e.preventDefault()}
       >
-        {isPin ? <BackspaceGlyph /> : <Delete className="size-7" strokeWidth={1.75} aria-hidden />}
+        {isPin ? <BackspaceGlyph /> : <Delete className="size-[26px]" strokeWidth={1.6} aria-hidden />}
       </button>
     </div>
   )

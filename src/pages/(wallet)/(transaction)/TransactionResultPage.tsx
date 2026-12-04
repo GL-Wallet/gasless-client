@@ -1,6 +1,6 @@
 import type { OnChainStatus } from '@/entities/transaction'
 import type { OutcomeKind, OutcomeStatus } from '@/features/wallet-actions'
-import type { ReactNode } from 'react'
+import type { ResultTone } from '@/shared/ui/result-hero'
 import { fetchTransactionStatus, getTransactionLink, getTronscanLink } from '@/entities/transaction'
 import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { NotificationsPromptCard } from '@/features/notifications'
@@ -13,18 +13,17 @@ import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { celebrate } from '@/shared/lib/celebrate'
-import { SPRING } from '@/shared/lib/motion'
 import { hapticNotify, maybePromptAddToHomeScreen, shareURL, useMainButton, useSecondaryButton } from '@/shared/lib/telegram'
 import { ErrorState } from '@/shared/ui/error-state'
-import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
+import { ResultHero, ResultSteps } from '@/shared/ui/result-hero'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Caption, Headline, IconButton, LargeTitle, Placeholder, Section, Snackbar, Timeline } from '@telegram-apps/telegram-ui'
+import { Button, Caption, IconButton, Snackbar } from '@telegram-apps/telegram-ui'
 import { CheckCheck, Copy, ExternalLink, Share } from 'lucide-react'
-import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearch } from 'wouter'
 import { navigate } from 'wouter/use-browser-location'
+import { useSendSteps } from './send-steps'
 
 const STATUSES: OutcomeStatus[] = ['submitted', 'failed', 'unknown']
 
@@ -79,21 +78,6 @@ function useOnChainStatus(txid: string | undefined) {
   return { status, timedOut: timedOut && status === 'pending' }
 }
 
-/** The result sticker pops in with the spring the status icon had (keep-list: check pop); "sending" just fades. */
-function StickerPop({ pop = true, children }: { pop?: boolean, children: ReactNode }) {
-  return (
-    <m.span
-      initial={pop ? { scale: 0.6, opacity: 0 } : false}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={SPRING.pop}
-      aria-hidden
-      className="flex items-center justify-center"
-    >
-      {children}
-    </m.span>
-  )
-}
-
 function ExplorerLinks({ txid }: { txid: string }) {
   const { t } = useTranslation()
   return (
@@ -125,81 +109,26 @@ function ExplorerLinks({ txid }: { txid: string }) {
 
 type ResultState = 'sending' | 'sent' | 'unknown' | 'failed'
 
+const TONE: Record<ResultState, ResultTone> = { sending: 'pending', sent: 'success', unknown: 'warning', failed: 'danger' }
+
 /**
- * TGUI Placeholder hero (TGUI-FIRST: result = Placeholder + sticker + Timeline).
- * For a Send the amount is the header and "Sent to Alice · TXYZ…AeBf" leads the
- * description (display only, from getSendSummary). Without a summary
- * (exchange, old link) the status title is the header.
+ * The Send summary for the hero (display only, from getSendSummary): the
+ * amount, and "Sent to Alice · TXYZ…AeBf". Undefined for exchanges and old links.
  */
-function ResultHero({ state, title, kind, token, description, sticker, live }: {
-  state: ResultState
-  title: string
-  kind: OutcomeKind
-  token: string
-  description: ReactNode
-  sticker: ReactNode
-  live?: boolean
-}) {
+function useSendHero(kind: OutcomeKind, token: string, state: ResultState) {
   const { t, i18n } = useTranslation()
   const summary = kind === 'transfer' ? getSendSummary(token) : undefined
-  const amount = summary
-    ? `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(Number(summary.amountText))} ${summary.token}`
-    : undefined
-  const name = summary
-    ? (summary.label ? `${summary.label} · ${shortAddress(summary.address)}` : shortAddress(summary.address))
-    : undefined
-  const statusLine = name
-    ? t(`send.result.${state}To`, {
-        defaultValue: { sending: 'Sending to {{name}}', sent: 'Sent to {{name}}', unknown: 'To {{name}}', failed: 'To {{name}}' }[state],
-        name,
-      })
-    : undefined
-  return (
-    <div className="w-full" aria-live={live ? 'polite' : undefined}>
-      <Placeholder
-        className="!px-0 !py-2 [&_.tgui-placeholder-header]:tabular-nums"
-        header={amount ? <LargeTitle Component="span" weight="1" className="tabular">{amount}</LargeTitle> : title}
-        description={(
-          <span className="flex flex-col items-center gap-2">
-            {statusLine && <span className="tabular text-ds-text">{statusLine}</span>}
-            <span>{description}</span>
-          </span>
-        )}
-      >
-        <span className="flex flex-col items-center gap-3">
-          {sticker}
-          {amount && (state === 'unknown' || state === 'failed') && (
-            <Headline weight="2" className="text-ds-text">{title}</Headline>
-          )}
-        </span>
-      </Placeholder>
-      {/* Screen readers get the plain status even when the header is the amount. */}
-      {amount && <h1 className="sr-only">{title}</h1>}
-    </div>
-  )
-}
-
-/** Signed -> broadcast -> confirmed, as a TGUI Timeline (Walt result pattern). */
-function SendTimeline({ stage }: { stage: 'pending' | 'confirmed' | 'unknown' | 'failed' }) {
-  const { t } = useTranslation()
-  const active = stage === 'confirmed' ? 2 : stage === 'pending' ? 1 : 0
-  return (
-    <Section className="w-full overflow-hidden rounded-2xl text-left">
-      <Timeline active={active} className="!px-4 !py-3">
-        <Timeline.Item header={t('send.timeline.signed', 'Signed with your passcode')} />
-        <Timeline.Item header={t('send.timeline.broadcast', 'Sent to the TRON network')}>
-          {stage === 'unknown'
-            ? t('send.timeline.unknown', 'We could not confirm this step')
-            : stage === 'failed'
-              ? <span className="text-ds-danger">{t('send.timeline.refused', 'Refused before sending, so nothing went out')}</span>
-              : undefined}
-        </Timeline.Item>
-        <Timeline.Item header={t('send.timeline.confirmed', 'Confirmed on TRON')}>
-          {stage === 'pending' ? t('send.timeline.waiting', 'Usually within a minute') : undefined}
-        </Timeline.Item>
-      </Timeline>
-    </Section>
-  )
+  if (!summary)
+    return undefined
+  const name = summary.label ? `${summary.label} · ${shortAddress(summary.address)}` : shortAddress(summary.address)
+  return {
+    title: t(`send.result.title.${state}`, { defaultValue: { sending: 'Sending…', sent: 'Sent', unknown: 'May already be sent', failed: 'Not sent' }[state] }),
+    amount: `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(Number(summary.amountText))} ${summary.token}`,
+    to: t(`send.result.${state}To`, {
+      defaultValue: { sending: 'Sending to {{name}}', sent: 'Sent to {{name}}', unknown: 'To {{name}}', failed: 'To {{name}}' }[state],
+      name,
+    }),
+  }
 }
 
 /** Error id for support, small and copyable; "Copied" as a TGUI Snackbar. */
@@ -245,20 +174,18 @@ function ProblemResult({ tone, title, description, detail, token, kind, txid, su
   txid?: string
   supportId?: string
 }) {
+  const state: ResultState = tone === 'danger' ? 'failed' : 'unknown'
+  const hero = useSendHero(kind, token, state)
+  const steps = useSendSteps(state)
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className="flex w-full flex-col items-center gap-3 text-center">
-      <ResultHero
-        state={tone === 'danger' ? 'failed' : 'unknown'}
-        title={title}
-        kind={kind}
-        token={token}
-        description={description}
-        sticker={<StickerPop key={tone}><Sticker name={tone === 'danger' ? STICKER_FOR.sendFailed : STICKER_FOR.outcomeUnknown} /></StickerPop>}
-      />
-      {detail && <Caption className="max-w-80 break-words text-ds-text-secondary">{detail}</Caption>}
-      {kind === 'transfer' && <SendTimeline stage={tone === 'warning' ? 'unknown' : 'failed'} />}
+    <div className="flex w-full flex-col items-center gap-6">
+      <ResultHero tone={TONE[state]} title={hero?.title ?? title} amount={hero?.amount} detail={description}>
+        {hero && <Caption level="1" className="tabular text-ds-text-secondary">{hero.to}</Caption>}
+        {detail && <Caption level="1" className="max-w-80 break-words text-ds-text-secondary">{detail}</Caption>}
+        <SupportId id={supportId} />
+      </ResultHero>
+      {kind === 'transfer' && <ResultSteps steps={steps} />}
       {txid && <ExplorerLinks txid={txid} />}
-      <SupportId id={supportId} />
     </div>
   )
 }
@@ -267,6 +194,10 @@ function ProblemResult({ tone, title, description, detail, token, kind, txid, su
 function SubmittedResult({ txid, kind, token, status, timedOut }: { txid: string, kind: OutcomeKind, token: string, status: OnChainStatus, timedOut: boolean }) {
   const { t } = useTranslation()
   const prev = useRef<OnChainStatus>('pending')
+  const confirmed = status === 'confirmed'
+  const state: ResultState = confirmed ? 'sent' : 'sending'
+  const hero = useSendHero(kind, token, state)
+  const steps = useSendSteps(confirmed ? 'confirmed' : 'pending')
 
   useEffect(() => {
     if (prev.current === status)
@@ -289,28 +220,23 @@ function SubmittedResult({ txid, kind, token, status, timedOut }: { txid: string
     )
   }
 
-  const confirmed = status === 'confirmed'
+  const description = confirmed
+    ? t(`transaction.outcome.confirmed.${kind}.description`, { token })
+    : timedOut
+      ? t('transaction.outcome.submitted.slow')
+      : t('transaction.outcome.submitted.description')
   return (
-    <div className="flex w-full flex-col items-center gap-3 text-center">
+    <div className="flex w-full flex-col items-center gap-6">
       <ResultHero
         live
-        state={confirmed ? 'sent' : 'sending'}
-        kind={kind}
-        token={token}
-        title={confirmed
-          ? t(`transaction.outcome.confirmed.${kind}.title`)
-          : t(`transaction.outcome.submitted.${kind}.title`)}
-        description={confirmed
-          ? t(`transaction.outcome.confirmed.${kind}.description`, { token })
-          : timedOut
-            ? t('transaction.outcome.submitted.slow')
-            : t('transaction.outcome.submitted.description')}
-        // Approved sticker set (spec 011): the "sent" sticker only once the chain confirms.
-        sticker={confirmed
-          ? <StickerPop key="ok"><Sticker name={STICKER_FOR.sent} loop="once" /></StickerPop>
-          : <StickerPop key="wait" pop={false}><Sticker name={STICKER_FOR.sending} /></StickerPop>}
-      />
-      {kind === 'transfer' && <SendTimeline stage={confirmed ? 'confirmed' : 'pending'} />}
+        tone={TONE[state]}
+        title={hero?.title ?? (confirmed ? t(`transaction.outcome.confirmed.${kind}.title`) : t(`transaction.outcome.submitted.${kind}.title`))}
+        amount={hero?.amount}
+        detail={hero ? hero.to : description}
+      >
+        {hero && (timedOut || kind !== 'transfer') && <Caption level="1" className="max-w-80 text-ds-text-secondary">{description}</Caption>}
+      </ResultHero>
+      {kind === 'transfer' && <ResultSteps steps={steps} />}
       <ExplorerLinks txid={txid} />
       {/* Social payments (spec 016): receipt card, only for transfers sent in this session. */}
       {confirmed && kind === 'transfer' && <ShareReceiptButton txid={txid} variant="plain" />}
@@ -380,7 +306,8 @@ export function TransactionResultPage({ txid }: { txid: string }) {
       // so the secondary button is never under the bottom bar.
       style={{ minHeight: 'calc(var(--tg-viewport-stable-height, 100svh) - var(--ds-safe-top) - var(--ds-content-safe-top) - var(--ds-safe-bottom) - 36px)', flex: 'none' }}
     >
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6">
+      {/* Top-anchored, not centred: the hero sits at the same y in every state (icon top at 96 pt). */}
+      <div className="flex flex-1 flex-col items-center gap-6 pb-6 pt-[84px]">
         {status === 'submitted' && hasTxid && (
           <>
             <SubmittedResult txid={txid} kind={kind} token={token} status={chain.status} timedOut={chain.timedOut} />
@@ -391,10 +318,7 @@ export function TransactionResultPage({ txid }: { txid: string }) {
         )}
 
         {status === 'submitted' && !hasTxid && (
-          <div className="flex flex-col items-center text-center">
-            <h1 className="text-title2 text-ds-text">{t('transaction.result.submitted')}</h1>
-            <p className="mt-2 max-w-80 text-subhead text-ds-text-secondary">{t('transaction.outcome.submitted.noTxid')}</p>
-          </div>
+          <ResultHero tone="pending" title={t('transaction.result.submitted')} detail={t('transaction.outcome.submitted.noTxid')} />
         )}
 
         {/* A signing error (spec 015): the wallet's own words; nothing was sent. */}

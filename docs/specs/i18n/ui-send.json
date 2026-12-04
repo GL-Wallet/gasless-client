@@ -117,13 +117,24 @@
         "sendingTo": "Sending to {{name}}",
         "sentTo": "Sent to {{name}}",
         "unknownTo": "To {{name}}",
-        "failedTo": "To {{name}}"
+        "failedTo": "To {{name}}",
+        "title": {
+          "sending": "Sending…",
+          "sent": "Sent",
+          "unknown": "May already be sent",
+          "failed": "Not sent"
+        }
       },
       "tokenPicker": {
         "label": "Token: {{token}}. Change",
-        "title": "Choose a token",
+        "title": "Select asset",
         "USDT": "Tether · TRC-20",
-        "TRX": "TRON"
+        "TRX": "TRON",
+        "confirm": "Confirm",
+        "name": {
+          "USDT": "Tether USD",
+          "TRX": "TRON"
+        }
       },
       "timeline": {
         "signed": "Signed with your passcode",
@@ -131,10 +142,28 @@
         "unknown": "We could not confirm this step",
         "confirmed": "Confirmed on TRON",
         "waiting": "Usually within a minute",
-        "refused": "Refused before sending, so nothing went out"
+        "refused": "Refused before sending, so nothing went out",
+        "final": "Final, it can’t be reversed"
       },
       "copied": "Copied",
-      "lastSent": "Last sent {{when}}"
+      "lastSent": "Last sent {{when}}",
+      "rate": "1 {{token}} ≈ {{price}}",
+      "assetChip": "Send {{token}}",
+      "close": "Close",
+      "chooseRecipient": "Choose recipient",
+      "copyAddress": "Copy address",
+      "editAmount": "Change amount",
+      "sendingSummary": "Sending {{amount}} {{token}}"
+    },
+    "auth": {
+      "required": {
+        "forgot": "Forgot passcode?",
+        "forgotTitle": "Forgot your passcode?",
+        "forgotText": "A passcode can’t be recovered: it never leaves this device. Sign out, then restore the wallet with its 12-word recovery phrase and choose a new passcode.",
+        "forgotOk": "Got it",
+        "useFaceId": "Use Face ID",
+        "useBiometry": "Use fingerprint"
+      }
     }
   },
   "ru": {
@@ -255,13 +284,24 @@
         "sendingTo": "Отправляем: {{name}}",
         "sentTo": "Отправлено: {{name}}",
         "unknownTo": "Кому: {{name}}",
-        "failedTo": "Кому: {{name}}"
+        "failedTo": "Кому: {{name}}",
+        "title": {
+          "sending": "Отправляем…",
+          "sent": "Отправлено",
+          "unknown": "Возможно, уже отправлено",
+          "failed": "Не отправлено"
+        }
       },
       "tokenPicker": {
         "label": "Токен: {{token}}. Сменить",
-        "title": "Выберите токен",
+        "title": "Выберите актив",
         "USDT": "Tether · TRC-20",
-        "TRX": "TRON"
+        "TRX": "TRON",
+        "confirm": "Подтвердить",
+        "name": {
+          "USDT": "Tether USD",
+          "TRX": "TRON"
+        }
       },
       "timeline": {
         "signed": "Подписано вашим код-паролем",
@@ -269,10 +309,28 @@
         "unknown": "Не удалось подтвердить этот шаг",
         "confirmed": "Подтверждено в TRON",
         "waiting": "Обычно в течение минуты",
-        "refused": "Отклонено до отправки, ничего не ушло"
+        "refused": "Отклонено до отправки, ничего не ушло",
+        "final": "Окончательно, отменить нельзя"
       },
       "copied": "Скопировано",
-      "lastSent": "Последний перевод {{when}}"
+      "lastSent": "Последний перевод {{when}}",
+      "rate": "1 {{token}} ≈ {{price}}",
+      "assetChip": "Отправить {{token}}",
+      "close": "Закрыть",
+      "chooseRecipient": "Выбрать получателя",
+      "copyAddress": "Скопировать адрес",
+      "editAmount": "Изменить сумму",
+      "sendingSummary": "Отправка {{amount}} {{token}}"
+    },
+    "auth": {
+      "required": {
+        "forgot": "Забыли код-пароль?",
+        "forgotTitle": "Забыли код-пароль?",
+        "forgotText": "Код-пароль нельзя восстановить: он не покидает это устройство. Выйдите, затем восстановите кошелёк по фразе из 12 слов и задайте новый код-пароль.",
+        "forgotOk": "Понятно",
+        "useFaceId": "Войти с Face ID",
+        "useBiometry": "Войти по отпечатку"
+      }
     }
   },
   "uk": {
@@ -393,13 +451,24 @@
         "sendingTo": "Надсилаємо: {{name}}",
         "sentTo": "Надіслано: {{name}}",
         "unknownTo": "Кому: {{name}}",
-        "failedTo": "Кому: {{name}}"
+        "failedTo": "Кому: {{name}}",
+        "title": {
+          "sending": "Надсилаємо…",
+          "sent": "Надіслано",
+          "unknown": "Можливо, вже надіслано",
+          "failed": "Не надіслано"
+        }
       },
       "tokenPicker": {
         "label": "Токен: {{token}}. Змінити",
-        "title": "Виберіть токен",
+        "title": "Виберіть актив",
         "USDT": "Tether · TRC-20",
-        "TRX": "TRON"
+        "TRX": "TRON",
+        "confirm": "Підтвердити",
+        "name": {
+          "USDT": "Tether USD",
+          "TRX": "TRON"
+        }
       },
       "timeline": {
         "signed": "Підписано вашим код-паролем",
@@ -407,10 +476,28 @@
         "unknown": "Не вдалося підтвердити цей крок",
         "confirmed": "Підтверджено в TRON",
         "waiting": "Зазвичай протягом хвилини",
-        "refused": "Відхилено до надсилання, нічого не пішло"
+        "refused": "Відхилено до надсилання, нічого не пішло",
+        "final": "Остаточно, скасувати не можна"
       },
       "copied": "Скопійовано",
-      "lastSent": "Останній переказ {{when}}"
+      "lastSent": "Останній переказ {{when}}",
+      "rate": "1 {{token}} ≈ {{price}}",
+      "assetChip": "Надіслати {{token}}",
+      "close": "Закрити",
+      "chooseRecipient": "Вибрати отримувача",
+      "copyAddress": "Скопіювати адресу",
+      "editAmount": "Змінити суму",
+      "sendingSummary": "Надсилання {{amount}} {{token}}"
+    },
+    "auth": {
+      "required": {
+        "forgot": "Забули код-пароль?",
+        "forgotTitle": "Забули код-пароль?",
+        "forgotText": "Код-пароль не можна відновити: він не залишає цей пристрій. Вийдіть, потім відновіть гаманець за фразою з 12 слів і задайте новий код-пароль.",
+        "forgotOk": "Зрозуміло",
+        "useFaceId": "Увійти з Face ID",
+        "useBiometry": "Увійти відбитком"
+      }
     }
   }
 }

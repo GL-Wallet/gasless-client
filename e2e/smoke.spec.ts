@@ -61,7 +61,8 @@ for (const theme of THEMES) {
       await page.getByRole('group').getByRole('button', { name: '1', exact: true }).click()
       await page.getByRole('group').getByRole('button', { name: '0', exact: true }).click()
       await shot(page, `${info.project.name}-${theme}-4-send-amount`)
-      await clickMain(page, 'Continue', () => expect(page).toHaveURL(/step=to/, { timeout: 1000 }))
+      await page.getByRole('button', { name: 'Choose recipient' }).click()
+      await expect(page).toHaveURL(/step=to/)
 
       const to = await page.evaluate(() => window.__GASLESS_MOCK__!.addresses.contacts[1])
       await page.locator('input').first().fill(to)
@@ -71,7 +72,7 @@ for (const theme of THEMES) {
       await enterPin(page)
 
       await expect(page).toHaveURL(/transaction-result\/.+status=unknown/)
-      await expect(page.getByText('Your transfer may already be sent').first()).toBeVisible()
+      await expect(page.getByText(/may already be sent/i).first()).toBeVisible()
       await expect(page.getByText(/OUTCOME_UNKNOWN/)).toBeVisible()
       await shot(page, `${info.project.name}-${theme}-5-result-outcome-unknown`)
     })
@@ -84,7 +85,8 @@ test('funded send: submitted, then confirmed on chain', async ({ page }) => {
   await page.getByRole('button', { name: 'Send', exact: true }).first().click()
   await page.getByText('A TRON address').click()
   await page.getByRole('group').getByRole('button', { name: '5', exact: true }).click()
-  await clickMain(page, 'Continue', () => expect(page).toHaveURL(/step=to/, { timeout: 1000 }))
+  await page.getByRole('button', { name: 'Choose recipient' }).click()
+  await expect(page).toHaveURL(/step=to/)
   const to = await page.evaluate(() => window.__GASLESS_MOCK__!.addresses.contacts[0])
   await page.locator('input').first().fill(to)
   await clickMain(page, 'Continue', () => expect(page.getByText('Review transfer')).toBeVisible({ timeout: 1000 }))
