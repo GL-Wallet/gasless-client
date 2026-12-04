@@ -39,7 +39,17 @@ export async function saveCheck(check: StoredCheck) {
     throw new Error('Could not save the check key to Telegram CloudStorage')
 }
 
+// While a passcode change re-encrypts check keys, status updates wait (a
+// read-modify-write meanwhile could put back a key without its kept copy).
+let rekeying: Promise<unknown> = Promise.resolve()
+export function whileRekeyingChecks<T>(fn: () => Promise<T>): Promise<T> {
+  const run = rekeying.then(fn, fn)
+  rekeying = run.catch(() => {})
+  return run
+}
+
 export async function updateCheck(address: string, patch: Partial<StoredCheck>) {
+  await rekeying
   const current = await cloudStorageService.get<StoredCheck>(`${PREFIX}${address}`)
   if (current)
     await saveCheck({ ...current, ...patch }).catch(() => {})

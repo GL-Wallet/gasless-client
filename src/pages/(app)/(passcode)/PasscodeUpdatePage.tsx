@@ -1,14 +1,13 @@
 import { useAppSettingsStore } from '@/entities/app-settings'
+import { VaultError } from '@/entities/wallet'
 import { toastAddWalletError } from '@/features/wallet-setup/model/app-passcode'
 import { changePasscode } from '@/features/wallet-setup/model/changePasscode'
-import { VaultError } from '@/entities/wallet'
 import { PasscodeUpdate, useAuth } from '@/kernel/auth'
-import { ROUTES } from '@/shared/constants/routes'
 import { useBiometry } from '@/shared/hooks/useBiometry'
+import { navigateBack } from '@/shared/lib/motion'
 import { useRef } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
-import { navigate } from 'wouter/use-browser-location'
 
 /**
  * Change passcode: every wallet is re-encrypted with the new passcode and
@@ -40,7 +39,7 @@ export function PasscodeUpdatePage() {
         toastAddWalletError(error)
       else
         toast.error(t('wallet.vault.changeFailed', 'Couldn’t change the passcode. Your wallets are safe. Try again.'))
-      navigate(ROUTES.HOME, { replace: true })
+      navigateBack()
       return
     }
     // Biometry unlocks with the stored token: keep it the new passcode, or turn it off.

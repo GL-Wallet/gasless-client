@@ -32,6 +32,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }))
 
   const authPromiseRef = useRef<AuthPromiseCallback>()
+  const authRejectRef = useRef<(error: Error) => void>()
   const authConfigRef = useRef<AuthParams>({})
   const returnPathRef = useRef<string>(location.pathname)
 
@@ -56,8 +57,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
       navigate(targetPath, { replace: true })
 
-      return new Promise<string>((resolve) => {
+      return new Promise<string>((resolve, reject) => {
         authPromiseRef.current = resolve
+        authRejectRef.current = reject
         // Asked before the read ended: the unlock screen waits (pad disabled);
         // a user with no passcode at all moves on to setup once it is known.
         if (read === 'pending') {
@@ -96,6 +98,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
         catch {
           toast.error(i18n.t('auth.setup.saveFailed', 'Couldn’t save the passcode. Nothing was created. Try again.'))
           navigate(returnPathRef.current && !actions.includes(returnPathRef.current) ? returnPathRef.current : ROUTES.HOME, { replace: true })
+          // The caller stops (its buttons work again); nothing was encrypted.
+          authRejectRef.current?.(new Error('Passcode not saved'))
           return
         }
       }

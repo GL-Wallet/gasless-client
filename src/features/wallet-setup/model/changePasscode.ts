@@ -1,5 +1,5 @@
 import { planPasscodeChange, useWalletStore, VaultError } from '@/entities/wallet'
-import { listChecksStrict, planCheckRekeys, saveCheck } from '@/features/social/checks/model/store'
+import { listChecksStrict, planCheckRekeys, saveCheck, whileRekeyingChecks } from '@/features/social/checks/model/store'
 import { getHashedPasscode, useAuthStore, writePasscodeHashStrict } from '@/kernel/auth'
 import { readPasscodeHashStrict } from '@/kernel/auth/utils/readStoredPasscode'
 
@@ -27,10 +27,11 @@ export async function changePasscode(oldPasscode: string, newPasscode: string): 
 
   const store = useWalletStore.getState()
   const plan = planPasscodeChange(store.addresses, oldPasscode, newPasscode)
-  const checks = planCheckRekeys(await listChecksStrict(), oldPasscode, newPasscode)
-
-  for (const check of checks)
-    await saveCheck(check)
+  await whileRekeyingChecks(async () => {
+    const checks = planCheckRekeys(await listChecksStrict(), oldPasscode, newPasscode)
+    for (const check of checks)
+      await saveCheck(check)
+  })
   await store.rekeyWallets(plan)
   try {
     await writePasscodeHashStrict(newPasscode)

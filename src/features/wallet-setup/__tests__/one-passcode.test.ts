@@ -472,3 +472,36 @@ describe('review findings', () => {
     expect(allOpenWith(current)).toBe(true)
   })
 })
+
+describe('review round 2', () => {
+  it('an edit queued during a strict add never writes an older list over it', async () => {
+    await seed([{ phrase: PHRASE_A, passcode: P1 }], P1)
+    unlock(P1)
+    let renamed = false
+    storage.state.beforeWrite = (key) => {
+      // While the strict write is in flight, another edit lands in the store.
+      if (key === WALLETS && !renamed) {
+        renamed = true
+        useWalletStore.getState().renameWallet(0, 'Renamed')
+      }
+    }
+    await addCreatedWallet({ passcode: P1 })
+    await flush()
+    await flush()
+    expect(storedWallets()).toHaveLength(2)
+  })
+
+  it('archiving before sign-out reads the stored list (wallets this session never loaded included) and fails loudly', async () => {
+    const { archiveAllWalletBlobs } = await import('@/entities/wallet/model/store')
+    await seed([{ phrase: PHRASE_A, passcode: P1 }], P1)
+    // Wallet B was stored by another device after this session read the list.
+    const box = JSON.parse(storage.data.get(WALLETS)!)
+    box.addresses.push({ name: 'Phone', address: addressOf(PHRASE_B), balances, encryptedMnemonic: encrypt(PHRASE_B, P2) })
+    storage.data.set(WALLETS, JSON.stringify(box))
+    await archiveAllWalletBlobs()
+    expect(archiveOf(addressOf(PHRASE_A))).toHaveLength(1)
+    expect(archiveOf(addressOf(PHRASE_B))).toHaveLength(1)
+    storage.state.failReads.add(WALLETS)
+    await expect(archiveAllWalletBlobs()).rejects.toThrow()
+  })
+})

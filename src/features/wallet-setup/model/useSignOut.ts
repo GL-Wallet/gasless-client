@@ -19,8 +19,9 @@ export function useSignOut() {
     await Promise.all([...kinds].filter(isExternalKind).map(kind => disconnectWallet(kind)))
 
     // Every encrypted phrase is copied to its archive key first (kept below):
-    // a passcode remembered later can still open it. Best effort.
-    await archiveAllWalletBlobs().catch(() => console.error('Sign-out: could not archive wallet blobs'))
+    // a passcode remembered later can still open it.
+    // Strict: if that fails, sign-out stops here and nothing is deleted.
+    await archiveAllWalletBlobs()
 
     resetWalletStore()
     resetUserStore()

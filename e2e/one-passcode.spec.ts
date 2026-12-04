@@ -6,6 +6,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import CryptoJS from 'crypto-js'
+import { TronWeb } from 'tronweb'
 import { enterPin, MOCK_PIN, openScenario, shot } from './helpers'
 
 const OLD_PIN = '222222'
@@ -41,12 +42,12 @@ test('add a wallet while unlocked: no passcode setup screen, the wallet uses the
   // Two wallets, both open with the one passcode (checked in the page, never logged).
   const check = await page.evaluate((pin) => {
     const key = Object.keys(localStorage).find(k => k.endsWith(':wallet-storage'))!
-    const list = JSON.parse(localStorage.getItem(key)!).addresses as Array<{ encryptedMnemonic: string }>
-    return { count: list.length, blobs: list.map(w => w.encryptedMnemonic), pin }
+    const list = JSON.parse(localStorage.getItem(key)!).addresses as Array<{ encryptedMnemonic: string, address: string }>
+    return { count: list.length, blobs: list.map(w => w.encryptedMnemonic), addresses: list.map(w => w.address), pin }
   }, MOCK_PIN)
   expect(check.count).toBe(2)
-  for (const blob of check.blobs)
-    expect(CryptoJS.AES.decrypt(blob, MOCK_PIN).toString(CryptoJS.enc.Utf8)).toMatch(/^[a-z]+( [a-z]+){11}$/)
+  const derived = check.blobs.map(blob => TronWeb.fromMnemonic(CryptoJS.AES.decrypt(blob, MOCK_PIN).toString(CryptoJS.enc.Utf8)).address)
+  expect(derived).toEqual(check.addresses)
 })
 
 test('import while unlocked: straight to the form, never setup', async ({ page }) => {
@@ -56,6 +57,47 @@ test('import while unlocked: straight to the form, never setup', async ({ page }
   // Unlocked session: straight to the import form.
   await expect(page).toHaveURL(/wallet-import/)
   expect(page.url()).not.toMatch(/passcode-setup/)
+})
+
+test('change passcode: every wallet is re-encrypted, the next launch opens all with the new one', async ({ page }) => {
+  await unlocked(page)
+  // A second wallet first (no setup screen), then the change.
+  await wallets(page)
+  await page.getByTestId('wallets-create').click()
+  await expect(page).toHaveURL(/seed-phrase/)
+  await page.evaluate(() => {
+    history.pushState({}, '', '/settings/security')
+    dispatchEvent(new PopStateEvent('popstate'))
+  })
+  await page.getByText('Change passcode').click()
+  await expect(page).toHaveURL(/passcode-update/)
+  await enterPin(page)
+  const pad = page.locator('.grid.grid-cols-3').first()
+  for (let round = 0; round < 2; round++) {
+    await page.waitForTimeout(300)
+    for (const d of OLD_PIN)
+      await pad.getByRole('button', { name: d, exact: true }).click()
+  }
+  await expect(page).not.toHaveURL(/passcode-update/)
+
+  const stored = await page.evaluate(() => {
+    const find = (s: string) => localStorage.getItem(Object.keys(localStorage).find(k => k.endsWith(s))!)!
+    return { hash: JSON.parse(find(':passcode-storage')), list: JSON.parse(find(':wallet-storage')).addresses as Array<{ address: string, encryptedMnemonic: string }> }
+  })
+  expect(stored.list).toHaveLength(2)
+  for (const w of stored.list)
+    expect(TronWeb.fromMnemonic(CryptoJS.AES.decrypt(w.encryptedMnemonic, OLD_PIN).toString(CryptoJS.enc.Utf8)).address).toBe(w.address)
+  expect(stored.hash).toBe(CryptoJS.MD5(OLD_PIN).toString())
+
+  // Next launch: the new passcode opens the app and no wallet is locked.
+  await page.goto('/?scenario=funded&theme=dark&panel=0')
+  const pad2 = page.locator('.grid.grid-cols-3').first()
+  for (const d of OLD_PIN)
+    await pad2.getByRole('button', { name: d, exact: true }).click()
+  await expect(page).not.toHaveURL(/passcode-/)
+  await wallets(page)
+  await expect(page.getByTestId('wallets-row')).toHaveCount(2)
+  await expect(page.getByTestId('wallets-row-locked')).toHaveCount(0)
 })
 
 for (const theme of ['dark', 'light'] as const) {

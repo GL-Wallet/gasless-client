@@ -50,7 +50,10 @@ export function useWalletSetupActions() {
       // (create shows its own toast), go back to the setup screen to retry.
       // ONE app passcode: setup only for the first wallet; otherwise the
       // unlocked session passcode or the unlock screen (verified in create).
-      const passcode = await obtainAppPasscode(authenticate, ROUTES.SEED_PHRASE)
+      // A setup whose passcode could not be saved rejects (it showed a toast).
+      const passcode = await obtainAppPasscode(authenticate, ROUTES.SEED_PHRASE).catch(() => null)
+      if (!passcode)
+        return
       let created = false
       try {
         created = await create({ passcode })
@@ -70,7 +73,7 @@ export function useWalletSetupActions() {
       return
     setIsBusy(true)
     try {
-      await obtainAppPasscode(authenticate, ROUTES.WALLET_IMPORT)
+      await obtainAppPasscode(authenticate, ROUTES.WALLET_IMPORT).catch(() => null)
     }
     finally {
       setIsBusy(false)
