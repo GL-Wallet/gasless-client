@@ -7,7 +7,7 @@ import { clearWebSession, getWebSession } from '@/kernel/web-auth'
 
 import { produce } from 'immer'
 import { create } from 'zustand'
-import { CONNECTED_WALLETS_STORAGE_KEY, WALLET_STORAGE_KEY } from '../constants'
+import { CONNECTED_WALLETS_STORAGE_KEY, WALLET_NAME_MAX, WALLET_STORAGE_KEY } from '../constants'
 import { connectedContainerSchema, legacyContainerSchema, walletSchema } from './schema'
 import { isExternalWallet, isMnemonicWallet } from './types'
 import { getPrivateKey } from './utils'
@@ -36,6 +36,15 @@ interface Actions {
   addNewWallet: (data: CreateWallet) => Promise<void>
   updateWalletDetails: (data: Partial<Wallet>) => void
   removeWallet: (walletIndex: number) => Promise<void>
+  /** Renames the wallet at `index` (spec 015). Empty names are ignored. */
+  renameWallet: (index: number, name: string) => void
+  /** Moves a wallet in the list; the active wallet stays the same wallet (spec 015). */
+  moveWallet: (from: number, to: number) => void
+  /**
+   * Undo of removeWallet (spec 015): puts the same entry back at `index`.
+   * A connected wallet's session was already ended; the next send reconnects.
+   */
+  restoreWallet: (wallet: Wallet, index: number, makeActive: boolean) => void
   /** Resolves true only when balances of `address` were fetched and stored. */
   fetchWalletBalances: (address: string) => Promise<boolean>
   getNextWalletName: () => string
@@ -131,8 +140,53 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
     }
     set(
       produce((draft) => {
+        if (walletIndex < 0 || walletIndex >= draft.addresses.length)
+          return
         draft.addresses.splice(walletIndex, 1)
-        draft.activeIndex = Math.max(draft.activeIndex - 1, 0)
+        // Keep the same wallet active; removing the active one selects its neighbour.
+        if (walletIndex < draft.activeIndex)
+          draft.activeIndex -= 1
+        draft.activeIndex = Math.min(draft.activeIndex, Math.max(draft.addresses.length - 1, 0))
+      }),
+    )
+  },
+
+  renameWallet(index, name) {
+    const trimmed = name.trim().slice(0, WALLET_NAME_MAX)
+    if (!trimmed)
+      return
+    set(
+      produce((draft) => {
+        if (draft.addresses[index])
+          draft.addresses[index].name = trimmed
+      }),
+    )
+  },
+
+  moveWallet(from, to) {
+    const { addresses } = get()
+    if (from === to || from < 0 || to < 0 || from >= addresses.length || to >= addresses.length)
+      return
+    set(
+      produce((draft) => {
+        const active = draft.addresses[draft.activeIndex]
+        const [moved] = draft.addresses.splice(from, 1)
+        draft.addresses.splice(to, 0, moved)
+        draft.activeIndex = Math.max(draft.addresses.indexOf(active), 0)
+      }),
+    )
+  },
+
+  restoreWallet(wallet, index, makeActive) {
+    // Never twice: the same address and kind may have been added again meanwhile.
+    if (get().addresses.some(w => w.address === wallet.address && w.kind === wallet.kind))
+      return
+    set(
+      produce((draft) => {
+        const at = Math.min(Math.max(index, 0), draft.addresses.length)
+        const active = draft.addresses[draft.activeIndex]
+        draft.addresses.splice(at, 0, wallet)
+        draft.activeIndex = makeActive ? at : Math.max(draft.addresses.indexOf(active), 0)
       }),
     )
   },
@@ -226,7 +280,7 @@ async function readStoredWallets(): Promise<LoadedWallets> {
   const legacy = parseEntries(legacyBox.addresses, w => isMnemonicWallet(w))
   // Anything external that an earlier prototype build put in the legacy key moves over.
   const connected = parseEntries(connectedBox.addresses, w => isExternalWallet(w) && !w.encryptedMnemonic)
-  const addresses = [...legacy.wallets, ...connected.wallets]
+  const addresses = sortByOrder([...legacy.wallets, ...connected.wallets], connectedBox.order)
 
   const active = connectedBox.active
   let activeIndex = active
@@ -256,9 +310,26 @@ useWalletStore.subscribe(async (state) => {
   writes.push(cloudStorageService.set(CONNECTED_WALLETS_STORAGE_KEY, {
     active: active ? { address: active.address, kind: active.kind } : null,
     addresses: [...connected, ...keptConnected],
+    // The user's order across both lists (spec 015). Older builds ignore it.
+    order: addresses.map(orderKey),
   }))
   await Promise.all(writes)
 })
+
+function orderKey(wallet: Wallet) {
+  return `${wallet.kind}:${wallet.address}`
+}
+
+/** Applies the saved order; wallets it does not list keep their place at the end. */
+function sortByOrder(wallets: Wallet[], order: string[] | undefined): Wallet[] {
+  if (!order?.length)
+    return wallets
+  const rank = new Map(order.map((key, i) => [key, i]))
+  return wallets
+    .map((wallet, i) => ({ wallet, i, r: rank.get(orderKey(wallet)) ?? order.length + i }))
+    .sort((a, b) => a.r - b.r)
+    .map(x => x.wallet)
+}
 
 export function getWallet() {
   const { activeIndex, addresses } = useWalletStore.getState()

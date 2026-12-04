@@ -45,4 +45,6 @@ export const connectedContainerSchema = z.object({
   /** The active wallet, by address and kind (it may be a mnemonic one). */
   active: z.object({ address: z.string(), kind: z.string() }).nullable().optional(),
   addresses: z.array(z.unknown()),
+  /** Display order of all wallets as `kind:address` (spec 015). Optional: older builds omit it. */
+  order: z.array(z.string()).optional(),
 })

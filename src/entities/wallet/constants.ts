@@ -7,3 +7,6 @@ export const WALLET_STORAGE_KEY = 'wallet-storage'
  * and overwrite the whole list if it met a connected wallet there.
  */
 export const CONNECTED_WALLETS_STORAGE_KEY = 'wallet-storage-connected'
+
+/** Longest wallet name the switcher accepts (spec 015). */
+export const WALLET_NAME_MAX = 24
