@@ -103,7 +103,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
   return (
     <div className="flex flex-1 flex-col gap-4 pb-4 [&>section]:!m-0">
       {/* TGUI's Android Input paints a full-width bg_color panel; let the page background show. */}
-      <div className="flex flex-col gap-1.5 [&>div:first-child]:!bg-transparent">
+      <div className="flex flex-col gap-1.5 [&>div:first-child]:!bg-transparent [&>div:first-child_label+*]:!bg-[var(--tgui--secondary_bg_color)]">
         <Input
           header={t('send.to', 'To')}
           placeholder={social ? t('send.toPlaceholderSocial', 'Address or @username') : t('send.toPlaceholder', 'TRON address')}

@@ -1,6 +1,6 @@
 import type { ConfirmValues, FeeView } from '@/features/wallet-actions/transfer'
 import type { ReactNode } from 'react'
-import { formatAmountInput, formatFee, numberToUnits, shortAddress, toUnits, unitsToAmount } from '@/features/wallet-actions/transfer'
+import { formatAmountInput, formatFee, numberToUnits, toUnits, unitsToAmount } from '@/features/wallet-actions/transfer'
 import { InlineStatus } from '@/shared/ui/status'
 import { formatUsd, TOKENS } from '@/widgets/wallet-home'
 import { Button, Cell, Headline, LargeTitle, Modal, Section, Subheadline } from '@telegram-apps/telegram-ui'
@@ -72,7 +72,7 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
                 before={<ContactAvatar address={values.address} label={name} />}
                 subtitle={<AddressText address={values.address} />}
               >
-                {name ?? shortAddress(values.address)}
+                {name ?? t('send.identity.tronAddress', 'TRON address')}
               </Cell>,
               <Cell key="network" after={<span className="text-ds-text">{t('send.confirm.networkValue', 'TRON (TRC-20)')}</span>}>
                 {t('send.confirm.network', 'Network')}

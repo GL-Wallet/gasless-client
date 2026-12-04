@@ -117,7 +117,7 @@ export function SendAmountScreen({ s, onEditRecipient }: { s: SendTransfer, onEd
               s.setMax()
             }}
             className={cn(
-              'tabular inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-footnote outline-none active:opacity-70 focus-visible:ring-2 focus-visible:ring-ds-accent',
+              'tabular inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-subhead outline-none active:opacity-70 focus-visible:ring-2 focus-visible:ring-ds-accent',
               s.draft.isMax ? 'bg-ds-accent-tint text-ds-link-strong' : 'bg-ds-fill text-ds-text',
             )}
             aria-pressed={s.draft.isMax}
@@ -131,6 +131,9 @@ export function SendAmountScreen({ s, onEditRecipient }: { s: SendTransfer, onEd
             </span>
             <span className="font-semibold text-ds-link-strong">{t('send.max', 'Max')}</span>
           </button>
+        </div>
+        <div className="mt-3">
+          <FeeLine fee={s.fee} usdPerTrx={s.usdPerTrx} />
         </div>
       </div>
 
@@ -146,7 +149,6 @@ export function SendAmountScreen({ s, onEditRecipient }: { s: SendTransfer, onEd
             <span className="shrink-0 text-subhead text-ds-link-strong">{t('send.change', 'Change')}</span>
           </button>
         )}
-        <FeeLine fee={s.fee} usdPerTrx={s.usdPerTrx} />
       </div>
 
       <Keypad

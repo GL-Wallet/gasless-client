@@ -58,7 +58,7 @@ export function amountIssueMessage(issue: AmountIssue, t: TFunction, onMax: () =
     case 'noTrxForFee':
       return {
         text: t('send.issue.noTrxForFee', {
-          defaultValue: 'Need {{fee}} TRX for the fee (you have {{have}})',
+          defaultValue: 'Need {{fee}} TRX for the fee (you have {{have}} TRX)',
           fee: formatFee(issue.needUnits / 1e6),
           have: formatFee(issue.haveUnits / 1e6),
         }),

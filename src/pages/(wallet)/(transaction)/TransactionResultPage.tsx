@@ -155,7 +155,7 @@ function ResultHero({ state, title, kind, token, description, sticker, live }: {
     : undefined
   const statusLine = name
     ? t(`send.result.${state}To`, {
-        defaultValue: { sending: 'Sending to {{name}}', sent: 'Sent to {{name}}', unknown: 'May already be sent to {{name}}', failed: 'Not sent to {{name}}' }[state],
+        defaultValue: { sending: 'Sending to {{name}}', sent: 'Sent to {{name}}', unknown: 'To {{name}}', failed: 'To {{name}}' }[state],
         name,
       })
     : undefined
@@ -174,7 +174,7 @@ function ResultHero({ state, title, kind, token, description, sticker, live }: {
         <span className="flex flex-col items-center gap-3">
           {sticker}
           {amount && (state === 'unknown' || state === 'failed') && (
-            <Headline weight="2" className={state === 'failed' ? 'text-ds-danger' : 'text-ds-warning'}>{title}</Headline>
+            <Headline weight="2" className="text-ds-text">{title}</Headline>
           )}
         </span>
       </Placeholder>
@@ -189,14 +189,14 @@ function SendTimeline({ stage }: { stage: 'pending' | 'confirmed' | 'unknown' | 
   const { t } = useTranslation()
   const active = stage === 'confirmed' ? 2 : stage === 'pending' ? 1 : 0
   return (
-    <Section className="w-full overflow-hidden rounded-2xl">
+    <Section className="w-full overflow-hidden rounded-2xl text-left">
       <Timeline active={active} className="!px-4 !py-3">
         <Timeline.Item header={t('send.timeline.signed', 'Signed with your passcode')} />
         <Timeline.Item header={t('send.timeline.broadcast', 'Sent to the TRON network')}>
           {stage === 'unknown'
             ? t('send.timeline.unknown', 'We could not confirm this step')
             : stage === 'failed'
-              ? t('send.timeline.refused', 'Refused before sending, so nothing went out')
+              ? <span className="text-ds-danger">{t('send.timeline.refused', 'Refused before sending, so nothing went out')}</span>
               : undefined}
         </Timeline.Item>
         <Timeline.Item header={t('send.timeline.confirmed', 'Confirmed on TRON')}>

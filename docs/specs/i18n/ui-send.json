@@ -56,14 +56,15 @@
         "to": "to {{address}}",
         "tron": "TRON address",
         "newRecipient": "New recipient",
-        "sentBefore": "You sent here before"
+        "sentBefore": "You sent here before",
+        "tronAddress": "TRON address"
       },
       "issue": {
         "checksum": "This address has a typo. Copy it again from the source.",
         "enterAmount": "Enter an amount",
         "format": "A TRON address starts with T and has 34 characters.",
         "keepTrx": "Leave {{fee}} TRX for the network fee",
-        "noTrxForFee": "Need {{fee}} TRX for the fee (you have {{have}})",
+        "noTrxForFee": "Need {{fee}} TRX for the fee (you have {{have}} TRX)",
         "notEnough": "Not enough {{token}}",
         "own": "This is your own address.",
         "tooShort": "Too short: {{count}} of 34 characters",
@@ -115,8 +116,8 @@
         "failedDescription": "No funds were taken from your wallet. Check the amount and fee, then try again.",
         "sendingTo": "Sending to {{name}}",
         "sentTo": "Sent to {{name}}",
-        "unknownTo": "May already be sent to {{name}}",
-        "failedTo": "Not sent to {{name}}"
+        "unknownTo": "To {{name}}",
+        "failedTo": "To {{name}}"
       },
       "tokenPicker": {
         "label": "Token: {{token}}. Change",
@@ -193,14 +194,15 @@
         "to": "на {{address}}",
         "tron": "Адрес TRON",
         "newRecipient": "Новый получатель",
-        "sentBefore": "Вы уже отправляли сюда"
+        "sentBefore": "Вы уже отправляли сюда",
+        "tronAddress": "Адрес TRON"
       },
       "issue": {
         "checksum": "В адресе опечатка. Скопируйте его заново.",
         "enterAmount": "Введите сумму",
         "format": "Адрес TRON начинается с T и содержит 34 символа.",
         "keepTrx": "Оставьте {{fee}} TRX на комиссию",
-        "noTrxForFee": "Нужно {{fee}} TRX на комиссию (у вас {{have}})",
+        "noTrxForFee": "Нужно {{fee}} TRX на комиссию (у вас {{have}} TRX)",
         "notEnough": "Недостаточно {{token}}",
         "own": "Это ваш собственный адрес.",
         "tooShort": "Слишком коротко: {{count}} из 34 символов",
@@ -252,8 +254,8 @@
         "failedDescription": "Средства не списаны. Проверьте сумму и комиссию и попробуйте снова.",
         "sendingTo": "Отправляем: {{name}}",
         "sentTo": "Отправлено: {{name}}",
-        "unknownTo": "Возможно, уже отправлено: {{name}}",
-        "failedTo": "Не отправлено: {{name}}"
+        "unknownTo": "Кому: {{name}}",
+        "failedTo": "Кому: {{name}}"
       },
       "tokenPicker": {
         "label": "Токен: {{token}}. Сменить",
@@ -330,14 +332,15 @@
         "to": "на {{address}}",
         "tron": "Адреса TRON",
         "newRecipient": "Новий отримувач",
-        "sentBefore": "Ви вже надсилали сюди"
+        "sentBefore": "Ви вже надсилали сюди",
+        "tronAddress": "Адреса TRON"
       },
       "issue": {
         "checksum": "В адресі помилка. Скопіюйте її знову.",
         "enterAmount": "Введіть суму",
         "format": "Адреса TRON починається з T і має 34 символи.",
         "keepTrx": "Залиште {{fee}} TRX на комісію",
-        "noTrxForFee": "Потрібно {{fee}} TRX на комісію (у вас {{have}})",
+        "noTrxForFee": "Потрібно {{fee}} TRX на комісію (у вас {{have}} TRX)",
         "notEnough": "Недостатньо {{token}}",
         "own": "Це ваша власна адреса.",
         "tooShort": "Закоротко: {{count}} з 34 символів",
@@ -389,8 +392,8 @@
         "failedDescription": "Кошти не списано. Перевірте суму й комісію та спробуйте знову.",
         "sendingTo": "Надсилаємо: {{name}}",
         "sentTo": "Надіслано: {{name}}",
-        "unknownTo": "Можливо, вже надіслано: {{name}}",
-        "failedTo": "Не надіслано: {{name}}"
+        "unknownTo": "Кому: {{name}}",
+        "failedTo": "Кому: {{name}}"
       },
       "tokenPicker": {
         "label": "Токен: {{token}}. Змінити",

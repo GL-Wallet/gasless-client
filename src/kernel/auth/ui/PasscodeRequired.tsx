@@ -68,8 +68,21 @@ export function PasscodeRequired({
   if (!isDesktop()) {
     return (
       <PinInput
-        className="[&_header>*:first-child]:whitespace-pre-line [&_header>*:first-child]:text-center"
-        label={subtitle ? `${title}\n${subtitle}` : title}
+        // TGUI 2.1 PinInput styles (hashed classes, pinned version): the flow's grey
+        // background, empty dots/cells at >= 3:1, the keypad right under the cells.
+        className={[
+          '!bg-[var(--tgui--secondary_bg_color)] !justify-center gap-10 [&>header]:!flex-none [&_header>*:first-child]:text-center',
+          '[&_.tgui-b9a1527d00258387]:!opacity-100 [&_.tgui-b9a1527d00258387]:!bg-transparent [&_.tgui-b9a1527d00258387]:!border-2 [&_.tgui-b9a1527d00258387]:!border-solid [&_.tgui-b9a1527d00258387]:!border-[var(--tgui--hint_color)]',
+          '[&_.tgui-b9a1527d00258387.tgui-1d6fb1351888c5e0]:!bg-[var(--tgui--text_color)] [&_.tgui-b9a1527d00258387.tgui-1d6fb1351888c5e0]:!border-[var(--tgui--text_color)]',
+          '[&_.tgui-bad1e0d3a612c110:not(.tgui-b9a1527d00258387)]:!border-[var(--tgui--hint_color)]',
+        ].join(' ')}
+        // The label renders inside a Headline; the reason goes under it as a smaller hint line.
+        label={(
+          <span className="flex flex-col items-center gap-1">
+            <span>{title}</span>
+            {subtitle && <span className="tabular text-subhead font-normal text-ds-text-secondary">{subtitle}</span>}
+          </span>
+        ) as unknown as string}
         pinCount={PASSCODE_LENGTH}
         value={enteredPasscode ? Array.from(enteredPasscode, Number) : []}
         onChange={(digits) => {
