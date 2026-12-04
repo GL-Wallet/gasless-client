@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { hapticImpact, hapticNotify } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Delete } from 'lucide-react'
@@ -30,6 +31,8 @@ export interface KeypadProps {
   /** Accessible name of the backspace key. */
   backspaceLabel?: string
   className?: string
+  /** Inline style of the panel (e.g. the safe-area bottom padding). */
+  style?: CSSProperties
 }
 
 const DIGITS: KeypadDigit[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
@@ -49,6 +52,7 @@ export function Keypad({
   label = 'Keypad',
   backspaceLabel = 'Delete',
   className,
+  style,
 }: KeypadProps) {
   const latest = useRef(onKey)
   latest.current = onKey
@@ -110,12 +114,20 @@ export function Keypad({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [captureKeyboard, decimal, disabled, press])
 
-  const key = 'flex h-[clamp(44px,7svh,56px)] select-none items-center justify-center rounded-xl text-[26px] font-normal leading-none text-ds-text outline-none [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40'
-  const digit = `${key} bg-ds-surface active:bg-ds-fill-strong tabular`
-  const bare = `${key} active:bg-ds-fill`
+  // iOS keyboard geometry (Walt ref-08): full-bleed panel with a 16 pt rounded
+  // top edge, 6 pt gaps and insets, keys with an 8 pt radius one step lighter
+  // than the panel. Press state is instant (pressed dozens of times per use).
+  const key = 'flex h-[clamp(46px,6.4svh,54px)] select-none items-center justify-center rounded-[8px] text-keypad-digit text-ds-text outline-none [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40'
+  const digit = `${key} bg-ds-keypad-key active:bg-ds-keypad-key-pressed tabular`
+  const bare = `${key} active:bg-ds-keypad-key`
 
   return (
-    <div role="group" aria-label={label} className={cn('grid grid-cols-3 gap-2', className)}>
+    <div
+      role="group"
+      aria-label={label}
+      className={cn('grid grid-cols-3 gap-1.5 rounded-t-[16px] bg-ds-keypad-panel p-1.5', className)}
+      style={style}
+    >
       {DIGITS.map(d => (
         <button key={d} type="button" className={digit} disabled={disabled} onClick={() => press(d)}>
           {d}
@@ -149,7 +161,7 @@ export function Keypad({
         onPointerCancel={stopRepeat}
         onContextMenu={e => e.preventDefault()}
       >
-        <Delete className="size-7" strokeWidth={1.75} aria-hidden />
+        <Delete className="size-[26px]" strokeWidth={1.6} aria-hidden />
       </button>
     </div>
   )

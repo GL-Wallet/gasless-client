@@ -78,10 +78,24 @@ export const theme = {
         'danger': c('--ds-danger'),
         'danger-bg': c('--ds-danger-bg'),
         'danger-solid': c('--ds-danger-solid'),
+        'keypad-panel': 'var(--ds-keypad-panel)',
+        'keypad-key': 'var(--ds-keypad-key)',
+        'keypad-key-pressed': 'var(--ds-keypad-key-pressed)',
+        'scrim': 'var(--ds-scrim)',
       },
     },
     // iOS-style type ramp: [size, { lineHeight, letterSpacing, fontWeight }].
     fontSize: {
+      // Amount hero (Walt ref-08: ~46 pt bold digits, 34 pt ticker). Steps down for long numbers.
+      'amount': ['3rem', { lineHeight: '3.5rem', letterSpacing: '-0.02em', fontWeight: '700' }],
+      'amount-m': ['2.5rem', { lineHeight: '3.5rem', letterSpacing: '-0.02em', fontWeight: '700' }],
+      'amount-s': ['2rem', { lineHeight: '3.5rem', letterSpacing: '-0.01em', fontWeight: '700' }],
+      'amount-unit': ['2.125rem', { lineHeight: '3.5rem', letterSpacing: '-0.01em', fontWeight: '700' }],
+      'amount-unit-s': ['1.625rem', { lineHeight: '3.5rem', fontWeight: '700' }],
+      // Passcode pad digits (iOS lock screen: 36 pt light, 10 pt letters).
+      'pin-digit': ['2.25rem', { lineHeight: '2.5rem', fontWeight: '300' }],
+      'pin-letters': ['0.625rem', { lineHeight: '0.75rem', letterSpacing: '0.18em', fontWeight: '600' }],
+      'keypad-digit': ['1.625rem', { lineHeight: '2rem', fontWeight: '400' }],
       'display': ['2.5rem', { lineHeight: '2.75rem', letterSpacing: '-0.02em', fontWeight: '700' }],
       'title1': ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.01em', fontWeight: '700' }],
       'title2': ['1.375rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em', fontWeight: '700' }],

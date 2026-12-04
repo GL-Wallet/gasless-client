@@ -9,7 +9,8 @@ import {
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateBack, navigateForward } from '@/shared/lib/motion'
 import { hapticNotify, useMainButton } from '@/shared/lib/telegram'
-import { Button, Placeholder, Spinner } from '@telegram-apps/telegram-ui'
+import { ResultHero } from '@/shared/ui/result-hero'
+import { Button } from '@telegram-apps/telegram-ui'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearch } from 'wouter'
@@ -110,28 +111,34 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
       })
     : ''
 
+  // Amount step: the CTA sits in the page right above the keypad (Walt ref-08)
+  // and names the next step. The native MainButton takes over for the
+  // recipient step and the review sheet.
+  const amountCta = {
+    text: recipientReady ? t('send.continue', 'Continue') : t('send.chooseRecipient', 'Choose recipient'),
+    onClick: () => (recipientReady ? openConfirm() : goToRecipient()),
+    enabled: amountReady && !(recipientReady && s.feeIssue),
+  }
   const main = inFlight
     ? null
     : confirmOpen && s.confirmValues
       ? { text: confirmText, onClick: s.sign, enabled: s.canSign, loading: s.isSigning }
       : step === 'amount'
-        ? {
-            text: t('send.continue', 'Continue'),
-            onClick: () => (recipientReady ? openConfirm() : goToRecipient()),
-            enabled: amountReady && !(recipientReady && s.feeIssue),
-          }
+        ? null
         : { text: t('send.continue', 'Continue'), onClick: openConfirm, enabled: !s.blocker }
   const isNative = useMainButton(main)
 
   if (inFlight) {
+    // A TRX send broadcasts from here: the same "Sending…" hero as the result page.
     return (
-      <div className="flex flex-1 items-center justify-center">
-        <Placeholder
-          header={t('send.pending.title', 'Sending…')}
-          description={t('send.pending.description', 'Waiting for the TRON network. Don’t close the app.')}
-        >
-          <Spinner size="l" />
-        </Placeholder>
+      <div className="flex w-full flex-1 flex-col items-center pt-[84px]">
+        <ResultHero
+          live
+          tone="pending"
+          title={t('send.result.title.sending', 'Sending…')}
+          amount={`${formatAmountInput(s.amountText, i18n.language)} ${s.token}`}
+          detail={t('send.pending.description', 'Waiting for the TRON network. Don’t close the app.')}
+        />
       </div>
     )
   }
@@ -156,10 +163,10 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
       style={step === 'amount' ? { height: FIT_VIEWPORT, flex: 'none' } : { minHeight: FIT_VIEWPORT, flex: 'none' }}
     >
       {step === 'amount'
-        ? <SendAmountScreen s={s} onEditRecipient={goToRecipient} />
+        ? <SendAmountScreen s={s} onEditRecipient={goToRecipient} cta={confirmOpen ? undefined : amountCta} />
         : <SendRecipientScreen s={s} onEditAmount={() => navigateBack()} reason={quietReason} />}
 
-      {!isNative && main && !confirmOpen && (
+      {!isNative && main && !confirmOpen && step !== 'amount' && (
         <Button mode="filled" size="l" stretched disabled={!main.enabled} onClick={main.onClick}>
           {main.text}
         </Button>

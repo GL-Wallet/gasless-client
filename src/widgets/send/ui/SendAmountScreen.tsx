@@ -5,8 +5,8 @@ import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Keypad } from '@/shared/ui/keypad'
 import { formatUsd } from '@/widgets/wallet-home'
-import { Button } from '@telegram-apps/telegram-ui'
-import { ChevronRight } from 'lucide-react'
+import { Button, Caption, Cell, LargeTitle, Link, Section, Text } from '@telegram-apps/telegram-ui'
+import { CirclePlus } from 'lucide-react'
 import { m, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -15,32 +15,38 @@ import { amountIssueMessage } from './issues'
 import { RecipientIdentity } from './RecipientIdentity'
 import { TokenPicker } from './TokenPicker'
 
-/** Hero size steps down as the number grows, so 1 234 567.89 USDT still fits 360 px. */
+/** Type steps down as the number grows, so 1 234 567.89 USDT still fits 360 px. */
 function heroSize(chars: number) {
-  if (chars <= 6)
-    return 'text-[56px] leading-[64px]'
   if (chars <= 9)
-    return 'text-[46px] leading-[64px]'
+    return { digits: '!text-amount', unit: '!text-amount-unit' }
   if (chars <= 12)
-    return 'text-[38px] leading-[64px]'
-  return 'text-[30px] leading-[64px]'
+    return { digits: '!text-amount-m', unit: '!text-amount-unit-s' }
+  return { digits: '!text-amount-s', unit: '!text-amount-unit-s' }
 }
 
 function formatBalance(value: number, locale: string) {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(value)
 }
 
+export interface AmountCta {
+  text: string
+  onClick: () => void
+  enabled: boolean
+}
+
 /**
- * Step 1, amount first (Telegram Wallet, ref-08/ref-10): the number is the
- * hero; under it the token pill (sheet with both tokens), the balance with
- * Max, the fee line before Continue, and our own keypad (no OS keyboard jump).
- * The inline issue replaces the ≈ $ line and carries its fix link.
+ * Step 1, amount first (Telegram Wallet, ref-08/ref-10). Top to bottom: the
+ * amount block centred in the free space (number, conversion, balance with Max,
+ * fix link), the asset chip and fee caption, the CTA right above the keypad,
+ * and the keypad panel pinned to the bottom edge like the iOS keyboard.
  */
-export function SendAmountScreen({ s, onEditRecipient }: { s: SendTransfer, onEditRecipient: () => void }) {
+export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer, onEditRecipient: () => void, cta?: AmountCta }) {
   const { t, i18n } = useTranslation()
   const lng = i18n.language
   const reduced = useReducedMotion()
   const [shake, setShake] = useState(0)
+  // The keypad slides away before the asset sheet comes up (Walt: 150 ms), and back after.
+  const [keypadAway, setKeypadAway] = useState(false)
 
   const onKey = (key: KeypadKey) => {
     const { value, rejected } = applyKey(s.amountText, key)
@@ -58,118 +64,168 @@ export function SendAmountScreen({ s, onEditRecipient }: { s: SendTransfer, onEd
   const danger = issue?.tone === 'danger'
   // Paint the number red only when the number is the problem (not for a missing TRX fee).
   const amountWrong = danger && !!issue?.amountAtFault
-  const usd = s.usdPrice !== undefined && s.amountUnits > 0
-    ? formatUsd((s.amountUnits / 1e6) * s.usdPrice, lng)
+  const unitPrice = s.token === 'USDT' ? s.usdPrice : s.usdPerTrx
+  const usd = unitPrice !== undefined && s.amountUnits > 0
+    ? formatUsd((s.amountUnits / 1e6) * unitPrice, lng)
     : undefined
+  // Never an instruction: at zero the line still informs (Walt "1 GRAM ≈ 38.49 UAH").
+  const rate = unitPrice !== undefined
+    ? t('send.rate', { defaultValue: '1 {{token}} ≈ {{price}}', token: s.token, price: formatUsd(unitPrice, lng) })
+    : undefined
+  const conversion = danger ? issue.text : usd ? `≈ ${usd}` : rate
+  // The fix is always one tap away when there is nothing to send.
+  const emptyBalance = s.balance <= 0
+  const fix = issue?.fix ?? (emptyBalance
+    ? amountIssueMessage({ kind: 'insufficient', token: s.token }, t, s.setMax).fix
+    : undefined)
   const hasRecipient = !!s.address && !s.recipientIssue
+  const size = heroSize(display.length + s.token.length)
+  const chars = Array.from(display)
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex min-h-[132px] flex-1 flex-col items-center justify-center">
-        <m.div
-          key={shake}
-          animate={shake && !reduced ? { x: [0, -10, 9, -6, 4, 0] } : { x: 0 }}
-          transition={{ duration: 0.32, ease: 'easeOut' }}
-          className="flex max-w-full items-baseline justify-center px-2"
-        >
-          <output
-            aria-live="polite"
-            aria-label={t('send.amountLabel', { defaultValue: 'Amount: {{amount}} {{token}}', amount: display, token: s.token })}
-            className={cn(
-              'tabular min-w-0 truncate font-semibold tracking-[-0.02em] transition-colors duration-100',
-              heroSize(display.length + s.token.length),
-              isEmpty ? 'text-ds-text-tertiary' : amountWrong ? 'text-ds-danger' : 'text-ds-text',
-            )}
+      {/* Free space split evenly above, between and below the amount and the chip (Walt ref-08 rhythm). */}
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-evenly pb-2">
+        <div className="flex flex-col items-center">
+          <m.div
+            key={shake}
+            animate={shake && !reduced ? { x: [0, -8, 8, -8, 8, -4, 0] } : { x: 0 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
+            className="flex max-w-full items-baseline justify-center px-2"
           >
-            {display}
-          </output>
-          <Caret reduced={!!reduced} />
-          <span
-            aria-hidden
-            className={cn('ml-1.5 shrink-0 font-semibold tracking-[-0.01em] text-ds-text-tertiary', display.length + s.token.length > 9 ? 'text-[28px]' : 'text-[34px]')}
-          >
-            {s.token}
-          </span>
-        </m.div>
+            <LargeTitle
+              Component="output"
+              weight="1"
+              aria-live="polite"
+              aria-label={t('send.amountLabel', { defaultValue: 'Amount: {{amount}} {{token}}', amount: display, token: s.token })}
+              className={cn(
+                'tabular flex min-w-0 items-center truncate transition-colors duration-100',
+                size.digits,
+                amountWrong ? 'text-ds-danger' : 'text-ds-text',
+              )}
+            >
+              {isEmpty && <Caret reduced={!!reduced} />}
+              {chars.map((ch, i) => (
+                <m.span
+                // eslint-disable-next-line react/no-array-index-key -- position is the identity of a typed character
+                  key={`${i}-${ch}`}
+                  initial={isEmpty || reduced ? false : { y: '0.22em', opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 0.16, ease: [0.2, 0.8, 0.2, 1] }}
+                  className="inline-block"
+                >
+                  {ch}
+                </m.span>
+              ))}
+              {!isEmpty && <Caret reduced={!!reduced} />}
+            </LargeTitle>
+            <LargeTitle Component="span" weight="1" aria-hidden className={cn('ml-2 shrink-0 text-ds-text-tertiary', size.unit)}>
+              {s.token}
+            </LargeTitle>
+          </m.div>
 
-        <p
-          className={cn(
-            'tabular flex min-h-6 items-center text-center text-subhead',
-            danger ? 'text-ds-danger' : 'text-ds-text-secondary',
-          )}
-          role={danger ? 'alert' : undefined}
-        >
-          {danger ? issue.text : usd ? `≈ ${usd}` : (issue?.text ?? '')}
-        </p>
-        <div className="flex min-h-11 items-center">
-          {issue?.fix && (
-            <Button mode="bezeled" size="s" className="min-h-11" after={<ChevronRight className="size-4" aria-hidden />} onClick={issue.fix.onClick}>
-              {issue.fix.label}
+          {/* One reserved slot: the conversion, or the problem in its place (nothing reflows). */}
+          <Text
+            Component="div"
+            role={danger ? 'alert' : undefined}
+            className={cn('tabular flex min-h-[22px] items-center text-center', danger ? 'text-ds-danger' : 'text-ds-text-secondary')}
+          >
+            {conversion ?? ''}
+          </Text>
+          <Caption level="1" Component="div" className="tabular flex min-h-11 items-center gap-1 text-ds-text-secondary">
+            <span>{`${t('send.available', 'Available')} ${formatBalance(s.balance, lng)} ${s.token}`}</span>
+            <span aria-hidden>·</span>
+            <Link
+              role="button"
+              tabIndex={0}
+              aria-pressed={s.draft.isMax}
+              className="inline-flex min-h-11 items-center px-1"
+              onClick={() => {
+                hapticSelection()
+                s.setMax()
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  s.setMax()
+                }
+              }}
+            >
+              {t('send.max', 'Max')}
+            </Link>
+          </Caption>
+          {fix && (
+            <Button mode="plain" size="s" className="min-h-11" before={<CirclePlus className="size-[18px]" strokeWidth={1.8} aria-hidden />} onClick={fix.onClick}>
+              {fix.label}
             </Button>
           )}
         </div>
-        <div className="mt-5 flex items-center justify-center gap-2">
-          <TokenPicker s={s} />
-          <button
-            type="button"
-            onClick={() => {
-              hapticSelection()
-              s.setMax()
-            }}
-            className={cn(
-              'tabular inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-subhead outline-none active:opacity-70 focus-visible:ring-2 focus-visible:ring-ds-accent',
-              s.draft.isMax ? 'bg-ds-accent-tint text-ds-link-strong' : 'bg-ds-fill text-ds-text',
-            )}
-            aria-pressed={s.draft.isMax}
-          >
-            <span>
-              <span className={s.draft.isMax ? '' : 'text-ds-text-secondary'}>{t('send.available', 'Available')}</span>
-              {' '}
-              {formatBalance(s.balance, lng)}
-              {' '}
-              {s.token}
-            </span>
-            <span className="font-semibold text-ds-link-strong">{t('send.max', 'Max')}</span>
-          </button>
-        </div>
-        <div className="mt-3">
+
+        <div className="flex w-full flex-col items-center gap-2">
+          {hasRecipient && (
+            <Section className="w-full">
+              <Cell
+                Component="button"
+                type="button"
+                className="w-full text-left"
+                onClick={onEditRecipient}
+                aria-label={t('send.changeRecipient', 'Change recipient')}
+                after={<Text className="text-ds-link">{t('send.change', 'Change')}</Text>}
+              >
+                <RecipientIdentity address={s.address} label={s.draft.label} username={s.draft.username} />
+              </Cell>
+            </Section>
+          )}
+          <TokenPicker s={s} onBeforeOpen={() => setKeypadAway(true)} onAfterClose={() => setKeypadAway(false)} />
           <FeeLine fee={s.fee} usdPerTrx={s.usdPerTrx} />
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-2 pb-3">
-        {hasRecipient && (
-          <button
-            type="button"
-            onClick={onEditRecipient}
-            className="flex w-full items-center justify-between gap-3 rounded-2xl bg-ds-surface px-3 py-2 text-left outline-none active:opacity-70 focus-visible:ring-2 focus-visible:ring-ds-accent"
-            aria-label={t('send.changeRecipient', 'Change recipient')}
+      {cta && (
+        <div className="px-2 pb-2">
+          <Button
+            data-send-cta
+            mode={cta.enabled ? 'filled' : 'gray'}
+            size="l"
+            stretched
+            disabled={!cta.enabled}
+            onClick={cta.onClick}
+            className="!rounded-full"
           >
-            <RecipientIdentity address={s.address} label={s.draft.label} username={s.draft.username} />
-            <span className="shrink-0 text-subhead text-ds-link-strong">{t('send.change', 'Change')}</span>
-          </button>
-        )}
-      </div>
+            {cta.text}
+          </Button>
+        </div>
+      )}
 
-      <Keypad
-        onKey={onKey}
-        decimal={decimalSeparator(lng)}
-        captureKeyboard
-        label={t('send.keypad', 'Amount keypad')}
-        backspaceLabel={t('send.delete', 'Delete')}
-      />
+      <m.div
+        // Full-bleed, into the layout's bottom padding and the safe area (iOS keyboard).
+        className="-mx-4"
+        style={{ marginBottom: 'calc(-24px - var(--ds-safe-bottom))' }}
+        initial={false}
+        animate={keypadAway ? { y: '100%', opacity: 0 } : { y: 0, opacity: 1 }}
+        transition={reduced ? { duration: 0 } : { duration: 0.15, ease: [0.32, 0.72, 0, 1] }}
+      >
+        <Keypad
+          onKey={onKey}
+          decimal={decimalSeparator(lng)}
+          captureKeyboard={!keypadAway}
+          label={t('send.keypad', 'Amount keypad')}
+          backspaceLabel={t('send.delete', 'Delete')}
+          style={{ paddingBottom: 'max(calc(var(--ds-safe-bottom) + 6px), 24px)' }}
+        />
+      </m.div>
     </div>
   )
 }
 
-/** Text caret after the number (Wallet pattern). Steady under reduced motion. */
+/** Full-height 2 pt text caret in the accent (Walt ref-08). Steady under reduced motion. */
 function Caret({ reduced }: { reduced: boolean }) {
   return (
     <m.span
       aria-hidden
-      className="mx-0.5 inline-block h-[0.8em] w-[3px] self-center rounded-full bg-ds-accent"
+      className="mx-[3px] inline-block h-[1.05em] w-[2px] shrink-0 rounded-full bg-ds-accent"
       animate={reduced ? { opacity: 1 } : { opacity: [1, 1, 0, 0] }}
-      transition={reduced ? undefined : { duration: 1.06, times: [0, 0.5, 0.5, 1], repeat: Infinity, ease: 'linear' }}
+      transition={reduced ? undefined : { duration: 1, times: [0, 0.5, 0.5, 1], repeat: Infinity, ease: 'linear' }}
     />
   )
 }
