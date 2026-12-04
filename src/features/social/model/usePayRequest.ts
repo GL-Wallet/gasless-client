@@ -1,0 +1,173 @@
+import type { SignStep } from '@/features/wallet-actions'
+import type { TransactionOutcome } from '@/features/wallet-actions/model/outcome'
+import type { TransferOutcome } from '@/features/wallet-actions/transfer/model/useUsdtTransfer'
+import type { TransferInfoResponse } from '@/kernel/api'
+import type { Signer } from '@/kernel/signer'
+import type { AppErrorInfo } from '@/shared/lib/api-error'
+// Paying an incoming payment request (spec 016): the money logic of the
+// checkout, without UI. A connected wallet signs inside the shared
+// SigningSheet (review -> progress -> sending -> error), like Send (spec 015);
+// the in-app wallet keeps its passcode path.
+import type { PaymentRequest } from './api'
+import { isSignerError } from '@/kernel/signer'
+import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import { getErrorInfo } from '@/shared/lib/api-error'
+import { useCallback, useState } from 'react'
+import { isExpired } from './paid-requests'
+import { usePayFlowStore } from './pay-request-flow'
+
+/** What the checkout does after one pay attempt. */
+export type PayStep =
+  /** Already paying this request (double tap, MainButton double fire, remount). */
+  | { kind: 'busy' }
+  /** The user cancelled in the wallet: nothing was sent, back to the review. */
+  | { kind: 'cancelled' }
+  /** In-app path: a connected wallet's session ended; go to reconnect. */
+  | { kind: 'reconnect' }
+  /** Connected wallet: a signing error shown in the SigningSheet (nothing was sent). */
+  | { kind: 'signError', error: AppErrorInfo }
+  | { kind: 'sent', txid: string }
+  /** Failed or unknown: the shared result page. `maybePaid` when it may be on chain. */
+  | { kind: 'outcome', outcome: TransactionOutcome, maybePaid: boolean }
+
+export interface PayDeps {
+  external: boolean
+  obtainSigner: () => Promise<Signer>
+  getRequest: (id: string) => Promise<PaymentRequest>
+  transferUsdt: (props: {
+    recipientAddress: string
+    depositAddress: string
+    transferAmount: number
+    transactionFee: number
+    signer: Signer
+    optimization: boolean
+  }) => Promise<TransferOutcome>
+  /** Text of the "request changed" refusal (translated by the caller). */
+  changedMessage: string
+}
+
+// Module-scoped: survives the unmount/remount of the checkout (passcode
+// screen, sheet closing), so one request is never paid twice at once.
+const paying = new Set<string>()
+
+/** True while a payment of request `id` is running on this device. */
+export function isPaying(id: string): boolean {
+  return paying.has(id) || usePayFlowStore.getState().flows[id]?.phase === 'paying'
+}
+
+function signerStep(error: unknown, external: boolean): PayStep | null {
+  if (!isSignerError(error))
+    return null
+  if (error.code === 'WALLET_CANCELLED')
+    return { kind: 'cancelled' }
+  // Connected wallet: every signing error (also a session that ended, which
+  // offers Reconnect) is shown in the SigningSheet.
+  if (external)
+    return { kind: 'signError', error: getErrorInfo(error) }
+  if (error.code === 'WALLET_NOT_CONNECTED')
+    return { kind: 'reconnect' }
+  return null
+}
+
+/**
+ * One payment of `request` with the fee quote `fee`. Pure of React: the flow
+ * store is the only shared state. Never runs twice at once for the same id.
+ */
+export async function payRequest(request: PaymentRequest, fee: TransferInfoResponse, deps: PayDeps): Promise<PayStep> {
+  if (isPaying(request.id))
+    return { kind: 'busy' }
+  paying.add(request.id)
+  const setFlow = (phase: 'idle' | 'paying') => usePayFlowStore.getState().set(request.id, { phase })
+  try {
+    let signer: Signer
+    try {
+      signer = await deps.obtainSigner()
+    }
+    catch (error) {
+      const step = signerStep(error, deps.external)
+      if (step)
+        return step
+      return { kind: 'outcome', maybePaid: false, outcome: { kind: 'transfer', status: 'failed', token: AVAILABLE_TOKENS.USDT, error: getErrorInfo(error) } }
+    }
+    setFlow('paying')
+    // Pay exactly what was on screen: refetch and stop if the request changed or expired meanwhile.
+    const fresh = await deps.getRequest(request.id).catch(() => null)
+    if (!fresh || fresh.amount !== request.amount || fresh.address !== request.address || isExpired(fresh)) {
+      setFlow('idle')
+      return { kind: 'outcome', maybePaid: false, outcome: { kind: 'transfer', status: 'failed', token: AVAILABLE_TOKENS.USDT, error: getErrorInfo(new Error(deps.changedMessage)) } }
+    }
+    const outcome = await deps.transferUsdt({
+      recipientAddress: request.address,
+      depositAddress: fee.address,
+      transferAmount: request.amount,
+      transactionFee: fee.fee,
+      signer,
+      optimization: fee.optimization,
+    })
+    if (outcome.status === 'success') {
+      usePayFlowStore.getState().set(request.id, { phase: 'sent', txid: outcome.txid, at: Date.now() })
+      return { kind: 'sent', txid: outcome.txid }
+    }
+    setFlow('idle')
+    if (outcome.status === 'rejected') {
+      const step = signerStep(outcome.error, deps.external)
+      if (step)
+        return step
+    }
+    const unknown = outcome.status === 'indeterminate'
+    return {
+      kind: 'outcome',
+      maybePaid: unknown,
+      outcome: {
+        kind: 'transfer',
+        status: unknown ? 'unknown' : 'failed',
+        token: AVAILABLE_TOKENS.USDT,
+        txid: unknown ? outcome.txid : undefined,
+        error: getErrorInfo(outcome.error),
+      },
+    }
+  }
+  catch (error) {
+    // Unexpected throw after the attempt started: the result is unknown.
+    setFlow('idle')
+    return { kind: 'outcome', maybePaid: true, outcome: { kind: 'transfer', status: 'unknown', token: AVAILABLE_TOKENS.USDT, error: getErrorInfo(error) } }
+  }
+  finally {
+    paying.delete(request.id)
+  }
+}
+
+/** What the connected wallet will sign: payment + relay fee, or one payment when optimisation is off. */
+export function payRequestSteps(request: PaymentRequest, fee: TransferInfoResponse | undefined): SignStep[] {
+  const payment: SignStep = { purpose: 'payment', amount: request.amount, token: 'USDT', to: request.address }
+  if (!fee || fee.optimization === false || !fee.fee || !fee.address)
+    return [payment]
+  return [payment, { purpose: 'fee', amount: fee.fee, token: 'TRX', to: fee.address }]
+}
+
+/**
+ * Checkout state for a connected wallet: the SigningSheet is open from the
+ * Pay tap until the outcome is known; signing errors stay in the sheet.
+ */
+export function usePayRequestSheet() {
+  const [open, setOpen] = useState(false)
+  const [signing, setSigning] = useState(false)
+  const [error, setError] = useState<AppErrorInfo>()
+  const close = useCallback(() => {
+    setOpen(false)
+    setError(undefined)
+  }, [])
+  return {
+    open,
+    signing,
+    error,
+    openSheet: useCallback(() => {
+      setError(undefined)
+      setOpen(true)
+    }, []),
+    close,
+    setSigning,
+    setError,
+    dismissError: useCallback(() => setError(undefined), []),
+  }
+}

@@ -19,6 +19,26 @@ export type SweepOutcome =
   | { status: 'underfunded', needTrx: number, haveTrx: number }
   | { status: 'rejected', error: unknown }
   | { status: 'indeterminate', error: unknown }
+  /** A sweep of this check is already running on this device: nothing was started. */
+  | { status: 'busy' }
+
+// Module-scoped, keyed by check address: claim and reclaim, a double tap or a
+// MainButton double fire, and a remount can never start two sweeps of one check.
+const sweeping = new Set<string>()
+
+/** One sweep per check address at a time (see `sweeping`). */
+export async function sweepCheck(opts: Parameters<typeof sweepOnce>[0]): Promise<SweepOutcome> {
+  const address = addressFromKey(opts.checkKey)
+  if (sweeping.has(address))
+    return { status: 'busy' }
+  sweeping.add(address)
+  try {
+    return await sweepOnce(opts)
+  }
+  finally {
+    sweeping.delete(address)
+  }
+}
 
 function tronWebFor(privateKey: string) {
   return new TronWeb({
@@ -48,7 +68,7 @@ async function signTrxSun(to: string, sun: number, privateKey: string) {
   return tronWeb.trx.sign(tx, privateKey)
 }
 
-export async function sweepCheck(opts: {
+async function sweepOnce(opts: {
   checkKey: string
   to: string
   userId: string
@@ -90,7 +110,14 @@ export async function sweepCheck(opts: {
   catch (error) {
     if (!submitted)
       return { status: 'rejected', error }
-    // Same rule as the Send flow: only a 4xx (not 409) proves nothing was broadcast.
+    // The backend's error envelope (spec 009) says it outright: NOT_SENT and
+    // FAILED moved nothing, UNKNOWN may be on chain.
+    const outcome = isAxiosError(error) ? (error.response?.data as { outcome?: unknown } | undefined)?.outcome : undefined
+    if (outcome === 'NOT_SENT' || outcome === 'FAILED')
+      return { status: 'rejected', error }
+    if (outcome === 'UNKNOWN')
+      return { status: 'indeterminate', error }
+    // Older backend: only a 4xx (not 409) proves nothing was broadcast.
     const code = isAxiosError(error) ? error.response?.status : undefined
     return code !== undefined && code >= 400 && code < 500 && code !== 409
       ? { status: 'rejected', error }

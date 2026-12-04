@@ -10,10 +10,11 @@ import { ROUTES } from '@/shared/constants/routes'
 import { holdClosingConfirmation } from '@/shared/lib/telegram'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toUsdtUnits } from '../../model/format'
+import { numberToUnits, unitsToApiAmount } from '../../model/amount'
 import { getCheckChainState } from './chain'
 import { buildCheckLink, generateCheckKey } from './check-key'
 import { checkCostTrx } from './cost'
+import { runExclusive } from './exclusive'
 import { useCheckFlowStore } from './flow'
 import { decryptCheckKey, encryptCheckKey, saveCheck, updateCheck } from './store'
 
@@ -39,12 +40,7 @@ export function useCreateCheck() {
   const { transferUsdt } = useTrc20Transfer()
   const setFlow = useCheckFlowStore(s => s.set)
 
-  return useCallback(async (rawAmount: number) => {
-    const amount = toUsdtUnits(rawAmount)
-    const passcode = await authenticate({ redirectTo: ROUTES.CHECKS_NEW })
-    if (!passcode)
-      return
-
+  const createFunded = useCallback(async (amount: number, amountUnits: number, passcode: string) => {
     let checkAddress: string | undefined
     let step: CheckStep = 'save'
     // Money moves from here on: ask before Telegram closes the app.
@@ -54,10 +50,10 @@ export function useCreateCheck() {
       const key = generateCheckKey()
       checkAddress = key.address
       const info = await api.transferInfo(key.address)
-      const { reserve, total } = checkCostTrx(info.fee)
-      if (wallet.balances.TRX < total)
+      const { reserve, total, totalSun } = checkCostTrx(info.fee)
+      if (numberToUnits(wallet.balances.TRX) < totalSun)
         throw new Error(t('social.checks.needTrx', 'You need about {{total}} TRX for network fees', { total: total.toFixed(1) }))
-      if (wallet.balances.USDT < amount)
+      if (numberToUnits(wallet.balances.USDT) < amountUnits)
         throw new Error(t('transfer.error.notEnoughBalance'))
 
       // Persist the key BEFORE moving money, so funds are never orphaned.
@@ -122,5 +118,17 @@ export function useCreateCheck() {
     finally {
       release()
     }
-  }, [authenticate, setFlow, t, transferUsdt, wallet.balances.TRX, wallet.balances.USDT, wallet.encryptedMnemonic])
+  }, [setFlow, t, transferUsdt, wallet.balances.TRX, wallet.balances.USDT, wallet.encryptedMnemonic])
+
+  return useCallback(async (amountUnits: number) => {
+    if (!Number.isSafeInteger(amountUnits) || amountUnits <= 0)
+      return
+    const amount = unitsToApiAmount(amountUnits)
+    // The passcode promise never settles when the user backs out, so the
+    // guard starts after it: from here on money moves, once at a time.
+    const passcode = await authenticate({ redirectTo: ROUTES.CHECKS_NEW })
+    if (!passcode)
+      return
+    await runExclusive(() => createFunded(amount, amountUnits, passcode))
+  }, [authenticate, createFunded])
 }

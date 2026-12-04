@@ -87,6 +87,8 @@ export function ClaimCheckPage() {
     setClaiming(true)
     try {
       const outcome = await sweepCheck({ checkKey: key, to: wallet.address, userId: user.id })
+      if (outcome.status === 'busy')
+        return
       if (outcome.status === 'success') {
         setInput('') // the key leaves the screen as soon as it is used
         setResult({ kind: 'sent', txid: outcome.txid, amount: outcome.amount })
