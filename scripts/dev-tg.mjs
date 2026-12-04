@@ -13,6 +13,8 @@
  * See docs/specs/006-real-telegram-dev.md.
  */
 import { spawn, spawnSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import process from 'node:process'
 import { loadEnv } from 'vite'
@@ -21,8 +23,10 @@ const root = resolve(import.meta.dirname, '..')
 const env = { ...loadEnv('browser', root, ['DEV_', 'VITE_']) }
 const truthy = v => ['1', 'true', 'yes', 'on'].includes(String(v ?? '').trim().toLowerCase())
 const children = []
+// True from the moment setChatMenuButton is SENT, so an interrupt mid-call still resets it.
 let menuSet = false
 let stopping = false
+class BotApiError extends Error {}
 const log = msg => console.log(`[dev:tg] ${msg}`)
 function killChildren() {
   for (const child of children) {
@@ -42,20 +46,36 @@ function fail(msg) {
 const token = (env.DEV_BOT_TOKEN ?? '').trim()
 const testEnv = truthy(env.DEV_TG_TEST_ENV)
 const apiRoot = (env.DEV_TG_API_ROOT || 'https://api.telegram.org').replace(/\/+$/, '')
+try {
+  if (!/^https?:$/.test(new URL(apiRoot).protocol))
+    throw new Error('bad scheme')
+}
+catch {
+  fail('DEV_TG_API_ROOT must be an http(s) URL.')
+}
 const menuChatId = (env.DEV_TG_MENU_CHAT_ID ?? '').trim()
+if (menuChatId && !/^-?\d+$/.test(menuChatId))
+  fail('DEV_TG_MENU_CHAT_ID must be a numeric Telegram user id (or empty).')
+const menuScope = menuChatId ? { chat_id: Number(menuChatId) } : {}
 const port = Number(env.DEV_PORT) || 5173
 
 async function botApi(method, body) {
-  // The URL contains the token: never log it or the raw error.
-  const res = await fetch(`${apiRoot}/bot${token}${testEnv ? '/test' : ''}/${method}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body ?? {}),
-    signal: AbortSignal.timeout(15_000),
-  })
+  // The URL contains the token: never log it, and never surface fetch's own error text (it can quote the URL).
+  let res
+  try {
+    res = await fetch(`${apiRoot}/bot${token}${testEnv ? '/test' : ''}/${method}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body ?? {}),
+      signal: AbortSignal.timeout(15_000),
+    })
+  }
+  catch (error) {
+    throw new BotApiError(`${method}: network error (${error?.name ?? 'Error'})`)
+  }
   const data = await res.json().catch(() => ({}))
   if (!data.ok)
-    throw new Error(`${method}: ${data.description ?? `HTTP ${res.status}`}`)
+    throw new BotApiError(`${method}: ${data.description ?? `HTTP ${res.status}`}`)
   return data.result
 }
 
@@ -64,7 +84,7 @@ async function resetMenu() {
     return
   menuSet = false
   try {
-    await botApi('setChatMenuButton', { ...(menuChatId ? { chat_id: Number(menuChatId) } : {}), menu_button: { type: 'default' } })
+    await botApi('setChatMenuButton', { ...menuScope, menu_button: { type: 'default' } })
     log('menu button reset to default.')
   }
   catch (error) {
@@ -73,8 +93,11 @@ async function resetMenu() {
 }
 
 async function shutdown(code = 0) {
-  if (stopping)
-    return
+  if (stopping) {
+    // Second Ctrl+C while the reset is in flight: exit now.
+    killChildren()
+    process.exit(code)
+  }
   stopping = true
   await resetMenu()
   killChildren()
@@ -93,7 +116,8 @@ try {
 catch (error) {
   fail(`Telegram rejected DEV_BOT_TOKEN${testEnv ? ' on the TEST server' : ''} (${error.message}).`)
 }
-const forbidden = (env.DEV_FORBIDDEN_BOT_USERNAMES || 'GaslessWalletBot')
+// GaslessWalletBot (production) is always refused; the variable only adds names.
+const forbidden = `GaslessWalletBot,${env.DEV_FORBIDDEN_BOT_USERNAMES ?? ''}`
   .split(',')
   .map(s => s.trim().toLowerCase())
   .filter(Boolean)
@@ -125,6 +149,8 @@ async function startTunnel() {
   const host = (env.DEV_TUNNEL_HOST ?? '').trim()
   if (named && !host)
     fail('DEV_TUNNEL_NAME needs DEV_TUNNEL_HOST (the hostname routed to that tunnel).')
+  if (!named && existsSync(resolve(homedir(), '.cloudflared/config.yml')))
+    log('~/.cloudflared/config.yml exists: cloudflared may refuse quick tunnels. Use DEV_TUNNEL_NAME/DEV_TUNNEL_HOST, or move the file.')
   const origin = ['--url', `https://localhost:${port}`, '--no-tls-verify']
   const args = named ? ['tunnel', ...origin, 'run', named] : ['tunnel', ...origin]
   const cf = spawn('cloudflared', args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] })
@@ -135,8 +161,11 @@ async function startTunnel() {
 
   return await new Promise((resolveUrl, reject) => {
     const timer = setTimeout(() => reject(new Error('no trycloudflare URL within 60 s')), 60_000)
+    let buffer = ''
     const onData = (chunk) => {
-      const match = String(chunk).match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/i)
+      buffer = (buffer + String(chunk)).slice(-8192)
+      // Skip api.trycloudflare.com (quoted in cloudflared's own error lines).
+      const match = [...buffer.matchAll(/https:\/\/([a-z0-9-]+)\.trycloudflare\.com/gi)].find(m => m[1].toLowerCase() !== 'api')
       if (match) {
         clearTimeout(timer)
         resolveUrl(match[0])
@@ -175,14 +204,15 @@ if (!await waitReachable(url))
 // --- 4. Menu button -------------------------------------------------------------------------
 // Cache-busting query: Telegram clients cache Mini App pages hard.
 const webAppUrl = `${url}/?v=${Date.now()}`
+menuSet = true
 try {
   await botApi('setChatMenuButton', {
-    ...(menuChatId ? { chat_id: Number(menuChatId) } : {}),
+    ...menuScope,
     menu_button: { type: 'web_app', text: env.DEV_TG_MENU_TEXT || 'Open dev', web_app: { url: webAppUrl } },
   })
-  menuSet = true
 }
 catch (error) {
+  menuSet = false
   fail(`setChatMenuButton failed: ${error.message}`)
 }
 

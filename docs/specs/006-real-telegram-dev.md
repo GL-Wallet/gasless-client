@@ -11,8 +11,9 @@ were hard-wired to Shasta in dev.
 
 ## Change
 **`npm run dev:tg`** (`scripts/dev-tg.mjs`):
-1. Reads `.env.browser.local` (Vite `loadEnv`, mode `browser`). Calls `getMe` with `DEV_BOT_TOKEN` and refuses
-   bot usernames in `DEV_FORBIDDEN_BOT_USERNAMES` (default `GaslessWalletBot`). The token is never printed.
+1. Reads `.env.browser.local` (Vite `loadEnv`, mode `browser`). Calls `getMe` with `DEV_BOT_TOKEN` and always refuses
+   `GaslessWalletBot` plus any names in `DEV_FORBIDDEN_BOT_USERNAMES`. The token is never printed: Bot API
+   network errors are reported without fetch's message, which can quote the URL.
 2. Starts Vite in tunnel mode (`--mode browser`, `DEV_TUNNEL=1`; no injected login, `/api` needs dev-bot-signed initData).
 3. Starts a tunnel:
    - default: cloudflared quick tunnel, URL parsed from its output (`https://<random>.trycloudflare.com`);
@@ -61,7 +62,8 @@ Telegram now refuses Mini App method calls from origins other than the Mini App'
 - The @BotFather opt-out exists. Do not use it for the production bot.
 
 ### Named tunnel (stable URL), one time
-Needs a domain on Cloudflare.
+Needs a domain on Cloudflare. Note: once `~/.cloudflared/config.yml` exists, cloudflared may refuse quick
+tunnels; `dev:tg` warns about it.
 ```bash
 cloudflared tunnel login
 cloudflared tunnel create gasless-dev-<you>
@@ -93,5 +95,10 @@ DEV_TUNNEL_HOST="gasless-dev-<you>.<your-domain>"
   tunnel URL, t.me link printed, Ctrl+C resets the menu button to `default`; a `GaslessWalletBot` getMe is refused.
 - [x] Through the tunnel host: page 200, `/api` with dev-bot initData → proxied to the safe backend, 200;
   `/api` without initData 401; foreign Host 403; no initData injected.
+- [x] Review round 1 (2 Opus agents). Fixed: token could leak through fetch errors with a bad
+  `DEV_TG_API_ROOT`; custom forbidden list dropped the production bot; `api.trycloudflare.com` from
+  cloudflared error lines parsed as the tunnel URL; menu button not reset when interrupted during
+  `setChatMenuButton`; non-numeric `DEV_TG_MENU_CHAT_ID`. Not verified against an official source: the exact
+  Bot API 10.2 wording (taken from the project's research notes).
 - [ ] Owner: real dev bot + `brew install cloudflared`, open on iOS, Android, Desktop (checklist in
   `docs/testing-in-telegram.md`).
