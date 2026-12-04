@@ -1,14 +1,45 @@
-import type { ReactNode } from 'react'
+import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
+import { Calendar, Camera, Cloud, Compass, Gamepad2, Heart, Image, Map, MessageCircle, Music, NotebookPen, Phone, Settings, ShoppingBag, Timer } from 'lucide-react'
 import { m, useReducedMotion } from 'motion/react'
 
-/** Muted app tiles of the stylised home screen (no real app's artwork). */
-const TILES = [
-  ['#5ac8fa', '#ff9f0a', '#34c759', '#af52de'],
-  ['#ff375f', '#64d2ff', '#ffd60a', '#30b0c7'],
-  ['#bf5af2', '#ff6482', '#32d74b', '#0a84ff'],
-  ['#ff9f0a', '#5e5ce6', '#66d4cf', '#ff453a'],
-] as const
+/**
+ * Generic app icons of the stylised home screen: a white system glyph on a
+ * two-stop gradient, a 22% squircle radius and a short label. No real app's
+ * artwork or name.
+ */
+const APPS: ReadonlyArray<{ label: string, icon: LucideIcon, from: string, to: string }> = [
+  { label: 'Calendar', icon: Calendar, from: '#ff6b6b', to: '#e8364f' },
+  { label: 'Photos', icon: Image, from: '#ffcf5c', to: '#ff8a3d' },
+  { label: 'Camera', icon: Camera, from: '#8e8e93', to: '#4a4a4f' },
+  { label: 'Weather', icon: Cloud, from: '#7cc8ff', to: '#2f7ff0' },
+  { label: 'Maps', icon: Map, from: '#7ee08a', to: '#2fb457' },
+  { label: 'Music', icon: Music, from: '#ff7aa2', to: '#f2335f' },
+  { label: 'Notes', icon: NotebookPen, from: '#ffe27a', to: '#f5b819' },
+  { label: 'Clock', icon: Timer, from: '#3a3a3c', to: '#111113' },
+  { label: 'Health', icon: Heart, from: '#ff8db0', to: '#ff375f' },
+  { label: 'Store', icon: ShoppingBag, from: '#9c8cff', to: '#5e5ce6' },
+  { label: 'Games', icon: Gamepad2, from: '#6fe0d8', to: '#21a9a0' },
+  { label: 'Settings', icon: Settings, from: '#aeb0b8', to: '#6e7079' },
+]
+
+const DOCK: ReadonlyArray<{ key: string, icon: LucideIcon, from: string, to: string }> = [
+  { key: 'phone', icon: Phone, from: '#6be27b', to: '#28b446' },
+  { key: 'browser', icon: Compass, from: '#7cc8ff', to: '#1c7cf0' },
+  { key: 'messages', icon: MessageCircle, from: '#6be27b', to: '#28b446' },
+]
+
+/** One generic app icon, 50 pt, 22% squircle (11 pt). */
+function AppIcon({ icon: Icon, from, to }: { icon: LucideIcon, from: string, to: string }) {
+  return (
+    <span
+      className="flex size-[50px] items-center justify-center rounded-[11px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]"
+      style={{ background: `linear-gradient(180deg, ${from}, ${to})` }}
+    >
+      <Icon className="size-[26px]" strokeWidth={2} />
+    </span>
+  )
+}
 
 /** The Gasless app icon: our bolt on the brand blue. */
 function GaslessIcon({ size }: { size: number }) {
@@ -20,58 +51,55 @@ function GaslessIcon({ size }: { size: number }) {
           <stop offset="1" stopColor="#1677e8" />
         </linearGradient>
       </defs>
-      <rect width="60" height="60" rx="14" fill="url(#gl-icon-bg)" />
+      <rect width="60" height="60" rx="13.2" fill="url(#gl-icon-bg)" />
       <path d="M33.6 10.5 17 32.6h10.6l-2.5 16.9L42.4 26.6H31.6l2-16.1Z" fill="#fff" />
     </svg>
   )
 }
 
-/** Dock glyph tile: a filled square with a simple white mark. */
-function DockTile({ color, children }: { color: string, children?: ReactNode }) {
-  return (
-    <span className="flex size-[50px] items-center justify-center rounded-[13px]" style={{ background: color }}>
-      {children}
-    </span>
-  )
-}
-
 /**
  * "Add to Home Screen" art (Walt shows a home-screen mockup with its app in
- * the dock): a stylised iPhone home screen, cropped at the top, with muted
- * app tiles and the real Gasless icon in the dock, highlighted. Own drawing,
- * no real apps' artwork. The icon pulses gently once the art is in
- * (still under reduced motion). Decorative.
+ * the dock): a stylised iPhone home screen whose top fades out over 60 pt,
+ * with generic labelled app icons and the real Gasless icon in the dock.
+ * Own drawing, no real apps' artwork. Motion: the Gasless icon drops into
+ * the dock on a ~400 ms spring (one 1.08 overshoot), then a soft ring pulses
+ * around it (still under reduced motion). Decorative.
  */
 export function HomeScreenArt({ className }: { className?: string }) {
   const reduced = useReducedMotion()
   return (
-    // Cut at the top only (the phone runs under the header); the shadow stays.
-    <div aria-hidden className={cn('relative h-full min-h-[420px] w-[300px]', className)} style={{ clipPath: 'inset(0 -60px -80px -60px)' }}>
-      {/* The phone, its top cut off by the page edge. */}
+    // The top fades into the sky over 60 pt instead of a hard cut; the shadow stays.
+    <div
+      aria-hidden
+      className={cn('relative h-full min-h-[400px] w-[300px]', className)}
+      style={{ maskImage: 'linear-gradient(180deg, transparent 0, #000 60px)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0, #000 60px)' }}
+    >
       <div className="absolute inset-x-0 bottom-0 h-[620px] rounded-[48px] bg-[#0d0f14] p-[9px] shadow-[0_36px_48px_-18px_rgb(0_40_120/0.45)]">
         <div className="relative size-full overflow-hidden rounded-[40px] bg-[linear-gradient(160deg,#9ad8ff_0%,#3d9cf0_45%,#2564d8_100%)]">
-          <div className="absolute inset-x-0 top-[210px] grid grid-cols-4 justify-items-center gap-y-5 px-5">
-            {TILES.flat().map((c, i) => (
-              // eslint-disable-next-line react/no-array-index-key
-              <span key={i} className="flex flex-col items-center gap-1.5">
-                <span className="size-[50px] rounded-[13px] opacity-90" style={{ background: `linear-gradient(160deg, ${c}, color-mix(in srgb, ${c} 70%, #000))` }} />
-                <span className="h-[5px] w-9 rounded-full bg-white/45" />
+          <div className="absolute inset-x-0 top-[196px] grid grid-cols-4 justify-items-center gap-y-4 px-4">
+            {APPS.map(app => (
+              <span key={app.label} className="flex flex-col items-center gap-1">
+                <AppIcon {...app} />
+                <span className="leading-none text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]" style={{ fontSize: 9 }}>{app.label}</span>
               </span>
             ))}
           </div>
-          {/* Dock: three neutral tiles and Gasless. */}
+          {/* Dock: three generic apps and Gasless. */}
           <div className="absolute inset-x-3 bottom-3 flex h-[74px] items-center justify-around rounded-[30px] bg-white/25 px-2 backdrop-blur-md">
-            <DockTile color="#34c759" />
-            <DockTile color="#f2f2f7" />
-            <DockTile color="#5ac8fa" />
-            <m.span
-              className="relative rounded-[15px] shadow-[0_0_0_3px_rgb(255_255_255/0.9),0_8px_24px_rgb(0_60_160/0.45)]"
-              initial={reduced ? false : { scale: 0.6, opacity: 0 }}
-              animate={reduced ? undefined : { scale: [0.6, 1.12, 1], opacity: 1 }}
-              transition={{ delay: 0.45, duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
-            >
-              <GaslessIcon size={52} />
-            </m.span>
+            {DOCK.map(({ key, ...app }) => <AppIcon key={key} {...app} />)}
+            <span className="relative">
+              {!reduced && (
+                <span className="absolute inset-0 animate-[gl-ring_2.4s_ease-out_1s_infinite] rounded-[13px] ring-2 ring-white/80" />
+              )}
+              <m.span
+                className="relative block rounded-[13px] shadow-[0_0_0_3px_rgb(255_255_255/0.9),0_8px_24px_rgb(0_60_160/0.45)]"
+                initial={reduced ? false : { y: -120, scale: 1 }}
+                animate={reduced ? undefined : { y: 0, scale: [1, 1.08, 1] }}
+                transition={{ delay: 0.4, y: { type: 'spring', stiffness: 420, damping: 22, delay: 0.4 }, scale: { delay: 0.65, duration: 0.3 } }}
+              >
+                <GaslessIcon size={50} />
+              </m.span>
+            </span>
           </div>
         </div>
       </div>

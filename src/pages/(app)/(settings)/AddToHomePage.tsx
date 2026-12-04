@@ -61,13 +61,14 @@ export function AddToHomePage() {
       >
         <HomeScreenArt />
       </m.div>
-      <m.div {...rise(0.12)} className="mt-8 flex flex-none flex-col gap-2 px-2">
+      {/* 64 pt under the art, the copy 16 pt over the capsule (Walt: text at ~77% of the height). */}
+      <m.div {...rise(0.12)} className="mt-16 flex flex-none flex-col gap-2 px-2">
         <Title level="1" weight="1" Component="h1">{t('addToHome.title', 'Open Gasless in one tap')}</Title>
-        <Text weight="3" className="opacity-90">{t('addToHome.text', 'Open your wallet straight from your home screen, no chat needed.')}</Text>
+        <Text weight="3" className="text-ds-on-hero/90">{t('addToHome.text', 'Open your wallet straight from your home screen, no chat needed.')}</Text>
       </m.div>
       <StepActions
         tone="white"
-        className="[&>div]:max-w-none"
+        className="!pt-4"
         // Walt: a white capsule with the label in the accent blue.
         primary={{ label: <span className="text-ds-accent">{t('addToHome.add', 'Add to Home Screen')}</span>, onClick: () => add() }}
         link={{ label: t('addToHome.notNow', 'Not now'), onClick: leave }}

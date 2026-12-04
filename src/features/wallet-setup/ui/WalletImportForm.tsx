@@ -2,9 +2,9 @@ import type { PropsWithClassname } from '@/shared/types/react'
 import type { KeyboardEvent } from 'react'
 import { hapticNotify, hapticSelection, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { WordGrid } from '@/shared/ui/word-grid'
-import { Button, Chip, IconButton, Subheadline, VisuallyHidden } from '@telegram-apps/telegram-ui'
-import { CircleCheck, ClipboardPaste, ScanLine } from 'lucide-react'
+import { StepActions } from '@/shared/ui/step-actions'
+import { Button, Caption, Chip, IconButton, Subheadline, VisuallyHidden } from '@telegram-apps/telegram-ui'
+import { CircleCheck, ClipboardPaste, Lock, ScanLine } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -55,7 +55,7 @@ export function WalletImportForm(props: PropsWithClassname<{
       : []
   const serverError = form.formState.errors.seedPhrase?.message
   const canSubmit = count === PHRASE_LENGTH && words.every(isSeedWord)
-  // All 12 words and a valid checksum: show them numbered so the order can be checked.
+  // All 12 words and a valid checksum.
   const looksValid = canSubmit && !(focused && typingWord) && isValidSeedPhrase(words.join(' '))
   useEffect(() => {
     if (looksValid)
@@ -153,16 +153,13 @@ export function WalletImportForm(props: PropsWithClassname<{
     status = { error: false, ok: true, text: t('onboarding.import.ready', 'Phrase looks valid.') }
   }
   else {
-    status = { error: false, text: t('onboarding.import.hint', 'Type your phrase only here. Never share it with anyone.') }
+    status = { error: false, text: t('onboarding.import.hint2', 'Type it only here. Never share it.') }
   }
 
   const buttonLabel = t('onboarding.import.button', 'Import wallet')
-  const isNative = useMainButton({
-    text: buttonLabel,
-    onClick: submit,
-    enabled: canSubmit,
-    loading: isLoading,
-  })
+  // The flow's one primary: the in-page capsule (StepActions), like every
+  // other setup step; Return on the keyboard submits too.
+  useMainButton(null)
 
   const canPaste = typeof navigator !== 'undefined' && !!navigator.clipboard?.readText
 
@@ -205,19 +202,20 @@ export function WalletImportForm(props: PropsWithClassname<{
           {...{ enterkeyhint: 'done' }}
           data-1p-ignore
           data-lpignore="true"
-          className="block min-h-[8.5rem] w-full resize-none bg-transparent px-4 pt-4 text-body leading-7 text-ds-text caret-ds-accent outline-none placeholder:text-ds-text-secondary"
+          className="block min-h-40 w-full resize-none bg-transparent px-4 pt-4 text-body leading-7 text-ds-text caret-ds-accent outline-none placeholder:text-ds-text-secondary"
         />
-        <div className="flex items-center justify-between gap-2 px-3 pb-3 pl-4">
+        {/* Counter, Paste and Scan on one 36 pt line, 8 pt apart, centred on each other. */}
+        <div className="flex h-12 items-center justify-between gap-2 px-3 pb-3 pl-4">
           <Subheadline level="2" className={cn('tabular', count === PHRASE_LENGTH ? 'text-ds-success' : 'text-ds-text-secondary')}>
             {t('onboarding.import.count', { defaultValue: '{{count}} of 12 words', count })}
           </Subheadline>
           <div className="flex items-center gap-2">
             {canPaste && (
-              <Button type="button" mode="bezeled" size="s" className="gl-pill--tinted !h-8 !rounded-full !px-3" before={<ClipboardPaste className="size-4" aria-hidden />} onClick={() => void paste()}>
+              <Button type="button" mode="bezeled" size="s" className="gl-pill--tinted !h-9 !min-h-9 !rounded-full !px-3.5" before={<ClipboardPaste className="size-4" aria-hidden />} onClick={() => void paste()}>
                 {t('onboarding.import.paste', 'Paste')}
               </Button>
             )}
-            <IconButton type="button" mode="bezeled" size="s" className="gl-pill--tinted !size-8 !rounded-full" aria-label={t('onboarding.import.scan', 'Scan QR code')} onClick={() => void handleOpenQRScanner()}>
+            <IconButton type="button" mode="bezeled" size="s" className="gl-pill--tinted !size-9 !min-h-9 !rounded-full" aria-label={t('onboarding.import.scan', 'Scan QR code')} onClick={() => void handleOpenQRScanner()}>
               <ScanLine className="size-[18px]" />
             </IconButton>
           </div>
@@ -246,19 +244,26 @@ export function WalletImportForm(props: PropsWithClassname<{
         </div>
       )}
 
-      <Subheadline level="2" Component="p" id={statusId} aria-live="polite" className={cn('flex min-h-6 gap-1.5 px-1', status.error ? 'text-ds-destructive' : status.ok ? 'text-ds-success' : 'text-ds-text-secondary')}>
-        {status.ok && <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0" />}
-        {status.text}
-      </Subheadline>
+      {/* One centred line under the field: a footnote with a lock while all
+          is well (like the seed screen), the problem when there is one. */}
+      {status.error || status.ok
+        ? (
+            <Subheadline level="2" Component="p" id={statusId} aria-live="polite" className={cn('flex min-h-6 items-start justify-center gap-1.5 text-balance px-2 text-center', status.error ? 'text-ds-destructive' : 'text-ds-success')}>
+              {status.ok && <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0" />}
+              {status.text}
+            </Subheadline>
+          )
+        : (
+            <Caption level="1" Component="p" id={statusId} aria-live="polite" className="flex min-h-6 items-center justify-center gap-1.5 text-balance px-2 text-center text-ds-text-secondary">
+              <Lock aria-hidden className="size-3.5 shrink-0" strokeWidth={2.2} />
+              {status.text}
+            </Caption>
+          )}
 
-      {/* Valid phrase: the words, numbered, so the order can be checked at a glance. */}
-      {looksValid && !focused && <WordGrid words={words} aria-label={t('onboarding.import.preview', 'Your 12 words in order')} />}
-
-      {!isNative && (
-        <Button type="submit" mode="filled" size="l" stretched className="!flex-none mt-auto" loading={isLoading} disabled={!canSubmit}>
-          {buttonLabel}
-        </Button>
-      )}
+      <StepActions
+        className="-mx-0"
+        primary={{ label: buttonLabel, loading: isLoading, disabled: !canSubmit, onClick: submit }}
+      />
     </form>
   )
 }

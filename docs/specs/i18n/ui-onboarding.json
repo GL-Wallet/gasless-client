@@ -443,5 +443,35 @@
     "en": "Your 12 words in order",
     "ru": "Ваши 12 слов по порядку",
     "uk": "Ваші 12 слів по порядку"
+  },
+  "onboarding.welcome.title3": {
+    "en": "Send USDT in Telegram for about $1",
+    "ru": "Переводы USDT в Telegram примерно за $1",
+    "uk": "Перекази USDT у Telegram приблизно за $1"
+  },
+  "onboarding.choose.lead3": {
+    "en": "Only you hold its keys.",
+    "ru": "Ключи есть только у вас.",
+    "uk": "Ключі є лише у вас."
+  },
+  "onboarding.choose.footnote": {
+    "en": "Your keys never leave this device",
+    "ru": "Ключи не покидают это устройство",
+    "uk": "Ключі не залишають цей пристрій"
+  },
+  "onboarding.biometry.lead2": {
+    "en": "Open the wallet and approve transfers without the passcode.",
+    "ru": "Открывайте кошелёк и подтверждайте переводы без код-пароля.",
+    "uk": "Відкривайте гаманець і підтверджуйте перекази без код-пароля."
+  },
+  "onboarding.import.hint2": {
+    "en": "Type it only here. Never share it.",
+    "ru": "Вводите её только здесь. Никому не показывайте.",
+    "uk": "Вводьте її лише тут. Нікому не показуйте."
+  },
+  "onboarding.seed.progress": {
+    "en": "{{done}} of {{total}} setup steps done",
+    "ru": "Готово шагов: {{done}} из {{total}}",
+    "uk": "Готово кроків: {{done}} з {{total}}"
   }
 }
