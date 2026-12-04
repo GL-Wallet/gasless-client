@@ -50,6 +50,18 @@ export const theme = {
         DEFAULT: 'hsl(var(--card))',
         foreground: 'hsl(var(--card-foreground))',
       },
+      // Telegram themeParams, bound as --tg-theme-* by initTelegram() (spec 004).
+      // Fallbacks keep the classes usable outside Telegram.
+      tg: {
+        'bg': 'var(--tg-theme-bg-color, hsl(var(--background)))',
+        'text': 'var(--tg-theme-text-color, hsl(var(--foreground)))',
+        'hint': 'var(--tg-theme-hint-color, hsl(var(--muted-foreground)))',
+        'link': 'var(--tg-theme-link-color, #2ea6ff)',
+        'button': 'var(--tg-theme-button-color, hsl(var(--primary)))',
+        'button-text': 'var(--tg-theme-button-text-color, hsl(var(--primary-foreground)))',
+        'secondary-bg': 'var(--tg-theme-secondary-bg-color, hsl(var(--secondary)))',
+        'destructive': 'var(--tg-theme-destructive-text-color, hsl(var(--destructive)))',
+      },
     },
     borderRadius: {
       lg: 'var(--radius)',

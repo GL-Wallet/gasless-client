@@ -6,6 +6,7 @@ import { decryptAndGetWallet, tronService } from '@/kernel/tron'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { getErrorInfo } from '@/shared/lib/api-error'
+import { holdClosingConfirmation } from '@/shared/lib/telegram'
 import { useRef } from 'react'
 import { reportOutcome } from '../../model/outcome'
 
@@ -27,10 +28,15 @@ export function useExchange() {
     let submitted = false
     let usdtTxid: string | undefined
 
+    // Taken after the passcode: leaving the passcode screen with Back never
+    // resolves authenticate(), and a hold taken before it would never be released.
+    let releaseClosing: (() => void) | undefined
     try {
       const passcode = await authenticate({
         redirectTo: ROUTES.TRANSACTION_IN_PROGRESS,
       })
+      // Telegram asks "close anyway?" until the exchange settles.
+      releaseClosing = holdClosingConfirmation()
 
       const { privateKey } = decryptAndGetWallet(
         wallet.encryptedMnemonic,
@@ -76,6 +82,7 @@ export function useExchange() {
       })
     }
     finally {
+      releaseClosing?.()
       inFlight.current = false
     }
   }

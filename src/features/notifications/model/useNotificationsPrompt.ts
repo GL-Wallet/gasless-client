@@ -1,6 +1,6 @@
 import { useWalletStore } from '@/entities/wallet'
 import { track } from '@/shared/lib/analytics'
-import { useInitData, useMiniApp } from '@telegram-apps/sdk-react'
+import { canRequestWriteAccess, getTelegramUser, requestWriteAccess } from '@/shared/lib/telegram'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { recordWriteAccess } from '../api/notifications.api'
 
@@ -43,8 +43,8 @@ export type PromptStatus = 'hidden' | 'visible' | 'requesting' | 'enabled' | 'er
  *   wallet addresses silently and never shows the card.
  */
 export function useNotificationsPrompt() {
-  const miniApp = useMiniApp(true)
-  const initData = useInitData(true)
+  // Launch params never change in a session.
+  const [initData] = useState(() => ({ user: getTelegramUser() }))
   const wallets = useWalletStore(state => state.addresses)
   const addresses = useMemo(() => wallets.map(w => w.address).filter(Boolean), [wallets])
   const addressesKey = addresses.join(',')
@@ -58,14 +58,7 @@ export function useNotificationsPrompt() {
   })
   const shownTracked = useRef(false)
 
-  const supported = !!miniApp && (() => {
-    try {
-      return miniApp.supports('requestWriteAccess')
-    }
-    catch {
-      return false
-    }
-  })()
+  const [supported] = useState(canRequestWriteAccess)
   const alreadyAllowed = initData?.user?.allowsWriteToPm === true
   const silent = alreadyAllowed || phase === 'silent'
 
@@ -94,11 +87,11 @@ export function useNotificationsPrompt() {
   }, [status])
 
   const enable = useCallback(async () => {
-    if (!miniApp)
+    if (!supported)
       return
     setPhase('requesting')
     try {
-      const result = await miniApp.requestWriteAccess()
+      const result = await requestWriteAccess()
       if (result !== 'allowed') {
         writeState({ dismissedAt: Date.now() })
         setPhase('dismissed')
@@ -118,7 +111,7 @@ export function useNotificationsPrompt() {
     catch {
       setPhase('error')
     }
-  }, [miniApp, addresses, addressesKey])
+  }, [supported, addresses, addressesKey])
 
   const dismiss = useCallback(() => {
     writeState({ dismissedAt: Date.now() })

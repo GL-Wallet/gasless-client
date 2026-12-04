@@ -19,7 +19,15 @@ environment:
   To reset the dev wallet, clear those keys or run `localStorage.clear()`;
 - biometry reports "not available", so the passcode flow is used;
 - the QR scanner opens `window.prompt`, where you paste the QR text;
-- theme follows the OS light/dark setting.
+- theme follows the OS light/dark setting (sent as Telegram themeParams);
+- Telegram's MainButton and SecondaryButton are drawn as a fake bottom bar
+  (dashed top border). Clicking it works like tapping the native button;
+- viewport and safe areas are answered (insets 0), fullscreen fails as
+  unsupported, the home-screen check says unsupported, and SecureStorage answers
+  UNSUPPORTED (like Telegram Desktop).
+
+The mock uses `mockTelegramEnv` from `@tma.js/sdk-react` 3.x (`onEvent` hook).
+All app calls to the SDK go through `src/shared/lib/telegram/` (spec 004).
 
 The mock does nothing inside a real Telegram client or in production builds.
 
@@ -111,6 +119,7 @@ For full devtools:
 ## Files
 
 - `src/dev/telegram-env.ts`: Telegram environment mock (dev only)
+- `src/shared/lib/telegram/`: the only module that calls the Telegram SDK
 - `src/dev/eruda.ts`: in-page console loader (dev only)
 - `vite/dev-init-data.ts`: dev-server plugin that signs initData
 - `.env.browser.example`: template for `.env.browser.local`

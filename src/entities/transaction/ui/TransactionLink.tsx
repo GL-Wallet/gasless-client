@@ -1,9 +1,9 @@
 import type { PropsWithClassname } from '@/shared/types/react'
-import { cn } from '@/shared/lib/utils'
+import { shareURL } from '@/shared/lib/telegram'
 
+import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { CopyToClipboard } from '@/shared/ui/copy-to-clipboard'
-import { useUtils } from '@telegram-apps/sdk-react'
 import { Share } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -16,7 +16,6 @@ export function TransactionLink({
   transactionLink,
   className,
 }: PropsWithClassname<Props>) {
-  const utils = useUtils()
   const { t } = useTranslation()
 
   return (
@@ -27,7 +26,7 @@ export function TransactionLink({
       )}
     >
       <Button
-        onClick={() => utils.shareURL(transactionLink)}
+        onClick={() => shareURL(transactionLink)}
         variant="outline"
         className="w-full space-x-2 dark:border-neutral-700 text-xl"
       >

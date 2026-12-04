@@ -8,8 +8,8 @@ import {
   setRecordingAllowed,
   trackPageview,
 } from '@/shared/lib/analytics'
-import { retrieveLaunchParams, useInitData } from '@telegram-apps/sdk-react'
-import { useEffect, useRef } from 'react'
+import { getPlatform, getTelegramUser } from '@/shared/lib/telegram'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 
 /** Screens where seed, private key or PIN can be on screen: replay is paused there. */
@@ -29,17 +29,14 @@ const SENSITIVE_ROUTES = new Set<string>([
 ])
 
 function telegramPlatform(): string | undefined {
-  try {
-    return retrieveLaunchParams().platform
-  }
-  catch {
-    return undefined
-  }
+  const platform = getPlatform()
+  return platform === 'unknown' ? undefined : platform
 }
 
 function AnalyticsBridgeInner() {
   const [location] = useLocation()
-  const initData = useInitData()
+  // Launch params never change in a session.
+  const [initData] = useState(() => ({ user: getTelegramUser() }))
   const userId = useUserStore(store => store.user?.id)
   const previousUserId = useRef<string | undefined>(undefined)
 

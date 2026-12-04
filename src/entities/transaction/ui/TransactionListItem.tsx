@@ -1,10 +1,10 @@
 import type { Transaction } from '../model/types'
 
+import { shareURL } from '@/shared/lib/telegram'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
-import { CopyToClipboard } from '@/shared/ui/copy-to-clipboard'
 
+import { CopyToClipboard } from '@/shared/ui/copy-to-clipboard'
 import { FormattedNumber } from '@/shared/ui/formatted-number'
-import { useUtils } from '@telegram-apps/sdk-react'
 import { Share } from 'lucide-react'
 import { TransactionListDateOptions } from '../constants'
 import { formatDate, getTransactionLink, isSentByWallet } from '../model/utils'
@@ -16,8 +16,6 @@ interface Props {
 
 export function TransactionListItem({ transaction, walletAddress }: Props) {
   const { amount, from, timestamp } = transaction
-
-  const utils = useUtils()
 
   const isSent = isSentByWallet(from, walletAddress)
   const isShowTransaction = amount > 0.0001
@@ -46,7 +44,7 @@ export function TransactionListItem({ transaction, walletAddress }: Props) {
             <CopyToClipboard value={transactionLink} />
             <Share
               className="size-5"
-              onClick={() => utils.shareURL(transactionLink)}
+              onClick={() => shareURL(transactionLink)}
             />
           </div>
         </div>

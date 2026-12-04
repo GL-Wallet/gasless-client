@@ -6,11 +6,13 @@ import '@/dev/telegram-env'
 import { Buffer } from 'buffer'
 import { initAnalytics } from '@/shared/lib/analytics'
 import { axiosInstance } from '@/shared/lib/axios'
+import { getInitDataRaw, initTelegram } from '@/shared/lib/telegram'
 
 import * as Sentry from '@sentry/react'
 import { createRoot } from 'react-dom/client'
 
 import { App } from './App'
+import { TelegramInitFailed } from './TelegramInitFailed'
 import '@/shared/lib/i18n'
 
 if (typeof globalThis.Buffer === 'undefined') {
@@ -39,7 +41,16 @@ if (import.meta.env.DEV) {
   import('@/dev/eruda').then(m => m.maybeLoadEruda())
 }
 
-createRoot(document.getElementById('root')!).render(<App />)
+// Telegram SDK (@tma.js/sdk-react 3.x): init + mount native components before
+// the first render, so screens can use them right away. Replaces 1.x <SDKProvider>.
+const telegramReady = initTelegram()
+
+// Launched from Telegram but the SDK could not start: CloudStorage would fail
+// silently, and an existing user would see wallet setup and could save nothing.
+// Block instead (1.x threw at load in this case).
+const blocked = !telegramReady && !!getInitDataRaw()
+
+createRoot(document.getElementById('root')!).render(blocked ? <TelegramInitFailed /> : <App />)
 
 // PostHog loads lazily after first render; no-op without VITE_POSTHOG_KEY.
 initAnalytics()

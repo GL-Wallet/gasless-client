@@ -6,9 +6,11 @@ import { getLastOutcome } from '@/features/wallet-actions'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
+import { hapticNotify, maybePromptAddToHomeScreen } from '@/shared/lib/telegram'
 import { Button } from '@/shared/ui/button'
 import { ErrorState } from '@/shared/ui/error-state'
 import { CheckCheck, Copy, History, TriangleAlert } from 'lucide-react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearch } from 'wouter'
 
@@ -41,6 +43,18 @@ export function TransactionResultPage({ txid }: { txid: string }) {
   const retryHref = kind === 'exchange'
     ? ROUTES.WALLET_EXCHANGE
     : `${ROUTES.WALLET_TRANSFER}/${token}`
+
+  // Haptic result (unknown = warning: it may have been sent), then, after a
+  // submitted one only (once per device), the home-screen prompt.
+  useEffect(() => {
+    hapticNotify(status === 'submitted' ? 'success' : status === 'unknown' ? 'warning' : 'error')
+    if (status !== 'submitted')
+      return
+    const timer = setTimeout(() => {
+      void maybePromptAddToHomeScreen()
+    }, 1500)
+    return () => clearTimeout(timer)
+  }, [status])
 
   return (
     <div className="relative flex-1 flex flex-col items-center justify-center space-y-10 pb-16">

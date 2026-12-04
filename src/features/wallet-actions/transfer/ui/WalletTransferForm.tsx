@@ -13,6 +13,8 @@ import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { track } from '@/shared/lib/analytics'
 import { getErrorInfo } from '@/shared/lib/api-error'
+import { hapticNotify, holdClosingConfirmation, useMainButton } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
 import ShinyButton from '@/shared/magicui/shiny-button'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { useAlert } from '@/shared/ui/alert/Alert'
@@ -43,7 +45,7 @@ import { truncateString } from '@/shared/utils/truncateString'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { CircleAlert, LucideArrowDown, Wallet2 } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -128,6 +130,8 @@ export function WalletTransferForm(props: Props) {
 
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false)
   const [isSigning, setIsSigning] = useState<boolean>(false)
+  // Synchronous guard: two native MainButton taps can arrive before isSigning re-renders.
+  const signingRef = useRef(false)
   const [formValues, setFormValues] = useState<FormFields>()
   const address = form.watch('address')
   const amount = form.watch('amount')
@@ -218,6 +222,9 @@ export function WalletTransferForm(props: Props) {
         setFormValues(values)
         setIsDrawerOpen(true)
       }
+      else {
+        hapticNotify('error')
+      }
     },
     [validateTransaction],
   )
@@ -242,8 +249,9 @@ export function WalletTransferForm(props: Props) {
   )
 
   const handleAuthenticateAndSign = async () => {
-    if (isSigning)
+    if (isSigning || signingRef.current)
       return
+    signingRef.current = true
     setIsSigning(true)
     try {
       const passcode = await authenticate()
@@ -295,6 +303,7 @@ export function WalletTransferForm(props: Props) {
       }
     }
     finally {
+      signingRef.current = false
       setIsSigning(false)
     }
   }
@@ -358,6 +367,9 @@ export function WalletTransferForm(props: Props) {
       if (inFlightTransfers.has(intentKey))
         return
       inFlightTransfers.add(intentKey)
+      // Telegram asks "close anyway?" while the transfer is in flight. Module
+      // scoped, so it survives the navigation to the in-progress screen.
+      const releaseClosing = holdClosingConfirmation()
 
       try {
         switch (token) {
@@ -386,6 +398,7 @@ export function WalletTransferForm(props: Props) {
       }
       finally {
         inFlightTransfers.delete(intentKey)
+        releaseClosing()
       }
     },
     [token, transferInfo, transferTrx, transferUsdt],
@@ -426,6 +439,26 @@ export function WalletTransferForm(props: Props) {
     }
     return undefined
   })()
+
+  // USDT needs the relay fee/deposit address before a sign can succeed;
+  // TRX transfers do not depend on transferInfo.
+  const canSign = !isUsdtToken || !!transferInfo?.fee
+
+  // Native MainButton: "Send" on the form, "Sign" while the confirm drawer is
+  // open. The in-page buttons stay as the fallback where it is unavailable.
+  const isNativeButton = useMainButton(isDrawerOpen
+    ? {
+        text: t('transfer.button.sign'),
+        onClick: handleAuthenticateAndSign,
+        enabled: canSign,
+        loading: isSigning,
+      }
+    : {
+        text: t('transfer.button.send'),
+        onClick: () => form.handleSubmit(handleFormSubmit)(),
+        // Same rule as the in-page Send (the reason stays visible under it).
+        enabled: form.formState.isValid && !disabledReason,
+      })
 
   return (
     <Form {...form}>
@@ -496,7 +529,7 @@ export function WalletTransferForm(props: Props) {
 
         <div className="space-y-2">
           <Button
-            className="w-full dark:text-white bg-secondary/80 dark:border-neutral-500"
+            className={cn('w-full dark:text-white bg-secondary/80 dark:border-neutral-500', isNativeButton && 'hidden')}
             variant="outline"
             type="submit"
             disabled={!form.formState.isValid || !!disabledReason}
@@ -518,9 +551,8 @@ export function WalletTransferForm(props: Props) {
           walletAddress={wallet.address}
           onSign={handleAuthenticateAndSign}
           isSigning={isSigning}
-          // USDT needs the relay fee/deposit address before a sign can succeed;
-          // TRX transfers do not depend on transferInfo.
-          canSign={!isUsdtToken || !!transferInfo?.fee}
+          canSign={canSign}
+          isNativeSign={isNativeButton}
         />
       </form>
     </Form>
@@ -809,6 +841,7 @@ const TransactionDrawer: React.FC<{
   onSign: () => void
   isSigning: boolean
   canSign: boolean
+  isNativeSign: boolean
 }> = ({
   token,
   isOpen,
@@ -818,6 +851,7 @@ const TransactionDrawer: React.FC<{
   onSign,
   isSigning,
   canSign,
+  isNativeSign,
 }) => {
   const { t } = useTranslation()
 
@@ -846,11 +880,13 @@ const TransactionDrawer: React.FC<{
           </div>
         </div>
         <DrawerFooter className="space-y-2 mt-10">
-          <ShinyButton
-            text={t('transfer.button.sign')}
-            onClick={onSign}
-            disabled={isSigning || !canSign}
-          />
+          {!isNativeSign && (
+            <ShinyButton
+              text={t('transfer.button.sign')}
+              onClick={onSign}
+              disabled={isSigning || !canSign}
+            />
+          )}
           <DrawerClose asChild>
             <Button variant="outline" onClick={onClose}>
               {t('transfer.button.reject')}

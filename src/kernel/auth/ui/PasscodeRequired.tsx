@@ -1,7 +1,8 @@
 import type { Passcode } from '../model/types'
 import { useBiometry } from '@/shared/hooks/useBiometry'
-
 import { useEffectOnce } from '@/shared/hooks/useEffectOnce'
+
+import { hapticNotify } from '@/shared/lib/telegram'
 import { PageHeader } from '@/shared/ui/page-header'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
@@ -52,6 +53,7 @@ export function PasscodeRequired({
       onPasscodeSuccess(enteredPasscode)
     }
     else {
+      hapticNotify('error')
       setEnteredPasscode(null)
     }
   }, [enteredPasscode, passcodeHash, onPasscodeSuccess])

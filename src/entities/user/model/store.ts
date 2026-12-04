@@ -1,4 +1,4 @@
-import type { User as TelegramUser } from '@telegram-apps/sdk-react'
+import type { TelegramUser } from '@/shared/lib/telegram'
 
 import type { CreateUser, User } from './types'
 import { api } from '@/kernel/api'
@@ -104,7 +104,7 @@ useUserStore.subscribe((state, prevState) => {
     // User was reset (logout / wallet wipe): remove the key instead of storing an empty value.
     void (async () => {
       try {
-        await cloudStorageService.cloudStorage.delete(USER_STORAGE_KEY)
+        await cloudStorageService.cloudStorage.deleteItem(USER_STORAGE_KEY)
       }
       catch (error) {
         console.error('Failed to delete from CloudStorage:', error)

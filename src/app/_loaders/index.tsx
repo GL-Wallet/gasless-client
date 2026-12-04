@@ -7,10 +7,10 @@ import { useWalletStore } from '@/entities/wallet'
 import { SplashPage } from '@/pages/(app)/(splash)/SplashPage'
 import { track } from '@/shared/lib/analytics'
 import { getErrorInfo } from '@/shared/lib/api-error'
+import { getStartParam, getTelegramUser } from '@/shared/lib/telegram'
 import { Button } from '@/shared/ui/button'
 import { ErrorState } from '@/shared/ui/error-state'
 import { handleNewRelease } from '@/shared/utils/handleNewRelease'
-import { useInitData } from '@telegram-apps/sdk-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -60,7 +60,8 @@ export function Loaders(props: PropsWithChildren) {
   const { t } = useTranslation()
   const [status, setStatus] = useState<Status>({ kind: 'loading' })
   const [attempt, setAttempt] = useState(0)
-  const initData = useInitData()
+  // 1.x useInitData() -> read once from launch params (they never change in a session).
+  const [initData] = useState(() => ({ user: getTelegramUser(), startParam: getStartParam() }))
 
   const userLoader = useUserStore(store => store.loadUser)
   const walletLoader = useWalletStore(store => store.loadWallets)

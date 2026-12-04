@@ -3,8 +3,8 @@ import { getWallet, useWalletStore } from '@/entities/wallet'
 import { tronService } from '@/kernel/tron'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
+import { scanQrCode } from '@/shared/lib/telegram'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { initQRScanner } from '@telegram-apps/sdk-react'
 import { useCallback } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -17,7 +17,6 @@ const SeedPhraseLength = 12
 
 export function useWalletImportForm() {
   const { isLoading, importWallet } = useImportWallet()
-  const qrScanner = initQRScanner()
   const markImported = useWalletSetupStatus(s => s.markImported)
   const { t } = useTranslation()
 
@@ -73,7 +72,7 @@ export function useWalletImportForm() {
 
   const handleOpenQRScanner = useCallback(async () => {
     try {
-      const valueFromQRCode = await qrScanner.open()
+      const valueFromQRCode = await scanQrCode()
       if (valueFromQRCode) {
         handleQRCodeScanned(valueFromQRCode)
       }
@@ -81,10 +80,7 @@ export function useWalletImportForm() {
     catch (error) {
       console.error('Error scanning QR code:', error)
     }
-    finally {
-      qrScanner.close()
-    }
-  }, [qrScanner, handleQRCodeScanned])
+  }, [handleQRCodeScanned])
 
   return {
     isLoading,

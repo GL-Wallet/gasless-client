@@ -1,4 +1,4 @@
-import { retrieveLaunchParams } from '@telegram-apps/sdk-react'
+import { getInitDataRaw } from '@/shared/lib/telegram/launch'
 
 import axios from 'axios'
 
@@ -6,7 +6,7 @@ import { urlJoin } from '../utils/urlJoin'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 
-const { initDataRaw } = retrieveLaunchParams()
+const initDataRaw = getInitDataRaw()
 
 export const axiosInstance = axios.create({
   baseURL: urlJoin(API_BASE_URL, 'api'),

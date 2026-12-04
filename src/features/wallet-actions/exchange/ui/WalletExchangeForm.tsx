@@ -5,6 +5,8 @@ import { useWallet } from '@/entities/wallet'
 import { api } from '@/kernel/api'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { getErrorInfo } from '@/shared/lib/api-error'
+import { hapticNotify, useMainButton } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
 import ShinyButton from '@/shared/magicui/shiny-button'
 
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
@@ -33,7 +35,7 @@ import { truncateString } from '@/shared/utils/truncateString'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowDown, Check, ChevronRight, Wallet2 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -52,6 +54,9 @@ type FormFields = z.infer<typeof formSchema>
 
 export function WalletExchangeForm() {
   const [isDrawerOpened, setIsDrawerOpened] = useState(false)
+  const [isSigning, setIsSigning] = useState(false)
+  // Synchronous guard: two native taps can arrive before isSigning re-renders.
+  const signingRef = useRef(false)
 
   const { t } = useTranslation()
 
@@ -94,6 +99,7 @@ export function WalletExchangeForm() {
         }),
       })
       toast.error(t('exchange.error.notEnoughBalance'))
+      hapticNotify('error')
       return
     }
 
@@ -113,11 +119,24 @@ export function WalletExchangeForm() {
 
   const handleSign = async () => {
     const amount = +form.getValues('amount')
-    if (!exchangeInfo || amount < exchangeInfo?.minAmount)
+    if (signingRef.current || !exchangeInfo || amount < exchangeInfo?.minAmount)
       return
 
-    await exchange(amount)
+    signingRef.current = true
+    setIsSigning(true)
+    try {
+      await exchange(amount)
+    }
+    finally {
+      signingRef.current = false
+      setIsSigning(false)
+    }
   }
+
+  // Native MainButton: "Buy" on the form, "Sign" in the confirm drawer.
+  const isNativeButton = useMainButton(isDrawerOpened
+    ? { text: t('exchange.button.sign'), onClick: handleSign, loading: isSigning }
+    : { text: t('exchange.button.buy'), onClick: () => form.handleSubmit(handleSubmit)(), enabled: !!exchangeInfo })
 
   return (
     <Form {...form}>
@@ -207,7 +226,7 @@ export function WalletExchangeForm() {
 
         <div className="space-y-2">
           <Button
-            className="w-full dark:text-white bg-secondary/80 dark:border-neutral-500"
+            className={cn('w-full dark:text-white bg-secondary/80 dark:border-neutral-500', isNativeButton && 'hidden')}
             variant="outline"
             type="submit"
             disabled={!exchangeInfo}
@@ -232,6 +251,7 @@ export function WalletExchangeForm() {
           walletAddress={wallet.address}
           receive={receive}
           fee={exchangeInfo?.fee}
+          isNativeSign={isNativeButton}
         />
       </form>
     </Form>
@@ -375,6 +395,7 @@ function TransactionDrawer({
   handleSign,
   receive,
   fee,
+  isNativeSign,
 }: {
   token: string
   isOpen: boolean
@@ -384,6 +405,7 @@ function TransactionDrawer({
   handleSign: () => void
   receive: number
   fee?: number
+  isNativeSign: boolean
 }) {
   const { t } = useTranslation()
 
@@ -429,7 +451,9 @@ function TransactionDrawer({
         </div>
 
         <DrawerFooter className="space-y-2 mt-10">
-          <ShinyButton text={t('exchange.button.sign')} onClick={handleSign} />
+          {!isNativeSign && (
+            <ShinyButton text={t('exchange.button.sign')} onClick={handleSign} />
+          )}
           <DrawerClose asChild>
             <Button variant="outline" onClick={onClose}>
               {t('exchange.button.reject')}

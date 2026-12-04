@@ -1,10 +1,9 @@
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { useUserStore } from '@/entities/user'
 import { useWalletStore } from '@/entities/wallet'
-import { useCloudStorage } from '@telegram-apps/sdk-react'
+import { cloudStorage } from '@/shared/lib/telegram'
 
 export function useSignOut() {
-  const cloudStorage = useCloudStorage()
   const resetWalletStore = useWalletStore(store => store.resetStore)
   const resetUserStore = useUserStore(store => store.resetStore)
   const resetAppSettingsStore = useAppSettingsStore(
@@ -18,7 +17,7 @@ export function useSignOut() {
 
     const keys = await cloudStorage.getKeys()
 
-    await Promise.all(keys.map(key => cloudStorage.delete(key)))
+    await Promise.all(keys.map(key => cloudStorage.deleteItem(key)))
   }
 
   return {
