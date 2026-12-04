@@ -7,7 +7,7 @@ import { StepHero } from '@/shared/ui/illustration'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { SheetTitle } from '@/shared/ui/modal-header'
 import { StepActions } from '@/shared/ui/step-actions'
-import { Button, Caption, Cell, Section, Subheadline, Title } from '@telegram-apps/telegram-ui'
+import { Button, Caption, Cell, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
 import { EyeOff, Lock } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -52,10 +52,9 @@ export function SeedPhrasePage() {
     navigate(fromHome ? ROUTES.HOME : `${ROUTES.SETUP_CHECKLIST}?source=post_create`, { replace: true })
   }
 
-  // "I wrote it down" stays dimmed until the words were shown and had a moment
-  // on screen; the line under the capsules says why.
-  // A visible countdown in the label ("I wrote it down · 3"), so the dimmed
-  // capsule says when it will work instead of looking broken.
+  // "I wrote it down" stays off until the words were shown and had a moment
+  // on screen: an accent tint fills the capsule over those 3 s (no raw
+  // countdown in the label), then it turns on.
   const [secondsLeft, setSecondsLeft] = useState(WRITE_DELAY_MS / 1000)
   const canContinue = isRevealed && secondsLeft <= 0
   useEffect(() => {
@@ -79,10 +78,12 @@ export function SeedPhrasePage() {
     <div className="flex flex-1 flex-col">
       {/* An 80 pt memo sticker and the 28/34 title, 24 pt under the header:
           the card sits in the middle of the screen, not under a void. */}
+      {/* The same rhythm as the other steps: a 64 pt sticker 48 pt under the
+          header, then the 28 pt title; the 48 pt word rows fill the card. */}
       <StepHero
         art="seedIntro"
-        artSize={80}
-        className="!pt-6"
+        artSize={64}
+        className="!pt-[clamp(8px,5svh,48px)] [&>div:first-child]:!mb-4"
         title={t('wallet.setup.seedPhrase.heading')}
         lead={t('onboarding.seed.lead', 'The only way to restore your wallet.')}
       />
@@ -122,7 +123,14 @@ export function SeedPhrasePage() {
         primary={{
           label: !isRevealed
             ? t('onboarding.seed.revealFirst', 'Reveal the words first')
-            : canContinue ? nextLabel : `${nextLabel} \u00B7 ${secondsLeft}`,
+            : canContinue
+              ? nextLabel
+              : (
+                  <>
+                    <span aria-hidden className="gl-pill-fill" style={{ ['--gl-fill-ms' as string]: `${WRITE_DELAY_MS}ms` }} />
+                    <span className="relative">{nextLabel}</span>
+                  </>
+                ),
           onClick: handleContinue,
           disabled: !canContinue,
         }}
@@ -159,21 +167,21 @@ export function SeedPhrasePage() {
         onOpenChange={setLaterOpen}
       >
         {/* Walt's warning sheets: a 96 pt sticker, 16 pt to a semibold title,
-            8 pt to a 15/20 body in the hint colour. The risky choice is a
-            plain text button, so it never weighs as much as "Back up now". */}
+            8 pt to a 3-line 17 pt body in the hint colour, then two pills:
+            "Back up now" filled, the risky choice only tinted. */}
         <div className="flex flex-col items-center px-4 pb-[calc(var(--ds-safe-bottom)+8px)] text-center">
           <Sticker name={STICKER_FOR.securityTip} size={96} />
           <SheetTitle className="mt-4">
             <Title level="2" weight="2" Component="span" className="text-ds-text">{t('onboarding.seed.laterTitle', 'Back up later?')}</Title>
           </SheetTitle>
-          <Subheadline level="1" Component="p" className="mt-2 max-w-[32ch] text-balance text-ds-text-secondary">
-            {t('onboarding.seed.laterText', 'If you lose this phone or your Telegram account before you back up, the money in this wallet is gone. We’ll remind you on Home.')}
-          </Subheadline>
-          <div className="mt-6 flex w-full flex-col items-center gap-1">
-            <Button mode="filled" size="l" stretched className="gl-pill gl-pill--filled max-w-[var(--gl-pill-width)]" onClick={() => setLaterOpen(false)}>
+          <Text Component="p" className="mt-2 max-w-[32ch] text-balance text-ds-text-secondary">
+            {t('onboarding.seed.laterText2', 'Lose your Telegram account or passcode before you back up, and the money is gone. We’ll remind you on Home.')}
+          </Text>
+          <div className="mt-6 flex w-full flex-col items-center gap-2">
+            <Button mode="filled" size="l" stretched className="gl-pill gl-pill--filled" onClick={() => setLaterOpen(false)}>
               {t('onboarding.seed.backUpNow', 'Back up now')}
             </Button>
-            <Button mode="plain" size="m" stretched className="max-w-[var(--gl-pill-width)]" onClick={backUpLater}>
+            <Button mode="bezeled" size="l" stretched className="gl-pill gl-pill--tinted" onClick={backUpLater}>
               {t('onboarding.seed.laterConfirm', 'Remind me later')}
             </Button>
           </div>

@@ -1050,7 +1050,8 @@
       "connectSub": "Use a wallet app you already have",
       "lead2": "Only you hold its keys. Choose how to start.",
       "lead3": "Only you hold its keys.",
-      "footnote": "Your keys never leave this device"
+      "footnote": "Your keys never leave this device",
+      "footnote2": "Your keys are encrypted on this device"
     },
     "passcode": {
       "intro": {
@@ -1111,7 +1112,9 @@
         "noRecovery": "If it’s lost, no one can restore it, us included."
       },
       "revealFirst": "Reveal the words first",
-      "progress": "{{done}} of {{total}} setup steps done"
+      "progress": "{{done}} of {{total}} setup steps done",
+      "revealHint": "Make sure no one is watching",
+      "laterText2": "Lose your Telegram account or passcode before you back up, and the money is gone. We’ll remind you on Home."
     },
     "import": {
       "lead": "Your 12-word recovery phrase brings the same address and funds here.",
@@ -1129,7 +1132,11 @@
       "hint": "Type your phrase only here. Never share it with anyone.",
       "ready": "Phrase looks valid.",
       "preview": "Your 12 words in order",
-      "hint2": "Type it only here. Never share it."
+      "hint2": "Type it only here. Never share it.",
+      "anyPhrase": "Any 12-word TRON phrase",
+      "anyPhraseSub": "From TronLink, Trust Wallet, TokenPocket and others.",
+      "stays": "Only you can unlock it",
+      "staysSub": "Encrypted with your passcode before it’s saved."
     }
   },
   "addToHome": {

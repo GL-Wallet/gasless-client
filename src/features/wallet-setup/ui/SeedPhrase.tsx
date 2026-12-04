@@ -5,7 +5,7 @@ import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ParticleField } from '@/shared/ui/particle-field'
 import { WordGrid, wordGridHeight } from '@/shared/ui/word-grid'
-import { Button, Caption, Tappable } from '@telegram-apps/telegram-ui'
+import { Button, Caption, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
 import { Eye, EyeOff } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useState } from 'react'
@@ -30,8 +30,9 @@ interface Props {
 // particles scattering); hiding again is 180 ms. Both states share one grid
 // cell, so there is never an empty frame.
 const fade = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: 0.2, ease: EASE_IOS } },
+  // Blur to sharp (300 ms): the words come into focus as the dots scatter.
+  initial: { opacity: 0, filter: 'blur(8px)' },
+  animate: { opacity: 1, filter: 'blur(0px)', transition: { duration: 0.3, ease: EASE_IOS } },
   exit: { opacity: 0, transition: { duration: DURATION.fast, ease: EASE_EXIT } },
 }
 const dissolve = {
@@ -131,9 +132,10 @@ export function SeedPhrase({
                     className="group !absolute inset-0 z-[2] flex items-center justify-center rounded-input text-ds-text outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
                   >
                     {/* One centred affordance on the particle field (Telegram spoiler grammar). */}
-                    <span className="flex flex-col items-center gap-1 rounded-card bg-ds-surface/80 px-5 py-3 backdrop-blur-md group-active:opacity-80">
-                      <Eye className="size-6" strokeWidth={1.75} aria-hidden />
-                      <Caption level="1" weight="2">{t('onboarding.seed.tapToReveal', 'Tap to reveal')}</Caption>
+                    <span className="flex flex-col items-center gap-1 rounded-card bg-ds-surface/80 px-6 py-4 backdrop-blur-md transition-transform duration-150 group-active:scale-95">
+                      <Eye className="mb-1 size-7" strokeWidth={1.75} aria-hidden />
+                      <Subheadline level="1" weight="2">{t('onboarding.seed.tapToReveal', 'Tap to reveal')}</Subheadline>
+                      <Caption level="1" className="text-ds-text-secondary">{t('onboarding.seed.revealHint', 'Make sure no one is watching')}</Caption>
                     </span>
                   </Tappable>
                 </m.div>

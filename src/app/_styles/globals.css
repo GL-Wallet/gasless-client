@@ -221,7 +221,7 @@ html:not(.dark) .ds-aa {
   background-color: color-mix(in srgb, var(--ds-accent) 11%, var(--ds-plain-bg)) !important;
 }
 .dark .gl-pill--tinted {
-  background-color: color-mix(in srgb, var(--ds-accent) 10%, var(--ds-plain-bg)) !important;
+  background-color: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-plain-bg)) !important;
 }
 .gl-pill--off {
   opacity: 0.4;
@@ -231,10 +231,24 @@ html:not(.dark) .ds-aa {
    secondary fill with hint text), not a faded accent that reads as broken. */
 .gl-pill--filled.gl-pill--off {
   opacity: 1;
-  background-color: var(--ds-surface) !important;
+  /* The same grey pill as the Send/Exchange bottom bar (ds-cta-pill--off). */
+  background-color: var(--ds-fill-strong, var(--ds-surface)) !important;
   color: var(--ds-text-secondary) !important;
   box-shadow: none;
 }
+
+/* A capsule that unlocks after a wait ("I wrote it down"): an accent tint
+   sweeps left to right inside it over the wait, then the capsule turns on. */
+.gl-pill:has(.gl-pill-fill) { position: relative; overflow: hidden; }
+.gl-pill-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: color-mix(in srgb, var(--ds-accent) 32%, transparent);
+  animation: gl-pill-fill var(--gl-fill-ms, 3000ms) linear forwards;
+  pointer-events: none;
+}
+@keyframes gl-pill-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* IconTile fills: the tone with a soft top-to-bottom gradient (Walt rows). */
 .gl-tile--accent {
