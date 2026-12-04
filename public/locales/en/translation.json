@@ -1711,7 +1711,8 @@
       "previewOn": "Pays to {{wallet}} · {{address}}",
       "previewOff": "Friends see “not found”",
       "chipAsking": "Waiting",
-      "chipDenied": "No permission"
+      "chipDenied": "No permission",
+      "otherWallet": "another wallet"
     },
     "invites": {
       "cta": "Turn it on",
@@ -2059,7 +2060,8 @@
       "amountAmbiguous": "Unclear amount: write 1234 or 1.234 in full (e.g. 1234.00)",
       "amountTooBig": "The amount is too large",
       "nameLong": "Name over {{max}} characters",
-      "noteLong": "Note over 128 characters"
+      "noteLong": "Note over 128 characters",
+      "amountSplit": "The amount looks split in two: use a dot for decimals or ; between columns"
     },
     "src": {
       "nothing": "No lines found. One recipient per line: address and amount.",
@@ -2090,7 +2092,9 @@
       "shortUsdt": "Total exceeds balance",
       "shortTrx": "Not enough TRX for the fee",
       "fix_one": "Fix or skip {{count}} row",
-      "fix_other": "Fix or skip {{count}} rows"
+      "fix_other": "Fix or skip {{count}} rows",
+      "feeFailed": "Could not load the fee",
+      "feeLoading": "Loading the fee…"
     },
     "sum": {
       "line": "{{count}} recipients · fee ≈ {{fee}} TRX",

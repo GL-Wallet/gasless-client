@@ -24,6 +24,7 @@ export type RowError
     | 'amount_zero'
     | 'amount_decimals'
     | 'amount_ambiguous'
+    | 'amount_split'
     | 'amount_too_big'
     | 'name_long'
     | 'note_long'
@@ -152,6 +153,11 @@ export function formatUnits(units: bigint): string {
   return frac ? `${int}.${frac}` : `${int}`
 }
 
+/** All 6 decimals ("1.234000"): what saved lists and repeats write, so the parser never finds them ambiguous. */
+export function fixedUnits(units: bigint): string {
+  return `${units / UNITS_PER_USDT}.${(units % UNITS_PER_USDT).toString().padStart(USDT_DECIMALS, '0')}`
+}
+
 /** USDT as a JS number for the existing batch store (exact up to 1e9 USDT). */
 export function unitsToNumber(units: bigint): number {
   return Number(formatUnits(units))
@@ -176,13 +182,10 @@ function splitLine(line: string, sep: Separator): string[] {
       const tail = trimmed.slice(cut).replace(/^[\s=:]+/, '')
       if (!tail)
         return [head]
-      // "1 234,56": following 3-digit groups belong to the amount, the rest is the name.
+      // Address, amount, then the rest is the name. "1 234,56" splits here: validateLine flags it.
       const tokens = tail.split(/\s+/)
-      let n = 1
-      while (n < tokens.length && /^\d{3}(?:[.,]\d+)?$/.test(tokens[n]) && /^\d{1,3}$/.test(tokens[n - 1].replace(/^.*\D/, '')))
-        n++
-      const rest = tokens.slice(n).join(' ')
-      return [head, tokens.slice(0, n).join(' '), ...(rest ? [rest] : [])]
+      const rest = tokens.slice(1).join(' ')
+      return [head, tokens[0], ...(rest ? [rest] : [])]
     }
   }
 }
@@ -291,13 +294,22 @@ export function parseBatchText(text: string, options: ParseOptions = {}): ParseR
       return at >= 0 && at < cells.length ? clean(cells[at]) : ''
     }
     // A space file puts everything after the amount into the name.
-    rows.push(validateRow({
+    const amountAt = columns.indexOf('amount')
+    const next = amountAt >= 0 ? clean(cells[amountAt + 1] ?? '') : ''
+    // A separator inside the amount ("150,50" in a comma file, "1 234" in a space file)
+    // shows up as a digits-only cell after it, or as more cells than columns: never guess.
+    const split = (separator !== 'tab' && separator !== 'semicolon' && /^\d+(?:[.,]\d+)?$/.test(next.split(/\s/)[0] ?? ''))
+      || (separator === 'comma' && cells.length > columns.length)
+    const row = validateRow({
       line: i + 1,
       address: pick('address'),
       amountText: pick('amount'),
       name: pick('name') || undefined,
       note: pick('note') || undefined,
-    }, options))
+    }, options)
+    if (split && !row.errors.includes('amount_split'))
+      row.errors.push('amount_split')
+    rows.push(row)
   })
   return { rows, separator, header }
 }

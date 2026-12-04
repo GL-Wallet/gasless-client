@@ -97,7 +97,7 @@ export function FindByUsername() {
       />
 
       {/* How a friend sees you when they search your @username (fills the band; live with the switch). */}
-      {username && (
+      {username && me.isSuccess && (
         <m.div
           layout
           transition={SPRING.layout}
@@ -110,7 +110,7 @@ export function FindByUsername() {
             <Text weight="2" Component="p" className="truncate !text-ds-text">{`@${username}`}</Text>
             <Subheadline level="1" Component="p" className="truncate !text-ds-text-secondary">
               {findable
-                ? t('social.findable.previewOn', { defaultValue: 'Pays to {{wallet}} · {{address}}', wallet: wallet.name, address: shortAddress(wallet.address, 4, 4) })
+                ? t('social.findable.previewOn', { defaultValue: 'Pays to {{wallet}} · {{address}}', wallet: elsewhere ? t('social.findable.otherWallet', 'another wallet') : wallet.name, address: shortAddress(elsewhere ?? wallet.address, 4, 4) })
                 : t('social.findable.previewOff', 'Friends see “not found”')}
             </Subheadline>
           </div>

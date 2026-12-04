@@ -162,7 +162,7 @@ export function CreateBatch({ id, txs }: BatchProps) {
   const saveDoneList = async () => {
     try {
       const name = t('payroll.save.dated', { defaultValue: 'Payroll {{date}}', date: new Intl.DateTimeFormat(i18n.language, { month: 'short', day: 'numeric' }).format(new Date()) })
-      await saveList(name, rawTransactions.map(tx => ({ address: tx.address, amount: String(tx.amount) })))
+      await saveList(name, rawTransactions.map(tx => ({ address: tx.address, amount: tx.amount.toFixed(6) })))
       hapticNotify('success')
       setListSaved(true)
       toast.success(t('payroll.save.done', 'List saved. Find it under “Saved lists” next time.'))

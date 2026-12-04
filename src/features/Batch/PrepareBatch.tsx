@@ -27,7 +27,7 @@ import { BatchTextArea } from './Batch.components/BatchTextArea'
 import { PayrollSteps } from './Batch.components/PayrollSteps'
 import { MAX_BATCH_LENGTH, MIN_BATCH_LENGTH } from './Batch.constants'
 import { downloadTemplate, FILE_ACCEPT, FileTooLarge, readTextFile } from './Batch.model/files'
-import { flagRows, formatUnits, mergeDuplicates, NAME_MAX, parseBatchText, unitsToNumber, validateRow } from './Batch.model/parse'
+import { fixedUnits, flagRows, mergeDuplicates, NAME_MAX, parseBatchText, unitsToNumber, validateRow } from './Batch.model/parse'
 import { LIST_NAME_MAX, listSavedLists, ListTooLarge, listToText, loadList, saveList } from './Batch.model/saved-lists'
 
 /** TRX per transfer on top of the relay fee (same constant as the review, CreateBatch). */
@@ -45,6 +45,7 @@ export function rowErrorText(error: RowError, t: TFunction): string {
     amount_decimals: t('payroll.err.amountDecimals', 'At most 6 decimals'),
     amount_ambiguous: t('payroll.err.amountAmbiguous', 'Unclear amount: write 1234 or 1.234 in full (e.g. 1234.00)'),
     amount_too_big: t('payroll.err.amountTooBig', 'The amount is too large'),
+    amount_split: t('payroll.err.amountSplit', 'The amount looks split in two: use a dot for decimals or ; between columns'),
     name_long: t('payroll.err.nameLong', { defaultValue: 'Name over {{max}} characters', max: NAME_MAX }),
     note_long: t('payroll.err.noteLong', 'Note over 128 characters'),
   }
@@ -132,7 +133,7 @@ export function PrepareBatch() {
   }
 
   const repeatBatch = (txs: { address: string, amount: number }[]) => {
-    load(listToText(txs.map(tx => ({ address: tx.address, amount: String(tx.amount) }))), t('payroll.src.previous', 'Previous batch'))
+    load(listToText(txs.map(tx => ({ address: tx.address, amount: tx.amount.toFixed(6) }))), t('payroll.src.previous', 'Previous batch'))
   }
   useEffect(() => {
     if (repeatState?.length && !repeated.current) {
@@ -160,7 +161,7 @@ export function PrepareBatch() {
   const shortUsdt = total > wallet.balances.USDT
   const shortTrx = feeTrx !== undefined && feeTrx > wallet.balances.TRX
   const inRange = valid.length >= MIN_BATCH_LENGTH && valid.length <= MAX_BATCH_LENGTH
-  const canContinue = !!rows && invalid.length === 0 && inRange && !shortUsdt && !shortTrx
+  const canContinue = !!rows && invalid.length === 0 && inRange && !shortUsdt && feeTrx !== undefined && !shortTrx
 
   const blocker = !rows
     ? null
@@ -172,9 +173,11 @@ export function PrepareBatch() {
           ? t('payroll.cta.tooMany', { defaultValue: 'At most {{max}} per batch', max: MAX_BATCH_LENGTH })
           : shortUsdt
             ? t('payroll.cta.shortUsdt', 'Total exceeds balance')
-            : shortTrx
-              ? t('payroll.cta.shortTrx', 'Not enough TRX for the fee')
-              : null
+            : feeTrx === undefined
+              ? (feeRange.isError ? t('payroll.cta.feeFailed', 'Could not load the fee') : t('payroll.cta.feeLoading', 'Loading the fee…'))
+              : shortTrx
+                ? t('payroll.cta.shortTrx', 'Not enough TRX for the fee')
+                : null
 
   const proceed = () => {
     if (!canContinue)
@@ -201,7 +204,7 @@ export function PrepareBatch() {
   const doSaveList = async () => {
     setSaving(true)
     try {
-      await saveList(listName || t('payroll.save.default', 'Payroll'), valid.map(r => ({ address: r.address, amount: formatUnits(r.units!), name: r.name, note: r.note })))
+      await saveList(listName || t('payroll.save.default', 'Payroll'), valid.map(r => ({ address: r.address, amount: fixedUnits(r.units!), name: r.name, note: r.note })))
       hapticNotify('success')
       toast.success(t('payroll.save.done', 'List saved. Find it under “Saved lists” next time.'))
       setSaveOpen(false)

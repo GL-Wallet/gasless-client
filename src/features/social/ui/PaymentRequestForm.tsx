@@ -42,7 +42,7 @@ export function PaymentRequestForm() {
 }
 
 function RequestAmount({ onCreated }: { onCreated: (r: CreatedPaymentRequest) => void }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const wallet = useWallet()
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
@@ -94,9 +94,8 @@ function RequestAmount({ onCreated }: { onCreated: (r: CreatedPaymentRequest) =>
         hint={t('social.request.toWallet', { defaultValue: 'Paid to {{name}}', name: wallet.name })}
         presets={['5', '10', '25', '50'].map(v => ({ label: v, value: v }))}
         cta={{
-          label: valid
-            ? t('social.request.createAmount', { defaultValue: 'Request {{amount}}', amount: `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(parsed)} USDT` })
-            : t('social.request.create', 'Create request'),
+          // One fixed label: the amount is on screen, and a relabel would swallow a quick tap (U6 guard).
+          label: t('social.request.create', 'Create request'),
           onClick: submit,
           disabled: !valid,
           loading: create.isPending,

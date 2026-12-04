@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { detectSeparator, flagRows, formatUnits, mergeDuplicates, parseAmountUnits, parseBatchText, SAMPLE_CSV, toCsv } from '../parse'
+import { detectSeparator, fixedUnits, flagRows, formatUnits, mergeDuplicates, parseAmountUnits, parseBatchText, SAMPLE_CSV, toCsv } from '../parse'
 
 const BOM = '\uFEFF'
 const NBSP = '\u00A0'
@@ -167,5 +167,25 @@ describe('flagRows / mergeDuplicates', () => {
 describe('toCsv', () => {
   it('quotes cells with separators and starts with a BOM', () => {
     expect(toCsv(['a', 'b'], [['x,y', 'q"']])).toBe(`${BOM}a,b\r\n"x,y","q"""\r\n`)
+  })
+})
+
+describe('split amounts (review findings)', () => {
+  it('refuses a comma-file amount that a comma split in two', () => {
+    expect(parseBatchText(`${A},150,50\n${B},5`).rows[0].errors).toContain('amount_split')
+    expect(parseBatchText(`address,amount\n${A},1,500\n${B},5`).rows[0].errors).toContain('amount_split')
+  })
+
+  it('refuses a space-file amount followed by a number instead of joining them', () => {
+    expect(parseBatchText(`${A} 50 123`).rows[0].errors).toContain('amount_split')
+    expect(parseBatchText(`${A} 1 234,56`).rows[0].errors).toContain('amount_split')
+  })
+
+  it('keeps names after the amount', () => {
+    expect(parseBatchText(`${A} 5.5 Carol Smith`).rows[0]).toMatchObject({ units: 5_500_000n, name: 'Carol Smith', errors: [] })
+  })
+
+  it('reads back 6-decimal amounts that would otherwise be ambiguous', () => {
+    expect(parseBatchText(`${A};${fixedUnits(1_234_000n)}`).rows[0]).toMatchObject({ units: 1_234_000n, errors: [] })
   })
 })
