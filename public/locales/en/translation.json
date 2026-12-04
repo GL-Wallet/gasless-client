@@ -6,7 +6,8 @@
       "getTrx": "Get TRX",
       "receive": "Receive",
       "exchange": "Exchange",
-      "buy": "Buy"
+      "buy": "Buy",
+      "batch": "Batch"
     },
     "setup": {
       "import": {
@@ -116,7 +117,10 @@
     },
     "balance": {
       "total": "Total balance",
-      "trxUnpriced": "TRX value not included"
+      "trxUnpriced": "TRX value not included",
+      "updating": "Updating…",
+      "hideLabel": "Total balance. Tap to hide.",
+      "hiddenLabel": "Balance hidden. Tap to show."
     },
     "asset": {
       "balance": "{{name}} balance"
@@ -130,7 +134,10 @@
       "emptyTitle": "No transactions yet",
       "emptyText": "Receive {{token}} to get started.",
       "seeAll": "See all",
-      "showMore": "Show more"
+      "showMore": "Show more",
+      "recent": "Recent activity",
+      "exchange": "Exchange",
+      "exchangeService": "Gasless exchange"
     }
   },
   "transfer": {
@@ -482,7 +489,25 @@
       "toWallet": "Go to wallet",
       "qrLabel": "QR code of your address",
       "addressLabel": "Your TRON address",
-      "share": "Share address"
+      "share": "Share address",
+      "titleToken": "Your {{token}} address",
+      "warning": "Send only <b>{{token}}</b> on the <b>TRON network (TRC-20)</b>. Other tokens or networks will be lost.",
+      "showQr": "Show QR code",
+      "hideQr": "Hide QR code"
+    },
+    "facts": {
+      "network": "Network",
+      "networkValue": "TRON (TRC-20)",
+      "arrival": "Arrives in",
+      "arrivalValue": "About 1 minute",
+      "fee": "Fee to receive",
+      "feeValue": "None"
+    },
+    "notes": {
+      "title": "Important to know",
+      "tokens": "Only USDT and TRX on the TRON network arrive here. Other tokens and networks are lost.",
+      "check": "Before you share it, check the first and last characters of the address.",
+      "fee": "Sending USDT later costs a network fee of about $1 in TRX."
     }
   },
   "transaction": {
@@ -637,7 +662,8 @@
     "section": {
       "general": "General",
       "security": "Security",
-      "securityFooter": "Anyone with your recovery phrase or private key controls your wallet. Never share them."
+      "securityFooter": "Anyone with your recovery phrase or private key controls your wallet. Never share them.",
+      "tools": "Tools"
     },
     "remove": {
       "button": "Remove {{name}}",
@@ -765,7 +791,17 @@
       "backup": {
         "title": "Back up your recovery phrase",
         "description": "Without it you can't restore this wallet."
-      }
+      },
+      "biometry": {
+        "title": "Turn on biometrics",
+        "description": "Unlock with Face ID or a fingerprint."
+      },
+      "deposit": {
+        "title": "Receive your first USDT",
+        "description": "Your TRON address is ready."
+      },
+      "stepsLeft_one": "{{count}} step left",
+      "stepsLeft_other": "{{count}} steps left"
     }
   },
   "notifications": {
@@ -776,6 +812,33 @@
       "later": "Not now",
       "enabled": "Notifications are on. The bot will message you.",
       "error": "Could not turn on notifications. Try again."
+    }
+  },
+  "tabs": {
+    "label": "Main",
+    "wallet": "Wallet",
+    "activity": "Activity",
+    "rewards": "Rewards",
+    "more": "More"
+  },
+  "activity": {
+    "title": "Activity",
+    "filter": {
+      "label": "Filter",
+      "all": "All",
+      "sent": "Sent",
+      "received": "Received",
+      "exchange": "Exchange",
+      "batch": "Batch"
+    },
+    "emptyText": "Your sends and deposits will show up here.",
+    "emptyFiltered": "Nothing here yet. Older transactions load with \"Show more\".",
+    "batch": {
+      "emptyTitle": "No batch transfers yet",
+      "emptyText": "Pay many addresses in one go.",
+      "new": "New batch transfer",
+      "row_one": "Batch · {{count}} transfer",
+      "row_other": "Batch · {{count}} transfers"
     }
   }
 }
