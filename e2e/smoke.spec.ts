@@ -15,12 +15,13 @@ for (const theme of THEMES) {
 
     test('onboarding: create a wallet', async ({ page }, info) => {
       await openScenario(page, 'new-user', theme)
-      await expect(page.getByRole('button', { name: 'Get started' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Create new wallet' })).toBeVisible()
       await shot(page, `${info.project.name}-${theme}-1-onboarding`)
 
-      await page.getByRole('button', { name: 'Get started' }).click()
-      await clickMain(page, 'Create new wallet', () => expect(page).toHaveURL(/passcode-setup/, { timeout: 1000 }))
-      await clickMain(page, 'Set passcode', () => expect(page.getByText('Create a passcode')).toBeVisible({ timeout: 1000 }))
+      await page.getByRole('button', { name: 'Create new wallet' }).click()
+      await expect(page).toHaveURL(/passcode-setup/)
+      await page.getByRole('button', { name: 'Set passcode' }).click()
+      await expect(page.getByText('Create a passcode')).toBeVisible()
       await page.keyboard.type(MOCK_PIN, { delay: 40 })
       await expect(page.getByText('Repeat the passcode')).toBeVisible()
       await page.keyboard.type(MOCK_PIN, { delay: 40 })
@@ -29,14 +30,21 @@ for (const theme of THEMES) {
       await page.getByRole('button', { name: 'Tap to reveal' }).click()
       const words = (await page.locator('li').allTextContents()).map(w => w.replace(/^\d+/, '').trim()).slice(0, 12)
       expect(words.every(Boolean)).toBe(true)
-      await clickMain(page, 'I wrote it down', () => expect(page.getByText('Check your recovery phrase')).toBeVisible({ timeout: 1000 }))
+      await page.getByRole('button', { name: 'I wrote it down' }).click()
+      await expect(page.getByText('Check your recovery phrase')).toBeVisible()
 
       for (let step = 0; step < 3; step++) {
         const prompt = await page.getByText(/^Select word #\d+$/).textContent() ?? ''
         const index = Number(prompt.replace(/\D/g, ''))
         await page.getByRole('button', { name: words[index - 1], exact: true }).first().click()
       }
-      await clickMain(page, 'Continue', () => expect(page).not.toHaveURL(/seed-phrase/, { timeout: 1000 }))
+      // The last correct word may advance on its own; otherwise Continue does.
+      await expect(async () => {
+        if (!/setup-checklist/.test(page.url()))
+          await page.getByRole('button', { name: 'Continue', exact: true }).last().click({ timeout: 1000 })
+        await expect(page).toHaveURL(/setup-checklist/, { timeout: 1000 })
+      }).toPass({ timeout: 10_000 })
+      await expect(page.getByRole('button', { name: 'Go to wallet' })).toBeVisible()
       await shot(page, `${info.project.name}-${theme}-2-wallet-created`)
     })
 

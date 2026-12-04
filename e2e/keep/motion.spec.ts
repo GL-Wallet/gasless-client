@@ -68,7 +68,9 @@ test.describe('M1: coin morph Home → asset page', () => {
  */
 const BARE_NAVIGATE_BASELINE: Record<string, number> = {
   // Redirects, replace-navigation and tab switches (tabs swap without a push transition).
+  'src/pages/(app)/(onboarding)/OnboardingPage.tsx': 1,
   'src/pages/(app)/(passcode)/PasscodeStartupPage.tsx': 1,
+  'src/pages/(app)/(settings)/AddToHomePage.tsx': 1,
   'src/pages/(app)/(settings)/AppSettingsPage.tsx': 1,
   'src/pages/(wallet)/(backup)/BackupMnemonic.tsx': 1,
   'src/pages/(wallet)/(backup)/BackupPrivateKey.tsx': 1,
