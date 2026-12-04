@@ -61,7 +61,8 @@ export function OnboardingPage() {
             {t('onBoarding.value.title')}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {t('onBoarding.value.description')}
+            {/* The web version never holds a recovery phrase (spec 007). */}
+            {telegram ? t('onBoarding.value.description') : t('ownWallet.web.description')}
           </p>
         </div>
 
@@ -73,10 +74,10 @@ export function OnboardingPage() {
               </span>
               <div>
                 <p className="font-medium">
-                  {t(`onBoarding.value.points.${key}.title`)}
+                  {t(!telegram && key === 'import' ? 'ownWallet.web.connectPoint.title' : `onBoarding.value.points.${key}.title`)}
                 </p>
                 <p className="text-[13px] leading-snug text-muted-foreground">
-                  {t(`onBoarding.value.points.${key}.description`)}
+                  {t(!telegram && key === 'import' ? 'ownWallet.web.connectPoint.description' : `onBoarding.value.points.${key}.description`)}
                 </p>
               </div>
             </li>

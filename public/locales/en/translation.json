@@ -773,6 +773,13 @@
       "wcTelegram": "Open your wallet app to see the request. After signing, come back to Telegram.",
       "openWallet": "Open wallet",
       "cancel": "Cancel"
+    },
+    "web": {
+      "description": "Send USDT from TronLink, Trust Wallet and other TRON wallets. Gasless takes care of the network fee.",
+      "connectPoint": {
+        "title": "Keys stay in your wallet",
+        "description": "Connect TronLink or a WalletConnect wallet. You approve each transfer there; Gasless never sees your recovery phrase."
+      }
     }
   }
 }

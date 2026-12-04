@@ -770,6 +770,13 @@
       "wcTelegram": "Відкрийте застосунок гаманця, щоб побачити запит. Після підпису поверніться в Telegram.",
       "openWallet": "Відкрити гаманець",
       "cancel": "Скасувати"
+    },
+    "web": {
+      "description": "Надсилайте USDT з TronLink, Trust Wallet та інших TRON-гаманців. Комісію мережі Gasless бере на себе.",
+      "connectPoint": {
+        "title": "Ключі залишаються в гаманці",
+        "description": "Підключіть TronLink або гаманець через WalletConnect. Кожен переказ ви підтверджуєте там; сід-фразу Gasless не бачить."
+      }
     }
   }
 }

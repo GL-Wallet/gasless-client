@@ -19,11 +19,13 @@ function fakeWallet(overrides: Partial<WalletAdapterLike> = {}): WalletAdapterLi
   }
 }
 
-const unsigned = () => buildUsdtTransfer(me.address, RECIPIENT, 3, {
-  feeLimitSun: EXTERNAL_FEE_LIMIT_SUN,
-  expirationMs: EXTERNAL_EXPIRATION_MS,
-  local: true,
-})
+function unsigned() {
+  return buildUsdtTransfer(me.address, RECIPIENT, 3, {
+    feeLimitSun: EXTERNAL_FEE_LIMIT_SUN,
+    expirationMs: EXTERNAL_EXPIRATION_MS,
+    local: true,
+  })
+}
 
 async function rejection(promise: Promise<unknown>): Promise<string | undefined> {
   try {
@@ -64,7 +66,11 @@ describe('external (adapter) signer', () => {
 
   it('maps a refusal to WALLET_REJECTED', async () => {
     const tx = await unsigned()
-    const wallet = fakeWallet({ signTransaction: async () => { throw new Error('User rejected the request.') } })
+    const wallet = fakeWallet({
+      signTransaction: async () => {
+        throw new Error('User rejected the request.')
+      },
+    })
     expect(await rejection(createAdapterSigner('walletconnect', me.address, wallet).signTransaction(tx))).toBe('WALLET_REJECTED')
   })
 

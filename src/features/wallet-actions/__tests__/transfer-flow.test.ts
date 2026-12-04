@@ -41,7 +41,7 @@ function props(signer: ReturnType<typeof walletSigner>) {
   }
 }
 
-describe('USDT relay transfer with a connected wallet', () => {
+describe('uSDT relay transfer with a connected wallet', () => {
   beforeEach(() => {
     mockNode()
     vi.spyOn(tronService, 'getAccountEnergy').mockResolvedValue(0)
@@ -148,7 +148,7 @@ describe('USDT relay transfer with a connected wallet', () => {
   })
 })
 
-describe('USDT relay transfer with the in-app wallet (unchanged)', () => {
+describe('uSDT relay transfer with the in-app wallet (unchanged)', () => {
   beforeEach(() => {
     mockNode()
     vi.spyOn(tronService, 'getAccountEnergy').mockResolvedValue(0)

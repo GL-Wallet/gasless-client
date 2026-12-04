@@ -770,6 +770,13 @@
       "wcTelegram": "Откройте приложение кошелька, чтобы увидеть запрос. После подписи вернитесь в Telegram.",
       "openWallet": "Открыть кошелёк",
       "cancel": "Отмена"
+    },
+    "web": {
+      "description": "Отправляйте USDT из TronLink, Trust Wallet и других TRON-кошельков. Комиссию сети Gasless берёт на себя.",
+      "connectPoint": {
+        "title": "Ключи остаются в кошельке",
+        "description": "Подключите TronLink или кошелёк через WalletConnect. Каждый перевод вы подтверждаете там; сид-фразу Gasless не видит."
+      }
     }
   }
 }

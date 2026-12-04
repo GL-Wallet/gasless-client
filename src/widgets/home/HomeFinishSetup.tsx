@@ -1,6 +1,8 @@
 import type { PropsWithClassname } from '@/shared/types/react'
+import { isMnemonicWallet, useWalletStore } from '@/entities/wallet'
 import { useSettingsItems } from '@/features/app-settings/model/useSettingsItems'
 import { ROUTES } from '@/shared/constants/routes'
+import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { cn } from '@/shared/lib/utils'
 import { LinkItem } from '@/shared/ui/link-item'
 import { SwitchItem } from '@/shared/ui/switch-item'
@@ -17,8 +19,12 @@ export function HomeFinishSetup({
 }: PropsWithClassname<{ backupPending: boolean }>) {
   const { isBiometryEnabled, handleSwitchBiometry } = useSettingsItems()
   const { t } = useTranslation()
+  // Biometrics unlock the passcode, which only guards in-app (mnemonic)
+  // wallets. Connected wallets and the plain web have nothing to unlock (spec 007).
+  const hasMnemonic = useWalletStore(s => s.addresses.some(isMnemonicWallet))
+  const offerBiometry = !isBiometryEnabled && hasMnemonic && isTelegramRuntime()
 
-  if (!backupPending && isBiometryEnabled)
+  if (!backupPending && !offerBiometry)
     return null
 
   return (
@@ -36,7 +42,7 @@ export function HomeFinishSetup({
             className="py-3 dark:bg-secondary/60"
           />
         )}
-        {!isBiometryEnabled && (
+        {offerBiometry && (
           <SwitchItem
             title={t('setting.useBiometrics')}
             checked={isBiometryEnabled}
