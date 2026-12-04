@@ -59,9 +59,8 @@ All files are 240 px. Hero moments (160 pt) show them scaled up 1.33x on 2x scre
 | `see-no-evil` | U+1F648 🙈 See-No-Evil Monkey | `1f648.webp` | `passcode` | 249,888 + 8,408 | 2970 |
 | `thinking-face` | U+1F914 🤔 Thinking Face | `1f914.webp` | `passcodeWrong`, `networkError`, `genericError` | 227,326 + 7,432 | 2970 |
 | `shushing-face` | U+1F92B 🤫 Face With Finger Covering Closed Lips | `1f92b.webp` | `seedIntro`, `seedReveal` | 235,286 + 7,310 | 2970 |
-| `check-mark` | U+2705 ✅ White Heavy Check Mark | `2705.webp` | `seedCheckSuccess`, `sent`, `exchangeDone`, `payrollDone`, `requestPaid`, `walletConnected` | 90,442 + 4,438 | 2970 |
 | `mobile-arrow` | U+1F4F2 📲 Mobile Phone With Rightwards Arrow At Left | `1f4f2.webp` | `addToHome` | 170,924 + 5,894 | 2970 |
-| `party-popper` | U+1F389 🎉 Party Popper | `1f389.webp` | `walletReady`, `rewardEarned`, `checkClaimed` | 247,252 + 7,420 | 2970 |
+| `party-popper` | U+1F389 🎉 Party Popper | `1f389.webp` | `sent`, `exchangeDone`, `payrollDone`, `requestPaid`, `rewardEarned` | 247,252 + 7,420 | 2970 |
 | `confused-face` | U+1F615 😕 Confused Face | `1f615.webp` | `insufficientFunds`, `sendFailed` | 193,656 + 6,288 | 2970 |
 | `high-voltage` | U+26A1 ⚡ High Voltage Sign | `26a1.webp` | `noTrxFee` | 216,834 + 5,286 | 2970 |
 | `hourglass` | U+23F3 ⏳ Hourglass With Flowing Sand | `23f3.webp` | `outcomeUnknown`, `exchangeInProgress` | 186,310 + 9,726 | 2970 |
@@ -76,12 +75,14 @@ All files are 240 px. Hero moments (160 pt) show them scaled up 1.33x on 2x scre
 | `rocket` | U+1F680 🚀 Rocket | `1f680.webp` | `welcome` | 228,472 + 6,966 | 2970 |
 | `incoming-envelope` | U+1F4E8 📨 Incoming Envelope | `1f4e8.webp` | `requestCreate`, `requestReceived` | 143,722 + 6,360 | 2860 |
 | `seedling` | U+1F331 🌱 Seedling | `1f331.webp` | `activityEmpty` | 89,952 + 6,506 | 1980 |
+| `trophy` | U+1F3C6 🏆 Trophy | `1f3c6.webp` | `walletReady` (setup complete) | 215,744 + 8,744 | 2970 |
+| `heart-with-ribbon` | U+1F49D 💝 Heart With Ribbon | `1f49d.webp` | `checkClaimed` | 240,998 + 7,198 | 2970 |
 
 Totals: animations 4,292,622 bytes, first frames 147,406 bytes. Every animation is under
 250 KB and every first frame is under 10 KB. Each animation is fetched only when its
 sticker is on screen, and only once per session.
 
-Checked and not on the CDN (HTTP 404): 📭 1f4ed, 📪 1f4ea, 📬 1f4ec, 🔗 1f517, 🎁 1f381,
+Checked and not on the CDN (HTTP 404): 🔒 1f512, 🛡 1f6e1(-fe0f), 💵 1f4b5, 📭 1f4ed, 📪 1f4ea, 📬 1f4ec, 🔗 1f517, 🎁 1f381,
 🧧 1f9e7, 📦 1f4e6 (also as `-fe0f`), 🔔, 🛡 and ⛽ (not in the catalog). 🎟 exists only
 as `1f39f-fe0f.webp`. The other candidates and alternates are listed in STICKERS.md. They
 were downloaded for review only and are not in the repo.
@@ -99,7 +100,8 @@ frames[0].save('see-no-evil.poster.webp', quality=82, alpha_quality=80, method=6
 
 - `S` = 240. `Q`/`A` = 70/40, except `money-with-wings` 55/30, `party-popper` 52/30,
   `money-bag` 60/35 and `rocket` 42/25. Lossy alpha keeps the files small.
-- The first frames of `money-with-wings`, `party-popper` and `rocket` use quality 65/60 to stay under 10 KB.
+- The first frames of `money-with-wings`, `party-popper` and `rocket` use quality 65/60, and `heart-with-ribbon` 72/70, to stay under 10 KB.
+- Removed 2026-12-04: `check-mark` (✅), rejected by the owner; its moments moved to the files above.
 - After a re-encode, update `ms` (sum of frame durations) in `sticker-registry.ts`.
 
 ## Libraries

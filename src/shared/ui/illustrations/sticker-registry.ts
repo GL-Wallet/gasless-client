@@ -26,7 +26,6 @@ export const STICKERS = {
   'see-no-evil': tg('see-no-evil', 2970), // U+1F648 See-No-Evil Monkey
   'thinking-face': tg('thinking-face', 2970), // U+1F914 Thinking Face
   'shushing-face': tg('shushing-face', 2970), // U+1F92B Face With Finger Covering Closed Lips
-  'check-mark': tg('check-mark', 2970), // U+2705 White Heavy Check Mark
   'mobile-arrow': tg('mobile-arrow', 2970), // U+1F4F2 Mobile Phone With Rightwards Arrow At Left
   'party-popper': tg('party-popper', 2970), // U+1F389 Party Popper
   'confused-face': tg('confused-face', 2970), // U+1F615 Confused Face
@@ -43,6 +42,8 @@ export const STICKERS = {
   'rocket': tg('rocket', 2970), // U+1F680 Rocket
   'incoming-envelope': tg('incoming-envelope', 2860), // U+1F4E8 Incoming Envelope
   'seedling': tg('seedling', 1980), // U+1F331 Seedling
+  'trophy': tg('trophy', 2970), // U+1F3C6 Trophy
+  'heart-with-ribbon': tg('heart-with-ribbon', 2970), // U+1F49D Heart With Ribbon
 } as const satisfies Record<string, StickerSpec>
 
 export type StickerName = keyof typeof STICKERS
@@ -63,17 +64,17 @@ export const STICKER_FOR = {
   unlock: 'locked-with-key',
   seedIntro: 'shushing-face',
   seedReveal: 'shushing-face',
-  seedCheckSuccess: 'check-mark',
+  seedCheckSuccess: 'locked-with-key',
   import: 'key',
   addToHome: 'mobile-arrow',
-  walletReady: 'party-popper',
+  walletReady: 'trophy',
   // Send
   sendAmount: 'money-with-wings',
   sendRecipientEmpty: 'money-with-wings',
   insufficientFunds: 'confused-face',
   noTrxFee: 'high-voltage',
   sending: 'money-with-wings',
-  sent: 'check-mark',
+  sent: 'party-popper',
   outcomeUnknown: 'hourglass',
   sendFailed: 'confused-face',
   unsure: 'thinking-face',
@@ -84,7 +85,7 @@ export const STICKER_FOR = {
   depositReceived: 'money-bag',
   // Exchange
   exchangeInProgress: 'hourglass',
-  exchangeDone: 'check-mark',
+  exchangeDone: 'party-popper',
   // Activity
   activityEmpty: 'seedling',
   // Rewards
@@ -92,18 +93,18 @@ export const STICKER_FOR = {
   rewardEarned: 'party-popper',
   // Payroll
   payrollIntro: 'briefcase',
-  payrollDone: 'check-mark',
+  payrollDone: 'party-popper',
   // Requests
   requestCreate: 'incoming-envelope',
   requestReceived: 'incoming-envelope',
-  requestPaid: 'check-mark',
+  requestPaid: 'party-popper',
   // Checks
   checkCreate: 'love-letter',
-  checkClaimed: 'party-popper',
+  checkClaimed: 'heart-with-ribbon',
   checkExpired: 'inbox-tray',
   // Wallets
   connectWallet: 'handshake',
-  walletConnected: 'check-mark',
+  walletConnected: 'handshake',
   // Notifications
   notificationsOptIn: 'inbox-tray',
   // Errors

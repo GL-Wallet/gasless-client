@@ -82,6 +82,7 @@ export function SeedPhraseConfirmationPage() {
                 <StepHero
                   center
                   className="!pb-[10svh] !px-6 !pt-0"
+                  success
                   art="seedCheckSuccess"
                   artSize={120}
                   title={t('onboarding.seed.doneTitle', 'Phrase backed up')}

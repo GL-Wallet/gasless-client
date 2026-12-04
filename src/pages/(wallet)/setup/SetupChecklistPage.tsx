@@ -2,8 +2,9 @@ import { useWallet, useWalletStore } from '@/entities/wallet'
 import { AddToHomePrompt, isFreshSetup, useAddToHomePrompt } from '@/features/add-to-home'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
-import { EASE_IOS, navigateForward } from '@/shared/lib/motion'
+import { EASE_IOS, navigateForward, SPRING } from '@/shared/lib/motion'
 import { useMainButton } from '@/shared/lib/telegram'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { ProgressRing } from '@/shared/ui/progress-ring'
 import { StepActions } from '@/shared/ui/step-actions'
 import { StepStatusIcon } from '@/shared/ui/step-status-icon'
@@ -52,7 +53,14 @@ export function SetupChecklistPage() {
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-col items-center gap-5 px-2 pt-6 text-center">
-        <ProgressRing gauge value={doneCount / steps.length} from={previous} size={110} />
+        {allDone
+          ? (
+              // Setup complete: the trophy pops in (M6) and plays once, then rests.
+              <m.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={SPRING.pop} className="flex size-[120px] items-center justify-center">
+                <Sticker name={STICKER_FOR.walletReady} size={120} loop="once" />
+              </m.div>
+            )
+          : <ProgressRing gauge value={doneCount / steps.length} from={previous} size={110} />}
         <Title level="1" weight="1" Component="h1" className="max-w-[16ch] text-balance text-ds-text">
           {allDone
             ? t('setup.checklist.titleDone', 'Your wallet is ready')

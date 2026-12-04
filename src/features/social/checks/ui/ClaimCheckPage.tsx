@@ -275,7 +275,7 @@ function ClaimDone({ txid, amount, isNative }: { txid: string, amount: number, i
         )}
       >
         {/* Sticker slot: the check pops in only once the chain confirms. */}
-        <ResultSticker confirmed={confirmed} />
+        <ResultSticker confirmed={confirmed} moment="checkClaimed" />
       </Placeholder>
       <Section>
         <Steps
