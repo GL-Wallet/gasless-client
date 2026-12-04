@@ -1,3 +1,4 @@
+import { storageGet, storageSet } from '@/shared/lib/safe-storage'
 import { addToHomeScreen, checkHomeScreenStatus, on } from '@tma.js/sdk-react'
 import { safe, safeAsync } from './safe'
 
@@ -10,7 +11,7 @@ const PROMPTED_KEY = 'gasless/a2hs-prompted'
  * or the prompt was already shown on this device.
  */
 export async function maybePromptAddToHomeScreen(): Promise<void> {
-  if (localStorage.getItem(PROMPTED_KEY))
+  if (storageGet('local', PROMPTED_KEY))
     return
   if (!addToHomeScreen.isSupported() || !checkHomeScreenStatus.isSupported())
     return
@@ -20,7 +21,7 @@ export async function maybePromptAddToHomeScreen(): Promise<void> {
   if (status !== 'missed')
     return
 
-  localStorage.setItem(PROMPTED_KEY, String(Date.now()))
+  storageSet('local', PROMPTED_KEY, String(Date.now()))
   safe('addToHomeScreen', () => addToHomeScreen())
 }
 

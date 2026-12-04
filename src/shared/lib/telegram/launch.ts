@@ -1,3 +1,4 @@
+import { storageSet } from '@/shared/lib/safe-storage'
 /**
  * Launch parameters, read leniently.
  *
@@ -75,7 +76,8 @@ export function getRawLaunchParams(): URLSearchParams | undefined {
       continue
     const params = new URLSearchParams(value)
     if (params.get('tgWebAppData') && params.get('tgWebAppVersion') && params.get('tgWebAppPlatform')) {
-      sessionStorage.setItem(OWN_KEY, value)
+      // Best effort (storage may be blocked): the params are cached in memory too.
+      storageSet('session', OWN_KEY, value)
       cached = params
       return params
     }
@@ -145,8 +147,9 @@ export function ensureSdkCanParse(): boolean {
     if (!initData.has('signature'))
       initData.set('signature', '')
     patched.set('tgWebAppData', initData.toString())
-    sessionStorage.setItem(SDK_KEY, JSON.stringify(patched.toString()))
-    sessionStorage.setItem(PATCHED_KEY, '1')
+    if (!storageSet('session', SDK_KEY, JSON.stringify(patched.toString())))
+      return false
+    storageSet('session', PATCHED_KEY, '1')
     try {
       retrieveLaunchParams()
       return true
