@@ -1,7 +1,9 @@
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
-import { Wordmark } from '@/shared/ui/logo/wordmark'
+import { LogoDark } from '@/shared/ui/logo/logo-dark'
+import { LogoLight } from '@/shared/ui/logo/logo-light'
+import { useTheme } from '@/shared/ui/theme-provider'
 import { Caption, Tappable } from '@telegram-apps/telegram-ui'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,12 +22,15 @@ export function StickerCredit() {
 }
 
 /**
- * More footer: the Gasless wordmark, "Gasless 1.0.5" and "Made for Telegram", centred
+ * More footer: the original Gasless logo, "Gasless 1.0.5" and "Made for Telegram", centred
  * 13 hint. In dev builds seven taps on it open the storage debug page.
  */
 export function AppFooter() {
   const { t } = useTranslation()
   const taps = useRef<number[]>([])
+  // The original Gasless logo, picked for the theme (owner: the OG logo, not a redrawn mark).
+  const { theme } = useTheme()
+  const Logo = theme === 'dark' ? LogoDark : LogoLight
 
   const tap = () => {
     if (!import.meta.env.DEV)
@@ -41,7 +46,7 @@ export function AppFooter() {
 
   return (
     <Tappable Component="div" className="ml-footer" onClick={tap} data-testid="more-footer">
-      <Wordmark size={22} className="mb-1 opacity-70" />
+      <Logo className="ml-footer__logo" />
       <Caption level="1" className="block"><AppVersion /></Caption>
       <Caption level="1" className="block">
         {t('more.about.madeFor', 'Made for Telegram')}

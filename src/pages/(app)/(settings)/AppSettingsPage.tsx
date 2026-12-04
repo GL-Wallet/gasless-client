@@ -1,5 +1,5 @@
 import { AddToHomeCard } from '@/features/add-to-home'
-import { AppSettingsItems, ProfileHeader, QuickTiles } from '@/features/app-settings'
+import { AppSettingsItems, ProfileHeader } from '@/features/app-settings'
 import { SocialSettingsSection } from '@/features/social/ui/FindByUsername'
 import { TabBar } from '@/widgets/tab-bar'
 import { List } from '@telegram-apps/telegram-ui'
@@ -14,7 +14,6 @@ export function AppSettingsPage() {
   return (
     <List className="walt-page ml-more walt-stagger flex w-full flex-col">
       <ProfileHeader />
-      <QuickTiles />
       <AddToHomeCard />
       <AppSettingsItems>
         <SocialSettingsSection />
