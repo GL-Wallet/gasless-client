@@ -138,3 +138,38 @@
   --ring: var(--ds-accent);
   --radius: 0.75rem;
 }
+
+/*
+ * Plain pages (setup flow, Walt pattern, spec 012 round 1). The page is
+ * Telegram's bg_color (#000 on iOS dark, white in light), continuous with the
+ * Telegram header and bottom bar; only cards, word cells and keys sit on a
+ * fill. Set by usePlainPage() (shared/lib/telegram/theme.ts) on <html>.
+ */
+html[data-page-bg="plain"] {
+  --ds-bg: var(--ds-plain-bg);
+  --ds-surface: var(--tg-theme-secondary-bg-color, var(--ds-fb-secondary-bg));
+}
+html.dark[data-page-bg="plain"] {
+  --ds-surface: var(--tg-theme-section-bg-color, color-mix(in srgb, var(--ds-text) 11%, var(--ds-plain-bg)));
+}
+
+:root,
+.dark {
+  /* Filled status icons (checklist checks): iOS system green, white glyph on top. */
+  --ds-success-fill: #34c759;
+  /* Passcode keys (Walt: #141316 on #000, flat): a low-contrast fill of the page. */
+  --ds-key: color-mix(in srgb, var(--ds-text) 8%, var(--ds-plain-bg));
+  --ds-key-pressed: color-mix(in srgb, var(--ds-text) 26%, var(--ds-plain-bg));
+  /* Onboarding pills (Walt: 48.7 pt capsules, 296 pt wide). */
+  --gl-radius-pill: 24px;
+  --gl-pill-width: 296px;
+  /* Welcome hero (Walt: luminous sky, lighter behind the CTA). Fixed hues: the
+     title sits on a soft deeper glow so white stays readable. */
+  --gl-welcome-top: #5cc0ff;
+  --gl-welcome-mid: #2ea6ff;
+  --gl-welcome-bottom: #7fd0ff;
+  --gl-welcome-grad: linear-gradient(180deg, var(--gl-welcome-top) 0%, var(--gl-welcome-mid) 46%, #45b2ff 72%, var(--gl-welcome-bottom) 100%);
+}
+.dark {
+  --ds-success-fill: #30d158;
+}

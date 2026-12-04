@@ -59,6 +59,16 @@ const LETTERS: Partial<Record<KeypadDigit, string>> = {
   9: 'WXYZ',
 }
 
+/** iOS-style filled delete key glyph (28 pt), weighted like the digits. */
+function BackspaceGlyph() {
+  return (
+    <svg viewBox="0 0 28 28" aria-hidden className="size-7">
+      <path fill="currentColor" d="M9.6 6h13.1A3.3 3.3 0 0 1 26 9.3v9.4a3.3 3.3 0 0 1-3.3 3.3H9.6a2.6 2.6 0 0 1-2-.9l-5-5.6a2.3 2.3 0 0 1 0-3l5-5.6a2.6 2.6 0 0 1 2-.9Z" />
+      <path stroke="var(--ds-plain-bg)" strokeWidth="1.9" strokeLinecap="round" d="m12.6 10.4 7.2 7.2m0-7.2-7.2 7.2" />
+    </svg>
+  )
+}
+
 /**
  * The app's one numeric keypad (Telegram Wallet pattern): amount entry on Send
  * and passcode entry (onboarding setup and unlock). No OS keyboard jump in the
@@ -143,16 +153,18 @@ export function Keypad({
   const isPin = variant === 'pin'
   const base = cn(
     'flex select-none flex-col items-center justify-center font-normal leading-none text-ds-text outline-none [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40',
-    isPin ? 'size-[72px] justify-self-center rounded-full text-[30px]' : 'h-[clamp(44px,7svh,56px)] rounded-xl text-[26px]',
+    // 'pin': iOS passcode keys (Walt): 76 pt flat circles in a low-contrast fill of
+    // the page, lit at once on touch and fading back over 250 ms. 'pad': amount tiles.
+    isPin ? 'size-[76px] justify-self-center rounded-full text-[36px] transition-colors duration-[250ms] ease-out active:duration-0' : 'h-[clamp(44px,7svh,56px)] rounded-xl text-[26px]',
   )
-  const digitCls = cn(base, 'bg-ds-surface active:bg-ds-fill-strong tabular', isPin && 'shadow-e1')
+  const digitCls = cn(base, 'tabular', isPin ? 'bg-ds-key active:bg-ds-key-pressed' : 'bg-ds-surface active:bg-ds-fill-strong')
   const bare = cn(base, 'active:bg-ds-fill')
 
   const digit = (d: KeypadDigit) => (
     <button key={d} type="button" className={digitCls} disabled={disabled} aria-label={letters ? d : undefined} onClick={() => press(d)}>
       <span>{d}</span>
       {letters && (
-        <span aria-hidden className={cn('text-[10px] font-medium leading-3 tracking-[0.18em] text-ds-text-secondary', !LETTERS[d] && 'invisible')}>
+        <span aria-hidden className={cn('mt-0.5 text-[10px] font-semibold leading-3 tracking-[0.2em]', !LETTERS[d] && 'invisible')}>
           {LETTERS[d] ?? '·'}
         </span>
       )}
@@ -179,7 +191,7 @@ export function Keypad({
     <div
       role="group"
       aria-label={label ?? t('keypad.label', 'Number pad')}
-      className={cn('grid w-full grid-cols-3', isPin ? 'mx-auto max-w-[288px] gap-x-6 gap-y-3' : 'gap-2', className)}
+      className={cn('grid w-full grid-cols-3', isPin ? 'mx-auto max-w-[272px] gap-[22px]' : 'gap-2', className)}
     >
       {DIGITS.map(digit)}
       {bottomLeft}
@@ -202,7 +214,7 @@ export function Keypad({
         onPointerCancel={stopRepeat}
         onContextMenu={e => e.preventDefault()}
       >
-        <Delete className="size-7" strokeWidth={1.75} aria-hidden />
+        {isPin ? <BackspaceGlyph /> : <Delete className="size-7" strokeWidth={1.75} aria-hidden />}
       </button>
     </div>
   )

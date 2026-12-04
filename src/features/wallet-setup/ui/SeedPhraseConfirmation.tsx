@@ -78,7 +78,8 @@ export function SeedPhraseConfirmation({
   }
 
   const confirmLabel = t('onboarding.seed.continue', 'Continue')
-  const isNative = useMainButton({ text: confirmLabel, onClick: onConfirmed, enabled: isDone })
+  // Done: the page moves on by itself; the button leaves with the grid.
+  const isNative = useMainButton({ text: confirmLabel, onClick: onConfirmed, enabled: isDone, visible: !isDone })
 
   return (
     <div className={cn('flex w-full flex-col gap-4', className)}>
@@ -109,7 +110,7 @@ export function SeedPhraseConfirmation({
 
       <p
         // Done: the page title says it; the line stays for screen readers only.
-        className={cn('min-h-6 text-center text-body', isDone && 'sr-only', wrongOption !== null ? 'text-ds-danger' : isDone ? 'text-ds-success' : 'text-ds-text')}
+        className={cn('min-h-6 text-center text-body', isDone && 'sr-only', wrongOption !== null ? 'text-ds-destructive' : isDone ? 'text-ds-success' : 'text-ds-text')}
         aria-live="polite"
       >
         {isDone
@@ -140,10 +141,10 @@ export function SeedPhraseConfirmation({
                       disabled={isUsed || isDone}
                       onClick={() => handlePick(optionIdx)}
                       className={cn(
-                        'h-11 w-full !rounded-xl !bg-ds-surface !px-1 border-[1.5px] shadow-e1 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40 active:opacity-70',
+                        'h-11 w-full !rounded-xl !bg-ds-surface !px-1 border-[1.5px] outline-none focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40 active:opacity-70',
                         // BIP-39 words run to 8 letters: never ellipsize them.
                         '[&>*]:!overflow-visible [&>*]:!text-callout [&>*]:!text-ds-text',
-                        isWrong ? '!bg-ds-danger/10 border-ds-danger' : 'border-transparent',
+                        isWrong ? '!bg-ds-destructive/10 border-ds-destructive' : 'border-transparent',
                       )}
                     >
                       {isUsed ? <Check aria-label={word} className="mx-auto size-5 text-ds-success" /> : word}
@@ -154,7 +155,7 @@ export function SeedPhraseConfirmation({
             </div>
           )}
 
-      {!isNative && (
+      {!isNative && !isDone && (
         <Button mode="filled" size="l" stretched className="!flex-none" disabled={!isDone} onClick={onConfirmed}>
           {confirmLabel}
         </Button>

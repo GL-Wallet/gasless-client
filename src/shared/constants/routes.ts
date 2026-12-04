@@ -7,6 +7,8 @@ export enum ROUTES {
   WALLET_CUSTOMIZATION = '/wallet-customization',
   WALLET_CREATION_SUCCESS = '/wallet-creation-success',
   CONNECT_WALLET = '/connect-wallet',
+  SETUP_CHECKLIST = '/setup-checklist',
+  ADD_TO_HOME = '/add-to-home',
   SEED_PHRASE = '/seed-phrase',
   SEED_PHRASE_CONFIRMATION = '/seed-phrase-confirmation',
   PASSCODE_STARTUP = '/passcode-startup',
@@ -48,6 +50,19 @@ export enum ROUTES {
   CLAIM_CHECK = '/claim',
   FIND_BY_USERNAME = '/find-by-username',
 }
+
+/**
+ * Setup routes drawn on Telegram's bg_color (Walt): one continuous surface
+ * with the Telegram header and bottom bar. Everything else uses secondary_bg.
+ */
+export const PLAIN_PAGE_ROUTES: readonly string[] = [
+  ROUTES.WALLET_SETUP,
+  ROUTES.WALLET_IMPORT,
+  ROUTES.SEED_PHRASE,
+  ROUTES.SEED_PHRASE_CONFIRMATION,
+  ROUTES.PASSCODE_SETUP,
+  ROUTES.ADD_TO_HOME,
+]
 
 export type ReceiveSource = 'home' | 'empty_state' | 'asset'
 

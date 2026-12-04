@@ -24,10 +24,10 @@ export function PinDots({ length, filled, state = 'idle', errorKey, className }:
       key={errorKey}
       role="img"
       aria-label={t('keypad.dots', { defaultValue: '{{filled}} of {{length}} digits entered', filled, length })}
-      className={cn('flex items-center justify-center gap-4', className)}
+      className={cn('flex items-center justify-center gap-[17px]', className)}
       initial={false}
-      animate={error ? { x: [0, -12, 10, -7, 4, 0] } : { x: 0 }}
-      transition={{ duration: 0.42, ease: 'easeOut' }}
+      animate={error ? { x: [0, -10, 10, -6, 6, 0] } : { x: 0 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
     >
       {Array.from({ length }, (_, i) => {
         const on = i < filled
@@ -37,9 +37,9 @@ export function PinDots({ length, filled, state = 'idle', errorKey, className }:
             className={cn(
               'size-3.5 rounded-full border-[1.5px] transition-[background-color,border-color,transform] duration-100 ease-out',
               error
-                ? 'border-ds-danger bg-ds-danger'
+                ? 'border-ds-destructive bg-ds-destructive'
                 : on
-                  ? 'scale-110 border-ds-text bg-ds-text'
+                  ? 'border-ds-text bg-ds-text'
                   : 'border-ds-text-secondary bg-transparent',
             )}
           />

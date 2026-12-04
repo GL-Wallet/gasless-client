@@ -9,6 +9,7 @@ import { PasscodeSetupPage } from '@/pages/(app)/(passcode)/PasscodeSetupPage'
 import { PasscodeStartupPage } from '@/pages/(app)/(passcode)/PasscodeStartupPage'
 import { PasscodeUpdatePage } from '@/pages/(app)/(passcode)/PasscodeUpdatePage'
 import { ReferralPage } from '@/pages/(app)/(referral)/ReferralPage'
+import { AddToHomePage } from '@/pages/(app)/(settings)/AddToHomePage'
 import { AppSettingsPage } from '@/pages/(app)/(settings)/AppSettingsPage'
 import { HomePage } from '@/pages/(app)/HomePage'
 import { ChecksPage } from '@/pages/(social)/ChecksPage'
@@ -29,6 +30,7 @@ import { SeedPhrasePage } from '@/pages/(wallet)/setup/(wallet-creation)/SeedPhr
 import { WalletCreationSuccessPage } from '@/pages/(wallet)/setup/(wallet-creation)/WalletCreationSuccessPage'
 import { WalletCustomizationPage } from '@/pages/(wallet)/setup/(wallet-creation)/WalletCustomizationPage'
 import { WalletImportPage } from '@/pages/(wallet)/setup/(wallet-import)/WalletImportPage'
+import { SetupChecklistPage } from '@/pages/(wallet)/setup/SetupChecklistPage'
 import { WalletSetupPage } from '@/pages/(wallet)/setup/WalletSetupPage'
 import { WalletUpdatePage } from '@/pages/(wallet)/update/WalletUpdatePage'
 import { BatchBySlugPage } from '@/pages/Batch/BatchBySlugPage'
@@ -103,6 +105,7 @@ function ReceiveRoute() {
 }
 
 const ActivityWithWallet = withWallet(ActivityPage, ROUTES.WALLET_SETUP)
+const SetupChecklistWithWallet = withWallet(SetupChecklistPage, ROUTES.WALLET_SETUP)
 function ActivityRoute() {
   return <ActivityWithWallet />
 }
@@ -145,6 +148,9 @@ export function Routes() {
           path={ROUTES.WALLET_CREATION_SUCCESS}
           component={WalletCreationSuccessPage}
         />
+
+        <Route path={ROUTES.SETUP_CHECKLIST} component={SetupChecklistWithWallet} />
+        <Route path={ROUTES.ADD_TO_HOME} component={AddToHomePage} />
 
         {/* Wallet update flow routes */}
         <Route path={ROUTES.WALLET_UPDATE} component={WalletUpdatePage} />

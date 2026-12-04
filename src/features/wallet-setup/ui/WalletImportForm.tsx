@@ -24,7 +24,10 @@ const PHRASE_LENGTH = 12
  * - The import itself (`useWalletImportForm`, `useImportWallet`) is unchanged;
  *   the checksum is checked here first so a bad phrase gets a clear message.
  */
-export function WalletImportForm(props: PropsWithClassname) {
+export function WalletImportForm(props: PropsWithClassname<{
+  /** The field gained or lost focus (the page collapses its header while typing). */
+  onFocusChange?: (focused: boolean) => void
+}>) {
   const { isLoading, form, onSubmit, handleOpenQRScanner } = useWalletImportForm()
   const { t } = useTranslation()
   const statusId = useId()
@@ -163,7 +166,7 @@ export function WalletImportForm(props: PropsWithClassname) {
       }}
       className={cn('flex grow flex-col gap-3', props.className)}
     >
-      <div className={cn('overflow-hidden rounded-2xl border-[1.5px] bg-ds-surface shadow-e1', status.error ? 'border-ds-danger' : 'border-transparent focus-within:border-ds-accent')}>
+      <div className={cn('overflow-hidden rounded-2xl border-[1.5px] bg-ds-surface', status.error ? 'border-ds-destructive' : 'border-transparent focus-within:border-ds-accent')}>
         <label htmlFor={`${statusId}-field`} className="sr-only">{t('wallet.setup.import.fieldLabel')}</label>
         <textarea
           id={`${statusId}-field`}
@@ -172,9 +175,13 @@ export function WalletImportForm(props: PropsWithClassname) {
           rows={4}
           onChange={e => setText(e.target.value)}
           onPaste={() => setTouched(true)}
-          onFocus={() => setFocused(true)}
+          onFocus={() => {
+            setFocused(true)
+            props.onFocusChange?.(true)
+          }}
           onBlur={() => {
             setFocused(false)
+            props.onFocusChange?.(false)
             if (value.trim())
               setTouched(true)
           }}
@@ -219,7 +226,7 @@ export function WalletImportForm(props: PropsWithClassname) {
               // Keep the keyboard up: don't move focus off the field.
               onPointerDown={e => e.preventDefault()}
               onClick={() => pickSuggestion(word)}
-              className="h-11 shrink-0 rounded-full bg-ds-surface px-4 text-callout text-ds-text shadow-e1 outline-none active:bg-ds-fill-strong focus-visible:ring-2 focus-visible:ring-ds-accent"
+              className="h-11 shrink-0 rounded-full bg-ds-surface px-4 text-callout text-ds-text outline-none active:bg-ds-fill-strong focus-visible:ring-2 focus-visible:ring-ds-accent"
             >
               {word}
             </button>
@@ -227,7 +234,7 @@ export function WalletImportForm(props: PropsWithClassname) {
         </div>
       )}
 
-      <p id={statusId} aria-live="polite" className={cn('flex min-h-10 gap-1.5 px-1 text-subhead', status.error ? 'text-ds-danger' : status.ok ? 'text-ds-success' : 'text-ds-text-secondary')}>
+      <p id={statusId} aria-live="polite" className={cn('flex min-h-10 gap-1.5 px-1 text-subhead', status.error ? 'text-ds-destructive' : status.ok ? 'text-ds-success' : 'text-ds-text-secondary')}>
         {status.ok && <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0" />}
         {status.text}
       </p>

@@ -1,16 +1,18 @@
 import type { PropsWithClassname } from '@/shared/types/react'
 import type { ClipboardEvent, MouseEvent } from 'react'
-import { DURATION, EASE_IOS } from '@/shared/lib/motion'
-import { hapticImpact } from '@/shared/lib/telegram'
+import { DURATION, EASE_EXIT, EASE_IOS } from '@/shared/lib/motion'
+import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { Spoiler } from '@telegram-apps/telegram-ui'
-import { Eye, EyeOff, Lock } from 'lucide-react'
-import { m } from 'motion/react'
+import { Button, Caption, Spoiler } from '@telegram-apps/telegram-ui'
+import { Eye, EyeOff } from 'lucide-react'
+import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 interface Props {
   seedPhrase: string[] | null
+  /** Word count while `seedPhrase` is still null. Default 12. */
+  length?: number
   onReveal?: () => void
   /** Controlled mode: the page owns the state (e.g. a MainButton "Show the words"). */
   revealed?: boolean
@@ -19,10 +21,12 @@ interface Props {
   concealed?: boolean
 }
 
+// Telegram spoiler timing: reveal 200 ms ease-out, hide 180 ms; the two
+// states crossfade in one grid cell, so there is never an empty frame.
 const fade = {
   initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: DURATION.fast, ease: EASE_IOS } },
-  exit: { opacity: 0, transition: { duration: DURATION.exit, ease: EASE_IOS } },
+  animate: { opacity: 1, transition: { duration: 0.2, ease: EASE_IOS } },
+  exit: { opacity: 0, transition: { duration: DURATION.fast, ease: EASE_EXIT } },
 }
 
 const block = (e: ClipboardEvent | MouseEvent) => e.preventDefault()
@@ -34,9 +38,13 @@ const block = (e: ClipboardEvent | MouseEvent) => e.preventDefault()
  * copy of the phrase), and they hide again when the app goes to the background.
  *
  * Words run down two columns (1–6, 7–12), the way people write them on paper.
+ * Hidden, the block is one Telegram spoiler (one particle field) with one
+ * centred "Tap to reveal" (spec 012 round 1). `seedPhrase` null = the wallet
+ * is still being created: the hidden block shows, untappable, in its final size.
  */
 export function SeedPhrase({
   seedPhrase,
+  length = 12,
   onReveal,
   revealed,
   onRevealedChange,
@@ -65,99 +73,90 @@ export function SeedPhrase({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setIsRevealed is stable in effect
   }, [isRevealed])
 
-  if (!seedPhrase)
-    return null
-
+  const count = seedPhrase?.length ?? length
   const reveal = () => {
-    hapticImpact('light')
+    if (!seedPhrase || concealed)
+      return
+    hapticSelection()
     setIsRevealed(true)
     onReveal?.()
   }
 
-  const rows = Math.ceil(seedPhrase.length / 2)
-  const showWords = isRevealed && !concealed
+  const rows = Math.ceil(count / 2)
+  const showWords = isRevealed && !concealed && !!seedPhrase
 
-  // One 2-column grid (1-6 left, 7-12 right, the way people write it down) for
-  // both states: masked cells before the reveal, the words after.
+  // One 2-column grid (1-6 left, 7-12 right, the way people write it down);
+  // the hidden block has the same size, so revealing moves nothing.
   const cell = 'flex h-11 items-center gap-2.5 rounded-xl bg-ds-surface px-3'
   const gridStyle = { gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }
 
   return (
     <div className={cn('w-full', className)}>
-      <div className="relative">
-        {showWords
-          ? (
-              <m.ol
-                key="words"
-                {...fade}
-                aria-label={t('onboarding.seed.words', 'Recovery phrase, {{count}} words', { count: seedPhrase.length })}
-                onCopy={block}
-                onCut={block}
-                onContextMenu={block}
-                className="grid select-none grid-flow-col grid-cols-2 gap-2 [-webkit-touch-callout:none] [-webkit-user-select:none]"
-                style={gridStyle}
-              >
-                {seedPhrase.map((word, i) => (
-                  // Position is the identity of a word in the phrase.
-                  // eslint-disable-next-line react/no-array-index-key
-                  <li key={i} className={cell}>
-                    <span className="tabular w-5 shrink-0 text-right text-subhead text-ds-text-secondary">{i + 1}</span>
-                    <span className="truncate text-body font-semibold tracking-[0.01em] text-ds-text">{word}</span>
-                  </li>
-                ))}
-              </m.ol>
-            )
-          : (
-              // TGUI Spoiler (Telegram's own hidden-text look) over masked
-              // cells: numbers only, no words in the DOM until the tap.
-              <div className="relative">
-                <Spoiler visible={false} aria-hidden tabIndex={-1} onClick={concealed ? undefined : reveal} className="!block cursor-pointer rounded-xl [&::before]:rounded-xl [&::before]:!bg-transparent [&::before]:!opacity-25">
-                  <div aria-hidden className="grid grid-flow-col grid-cols-2 gap-2" style={gridStyle}>
-                    {Array.from({ length: seedPhrase.length }, (_, i) => (
-
-                      <span key={i} className={cell}>
-                        <span className="tabular w-5 shrink-0 text-right text-subhead text-ds-text-secondary">{i + 1}</span>
-                        <span className="h-3.5 rounded-full bg-ds-text/15" style={{ width: `${45 + ((i * 37) % 40)}%` }} />
-                      </span>
-                    ))}
-                  </div>
-                </Spoiler>
-                <div className={cn('pointer-events-none absolute inset-0 z-[2] flex items-center justify-center', concealed && 'invisible')}>
+      <div className="grid">
+        <AnimatePresence initial={false}>
+          {showWords
+            ? (
+                <m.ol
+                  key="words"
+                  {...fade}
+                  aria-label={t('onboarding.seed.words', 'Recovery phrase, {{count}} words', { count })}
+                  onCopy={block}
+                  onCut={block}
+                  onContextMenu={block}
+                  className="col-start-1 row-start-1 grid select-none grid-flow-col grid-cols-2 gap-2 [-webkit-touch-callout:none] [-webkit-user-select:none]"
+                  style={gridStyle}
+                >
+                  {(seedPhrase ?? []).map((word, i) => (
+                    // Position is the identity of a word in the phrase.
+                    // eslint-disable-next-line react/no-array-index-key
+                    <li key={i} className={cell}>
+                      <span className="tabular w-5 shrink-0 text-right text-subhead text-ds-text-secondary">{i + 1}</span>
+                      <span className="truncate text-body font-semibold tracking-[0.01em] text-ds-text">{word}</span>
+                    </li>
+                  ))}
+                </m.ol>
+              )
+            : (
+                <m.div key="hidden" {...fade} className="relative col-start-1 row-start-1">
+                  <Spoiler
+                    visible={false}
+                    aria-hidden
+                    onClick={reveal}
+                    className={cn(
+                      '!block rounded-2xl',
+                      '[&::before]:rounded-2xl [&::before]:!bg-ds-surface',
+                      seedPhrase && !concealed ? 'cursor-pointer' : 'pointer-events-none',
+                    )}
+                  >
+                    {/* Same size as the words; nothing from the phrase is in here. */}
+                    <div className="grid grid-flow-col grid-cols-2 gap-2" style={gridStyle}>
+                      {Array.from({ length: count }, (_, i) => <span key={i} className={cell} />)}
+                    </div>
+                  </Spoiler>
                   <button
                     type="button"
                     onClick={reveal}
-                    disabled={concealed}
-                    className="pointer-events-auto flex min-h-11 items-center gap-2 rounded-full bg-ds-surface px-5 py-3 text-headline text-ds-link shadow-e2 outline-none active:opacity-80 focus-visible:ring-2 focus-visible:ring-ds-accent"
+                    disabled={!seedPhrase || concealed}
+                    className="group absolute inset-0 z-[2] flex items-center justify-center rounded-2xl text-ds-text outline-none"
                   >
-                    <Eye className="size-5" aria-hidden />
-                    {t('onboarding.seed.tapToReveal', 'Tap to reveal')}
+                    {/* One centred affordance on the particle field (Telegram spoiler grammar). */}
+                    <span className="flex flex-col items-center gap-1 rounded-2xl bg-ds-surface/85 px-5 py-3 backdrop-blur-md group-focus-visible:ring-2 group-focus-visible:ring-ds-accent group-active:opacity-80">
+                      <Eye className="size-6" strokeWidth={1.75} aria-hidden />
+                      <Caption level="1" weight="2">{t('onboarding.seed.tapToReveal', 'Tap to reveal')}</Caption>
+                    </span>
                   </button>
-                </div>
-              </div>
-            )}
+                </m.div>
+              )}
+        </AnimatePresence>
       </div>
 
-      <div className="mt-2 flex min-h-11 items-center justify-center gap-4">
-        {showWords
-          ? (
-              <>
-                <span className="flex items-center gap-1.5 text-footnote text-ds-text-secondary">
-                  <Lock className="size-3.5" aria-hidden />
-                  {t('onboarding.seed.copyOff', 'Copying is off for safety')}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setIsRevealed(false)}
-                  className="flex min-h-11 items-center gap-1.5 px-2 text-subhead text-ds-link-strong outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
-                >
-                  <EyeOff className="size-4" aria-hidden />
-                  {t('wallet.setup.seedPhrase.reveal.hide')}
-                </button>
-              </>
-            )
-          : (
-              <span className="text-footnote text-ds-text-secondary">{t('wallet.setup.seedPhrase.reveal.description')}</span>
-            )}
+      {/* Fixed height under the card, so the hide action appearing moves nothing. */}
+      <div className="mt-1 flex h-11 items-center justify-center">
+        {showWords && (
+          <Button mode="plain" size="s" before={<EyeOff className="size-4" aria-hidden />} onClick={() => setIsRevealed(false)}>
+            {t('wallet.setup.seedPhrase.reveal.hide')}
+          </Button>
+        )}
       </div>
     </div>
   )

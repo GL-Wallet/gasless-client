@@ -15,7 +15,8 @@ import { useTranslation } from 'react-i18next'
  * Setup progress, one card (Telegram Wallet "Unlock 15% APY · Just one more step").
  * Job: "is my wallet safe and ready?" The ring shows the share of done steps; the
  * subtitle names the next step, biggest risk first (recovery phrase backup,
- * biometrics, first deposit), and a tap starts it. "Wallet created" and
+ * biometrics, first deposit). A tap opens the setup checklist (in-app wallets) or
+ * starts the step (connected wallets, which have no checklist). "Wallet created" and
  * "Passcode set" count as done. Gone when all are done.
  */
 export function HomeFinishSetup({
@@ -82,7 +83,10 @@ export function HomeFinishSetup({
         after={<Navigation />}
         onClick={() => {
           hapticImpact('light')
-          next.run?.()
+          if (activeIsMnemonic)
+            navigateForward(ROUTES.SETUP_CHECKLIST)
+          else
+            next.run?.()
         }}
       >
         <Text weight="2">{t('home.finishSetup.title')}</Text>

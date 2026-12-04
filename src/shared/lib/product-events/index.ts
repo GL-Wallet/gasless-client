@@ -16,6 +16,7 @@ export type AnalyticsEvent =
   | 'wallet_created'
   | 'wallet_imported'
   | 'seed_backup_confirmed'
+  | 'setup_checklist_viewed'
   | 'receive_viewed'
   | 'deposit_detected'
   | 'transfer_started'

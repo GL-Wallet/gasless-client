@@ -49,7 +49,7 @@ export function useWalletImportForm() {
 
         markImported(wallet.address)
         track('wallet_imported')
-        navigate(`${ROUTES.WALLET_CREATION_SUCCESS}?source=post_import`)
+        navigate(`${ROUTES.SETUP_CHECKLIST}?source=post_import`)
       }
       catch {
         form.setError('seedPhrase', { message: invalid })

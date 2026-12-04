@@ -43,14 +43,22 @@ export function useWalletSetupActions() {
       return
     setIsBusy(true)
     try {
-      // Land on the setup screen, not on "/" (which would bounce through the
-      // no-wallet redirect) while the wallet is being created.
+      // Land on the backup screen in its final shape (the words appear once
+      // the wallet exists), not on "/" (which would bounce through the
+      // no-wallet redirect) or a screen that flashes by. If creating fails
+      // (create shows its own toast), go back to the setup screen to retry.
       const passcode = await authenticate({
         actionType: 'setup',
-        redirectTo: ROUTES.WALLET_SETUP,
+        redirectTo: ROUTES.SEED_PHRASE,
       })
-      if (await create({ passcode }))
-        navigate(ROUTES.SEED_PHRASE)
+      let created = false
+      try {
+        created = await create({ passcode })
+      }
+      finally {
+        if (!created)
+          navigate(ROUTES.WALLET_SETUP, { replace: true })
+      }
     }
     finally {
       setIsBusy(false)
