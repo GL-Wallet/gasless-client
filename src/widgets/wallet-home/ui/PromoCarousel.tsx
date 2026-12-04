@@ -111,6 +111,26 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
       el.scrollLeft = active * pitch(el)
   }, [count]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Each slide entry replays its sticker once (the first slide plays on mount).
+  const [plays, setPlays] = useState(0)
+  const lastActive = useRef(active)
+  useEffect(() => {
+    if (lastActive.current !== active) {
+      lastActive.current = active
+      setPlays(n => n + 1)
+    }
+  }, [active])
+
+  /** The sticker travels 1.3× the card while swiping (a light parallax). */
+  const parallax = (el: HTMLElement) => {
+    if (prefersReducedMotion())
+      return
+    const slidesEls = el.querySelectorAll<HTMLElement>('.hl-promo')
+    slidesEls.forEach((slide) => {
+      slide.style.setProperty('--hl-px', `${((slide.offsetLeft - el.scrollLeft) * 0.3).toFixed(1)}px`)
+    })
+  }
+
   const dismiss = (id: PromoId) => {
     hapticSelection()
     const next = { ...readDismissed(), [id]: Date.now() }
@@ -171,34 +191,35 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
               const el = e.currentTarget
               const i = Math.max(0, Math.min(count - 1, Math.round(el.scrollLeft / pitch(el))))
               setIndex(prev => (prev === i ? prev : i))
+              parallax(el)
             }}
           >
             {slides.map((p, i) => (
               <div key={p.id} className={cn('hl-promo', `hl-promo--${p.tone}`)} aria-roledescription="slide" aria-label={`${i + 1} / ${count}`}>
+                <span aria-hidden className="hl-promo-shine" />
+                <span className="hl-promo-art" aria-hidden>
+                  {/* Plays once each time its slide comes into view. */}
+                  <Sticker name={p.sticker} size={96} loop="once" playKey={i === active ? plays : 0} />
+                </span>
                 <Tappable
                   Component="button"
                   type="button"
-                  className="absolute inset-0 flex flex-col items-start justify-center gap-1 pb-3 pl-4 pr-[124px] text-left outline-none hl-focus-on-color"
-                  onClick={() => {
-                    hapticImpact('light')
-                    navigateForward(p.to)
-                  }}
+                  className="hl-promo-hit hl-focus-on-color absolute inset-0 flex flex-col items-start gap-2 pb-6 pl-4 pr-[112px] pt-3 text-left outline-none"
+                  onPointerDown={() => hapticImpact('light')}
+                  onClick={() => navigateForward(p.to)}
                 >
                   <span className="hl-promo-title">{p.title}</span>
-                  <span className="hl-promo-sub inline-flex items-center">
+                  <span className="hl-promo-cta">
                     {p.cta}
-                    <ChevronRight aria-hidden className="size-4" />
+                    <ChevronRight aria-hidden className="size-3.5 stroke-[2.6]" />
                   </span>
                 </Tappable>
-                <span className="hl-promo-art" aria-hidden>
-                  <Sticker name={p.sticker} size={84} loop="once" />
-                </span>
                 <IconButton
                   mode="plain"
                   size="s"
                   aria-label={t('home.promo.dismiss', 'Hide')}
                   onClick={() => dismiss(p.id)}
-                  className="!absolute right-1 top-1 !flex !size-9 !items-center !justify-center !rounded-full !p-0"
+                  className="!absolute right-1 top-1 !z-[5] !flex !size-9 !items-center !justify-center !rounded-full !p-0"
                 >
                   <span aria-hidden className="hl-on-color flex size-6 items-center justify-center rounded-full">
                     <X className="size-3.5 stroke-[2.6]" />

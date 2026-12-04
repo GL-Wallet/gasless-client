@@ -1,5 +1,6 @@
 export { formatToken, formatUsd, parseToken, TOKENS } from './model'
 export { classifyTx } from './model'
 export { AssetDetail } from './ui/AssetDetail'
+export { FeeFuel } from './ui/HomeBlocks'
 export { AddressAvatar, BalanceHeadline, HistoryEmpty, HistoryRow, HistorySheet, HistorySkeleton, HistoryStagger, TxDetailSheet } from './ui/shared'
 export { WalletHome } from './ui/WalletHome'
