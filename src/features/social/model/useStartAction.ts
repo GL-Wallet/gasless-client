@@ -2,7 +2,7 @@
 // (called from HomePage, which sits behind withAuth).
 import { FLAGS } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
-import { getStartParam } from '@/shared/lib/telegram'
+import { getLaunchId, getStartParam } from '@/shared/lib/telegram'
 import { useEffect } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +10,7 @@ import { navigate } from 'wouter/use-browser-location'
 import { socialApi } from './api'
 import { useIncomingRequestStore } from './incoming-request'
 import { findPaidRequest } from './paid-requests'
-import { parseStartParam } from './start-param'
+import { parseStartParam, startActionHandledKey } from './start-param'
 import { startScreenPath, startTxPath } from './start-route'
 
 const HANDLED_KEY = 'gasless:start-action-handled'
@@ -20,12 +20,15 @@ export function useStartAction() {
 
   useEffect(() => {
     const raw = getStartParam()
-    if (!raw || sessionStorage.getItem(HANDLED_KEY) === raw)
+    if (!raw)
+      return
+    const handled = startActionHandledKey(raw, getLaunchId())
+    if (sessionStorage.getItem(HANDLED_KEY) === handled)
       return
     const action = parseStartParam(raw)
     if (!action || action.type === 'referral')
       return
-    sessionStorage.setItem(HANDLED_KEY, raw)
+    sessionStorage.setItem(HANDLED_KEY, handled)
 
     if (action.type === 'open') {
       const to = startScreenPath(action.screen, { paymentRequests: FLAGS.paymentRequests })

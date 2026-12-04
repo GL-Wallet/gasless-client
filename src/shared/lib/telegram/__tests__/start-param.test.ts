@@ -15,8 +15,10 @@ function memoryStorage(): Storage {
 }
 
 /** Telegram launch hash; `startParam` goes into initData and/or tgWebAppStartParam. */
-function tgHash(opts: { initDataStart?: string, hashStart?: string } = {}): string {
-  const initData = new URLSearchParams({ user: '{"id":1}', auth_date: '1', hash: 'x' })
+function tgHash(opts: { initDataStart?: string, hashStart?: string, authDate?: string, queryId?: string } = {}): string {
+  const initData = new URLSearchParams({ user: '{"id":1}', auth_date: opts.authDate ?? '1', hash: 'x' })
+  if (opts.queryId)
+    initData.set('query_id', opts.queryId)
   if (opts.initDataStart)
     initData.set('start_param', opts.initDataStart)
   const p = new URLSearchParams({ tgWebAppData: initData.toString(), tgWebAppVersion: '8.0', tgWebAppPlatform: 'ios' })
@@ -25,15 +27,18 @@ function tgHash(opts: { initDataStart?: string, hashStart?: string } = {}): stri
   return `#${p.toString()}`
 }
 
-async function load(url: string, navigationUrl = url) {
+async function launch(url: string, navigationUrl = url) {
   vi.resetModules()
   const u = new URL(url)
   vi.stubGlobal('window', { location: { href: u.href, search: u.search, hash: u.hash } })
   vi.stubGlobal('sessionStorage', memoryStorage())
   vi.stubGlobal('localStorage', memoryStorage())
   vi.stubGlobal('performance', { getEntriesByType: () => [{ name: navigationUrl }] })
-  const { getStartParam } = await import('../launch')
-  return getStartParam()
+  return import('../launch')
+}
+
+async function load(url: string, navigationUrl = url) {
+  return (await launch(url, navigationUrl)).getStartParam()
 }
 
 describe('getStartParam', () => {
@@ -66,5 +71,20 @@ describe('getStartParam', () => {
   it('rejects a query value outside the start_param charset', async () => {
     expect(await load(`https://app.test/?startapp=a%20b${tgHash()}`)).toBeUndefined()
     expect(await load(`https://app.test/?startapp=${'x'.repeat(513)}`)).toBeUndefined()
+  })
+})
+
+describe('getLaunchId', () => {
+  beforeEach(() => vi.unstubAllGlobals())
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('is auth_date plus query_id, and differs between launches', async () => {
+    const a = (await launch(`https://app.test/?startapp=send${tgHash({ authDate: '1700000000', queryId: 'AAH1' })}`)).getLaunchId()
+    const b = (await launch(`https://app.test/?startapp=send${tgHash({ authDate: '1700000060' })}`)).getLaunchId()
+    expect(a).toBe('1700000000:AAH1')
+    expect(b).toBe('1700000060')
+  })
+  it('is empty outside Telegram', async () => {
+    expect((await launch('https://app.test/?startapp=send')).getLaunchId()).toBe('')
   })
 })

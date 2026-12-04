@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseStartParam, referrerIdFromStartParam, START_SCREENS } from '../model/start-param'
+import { parseStartParam, referrerIdFromStartParam, START_SCREENS, startActionHandledKey } from '../model/start-param'
 import { startScreenPath, startTxPath } from '../model/start-route'
 
 const UUID = '3f2c9a1e-7b4d-4c8e-9f10-2a3b4c5d6e7f'
@@ -85,5 +85,18 @@ describe('startScreenPath', () => {
 
   it('tx links open Activity', () => {
     expect(startTxPath(TXID)).toBe('/activity')
+  })
+})
+
+describe('startActionHandledKey', () => {
+  it('the same payload in a new launch is a new action (repeat tap on a bot button)', () => {
+    expect(startActionHandledKey('send', '1700000000:AAH1')).not.toBe(startActionHandledKey('send', '1700000060:AAH2'))
+    expect(startActionHandledKey('send', '1700000000')).not.toBe(startActionHandledKey('send', '1700000060'))
+  })
+  it('a reload of the same launch is the same action', () => {
+    expect(startActionHandledKey('send', '1700000000:AAH1')).toBe(startActionHandledKey('send', '1700000000:AAH1'))
+  })
+  it('different payloads in one launch differ', () => {
+    expect(startActionHandledKey('send', '1')).not.toBe(startActionHandledKey('receive', '1'))
   })
 })

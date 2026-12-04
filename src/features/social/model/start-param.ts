@@ -60,3 +60,13 @@ export function referrerIdFromStartParam(raw: string | undefined | null): string
   const action = parseStartParam(raw)
   return action?.type === 'referral' ? action.referrerId : undefined
 }
+
+/**
+ * sessionStorage value marking a start action as handled. Keyed on the launch
+ * too: Telegram Web keeps sessionStorage across launches, and a second tap on
+ * the same bot button must run the action again. A reload of the same launch
+ * keeps the same initData, so it is not run twice.
+ */
+export function startActionHandledKey(raw: string, launchId: string): string {
+  return `${raw}@${launchId}`
+}

@@ -127,6 +127,15 @@ export function getTelegramUser(): TelegramUser | undefined {
   }
 }
 
+/**
+ * Identifies this launch: Telegram signs fresh initData each time the Mini App
+ * opens (auth_date, plus query_id for inline/menu opens). Empty outside Telegram.
+ */
+export function getLaunchId(): string {
+  const p = initDataParams()
+  return [p.get('auth_date'), p.get('query_id')].filter(Boolean).join(':')
+}
+
 /** Telegram's start_param charset and length. */
 const START_PARAM_RE = /^[\w-]{1,512}$/
 
