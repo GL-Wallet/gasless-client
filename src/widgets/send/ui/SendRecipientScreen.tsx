@@ -4,13 +4,12 @@ import { isFlagOn } from '@/shared/config/flags'
 import { hapticImpact, hapticNotify, scanQrCode } from '@/shared/lib/telegram'
 import { InlineStatus } from '@/shared/ui/status'
 import { formatUsd } from '@/widgets/wallet-home'
-import { Button, Cell, IconButton, Input, Navigation, Section } from '@telegram-apps/telegram-ui'
-import { ClipboardPaste, ScanLine, X } from 'lucide-react'
+import { Button, Caption, Cell, IconButton, Input, Section, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
+import { CircleX, ClipboardPaste, ScanLine } from 'lucide-react'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { FeeOptions } from './FeeOptions'
-import { FeeCell } from './FeeRow'
 import { amountIssueMessage, recipientIssueMessage } from './issues'
 import { AddressText, ContactAvatar } from './RecipientIdentity'
 import { SaveContact } from './SaveContact'
@@ -25,9 +24,11 @@ function relativeTime(at: number, locale: string) {
 const header = (title: string) => <Section.Header className="[&_*]:!normal-case">{title}</Section.Header>
 
 /**
- * Step 2, who gets it: paste, scan, recent recipients, contacts and @username
- * (flag socialPayments), then the full address to compare, the amount and the
- * exact fee before Continue. Errors show once the field is complete or left.
+ * Step 2, who gets it (one decision per step, Walt): a one-line "Sending 25.5
+ * USDT" that goes back to the amount, the address field (paste, scan), recent
+ * recipients, contacts and @username (flag socialPayments), then the full
+ * address to compare. The fee and total wait for the review sheet. Errors show
+ * once the field is complete or left, as a red caption.
  */
 export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransfer, onEditAmount: () => void, reason?: string }) {
   const { t, i18n } = useTranslation()
@@ -102,58 +103,72 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
 
   return (
     <div className="flex flex-1 flex-col gap-4 pb-4 [&>section]:!m-0">
-      {/* TGUI's Android Input paints a full-width bg_color panel; let the page background show. */}
-      <div className="flex flex-col gap-1.5 [&>div:first-child]:!bg-transparent [&>div:first-child_label+*]:!bg-[var(--tgui--secondary_bg_color)]">
-        <Input
-          header={t('send.to', 'To')}
-          placeholder={social ? t('send.toPlaceholderSocial', 'Address or @username') : t('send.toPlaceholder', 'TRON address')}
-          value={input}
-          status={issueMessage ? 'error' : 'default'}
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          enterKeyHint="done"
-          aria-invalid={!!issueMessage}
-          aria-describedby={issueMessage ? 'send-to-error' : undefined}
-          className="tabular"
-          onChange={e => s.setRecipient(e.target.value.replace(/\s/g, ''))}
-          onBlur={(e) => {
-            setTouched(true)
-            // Show the start of a long address after editing, not its scrolled tail.
-            e.currentTarget.scrollLeft = 0
-          }}
-          after={(
-            <span className="flex items-center">
-              {input
-                ? (
-                    <IconButton
-                      mode="plain"
-                      size="l"
-                      className="!min-h-11 !min-w-11"
-                      aria-label={t('send.clear', 'Clear')}
-                      onClick={() => {
-                        s.setRecipient('')
-                        setTouched(false)
-                      }}
-                    >
-                      <X className="size-5 text-ds-text-secondary" />
-                    </IconButton>
-                  )
-                : (
-                    <IconButton mode="plain" size="l" className="!min-h-11 !min-w-11" aria-label={t('send.paste', 'Paste')} onClick={paste}>
-                      <ClipboardPaste className="size-5 text-ds-link" />
-                    </IconButton>
-                  )}
-              <IconButton mode="plain" size="l" className="!min-h-11 !min-w-11" aria-label={t('send.scan.label', 'Scan QR code')} onClick={scan}>
-                <ScanLine className="size-5 text-ds-link" />
-              </IconButton>
-            </span>
-          )}
-        />
+      <Tappable
+        Component="button"
+        type="button"
+        onClick={onEditAmount}
+        aria-label={t('send.editAmount', 'Change amount')}
+        className="-mb-1 self-start rounded-lg px-4"
+      >
+        <Caption level="1" className="tabular text-ds-text-secondary">
+          {t('send.sendingSummary', { defaultValue: 'Sending {{amount}} {{token}}', amount: formatAmountInput(s.amountText, lng), token: s.token })}
+          {usd && ` · ≈ ${usd}`}
+        </Caption>
+      </Tappable>
+
+      <div className="flex flex-col gap-1.5">
+        <Section header={header(t('send.to', 'To'))}>
+          <Input
+            placeholder={social ? t('send.toPlaceholderSocial', 'Address or @username') : t('send.toPlaceholder', 'TRON address')}
+            value={input}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            enterKeyHint="done"
+            aria-label={t('send.to', 'To')}
+            aria-invalid={!!issueMessage}
+            aria-describedby={issueMessage ? 'send-to-error' : undefined}
+            // 44 pt field on the section surface (never a black block on the grey page).
+            className="tabular !min-h-11 !rounded-[12px] !bg-transparent !py-0 !pl-4 !pr-1"
+            onChange={e => s.setRecipient(e.target.value.replace(/\s/g, ''))}
+            onBlur={(e) => {
+              setTouched(true)
+              // Show the start of a long address after editing, not its scrolled tail.
+              e.currentTarget.scrollLeft = 0
+            }}
+            after={(
+              <span className="flex items-center">
+                {input
+                  ? (
+                      <IconButton
+                        mode="plain"
+                        size="s"
+                        className="!size-11"
+                        aria-label={t('send.clear', 'Clear')}
+                        onClick={() => {
+                          s.setRecipient('')
+                          setTouched(false)
+                        }}
+                      >
+                        <CircleX className="size-5 text-ds-text-tertiary" aria-hidden />
+                      </IconButton>
+                    )
+                  : (
+                      <IconButton mode="plain" size="s" className="!size-11" aria-label={t('send.paste', 'Paste')} onClick={paste}>
+                        <ClipboardPaste className="size-6 text-ds-link" strokeWidth={1.8} aria-hidden />
+                      </IconButton>
+                    )}
+                <IconButton mode="plain" size="s" className="!size-11" aria-label={t('send.scan.label', 'Scan QR code')} onClick={scan}>
+                  <ScanLine className="size-6 text-ds-link" strokeWidth={1.8} aria-hidden />
+                </IconButton>
+              </span>
+            )}
+          />
+        </Section>
         {issueMessage
-          ? <p id="send-to-error" role="alert" className="px-4 text-footnote text-ds-danger">{issueMessage.text}</p>
-          : reason && <p aria-live="polite" className="px-4 text-footnote text-ds-text-secondary">{reason}</p>}
+          ? <Caption id="send-to-error" role="alert" level="1" className="px-4 text-ds-danger">{issueMessage.text}</Caption>
+          : reason && <Caption aria-live="polite" level="1" className="px-4 text-ds-text-secondary">{reason}</Caption>}
       </div>
 
       {s.typedUsername && (
@@ -180,7 +195,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
             </Cell>,
             s.isNewRecipient && (
               <Cell key="new" multiline>
-                <span className="text-subhead text-ds-text-secondary">{t('send.newAddress', 'This address is new on TRON. 1 TRX of the fee activates it.')}</span>
+                <Subheadline level="1" className="text-ds-text-secondary">{t('send.newAddress', 'This address is new on TRON. 1 TRX of the fee activates it.')}</Subheadline>
               </Cell>
             ),
             social && <SaveContact key="save" address={s.address} onSaved={label => s.setRecipient(s.address, { label, username: s.draft.username })} />,
@@ -273,32 +288,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
         />
       )}
 
-      <div className="flex flex-col gap-4 [&>section]:!m-0">
-        <Section>
-          {[
-            <Cell
-              key="amount"
-              Component="button"
-              type="button"
-              className="w-full text-left"
-              onClick={onEditAmount}
-              after={(
-                <span className="flex items-center gap-1">
-                  <span className="tabular flex flex-col items-end text-right">
-                    <span className="text-body text-ds-text">{`${formatAmountInput(s.amountText, lng)} ${s.token}`}</span>
-                    {usd && <span className="text-subhead text-ds-text-secondary">{`≈ ${usd}`}</span>}
-                  </span>
-                  <Navigation />
-                </span>
-              )}
-            >
-              {t('send.amount', 'Amount')}
-            </Cell>,
-            <FeeCell key="fee" fee={s.fee} usdPerTrx={s.usdPerTrx} />,
-          ]}
-        </Section>
-        {v2Fees && <FeeOptions feeToken="TRX" available={false} />}
-      </div>
+      {v2Fees && <FeeOptions feeToken="TRX" available={false} />}
     </div>
   )
 }

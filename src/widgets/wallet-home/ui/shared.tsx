@@ -58,14 +58,14 @@ export function FlowAmount({ value, suffix, className }: { value: number, suffix
 }
 
 /** Deterministic avatar for an address: hue from the address, two letters. */
-export function AddressAvatar({ address, size = 40 }: { address: string, size?: 40 | 48 }) {
+export function AddressAvatar({ address, size = 40 }: { address: string, size?: 28 | 40 | 48 }) {
   let h = 0
   for (const ch of address) h = (h * 31 + ch.charCodeAt(0)) % 360
   return (
     <span
       className={cn(
         'flex shrink-0 items-center justify-center rounded-full font-semibold text-white',
-        size === 40 ? 'size-10 text-[15px]' : 'size-12 text-[17px]',
+        size === 28 ? 'size-7 text-caption' : size === 40 ? 'size-10 text-[15px]' : 'size-12 text-[17px]',
       )}
       // Generated per address, so it cannot be a token. White text stays >= 3:1 (large, bold).
       style={{ background: `linear-gradient(135deg, hsl(${h} 60% 52%), hsl(${(h + 40) % 360} 65% 40%))` }}
