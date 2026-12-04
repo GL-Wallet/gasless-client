@@ -1,11 +1,12 @@
 import type { Passcode } from '../model/types'
 import { useBiometry } from '@/shared/hooks/useBiometry'
-import { useEffectOnce } from '@/shared/hooks/useEffectOnce'
 
+import { useEffectOnce } from '@/shared/hooks/useEffectOnce'
 import { getTguiPlatform, hapticNotify } from '@/shared/lib/telegram'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
 
-import { Button, Placeholder, Text } from '@telegram-apps/telegram-ui'
+import { Button, Placeholder, Tappable, Text } from '@telegram-apps/telegram-ui'
+import { Fingerprint, ScanFace } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PASSCODE_LENGTH } from '../constants'
@@ -20,6 +21,11 @@ interface Props {
   isBiometryEnabled: boolean
   passcodeHash: Passcode
   onPasscodeSuccess: (newPasscode: string) => void
+  /**
+   * Unlock screen only: "Sign out and restore with recovery phrase" in the
+   * Forgot passcode sheet (with its own confirm). Never on the screen itself.
+   */
+  onSignOut?: () => void
 }
 
 export function PasscodeRequired({
@@ -27,6 +33,7 @@ export function PasscodeRequired({
   isBiometryEnabled,
   passcodeHash,
   onPasscodeSuccess,
+  onSignOut,
 }: Props) {
   const [enteredPasscode, setEnteredPasscode] = useState<Passcode>(null)
 
@@ -52,6 +59,8 @@ export function PasscodeRequired({
   const [errorTick, setErrorTick] = useState(0)
   const [checking, setChecking] = useState(false)
   const [forgotOpen, setForgotOpen] = useState(false)
+  // The sheet's second step: confirm signing out (it removes the wallet from this device).
+  const [confirmSignOut, setConfirmSignOut] = useState(false)
   const [wrong, setWrong] = useState(false)
 
   // Checked once per completed code: the callbacks are read from a ref, so a
@@ -134,32 +143,64 @@ export function PasscodeRequired({
           setEnteredPasscode(prev => ((prev ?? '').length < PASSCODE_LENGTH ? (prev ?? '') + digit : prev))
         }}
         onBackspace={() => setEnteredPasscode(prev => (prev && prev.length > 1 ? prev.slice(0, -1) : null))}
-        footer={isBiometryEnabled
-          ? (
-              <Button mode="plain" size="m" onClick={requestBiometry}>
-                {getTguiPlatform() === 'ios' ? t('auth.required.useFaceId', 'Use Face ID') : t('auth.required.useBiometry', 'Use fingerprint')}
-              </Button>
-            )
-          : (
-              <Button mode="plain" size="m" onClick={() => setForgotOpen(true)}>
-                {t('auth.required.forgot', 'Forgot passcode?')}
-              </Button>
-            )}
+        extraKey={isBiometryEnabled
+          ? {
+              label: getTguiPlatform() === 'ios' ? t('auth.required.useFaceId', 'Use Face ID') : t('auth.required.useBiometry', 'Use fingerprint'),
+              icon: getTguiPlatform() === 'ios' ? <ScanFace strokeWidth={1.6} /> : <Fingerprint strokeWidth={1.6} />,
+              onPress: requestBiometry,
+            }
+          : undefined}
+        footer={(
+          <Tappable Component="button" type="button" onClick={() => setForgotOpen(true)} className="min-h-11 rounded-full px-4 text-[15px] font-medium text-ds-link">
+            {t('auth.required.forgot', 'Forgot passcode?')}
+          </Tappable>
+        )}
       />
       <FloatingSheet
         className="!bg-ds-bg"
         open={forgotOpen}
-        onOpenChange={setForgotOpen}
-        title={t('auth.required.forgotTitle', 'Forgot your passcode?')}
+        onOpenChange={(open) => {
+          setForgotOpen(open)
+          if (!open)
+            setConfirmSignOut(false)
+        }}
+        title={confirmSignOut ? t('setting.signOut.modal.title') : t('auth.required.forgotTitle', 'Forgot your passcode?')}
         closeLabel={t('send.close', 'Close')}
       >
         <div className="flex flex-col gap-5 px-6 pb-[calc(var(--ds-safe-bottom)+16px)] text-center">
-          <Text className="text-ds-text-secondary">
-            {t('auth.required.forgotText', 'A passcode can’t be recovered: it never leaves this device. Sign out, then restore the wallet with its 12-word recovery phrase and choose a new passcode.')}
-          </Text>
-          <Button mode="filled" size="l" stretched className="!rounded-full" onClick={() => setForgotOpen(false)}>
-            {t('auth.required.forgotOk', 'Got it')}
-          </Button>
+          {confirmSignOut
+            ? (
+                <>
+                  <Text className="text-ds-text-secondary">
+                    {t('setting.signOut.modal.description')}
+                  </Text>
+                  <div className="flex flex-col gap-2">
+                    <Button data-testid="unlock-sign-out-confirm" mode="filled" size="l" stretched className="!rounded-full !bg-ds-destructive" onClick={onSignOut}>
+                      {t('setting.signOut.modal.button.signOut.initial')}
+                    </Button>
+                    <Button mode="plain" size="l" stretched className="!rounded-full" onClick={() => setConfirmSignOut(false)}>
+                      {t('setting.signOut.modal.button.cancel')}
+                    </Button>
+                  </div>
+                </>
+              )
+            : (
+                <>
+                  <Text className="text-ds-text-secondary">
+                    {t('auth.required.forgotText', 'A passcode can’t be recovered: it never leaves this device. Sign out, then restore the wallet with its 12-word recovery phrase and choose a new passcode.')}
+                  </Text>
+                  <div className="flex flex-col gap-2">
+                    <Button mode="filled" size="l" stretched className="!rounded-full" onClick={() => setForgotOpen(false)}>
+                      {t('auth.required.forgotOk', 'Got it')}
+                    </Button>
+                    {onSignOut && (
+                      <Button data-testid="unlock-sign-out" mode="plain" size="l" stretched className="!rounded-full [&_*]:!text-ds-destructive" onClick={() => setConfirmSignOut(true)}>
+                        {t('auth.required.signOutRestore', 'Sign out and restore with recovery phrase')}
+                      </Button>
+                    )}
+                  </div>
+                </>
+              )}
         </div>
       </FloatingSheet>
     </>

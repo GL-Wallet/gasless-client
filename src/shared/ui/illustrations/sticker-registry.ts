@@ -60,6 +60,7 @@ export const STICKER_FOR = {
   passcode: 'see-no-evil',
   passcodeWrong: 'thinking-face',
   faceId: 'locked-with-key',
+  unlock: 'locked-with-key',
   seedIntro: 'shushing-face',
   seedReveal: 'shushing-face',
   seedCheckSuccess: 'check-mark',
@@ -68,6 +69,7 @@ export const STICKER_FOR = {
   walletReady: 'party-popper',
   // Send
   sendAmount: 'money-with-wings',
+  sendRecipientEmpty: 'money-with-wings',
   insufficientFunds: 'confused-face',
   noTrxFee: 'high-voltage',
   sending: 'money-with-wings',

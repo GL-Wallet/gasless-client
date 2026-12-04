@@ -27,13 +27,15 @@ export function mountDevPanel(options: DevOptions, scenario: Scenario) {
   host.id = 'gasless-dev-panel'
   host.setAttribute('data-tma-mock', '')
   // Above the app, below the error overlay. Fixed to the window even inside a phone frame.
-  host.style.cssText = 'position:fixed;left:8px;top:8px;z-index:2147483646;'
+  // A tiny see-through pill in the bottom-left corner, just above the safe area: it never
+  // sits over a title (it used to cover the top-left of every screen).
+  host.style.cssText = 'position:fixed;left:4px;bottom:calc(env(safe-area-inset-bottom, 0px) + 1px);z-index:2147483646;'
   const root = host.attachShadow({ mode: 'open' })
   const scenarioOptions = Object.values(SCENARIOS).map(s => [s.id, s.label] as const)
   root.innerHTML = `
 <style>
   :host{all:initial}
-  .pill{font:600 11px/1 system-ui,sans-serif;background:#ff9f0a;color:#000;border:0;border-radius:999px;padding:6px 9px;cursor:pointer;opacity:.85;box-shadow:0 1px 4px #0005}
+  .pill{font:600 9px/1 system-ui,sans-serif;letter-spacing:.02em;background:rgb(255 159 10 / .55);color:#000;border:0;border-radius:999px;padding:2px 5px;cursor:pointer;opacity:.6}
   .pill:hover{opacity:1}
   .card{display:none;font:12px/1.3 system-ui,sans-serif;color:#eee;background:#1c1c1e;border:1px solid #444;border-radius:12px;padding:10px;width:220px;box-shadow:0 8px 30px #0008}
   .open .card{display:block}.open .pill{display:none}

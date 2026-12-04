@@ -517,7 +517,8 @@
       "body": "The service fee comes off the amount you pay, and the rest is converted at the current rate. The network fee is included. The rate can move slightly before the exchange settles.",
       "minimum": "Minimum",
       "ok": "Got it"
-    }
+    },
+    "swapSoon": "Only USDT → TRX for now"
   },
   "receive": {
     "title": "Wallet Address",
@@ -761,7 +762,8 @@
       "forgotOk": "Got it",
       "useFaceId": "Use Face ID",
       "useBiometry": "Use fingerprint",
-      "wrong": "Wrong passcode. Try again."
+      "wrong": "Wrong passcode. Try again.",
+      "signOutRestore": "Sign out and restore with recovery phrase"
     },
     "setup": {
       "status": {
@@ -1316,7 +1318,16 @@
     "sendingSummary": "Sending {{amount}} {{token}}",
     "sendTo": "Send to",
     "pasteAddress": "Paste from clipboard",
-    "validAddress": "Valid TRON address"
+    "validAddress": "Valid TRON address",
+    "titleToken": "Send {{token}}",
+    "sentAgo": "Sent {{amount}} {{token}} · {{when}}",
+    "emptyHint": "Paste an address or scan a QR",
+    "myWallets": "My wallets",
+    "otherWays": "Other ways to send",
+    "toTelegramUser": "Send to a Telegram user",
+    "toTelegramUserHint": "By @username, no address needed",
+    "byCheck": "Send by check",
+    "byCheckHint": "A link that anyone can claim"
   },
   "ownWallet": {
     "badge": {

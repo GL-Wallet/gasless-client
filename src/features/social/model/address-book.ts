@@ -80,6 +80,8 @@ export interface RecentRecipient {
   label?: string
   username?: string
   lastUsedAt: number
+  /** USDT of the latest outgoing transfer to this address (history only). */
+  lastAmount?: number
 }
 
 /** Saved entries + outgoing history, de-duplicated, newest first. */
@@ -97,7 +99,7 @@ export function mergeRecipients(
       continue
     const prev = map.get(tx.to)
     if (!prev || prev.lastUsedAt < tx.timestamp)
-      map.set(tx.to, { address: tx.to, lastUsedAt: tx.timestamp })
+      map.set(tx.to, { address: tx.to, lastUsedAt: tx.timestamp, lastAmount: tx.amount })
   }
   for (const e of saved) {
     const prev = map.get(e.address)
@@ -106,6 +108,7 @@ export function mergeRecipients(
       label: e.label,
       username: e.username,
       lastUsedAt: Math.max(prev?.lastUsedAt ?? 0, e.lastUsedAt ?? 0),
+      lastAmount: prev?.lastAmount,
     })
   }
   return [...map.values()]

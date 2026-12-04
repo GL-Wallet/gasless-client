@@ -5,7 +5,7 @@
  * canvas-confetti is loaded lazily, after first paint, in its own chunk
  * (vite.config.ts manualChunks keeps it out of vendor). The obfuscator is set up
  * so dynamic import() specifiers survive (splitStrings off, see vite.config.ts).
- * Skipped under prefers-reduced-motion.
+ * Always plays (KEEP-LIST M11).
  */
 import { prefersReducedMotion } from './motion'
 import { hapticNotify } from './telegram'

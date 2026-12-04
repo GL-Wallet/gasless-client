@@ -1,6 +1,5 @@
 import { shortAddress } from '@/features/wallet-actions/transfer'
 import { cn } from '@/shared/lib/utils'
-import { Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 function initials(label: string) {
@@ -9,27 +8,44 @@ function initials(label: string) {
   return letters.toUpperCase()
 }
 
+/** Four numbers from the address (FNV-1a), so every address gets its own look. */
+function addressSeed(address: string) {
+  let h = 0x811C9DC5
+  for (const ch of address) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0
+  // murmur3 finaliser: nearby addresses land far apart on the hue wheel.
+  h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B) >>> 0
+  h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35) >>> 0
+  h = (h ^ (h >>> 16)) >>> 0
+  let g = 0
+  for (const ch of address.slice(1).split('').reverse().join('')) g = (g * 33 + ch.charCodeAt(0)) >>> 0
+  return [h % 360, (h >>> 9) % 100, (h >>> 17) % 100, g % 360] as const
+}
+
 /**
- * Contact avatar: a saved name shows its initials; a bare address a wallet
- * glyph (letters taken from an address meant nothing). The hue always comes
- * from the address.
+ * A smooth per-address "blockie blur": three soft colour blobs whose hues and
+ * positions come from the address, so two recipients never look the same
+ * (Walt's round avatars, not a pixel identicon and not one shared glyph).
+ */
+function addressAvatarBackground(address: string) {
+  const [h, a, b, c] = addressSeed(address)
+  // One hue family per address (so two addresses read apart at a glance), with a
+  // light blob and a deep blob placed by the address: a soft, unique blur.
+  const h2 = (h + 18 + (a % 24)) % 360
+  // The accent hue is independent of the base, so two similar bases still differ.
+  const accent = (c + (Math.abs(c - h) < 60 ? 120 : 0)) % 360
+  return [
+    `radial-gradient(60% 60% at ${18 + (a % 45)}% ${14 + (b % 35)}%, hsl(${h} 90% 74% / .95) 0%, transparent 70%)`,
+    `radial-gradient(70% 70% at ${88 - (b % 35)}% ${86 - (a % 30)}%, hsl(${accent} 85% 58% / .9) 0%, transparent 70%)`,
+    `linear-gradient(${(b * 3.6) | 0}deg, hsl(${h} 70% 50%), hsl(${h2} 75% 32%))`,
+  ].join(', ')
+}
+
+/**
+ * Contact avatar: a saved name shows its initials on the address gradient; a
+ * bare address shows the address's own soft blob gradient (letters taken from
+ * an address meant nothing).
  */
 export function ContactAvatar({ address, label, size = 40 }: { address: string, label?: string, size?: 28 | 40 | 48 }) {
-  let h = 0
-  for (const ch of address) h = (h * 31 + ch.charCodeAt(0)) % 360
-  // A bare address: the same smooth per-address gradient with a wallet glyph
-  // (Walt's round avatars), not a pixel identicon.
-  if (!label) {
-    return (
-      <span
-        aria-hidden
-        className={cn('flex shrink-0 items-center justify-center rounded-full text-white', size === 28 ? 'size-7' : size === 40 ? 'size-10' : 'size-12')}
-        style={{ background: `radial-gradient(120% 120% at 30% 20%, hsl(${h} 70% 62%), hsl(${(h + 50) % 360} 65% 38%))` }}
-      >
-        <Wallet className={size === 28 ? 'size-3.5' : size === 40 ? 'size-5' : 'size-6'} strokeWidth={2.2} />
-      </span>
-    )
-  }
   return (
     <span
       aria-hidden
@@ -37,10 +53,10 @@ export function ContactAvatar({ address, label, size = 40 }: { address: string, 
         'walt-initials flex shrink-0 items-center justify-center rounded-full',
         size === 28 ? 'walt-initials--xs size-7' : size === 40 ? 'walt-initials--s size-10' : 'size-12',
       )}
-      // Same per-address gradient as AddressAvatar (generated, so not a token).
-      style={{ background: `linear-gradient(135deg, hsl(${h} 60% 52%), hsl(${(h + 40) % 360} 65% 40%))` }}
+      // Generated per address, so not a token.
+      style={{ background: addressAvatarBackground(address) }}
     >
-      {initials(label)}
+      {label ? initials(label) : null}
     </span>
   )
 }
