@@ -11,6 +11,7 @@ import { PasscodeUpdatePage } from '@/pages/(app)/(passcode)/PasscodeUpdatePage'
 import { ReferralPage } from '@/pages/(app)/(referral)/ReferralPage'
 import { AddToHomePage } from '@/pages/(app)/(settings)/AddToHomePage'
 import { AppSettingsPage } from '@/pages/(app)/(settings)/AppSettingsPage'
+import { LanguagePage, NotificationsPage, SecurityPage, WalletSettingsPage } from '@/pages/(app)/(settings)/SettingsSubPages'
 import { HomePage } from '@/pages/(app)/HomePage'
 import { ChecksPage } from '@/pages/(social)/ChecksPage'
 import { ClaimCheckPage } from '@/pages/(social)/ClaimCheckPage'
@@ -116,6 +117,10 @@ function ActivityRoute() {
 // Connect an external wallet (spec 007). Lazy: the adapters load from here.
 const ConnectWalletPage = lazy(() => import('@/pages/(wallet)/connect/ConnectWalletPage').then(m => ({ default: m.ConnectWalletPage })))
 
+const SettingsNotificationsRoute = withWallet(NotificationsPage, ROUTES.WALLET_SETUP)
+const SettingsSecurityRoute = withWallet(inAppWalletOnly(SecurityPage), ROUTES.WALLET_SETUP)
+const SettingsWalletRoute = withWallet(WalletSettingsPage, ROUTES.WALLET_SETUP)
+
 export function Routes() {
   return (
     <Switch>
@@ -138,6 +143,12 @@ export function Routes() {
           path={ROUTES.APP_SETTINGS}
           component={withWallet(AppSettingsPage, ROUTES.WALLET_SETUP)}
         />
+
+        {/* More sub-pages (Walt pattern 2) */}
+        <Route path={ROUTES.SETTINGS_LANGUAGE} component={LanguagePage} />
+        <Route path={ROUTES.SETTINGS_NOTIFICATIONS} component={SettingsNotificationsRoute} />
+        <Route path={ROUTES.SETTINGS_SECURITY} component={SettingsSecurityRoute} />
+        <Route path={ROUTES.SETTINGS_WALLET} component={SettingsWalletRoute} />
 
         {/* Wallet setup flow routes */}
         <Route path={ROUTES.WALLET_SETUP} component={WalletSetupPage} />

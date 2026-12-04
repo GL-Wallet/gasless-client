@@ -1,6 +1,10 @@
 export enum ROUTES {
   HOME = '/',
   APP_SETTINGS = '/app-settings',
+  SETTINGS_LANGUAGE = '/settings/language',
+  SETTINGS_NOTIFICATIONS = '/settings/notifications',
+  SETTINGS_SECURITY = '/settings/security',
+  SETTINGS_WALLET = '/settings/wallet',
   WALLET_SETUP = '/wallet-setup',
   WALLET_IMPORT = '/wallet-import',
   WALLET_UPDATE = '/wallet-update',

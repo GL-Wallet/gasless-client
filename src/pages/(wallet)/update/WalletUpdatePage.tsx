@@ -1,10 +1,9 @@
 import { useWallet, useWalletStore } from '@/entities/wallet'
 import { WalletCustomizationForm } from '@/features/wallet-setup'
 
-import { ROUTES } from '@/shared/constants/routes'
+import { navigateBack } from '@/shared/lib/motion'
 import { ResponsivePageHeader } from '@/shared/ui/responsive-page-header'
 import { useTranslation } from 'react-i18next'
-import { navigate } from 'wouter/use-browser-location'
 
 export function WalletUpdatePage() {
   const wallet = useWallet()
@@ -16,7 +15,8 @@ export function WalletUpdatePage() {
 
   const onSubmit = (walletName: string) => {
     updateWalletDetails({ name: walletName })
-    navigate(ROUTES.HOME)
+    // Back to where rename was opened (More ▸ Wallets).
+    navigateBack()
   }
 
   return (
