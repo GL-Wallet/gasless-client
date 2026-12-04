@@ -22,6 +22,8 @@ export interface Scenario {
   chainDown: boolean
   /** POST /transfer and /exchange answer 409 OUTCOME_UNKNOWN; tx status stays pending. */
   outcomeUnknown: boolean
+  /** Rewards: 3 invited friends and 8.3 TRX to claim (the active Rewards layout); off = a new referrer. */
+  referrals: boolean
 }
 
 const base: Omit<Scenario, 'id' | 'label'> = {
@@ -33,12 +35,13 @@ const base: Omit<Scenario, 'id' | 'label'> = {
   apiDown: false,
   chainDown: false,
   outcomeUnknown: false,
+  referrals: true,
 }
 
 export const SCENARIOS: Record<ScenarioId, Scenario> = {
-  'new-user': { ...base, id: 'new-user', label: 'New user (onboarding)', hasWallet: false, userExists: false, balances: { USDT: 0, TRX: 0 }, activated: false, history: false },
+  'new-user': { ...base, id: 'new-user', label: 'New user (onboarding)', hasWallet: false, userExists: false, balances: { USDT: 0, TRX: 0 }, activated: false, history: false, referrals: false },
   'funded': { ...base, id: 'funded', label: 'Funded wallet' },
-  'empty': { ...base, id: 'empty', label: 'Empty wallet', balances: { USDT: 0, TRX: 0 }, activated: false, history: false },
+  'empty': { ...base, id: 'empty', label: 'Empty wallet', balances: { USDT: 0, TRX: 0 }, activated: false, history: false, referrals: false },
   'errors-network': { ...base, id: 'errors-network', label: 'Network errors', apiDown: true, chainDown: true },
   'outcome-unknown': { ...base, id: 'outcome-unknown', label: 'Send: outcome unknown', outcomeUnknown: true },
   'low-trx': { ...base, id: 'low-trx', label: 'Low TRX', balances: { USDT: 300, TRX: 0.4 } },

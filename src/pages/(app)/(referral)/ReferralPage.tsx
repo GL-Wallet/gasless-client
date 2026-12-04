@@ -1,44 +1,43 @@
 import { useUser } from '@/entities/user'
 import { useWallet } from '@/entities/wallet'
 import {
+  friendEarned,
+  joinedThisMonth,
+  RewardsClaimCard,
   RewardsFaq,
-  RewardsFriends,
   RewardsHero,
+  RewardsHowRow,
   RewardsMore,
-  RewardsStats,
+  RewardsShareRow,
   RewardsSteps,
-  useFetchReferrals,
-  useReferralEarned,
+  RewardsTiles,
+  RewardsTopFriends,
+  useAllReferrals,
   useReferralSummary,
+  useRewardsLayout,
 } from '@/features/referral'
 import { api } from '@/kernel/api'
+import { getErrorInfo } from '@/shared/lib/api-error'
 import { hapticNotify } from '@/shared/lib/telegram'
+import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
 import { TabBar } from '@/widgets/tab-bar'
+import { useUsdPrices } from '@/widgets/wallet-home/model'
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import toast from 'react-hot-toast'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /**
- * Rewards tab (spec 014, Walt ref-26/27): the reward and Share first, then how
- * it works, your numbers and the claim, friends, later rewards, FAQ and terms. Claim, paging and data hooks are the same as before the redesign.
+ * Rewards tab (spec 014, Walt ref-26/27), adaptive (owner 2026-12-04: "for users
+ * who already have something, don't show the explanation"):
+ * - new referrer (no friends, nothing earned): the hero with Share, how it works, FAQ;
+ * - active referrer (1+ friend or any TRX): rewards first, the claim card, three
+ *   numbers, the invite link, friends, and "How rewards work" folded into a sheet.
+ * Claim, paging and data hooks are the same as before the redesign.
  */
 export function ReferralPage() {
   const { t } = useTranslation()
   const [isClaimLoading, setIsClaimLoading] = useState(false)
   const [claimError, setClaimError] = useState<unknown>(null)
-
-  const currentPage = useRef<number>(1)
-  const limit = useRef<number>(4)
-
-  const {
-    referralList,
-    hasMoreReferrals,
-    isLoading,
-    error: listError,
-    fetchReferralList,
-    fetchNextReferrals,
-  } = useFetchReferrals({ currentPage, pageSize: limit })
 
   const wallet = useWallet()
   const user = useUser()
@@ -46,36 +45,32 @@ export function ReferralPage() {
   const summary = useReferralSummary(user?.id)
   const reward = summary.reward.data
   const minRewardLimit = summary.limit.data
-  const earned = useReferralEarned(user?.id, summary.count.data)
+  // The whole friends list (paged reads): the totals, this month and the top earners.
+  const all = useAllReferrals(user?.id, summary.count.data)
+  const earnedTotal = all.friends?.reduce((sum, f) => sum + friendEarned(f), 0)
 
-  const handleClaimReward = useCallback(async () => {
+  const handleClaimReward = useCallback(async (): Promise<boolean> => {
     if (!user || !minRewardLimit || (reward && reward < minRewardLimit))
-      return
+      return false
 
     try {
       setIsClaimLoading(true)
       setClaimError(null)
       await api.claimReward(user.id, { address: wallet.address })
-      await fetchReferralList()
-      hapticNotify('success')
-      toast.success(t('referral.state.claimSuccess', 'Reward claimed'))
+      // The card pops the sticker and the confetti (with the success haptic).
       await summary.reward.refetch()
-      void queryClient.invalidateQueries({ queryKey: ['referral', 'earned'] })
+      void queryClient.invalidateQueries({ queryKey: ['referral', 'all'] })
+      return true
     }
     catch (error) {
       hapticNotify('error')
       setClaimError(error)
+      return false
     }
     finally {
       setIsClaimLoading(false)
     }
-  }, [user, minRewardLimit, reward, wallet.address, fetchReferralList, summary.reward, queryClient, t])
-
-  useEffect(() => {
-    if (!user)
-      return
-    fetchReferralList()
-  }, [user, fetchReferralList])
+  }, [user, minRewardLimit, reward, wallet.address, summary.reward, queryClient])
 
   const loadError = summary.reward.error ?? summary.limit.error ?? undefined
   const retryLoad = () => {
@@ -85,23 +80,46 @@ export function ReferralPage() {
       summary.limit.refetch()
   }
 
+  const prices = useUsdPrices()
+
+  // Active as soon as any number says so; undefined while the numbers load.
+  const known = summary.count.data !== undefined && reward !== undefined
+  const anyActive = (summary.count.data ?? 0) > 0 || (reward ?? 0) > 0 || (earnedTotal ?? 0) > 0
+  const active = useRewardsLayout(anyActive ? true : known ? false : undefined)
+
+  if (!active) {
+    return (
+      <div className="walt-rewards flex w-full flex-col [&>section]:!m-0" data-rewards-layout="new">
+        <RewardsHero userId={user?.id} />
+        {/* The numbers did not load: say so (the explanation below still helps). */}
+        {(loadError || summary.count.isError) && (
+          <ErrorPlaceholder
+            title={t('referral.state.loadErrorTitle', 'Couldn\'t load your reward')}
+            description={t('referral.state.loadErrorDescription', 'Check your connection and try again.')}
+            error={getErrorInfo(loadError ?? summary.count.error)}
+            onRetry={() => {
+              retryLoad()
+              if (summary.count.isError)
+                void summary.count.refetch()
+            }}
+          />
+        )}
+        <RewardsSteps minClaim={minRewardLimit} />
+        <RewardsMore />
+        <RewardsFaq minClaim={minRewardLimit} />
+        <TabBar />
+      </div>
+    )
+  }
+
+  const thisMonth = joinedThisMonth(all.friends)
   return (
-    <div className="walt-rewards flex w-full flex-col [&>section]:!m-0">
-      <RewardsHero userId={user?.id} />
-
-      <RewardsSteps minClaim={minRewardLimit} />
-
-      <RewardsStats
-        invited={summary.count.data}
-        earned={earned.isError ? undefined : earned.value}
-        earnedPartial={earned.isPartial}
+    <div className="walt-rewards walt-rewards--active flex w-full flex-col [&>section]:!m-0" data-rewards-layout="active">
+      <RewardsClaimCard
         toClaim={reward}
         minClaim={minRewardLimit}
-        loading={{
-          invited: summary.count.data === undefined && !summary.count.isError,
-          earned: earned.value === undefined && !earned.isError && !summary.count.isError,
-          toClaim: reward === undefined && !summary.reward.isError,
-        }}
+        trxUsd={prices.TRX}
+        loading={reward === undefined && !summary.reward.isError}
         loadError={loadError}
         onRetryLoad={retryLoad}
         claimError={claimError}
@@ -109,18 +127,30 @@ export function ReferralPage() {
         onClaim={handleClaimReward}
       />
 
-      <RewardsFriends
-        friends={referralList}
-        isLoading={isLoading}
-        hasMore={hasMoreReferrals}
-        error={listError}
-        onMore={fetchNextReferrals}
-        onRetry={fetchReferralList}
+      <RewardsTiles
+        invited={summary.count.data}
+        earned={all.isError ? undefined : earnedTotal}
+        earnedPartial={all.isPartial}
+        thisMonth={thisMonth}
+        loading={{
+          invited: summary.count.data === undefined && !summary.count.isError,
+          earned: earnedTotal === undefined && !all.isError && !summary.count.isError,
+          thisMonth: thisMonth === undefined && !all.isError && !summary.count.isError,
+        }}
+      />
+
+      <RewardsShareRow userId={user?.id} />
+
+      <RewardsTopFriends
+        friends={all.friends}
+        total={summary.count.data}
+        error={all.isError}
+        onRetry={() => void all.refetch()}
       />
 
       <RewardsMore />
 
-      <RewardsFaq minClaim={minRewardLimit} />
+      <RewardsHowRow minClaim={minRewardLimit} />
 
       <TabBar />
     </div>

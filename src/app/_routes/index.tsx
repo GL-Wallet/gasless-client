@@ -8,6 +8,7 @@ import { PasscodeRequestPage } from '@/pages/(app)/(passcode)/PasscodeRequestPag
 import { PasscodeSetupPage } from '@/pages/(app)/(passcode)/PasscodeSetupPage'
 import { PasscodeStartupPage } from '@/pages/(app)/(passcode)/PasscodeStartupPage'
 import { PasscodeUpdatePage } from '@/pages/(app)/(passcode)/PasscodeUpdatePage'
+import { ReferralFriendsPage } from '@/pages/(app)/(referral)/ReferralFriendsPage'
 import { ReferralPage } from '@/pages/(app)/(referral)/ReferralPage'
 import { AddToHomePage } from '@/pages/(app)/(settings)/AddToHomePage'
 import { AppSettingsPage } from '@/pages/(app)/(settings)/AppSettingsPage'
@@ -224,6 +225,7 @@ export function Routes() {
         <Route path={ROUTES.ACTIVITY} component={ActivityRoute} />
 
         {/* Referral */}
+        <Route path={ROUTES.REFERRAL_FRIENDS} component={ReferralFriendsPage} />
         <Route path={ROUTES.REFERRAL} component={ReferralPage} />
 
         {/* Backup */}

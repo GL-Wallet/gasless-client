@@ -35,6 +35,7 @@ export enum ROUTES {
   TRANSACTION_IN_PROGRESS = '/transaction-in-progress',
 
   REFERRAL = '/referral',
+  REFERRAL_FRIENDS = '/referral/friends',
   ACTIVITY = '/activity',
 
   BACKUP_MNEMONIC = '/backup-mnemonic',

@@ -5,6 +5,7 @@ import { Toaster } from '@/shared/ui/toaster'
 import { OfflineBanner } from '@/widgets/offline-banner'
 import { SessionExpired } from '@/widgets/session-expired'
 import * as Sentry from '@sentry/react'
+import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import { lazy, Suspense, useEffect } from 'react'
 import { initTelegramAnalytics } from './_boot/tg-insights'
 import { Configs } from './_configs'
@@ -42,17 +43,24 @@ export function App() {
 
   return (
     <MainLayout>
-      <Sentry.ErrorBoundary fallback={({ eventId }) => <CrashFallback eventId={eventId} />}>
-        <Providers>
-          <Configs>
-            <Loaders>
-              <Routes />
-            </Loaders>
-          </Configs>
-        </Providers>
-      </Sentry.ErrorBoundary>
-      <OfflineBanner />
-      <SessionExpired />
+      {/* The crash fallback, offline pill and session-expired screen live outside
+          Providers (they must show when the app tree cannot), so they get their own
+          motion features: without them every sticker stays at its initial opacity 0. */}
+      <MotionConfig reducedMotion="never">
+        <LazyMotion features={domAnimation}>
+          <Sentry.ErrorBoundary fallback={({ eventId }) => <CrashFallback eventId={eventId} />}>
+            <Providers>
+              <Configs>
+                <Loaders>
+                  <Routes />
+                </Loaders>
+              </Configs>
+            </Providers>
+          </Sentry.ErrorBoundary>
+          <OfflineBanner />
+          <SessionExpired />
+        </LazyMotion>
+      </MotionConfig>
       <Toaster />
     </MainLayout>
   )

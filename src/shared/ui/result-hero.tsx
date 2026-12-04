@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react'
-import { useReducedMotion } from '@/shared/lib/motion'
+import { SPRING } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
+import NumberFlow from '@number-flow/react'
 import { Caption, LargeTitle, Spinner, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { Check, X } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 export type ResultTone = 'pending' | 'success' | 'warning' | 'danger'
 
@@ -31,6 +34,48 @@ function splitAmount(amount: string) {
   return i > 0 ? { digits: amount.slice(0, i), unit: amount.slice(i + 1) } : { digits: amount, unit: '' }
 }
 
+/** The amount as a number (for the roll), from the hero's display string; undefined when it is not one. */
+function amountNumber(digits: string, locale: string): number | undefined {
+  const group = new Intl.NumberFormat(locale).format(11111).replace(/1/g, '').charAt(0)
+  const decimal = new Intl.NumberFormat(locale).format(1.1).replace(/1/g, '').charAt(0)
+  const plain = digits.split(group || '\u0000').join('').replace(/\s/g, '').replace(decimal, '.')
+  const n = Number(plain)
+  return plain !== '' && Number.isFinite(n) ? n : undefined
+}
+
+/**
+ * The amount (34 pt) with a quieter ticker. On success it rolls up from 0 with
+ * NumberFlow (the success moment, with the sticker pop); otherwise it stands still.
+ */
+function HeroAmount({ amount, roll }: { amount: string, roll: boolean }) {
+  const { i18n } = useTranslation()
+  const parts = splitAmount(amount)
+  const value = amountNumber(parts.digits, i18n.language)
+  const [rolled, setRolled] = useState(!roll)
+  useEffect(() => {
+    if (!roll)
+      return setRolled(true)
+    setRolled(false)
+    const id = setTimeout(() => setRolled(true), 120)
+    return () => clearTimeout(id)
+  }, [roll])
+  return (
+    <LargeTitle Component="p" weight="1" className="tabular mt-1 !text-amount-m text-ds-text" data-testid="result-amount">
+      {value === undefined
+        ? parts.digits
+        : (
+            <NumberFlow
+              value={rolled ? value : 0}
+              locales={i18n.language}
+              format={{ maximumFractionDigits: 6 }}
+              spinTiming={{ duration: 700, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }}
+            />
+          )}
+      {parts.unit && <span className="ml-1.5 !text-amount-unit-s text-ds-text-tertiary">{parts.unit}</span>}
+    </LargeTitle>
+  )
+}
+
 /**
  * Result hero with one fixed geometry for every state (Walt modals keep the
  * title at a fixed y; only the art changes). A 120 pt sticker at the top (the
@@ -53,8 +98,6 @@ export function ResultHero({ tone, title, amount, detail, children, live, exchan
   live?: boolean
   className?: string
 }) {
-  const reduced = useReducedMotion()
-  const parts = amount ? splitAmount(amount) : undefined
   return (
     <div
       className={cn('flex w-full flex-col items-center text-center', className)}
@@ -63,25 +106,22 @@ export function ResultHero({ tone, title, amount, detail, children, live, exchan
     >
       <span className="relative flex size-[120px] items-center justify-center">
         <AnimatePresence initial={false} mode="popLayout">
+          {/* KEEP M6: the success sticker pops (spring 0.6 -> 1), only once the chain confirmed; other states crossfade. */}
           <m.span
             key={tone}
             className="absolute inset-0 flex items-center justify-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            data-testid={tone === 'success' ? 'result-pop' : undefined}
+            initial={tone === 'success' ? { opacity: 0, scale: 0.6 } : { opacity: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: reduced ? 0 : 0.2, ease: 'linear' }}
+            transition={tone === 'success' ? { ...SPRING.pop, opacity: { duration: 0.12 } } : { duration: 0.2, ease: 'linear' }}
           >
             <ToneSticker tone={tone} exchange={exchange} />
           </m.span>
         </AnimatePresence>
       </span>
       <Title level="2" weight="2" Component="h1" className="mt-4 !text-title2 text-ds-text">{title}</Title>
-      {parts && (
-        <LargeTitle Component="p" weight="1" className="tabular mt-1 !text-amount-m text-ds-text">
-          {parts.digits}
-          {parts.unit && <span className="ml-1.5 !text-amount-unit-s text-ds-text-tertiary">{parts.unit}</span>}
-        </LargeTitle>
-      )}
+      {amount && <HeroAmount amount={amount} roll={tone === 'success'} />}
       {detail && <Subheadline level="1" Component="div" className="tabular mt-2 max-w-[300px] text-ds-text-secondary">{detail}</Subheadline>}
       {children && <div className="mt-2 flex flex-col items-center gap-1">{children}</div>}
     </div>
@@ -123,7 +163,8 @@ function StepIcon({ state }: { state: ResultStep['state'] }) {
  */
 export function ResultSteps({ steps, label }: { steps: ResultStep[], label?: string }) {
   return (
-    <ol aria-label={label} className="m-0 flex w-full list-none flex-col px-6">
+    // A section_bg card (r20), not a bare list on the page.
+    <ol aria-label={label} className="m-0 flex w-full list-none flex-col rounded-card bg-tg-section px-4 pb-1 pt-4" data-testid="result-steps">
       {steps.map((step, i) => {
         const last = i === steps.length - 1
         return (

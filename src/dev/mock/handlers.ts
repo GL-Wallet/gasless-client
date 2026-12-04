@@ -19,6 +19,8 @@ import { addresses, ENERGY_TO_EMPTY, ENERGY_TO_HOLDER, errorEnvelope, FEE, MOCK_
 const devOptions = readDevOptions()
 const latencyOption = devOptions.latency
 const latency = (chain = false) => delay(chain && latencyOption === 'slow' ? 20_000 : latencyOption ? 150 : 120 + Math.round(Math.random() * 180))
+/** The mock referral reward was claimed in this page load (it then reads 0). */
+let rewardClaimed = false
 
 /** Runtime switches for e2e (window.__GASLESS_MOCK__.toggles). */
 export const mockToggles = {
@@ -160,11 +162,26 @@ export function createHandlers(scenario: Scenario) {
     http.get('*/api/energy/requirements/:address', ({ params }) => HttpResponse.json(known.has(String(params.address)) ? ENERGY_TO_HOLDER : ENERGY_TO_EMPTY)),
     http.get('*/api/energy/count/:address', () => HttpResponse.json(0)),
 
-    http.get('*/api/referral/rewards/:id', () => HttpResponse.json(scenario.userExists ? 8.3 : 0)),
+    // Rewards: `referrals` scenarios have 3 friends and 8.3 TRX to claim; a claim pays it out once.
+    http.get('*/api/referral/rewards/:id', () => HttpResponse.json(scenario.referrals && !rewardClaimed ? 8.3 : 0)),
     http.get('*/api/referral/limit', () => HttpResponse.json(5)),
-    http.get('*/api/referral/referrals/count/:id', () => HttpResponse.json(scenario.userExists ? referrals().length : 0)),
-    http.get('*/api/referral/referrals/:id', () => HttpResponse.json(scenario.userExists ? referrals() : [])),
-    http.post('*/api/referral/claim/:id', () => HttpResponse.json({ txid: randomTxid(), amount: 8.3 }, { status: 201 })),
+    http.get('*/api/referral/referrals/count/:id', () => HttpResponse.json(scenario.referrals ? referrals().length : 0)),
+    http.get('*/api/referral/referrals/:id', async ({ request }) => {
+      await latency()
+      if (!scenario.referrals)
+        return HttpResponse.json([])
+      // Paged like the API (?page=1&limit=10).
+      const url = new URL(request.url)
+      const page = Math.max(1, Number(url.searchParams.get('page')) || 1)
+      const limit = Math.max(1, Number(url.searchParams.get('limit')) || 10)
+      const all = referrals().map(f => rewardClaimed ? { ...f, currentReward: 0 } : f)
+      return HttpResponse.json(all.slice((page - 1) * limit, page * limit))
+    }),
+    http.post('*/api/referral/claim/:id', async () => {
+      await latency()
+      rewardClaimed = true
+      return HttpResponse.json({ txid: randomTxid(), amount: 8.3 }, { status: 201 })
+    }),
 
     http.post('*/api/bot/:action', () => HttpResponse.json({ ok: true })),
     http.post('*/api/notifications/write-access', async ({ request }) => {
