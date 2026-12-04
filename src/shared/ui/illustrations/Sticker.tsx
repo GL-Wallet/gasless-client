@@ -63,16 +63,21 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
   const spec = STICKERS[name]
   const boxRef = useRef<HTMLDivElement>(null)
   const onFrameLoadRef = useRef<() => void>(() => {})
+  const onFrameErrorRef = useRef<() => void>(() => {})
   const [frameUrl, setFrameUrl] = useState<string | null>(null)
+  // The animation is decoded and visible: hide the still under it (frames have alpha).
+  const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     const box = boxRef.current
     if (!box)
       return
     setFrameUrl(null)
+    setLoaded(false)
     let cancelled = false
     let inView = false
     let playing = false // set synchronously: a second event during the download is a no-op
+    let gen = 0 // play token: a stale download never shows after stop()
     let done = false // 'once' has played
     let url: string | null = null
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -85,12 +90,15 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
         URL.revokeObjectURL(url)
         url = null
       }
-      if (!cancelled)
+      if (!cancelled) {
         setFrameUrl(null)
+        setLoaded(false)
+      }
     }
 
     function stop() {
       playing = false
+      gen += 1
       clearTimeout(timer)
       timer = undefined
       hide()
@@ -98,8 +106,9 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
 
     function play() {
       playing = true
+      const id = ++gen
       getBlob(spec.src).then((b) => {
-        if (cancelled || !playing)
+        if (cancelled || !playing || id !== gen)
           return
         if (!canPlay()) {
           stop()
@@ -116,10 +125,14 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
       })
     }
 
+    // A blob that fails to decode ends the play (the still stays), so a later sync can retry.
+    onFrameErrorRef.current = stop
+
     // Count one play from the moment the animation is decoded and shown.
     onFrameLoadRef.current = () => {
       if (!playing)
         return
+      setLoaded(true)
       clearTimeout(timer)
       timer = setTimeout(() => {
         hide()
@@ -142,8 +155,8 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
       }
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting
+    const observer = new IntersectionObserver((entries) => {
+      inView = entries[entries.length - 1].isIntersecting // the latest state wins
       sync()
     })
     observer.observe(box)
@@ -156,6 +169,7 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
       reducedQuery.removeEventListener('change', sync)
       clearTimeout(timer)
       onFrameLoadRef.current = () => {}
+      onFrameErrorRef.current = () => {}
       if (url)
         URL.revokeObjectURL(url)
     }
@@ -172,7 +186,7 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
       className={cn('relative mx-auto shrink-0 select-none', className)}
       style={{ width: size, height: size }}
     >
-      <img src={spec.poster} alt="" width={size} height={size} draggable={false} decoding="async" className="absolute inset-0 size-full" />
+      <img src={spec.poster} alt="" width={size} height={size} draggable={false} decoding="async" className={cn('absolute inset-0 size-full', loaded && 'opacity-0')} />
       {frameUrl && (
         <img
           src={frameUrl}
@@ -181,6 +195,7 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
           height={size}
           draggable={false}
           onLoad={() => onFrameLoadRef.current()}
+          onError={() => onFrameErrorRef.current()}
           className="absolute inset-0 size-full"
         />
       )}
