@@ -1,9 +1,9 @@
 /**
  * /__visual: dev-only sticker gallery for docs/specs/011-visual-direction.md.
  *
- * Owner decision 2026-12-04: illustrations are Microsoft Fluent Emoji Animated
- * only (MIT). Each sticker sits alone on the plain Telegram background, centred,
- * 120 pt (160 pt on hero moments), in the image slot of a TGUI Placeholder, and
+ * Owner decision 2026-12-04: illustrations are Telegram animated emoji
+ * (self-hosted copies, see docs/design/ASSETS.md). Each sticker sits alone on
+ * the plain Telegram background, centred, 120 pt (160 pt on hero moments), in the image slot of a TGUI Placeholder, and
  * plays once then loops gently. Screens are not wired yet: the owner approves
  * the set first.
  *
@@ -61,7 +61,7 @@ function Gallery() {
             </section>
           )
         })}
-        <p className="px-4 text-[13px] leading-[18px] text-ds-text-secondary">Stickers: Fluent Emoji by Microsoft (MIT).</p>
+        <p className="px-4 text-[13px] leading-[18px] text-ds-text-secondary">Stickers: Telegram animated emoji (artwork © Telegram).</p>
       </div>
     </AppRoot>
   )
