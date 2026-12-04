@@ -174,8 +174,9 @@ describe('uSDT relay transfer with the in-app wallet (unchanged)', () => {
     expect(id).toBe('u1')
     const usdt = payload.signedUsdtTransaction
     expect(usdt.raw_data.fee_limit).toBe(RELAY_FEE_LIMIT_SUN)
-    // TronWeb's default 60 s expiration, not extended.
-    expect(usdt.raw_data.expiration - usdt.raw_data.timestamp).toBe(60_000)
+    // 10 min: the backend refuses under 2 min left (TX_EXPIRES_SOON).
+    expect(usdt.raw_data.expiration - Date.now()).toBeGreaterThan(9 * 60 * 1000)
+    expect(payload.signedTrxTransaction.raw_data.expiration - Date.now()).toBeGreaterThan(9 * 60 * 1000)
     expect(Trx.ecRecover(usdt)).toBe(me.address)
     expect(Trx.ecRecover(payload.signedTrxTransaction)).toBe(me.address)
   })

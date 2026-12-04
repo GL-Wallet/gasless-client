@@ -5,6 +5,7 @@ export {
   DIRECT_FEE_LIMIT_SUN,
   EXTERNAL_EXPIRATION_MS,
   EXTERNAL_FEE_LIMIT_SUN,
+  RELAY_EXPIRATION_MS,
   RELAY_FEE_LIMIT_SUN,
   toSun,
 } from './model/builders'

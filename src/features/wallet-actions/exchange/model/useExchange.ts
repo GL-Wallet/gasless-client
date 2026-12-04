@@ -2,7 +2,7 @@ import { isExternalWallet, isMnemonicWallet, useWallet } from '@/entities/wallet
 import { api } from '@/kernel/api'
 import { isAuthCancelled } from '@/kernel/auth'
 import { isSignerError } from '@/kernel/signer'
-import { buildUsdtTransfer, EXTERNAL_EXPIRATION_MS, EXTERNAL_FEE_LIMIT_SUN, RELAY_FEE_LIMIT_SUN } from '@/kernel/tron'
+import { buildUsdtTransfer, EXTERNAL_EXPIRATION_MS, EXTERNAL_FEE_LIMIT_SUN, RELAY_EXPIRATION_MS, RELAY_FEE_LIMIT_SUN } from '@/kernel/tron'
 
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
@@ -86,7 +86,7 @@ export function useExchange() {
         amount,
         signer.external
           ? { feeLimitSun: EXTERNAL_FEE_LIMIT_SUN, expirationMs: EXTERNAL_EXPIRATION_MS, local: true }
-          : { feeLimitSun: RELAY_FEE_LIMIT_SUN },
+          : { feeLimitSun: RELAY_FEE_LIMIT_SUN, expirationMs: RELAY_EXPIRATION_MS, local: true },
       )
       const signedTx = await signStep(signer, tx, {
         step: 1,
