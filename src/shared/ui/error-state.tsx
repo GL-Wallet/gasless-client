@@ -65,7 +65,15 @@ export function ErrorState({ title, description, error, actions, tone = 'danger'
           <span className="select-all font-mono break-all">
             {t('shared.error.id')}
             {': '}
-            {error ? `${error.code} · ${error.operationId}` : id}
+            {/* The operation id never breaks at its hyphens ("op-" / "7Q2K"). */}
+            {error
+              ? (
+                  <>
+                    {`${error.code} `}
+                    <span className="whitespace-nowrap">{`· ${error.operationId}`}</span>
+                  </>
+                )
+              : id}
           </span>
           <button
             type="button"
