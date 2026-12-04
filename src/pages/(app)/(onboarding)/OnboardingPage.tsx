@@ -79,10 +79,10 @@ export function OnboardingPage() {
       <div className="flex-[1.4]" />
       <div className="flex flex-none flex-col items-center gap-3 px-0 text-center">
         <Title level="1" weight="3" Component="h1" className="gl-welcome-title text-balance">
-          {t('onboarding.welcome.title3', 'Send USDT in Telegram for about $1')}
+          {t('onboarding.welcome.title3', 'Send USDT for about $1')}
         </Title>
         <Text Component="p" className="gl-welcome-sub max-w-[30ch] text-balance">
-          {t('onboarding.welcome.subtitle', 'Send USDT for about $1. Only you control your keys.')}
+          {t('onboarding.welcome.subtitle', 'Several times cheaper than a regular TRON transfer. Right in Telegram. Your keys, your money.')}
         </Text>
       </div>
       <div className="flex-1" />
