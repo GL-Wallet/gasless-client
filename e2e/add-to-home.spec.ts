@@ -15,7 +15,7 @@ async function openChecklist(page: Page, homeScreen: string | null, search = '')
   await expect(page.getByText('1,250.75 USDT')).toBeVisible()
   await page.evaluate(path => window.history.pushState({}, '', path), `/setup-checklist${search}`)
   await page.evaluate(() => window.dispatchEvent(new PopStateEvent('popstate')))
-  await expect(page.getByText('Setup steps')).toBeVisible()
+  await expect(page.getByText('Remaining steps')).toBeVisible()
 }
 
 test('checklist offers Add to Home Screen when supported, opens the promo', async ({ page }) => {
