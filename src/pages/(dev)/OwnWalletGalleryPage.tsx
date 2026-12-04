@@ -12,8 +12,9 @@ import type { AppErrorInfo } from '@/shared/lib/api-error'
 import { useWalletStore } from '@/entities/wallet'
 import { SigningSheet, useSigningProgress } from '@/features/wallet-actions'
 import { ConnectWallet, ConnectWalletSheet } from '@/features/wallet-connect'
-import { WalletSwitcherSheet } from '@/features/wallet-switcher'
+import { walletId, WalletLabelPicker, WalletSwitcherSheet } from '@/features/wallet-switcher'
 import { HomePage } from '@/pages/(app)/HomePage'
+import { LargeTitle, Subheadline } from '@telegram-apps/telegram-ui'
 import { useEffect, useState } from 'react'
 import { useSearch } from 'wouter'
 
@@ -73,6 +74,20 @@ export function OwnWalletGalleryPage() {
     'sign-error-altered': 'WALLET_ALTERED_TX',
     'sign-error-timeout': 'WALLET_TIMEOUT',
   }[state]
+
+  // Where the picker goes on Home (owner design): it replaces the "Total
+  // balance" label when there are 2+ wallets. Home itself is feat/tgui's.
+  if (state === 'picker' || state === 'picker-single') {
+    const wallets = state === 'picker' ? FIXTURES : FIXTURES.slice(0, 1)
+    return (
+      <div className="flex flex-col items-center gap-1 pt-6 text-center" data-testid="picker-mock">
+        <WalletLabelPicker wallets={wallets} activeId={walletId(wallets[0])} onSelect={() => {}}>
+          <Subheadline level="1" className="flex h-5 items-center text-ds-text-secondary">Total balance</Subheadline>
+        </WalletLabelPicker>
+        <LargeTitle weight="1" className="tabular text-[44px] leading-[52px] text-ds-text">$1,284.50</LargeTitle>
+      </div>
+    )
+  }
 
   // The /connect-wallet page itself, with WalletConnect on (dev has no project id).
   if (state === 'connect-page' || state === 'connect-page-qr') {

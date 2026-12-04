@@ -27,13 +27,20 @@ interface Shot {
 const SHOTS: Shot[] = [
   { name: 'home-connected', url: '/__own-wallet?state=home-connected', ready: 'wallet-kind-badge' },
   { name: 'switcher', url: '/__own-wallet?state=switcher', ready: 'wallet-switcher' },
-  { name: 'switcher-edit', url: '/__own-wallet?state=switcher', ready: 'wallet-switcher', act: async (page) => {
-    await page.getByTestId('wallet-edit').click()
-    await expect(page.getByTestId('wallet-edit-list')).toBeVisible()
+  { name: 'picker', url: '/__own-wallet?state=picker', ready: 'wallet-label-picker' },
+  // Press and hold (right click in the harness) on a wallet: Rename / Disconnect.
+  { name: 'switcher-actions', url: '/__own-wallet?state=switcher', ready: 'wallet-switcher', act: async (page) => {
+    await page.getByTestId('wallet-row').nth(1).click({ button: 'right' })
+    await expect(page.getByTestId('wallet-actions')).toBeVisible()
+  } },
+  { name: 'switcher-rename', url: '/__own-wallet?state=switcher', ready: 'wallet-switcher', act: async (page) => {
+    await page.getByTestId('wallet-row').nth(0).click({ button: 'right' })
+    await page.getByTestId('wallet-action-rename').click()
+    await expect(page.getByTestId('wallet-name-input')).toBeVisible()
   } },
   { name: 'switcher-remove', url: '/__own-wallet?state=switcher', ready: 'wallet-switcher', act: async (page) => {
-    await page.getByTestId('wallet-edit').click()
-    await page.getByTestId('wallet-remove').nth(1).click()
+    await page.getByTestId('wallet-row').nth(1).click({ button: 'right' })
+    await page.getByTestId('wallet-action-remove').click()
     await expect(page.getByTestId('remove-wallet-modal')).toBeVisible()
   } },
   { name: 'connect-sheet', url: '/__own-wallet?state=connect', ready: 'connect-methods' },

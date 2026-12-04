@@ -84,7 +84,7 @@ export function RemoveWalletModal({ wallet, onClose, onConfirm }: {
               : t('setting.remove.confirmButton', 'Remove wallet')}
         </Button>
         <Button mode="gray" size="l" stretched onClick={onClose}>
-          {t('setting.signOut.modal.button.cancel')}
+          {t('setting.signOut.modal.button.cancel', 'Cancel')}
         </Button>
       </div>
     </Modal>

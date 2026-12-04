@@ -1,10 +1,12 @@
 import type { Wallet } from '@/entities/wallet'
 import { isExternalWallet, useWalletStore } from '@/entities/wallet'
+import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { useCallback } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
+import { navigate } from 'wouter/use-browser-location'
 
 /** How long Undo stays on screen after a removal. */
 export const UNDO_MS = 6000
@@ -42,6 +44,9 @@ export function useRemoveWallet() {
           className="-my-2 -mr-2 min-h-11 shrink-0 rounded-full px-3 font-semibold text-ds-link outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
           onClick={() => {
             useWalletStore.getState().restoreWallet(wallet, index, wasActive)
+            // Undo after removing the last wallet: leave the setup screen again.
+            if (window.location.pathname === ROUTES.WALLET_SETUP)
+              navigate(ROUTES.HOME)
             track('wallet_remove_undone', { wallet_type: wallet.kind })
             toast.dismiss(tt.id)
           }}
