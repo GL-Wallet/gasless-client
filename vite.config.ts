@@ -101,7 +101,8 @@ export default defineConfig(({ mode }) => {
         test: /\.(jpe?g|png|gif|tiff|webp|svg|avif)$/i,
 
         include: undefined,
-        exclude: undefined,
+        // Animated WebP stickers: the optimizer keeps only their first frame.
+        exclude: /stickers[\\/]tg[\\/]/,
 
         includePublic: true,
 

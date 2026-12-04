@@ -1,7 +1,10 @@
+import type { StickerName } from './sticker-registry'
 import { EASE_IOS } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
 import { useAnimate, useReducedMotion } from 'motion/react'
 import { useEffect, useRef } from 'react'
+import { Sticker } from './Sticker'
+import { STICKERS as ANIMATED } from './sticker-registry'
 import checkMark from './stickers/check-mark.webp'
 import key from './stickers/key.webp'
 import locked from './stickers/locked.webp'
@@ -36,7 +39,22 @@ const STICKERS = {
   'seed-done': checkMark, // ✅
   'import': key, // 🔑
   'add-to-home': mobilePhoneWithArrow, // 📲
+  'warning': seeNoEvil, // 🙈 (static fallback of the animated 🤔)
 } as const
+
+/**
+ * Slots that play a Telegram animated emoji (Sticker, spec 011; approval
+ * pending, see sticker-registry.ts). The static Fluent image stays the
+ * fallback for the other slots.
+ */
+const ANIMATED_FOR: Partial<Record<keyof typeof STICKERS, StickerName>> = {
+  'wallet': 'locked-with-key',
+  'passcode': 'locked-with-key',
+  'covers-eyes': 'see-no-evil',
+  'seed-done': 'check-mark',
+  'add-to-home': 'mobile-arrow',
+  'warning': 'thinking-face',
+}
 
 export type IllustrationName = keyof typeof STICKERS
 
@@ -49,7 +67,8 @@ export function preloadIllustrations() {
   if (preloaded || typeof Image === 'undefined')
     return
   preloaded = true
-  for (const src of new Set(Object.values(STICKERS))) {
+  const posters = Object.values(ANIMATED_FOR).map(n => ANIMATED[n].poster)
+  for (const src of new Set([...Object.values(STICKERS), ...posters])) {
     const img = new Image()
     img.decoding = 'async'
     img.src = src
@@ -70,6 +89,7 @@ export function Illustration({ name, size = 96, playKey = 0, className }: {
   playKey?: number
   className?: string
 }) {
+  const animated = ANIMATED_FOR[name]
   const reduced = useReducedMotion()
   const [scope, animate] = useAnimate<HTMLImageElement>()
   const first = useRef(true)
@@ -78,10 +98,14 @@ export function Illustration({ name, size = 96, playKey = 0, className }: {
       first.current = false
       return
     }
-    if (reduced || !scope.current)
+    if (reduced || !scope.current || animated)
       return
     void animate(scope.current, { scale: [1, 0.86, 1.06, 1] }, { duration: 0.42, ease: EASE_IOS })
-  }, [playKey, reduced, animate, scope])
+  }, [playKey, reduced, animate, scope, animated])
+
+  // Animated slots play once on enter (and again on a new playKey), then rest.
+  if (animated)
+    return <Sticker name={animated} size={size} loop="once" playKey={playKey} className={className} />
 
   return (
     <img
