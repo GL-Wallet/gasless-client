@@ -61,8 +61,9 @@ export function useFeeText(fee: FeeView, usdPerTrx: number | undefined) {
 }
 
 /**
- * One centred caption above the CTA: the fee before anything else is known
- * (gap-analysis #1: the fee is visible before Continue).
+ * One quiet 13 pt hint under the asset chip: the fee in TRX before anything
+ * else is known (gap-analysis #1: the fee is visible before Continue). One
+ * range only; the dollar value waits for the review sheet.
  */
 export function FeeLine({ fee, usdPerTrx, className }: { fee: FeeView, usdPerTrx?: number, className?: string }) {
   const { t } = useTranslation()
@@ -81,7 +82,7 @@ export function FeeLine({ fee, usdPerTrx, className }: { fee: FeeView, usdPerTrx
     <Caption level="1" Component="div" className={cn('tabular flex min-h-5 items-center justify-center gap-1 text-ds-text-secondary', className)}>
       <span>{t('send.fee.label', 'Network fee')}</span>
       {text.value
-        ? <span>{`${text.value}${text.usd ? ` · ≈ ${text.usd}` : ''}`}</span>
+        ? <span>{text.value}</span>
         : <Skeleton className="h-3.5 w-24 rounded" />}
     </Caption>
   )

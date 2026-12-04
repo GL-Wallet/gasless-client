@@ -28,6 +28,8 @@ export interface KeypadProps {
   disabled?: boolean
   /** Accessible name of the pad. */
   label?: string
+  /** ABC/DEF letter sublabels under the digits (iOS number pad). Default true. */
+  letters?: boolean
   /** Accessible name of the backspace key. */
   backspaceLabel?: string
   className?: string
@@ -35,7 +37,17 @@ export interface KeypadProps {
   style?: CSSProperties
 }
 
-const DIGITS: KeypadDigit[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
+const DIGITS: Array<[KeypadDigit, string]> = [
+  ['1', ''],
+  ['2', 'ABC'],
+  ['3', 'DEF'],
+  ['4', 'GHI'],
+  ['5', 'JKL'],
+  ['6', 'MNO'],
+  ['7', 'PQRS'],
+  ['8', 'TUV'],
+  ['9', 'WXYZ'],
+]
 
 /**
  * Numeric keypad (Telegram Wallet pattern): no OS keyboard jump in the
@@ -50,6 +62,7 @@ export function Keypad({
   haptics = true,
   disabled,
   label = 'Keypad',
+  letters = true,
   backspaceLabel = 'Delete',
   className,
   style,
@@ -114,23 +127,32 @@ export function Keypad({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [captureKeyboard, decimal, disabled, press])
 
-  // iOS keyboard geometry (Walt ref-08): full-bleed panel with a 16 pt rounded
-  // top edge, 6 pt gaps and insets, keys with an 8 pt radius one step lighter
-  // than the panel. Press state is instant (pressed dozens of times per use).
-  const key = 'flex h-[clamp(46px,6.4svh,54px)] select-none items-center justify-center rounded-[8px] text-keypad-digit text-ds-text outline-none [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40'
-  const digit = `${key} bg-ds-keypad-key active:bg-ds-keypad-key-pressed tabular`
-  const bare = `${key} active:bg-ds-keypad-key`
+  // iOS number pad geometry (Walt ref-08): full-bleed panel with a 16 pt
+  // rounded top edge, 8 pt top and 6 pt side padding, 47 pt keys on a 6 pt
+  // grid with an 8 pt radius, one step lighter than the panel, 25 pt digits
+  // with 10 pt letters. Press state is instant (pressed dozens of times per use).
+  const key = 'flex h-[47px] select-none flex-col items-center justify-center rounded-[8px] text-ds-text outline-none [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40'
+  const digit = `${key} bg-ds-keypad-key shadow-keypad active:bg-ds-keypad-key-pressed tabular`
+  const bare = `${key} text-keypad-digit active:bg-ds-keypad-key`
+  const face = (d: KeypadDigit, sub: string) => letters
+    ? (
+        <>
+          <span className="text-keypad-digit-l">{d}</span>
+          <span aria-hidden className="h-3 text-keypad-letters">{sub}</span>
+        </>
+      )
+    : <span className="text-keypad-digit">{d}</span>
 
   return (
     <div
       role="group"
       aria-label={label}
-      className={cn('grid grid-cols-3 gap-1.5 rounded-t-[16px] bg-ds-keypad-panel p-1.5', className)}
+      className={cn('grid grid-cols-3 gap-1.5 rounded-t-[16px] bg-ds-keypad-panel px-1.5 pt-2', className)}
       style={style}
     >
-      {DIGITS.map(d => (
-        <button key={d} type="button" className={digit} disabled={disabled} onClick={() => press(d)}>
-          {d}
+      {DIGITS.map(([d, sub]) => (
+        <button key={d} type="button" className={digit} disabled={disabled} aria-label={d} onClick={() => press(d)}>
+          {face(d, sub)}
         </button>
       ))}
       {decimal
@@ -140,8 +162,8 @@ export function Keypad({
             </button>
           )
         : <span aria-hidden />}
-      <button type="button" className={digit} disabled={disabled} onClick={() => press('0')}>
-        0
+      <button type="button" className={digit} disabled={disabled} aria-label="0" onClick={() => press('0')}>
+        {face('0', '')}
       </button>
       <button
         type="button"

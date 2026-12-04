@@ -36,6 +36,11 @@
   --ds-keypad-panel: color-mix(in srgb, var(--ds-text) 13%, var(--ds-bg));
   --ds-keypad-key: var(--ds-surface);
   --ds-keypad-key-pressed: color-mix(in srgb, var(--ds-text) 22%, var(--ds-bg));
+  /* iOS keys sit on a hairline shadow under their bottom edge. */
+  --ds-keypad-shadow: 0 1px 0 rgb(0 0 0 / 0.28);
+  /* Passcode keys: the iOS light lock pad grey (#E5E5EA on a white page). */
+  --ds-pin-key: color-mix(in srgb, var(--ds-text) 10%, var(--ds-bg));
+  --ds-pin-key-pressed: color-mix(in srgb, var(--ds-text) 22%, var(--ds-bg));
   --ds-scrim: rgb(0 0 0 / 0.25);
 }
 
@@ -66,6 +71,9 @@
   --ds-keypad-panel: color-mix(in srgb, #000000 40%, var(--ds-bg));
   --ds-keypad-key: color-mix(in srgb, var(--ds-text) 12%, var(--ds-bg));
   --ds-keypad-key-pressed: color-mix(in srgb, var(--ds-text) 24%, var(--ds-bg));
+  --ds-keypad-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+  --ds-pin-key: color-mix(in srgb, var(--ds-text) 14%, var(--ds-bg));
+  --ds-pin-key-pressed: color-mix(in srgb, var(--ds-text) 30%, var(--ds-bg));
   /* Sheet scrim: dims the page behind a modal (Walt: #252527 -> ~#181818). */
   --ds-scrim: rgb(0 0 0 / 0.4);
 }
