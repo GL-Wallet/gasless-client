@@ -170,7 +170,7 @@ export function ChecksPage() {
       </div>
 
       <FloatingSheet
-        keepMainButton
+
         className="!bg-ds-bg"
         open={!!open}
         onOpenChange={o => !o && setOpen(null)}

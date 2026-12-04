@@ -77,7 +77,7 @@ export function ShareReceiptButton({ txid, variant = 'bezeled', onOpen }: { txid
       </Button>
       {!onOpen && (
         <FloatingSheet
-          keepMainButton
+
           className="!bg-ds-bg"
           open={open}
           onOpenChange={setOpen}

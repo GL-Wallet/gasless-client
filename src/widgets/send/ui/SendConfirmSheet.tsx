@@ -1,10 +1,11 @@
 import type { ConfirmValues, FeeView } from '@/features/wallet-actions/transfer'
+import type { SheetAction } from '@/shared/ui/floating-sheet'
 import type { ReactNode } from 'react'
 import { formatAmountInput, formatFee, numberToUnits, toUnits, unitsToAmount } from '@/features/wallet-actions/transfer'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { InlineStatus } from '@/shared/ui/status'
 import { formatUsd, TOKENS } from '@/widgets/wallet-home'
-import { Avatar, Button, Caption, Cell, LargeTitle, Section, Text } from '@telegram-apps/telegram-ui'
+import { Avatar, Caption, Cell, LargeTitle, Section, Text } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 import { FeeCell, useFeeNote } from './FeeRow'
 import { AddressText } from './RecipientIdentity'
@@ -24,8 +25,8 @@ export interface SendConfirmSheetProps {
   signingNotice?: ReactNode
   /** Number of signatures an external wallet will ask for (v2 quote `signaturesRequired`). */
   externalSignatures?: number
-  /** In-page confirm button, only when the native MainButton is not available. */
-  fallbackButton?: { text: string, onClick: () => void, loading: boolean, disabled: boolean }
+  /** "Confirm and send 120 USDT": the 56 pt pill pinned inside the sheet. */
+  action?: SheetAction | null
 }
 
 /** Row labels are secondary; the values carry the label colour (iOS grouped rows). */
@@ -39,10 +40,10 @@ function Label({ children }: { children: ReactNode }) {
  * amount, then one card of 44 pt rows (secondary labels, values in the label
  * colour): To (the full address on two lines), network, fee in TRX, and the
  * total as "≈ $26.37" with the token breakdown under it. The fee's explanation
- * is the card footer. The MainButton says "Confirm and send 120 USDT"; once
- * pressed it dims its label and spins (no double tap).
+ * is the card footer. The in-sheet pill says "Confirm and send 120 USDT"; once
+ * pressed it spins (no double tap, U6 relabel guard).
  */
-export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerTrx, signingNotice, externalSignatures, fallbackButton }: SendConfirmSheetProps) {
+export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerTrx, signingNotice, externalSignatures, action }: SendConfirmSheetProps) {
   const { t, i18n } = useTranslation()
   const lng = i18n.language
   const feeNote = useFeeNote(fee, usdPerTrx)
@@ -67,7 +68,6 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
 
   return (
     <FloatingSheet
-      keepMainButton
       // Hugs its content (header, hero, four rows, CTA): no void under the Total row.
       className="!bg-ds-bg"
       open={open}
@@ -77,9 +77,10 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
       }}
       title={t('send.confirm.title', 'Review transfer')}
       closeLabel={t('send.close', 'Close')}
+      actions={{ primary: action }}
     >
       {values && (
-        <div className="flex flex-col gap-5 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] [&>section]:!m-0">
+        <div className="flex flex-col gap-5 px-4 pb-2 [&>section]:!m-0">
           <div className="flex flex-col items-center gap-3 pt-1 text-center">
             <Avatar size={40} src={TOKENS[values.token].icon} alt="" />
             <LargeTitle weight="1" className="tabular !text-amount-m text-ds-text">
@@ -143,18 +144,6 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
               )
             : null)}
 
-          {fallbackButton && (
-            <Button
-              mode="filled"
-              size="l"
-              stretched
-              loading={fallbackButton.loading}
-              disabled={fallbackButton.disabled}
-              onClick={fallbackButton.onClick}
-            >
-              {fallbackButton.text}
-            </Button>
-          )}
         </div>
       )}
     </FloatingSheet>

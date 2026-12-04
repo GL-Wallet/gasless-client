@@ -1,11 +1,13 @@
 import type { ComponentProps, ReactNode } from 'react'
-import { useSuppressBottomButtons } from '@/shared/lib/telegram'
+import type { PillAction } from './bottom-actions'
+import { BottomButtonsScope, useBottomButtonsStore, useBottomSlot, useSuppressBottomButtons } from '@/shared/lib/telegram/bottom-buttons'
 import { cn } from '@/shared/lib/utils'
 import { IconButton, Modal } from '@telegram-apps/telegram-ui'
 import { Drawer } from '@xelene/vaul-with-scroll-fix'
 import { X } from 'lucide-react'
 import { forwardRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PillActions, toPillAction } from './bottom-actions'
 
 /**
  * The one sheet of the app (GLASS-AND-LIFE H, Sendy reference): a TGUI Modal that
@@ -13,9 +15,15 @@ import { useTranslation } from 'react-i18next'
  * corner rounded 40, a grabber, a centred 20 pt title and a 44 pt glass close
  * button. It springs in from the bottom and swipes down to close (vaul). The page
  * behind dims and the ambient gradient shifts hue (floating-sheet in glass.css).
- * While it is open the screen's MainButton steps aside, unless the sheet's own
- * action is the MainButton (`keepMainButton`). check-kit bans other sheets.
+ * While ANY sheet is open the screen's MainButton/SecondaryButton step aside
+ * (owner: the native button outside a floating sheet looks broken). A sheet's
+ * own primary action goes INSIDE it: pass `actions`, or call useMainButton /
+ * useSecondaryButton from the sheet's content (they register in the sheet's
+ * scope). Drawn as the shared 56 pt pills, pinned to the sheet bottom.
+ * check-kit bans other sheets.
  */
+export type SheetAction = PillAction
+
 export interface FloatingSheetProps extends Omit<ComponentProps<typeof Modal>, 'overlayComponent' | 'header' | 'title'> {
   /** The dialog's name, centred in the header. Leave it out when the content names it (SheetTitle). */
   title?: ReactNode
@@ -25,8 +33,8 @@ export interface FloatingSheetProps extends Omit<ComponentProps<typeof Modal>, '
   after?: ReactNode
   /** No close button (a sheet that cannot be dismissed right now). */
   hideClose?: boolean
-  /** The sheet's primary action is the native MainButton: keep it on screen. */
-  keepMainButton?: boolean
+  /** The sheet's own actions, pinned to its bottom (instead of the MainButton). */
+  actions?: { primary?: SheetAction | null, secondary?: SheetAction | null }
   closeLabel?: string
 }
 
@@ -73,13 +81,19 @@ export const FloatingSheet = forwardRef<HTMLDivElement, FloatingSheetProps>(({
   titleHidden,
   after,
   hideClose,
-  keepMainButton,
+  actions,
   closeLabel,
   className,
   open,
+  children,
   ...modal
 }, ref) => {
-  useSuppressBottomButtons(!!open && !keepMainButton)
+  useSuppressBottomButtons(!!open)
+  const scope = useBottomButtonsStore()
+  const scopedMain = useBottomSlot(scope, 'main')
+  const scopedSecondary = useBottomSlot(scope, 'secondary')
+  const primary = actions?.primary ?? toPillAction(scopedMain)
+  const secondary = actions?.secondary ?? toPillAction(scopedSecondary)
   return (
     <Modal
       ref={ref}
@@ -88,7 +102,14 @@ export const FloatingSheet = forwardRef<HTMLDivElement, FloatingSheetProps>(({
       className={cn('ds-floating-sheet', className)}
       overlayComponent={<FloatingSheetScrim />}
       header={<FloatingSheetHeader title={title} titleHidden={titleHidden} after={after} hideClose={hideClose} closeLabel={closeLabel} />}
-    />
+    >
+      <BottomButtonsScope store={scope}>{children}</BottomButtonsScope>
+      {(primary || secondary) && (
+        <div className="ds-floating-sheet__actions-bar" data-testid="sheet-actions">
+          <PillActions primary={primary} secondary={secondary} />
+        </div>
+      )}
+    </Modal>
   )
 })
 FloatingSheet.displayName = 'FloatingSheet'

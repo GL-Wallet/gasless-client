@@ -194,3 +194,84 @@ html:has(.ds-floating-sheet[data-state="open"]) [data-ambient] { filter: hue-rot
   .ds-floating-sheet { transition-duration: 0.2s !important; transition-timing-function: ease-out !important; }
   [data-ambient] { transition: none; }
 }
+
+/* ---- Welcome mesh (H) ---- */
+:root {
+  --gl-mesh-top: #ffffff;
+  --gl-mesh-cyan: #63c3fa;
+  --gl-mesh-mid: #3d8df7;
+  --gl-mesh-blue: #2b63f5;
+}
+.dark {
+  --gl-mesh-top: #050608;
+  --gl-mesh-cyan: #1d4fa8;
+  --gl-mesh-mid: #2456d6;
+  --gl-mesh-blue: #2459e8;
+}
+.gl-mesh { background: var(--gl-mesh-blue); }
+.gl-mesh__layer {
+  position: absolute;
+  inset: -12% -20%;
+  background:
+    radial-gradient(70% 38% at 18% 62%, rgb(120 90 255 / 0.18), transparent 70%),
+    radial-gradient(150% 92% at 50% 100%, var(--gl-mesh-blue) 0 48%, var(--gl-mesh-mid) 60%, var(--gl-mesh-cyan) 70%, var(--gl-mesh-top) 84%);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gl-mesh__layer { animation: gl-mesh-drift 26s ease-in-out infinite alternate; }
+}
+@keyframes gl-mesh-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-3%, -2.5%, 0) scale(1.05); }
+  100% { transform: translate3d(3%, 1.5%, 0) scale(1.02); }
+}
+/* Title: 42 regular, tight leading. Subtitle: 17, white 75%. Terms: 13, white 70%. */
+.gl-welcome-title { font-size: 42px !important; line-height: 46px !important; font-weight: 400 !important; letter-spacing: -0.02em; color: #fff; }
+.gl-welcome-sub { font-size: 17px !important; line-height: 22px !important; color: rgb(255 255 255 / 0.75) !important; }
+/* Hero actions: full width (inset 24), 56 pt pills, 12 apart. */
+.gl-hero-actions .gl-pill { height: 56px !important; min-height: 56px; border-radius: var(--r-pill) !important; }
+.gl-hero-actions .gl-pill--white { background: #fff !important; color: #000 !important; }
+.gl-hero-actions .gl-pill--white span { font-size: 17px; font-weight: 600; }
+.gl-hero-actions .gl-pill--hero-glass {
+  background: rgb(10 30 110 / 0.28) !important;
+  color: #fff !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15) !important;
+}
+.gl-hero-actions .gl-hero-link { height: 44px !important; min-height: 44px; color: #fff !important; }
+.gl-hero-actions .gl-hero-link span { font-size: 15px; }
+.gl-hero-actions .gl-hero-hint { color: rgb(255 255 255 / 0.7) !important; }
+
+/* Sheet action bar (owner: the sheet's action lives inside it, not the MainButton).
+   Pinned to the sheet bottom while the body scrolls; 56 pt pills 16 in from the sides. */
+.ds-floating-sheet__actions-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 16px 16px;
+  background: var(--tgui--bg_color, var(--ds-bg));
+}
+
+/* ---- CTA pills (owner: every button a full pill) and the page's BottomActions bar ---- */
+.ds-cta-pill { height: 56px !important; min-height: 56px; border-radius: var(--r-pill) !important; }
+.ds-cta-pill--tinted { background: color-mix(in srgb, var(--tgui--link_color, var(--ds-accent)) 14%, transparent) !important; color: var(--tgui--link_color, var(--ds-accent)) !important; }
+/* Disabled: a neutral grey pill with a hint label, never a faded accent. */
+.ds-cta-pill--off { background: var(--ds-fill-strong, var(--ds-surface)) !important; color: var(--tgui--hint_color, var(--ds-text-secondary)) !important; cursor: default; }
+.ds-bottom-actions {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  padding: 24px 16px calc(var(--ds-safe-bottom, 0px) + 12px);
+  /* A soft fade of the page colour behind the pills. */
+  background: linear-gradient(to top, var(--ds-bg) 0%, var(--ds-bg) 62%, color-mix(in srgb, var(--ds-bg) 0%, transparent) 100%);
+  transition: bottom 0.2s ease-out;
+}
+
+/* Owner: every button is a full pill or a circle. InlineButtons items are pills;
+   IconButton is a circle (TGUI ships 12 pt rectangles for both). */
+.tgui-c5545e0bc6105e48 { border-radius: var(--r-pill) !important; }
+.tgui-dda0e80fdf796ba5 { border-radius: 50% !important; }

@@ -126,7 +126,6 @@ export function SigningSheet({ open, onOpenChange, steps, onSign, signing, error
 
   return (
     <FloatingSheet
-      keepMainButton
       className="ds-aa !bg-ds-bg"
       open={open}
       onOpenChange={handleOpenChange}
@@ -144,6 +143,7 @@ export function SigningSheet({ open, onOpenChange, steps, onSign, signing, error
                 mode="filled"
                 size="l"
                 stretched
+                className="ds-cta-pill"
                 loading={signing}
                 disabled={signing}
                 onClick={() => {

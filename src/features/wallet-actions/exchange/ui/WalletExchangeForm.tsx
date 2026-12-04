@@ -128,14 +128,11 @@ export function WalletExchangeForm() {
     }
   }
 
-  // Native MainButton: "Continue" on the form; "Exchange 20 USDT" in the confirm
-  // sheet (the relabel starts the 700 ms cooldown in useMainButton).
-  // Hidden while the rate sheet is open: the sheet has its own "Got it".
-  const isNativeButton = useMainButton(rateOpen
+  // Bottom pill: "Review order" on the form. The confirm sheet carries its own
+  // "Exchange 20 USDT" pill (FloatingSheet actions); the rate sheet has "Got it".
+  const isNativeButton = useMainButton(rateOpen || confirmOpen
     ? null
-    : confirmOpen
-      ? { text: t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from }), onClick: handleSign, loading: isSigning }
-      : { text: t('exchange.button.review', 'Review order'), onClick: submit, enabled: canReview, loading: exchangeInfoQuery.isLoading && amount > 0 })
+    : { text: t('exchange.button.review', 'Review order'), onClick: submit, enabled: canReview, loading: exchangeInfoQuery.isLoading && amount > 0 })
 
   const swap = () => {
     if (DIRECTIONS.length < 2)
@@ -270,6 +267,7 @@ export function WalletExchangeForm() {
         open={confirmOpen}
         onOpenChange={open => !isSigning && setConfirmOpen(open)}
         title={t('exchange.confirm.title', 'Confirm exchange')}
+        actions={{ primary: { label: t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from }), onClick: () => void handleSign(), loading: isSigning, haptic: 'medium' } }}
       >
         <div className="flex flex-col px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2">
           <div className="flex flex-col items-center gap-3 pb-6 text-center">
@@ -295,11 +293,6 @@ export function WalletExchangeForm() {
           <Caption level="1" Component="p" className="mt-3 px-4 text-ds-text-secondary">
             {t('exchange.confirm.note', 'The final TRX amount can differ slightly if the rate moves before the exchange settles.')}
           </Caption>
-          {!isNativeButton && (
-            <Button className="mt-4" mode="filled" size="l" stretched loading={isSigning} onClick={handleSign}>
-              {t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from })}
-            </Button>
-          )}
         </div>
       </FloatingSheet>
     </form>

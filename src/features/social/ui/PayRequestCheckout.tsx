@@ -77,7 +77,6 @@ export function PaySheet() {
     return null
   return (
     <FloatingSheet
-      keepMainButton
       className="!bg-ds-bg"
       open={!!sheetId}
       // While the payment is being signed the sheet stays: closing it would hide the outcome.

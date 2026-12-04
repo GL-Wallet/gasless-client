@@ -1,81 +1,93 @@
-import { mainButton, secondaryButton, themeParams, useSignal } from '@tma.js/sdk-react'
-import { useEffect, useRef, useSyncExternalStore } from 'react'
-import { hapticImpact } from './haptics'
-import { safe } from './safe'
+import { createContext, createElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+
+/*
+ * Bottom actions (owner, Walt ref-01/07/15/19/29): the screen's CTAs are our own
+ * in-page pills, never Telegram's native MainButton/SecondaryButton (its shape is
+ * drawn by Telegram and cannot be a pill). This module keeps the old hook API as
+ * a thin adapter: useMainButton / useSecondaryButton register their params in a
+ * store, and <BottomActions /> (shared/ui/bottom-actions) draws them. Inside a
+ * FloatingSheet the hooks register in the sheet's own scope, so the sheet draws
+ * the action inside itself. The native buttons stay hidden (init.ts).
+ */
 
 export interface BottomButtonParams {
   text: string
   onClick: () => void
-  /** Default true. A disabled button ignores taps. */
+  /** Default true. A disabled button ignores taps (drawn as a neutral grey pill). */
   enabled?: boolean
-  /** Shows the native spinner and ignores taps. */
+  /** Shows the spinner inside the pill and ignores taps. */
   loading?: boolean
   /** Default true. */
   visible?: boolean
+  /** @deprecated Native-button only; ignored by the in-page pills. */
   shine?: boolean
-  /** SecondaryButton only: where it sits next to the MainButton. Telegram's default is 'left'. */
+  /** @deprecated Native-button only: the secondary pill always sits under the primary. */
   position?: 'left' | 'right' | 'top' | 'bottom'
   /** Tap haptic. Default 'light'; 'medium' for commits such as Confirm and send. */
   haptic?: 'light' | 'medium'
 }
 
-type Hex = `#${string}`
+export type BottomSlot = 'main' | 'secondary'
+type Entry = { owner: string, params: BottomButtonParams } | null
 
-function mix(a: Hex, b: Hex, amount: number): Hex {
-  const pa = [1, 3, 5].map(i => Number.parseInt(a.slice(i, i + 2), 16))
-  const pb = [1, 3, 5].map(i => Number.parseInt(b.slice(i, i + 2), 16))
-  return `#${pa.map((v, i) => Math.round(v + (pb[i] - v) * amount).toString(16).padStart(2, '0')).join('')}`
+/** One set of bottom actions: the page's, or one sheet's. */
+export class BottomButtonsStore {
+  private entries: Record<BottomSlot, Entry> = { main: null, secondary: null }
+  private listeners = new Set<() => void>()
+  subscribe = (l: () => void) => {
+    this.listeners.add(l)
+    return () => {
+      this.listeners.delete(l)
+    }
+  }
+
+  get = (slot: BottomSlot): BottomButtonParams | null => {
+    const e = this.entries[slot]
+    return e && e.params.visible !== false ? e.params : null
+  }
+
+  set(slot: BottomSlot, owner: string, params: BottomButtonParams | null) {
+    const cur = this.entries[slot]
+    if (!params) {
+      if (!cur || cur.owner !== owner)
+        return
+      this.entries = { ...this.entries, [slot]: null }
+    }
+    else {
+      this.entries = { ...this.entries, [slot]: { owner, params } }
+    }
+    this.listeners.forEach(l => l())
+  }
 }
 
-/**
- * The section surface as an RGB value (the native button needs a colour, not a
- * CSS variable): section_bg, else the --ds-surface fallback (text mixed 9% into
- * the page in dark, white in light). Never pure black on the grey page.
- */
-function surfaceColor(): Hex | undefined {
-  const section = themeParams.sectionBgColor() as Hex | undefined
-  if (section)
-    return section
-  const page = (themeParams.secondaryBgColor() ?? themeParams.bgColor()) as Hex | undefined
-  const text = themeParams.textColor() as Hex | undefined
-  if (!page || !text)
-    return undefined
-  return themeParams.isDark() ? mix(page, text, 0.09) : '#ffffff'
+export const pageBottomButtons = new BottomButtonsStore()
+const ScopeContext = createContext<BottomButtonsStore>(pageBottomButtons)
+
+/** Routes the bottom-button hooks of `children` into `store` (a sheet's own actions). */
+export function BottomButtonsScope({ store, children }: { store: BottomButtonsStore, children: React.ReactNode }) {
+  return createElement(ScopeContext.Provider, { value: store }, children)
 }
 
-/**
- * Colours per state (Walt ref-08, ref-16): enabled main = accent; disabled main =
- * the same filled accent button at about 40% (mixed into the bottom bar colour,
- * since the native button takes no opacity), so it still reads as the CTA;
- * secondary = accent label on the surface.
- */
-function buttonColors(which: 'mainButton' | 'secondaryButton', enabled: boolean, loading = false): { bgColor?: Hex, textColor?: Hex } {
-  const surface = surfaceColor()
-  if (which === 'secondaryButton')
-    return { bgColor: surface, textColor: (themeParams.linkColor() ?? themeParams.buttonColor()) as Hex | undefined }
-  // Disabled is a neutral grey fill with a hint label, never a dimmed accent (owner, Walt).
-  if (!enabled)
-    return { bgColor: surface, textColor: themeParams.hintColor() as Hex | undefined }
-  const bg = themeParams.buttonColor() as Hex | undefined
-  const text = themeParams.buttonTextColor() as Hex | undefined
-  // Pressed and working: the label dims to 60 % next to the spinner, so it reads as "busy".
-  return { bgColor: bg, textColor: loading && bg && text ? mix(text, bg, 0.4) : text }
+/** A per-sheet store, stable for the component's life. */
+export function useBottomButtonsStore(): BottomButtonsStore {
+  return useState(() => new BottomButtonsStore())[0]
 }
 
-type AnyBottomButton = typeof mainButton | typeof secondaryButton
+/** The params a store currently shows for a slot. */
+export function useBottomSlot(store: BottomButtonsStore, slot: BottomSlot): BottomButtonParams | null {
+  return useSyncExternalStore(store.subscribe, () => store.get(slot), () => null)
+}
 
 /*
- * Sheets step over the native bottom buttons (GLASS-AND-LIFE G.5): while a
- * FloatingSheet is open the screen's MainButton/SecondaryButton hide, and they
- * come back with the same params when it closes. A sheet whose own action IS
- * the MainButton (send review, signing) opts out with `keepMainButton`.
+ * Sheets step over the page's bottom actions (GLASS-AND-LIFE G.5): while a
+ * FloatingSheet is open the page bar hides, and it comes back unchanged.
  */
 let suppressors = 0
 const suppressListeners = new Set<() => void>()
 function emitSuppress() {
   suppressListeners.forEach(l => l())
 }
-/** Hides the bottom buttons while `active`. Returns nothing; restores on cleanup. */
+/** Hides the page's bottom actions while `active`. */
 export function useSuppressBottomButtons(active: boolean): void {
   useEffect(() => {
     if (!active)
@@ -88,120 +100,57 @@ export function useSuppressBottomButtons(active: boolean): void {
     }
   }, [active])
 }
-function useBottomButtonsSuppressed(): boolean {
+export function useBottomButtonsSuppressed(): boolean {
   return useSyncExternalStore(
     (l) => {
       suppressListeners.add(l)
-      return () => suppressListeners.delete(l)
+      return () => {
+        suppressListeners.delete(l)
+      }
     },
     () => suppressors > 0,
     () => false,
   )
 }
 
-/**
- * Taps this soon after the button changed its label are ignored. "Send" and
- * "Sign" are the same native button in the same place: without this, a quick
- * double tap on Send would sign before the user saw the confirm drawer.
- */
-const RELABEL_COOLDOWN_MS = 400
-
-/**
- * Drives one native bottom button (MainButton or SecondaryButton) from a screen.
- *
- * Returns true when the native button is in use. Screens hide their in-page
- * button in that case, and keep it as the fallback otherwise (old clients,
- * SecondaryButton before Bot API 7.10, plain browser without the dev mock).
- *
- * Pass `null` to hide the button. The button is hidden when the screen unmounts.
- * Only one screen at a time should drive each button.
- */
-function useBottomButton(button: AnyBottomButton, label: 'mainButton' | 'secondaryButton', params: BottomButtonParams | null): boolean {
-  const isMounted = useSignal(button.isMounted)
+function useBottomButton(slot: BottomSlot, params: BottomButtonParams | null): boolean {
+  const store = useContext(ScopeContext)
+  const owner = useId()
   const latest = useRef(params)
   latest.current = params
-  const relabeledAt = useRef(0)
 
-  useEffect(() => {
-    if (!isMounted)
-      return
-    const listener = () => {
-      const p = latest.current
-      if (!p || p.loading || p.enabled === false || p.visible === false)
-        return
-      if (Date.now() - relabeledAt.current < RELABEL_COOLDOWN_MS)
-        return
-      hapticImpact(p.haptic ?? 'light')
-      p.onClick()
-    }
-    const off = safe(`${label} onClick`, () => button.onClick(listener))
-    return () => {
-      off?.()
-    }
-  }, [button, isMounted, label])
-
-  const suppressed = useBottomButtonsSuppressed()
   const text = params?.text
-  const visible = !!params && params.visible !== false && !suppressed
+  const visible = !!params && params.visible !== false
   const enabled = params?.enabled !== false
   const loading = !!params?.loading
-  const shine = !!params?.shine
-  const position = params?.position
+  const haptic = params?.haptic
 
-  // Cooldown only when the label CHANGES on a mounted button (e.g. Send -> Sign), so a tap meant
-  // for the old label can't trigger the new action. The first label on screen open is tappable at once.
-  const prevText = useRef(text)
-  useEffect(() => {
-    if (prevText.current !== undefined && prevText.current !== text)
-      relabeledAt.current = Date.now()
-    prevText.current = text
-  }, [text])
+  useLayoutEffect(() => {
+    store.set(slot, owner, visible
+      ? { text: text ?? '', enabled, loading, haptic, onClick: () => latest.current?.onClick() }
+      : null)
+  }, [store, slot, owner, visible, text, enabled, loading, haptic])
 
-  const isDark = useSignal(themeParams.isDark)
-  useEffect(() => {
-    if (!isMounted)
-      return
-    const colors = buttonColors(label, enabled || loading, loading)
-    safe(`${label} setParams`, () => button.setParams({
-      text: text || ' ',
-      isVisible: visible,
-      // Keep the spinner readable: a loading button stays "active" so the
-      // client does not grey it out, while taps are ignored above.
-      isEnabled: enabled || loading,
-      isLoaderVisible: loading,
-      hasShineEffect: shine,
-      // Always sent: a position set by one screen must not stick to the next.
-      ...(button === secondaryButton ? { position: position ?? 'left' } : {}),
-      ...(colors.bgColor && { bgColor: colors.bgColor }),
-      ...(colors.textColor && { textColor: colors.textColor }),
-    }))
-  }, [button, isMounted, label, text, visible, enabled, loading, shine, position, isDark])
+  useLayoutEffect(() => () => store.set(slot, owner, null), [store, slot, owner])
 
-  useEffect(() => () => {
-    safe(`${label} hide`, () => button.setParams({ isVisible: false, isLoaderVisible: false }))
-  }, [button, label])
-
-  return isMounted
+  // Always "in use": screens hide their legacy in-page fallback buttons.
+  return true
 }
 
-/** The primary action of a screen, as Telegram's MainButton (BottomButton). */
+/** The primary action of a screen, drawn as the 56 pt pill of <BottomActions />. */
 export function useMainButton(params: BottomButtonParams | null): boolean {
-  return useBottomButton(mainButton, 'mainButton', params)
+  return useBottomButton('main', params)
 }
 
-/** A secondary action next to the MainButton (Bot API 7.10+). */
+/** A secondary action, the tinted pill under the primary. */
 export function useSecondaryButton(params: BottomButtonParams | null): boolean {
-  return useBottomButton(secondaryButton, 'secondaryButton', params)
+  return useBottomButton('secondary', params)
 }
 
-/**
- * True while Telegram's MainButton or SecondaryButton is on screen. The tab bar
- * hides then, so it never sits on top of the native bottom bar.
- */
+/** True while the page's bottom actions are on screen. The tab bar hides then. */
 export function useBottomButtonsVisible(): boolean {
-  const mainMounted = useSignal(mainButton.isMounted)
-  const secondaryMounted = useSignal(secondaryButton.isMounted)
-  const mainVisible = useSignal(mainButton.isVisible)
-  const secondaryVisible = useSignal(secondaryButton.isVisible)
-  return (mainMounted && mainVisible) || (secondaryMounted && secondaryVisible)
+  const main = useBottomSlot(pageBottomButtons, 'main')
+  const secondary = useBottomSlot(pageBottomButtons, 'secondary')
+  const suppressed = useBottomButtonsSuppressed()
+  return !suppressed && (!!main || !!secondary)
 }
