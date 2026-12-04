@@ -10,7 +10,7 @@ test('U1: a later launch shows the cached balance at once (with "Updating…" wh
   await enterPin(page)
   await expect(page.getByText('1,250.75 USDT')).toBeVisible()
   // Reload without reset: the stored balance renders before the refresh lands.
-  await page.goto('/?scenario=funded&theme=light&panel=0')
+  await page.goto('/?scenario=funded&theme=light&panel=0&platform=ios')
   await enterPin(page)
   await expect(page.getByText('1,250.75 USDT')).toBeVisible({ timeout: 2000 })
   expect(readFileSync('src/widgets/wallet-home/ui/WalletHome.tsx', 'utf8')).toContain('wallet.balance.updating')
@@ -29,7 +29,7 @@ test('U5: analytics load lazily; the app renders when they are blocked', async (
   for (const f of ['src/app/main.tsx', 'src/app/App.tsx'])
     expect(staticAnalytics.test(readFileSync(f, 'utf8')), `${f} imports analytics statically`).toBe(false)
   await page.route(/analytics|posthog/i, route => route.abort('blockedbyclient'))
-  await page.goto('/?scenario=funded&theme=light&panel=0&reset=1')
+  await page.goto('/?scenario=funded&theme=light&panel=0&reset=1&platform=ios')
   await expect(page.getByText(/passcode/i).first()).toBeVisible()
 })
 
@@ -91,7 +91,7 @@ test('Appearance: Light overrides a dark Telegram theme and survives a reload', 
   await expect(page.locator('html')).toHaveClass(/\blight\b/)
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--tg-theme-secondary-bg-color').trim())).toBe('#efeff4')
   // Same Telegram theme (dark), no reset: the stored choice wins.
-  await page.goto('/?scenario=funded&theme=dark&panel=0')
+  await page.goto('/?scenario=funded&theme=dark&panel=0&platform=ios')
   await expect(page.locator('html')).toHaveClass(/\blight\b/)
   await enterPin(page)
   await expect(page.locator('html')).toHaveClass(/\blight\b/)

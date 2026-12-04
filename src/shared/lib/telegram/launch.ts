@@ -97,6 +97,14 @@ export function getPlatform(): string {
   return getRawLaunchParams()?.get('tgWebAppPlatform') ?? 'unknown'
 }
 
+/** Telegram clients that run with a physical keyboard (launch param, not a width guess). */
+export const DESKTOP_PLATFORMS = ['tdesktop', 'macos', 'weba', 'webk', 'web', 'unigram'] as const
+
+/** True on Telegram Desktop, macOS and Web: amount and PIN screens hide the on-screen keypad. */
+export function isDesktopPlatform(platform: string = getPlatform()): boolean {
+  return (DESKTOP_PLATFORMS as readonly string[]).includes(platform)
+}
+
 export function getVersion(): string {
   return getRawLaunchParams()?.get('tgWebAppVersion') ?? '0.0'
 }

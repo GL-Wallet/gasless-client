@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { hapticImpact, hapticNotify } from '@/shared/lib/telegram'
+import { hapticImpact, hapticNotify, isDesktopPlatform } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Delete } from 'lucide-react'
 import { useCallback, useEffect, useRef } from 'react'
@@ -48,6 +48,20 @@ export interface KeypadProps {
   className?: string
   /** Inline style of the panel (e.g. the safe-area bottom padding). */
   style?: CSSProperties
+  /** Hardware Enter: the screen's primary action (desktop). */
+  onEnter?: () => void
+  /** Hardware Escape: back (desktop). Ignored while a dialog covers the pad. */
+  onEscape?: () => void
+  /**
+   * Hide the on-screen pad (default: on Telegram Desktop/macOS/Web, where the
+   * physical keyboard types into the same model; pass `captureKeyboard`).
+   */
+  hidden?: boolean
+}
+
+/** True when keypads are hidden by default on this client (desktop platforms). */
+export function keypadHiddenByDefault(): boolean {
+  return isDesktopPlatform()
 }
 
 const DIGITS: KeypadDigit[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
@@ -92,10 +106,15 @@ export function Keypad({
   backspaceLabel,
   className,
   style,
+  onEnter,
+  onEscape,
+  hidden = keypadHiddenByDefault(),
 }: KeypadProps) {
   const { t } = useTranslation()
   const latest = useRef(onKey)
   latest.current = onKey
+  const actions = useRef({ onEnter, onEscape })
+  actions.current = { onEnter, onEscape }
 
   const press = useCallback((key: KeypadKey) => {
     if (disabled)
@@ -149,6 +168,17 @@ export function Keypad({
         e.preventDefault()
         return
       }
+      // Enter = the primary action, Escape = back; a focused button keeps its own Enter.
+      if (e.key === 'Enter' && actions.current.onEnter && !target?.closest('button, a')) {
+        e.preventDefault()
+        actions.current.onEnter()
+        return
+      }
+      if (e.key === 'Escape' && actions.current.onEscape) {
+        e.preventDefault()
+        actions.current.onEscape()
+        return
+      }
       const key = keypadKeyFromKeyboard(e, !!decimal)
       // A held digit is swallowed, not typed again.
       if (key)
@@ -161,6 +191,10 @@ export function Keypad({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [captureKeyboard, decimal, disabled, press])
 
+  // Desktop: no on-screen pad; an empty anchor keeps the dialog check working.
+  if (hidden)
+    return <div ref={rootRef} hidden data-keypad-hidden />
+
   const isPin = variant === 'pin'
   const base = cn(
     'flex select-none flex-col items-center justify-center font-normal leading-none text-ds-text outline-none [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40',
@@ -168,7 +202,7 @@ export function Keypad({
     // the page, lit at once on touch and fading back over 250 ms. 'pad': amount tiles.
     // 'pad': iOS keyboard geometry (Walt ref-08): keys with an 8 pt radius one
     // step lighter than the panel; press state is instant.
-    isPin ? 'size-[76px] justify-self-center rounded-full text-[36px] transition-colors duration-[250ms] ease-out active:duration-0' : 'h-[clamp(46px,6.4svh,54px)] rounded-[12px] text-keypad-digit transition-[transform,background-color] duration-150 ease-out active:scale-[0.96] active:duration-0 motion-reduce:active:scale-100',
+    isPin ? 'size-[76px] justify-self-center rounded-full text-[36px] transition-colors duration-[250ms] ease-out active:duration-0' : 'h-[clamp(38px,6.4svh,54px)] rounded-[12px] text-keypad-digit transition-[transform,background-color] duration-150 ease-out active:scale-[0.96] active:duration-0 motion-reduce:active:scale-100',
   )
   const digitCls = cn(base, 'tabular', isPin ? 'bg-ds-key active:bg-ds-key-pressed' : 'bg-ds-keypad-key active:bg-ds-keypad-key-pressed')
   const bare = cn(base, isPin ? 'active:bg-ds-fill' : 'active:bg-ds-keypad-key')

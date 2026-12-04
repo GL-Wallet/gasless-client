@@ -1298,7 +1298,8 @@
     "label": "Цифрова клавіатура",
     "backspace": "Видалити",
     "decimal": "Десятковий роздільник",
-    "dots": "Введено цифр: {{filled}} з {{length}}"
+    "dots": "Введено цифр: {{filled}} з {{length}}",
+    "typeAmount": "Введіть суму"
   },
   "send": {
     "amount": "Сума",

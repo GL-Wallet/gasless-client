@@ -1292,7 +1292,8 @@
     "label": "Number pad",
     "backspace": "Delete",
     "decimal": "Decimal separator",
-    "dots": "{{filled}} of {{length}} digits entered"
+    "dots": "{{filled}} of {{length}} digits entered",
+    "typeAmount": "Type the amount"
   },
   "send": {
     "amount": "Amount",
