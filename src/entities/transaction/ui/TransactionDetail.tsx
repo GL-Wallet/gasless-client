@@ -1,5 +1,5 @@
 import type { TransactionItem } from '@/entities/transaction'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { fetchTransactionStatus, formatDate, getTransactionLink, getTronscanLink } from '@/entities/transaction'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { hapticNotify, openExternalLink, shareURL } from '@/shared/lib/telegram'
@@ -10,26 +10,38 @@ import { ButtonCell, Caption, Cell, LargeTitle, Section, Skeleton, Subheadline, 
 import { Check, Copy, ExternalLink, Share } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-const DATE_TIME: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+const DATE_TIME: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }
+
+/** Walt list row: 44 pt, the label on the left (15 hint), the value right-aligned (15). */
+function InfoCell({ label, children, ...rest }: { label: string, children: ReactNode } & Omit<ComponentProps<typeof Cell>, 'children'>) {
+  return (
+    <Cell
+      className="w-full !min-h-11 text-left"
+      after={<Subheadline level="1" className="tabular flex items-center gap-2 text-ds-text">{children}</Subheadline>}
+      {...rest}
+    >
+      <Subheadline level="1" className="text-ds-text-secondary">{label}</Subheadline>
+    </Cell>
+  )
+}
 
 function CopyCell({ label, value, display }: { label: string, value: string, display?: string }) {
   const { t } = useTranslation()
   const { copy, isCopied } = useCopyToClipboard()
   return (
-    <Cell
+    <InfoCell
       Component="button"
       type="button"
-      className="w-full text-left"
-      subhead={label}
-      after={isCopied ? <Check className="size-5 text-ds-success" aria-hidden /> : <Copy className="size-5 text-ds-text-secondary" aria-hidden />}
+      label={label}
       aria-label={`${label}: ${value}. ${t('shared.copyToClipbard', 'Copy')}`}
       onClick={() => {
         copy(value, 2000)
         hapticNotify('success')
       }}
     >
-      <span className="tabular">{display ?? value}</span>
-    </Cell>
+      {display ?? value}
+      {isCopied ? <Check className="size-[18px] text-ds-success" aria-hidden /> : <Copy className="size-[18px] text-ds-text-secondary" aria-hidden />}
+    </InfoCell>
   )
 }
 
@@ -70,17 +82,18 @@ export function TransactionDetail({ tx, sent, title, avatar }: { tx: Transaction
 
   return (
     <div className="flex flex-col gap-5 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] [&_section]:!m-0">
-      <div className="flex flex-col items-center gap-1 pt-1 text-center">
-        <div className="mb-2 [&>*]:!size-16">{avatar}</div>
-        <Subheadline level="1" className="text-ds-text-secondary">
+      {/* Hero: 72 avatar, 12 to the line, the 34 bold amount, the 13 date 4 under it. */}
+      <div className="flex flex-col items-center pt-2 text-center">
+        {avatar}
+        <Subheadline level="1" className="mt-3 text-ds-text-secondary">
           {sent ? t('activity.detail.sentTo', { defaultValue: 'Sent to {{name}}', name: title }) : t('activity.detail.from', { defaultValue: 'Received from {{name}}', name: title })}
         </Subheadline>
-        <LargeTitle weight="1" className={cn('tabular text-ds-text', !sent && 'text-ds-success')}>{amount}</LargeTitle>
-        <Caption level="1" className="tabular text-ds-text-secondary">{when}</Caption>
+        <LargeTitle weight="1" className={cn('walt-amount walt-amount--m', !sent && '!text-ds-success')}>{amount}</LargeTitle>
+        <Caption level="1" className="mt-1 tabular text-ds-text-secondary">{when}</Caption>
       </div>
 
       <Section header={<Section.Header className="[&_*]:!normal-case">{t('transaction.status', 'Status')}</Section.Header>}>
-        <div className={cn('[&>*]:!gap-5 [&>*]:!px-5 [&>*]:!py-4', failed && '[&_li:last-child_h6]:!text-ds-danger')}>
+        <div className={cn('walt-timeline [&>*]:!gap-5 [&>*]:!px-4 [&>*]:!py-4', failed && '[&_li:last-child_h6]:!text-ds-danger')}>
           {status.isLoading
             ? (
                 <Skeleton visible className="m-4 overflow-hidden rounded-md">
@@ -97,7 +110,7 @@ export function TransactionDetail({ tx, sent, title, avatar }: { tx: Transaction
       </Section>
 
       <Section header={<Section.Header className="[&_*]:!normal-case">{t('activity.detail.details', 'Details')}</Section.Header>}>
-        <Cell subhead={t('activity.detail.network', 'Network')}>{t('activity.detail.networkValue', { defaultValue: 'TRON ({{standard}})', standard: tx.token === 'TRX' ? 'TRX' : 'TRC-20' })}</Cell>
+        <InfoCell label={t('activity.detail.network', 'Network')}>{t('activity.detail.networkValue', { defaultValue: 'TRON ({{standard}})', standard: tx.token === 'TRX' ? 'TRX' : 'TRC-20' })}</InfoCell>
         <CopyCell label={sent ? t('transaction.receiver', 'Receiver') : t('transaction.sender', 'Sender')} value={sent ? tx.to : tx.from} display={truncateString(sent ? tx.to : tx.from, 10)} />
         <CopyCell label={t('activity.detail.hash', 'Transaction hash')} value={tx.txid} display={truncateString(tx.txid, 10)} />
       </Section>
