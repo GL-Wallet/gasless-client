@@ -157,6 +157,8 @@ export function useActivity(walletAddress: string) {
     items,
     isLoading: streams.some(s => s.isLoading),
     isError: streams.every(s => s.isError),
+    /** One stream (USDT or TRX) failed on its first page: the list is incomplete. */
+    isPartialError: streams.some(s => s.isError && !s.data),
     hasNextPage: streams.some(s => s.hasNextPage),
     isFetchingNextPage: streams.some(s => s.isFetchingNextPage),
     /** The last "next page" call failed: show a Retry row, never retry in a loop. */

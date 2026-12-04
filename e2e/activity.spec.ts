@@ -58,7 +58,7 @@ test('the filter bar sticks to the top and the title collapses into it', async (
   await expect(bar.getByText('Sent', { exact: true })).toBeInViewport()
 })
 
-test('detail sheet: outcome unknown is never "Failed"; Send again and Share receipt live in the sheet', async ({ page }) => {
+test('detail sheet: outcome unknown is never "Failed"; Send again lives in the sheet, no receipt until confirmed', async ({ page }) => {
   await openActivity(page, 'outcome-unknown')
   await page.getByTestId('activity-list').getByRole('button', { name: /^Sent/ }).first().click()
   const sheet = page.getByRole('dialog')
@@ -66,7 +66,8 @@ test('detail sheet: outcome unknown is never "Failed"; Send again and Share rece
   await expect(sheet.locator('[data-tx-state="pending"]')).toBeVisible()
   await expect(sheet.getByText(/failed/i)).toHaveCount(0)
   await expect(sheet.getByTestId('sheet-actions').getByRole('button', { name: 'Send again' })).toBeVisible()
-  await expect(sheet.getByTestId('sheet-actions').getByRole('button', { name: 'Share receipt' })).toBeVisible()
+  // "I sent …" is only shared for a confirmed transfer.
+  await expect(sheet.getByRole('button', { name: 'Share receipt' })).toHaveCount(0)
 })
 
 test('the scroll position survives leaving the tab and coming back', async ({ page }) => {

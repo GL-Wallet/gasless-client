@@ -6,7 +6,7 @@ import { hapticNotify, openExternalLink } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { InsetSection } from '@/shared/ui/walt'
 import NumberFlow from '@number-flow/react'
-import { Caption, Cell, Skeleton, Subheadline, Text, Timeline } from '@telegram-apps/telegram-ui'
+import { Caption, Cell, Skeleton, Subheadline, Timeline } from '@telegram-apps/telegram-ui'
 import { Check, Copy, ExternalLink } from 'lucide-react'
 import { m } from 'motion/react'
 import { useEffect, useState } from 'react'
@@ -32,7 +32,7 @@ export function txState(receipt: { data?: OnChainReceipt, isError: boolean, isLo
 }
 
 /** The status pill (WALT-SYSTEM 12): pending accent with a pulse, failed red, confirmed green, unknown grey. */
-export function TxStatusChip({ state, className }: { state: TxState, className?: string }) {
+export function TxStatusChip({ state, className, pulse = true }: { state: TxState, className?: string, pulse?: boolean }) {
   const { t } = useTranslation()
   const label = {
     pending: t('transaction.state.pending', 'Pending'),
@@ -54,7 +54,7 @@ export function TxStatusChip({ state, className }: { state: TxState, className?:
         className,
       )}
     >
-      {state === 'pending' && <span aria-hidden className="walt-pulse" />}
+      {state === 'pending' && pulse && <span aria-hidden className="walt-pulse" />}
       {label}
     </Caption>
   )
@@ -140,7 +140,8 @@ export interface TxDetailProps {
  */
 export function TxDetail({ tx, sent, isExchange, title, contactName, avatar, usd }: TxDetailProps) {
   const { t, i18n } = useTranslation()
-  const receipt = useTransactionReceipt(tx.txid)
+  // A transfer that never lands stops polling after half an hour (the copy already says: check Tronscan).
+  const receipt = useTransactionReceipt(tx.txid, { pollUntil: tx.timestamp + 3 * SLOW_PENDING_MS })
   const state = txState(receipt)
   const when = formatDate(new Date(tx.timestamp), DATE_TIME, i18n.language)
   const slow = Date.now() - tx.timestamp > SLOW_PENDING_MS
@@ -156,7 +157,7 @@ export function TxDetail({ tx, sent, isExchange, title, contactName, avatar, usd
       : [t('activity.detail.waiting', 'Waiting for confirmation'), t('activity.detail.waitingText', 'Usually under a minute.')],
   } as const
   const [finalHeader, finalText] = state ? final[state] : final.pending
-  const fee = receipt.data?.feeSun && sent ? `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(receipt.data.feeSun / 1e6)} TRX` : undefined
+  const fee = receipt.data?.feeSun && sent ? `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(receipt.data.feeSun / 1e6)} TRX` : undefined
 
   return (
     <div className="flex flex-col gap-5 px-4 pb-4 [&_section]:!m-0">
@@ -206,7 +207,7 @@ export function TxDetail({ tx, sent, isExchange, title, contactName, avatar, usd
           after={<ExternalLink className="size-[18px] text-ds-link" aria-hidden />}
           onClick={() => openExternalLink(getTronscanLink(tx.txid))}
         >
-          <Text className="text-ds-link">{t('activity.detail.tronscan', 'View on Tronscan')}</Text>
+          <Subheadline level="1" className="text-ds-link">{t('activity.detail.tronscan', 'View on Tronscan')}</Subheadline>
         </Cell>
       </InsetSection>
     </div>

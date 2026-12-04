@@ -10,13 +10,13 @@ const POLL_MS = 5_000
  * is pending and stops at the first final answer. `enabled: false` skips it
  * (old rows are final; only fresh rows ask).
  */
-export function useTransactionReceipt(txid: string, { enabled = true }: { enabled?: boolean } = {}) {
+export function useTransactionReceipt(txid: string, { enabled = true, pollUntil }: { enabled?: boolean, /** Stop polling after this time (ms epoch). */ pollUntil?: number } = {}) {
   return useQuery({
     queryKey: ['tx-receipt', txid],
     queryFn: ({ signal }) => fetchTransactionReceipt(txid, signal),
     enabled,
     staleTime: 30_000,
     retry: retryReads(1),
-    refetchInterval: q => (q.state.data?.status === 'pending' ? POLL_MS : false),
+    refetchInterval: q => (q.state.data?.status === 'pending' && (pollUntil === undefined || Date.now() < pollUntil) ? POLL_MS : false),
   })
 }

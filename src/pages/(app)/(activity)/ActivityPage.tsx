@@ -153,13 +153,18 @@ function MonthSummary({ items, address, exchangeAddress, partial }: { items: Tra
       <Caption level="1" className="truncate text-ds-text-secondary">{label}</Caption>
       <Text weight="2" className={cn('tabular', tone)}>
         <HiddenAmount>
-          <NumberFlow
-            value={known ? value : 0}
-            locales={i18n.language}
-            prefix={`${sign}$`}
-            suffix={partial ? '+' : undefined}
-            format={{ maximumFractionDigits: value >= 1000 ? 0 : 2, minimumFractionDigits: 0 }}
-          />
+          {/* A missing price is never shown as $0. */}
+          {!known
+            ? '—'
+            : (
+                <NumberFlow
+                  value={value}
+                  locales={i18n.language}
+                  prefix={`${sign}$`}
+                  suffix={partial ? '+' : undefined}
+                  format={{ maximumFractionDigits: value >= 1000 ? 0 : 2, minimumFractionDigits: 0 }}
+                />
+              )}
         </HiddenAmount>
       </Text>
     </div>
@@ -203,6 +208,7 @@ function useStickyBar() {
       root.removeEventListener('scroll', onScroll)
       size.disconnect()
       cancelAnimationFrame(frame)
+      document.documentElement.style.removeProperty('--act-bar-h')
     }
   }, [])
   return { ref, stuck }
@@ -266,7 +272,9 @@ export function ActivityPage() {
   const groups = useMemo(() => groupByDay(items ?? []), [items])
   const bar = useStickyBar()
 
-  const canLoad = !!activity.hasNextPage && !activity.isFetchingNextPage && !activity.isFetchNextPageError && !activity.isLoading
+  // Auto-load only while the list shows rows: a filter or search with no match asks first,
+  // so one typed letter never downloads the whole history.
+  const canLoad = !!activity.hasNextPage && !activity.isFetchingNextPage && !activity.isFetchNextPageError && !activity.isLoading && groups.length > 0
   const sentinel = useLoadMoreSentinel({ enabled: canLoad, onLoad: activity.fetchNextPage, deps: [activity.items?.length, filter, token, q] })
 
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime()
@@ -299,14 +307,14 @@ export function ActivityPage() {
       </InsetSection>
     )
   }
-  else if (activity.isFetchNextPageError) {
+  else if (activity.isFetchNextPageError || (activity.isPartialError && !activity.isLoading && !!activity.items?.length)) {
     tail = (
       <InsetSection>
         <Cell
           data-testid="activity-load-error"
           multiline
           subtitle={t('activity.loadMoreErrorText', 'Your funds are safe. Check your connection.')}
-          after={<Button mode="bezeled" size="s" className="!rounded-pill" onClick={() => activity.fetchNextPage()}>{t('shared.error.retry', 'Try again')}</Button>}
+          after={<Button mode="bezeled" size="s" className="!rounded-pill" onClick={() => (activity.isFetchNextPageError ? activity.fetchNextPage() : activity.refetch())}>{t('shared.error.retry', 'Try again')}</Button>}
         >
           {t('activity.loadMoreError', 'Couldn\'t load more')}
         </Cell>
@@ -317,7 +325,7 @@ export function ActivityPage() {
     tail = (
       <div className="flex flex-col items-center gap-1 pb-2 pt-1 text-center" data-testid="activity-end">
         <Sticker name={STICKER_FOR.activityEnd} size={40} loop="once" />
-        <Subheadline level="2" className="text-ds-text-secondary">{t('activity.end', 'That\'s all. Every transfer since your first one.')}</Subheadline>
+        <Subheadline level="1" className="text-ds-text-secondary">{t('activity.end', 'That\'s all. Every transfer since your first one.')}</Subheadline>
       </div>
     )
   }
@@ -345,26 +353,28 @@ export function ActivityPage() {
       </InsetSection>
     )
   }
-  else if (!groups.length && !activity.hasNextPage) {
+  else if (!groups.length) {
     body = (
       <InsetSection>
         <HistoryEmpty
           title={q ? t('activity.searchEmptyTitle', 'No matches') : t('activity.filteredEmptyTitle', 'Nothing here yet')}
-          text={q ? t('activity.searchEmptyText', 'Try a name, an address, an amount or a hash.') : t('activity.filteredEmptyText', 'No transactions of this kind yet.')}
-          action={(
-            <Button
-              mode="plain"
-              size="l"
-              stretched
-              onClick={() => {
-                setFilter('all')
-                setToken(null)
-                setQuery('')
-              }}
-            >
-              {t('activity.showAll', 'Show all')}
-            </Button>
-          )}
+          text={activity.hasNextPage ? t('activity.filteredEmptyMore', 'No matches in recent activity. Load older transactions to look further.') : q ? t('activity.searchEmptyText', 'Try a name, an address, an amount or a hash.') : t('activity.filteredEmptyText', 'No transactions of this kind yet.')}
+          action={activity.hasNextPage
+            ? <Button mode="bezeled" size="l" stretched className="ds-cta-pill" loading={activity.isFetchingNextPage} onClick={() => activity.fetchNextPage()}>{t('activity.showMore', 'Show older')}</Button>
+            : (
+                <Button
+                  mode="plain"
+                  size="l"
+                  stretched
+                  onClick={() => {
+                    setFilter('all')
+                    setToken(null)
+                    setQuery('')
+                  }}
+                >
+                  {t('activity.showAll', 'Show all')}
+                </Button>
+              )}
         />
       </InsetSection>
     )

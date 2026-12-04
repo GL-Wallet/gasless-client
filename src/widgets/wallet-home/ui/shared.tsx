@@ -142,7 +142,7 @@ const LIVE_ROW_MS = 15 * 60_000
 export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly, live }: { tx: TransactionItem, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void, timeOnly?: boolean, live?: boolean }) {
   const { t, i18n } = useTranslation()
   const fresh = !!live && Date.now() - tx.timestamp < LIVE_ROW_MS
-  const receipt = useTransactionReceipt(tx.txid, { enabled: fresh })
+  const receipt = useTransactionReceipt(tx.txid, { enabled: fresh, pollUntil: tx.timestamp + LIVE_ROW_MS })
   const state = fresh ? txState(receipt) : undefined
   // Only pending and failed earn a pill; unknown keeps the dollar line (never "Failed").
   const pill = state === 'pending' || state === 'failed' ? state : undefined
@@ -179,7 +179,7 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly, liv
         <span className="flex shrink-0 flex-col items-end gap-0.5 whitespace-nowrap">
           <Text weight="2" className={cn('tabular !leading-5', sent ? '!text-ds-text' : '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
           {pill
-            ? <TxStatusChip state={pill} className="!leading-4" />
+            ? <TxStatusChip state={pill} pulse={false} className="!leading-4" />
             : usd !== undefined && <Caption level="1" weight="3" className="tabular !leading-4 !text-ds-text-secondary"><HiddenAmount>{usd}</HiddenAmount></Caption>}
         </span>
       )}
@@ -386,6 +386,9 @@ export function TxDetailSheet({ tx, onClose, walletAddress, exchangeAddress }: {
   const [shown, setShown] = useState(tx)
   if (tx && tx !== shown)
     setShown(tx)
+  // Same cache as the sheet body: the share receipt waits for a confirmed transfer.
+  const receipt = useTransactionReceipt(shown?.txid ?? '', { enabled: !!shown })
+  const state = receipt.data?.status
   let detail: ReactNode = null
   let actions: { primary?: SheetAction | null, secondary?: SheetAction | null } | undefined
   if (shown) {
@@ -402,16 +405,19 @@ export function TxDetailSheet({ tx, onClose, walletAddress, exchangeAddress }: {
         sent ? t('activity.detail.shareSent', { defaultValue: 'I sent {{amount}} on TRON', amount: amountText }) : t('activity.detail.shareReceived', { defaultValue: 'I received {{amount}} on TRON', amount: amountText }),
       ),
     }
+    const againLabel = state === 'failed' ? t('shared.error.retry', 'Try again') : t('activity.detail.sendAgain', 'Send again')
     const again: SheetAction | null = isExchange
       ? { label: t('activity.detail.exchangeAgain', 'Exchange again'), onClick: () => navigateForward(ROUTES.WALLET_EXCHANGE) }
       : sent
         ? {
-            label: t('activity.detail.sendAgain', 'Send again'),
+            label: againLabel,
             // The same recipient and amount, as an editable draft: nothing is signed from here.
             onClick: () => navigateForward(sendPath({ token: shown.token as 'USDT' | 'TRX', to: shown.to, label: contact?.name, amount: shown.amount.toFixed(6).replace(/\.?0+$/, '') })),
           }
         : null
-    actions = again ? { primary: again, secondary: { ...share } } : { primary: share }
+    // A receipt only for a confirmed transfer: never "I sent" for a failed or still open one.
+    const receiptAction = state === 'confirmed' ? share : null
+    actions = again ? { primary: again, secondary: receiptAction } : { primary: receiptAction }
     detail = (
       <TxDetail
         tx={shown}

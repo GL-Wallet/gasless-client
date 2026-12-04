@@ -18,7 +18,7 @@ import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { ActionPill, ActionRound, InsetSection } from '@/shared/ui/walt'
-import { Caption, Link, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
+import { Button, Cell, Link, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { ArrowLeftRight, ExternalLink } from 'lucide-react'
 import { m } from 'motion/react'
 import { useState } from 'react'
@@ -51,6 +51,17 @@ function MiniHistory({ token }: { token: AVAILABLE_TOKENS }) {
   let body: ReactNode
   if (recent.isLoading) {
     body = <HistorySkeleton rows={3} />
+  }
+  else if (recent.isError && !items?.length) {
+    body = (
+      <Cell
+        multiline
+        subtitle={t('activity.loadMoreErrorText', 'Your funds are safe. Check your connection.')}
+        after={<Button mode="bezeled" size="s" className="!rounded-pill" onClick={() => void recent.refetch()}>{t('shared.error.retry', 'Try again')}</Button>}
+      >
+        {t('wallet.history.errorTitle', 'History is unavailable')}
+      </Cell>
+    )
   }
   else if (!items?.length) {
     body = (
@@ -142,9 +153,9 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
         <CoinIcon token={token} size={56} />
         <Rise i={0} className="mt-3 flex items-center gap-2">
           <Title level="3" weight="2" Component="h1" className="text-ds-text">{name}</Title>
-          <Caption level="1" weight="2" className="rounded-pill bg-ds-fill px-2 py-0.5 text-ds-text-secondary">
+          <Subheadline level="1" weight="2" className="rounded-pill bg-ds-fill px-2 py-0.5 text-ds-text-secondary">
             {token === AVAILABLE_TOKENS.USDT ? t('wallet.asset.chip', { defaultValue: '{{token}} · TRC-20', token }) : t('wallet.asset.chipNative', { defaultValue: '{{token}} · TRON', token })}
-          </Caption>
+          </Subheadline>
         </Rise>
         <Rise i={1}>
           <HiddenAmount className="rounded-input">
@@ -158,7 +169,7 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
           <Subheadline level="1" className="tabular text-ds-text-secondary">
             {price !== undefined
               ? <HiddenAmount>{`≈ ${formatUsd(balance * price, i18n.language)}`}</HiddenAmount>
-              : <Text className="text-ds-text-secondary">{t('wallet.asset.yourBalance', 'Your balance')}</Text>}
+              : t('wallet.asset.yourBalance', 'Your balance')}
           </Subheadline>
         </Rise>
       </div>
