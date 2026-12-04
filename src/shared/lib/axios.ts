@@ -1,5 +1,6 @@
-import { getInitDataRaw } from '@/shared/lib/telegram/launch'
+import { installTimeouts } from '@/shared/lib/net/timeouts'
 
+import { getInitDataRaw } from '@/shared/lib/telegram/launch'
 import axios from 'axios'
 
 import { urlJoin } from '../utils/urlJoin'
@@ -14,3 +15,6 @@ export const axiosInstance = axios.create({
     Authorization: `tma ${initDataRaw}`,
   },
 })
+
+// Reads time out after 20 s; money POSTs get >= 130 s (outcome unknown on expiry).
+installTimeouts(axiosInstance)

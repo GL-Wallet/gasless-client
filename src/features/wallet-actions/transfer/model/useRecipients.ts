@@ -7,6 +7,7 @@ import { isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { navigateForward } from '@/shared/lib/motion'
+import { retryReads } from '@/shared/lib/net/retry'
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo } from 'react'
 import { useSendDraft } from './send-draft'
@@ -39,7 +40,7 @@ export function useRecipients(limit = 8) {
     queryKey: ['bank-address'],
     queryFn: api.getBankAddress,
     staleTime: Infinity,
-    retry: 1,
+    retry: retryReads(1),
   })
 
   const saved = useMemo(() => (social ? entries : []), [social, entries])

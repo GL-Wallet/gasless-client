@@ -1,13 +1,10 @@
-import { TRONGRID_BASE_API_URL, TRONGRID_HEADERS } from '@/shared/constants'
+import { TRONGRID_BASE_API_URL } from '@/shared/constants'
+import { trongrid } from '../http'
 
-import axios from 'axios'
-
-export async function getTrxBalance(address: string): Promise<number> {
+export async function getTrxBalance(address: string, signal?: AbortSignal): Promise<number> {
   try {
     const res = (
-      await axios.get(`${TRONGRID_BASE_API_URL}/accounts/${address}`, {
-        headers: TRONGRID_HEADERS,
-      })
+      await trongrid.get(`${TRONGRID_BASE_API_URL}/accounts/${address}`, { signal })
     ).data.data?.at(0)
 
     const trxBalance = res.balance / 1e6
@@ -24,11 +21,9 @@ export async function getTrxBalance(address: string): Promise<number> {
  * activates it, which burns about 1.1 TRX (1 TRX activation + bandwidth) from the sender.
  * Returns undefined when TronGrid can't be reached (unknown, not "new").
  */
-export async function isAccountActivated(address: string): Promise<boolean | undefined> {
+export async function isAccountActivated(address: string, signal?: AbortSignal): Promise<boolean | undefined> {
   try {
-    const response = await axios.get(`${TRONGRID_BASE_API_URL}/accounts/${address}`, {
-      headers: TRONGRID_HEADERS,
-    })
+    const response = await trongrid.get(`${TRONGRID_BASE_API_URL}/accounts/${address}`, { signal })
     const data = response.data?.data
     return Array.isArray(data) ? data.length > 0 : undefined
   }

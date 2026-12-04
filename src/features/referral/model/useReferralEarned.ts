@@ -1,4 +1,5 @@
 import { api } from '@/kernel/api'
+import { retryReads } from '@/shared/lib/net/retry'
 import { useQuery } from '@tanstack/react-query'
 
 /** Friends read for the all-time total. Above this the total is a lower bound. */
@@ -20,7 +21,7 @@ export function useReferralEarned(userId: string | undefined, invited: number | 
       (sum, friend) => sum + (friend.isPartner ? (friend.totalPartnerReward ?? 0) : friend.totalReward),
       0,
     ),
-    retry: 1,
+    retry: retryReads(1),
   })
   return {
     /** 0 with no friends, undefined while loading. */
