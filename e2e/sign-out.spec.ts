@@ -126,7 +126,8 @@ test('Back on the sign-out passcode page: back to More, nothing changed', async 
   await expect(page).toHaveURL(/passcode-request/)
   await tgBack(page)
   await expect(page).not.toHaveURL(/passcode-/)
-  await expect(page.getByTestId('more-sign-out')).toBeVisible()
+  // Back lands on More (the page may be mid-transition: two copies for a moment).
+  await expect(page.getByTestId('more-sign-out').first()).toBeVisible()
   expect(await vault()).toEqual(before)
   await expect(page.getByRole('button', { name: 'Create new wallet' })).toHaveCount(0)
   // Reaching the passcode page again some other way and entering the passcode
