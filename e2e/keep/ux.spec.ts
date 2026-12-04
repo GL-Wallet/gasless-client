@@ -58,3 +58,18 @@ test('U8: Receive copies the address with a toast and toggles the QR', async ({ 
   await page.getByRole('button', { name: 'Hide QR code' }).click()
   await expect(page.getByLabel('QR code of your address')).toHaveCount(0)
 })
+
+test('U9: the exchange amount takes digits only; typed or pasted letters never show', async ({ page }) => {
+  await openScenario(page, 'funded', 'light')
+  await enterPin(page)
+  await page.goto('/wallet-exchange')
+  const amount = page.getByTestId('exchange-pay-amount')
+  await expect(amount).toHaveText('0')
+  await page.keyboard.type('gfffff', { delay: 20 })
+  await expect(amount).toHaveText('0')
+  await page.keyboard.type('1g2f.5x', { delay: 20 })
+  await expect(amount).toHaveText('12.5')
+  // The shared keypad drives the same model.
+  await page.getByRole('group', { name: 'Amount keypad' }).getByRole('button', { name: '0', exact: true }).click()
+  await expect(amount).toHaveText('12.50')
+})

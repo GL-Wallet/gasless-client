@@ -418,7 +418,7 @@ html:not(.dark) .walt-empty-ghosts { opacity: 0.3; }
 /* Exchange (pattern 9, ref-23..25): two flat halves on the page background, a hairline
    between them with the round swap button on its right end. Label row 17, amount 56 bold
    (shrinks for long values), the unit 44 bold in hint colour, the sub line 15. */
-.walt-swap { padding: 20px var(--walt-inset) 32px; }
+.walt-swap { padding: 16px 16px 14px; border-radius: var(--g-radius-lg, 20px); background: var(--tgui--section_bg_color); }
 .walt-swap__label { font-size: 17px; line-height: 22px; color: var(--tgui--text_color); }
 .walt-swap__aside { font-size: 17px; line-height: 22px; color: var(--tgui--hint_color); font-variant-numeric: tabular-nums; }
 .walt-swap__amount {
@@ -430,23 +430,27 @@ html:not(.dark) .walt-empty-ghosts { opacity: 0.3; }
 .walt-swap__amount::placeholder { color: var(--tgui--text_color); opacity: 1; }
 .walt-swap__amount--m { font-size: 44px; }
 .walt-swap__amount--s { font-size: 34px; }
-.walt-swap__amount--muted { color: var(--tgui--hint_color); }
+.walt-swap__amount--muted, .walt-swap__amount--placeholder { color: var(--tgui--hint_color); }
 .walt-swap--error .walt-swap__amount { color: var(--tgui--destructive_text_color); }
 .walt-swap__unit { font-size: 40px; line-height: 64px; font-weight: 700; letter-spacing: -0.01em; color: var(--tgui--hint_color); flex-shrink: 0; }
 .walt-swap__approx { font-size: 0.6em; font-weight: 600; color: var(--tgui--hint_color); margin-right: 0.15em; vertical-align: 0.12em; }
 .walt-swap--error .walt-swap__unit { color: var(--tgui--destructive_text_color); }
 .walt-swap__sub { margin-top: 6px; font-size: 15px; line-height: 20px; min-height: 20px; color: var(--tgui--hint_color); font-variant-numeric: tabular-nums; }
 .walt-swap--error .walt-swap__sub { color: var(--tgui--destructive_text_color); }
-.walt-swap-divider { position: relative; height: 0.5px; background: var(--tgui--outline, var(--tgui--divider)); margin: 16px 0; }
-/* Walt: bare opposing arrows on the hairline's right end, no disc; the page colour behind
-   the glyph cuts the line. 32 pt target. */
+.walt-swap-divider { position: relative; height: 6px; z-index: 1; }
+/* A 44 pt glass circle centred on the seam between the cards (GLASS-AND-LIFE: the ↕ is glass--thin). */
 .walt-swap-divider__button {
-  position: absolute; right: calc(var(--walt-inset) - 4px); top: -16px; width: 32px; height: 32px; border-radius: 50%;
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 44px; height: 44px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: var(--tgui--bg_color); color: var(--tgui--hint_color);
+  color: var(--tgui--hint_color);
+  background:
+    linear-gradient(var(--g-glass-tint-thin, color-mix(in srgb, var(--tgui--text_color) 8%, transparent)), var(--g-glass-tint-thin, color-mix(in srgb, var(--tgui--text_color) 8%, transparent))),
+    var(--tgui--bg_color);
+  /* The page-colour ring cuts both cards, so the circle sits on the seam. */
+  box-shadow: var(--g-glass-rim, inset 0 0 0 .5px color-mix(in srgb, var(--tgui--text_color) 14%, transparent)), 0 0 0 4px var(--tgui--bg_color), 0 4px 14px rgb(0 0 0 / .12);
 }
 .walt-swap-divider__button--active { color: var(--tgui--link_color); }
-.walt-swap-divider__button > svg { width: 24px; height: 24px; }
+.walt-swap-divider__button svg { width: 22px; height: 22px; }
 .walt-rate-line { font-size: 15px; line-height: 20px; color: var(--tgui--hint_color); font-variant-numeric: tabular-nums; }
 
 /* Banner (TGUI Banner, section type) as a Walt card: radius 12, section fill, 16 padding,

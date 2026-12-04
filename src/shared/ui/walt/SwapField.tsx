@@ -1,10 +1,19 @@
-import type { InputHTMLAttributes, ReactNode, Ref } from 'react'
+import type { ReactNode, Ref } from 'react'
+import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
+import NumberFlow from '@number-flow/react'
 import { Avatar, Tappable } from '@telegram-apps/telegram-ui'
 import { ArrowUpDown } from 'lucide-react'
-import { forwardRef, useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { AnimatePresence, m, useReducedMotion } from 'motion/react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 const STEPS = ['', 'walt-swap__amount--m', 'walt-swap__amount--s'] as const
+/** The px of each step, for the animated (visible) copy of the amount. */
+const STEP_PX = [56, 44, 34] as const
+/** The send amount's shrink spring: settles in ~200 ms, no visible overshoot. */
+const SHRINK_SPRING = { type: 'spring', stiffness: 520, damping: 40, mass: 0.6 } as const
+/** The send amount's digit slide (SendAmountScreen). */
+const DIGIT = { duration: 0.16, ease: [0.2, 0.8, 0.2, 1] } as const
 
 /**
  * 56, then 44, then 34 pt: the largest step whose digits fit the field's width, so a long
@@ -28,18 +37,21 @@ function useFitStep(text: string) {
     el.classList.remove(...STEPS.filter(Boolean))
     setStep(next)
   }, [text])
-  return { ref, className: STEPS[step] }
+  return { ref, className: STEPS[step], px: STEP_PX[step] }
 }
 
-function mergeRefs<T>(...refs: Array<Ref<T> | undefined>) {
-  return (node: T | null) => {
-    for (const r of refs) {
-      if (typeof r === 'function')
-        r(node)
-      else if (r)
-        (r as { current: T | null }).current = node
+/** Shakes (6 pt, 3 cycles, 300 ms) with the error haptic the moment `error` turns on, like the send amount. */
+function useShakeOnError(error: boolean | undefined) {
+  const [tick, setTick] = useState(0)
+  const was = useRef(!!error)
+  useEffect(() => {
+    if (error && !was.current) {
+      setTick(n => n + 1)
+      hapticNotify('error')
     }
-  }
+    was.current = !!error
+  }, [error])
+  return tick
 }
 
 /**
@@ -62,6 +74,8 @@ export function SwapField({ icon, label, labelFor, aside, unit, sub, error, chil
   className?: string
 }) {
   const Label = labelFor ? 'label' : 'span'
+  const reduced = useReducedMotion()
+  const shake = useShakeOnError(error)
   return (
     <div className={cn('walt-swap', error && 'walt-swap--error', className)}>
       <div className="flex min-h-7 items-center gap-2">
@@ -69,32 +83,84 @@ export function SwapField({ icon, label, labelFor, aside, unit, sub, error, chil
         <Label htmlFor={labelFor} className="walt-swap__label min-w-0 flex-1 truncate">{label}</Label>
         {aside && <span className="walt-swap__aside flex shrink-0 items-center">{aside}</span>}
       </div>
-      <div className="mt-3 flex items-center gap-3">
+      <m.div
+        key={shake}
+        animate={shake && !reduced ? { x: [0, -6, 6, -6, 6, -6, 0] } : { x: 0 }}
+        transition={{ duration: 0.3, ease: 'easeInOut' }}
+        className="mt-3 flex items-center gap-3"
+      >
         <div className="min-w-0 flex-1">{children}</div>
         <span className="walt-swap__unit">{unit}</span>
-      </div>
+      </m.div>
       <div className="walt-swap__sub">{sub}</div>
     </div>
   )
 }
 
-export const SwapAmountInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { display: string }>(
-  ({ display, className, ...props }, ref) => {
-    const fit = useFitStep(display)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    const setRef = useCallback(mergeRefs<HTMLInputElement>(ref, fit.ref as Ref<HTMLInputElement>), [ref])
-    return <input ref={setRef} {...props} className={cn('walt-swap__amount', fit.className, className)} />
-  },
-)
-SwapAmountInput.displayName = 'SwapAmountInput'
+/**
+ * The "You pay" amount, driven by the keypad model (never a free text field):
+ * each character slides in and out like the Send amount, the size springs down
+ * as it grows, and after Max or a swap the whole number rolls (NumberFlow).
+ */
+export function SwapAmountDisplay({ text, roll, placeholder = '0', label }: {
+  /** The localised amount to draw ("12,5"). */
+  text: string
+  roll?: number
+  placeholder?: string
+  /** Accessible name, e.g. "You pay: 12.5 USDT". */
+  label: string
+}) {
+  const fit = useFitStep(text || placeholder)
+  const reduced = useReducedMotion()
+  return (
+    <m.output
+      ref={fit.ref as Ref<HTMLOutputElement>}
+      aria-live="polite"
+      aria-label={label}
+      data-testid="exchange-pay-amount"
+      initial={false}
+      animate={{ fontSize: `${fit.px}px` }}
+      transition={reduced ? { duration: 0 } : SHRINK_SPRING}
+      className="walt-swap__amount flex items-center overflow-hidden whitespace-nowrap"
+    >
+      {roll !== undefined
+        ? <NumberFlow value={roll} format={{ maximumFractionDigits: 6, useGrouping: false }} animated={!reduced} className="tabular" />
+        : text
+          ? (
+              <AnimatePresence initial={false} mode="popLayout">
+                {Array.from(text).map((ch, i) => (
+                  <m.span
+                    // eslint-disable-next-line react/no-array-index-key -- position is the identity of a typed character
+                    key={`${i}-${ch}`}
+                    initial={reduced ? false : { y: '0.3em', opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { y: '0.3em', opacity: 0 }}
+                    transition={DIGIT}
+                    className="inline-block"
+                  >
+                    {ch}
+                  </m.span>
+                ))}
+              </AnimatePresence>
+            )
+          : <span className="walt-swap__amount--placeholder">{placeholder}</span>}
+    </m.output>
+  )
+}
 
-/** The receive amount; `approx` puts a small hint-coloured "≈" before it, so the number stays the hero. */
-export function SwapAmountOutput({ value, muted, approx }: { value: string, muted?: boolean, approx?: boolean }) {
+/**
+ * The receive amount; `approx` puts a small hint-coloured "≈" before it, so the number stays the hero.
+ * With `numeric` the digits roll (NumberFlow) as the quote changes; `value` stays the measured text.
+ */
+export function SwapAmountOutput({ value, numeric, muted, approx }: { value: string, numeric?: number, muted?: boolean, approx?: boolean }) {
   const fit = useFitStep(value)
+  const reduced = useReducedMotion()
   return (
     <output ref={fit.ref as Ref<HTMLOutputElement>} className={cn('walt-swap__amount block truncate', fit.className, muted && 'walt-swap__amount--muted')}>
       {approx && <span className="walt-swap__approx">≈</span>}
-      {value}
+      {numeric !== undefined
+        ? <NumberFlow value={numeric} format={{ maximumFractionDigits: 2, useGrouping: true }} animated={!reduced} className="tabular" />
+        : value}
     </output>
   )
 }
@@ -108,17 +174,40 @@ export function SwapAsideAction({ children, onClick }: { children: ReactNode, on
   )
 }
 
-/** The hairline between the halves with the bare ↑↓ swap glyph on its right end (32 pt target, no disc). */
+/** The seam between the two cards with a 44 pt glass ↑↓ circle over it (Walt ref-23); it turns 180° on each tap. */
 export function SwapDivider({ onSwap, label }: { onSwap?: () => void, label: string }) {
+  const reduced = useReducedMotion()
+  const [turns, setTurns] = useState(0)
+  const glyph = (
+    <m.span
+      className="flex"
+      initial={false}
+      animate={{ rotate: turns * 180 }}
+      transition={reduced ? { duration: 0 } : { duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
+    >
+      <ArrowUpDown />
+    </m.span>
+  )
   return (
     <div className="walt-swap-divider">
       {onSwap
         ? (
-            <Tappable Component="button" type="button" onClick={onSwap} aria-label={label} className="walt-swap-divider__button walt-swap-divider__button--active">
-              <ArrowUpDown />
+            <Tappable
+              Component="button"
+              type="button"
+              data-testid="exchange-swap"
+              onClick={() => {
+                hapticSelection()
+                setTurns(n => n + 1)
+                onSwap()
+              }}
+              aria-label={label}
+              className="walt-swap-divider__button walt-swap-divider__button--active"
+            >
+              {glyph}
             </Tappable>
           )
-        : <span aria-hidden className="walt-swap-divider__button"><ArrowUpDown /></span>}
+        : <span aria-hidden className="walt-swap-divider__button">{glyph}</span>}
     </div>
   )
 }

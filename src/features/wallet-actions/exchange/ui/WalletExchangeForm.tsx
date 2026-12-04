@@ -1,46 +1,45 @@
+import type { KeypadKey } from '@/shared/ui/keypad'
+import type { ExchangeToken } from '../model/amount-input'
 import { useWallet } from '@/entities/wallet'
 import { api } from '@/kernel/api'
 import { getErrorInfo } from '@/shared/lib/api-error'
 import { hapticNotify, hapticSelection, useMainButton } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
 import { formatAmount } from '@/shared/ui/amount'
 import { ErrorState } from '@/shared/ui/error-state'
+import { Keypad } from '@/shared/ui/keypad'
 import { ModalCloseHeader, ModalHeader, SheetTitle } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { ActionPill, AmountDisplay, InsetSection, KeyValueCell, SwapAmountInput, SwapAmountOutput, SwapAsideAction, SwapDivider, SwapField } from '@/shared/ui/walt'
-import { zodResolver } from '@hookform/resolvers/zod'
+import { ActionPill, AmountDisplay, InsetSection, KeyValueCell, SwapAmountDisplay, SwapAmountOutput, SwapAsideAction, SwapDivider, SwapField } from '@/shared/ui/walt'
 import { useQuery } from '@tanstack/react-query'
 import { Avatar, Button, Caption, Modal, Tappable, Text, Title } from '@telegram-apps/telegram-ui'
 import { Info } from 'lucide-react'
-import { useId, useRef, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useEffect, useRef, useState } from 'react'
+import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useSearch } from 'wouter'
-import { z } from 'zod'
 
-import { numberToUnits } from '../../transfer/model/amount'
+import { decimalSeparator, formatAmountInput, numberToUnits, toUnits, unitsToAmount } from '../../transfer/model/amount'
+import { exchangeKey, exchangePaste } from '../model/amount-input'
 import { useExchange } from '../model/useExchange'
 
 /**
- * Exchange (spec 006): Walt pattern 9: "You pay" / "You receive" halves with a swap button on the
- * divider, a tappable rate line (opens the rate sheet, ref-19), then "Review order". Only USDT -> TRX exists today; a new pair is one
- * entry in DIRECTIONS once the backend supports it (the swap button turns
- * interactive when there is more than one). Signing stays in useExchange.
+ * Exchange (spec 006): Walt pattern 9 (ref-23/24): two section-colour cards, "You pay" and
+ * "You receive", with a glass swap circle on the seam, the rate as a hint in the receive
+ * card, the "Review order" pill, and the shared amount keypad at the bottom. The amount
+ * uses the Send keypad model (digits and one separator only; letters, typed or pasted,
+ * never reach the screen). Only USDT -> TRX exists today; a new pair is one entry in
+ * DIRECTIONS once the backend supports it. Signing stays in useExchange.
  */
-type Token = 'USDT' | 'TRX'
+type Token = ExchangeToken
 interface Direction { from: Token, to: Token }
 
 const DIRECTIONS: Direction[] = [{ from: 'USDT', to: 'TRX' }]
 
 const ICONS: Record<Token, string> = { USDT: '/icons/usdt.png', TRX: '/icons/tron.png' }
 
-const formSchema = z.object({
-  amount: z.coerce
-    .number({ invalid_type_error: 'exchange.error.amountMustBePositive' })
-    .positive({ message: 'exchange.error.amountMustBePositive' })
-    .refine(v => Number.isFinite(v) && /^\d+(?:\.\d{1,6})?$/.test(String(v)), { message: 'exchange.error.decimals' }),
-})
-
-type FormFields = z.infer<typeof formSchema>
+/** Sized to the visible webview like the Send keypad screen: it never scrolls. */
+const FIT_VIEWPORT = 'calc(var(--tg-viewport-stable-height, 100svh) - var(--ds-safe-top) - var(--ds-content-safe-top) - var(--ds-safe-bottom) - 36px)'
 
 /** Preset from `?from=&to=` (exchangePath), if that pair is supported. */
 function usePresetDirection(): number {
@@ -50,7 +49,8 @@ function usePresetDirection(): number {
 }
 
 export function WalletExchangeForm() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lng = i18n.language
   const [directionIndex, setDirectionIndex] = useState(usePresetDirection())
   const direction = DIRECTIONS[directionIndex]
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -61,16 +61,15 @@ export function WalletExchangeForm() {
   const [confirmed, setConfirmed] = useState<number | null>(null)
   // Synchronous guard: two native taps can arrive before isSigning re-renders.
   const signingRef = useRef(false)
-  const inputId = useId()
+  // The canonical amount ("12.5"): changed only by keypad keys, Max, or a valid paste.
+  const [amountText, setAmountText] = useState('')
+  // Max and a swap roll the number (NumberFlow) instead of retyping it; a key ends the roll.
+  const [payRoll, setPayRoll] = useState<number>()
+  // "Minimum 5 USDT" is a hint until Review is tapped; after that it is the error.
+  const [reviewTried, setReviewTried] = useState(false)
 
   const { exchange } = useExchange()
   const wallet = useWallet()
-
-  const form = useForm<FormFields>({
-    resolver: zodResolver(formSchema),
-    mode: 'onTouched',
-    defaultValues: { amount: '' as unknown as number },
-  })
 
   // Rate and fee load when the screen opens; a failure shows ErrorState with Retry.
   const exchangeInfoQuery = useQuery({
@@ -81,36 +80,31 @@ export function WalletExchangeForm() {
   const info = exchangeInfoQuery.data
 
   const balance = wallet.balances[direction.from as keyof typeof wallet.balances] ?? 0
-  const amount = Number(form.watch('amount')) || 0
+  const amountUnits = amountText ? toUnits(amountText) : 0
+  const amount = amountUnits / 1e6
   const receive = info && amount - info.fee > 0 ? (amount - info.fee) * info.rate : 0
-  const error = form.formState.errors.amount?.message
   const fmt = (value: number, max = 4) => formatAmount(value, max)
-  const over = numberToUnits(amount) > numberToUnits(balance)
-  const belowMin = !!info && amount > 0 && numberToUnits(amount) < numberToUnits(info.minAmount)
+  // Integer base units: 0.1 + 0.2 style float drift must not pass or block an amount.
+  const over = amountUnits > numberToUnits(balance)
+  const belowMin = !!info && amountUnits > 0 && amountUnits < numberToUnits(info.minAmount)
   // Walt: "Review order" stays grey until the amount is something we can exchange.
-  // Continue still re-checks everything (handleContinue) before the sheet opens.
-  const canReview = !!info && amount > 0 && !over && !belowMin
+  const canReview = !!info && amountUnits > 0 && !over
 
-  const handleContinue = (values: FormFields) => {
-    if (!info)
+  const handleContinue = () => {
+    if (!info || amountUnits <= 0)
       return
-    // Integer base units: 0.1 + 0.2 style float drift must not pass or block an amount.
-    if (numberToUnits(values.amount) > numberToUnits(balance)) {
-      form.setError('amount', { type: 'manual', message: t('exchange.error.insufficientBalance', { token: direction.from }) })
+    if (over) {
       hapticNotify('error')
       return
     }
-    if (numberToUnits(values.amount) < numberToUnits(info.minAmount)) {
-      form.setError('amount', { type: 'manual', message: t('exchange.error.minimum', { defaultValue: 'The minimum is {{value}} {{token}}.', value: info.minAmount, token: direction.from }) })
+    if (belowMin) {
+      setReviewTried(true)
       hapticNotify('error')
       return
     }
-    form.clearErrors('amount')
-    setConfirmed(values.amount)
+    setConfirmed(amount)
     setConfirmOpen(true)
   }
-
-  const submit = () => form.handleSubmit(handleContinue, () => hapticNotify('error'))()
 
   const handleSign = async () => {
     const value = confirmed
@@ -127,47 +121,85 @@ export function WalletExchangeForm() {
     }
   }
 
-  // Native MainButton: "Continue" on the form; "Exchange 20 USDT" in the confirm
-  // sheet (the relabel starts the 700 ms cooldown in useMainButton).
-  // Hidden while the rate sheet is open: the sheet has its own "Got it".
-  const isNativeButton = useMainButton(rateOpen
-    ? null
-    : confirmOpen
-      ? { text: t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from }), onClick: handleSign, loading: isSigning }
-      : { text: t('exchange.button.review', 'Review order'), onClick: submit, enabled: canReview, loading: exchangeInfoQuery.isLoading && amount > 0 })
+  // Native MainButton only in the confirm sheet ("Exchange 20 USDT"); the form has its
+  // own pill above the keypad (like Send), so the keypad never hides behind it.
+  const isNativeButton = useMainButton(confirmOpen && !rateOpen
+    ? { text: t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from }), onClick: handleSign, loading: isSigning }
+    : null)
 
-  const swap = () => {
-    if (DIRECTIONS.length < 2)
+  const onKey = (key: KeypadKey) => {
+    const { value, rejected } = exchangeKey(amountText, key, direction.from)
+    if (rejected)
+      return false
+    setPayRoll(undefined)
+    setReviewTried(false)
+    setAmountText(value)
+    return true
+  }
+
+  // Desktop paste (Cmd/Ctrl+V): only a real amount lands; text is refused with the error haptic.
+  const keypadLive = !confirmOpen && !rateOpen
+  useEffect(() => {
+    if (!keypadLive)
       return
-    hapticSelection()
+    const onPaste = (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement | null
+      if (target?.closest('input, textarea, [contenteditable="true"]'))
+        return
+      const value = exchangePaste(e.clipboardData?.getData('text') ?? '', direction.from)
+      e.preventDefault()
+      if (value === null) {
+        hapticNotify('error')
+        return
+      }
+      setPayRoll(undefined)
+      setReviewTried(false)
+      setAmountText(value)
+    }
+    window.addEventListener('paste', onPaste)
+    return () => window.removeEventListener('paste', onPaste)
+  }, [keypadLive, direction.from])
+
+  // The ↕ always answers a tap (it turns); with one pair it says which way works today.
+  const swap = () => {
+    if (DIRECTIONS.length < 2) {
+      toast(t('exchange.swapSoon', 'Only USDT → TRX for now'))
+      return
+    }
     setDirectionIndex(i => (i + 1) % DIRECTIONS.length)
-    form.reset({ amount: '' as unknown as number })
+    setPayRoll(undefined)
+    setAmountText('')
   }
 
   const setMax = () => {
     hapticSelection()
-    form.setValue('amount', balance, { shouldValidate: true, shouldDirty: true })
+    const max = unitsToAmount(numberToUnits(balance))
+    setPayRoll(Number(max))
+    setReviewTried(false)
+    setAmountText(max === '0' ? '' : max)
   }
 
-  const payDisplay = String(form.watch('amount') ?? '')
-  const payError = error ? t(error, { value: info?.minAmount, token: direction.from }) : over ? t('exchange.error.insufficientFunds', 'Insufficient funds.') : null
+  const payError = over
+    ? t('exchange.error.insufficientFunds', 'Insufficient funds.')
+    : belowMin && reviewTried && info
+      ? t('exchange.error.minimum', { defaultValue: 'The minimum is {{value}} {{token}}.', value: info.minAmount, token: direction.from })
+      : null
   const rateText = info && t('exchange.state.rateValue', { rate: fmt(info.rate) })
+  const minHint = info && t('exchange.minHint', { defaultValue: 'Minimum {{amount}} {{token}}', amount: fmt(info.minAmount), token: direction.from })
+  const paySub = payError
+    ? <span role="alert">{payError}</span>
+    : amount > 0 && !belowMin && direction.from === 'USDT'
+      ? `≈ $${fmt(amount, 2)}`
+      : minHint
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault()
-        submit()
-      }}
-      className="flex min-h-[calc(var(--tg-viewport-stable-height,100dvh)-48px)] w-full flex-col"
-    >
+    <div className="flex w-full flex-col" style={{ height: FIT_VIEWPORT }}>
       <Title level="2" weight="1" Component="h1" className="sr-only">{t('exchange.titleGeneral', 'Exchange')}</Title>
 
-      <div className="-mx-4">
+      <div className="flex flex-col pt-1">
         <SwapField
           icon={ICONS[direction.from]}
           label={t('exchange.youPay', 'You pay')}
-          labelFor={inputId}
           error={!!payError}
           aside={(
             <>
@@ -177,30 +209,16 @@ export function WalletExchangeForm() {
             </>
           )}
           unit={direction.from}
-          sub={payError
-            ? <span id={`${inputId}-error`} role="alert">{payError}</span>
-            : amount > 0 && !belowMin && direction.from === 'USDT'
-              ? `≈ $${fmt(amount, 2)}`
-              : info && t('exchange.minHint', { defaultValue: 'Minimum {{amount}} {{token}}', amount: fmt(info.minAmount), token: direction.from })}
+          sub={paySub}
         >
-          <SwapAmountInput
-            id={inputId}
-            display={payDisplay}
-            {...form.register('amount', {
-              setValueAs: (v: string | number) => (typeof v === 'string' ? v.replace(/,/g, '.').trim() : v),
-            })}
-            inputMode="decimal"
-            // Walt opens the screen with the keypad up on "You pay".
-            autoFocus
-            autoComplete="off"
-            placeholder="0"
-            aria-invalid={!!payError}
-            aria-describedby={payError ? `${inputId}-error` : undefined}
+          <SwapAmountDisplay
+            text={formatAmountInput(amountText, lng)}
+            roll={payRoll}
+            label={`${t('exchange.youPay', 'You pay')}: ${amountText || '0'} ${direction.from}`}
           />
         </SwapField>
 
-        {/* Swap direction: interactive only when a second pair exists. */}
-        <SwapDivider label={t('exchange.swap', 'Swap direction')} onSwap={DIRECTIONS.length > 1 ? swap : undefined} />
+        <SwapDivider label={t('exchange.swap', 'Swap direction')} onSwap={swap} />
 
         <SwapField
           icon={ICONS[direction.to]}
@@ -209,38 +227,63 @@ export function WalletExchangeForm() {
           unit={direction.to}
           sub={info && t('exchange.afterFee', { defaultValue: 'After the {{fee}} {{token}} service fee', fee: fmt(info.fee), token: direction.from })}
         >
-          <SwapAmountOutput value={receive ? fmt(receive, 2) : '0'} approx={!!receive} muted={!receive} />
+          <SwapAmountOutput value={receive ? fmt(receive, 2) : '0'} numeric={receive ? Number(receive.toFixed(2)) : 0} approx={!!receive} muted={!receive} />
         </SwapField>
+
+        {/* The rate, a 13 pt hint under the cards (tap: how it is calculated). */}
+        <div className="flex min-h-9 items-center justify-center pt-1">
+          {exchangeInfoQuery.isError
+            ? null
+            : rateText
+              ? (
+                  <Tappable Component="button" type="button" data-testid="exchange-rate" onClick={() => setRateOpen(true)} className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 text-[13px] leading-[18px] text-ds-text-secondary">
+                    {rateText}
+                    <Info aria-hidden className="size-3.5" />
+                  </Tappable>
+                )
+              : <Skeleton className="h-4 w-36" />}
+        </div>
       </div>
 
-      <div className="mt-auto flex flex-col items-center gap-4 pt-6">
-        {exchangeInfoQuery.isError
-          ? (
-              <ErrorState
-                title={t('exchange.state.errorTitle')}
-                description={t('exchange.state.errorDescriptionGeneral', 'You can\'t exchange until they load. Check your connection and try again.')}
-                error={getErrorInfo(exchangeInfoQuery.error)}
-                actions={(
-                  <Button type="button" mode="bezeled" size="m" onClick={() => exchangeInfoQuery.refetch()}>
-                    {t('exchange.state.retry')}
-                  </Button>
-                )}
-              />
-            )
-          : rateText
-            ? (
-                <Tappable Component="button" type="button" data-testid="exchange-rate" onClick={() => setRateOpen(true)} className="walt-rate-line inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2">
-                  {rateText}
-                  <Info aria-hidden className="size-4" />
-                </Tappable>
-              )
-            : <Skeleton className="h-5 w-40" />}
+      <div className="min-h-2 flex-1" />
 
-        {!isNativeButton && (
-          <Button type="submit" mode="filled" size="l" stretched disabled={!canReview}>
-            {t('exchange.button.review', 'Review order')}
-          </Button>
-        )}
+      {exchangeInfoQuery.isError && (
+        <ErrorState
+          title={t('exchange.state.errorTitle')}
+          description={t('exchange.state.errorDescriptionGeneral', 'You can\'t exchange until they load. Check your connection and try again.')}
+          error={getErrorInfo(exchangeInfoQuery.error)}
+          actions={(
+            <Button type="button" mode="bezeled" size="m" className="!rounded-full" onClick={() => exchangeInfoQuery.refetch()}>
+              {t('exchange.state.retry')}
+            </Button>
+          )}
+        />
+      )}
+
+      <div className="px-2 pb-2">
+        <Button
+          data-testid="exchange-review"
+          mode={canReview ? 'filled' : 'gray'}
+          size="l"
+          stretched
+          disabled={!canReview}
+          loading={exchangeInfoQuery.isLoading && amountUnits > 0}
+          onClick={handleContinue}
+          className={cn('!rounded-full', !canReview && '!bg-ds-fill-solid !opacity-100 [&_*]:!text-ds-text-tertiary')}
+        >
+          {t('exchange.button.review', 'Review order')}
+        </Button>
+      </div>
+
+      <div className="-mx-4" style={{ marginBottom: 'calc(-24px - var(--ds-safe-bottom))' }}>
+        <Keypad
+          onKey={onKey}
+          decimal={decimalSeparator(lng)}
+          captureKeyboard={keypadLive}
+          label={t('send.keypad', 'Amount keypad')}
+          backspaceLabel={t('send.delete', 'Delete')}
+          style={{ paddingBottom: 'max(var(--ds-safe-bottom), 34px)' }}
+        />
       </div>
 
       <Modal
@@ -302,7 +345,7 @@ export function WalletExchangeForm() {
           )}
         </div>
       </Modal>
-    </form>
+    </div>
   )
 }
 
