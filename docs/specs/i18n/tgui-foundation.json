@@ -1,11 +1,110 @@
 {
   "en": {
-    "hub": { "send": { "addressFactsV2": "Paste or scan · Fee paid in USDT" } }
+    "hub": {
+      "send": {
+        "addressFactsV2": "Paste or scan · Fee paid in USDT"
+      }
+    },
+    "exchange": {
+      "titleGeneral": "Exchange",
+      "youPay": "You pay",
+      "youGet": "You get",
+      "balanceValue": "Balance {{amount}}",
+      "max": "Max",
+      "swap": "Swap direction",
+      "quote": {
+        "fee": "Service fee",
+        "network": "Network fee",
+        "networkValue": "Included in the service fee"
+      },
+      "error": {
+        "minimum": "The minimum is {{value}} {{token}}."
+      },
+      "button": {
+        "continue": "Continue",
+        "confirm": "Exchange {{amount}} {{token}}",
+        "cancel": "Cancel"
+      },
+      "confirm": {
+        "title": "Confirm exchange",
+        "toWallet": "To this wallet",
+        "note": "The final TRX amount can differ slightly if the rate moves before the exchange settles."
+      },
+      "state": {
+        "errorDescriptionGeneral": "You can't exchange until they load. Check your connection and try again."
+      }
+    }
   },
   "ru": {
-    "hub": { "send": { "addressFactsV2": "Вставьте или отсканируйте · Комиссия в USDT" } }
+    "hub": {
+      "send": {
+        "addressFactsV2": "Вставьте или отсканируйте · Комиссия в USDT"
+      }
+    },
+    "exchange": {
+      "titleGeneral": "Обмен",
+      "youPay": "Вы отдаёте",
+      "youGet": "Вы получаете",
+      "balanceValue": "Баланс {{amount}}",
+      "max": "Макс.",
+      "swap": "Поменять направление",
+      "quote": {
+        "fee": "Комиссия сервиса",
+        "network": "Комиссия сети",
+        "networkValue": "Входит в комиссию сервиса"
+      },
+      "error": {
+        "minimum": "Минимум {{value}} {{token}}."
+      },
+      "button": {
+        "continue": "Продолжить",
+        "confirm": "Обменять {{amount}} {{token}}",
+        "cancel": "Отмена"
+      },
+      "confirm": {
+        "title": "Подтвердите обмен",
+        "toWallet": "В этот кошелёк",
+        "note": "Итоговая сумма TRX может немного отличаться, если курс изменится до завершения обмена."
+      },
+      "state": {
+        "errorDescriptionGeneral": "Обмен недоступен, пока они не загрузятся. Проверьте соединение и попробуйте снова."
+      }
+    }
   },
   "uk": {
-    "hub": { "send": { "addressFactsV2": "Вставте або відскануйте · Комісія в USDT" } }
+    "hub": {
+      "send": {
+        "addressFactsV2": "Вставте або відскануйте · Комісія в USDT"
+      }
+    },
+    "exchange": {
+      "titleGeneral": "Обмін",
+      "youPay": "Ви віддаєте",
+      "youGet": "Ви отримуєте",
+      "balanceValue": "Баланс {{amount}}",
+      "max": "Макс.",
+      "swap": "Змінити напрямок",
+      "quote": {
+        "fee": "Комісія сервісу",
+        "network": "Комісія мережі",
+        "networkValue": "Входить у комісію сервісу"
+      },
+      "error": {
+        "minimum": "Мінімум {{value}} {{token}}."
+      },
+      "button": {
+        "continue": "Продовжити",
+        "confirm": "Обміняти {{amount}} {{token}}",
+        "cancel": "Скасувати"
+      },
+      "confirm": {
+        "title": "Підтвердьте обмін",
+        "toWallet": "У цей гаманець",
+        "note": "Підсумкова сума TRX може трохи відрізнятися, якщо курс зміниться до завершення обміну."
+      },
+      "state": {
+        "errorDescriptionGeneral": "Обмін недоступний, доки вони не завантажаться. Перевірте зʼєднання та спробуйте ще раз."
+      }
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { useWallet, useWalletStore } from '@/entities/wallet'
 import { useWalletSetupEntry, WalletManagerDrawer } from '@/features/wallet-setup'
+import { feeIsInTrx } from '@/shared/config/flags'
 import { receivePath } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import {
@@ -69,7 +70,7 @@ export function HomePage() {
           )}
           notices={(
             <div className="flex flex-col gap-4 pb-4 empty:hidden [&>section]:m-0">
-              {needsTrx && minTrx !== undefined && <TrxNeededNotice minTrx={minTrx} />}
+              {feeIsInTrx() && needsTrx && minTrx !== undefined && <TrxNeededNotice minTrx={minTrx} />}
               <HomeFinishSetup backupPending={entry?.backup === 'pending'} hasFunds={!isEmpty} />
             </div>
           )}
