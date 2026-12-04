@@ -17,14 +17,14 @@ Import from `@/shared/ui/illustrations`. The art behind a name can change withou
 
 | Component | Where it goes | Source | Licence | Size (gz) | Motion |
 |---|---|---|---|---|---|
-| `WelcomeCoins` | Onboarding 1, welcome hero (full-bleed brand) | Drawn in code for Gasless. Generic glyphs, not the Tether/TRON logos | Ours | shared ~5.8 KB for all code-drawn art | CSS 3D sway, twinkles; stops on reduced motion |
-| `VaultShield` | Onboarding 2, passcode intro | Drawn in code for Gasless | Ours | (above) | dial turns once (motion); sparkles |
-| `Mascot` ("Zip"), moods `idle`, `hide`, `peek`, `happy`, `oops` | Onboarding 3, passcode entry (`hide` while typing, `happy` on 4 digits); empty home; safe errors | Drawn in code for Gasless, original character | Ours | (above) | springs for hands/mouth, blink, float |
-| `BiometryScan` (`kind="face"\|"finger"`) | Onboarding 4, biometry opt-in | Drawn in code for Gasless | Ours | (above) | brackets in, scan sweep, check draws |
+| `WelcomeCoins` | Onboarding 1, welcome hero (full-bleed brand) | Drawn in code for Gasless. Coins carry our own G and spark glyphs, never token logos | Ours | shared ~6.3 KB for all code-drawn art | CSS 3D sway, twinkles; stops on reduced motion |
+| `VaultShield` | Onboarding 2, passcode intro | Drawn in code for Gasless | Ours | (above) | padlock shackle clicks shut once (motion); sparkles |
+| `Mascot` ("Zip"), moods `idle`, `hide`, `peek`, `happy`, `wave`, `oops` | Onboarding 3, passcode entry (`hide` while typing, `happy` on 4 digits); empty home (`idle`); success (`happy`); connect (`wave`); safe errors (`oops`) | Drawn in code for Gasless, original character | Ours | (above) | springs for hands/mouth; CSS blink and float, paused off screen |
+| `BiometryScan` (`kind="face"\|"finger"`) | Onboarding 4, biometry opt-in | Drawn in code for Gasless | Ours | (above) | brackets in, scan sweep, check badge pops on the face |
 | `HomeScreenMockup` | Onboarding 5, Add to Home Screen | Drawn in code for Gasless. Abstract tiles, no real app icons | Ours | (above) | our icon pulses in the dock |
 | `GaslessMark` (`variant="icon"\|"glyph"`) | Proposed app icon and mark | Drawn in code for Gasless (proposal, not final) | Ours | (above) | none |
 | `StateArt` (`scene="empty"\|"success"\|"connect"\|"error"`) | Empty states, confirmed transfer, connect wallet, load errors | Drawn in code for Gasless | Ours | (above) | float, rise, dash, success rings |
-| `Sticker` (`name=...`) | Celebration and playful states (Volt identity) | Lottie player, see the sticker files below | see files | player 46.5 KB (`lottie` chunk, lazy) + file | plays N times, rests on the `rest` frame |
+| `Sticker` (`name=...`) | Slot for our future Zip sticker set (TGS/Lottie); Noto placeholders today | Lottie player, see the sticker files below | see files | player 46.5 KB (`lottie` chunk, lazy) + file | plays N times, rests on the `rest` frame |
 
 ## Sticker files (`src/shared/ui/illustrations/stickers/`)
 
@@ -35,16 +35,16 @@ Import from `@/shared/ui/illustrations`. The art behind a name can change withou
 | `electric-plug.json` | U+1F50C | Noto Animated Emoji, `.../1f50c/lottie.json` | CC BY 4.0 | 16.0 KB / 2.5 KB |
 | `grimacing.json` | U+1F62C | Noto Animated Emoji, `.../1f62c/lottie.json` | CC BY 4.0 | 60.3 KB / 5.1 KB |
 
-Licence source: <https://googlefonts.github.io/noto-emoji-files/?view=docs> ("Animated Noto Emoji is licensed under CC BY 4.0"). Downloaded 2026-12-04, unmodified.
+Licence source: <https://googlefonts.github.io/noto-emoji-files/?view=docs> ("Animated Noto Emoji is licensed under CC BY 4.0", <https://creativecommons.org/licenses/by/4.0/>). Downloaded 2026-12-04, unmodified. The first non-dev screen that shows one must add the credit (author, licence link, "unmodified") in the same PR. Note: once `Sticker` is imported by any shipped code, Vite emits all four JSON files into `dist` (about 200 KB on disk, fetched only when shown).
 
 ## Libraries, fonts, icons
 
 | Asset | Used for | Licence | Notes |
 |---|---|---|---|
 | `lottie-web` 5.13 (light SVG build) | `Sticker` player | MIT | 168 KB min / 46.5 KB gz, own chunk, loaded on first sticker |
-| Fluid Functionalism (vendored in `src/shared/fluid`, 2026-12-04) | Tabs, InputCopy, Switch, Badge, Button | MIT, (c) 2026 Micka Touillaud, github.com/mickadesign/fluid-functionalism | Base UI flavour, patched for Tailwind 3 + React 18 types |
+| Fluid Functionalism (vendored in `src/shared/fluid`, 2026-12-04) | Tabs, InputCopy, Switch, Badge, Button | MIT, (c) 2026 Micka Touillaud, github.com/mickadesign/fluid-functionalism. Upstream text in `src/shared/fluid/LICENSE`, a header in every file | Base UI flavour, patched for Tailwind 3 + React 18 types |
 | `@base-ui/react` 1.9 | FF primitives | MIT | |
-| `@untitledui/icons` 0.0.23 (free set) | FF icon slots, showcase icons | MIT | |
+| Lucide (`lucide-react`, already a dependency) | FF icon slots (FF default), showcase icons | ISC | Untitled UI icons were tried for the preset and removed: their licence is not MIT (npm says MIT, the LICENSE forbids redistribution and derivative icon libraries). Use only after a licence check |
 | Inter Variable (`@fontsource-variable/inter`, opsz + wght) | FF controls, Weightless display | SIL OFL 1.1 | latin 72.9 KB + cyrillic 29.6 KB woff2, loaded per unicode-range |
 | Unbounded Variable (`@fontsource-variable/unbounded`) | Volt display face | SIL OFL 1.1 | latin 50.9 KB + cyrillic 31.4 KB woff2 |
 | `canvas-confetti` | Volt celebration | ISC | already in the app |
