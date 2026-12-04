@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { isExternalWallet, useWallet, withWallet, withWalletAuth } from '@/entities/wallet'
-
 import { withOnboarding } from '@/features/app-settings'
+
 import { ActivityPage } from '@/pages/(app)/(activity)/ActivityPage'
 import { OnboardingPage } from '@/pages/(app)/(onboarding)/OnboardingPage'
 import { PasscodeRequestPage } from '@/pages/(app)/(passcode)/PasscodeRequestPage'
@@ -42,6 +42,7 @@ import { CreateBatchPage } from '@/pages/Batch/CreateBatchPage'
 import { PrepareBatchPage } from '@/pages/Batch/PrepareBatchPage'
 import { FLAGS } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
+import { lazyWithReload } from '@/shared/lib/chunks'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { PageLoader } from '@/shared/ui/page-loader'
 import { lazy, Suspense } from 'react'
@@ -101,7 +102,7 @@ const TgOnlySeedPhraseConfirmationPage = telegramOnly(SeedPhraseConfirmationPage
 const TgOnlyBackupMnemonic = telegramOnly(BackupMnemonic)
 const TgOnlyBackupPrivateKey = telegramOnly(BackupPrivateKey)
 
-const ReceiveEntry = lazy(() => import('@/pages/(wallet)/receive/ReceiveEntry').then(m => ({ default: m.ReceiveEntry })))
+const ReceiveEntry = lazyWithReload(() => import('@/pages/(wallet)/receive/ReceiveEntry').then(m => ({ default: m.ReceiveEntry })))
 const ReceiveWithWallet = withWallet(ReceiveEntry, ROUTES.WALLET_SETUP)
 // Module-level (stable identity): an inline `component={() => ...}` is a new component
 // on every render of Routes, which remounts the Receive screen and resets its state.
@@ -117,7 +118,7 @@ function ActivityRoute() {
 }
 
 // Connect an external wallet (spec 007). Lazy: the adapters load from here.
-const ConnectWalletPage = lazy(() => import('@/pages/(wallet)/connect/ConnectWalletPage').then(m => ({ default: m.ConnectWalletPage })))
+const ConnectWalletPage = lazyWithReload(() => import('@/pages/(wallet)/connect/ConnectWalletPage').then(m => ({ default: m.ConnectWalletPage })))
 
 const SettingsNotificationsRoute = withWallet(NotificationsPage, ROUTES.WALLET_SETUP)
 const SettingsSecurityRoute = withWallet(inAppWalletOnly(SecurityPage), ROUTES.WALLET_SETUP)
