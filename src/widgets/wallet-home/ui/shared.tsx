@@ -10,6 +10,7 @@ import { isSentByWallet, Transaction } from '@/entities/transaction'
 import { listStagger } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
+import { ModalHeader } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { truncateString } from '@/shared/utils/truncateString'
 import NumberFlow from '@number-flow/react'
@@ -182,9 +183,10 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
       </m.div>
       {footer}
       <Modal
+        className="!bg-ds-bg"
         open={!!open}
         onOpenChange={o => !o && setOpen(null)}
-        header={<Modal.Header>{t('transaction.details', 'Transaction details')}</Modal.Header>}
+        header={<ModalHeader>{t('transaction.details', 'Transaction details')}</ModalHeader>}
       >
         {open && <Transaction transaction={open} walletAddress={walletAddress} />}
       </Modal>

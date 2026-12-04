@@ -18,6 +18,7 @@ function AddressRow({ label, address }: { label: string, address: string }) {
     <Cell
       Component="button"
       type="button"
+      className="w-full text-left"
       multiline
       subhead={label}
       after={isCopied ? <Check className="size-5 text-ds-success" aria-hidden /> : <Copy className="size-5 text-ds-text-secondary" aria-hidden />}
