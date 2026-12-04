@@ -155,6 +155,21 @@ describe('sign out from More', () => {
     expect((await listArchivedAddresses()).sort()).toEqual([addressOf(PHRASE_A), addressOf(PHRASE_B)].sort())
   })
 
+  it('a damaged archive part is skipped and kept; new copies go to a new part', async () => {
+    await signedIn()
+    storage.data.set(`wallet-archive_${addressOf(PHRASE_A)}`, '{damaged')
+    await signOutAll()
+    expect(storage.data.get(`wallet-archive_${addressOf(PHRASE_A)}`)).toBe('{damaged')
+    expect(await restoreArchivedWallet(addressOf(PHRASE_A), P1)).toBe('added')
+  })
+
+  it('the wipe deletes the wallet list before the passcode hash', async () => {
+    await signedIn()
+    await signOutAll()
+    const deletes = storage.state.writes.filter(w => w.startsWith('delete:'))
+    expect(deletes.indexOf('delete:wallet-storage')).toBeLessThan(deletes.indexOf('delete:passcode-storage'))
+  })
+
   it('a failed wipe is an error, not a silent success', async () => {
     await signedIn()
     storage.state.failWrites.add(HASH)

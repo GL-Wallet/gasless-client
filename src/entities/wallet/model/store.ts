@@ -477,8 +477,16 @@ async function readArchivePart(address: string, part: number): Promise<string[]>
 /** Blobs archived for `address`, oldest first. Throws when storage can't be read. */
 export async function readWalletArchive(address: string): Promise<string[]> {
   const out: string[] = []
-  for (const part of await archiveParts(address))
-    out.push(...await readArchivePart(address, part))
+  for (const part of await archiveParts(address)) {
+    try {
+      out.push(...await readArchivePart(address, part))
+    }
+    catch (error) {
+      // A damaged part is skipped (and never written over); a read error throws.
+      if (!(error instanceof Error && error.message === 'Wallet archive is damaged'))
+        throw error
+    }
+  }
   return out
 }
 
@@ -542,7 +550,18 @@ async function archiveBlobs(address: string, blobs: string[]) {
   if (!fresh.length)
     return
   let part = parts.at(-1) ?? 1
-  let current = parts.length ? await readArchivePart(address, part) : []
+  let current: string[] = []
+  if (parts.length) {
+    try {
+      current = await readArchivePart(address, part)
+    }
+    catch (error) {
+      if (!(error instanceof Error && error.message === 'Wallet archive is damaged'))
+        throw error
+      // Damaged: leave it as it is and start a new part.
+      part += 1
+    }
+  }
   for (const blob of fresh) {
     // Full: a new key, never a dropped blob.
     if (current.length && JSON.stringify([...current, blob]).length > ARCHIVE_MAX_CHARS) {

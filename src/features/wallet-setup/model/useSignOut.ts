@@ -33,7 +33,10 @@ export async function signOutAll(): Promise<void> {
   const keys = await cloudStorageService.backend.getKeys()
   // Archive again right before the wipe: a wallet another device stored since is kept too.
   await archiveAllWalletBlobs()
-  for (const key of keys.filter(k => !keptOnSignOut(k)))
+  // Wallet lists first, the passcode hash last: a wipe that fails midway never
+  // leaves wallets stored without the hash they are encrypted under.
+  const rank = (k: string) => (k.startsWith('wallet-storage') ? 0 : k === 'passcode-storage' ? 2 : 1)
+  for (const key of keys.filter(k => !keptOnSignOut(k)).sort((a, b) => rank(a) - rank(b)))
     await cloudStorageService.backend.deleteItem(key)
 
   useWalletStore.getState().resetStore()
@@ -44,6 +47,8 @@ export async function signOutAll(): Promise<void> {
   useWalletSetupStatus.getState().reset()
   // The biometric token is the old passcode, which opens the archives: forget it.
   try {
+    if (!biometry.isMounted() && biometry.isSupported())
+      await biometry.mount({ timeout: 3000 })
     if (biometry.isMounted())
       await biometry.updateToken({ token: '' })
   }

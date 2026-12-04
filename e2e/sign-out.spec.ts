@@ -48,7 +48,12 @@ test('sign out with a backed-up wallet → welcome; then restore it from the arc
   // The welcome screen, with the restore entry (the phrase was archived first).
   await expect(page.getByRole('button', { name: 'Create new wallet' })).toBeVisible()
   const keys = await storageKeys(page)
-  expect(keys).not.toContain('wallet-storage')
+  // The list is empty (the reset store writes an empty list); the phrase lives on in its archive.
+  const list = await page.evaluate(() => {
+    const k = Object.keys(localStorage).find(x => x.endsWith(':wallet-storage'))
+    return k ? JSON.parse(localStorage.getItem(k)!).addresses.length : 0
+  })
+  expect(list).toBe(0)
   expect(keys).not.toContain('passcode-storage')
   expect(keys.some(k => k.startsWith('wallet-archive_'))).toBe(true)
 
