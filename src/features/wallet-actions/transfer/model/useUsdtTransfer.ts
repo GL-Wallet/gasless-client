@@ -16,7 +16,7 @@ import {
 } from '@/kernel/tron'
 import { isAxiosError } from 'axios'
 import { useCallback } from 'react'
-import { assertStillValid, signStep } from '../../model/signing'
+import { assertStillValid, signBatch, signStep } from '../../model/signing'
 
 interface TransferTrc20Props {
   recipientAddress: string
@@ -118,31 +118,17 @@ export async function executeUsdtTransfer(
       transferAmount,
       usdtBuildOptions(signer, RELAY_FEE_LIMIT_SUN),
     )
-    const signedUsdtTransaction = await signStep(signer, usdtTx, {
-      step: 1,
-      total: 2,
-      purpose: 'payment',
-      amount: transferAmount,
-      token: 'USDT',
-      to: recipientAddress,
-    }, controller)
-
     const feeTx = await buildTrxTransfer(
       signer.address,
       depositAddress,
       toSun(transactionFee),
       signer.external ? { expirationMs: EXTERNAL_EXPIRATION_MS, local: true } : {},
     )
-    const signedTrxTransaction = await signStep(signer, feeTx, {
-      step: 2,
-      total: 2,
-      purpose: 'fee',
-      amount: transactionFee,
-      token: 'TRX',
-      to: depositAddress,
-    }, controller)
-
-    assertStillValid(signer, [signedUsdtTransaction, signedTrxTransaction])
+    // Same batch call a /v2 adapter will use with the server's unsigned[].
+    const [signedUsdtTransaction, signedTrxTransaction] = await signBatch(signer, [
+      { tx: usdtTx, request: { step: 1, total: 2, purpose: 'payment', amount: transferAmount, token: 'USDT', to: recipientAddress } },
+      { tx: feeTx, request: { step: 2, total: 2, purpose: 'fee', amount: transactionFee, token: 'TRX', to: depositAddress } },
+    ], controller)
 
     pendingTxid = signedUsdtTransaction.txID
     submitted = true

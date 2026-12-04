@@ -33,6 +33,8 @@ interface Props {
   autoKind?: ExternalSignerKind
   /** Reconnecting an existing wallet of this kind. */
   reconnectKind?: ExternalSignerKind
+  /** Reconnecting: the address the wallet must come back on. */
+  reconnectAddress?: string
 }
 
 /**
@@ -40,11 +42,19 @@ interface Props {
  * WalletConnect (QR on desktop, wallet links on phones), and links that open
  * this page inside a wallet's DApp browser.
  */
-export function ConnectWallet({ entry, autoKind, reconnectKind }: Props) {
+export function ConnectWallet({ entry, autoKind, reconnectKind, reconnectAddress }: Props) {
   const { t } = useTranslation()
   const { state, connect, reset } = useConnectWallet(reconnectKind ? 'reconnect' : entry)
   const [injected, setInjected] = useState(() => detectInjected())
-  const [wcWallet, setWcWallet] = useState<WcWallet['id']>()
+  // A ref: read when pairing finishes, after the user picked the wallet app.
+  const wcWallet = useRef<WcWallet['id']>()
+  const connectOptions = useMemo(() => ({
+    getWcWalletId: () => wcWallet.current,
+    expectedAddress: reconnectAddress,
+  }), [reconnectAddress])
+
+  // Leaving the page cancels a pending attempt (no late jump to Home).
+  useEffect(() => reset, [reset])
   const mobile = useMemo(isMobileDevice, [])
   const telegram = isTelegramRuntime()
   const wcEnabled = isWalletConnectConfigured()
@@ -60,8 +70,8 @@ export function ConnectWallet({ entry, autoKind, reconnectKind }: Props) {
     if (autoStarted.current || !autoKind || autoKind === 'walletconnect' || !injected[autoKind])
       return
     autoStarted.current = true
-    void connect(autoKind)
-  }, [autoKind, connect, injected])
+    void connect(autoKind, connectOptions)
+  }, [autoKind, connect, connectOptions, injected])
 
   const busy = state.status === 'connecting'
   const detected = INJECTED_KINDS.filter(kind => injected[kind])
@@ -103,7 +113,7 @@ export function ConnectWallet({ entry, autoKind, reconnectKind }: Props) {
               key={kind}
               className="w-full justify-start gap-2"
               disabled={busy}
-              onClick={() => void connect(kind)}
+              onClick={() => void connect(kind, connectOptions)}
               data-testid={`connect-${kind}`}
             >
               <Wallet className="size-4" />
@@ -125,7 +135,7 @@ export function ConnectWallet({ entry, autoKind, reconnectKind }: Props) {
               variant={detected.length ? 'outline' : 'default'}
               className="w-full justify-start gap-2"
               disabled={busy}
-              onClick={() => void connect('walletconnect', wcWallet)}
+              onClick={() => void connect('walletconnect', connectOptions)}
               data-testid="connect-walletconnect"
             >
               <QrCode className="size-4" />
@@ -140,12 +150,18 @@ export function ConnectWallet({ entry, autoKind, reconnectKind }: Props) {
               mobile={mobile}
               telegram={telegram}
               onPick={(wallet) => {
-                setWcWallet(wallet.id)
+                wcWallet.current = wallet.id
                 openExternalLink(wcPairingLink(wallet, wcUri))
               }}
             />
           )}
         </section>
+      )}
+
+      {busy && (
+        <Button variant="ghost" className="w-full" onClick={reset} data-testid="connect-cancel">
+          {t('ownWallet.prompt.cancel', { defaultValue: 'Cancel' })}
+        </Button>
       )}
 
       {notDetected.length > 0 && (

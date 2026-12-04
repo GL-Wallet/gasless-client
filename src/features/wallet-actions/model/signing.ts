@@ -1,4 +1,4 @@
-import type { SignedTransaction, Signer, SignerKind, SignRequest, Transaction } from '@/kernel/signer'
+import type { SignBatchItem, SignedTransaction, Signer, SignerKind, SignRequest, Transaction } from '@/kernel/signer'
 import { SignerError } from '@/kernel/signer'
 import { MIN_TIME_LEFT_MS } from '@/kernel/signer/verify'
 import { create } from 'zustand'
@@ -41,6 +41,31 @@ export async function signStep(
   finally {
     useSigningProgress.setState({ request: undefined, controller: undefined })
   }
+}
+
+/**
+ * Several signatures in one go (the relay payment + fee today; the /v2
+ * `unsigned[]` later). External wallets drive the in-progress prompt
+ * ("Request 1 of 2") and honour Cancel; the in-app wallet signs silently.
+ * Re-checks the time left on every tx before returning.
+ */
+export async function signBatch(
+  signer: Signer,
+  items: SignBatchItem[],
+  controller: AbortController,
+): Promise<SignedTransaction[]> {
+  if (!signer.external)
+    return signer.signTransactions(items)
+  const signed = await signer.signTransactions(items, {
+    signal: controller.signal,
+    onRequest: request => useSigningProgress.setState(
+      request
+        ? { request, kind: signer.kind, controller }
+        : { request: undefined, controller: undefined },
+    ),
+  })
+  assertStillValid(signer, signed)
+  return signed
 }
 
 /**

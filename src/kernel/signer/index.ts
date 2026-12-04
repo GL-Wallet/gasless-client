@@ -13,5 +13,5 @@ export { getErrorCode, isSignerError, SignerError, toSignerError } from './error
 export type { SignerErrorCode } from './errors'
 export { createMnemonicSigner } from './mnemonic'
 export { EXTERNAL_SIGNER_KINDS, isExternalKind } from './types'
-export type { ExternalSignerKind, SignedTransaction, Signer, SignerKind, SignOptions, SignRequest, Transaction } from './types'
+export type { ExternalSignerKind, SignBatchItem, SignBatchOptions, SignedTransaction, Signer, SignerKind, SignOptions, SignRequest, Transaction } from './types'
 export { assembleSignedTransaction, MIN_TIME_LEFT_MS } from './verify'

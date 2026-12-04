@@ -69,6 +69,18 @@ class CloudStorageService {
     }
   }
 
+  /**
+   * Like get(), but tells "nothing stored" (`value: null`) apart from "could
+   * not read" (throws). Callers that write back what they read must not treat
+   * a read error as an empty value.
+   */
+  async read<P>(key: string): Promise<{ value: P | null }> {
+    const rawData = await this.backend.getItem(key)
+    if (!rawData)
+      return { value: null }
+    return { value: JSON.parse(rawData) as P }
+  }
+
   async set<V>(key: string, value: V) {
     try {
       await this.backend.setItem(key, JSON.stringify(value))

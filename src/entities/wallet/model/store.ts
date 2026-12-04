@@ -7,8 +7,8 @@ import { clearWebSession, getWebSession } from '@/kernel/web-auth'
 
 import { produce } from 'immer'
 import { create } from 'zustand'
-import { WALLET_STORAGE_KEY } from '../constants'
-import { walletStoreSchema } from './schema'
+import { CONNECTED_WALLETS_STORAGE_KEY, WALLET_STORAGE_KEY } from '../constants'
+import { connectedContainerSchema, legacyContainerSchema, walletSchema } from './schema'
 import { isExternalWallet, isMnemonicWallet } from './types'
 import { getPrivateKey } from './utils'
 
@@ -46,18 +46,31 @@ const initialState: State = {
   addresses: [],
 }
 
+// Persistence state, see the storage layout below the store.
+let persistReady = false
+let keptLegacy: unknown[] = []
+let keptConnected: unknown[] = []
+
 export const useWalletStore = create<State & Actions>((set, get) => ({
   ...initialState,
 
   async loadWallets() {
+    persistReady = false
+    let loaded: LoadedWallets
     try {
-      const rawData = await cloudStorageService.get(WALLET_STORAGE_KEY)
-      const data = walletStoreSchema.parse(rawData)
-      set(storable(data))
+      loaded = await readStoredWallets()
     }
-    catch {
+    catch (error) {
+      // Could not read storage: show nothing and never write, so a transient
+      // CloudStorage error cannot overwrite the stored wallets with [].
+      console.error('Failed to load wallets; storage writes are disabled for this session', error)
       set(initialState)
+      return
     }
+    keptLegacy = loaded.keptLegacy
+    keptConnected = loaded.keptConnected
+    set(storable({ addresses: loaded.addresses, activeIndex: loaded.activeIndex }))
+    persistReady = true
   },
 
   async addNewWallet(data) {
@@ -157,13 +170,85 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
   },
 
   resetStore() {
+    keptLegacy = []
+    keptConnected = []
     set(initialState)
   },
 }))
 
+/**
+ * Storage layout (spec 007):
+ * - WALLET_STORAGE_KEY keeps the pre-007 format: `{ activeIndex, addresses }`
+ *   with mnemonic wallets only (no `kind`), so an older app can still read it.
+ *   Its activeIndex points into that list.
+ * - CONNECTED_WALLETS_STORAGE_KEY: `{ active: {address, kind}, addresses }`
+ *   with connected wallets, plus which wallet (of either list) is active.
+ * Entries are parsed one by one; entries this version does not understand
+ * are kept as they were and written back untouched.
+ */
+
+interface LoadedWallets extends State {
+  keptLegacy: unknown[]
+  keptConnected: unknown[]
+}
+
+function parseEntries(raw: unknown[], accept: (w: Wallet) => boolean) {
+  const wallets: Wallet[] = []
+  const kept: unknown[] = []
+  for (const entry of raw) {
+    const parsed = walletSchema.safeParse(entry)
+    if (parsed.success && accept(parsed.data as Wallet))
+      wallets.push(parsed.data as Wallet)
+    else
+      kept.push(entry)
+  }
+  return { wallets, kept }
+}
+
+async function readStoredWallets(): Promise<LoadedWallets> {
+  const [{ value: legacyRaw }, { value: connectedRaw }] = await Promise.all([
+    cloudStorageService.read<unknown>(WALLET_STORAGE_KEY),
+    cloudStorageService.read<unknown>(CONNECTED_WALLETS_STORAGE_KEY),
+  ])
+  const legacyBox = legacyRaw == null ? { activeIndex: 0, addresses: [] } : legacyContainerSchema.parse(legacyRaw)
+  const connectedBox = connectedRaw == null ? { active: null, addresses: [] } : connectedContainerSchema.parse(connectedRaw)
+
+  // Pre-007 entries have no `kind` and parse as mnemonic wallets.
+  const legacy = parseEntries(legacyBox.addresses, w => isMnemonicWallet(w))
+  // Anything external that an earlier prototype build put in the legacy key moves over.
+  const connected = parseEntries(connectedBox.addresses, w => isExternalWallet(w) && !w.encryptedMnemonic)
+  const addresses = [...legacy.wallets, ...connected.wallets]
+
+  const active = connectedBox.active
+  let activeIndex = active
+    ? addresses.findIndex(w => w.address === active.address && w.kind === active.kind)
+    : -1
+  if (activeIndex < 0)
+    activeIndex = Math.min(Math.max(legacyBox.activeIndex, 0), Math.max(legacy.wallets.length - 1, 0))
+  return { addresses, activeIndex, keptLegacy: legacy.kept, keptConnected: connected.kept }
+}
+
 useWalletStore.subscribe(async (state) => {
+  if (!persistReady)
+    return
   const { activeIndex, addresses } = storable(state)
-  await cloudStorageService.set(WALLET_STORAGE_KEY, { activeIndex, addresses })
+  const active = addresses[activeIndex]
+  const mnemonic = addresses.filter(isMnemonicWallet)
+  const connected = addresses.filter(isExternalWallet)
+  const writes: Promise<void>[] = []
+  if (cloudStorageService.isTelegram) {
+    // Pre-007 shape: no `kind`, activeIndex into the mnemonic list.
+    const legacyActive = active && isMnemonicWallet(active) ? mnemonic.indexOf(active) : 0
+    writes.push(cloudStorageService.set(WALLET_STORAGE_KEY, {
+      activeIndex: Math.max(legacyActive, 0),
+      addresses: [...mnemonic.map(({ kind: _kind, ...rest }) => rest), ...keptLegacy],
+    }))
+  }
+  writes.push(cloudStorageService.set(CONNECTED_WALLETS_STORAGE_KEY, {
+    active: active ? { address: active.address, kind: active.kind } : null,
+    addresses: [...connected, ...keptConnected],
+  }))
+  await Promise.all(writes)
 })
 
 export function getWallet() {

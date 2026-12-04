@@ -240,6 +240,13 @@ export function WalletTransferForm(props: Props) {
         reportOutcome({ kind: 'transfer', status: 'submitted', token, txid: outcome.txid })
         return
       }
+      // The user pressed Cancel on the signing prompt: not an error, nothing
+      // was sent. Back to where they were (spec 007).
+      if (outcome.status === 'rejected' && isSignerError(outcome.error) && outcome.error.code === 'WALLET_CANCELLED') {
+        toast(t('ownWallet.cancelled', { defaultValue: 'Cancelled. Nothing was sent.' }))
+        window.history.back()
+        return
+      }
       reportOutcome({
         kind: 'transfer',
         status: outcome.status === 'indeterminate' ? 'unknown' : 'failed',
@@ -268,7 +275,7 @@ export function WalletTransferForm(props: Props) {
       catch (error) {
         if (isSignerError(error) && error.code === 'WALLET_NOT_CONNECTED' && isExternalWallet(wallet)) {
           toast.error(t('ownWallet.error.reconnect', { defaultValue: 'Reconnect your wallet to continue.' }))
-          navigate(`${ROUTES.CONNECT_WALLET}?reconnect=${wallet.kind}`)
+          navigate(`${ROUTES.CONNECT_WALLET}?reconnect=${wallet.kind}&address=${wallet.address}`)
           return
         }
         showOutcome({ status: 'rejected', error })

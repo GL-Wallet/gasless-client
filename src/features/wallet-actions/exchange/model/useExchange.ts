@@ -1,12 +1,15 @@
-import { isMnemonicWallet, useWallet } from '@/entities/wallet'
-
+import { isExternalWallet, isMnemonicWallet, useWallet } from '@/entities/wallet'
 import { api } from '@/kernel/api'
+import { isSignerError } from '@/kernel/signer'
 import { buildUsdtTransfer, EXTERNAL_EXPIRATION_MS, EXTERNAL_FEE_LIMIT_SUN, RELAY_FEE_LIMIT_SUN } from '@/kernel/tron'
+
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { getErrorInfo } from '@/shared/lib/api-error'
+import i18n from '@/shared/lib/i18n'
 import { holdClosingConfirmation } from '@/shared/lib/telegram'
 import { useRef } from 'react'
+import toast from 'react-hot-toast'
 import { navigate } from 'wouter/use-browser-location'
 import { reportOutcome } from '../../model/outcome'
 import { assertStillValid, signStep } from '../../model/signing'
@@ -85,6 +88,17 @@ export function useExchange() {
       })
     }
     catch (caught) {
+      // A connected wallet whose session ended: reconnect, like Send does.
+      if (!submitted && isSignerError(caught) && caught.code === 'WALLET_NOT_CONNECTED' && isExternalWallet(wallet)) {
+        toast.error(i18n.t('ownWallet.error.reconnect', { defaultValue: 'Reconnect your wallet to continue.' }))
+        navigate(`${ROUTES.CONNECT_WALLET}?reconnect=${wallet.kind}&address=${wallet.address}`)
+        return
+      }
+      if (!submitted && isSignerError(caught) && caught.code === 'WALLET_CANCELLED') {
+        toast(i18n.t('ownWallet.cancelled', { defaultValue: 'Cancelled. Nothing was sent.' }))
+        window.history.back()
+        return
+      }
       const error = getErrorInfo(caught)
       // 409 = the server already has this exchange: not a failure.
       const unknown = submitted && (error.outcomeUnknown || error.status === 409)

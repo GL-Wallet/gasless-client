@@ -46,7 +46,10 @@ export function isWalletConnectConfigured(): boolean {
 export function detectInjected(): Record<Exclude<ExternalSignerKind, 'walletconnect'>, boolean> {
   const w = window as unknown as Record<string, any>
   return {
-    tronlink: !!(w.tronLink || w.tron?.isTronLink || w.tronWeb),
+    // OKX, Bitget and TokenPocket browsers also inject window.tronWeb: only
+    // count a bare tronWeb as TronLink when none of them is present.
+    tronlink: !!(w.tronLink || w.tron?.isTronLink
+      || (w.tronWeb && !w.okxwallet && !w.bitkeep && !w.tokenpocket)),
     tokenpocket: !!w.tokenpocket,
     okx: !!w.okxwallet?.tronLink,
     bitget: !!w.bitkeep?.tronLink,
@@ -138,6 +141,23 @@ function wcAdapterLike(wallet: WcWallet): WalletAdapterLike {
 export interface ConnectOptions {
   /** WalletConnect: called with the pairing URI (render a QR / open a wallet link). */
   onUri?: (uri: string) => void
+  /**
+   * WalletConnect: end any existing session first, so the user can pair
+   * another account (reconnect). Without it, connect() reuses the session.
+   */
+  fresh?: boolean
+}
+
+/** Ends a stored WalletConnect session, also one not restored in this page yet. */
+async function endWalletConnectSession(wallet: WcWallet) {
+  if (!wcAddress) {
+    const status = await wallet.checkConnectStatus()
+    wcAddress = status.address || null
+  }
+  if (wcAddress) {
+    wcAddress = null
+    await wallet.disconnect()
+  }
 }
 
 /** Asks the wallet for its account. Returns the base58 address. */
@@ -145,6 +165,8 @@ export async function connectWallet(kind: ExternalSignerKind, options: ConnectOp
   try {
     if (kind === 'walletconnect') {
       const wallet = await loadWalletConnect()
+      if (options.fresh)
+        await endWalletConnectSession(wallet).catch(error => console.warn('[signer] could not end the old session', error))
       const { address } = await wallet.connect({ onUri: options.onUri ?? (() => {}) })
       if (!address)
         throw new SignerError('WALLET_NOT_CONNECTED', 'The wallet did not share an address')
@@ -207,11 +229,11 @@ export async function getExternalSigner(kind: ExternalSignerKind, address: strin
 export async function disconnectWallet(kind: ExternalSignerKind): Promise<void> {
   try {
     if (kind === 'walletconnect') {
-      if (!wcPending)
+      // Load it even if this page never used it: the session is in storage
+      // and would otherwise come back on the next "Connect".
+      if (!isWalletConnectConfigured())
         return
-      const wallet = await wcPending
-      wcAddress = null
-      await wallet.disconnect()
+      await endWalletConnectSession(await loadWalletConnect())
       return
     }
     const pending = injected.get(kind)

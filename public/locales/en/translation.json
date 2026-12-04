@@ -740,7 +740,8 @@
         "WALLET_UNSUPPORTED": "This connection method is not available.",
         "WALLET_TIMEOUT": "The wallet did not answer in time.",
         "WALLET_ERROR": "Could not connect the wallet."
-      }
+      },
+      "otherAccount": "The wallet is on another account. Switch it to {{address}} and try again."
     },
     "sign": {
       "title_one": "Your wallet will ask you to sign {{count}} transaction",
@@ -780,6 +781,7 @@
         "title": "Keys stay in your wallet",
         "description": "Connect TronLink or a WalletConnect wallet. You approve each transfer there; Gasless never sees your recovery phrase."
       }
-    }
+    },
+    "cancelled": "Cancelled. Nothing was sent."
   }
 }

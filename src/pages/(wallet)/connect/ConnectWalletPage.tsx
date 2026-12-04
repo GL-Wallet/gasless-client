@@ -11,6 +11,7 @@ export function ConnectWalletPage() {
       entry={params.get('entry') ?? (wallet ? 'deeplink' : 'direct')}
       autoKind={isExternalKind(wallet) ? wallet : undefined}
       reconnectKind={isExternalKind(reconnect) ? reconnect : undefined}
+      reconnectAddress={isExternalKind(reconnect) ? params.get('address') ?? undefined : undefined}
     />
   )
 }

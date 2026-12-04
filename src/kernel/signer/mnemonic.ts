@@ -1,6 +1,7 @@
-import type { SignedTransaction, Signer, Transaction } from './types'
+import type { SignBatchItem, SignBatchOptions, SignedTransaction, Signer, Transaction } from './types'
 import { createReadOnlyTronWeb } from '@/kernel/tron/model/builders'
 import { TronWeb } from 'tronweb'
+import { signSequentially } from './batch'
 
 /**
  * The in-app wallet. Signs locally with the key decrypted from the mnemonic,
@@ -13,12 +14,16 @@ export function createMnemonicSigner(privateKey: string): Signer {
     throw new Error('Invalid private key')
   const tronWeb = createReadOnlyTronWeb()
 
+  const signTransaction = async (tx: Transaction): Promise<SignedTransaction> =>
+    await tronWeb.trx.sign(tx, privateKey) as SignedTransaction
+
   return {
     address,
     kind: 'mnemonic',
     external: false,
-    async signTransaction(tx: Transaction): Promise<SignedTransaction> {
-      return await tronWeb.trx.sign(tx, privateKey) as SignedTransaction
+    signTransaction,
+    signTransactions(items: SignBatchItem[], options?: SignBatchOptions) {
+      return signSequentially(signTransaction, items, options)
     },
     async signMessage(message: string): Promise<string> {
       return tronWeb.trx.signMessageV2(message, privateKey)

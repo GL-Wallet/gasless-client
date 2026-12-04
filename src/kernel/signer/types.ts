@@ -48,6 +48,18 @@ export interface SignOptions {
   signal?: AbortSignal
 }
 
+/** One tx of a batch and what the user is told about it. */
+export interface SignBatchItem {
+  tx: Transaction
+  request: SignRequest
+}
+
+export interface SignBatchOptions {
+  signal?: AbortSignal
+  /** Called before each prompt with its request, and with undefined when the batch ends. */
+  onRequest?: (request: SignRequest | undefined) => void
+}
+
 export interface Signer {
   /** Base58 address the signer signs for. Every tx it signs must be owned by it. */
   readonly address: string
@@ -60,6 +72,14 @@ export interface Signer {
    * a SignerError.
    */
   signTransaction: (tx: Transaction, options?: SignOptions) => Promise<SignedTransaction>
+  /**
+   * Signs several txs, in order, all or nothing: the first refusal or failed
+   * check throws and nothing is returned. The txs may come from us (today's
+   * POST /transfer) or from a server (the /v2 build step returns unsigned
+   * txs); either way each is signed exactly as given and verified like
+   * signTransaction. NEVER broadcasts.
+   */
+  signTransactions: (items: SignBatchItem[], options?: SignBatchOptions) => Promise<SignedTransaction[]>
   /** TIP-191 v2 message signature (signMessageV2), when the wallet supports it. */
   signMessage?: (message: string, options?: SignOptions) => Promise<string>
 }

@@ -1,5 +1,4 @@
 import type { Transaction as TransactionType } from '../model/types'
-import { getPrivateKey } from '@/entities/wallet'
 
 import { tronService } from '@/kernel/tron'
 import { FormattedNumber } from '@/shared/ui/formatted-number'
@@ -27,13 +26,9 @@ export function Transaction({ transaction }: { transaction: TransactionType }) {
   const { t } = useTranslation()
 
   useEffect(() => {
-    const privateKey = getPrivateKey()
-
-    if (!privateKey)
-      return
-
+    // A status lookup needs no key (connected wallets have none, spec 007).
     tronService
-      .getTransactionStatus(transaction.txid, privateKey)
+      .getTransactionStatus(transaction.txid)
       .then(status => setStatus(status))
   }, [transaction.txid])
 

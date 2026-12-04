@@ -76,7 +76,15 @@ phrase to a new app, before they can use the relay. Both are friction and a trus
      sign-out and when its wallet is removed.
    - Batch ("Multiple") and Referral are hidden for connected wallets (batch signs N+1
      txs with the in-app key; follow-up).
-7. **Sessions**:
+7. **Storage and sessions**:
+   - `wallet-storage` keeps the pre-007 format (mnemonic wallets only, no `kind`), so
+     a rollback or a cached old bundle never meets a wallet without `encryptedMnemonic`
+     and never resets the list.
+   - Connected wallets and the active-wallet pointer go to `wallet-storage-connected`.
+   - Entries are parsed one by one. Unknown entries are written back untouched.
+   - After a storage read error, nothing is written for the rest of the session.
+   - Cancel on the signing prompt goes back with "Cancelled. Nothing was sent."
+   - Sign-out also ends the connected wallets' sessions.
    - The WalletConnect session is kept by the library (IndexedDB/localStorage).
      `checkConnectStatus()` restores it on reload without a new pairing.
    - Our wallet list stores `{kind, address, name, wcWalletId?, peerName?}`, never keys.
@@ -95,6 +103,50 @@ phrase to a new app, before they can use the relay. Both are friction and a trus
 9. **Web auth client** behind `VITE_WEB_AUTH=1` (`src/kernel/web-auth`). Contract below.
    `VITE_WEB_AUTH_MOCK=1` (DEV only) answers it in the browser. Without the flag, web
    users stay anonymous and the relay POST `/transfer` works without a user.
+
+## Signer contract and the /v2 API (gap)
+The backend has a /v2 API on `feat/v2-api` (gasless-server spec 010, §11 is the client
+contract). This prototype stays on today's `POST /transfer`. The Signer is shaped so
+that a v2 adapter needs no UI change:
+- `signTransactions(items: {tx, request}[], {signal, onRequest})` returns the signed
+  txs in order, all or nothing.
+  - Each tx is signed exactly as given and verified like `signTransaction`: same
+    bytes, one signature recovering to the owner, time left.
+  - `onRequest` drives the "Request X of Y" prompt.
+  - Today's relay path already calls it (`signBatch`) with [payment, fee]. A v2 adapter
+    would call it with the server's `unsigned[]` in server order (fee first).
+- `signMessage(message)` returns a signMessageV2 signature, verified to recover to the
+  address. It works for `/v2/auth/verify`.
+
+What a v2 adapter still needs (not built):
+1. **Check server-built txs before prompting.** Today we sign txs we built ourselves.
+   With v2 the server builds them, so the client must decode each `unsigned[i].tx`
+   and match it to the quote before asking the wallet:
+   - payment: `transfer(to, amount)` on the USDT contract, owner = `from`;
+   - fee: `fee` `feeToken` to `feeAddress`, and nothing else (no approve, no other
+     contract, a sane `fee_limit`, expiration ≤ ~20 min).
+   Otherwise a compromised server could get a different tx signed.
+   `assembleSignedTransaction` already checks the owner, `txCheck`, exact bytes and
+   the signer. It does not check intent.
+2. **Sign-in format differs.**
+   - v2 uses `/v2/auth/nonce` + `/v2/auth/verify {address, signature, nonce}` →
+     `Authorization: Bearer <jwt>`, valid 15 min.
+   - This client uses `/auth/wallet/challenge|verify` → `Authorization: Wallet <token>`,
+     and `checkChallenge` accepts only our exact SIWE-like template.
+   - The v2 message format must be agreed (domain, `URI: https://<V2_AUTH_DOMAIN>`,
+     chain, nonce, expiry) and `checkChallenge` adjusted. Otherwise the client refuses
+     to sign it.
+3. **Ops polling.**
+   - `submit` answers 202 even when the op is already FAILED or CONFIRMED (repeat
+     submit). Read `status` in the body, never the HTTP code.
+   - Persist `opId` before submitting. Poll `/v2/ops/:opId` (2–3 s, then 10 s).
+   - Never show "failed" while the status is SUBMITTED, FEE_SENT, SENT or UNKNOWN.
+   - Keep polling a FAILED op until `expiresAt`, because it can still become
+     CONFIRMED. This maps to our `indeterminate` outcome.
+4. **Credit mode** (one signature) and the `recentSimilarOpId` / `DUPLICATE_INTENT`
+   confirmations are new UI states.
+5. **No client-side tx building or expiration changes** in v2. Do not call
+   `extendExpiration` on server txs. Our builders are used only on the v1 path.
 
 ## Environment
 | Var | Meaning |
@@ -262,4 +314,12 @@ For every wallet, also check:
   show the init-failed screen instead.
 - After a relay 4xx, a connected wallet is not offered the "retry with the standard
   fee" direct send. Its USDT tx stays valid for 15 min, so a resend could pay twice.
+- **One WalletConnect session at a time.** A second WalletConnect wallet replaces
+  the first one's session. Reconnect (`?reconnect=<kind>&address=<T…>`) ends the old
+  session and refuses an account other than the expected one.
+- The confirm drawer always announces 2 prompts for a relay send. If the account
+  already has enough energy, the flow takes the direct path and asks for 1. The
+  in-progress prompt shows the real count.
+- The direct USDT send for the in-app wallet now rounds the amount instead of
+  flooring it (a 1-sun difference at most).
 - `tronweb` is pinned to 6.0.3 (exact). The adapters bring 6.2.2 as types only.

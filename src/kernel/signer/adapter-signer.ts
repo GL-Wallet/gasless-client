@@ -1,5 +1,6 @@
-import type { ExternalSignerKind, SignedTransaction, Signer, SignOptions, Transaction } from './types'
+import type { ExternalSignerKind, SignBatchItem, SignBatchOptions, SignedTransaction, Signer, SignOptions, Transaction } from './types'
 import { Trx } from 'tronweb'
+import { signSequentially } from './batch'
 import { SignerError, toSignerError } from './errors'
 import { assembleSignedTransaction } from './verify'
 
@@ -67,22 +68,27 @@ export function createAdapterSigner(
     }
   }
 
+  const signTransaction = async (tx: Transaction, signOptions: SignOptions = {}): Promise<SignedTransaction> => {
+    assertSameAccount()
+    let answer: unknown
+    try {
+      // A copy: some wallets (TronLink's trx.sign) add the signature in place.
+      answer = await race(adapter.signTransaction(structuredClone(tx)), timeoutMs, signOptions.signal)
+    }
+    catch (error) {
+      throw toSignerError(error)
+    }
+    return assembleSignedTransaction(tx, answer, address, { now: now() })
+  }
+
   return {
     address,
     kind,
     external: true,
+    signTransaction,
 
-    async signTransaction(tx: Transaction, signOptions: SignOptions = {}): Promise<SignedTransaction> {
-      assertSameAccount()
-      let answer: unknown
-      try {
-        // A copy: some wallets (TronLink's trx.sign) add the signature in place.
-        answer = await race(adapter.signTransaction(structuredClone(tx)), timeoutMs, signOptions.signal)
-      }
-      catch (error) {
-        throw toSignerError(error)
-      }
-      return assembleSignedTransaction(tx, answer, address, { now: now() })
+    signTransactions(items: SignBatchItem[], batchOptions?: SignBatchOptions) {
+      return signSequentially(signTransaction, items, batchOptions)
     },
 
     async signMessage(message: string, signOptions: SignOptions = {}): Promise<string> {

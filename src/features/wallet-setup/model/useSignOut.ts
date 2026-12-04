@@ -1,7 +1,8 @@
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { useUserStore } from '@/entities/user'
-import { useWalletStore } from '@/entities/wallet'
+import { isExternalWallet, useWalletStore } from '@/entities/wallet'
 import { cloudStorageService } from '@/kernel/cloud-storage'
+import { disconnectWallet, isExternalKind } from '@/kernel/signer'
 import { clearWebSession } from '@/kernel/web-auth'
 
 export function useSignOut() {
@@ -12,6 +13,10 @@ export function useSignOut() {
   )
 
   const signOut = async () => {
+    // End connected wallets' sessions too, or the next "Connect" brings them back.
+    const kinds = new Set(useWalletStore.getState().addresses.filter(isExternalWallet).map(w => w.kind))
+    await Promise.all([...kinds].filter(isExternalKind).map(kind => disconnectWallet(kind)))
+
     resetWalletStore()
     resetUserStore()
     resetAppSettingsStore({ isNewest: false })

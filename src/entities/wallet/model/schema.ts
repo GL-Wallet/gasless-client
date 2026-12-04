@@ -34,3 +34,15 @@ export const walletStoreSchema = z.object({
   activeIndex: z.number(),
   addresses: z.array(walletSchema),
 })
+
+/** The containers only; entries are parsed one by one (see store.ts). */
+export const legacyContainerSchema = z.object({
+  activeIndex: z.number(),
+  addresses: z.array(z.unknown()),
+})
+
+export const connectedContainerSchema = z.object({
+  /** The active wallet, by address and kind (it may be a mnemonic one). */
+  active: z.object({ address: z.string(), kind: z.string() }).nullable().optional(),
+  addresses: z.array(z.unknown()),
+})
