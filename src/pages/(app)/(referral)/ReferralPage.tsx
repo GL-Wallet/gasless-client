@@ -18,12 +18,14 @@ import {
 } from '@/features/referral'
 import { api } from '@/kernel/api'
 import { getErrorInfo } from '@/shared/lib/api-error'
+import { celebrate } from '@/shared/lib/celebrate'
 import { hapticNotify } from '@/shared/lib/telegram'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
 import { TabBar } from '@/widgets/tab-bar'
 import { useUsdPrices } from '@/widgets/wallet-home/model'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
+import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -35,7 +37,7 @@ import { useTranslation } from 'react-i18next'
  * Claim, paging and data hooks are the same as before the redesign.
  */
 export function ReferralPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [isClaimLoading, setIsClaimLoading] = useState(false)
   const [claimError, setClaimError] = useState<unknown>(null)
 
@@ -57,7 +59,9 @@ export function ReferralPage() {
       setIsClaimLoading(true)
       setClaimError(null)
       await api.claimReward(user.id, { address: wallet.address })
-      // The card pops the sticker and the confetti (with the success haptic).
+      // The claim hero leaves (nothing left to claim): one success moment here.
+      void celebrate()
+      toast.success(t('rewards.claimedNote', { defaultValue: '{{amount}} TRX sent to this wallet', amount: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(reward ?? 0) }), { id: 'rewards-claimed' })
       await summary.reward.refetch()
       void queryClient.invalidateQueries({ queryKey: ['referral', 'all'] })
       return true
@@ -70,7 +74,7 @@ export function ReferralPage() {
     finally {
       setIsClaimLoading(false)
     }
-  }, [user, minRewardLimit, reward, wallet.address, summary.reward, queryClient])
+  }, [user, minRewardLimit, reward, wallet.address, summary.reward, queryClient, t, i18n.language])
 
   const loadError = summary.reward.error ?? summary.limit.error ?? undefined
   const retryLoad = () => {
@@ -113,25 +117,35 @@ export function ReferralPage() {
   }
 
   const thisMonth = joinedThisMonth(all.friends)
+  const canClaim = reward !== undefined && !!minRewardLimit && minRewardLimit > 0 && reward >= minRewardLimit
   return (
     <div className="walt-rewards walt-rewards--active flex w-full flex-col [&>section]:!m-0" data-rewards-layout="active">
-      <RewardsClaimCard
-        toClaim={reward}
-        minClaim={minRewardLimit}
-        trxUsd={prices.TRX}
-        loading={reward === undefined && !summary.reward.isError}
-        loadError={loadError}
-        onRetryLoad={retryLoad}
-        claimError={claimError}
-        claiming={isClaimLoading}
-        onClaim={handleClaimReward}
-      />
+      {/* The claim hero only when the reward reaches the server's minimum (GET /referral/limit);
+          below it the invite hero, with the progress to the minimum under the numbers. */}
+      {canClaim || loadError
+        ? (
+            <RewardsClaimCard
+              toClaim={reward}
+              minClaim={minRewardLimit}
+              trxUsd={prices.TRX}
+              loading={false}
+              loadError={loadError}
+              onRetryLoad={retryLoad}
+              claimError={claimError}
+              claiming={isClaimLoading}
+              onClaim={handleClaimReward}
+            />
+          )
+        : <RewardsHero userId={user?.id} />}
 
       <RewardsTiles
         invited={summary.count.data}
         earned={all.isError ? undefined : earnedTotal}
         earnedPartial={all.isPartial}
         thisMonth={thisMonth}
+        progress={!canClaim && reward !== undefined && minRewardLimit
+          ? { have: reward, min: minRewardLimit, first: (earnedTotal ?? 0) <= reward }
+          : undefined}
         loading={{
           invited: summary.count.data === undefined && !summary.count.isError,
           earned: earnedTotal === undefined && !all.isError && !summary.count.isError,

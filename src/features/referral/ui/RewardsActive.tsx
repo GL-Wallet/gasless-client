@@ -1,7 +1,6 @@
 import { LINKS } from '@/shared/config/links'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { getErrorInfo } from '@/shared/lib/api-error'
-import { celebrate } from '@/shared/lib/celebrate'
 import { SPRING } from '@/shared/lib/motion'
 import { hapticImpact, hapticNotify, openExternalLink, setHeaderColor, shareURL } from '@/shared/lib/telegram'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
@@ -70,10 +69,10 @@ export function RewardsClaimCard({ toClaim, minClaim, trxUsd, loading, loadError
 
   const claim = async () => {
     const amount = toClaim
+    // The page celebrates (confetti, toast); here the sticker pops if the card stays.
     if (await onClaim()) {
       setClaimed(amount)
       setPopKey(k => k + 1)
-      void celebrate()
     }
   }
 
@@ -164,19 +163,31 @@ function Tile({ label, value, loading, suffix, testId }: { label: string, value:
 }
 
 /** Three small numbers under the claim card: friends invited, earned in total, joined this month. */
-export function RewardsTiles({ invited, earned, earnedPartial, thisMonth, loading }: {
+export function RewardsTiles({ invited, earned, earnedPartial, thisMonth, loading, progress }: {
   invited: number | undefined
   earned: number | undefined
   earnedPartial: boolean
   thisMonth: number | undefined
+  /** Below the server's minimum: "3.2 of 5 TRX to your first claim". */
+  progress?: { have: number, min: number, first: boolean }
   loading: { invited: boolean, earned: boolean, thisMonth: boolean }
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const fmt = (v: number) => new Intl.NumberFormat(i18n.language, TRX_DIGITS).format(v)
   return (
-    <div className="flex gap-2" role="group" aria-label={t('rewards.stats.label', 'Your rewards')}>
-      <Tile testId="rewards-tile-invited" label={t('rewards.tiles.invited', 'Friends')} value={invited} loading={loading.invited} />
-      <Tile testId="rewards-tile-earned" label={earnedPartial ? t('rewards.tiles.earnedAtLeast', 'Earned, at least') : t('rewards.tiles.earned', 'Earned')} value={earned} suffix="TRX" loading={loading.earned} />
-      <Tile testId="rewards-tile-month" label={t('rewards.tiles.thisMonth', 'New this month')} value={thisMonth} loading={loading.thisMonth} />
+    <div className="flex flex-col gap-2">
+      <div className="flex gap-2" role="group" aria-label={t('rewards.stats.label', 'Your rewards')}>
+        <Tile testId="rewards-tile-invited" label={t('rewards.tiles.invited', 'Friends')} value={invited} loading={loading.invited} />
+        <Tile testId="rewards-tile-earned" label={earnedPartial ? t('rewards.tiles.earnedAtLeast', 'Earned, at least') : t('rewards.tiles.earned', 'Earned')} value={earned} suffix="TRX" loading={loading.earned} />
+        <Tile testId="rewards-tile-month" label={t('rewards.tiles.thisMonth', 'New this month')} value={thisMonth} loading={loading.thisMonth} />
+      </div>
+      {progress && (
+        <Subheadline level="2" Component="p" className="tabular px-1 text-center text-ds-text-secondary" data-testid="rewards-progress">
+          {progress.first
+            ? t('rewards.progressFirst', { defaultValue: '{{have}} of {{min}} TRX to your first claim', have: fmt(progress.have), min: fmt(progress.min) })
+            : t('rewards.progressNext', { defaultValue: '{{have}} of {{min}} TRX to your next claim', have: fmt(progress.have), min: fmt(progress.min) })}
+        </Subheadline>
+      )}
     </div>
   )
 }

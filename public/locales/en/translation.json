@@ -2387,7 +2387,9 @@
     "inviteMore": "Invite more friends",
     "shareShort": "Share",
     "howRow": "How rewards work",
-    "claimBelowMin": "Rewards add up each time your friends send USDT."
+    "claimBelowMin": "Rewards add up each time your friends send USDT.",
+    "progressFirst": "{{have}} of {{min}} TRX to your first claim",
+    "progressNext": "{{have}} of {{min}} TRX to your next claim"
   },
   "errors": {
     "outcomeUnknown": "It may already be sent. Check your history before trying again.",
