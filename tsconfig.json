@@ -2,6 +2,7 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
+      "@/shared/lib/analytics": ["./src/shared/lib/product-events/index.ts"],
       "@/*": ["./src/*"]
     }
   },

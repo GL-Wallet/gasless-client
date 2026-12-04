@@ -9,7 +9,7 @@ import { ThemeProvider, useTheme } from '@/shared/ui/theme-provider'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { AppRoot } from '@telegram-apps/telegram-ui'
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
-import { AnalyticsBridge } from './AnalyticsBridge'
+import { AnalyticsBridge } from './EventsBridge'
 
 // The 1.x <SDKProvider> is gone: the SDK is initialized in main.tsx (initTelegram).
 export function Providers(props: PropsWithChildren) {

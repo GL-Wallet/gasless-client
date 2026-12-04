@@ -15,7 +15,8 @@
     "lint:types": "tsc --noEmit",
     "format": "prettier --write . --ignore-path .gitignore",
     "find-deadcode": "ts-prune",
-    "preview": "vite preview --port 5173"
+    "preview": "vite preview --port 5173",
+    "test:node": "node --test \"src/**/*.node-test.ts\""
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

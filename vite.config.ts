@@ -39,8 +39,13 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks: (id) => {
             // posthog-js is imported dynamically only when VITE_POSTHOG_KEY is set: keep it out of vendor.
+            // Chunk names avoid "analytics"/"tracking": blockers drop files by name. Both load
+            // with import() and the app runs without them.
             if (/node_modules\/(?:posthog-js|@posthog)\//.test(id)) {
-              return 'analytics'
+              return 'ph'
+            }
+            if (/node_modules\/@telegram-apps\/analytics\//.test(id)) {
+              return 'tga'
             }
             // Libraries loaded with import() only: undefined lets Rollup give them their
             // own lazy chunk. Putting them in vendor would load them at startup.
@@ -159,10 +164,14 @@ export default defineConfig(({ mode }) => {
     ],
 
     resolve: {
-      alias: {
-        '@': path.resolve(__dirname, './src'),
-        'buffer': 'buffer',
-      },
+      // The analytics module lives in lib/product-events: in dev every module is a URL,
+      // and blockers drop URLs containing "analytics" (white screen). The old import
+      // path keeps working through this alias.
+      alias: [
+        { find: /^@\/shared\/lib\/analytics$/, replacement: path.resolve(__dirname, './src/shared/lib/product-events/index.ts') },
+        { find: /^@\//, replacement: `${path.resolve(__dirname, './src')}/` },
+        { find: 'buffer', replacement: 'buffer' },
+      ],
     },
 
     publicDir: './public',
