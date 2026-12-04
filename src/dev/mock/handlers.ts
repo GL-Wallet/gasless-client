@@ -20,6 +20,12 @@ const devOptions = readDevOptions()
 const latencyOption = devOptions.latency
 const latency = (chain = false) => delay(chain && latencyOption === 'slow' ? 20_000 : latencyOption ? 150 : 120 + Math.round(Math.random() * 180))
 
+/** Runtime switches for e2e (window.__GASLESS_MOCK__.toggles). */
+export const mockToggles = {
+  /** History pages after the first (a `fingerprint` cursor) answer a network error. */
+  failOlderPages: false,
+}
+
 export function createHandlers(scenario: Scenario) {
   const { wallet, deposit, bank, contacts } = addresses()
   let userCreated = scenario.userExists
@@ -222,8 +228,18 @@ export function createHandlers(scenario: Scenario) {
     }),
 
     // v1 API
-    http.get(`${node}/v1/accounts/:address/transactions/trc20`, ({ params }) =>
-      HttpResponse.json({ data: params.address === wallet ? usdtHistory(scenario, wallet) : [], success: true, meta: { page_size: 6 } })),
+    // Paged like TronGrid: `limit` rows, then `meta.fingerprint` for the next page (Activity infinite scroll).
+    http.get(`${node}/v1/accounts/:address/transactions/trc20`, ({ params, request }) => {
+      const url = new URL(request.url)
+      const limit = Number(url.searchParams.get('limit') ?? 20)
+      const from = Number(url.searchParams.get('fingerprint') ?? 0)
+      if (from > 0 && mockToggles.failOlderPages)
+        return HttpResponse.error()
+      const all = params.address === wallet ? usdtHistory(scenario, wallet) : []
+      const data = all.slice(from, from + limit)
+      const next = from + limit < all.length ? String(from + limit) : undefined
+      return HttpResponse.json({ data, success: true, meta: { page_size: data.length, ...(next && { fingerprint: next }) } })
+    }),
     http.get(`${node}/v1/accounts/:address/transactions`, ({ params }) =>
       HttpResponse.json({ data: params.address === wallet ? trxHistory(scenario, wallet) : [], success: true, meta: { page_size: 3 } })),
     http.get(`${node}/v1/accounts/:address`, ({ params }) => {
@@ -297,9 +313,11 @@ export function createHandlers(scenario: Scenario) {
       const { value } = await request.json() as { value: string }
       if (!seen.has(value))
         seen.set(value, Date.now())
-      if (scenario.outcomeUnknown || Date.now() - seen.get(value)! < 3_000)
+      if (scenario.outcomeUnknown || devOptions.txstatus === 'pending' || Date.now() - seen.get(value)! < 3_000)
         return HttpResponse.json({})
-      return HttpResponse.json({ id: value, blockNumber: 61_000_123, blockTimeStamp: Date.now(), receipt: { result: 'SUCCESS', energy_usage_total: 64_285 } })
+      if (devOptions.txstatus === 'failed')
+        return HttpResponse.json({ id: value, blockNumber: 61_000_123, blockTimeStamp: Date.now(), fee: 8_345_000, result: 'FAILED', receipt: { result: 'OUT_OF_ENERGY', energy_fee: 8_345_000 } })
+      return HttpResponse.json({ id: value, blockNumber: 61_000_123, blockTimeStamp: Date.now(), fee: 3_450_000, receipt: { result: 'SUCCESS', energy_usage_total: 64_285, energy_fee: 3_450_000 } })
     }),
     http.post(`${node}/wallet/gettransactionbyid`, async ({ request }) => {
       const { value } = await request.json() as { value: string }

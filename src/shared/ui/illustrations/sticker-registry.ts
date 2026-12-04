@@ -87,6 +87,7 @@ export const STICKER_FOR = {
   exchangeDone: 'check-mark',
   // Activity
   activityEmpty: 'seedling',
+  activityEnd: 'check-mark',
   // Rewards
   inviteFriends: 'love-letter',
   rewardEarned: 'party-popper',

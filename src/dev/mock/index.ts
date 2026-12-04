@@ -19,13 +19,13 @@ import { XMLHttpRequestInterceptor } from '@mswjs/interceptors/XMLHttpRequest'
 import { md5 } from 'js-md5'
 import { getResponse } from 'msw'
 import { addresses, MOCK_USER_ID } from './fixtures'
-import { createHandlers } from './handlers'
+import { createHandlers, mockToggles } from './handlers'
 import { getScenario, MOCK_MNEMONIC, MOCK_PIN } from './scenarios'
 
 declare global {
   interface Window {
     /** Mock-mode handle for tests and the console. */
-    __GASLESS_MOCK__?: { scenario: Scenario, pin: string, addresses: ReturnType<typeof addresses>, reset: () => void, simulateDeposit: (amount?: number) => void }
+    __GASLESS_MOCK__?: { scenario: Scenario, pin: string, addresses: ReturnType<typeof addresses>, reset: () => void, simulateDeposit: (amount?: number) => void, toggles: typeof mockToggles }
   }
 }
 
@@ -107,6 +107,7 @@ export async function startMockApi() {
     scenario,
     pin: MOCK_PIN,
     addresses: addresses(),
+    toggles: mockToggles,
     reset: () => {
       resetScenarioStorage()
       window.location.reload()

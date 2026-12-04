@@ -78,18 +78,29 @@ export async function fetchTransactionPage(
  */
 export type OnChainStatus = 'pending' | 'confirmed' | 'failed'
 
-export async function fetchTransactionStatus(txid: string, signal?: AbortSignal): Promise<OnChainStatus> {
+export interface OnChainReceipt {
+  status: OnChainStatus
+  /** Total fee the sender paid, in sun (TRX burned for energy and bandwidth). Absent while pending or when free. */
+  feeSun?: number
+  block?: number
+}
+
+/** On-chain state plus the fee and block, from one full-node call. */
+export async function fetchTransactionReceipt(txid: string, signal?: AbortSignal): Promise<OnChainReceipt> {
   const { data } = await trongrid.post<{
     blockNumber?: number
+    fee?: number
     result?: string
     receipt?: { result?: string }
   }>(`${FULL_NODE}/wallet/gettransactioninfobyid`, { value: txid }, { signal })
   if (!data?.blockNumber)
-    return 'pending'
-  if (data.result === 'FAILED')
-    return 'failed'
+    return { status: 'pending' }
+  const fee = data.fee && data.fee > 0 ? data.fee : undefined
   // TRC-20 calls report the execution result; plain TRX transfers have none.
-  if (data.receipt?.result && data.receipt.result !== 'SUCCESS')
-    return 'failed'
-  return 'confirmed'
+  const failed = data.result === 'FAILED' || (!!data.receipt?.result && data.receipt.result !== 'SUCCESS')
+  return { status: failed ? 'failed' : 'confirmed', feeSun: fee, block: data.blockNumber }
+}
+
+export async function fetchTransactionStatus(txid: string, signal?: AbortSignal): Promise<OnChainStatus> {
+  return (await fetchTransactionReceipt(txid, signal)).status
 }

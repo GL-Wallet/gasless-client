@@ -134,7 +134,18 @@
       "yourBalance": "Ваш баланс",
       "chip": "{{token}} · TRC-20",
       "onNetwork": "Цей актив у",
-      "networkName": "мережі TRON"
+      "networkName": "мережі TRON",
+      "emptyTitle": "Переказів {{token}} поки немає",
+      "history": "Історія",
+      "seeAll": "Усі",
+      "about": "Про токен {{name}}",
+      "aboutUsdt": "Tether (USDT) — доларовий стейблкоїн: 1 USDT прагне коштувати $1. Тут він працює в мережі TRON як токен TRC-20.",
+      "aboutTrx": "TRX — власна монета мережі TRON. Комісії в TRON сплачуються в TRX, зокрема за надсилання USDT.",
+      "price": "Ціна",
+      "contract": "Контракт",
+      "role": "Потрібен для",
+      "roleFees": "Комісій мережі",
+      "chipNative": "{{token}} · TRON"
     },
     "history": {
       "title": "Історія транзакцій",
@@ -1019,9 +1030,33 @@
       "hash": "Хеш транзакції",
       "sentTo": "Надіслано: {{name}}",
       "from": "Отримано від {{name}}",
-      "networkValue": "TRON ({{standard}})"
+      "networkValue": "TRON ({{standard}})",
+      "unknownChip": "Статус невідомий",
+      "slow": "Ще не підтверджено",
+      "slowText": "Переказ ще може пройти. Перевірте Tronscan, перш ніж надсилати знову.",
+      "exchange": "Обмін",
+      "fee": "Комісія мережі",
+      "block": "Блок",
+      "tronscan": "Відкрити в Tronscan",
+      "shareReceipt": "Поділитися квитанцією",
+      "shareSent": "Я надіслав {{amount}} у мережі TRON",
+      "shareReceived": "Я отримав {{amount}} у мережі TRON",
+      "exchangeAgain": "Обміняти ще",
+      "sendAgain": "Надіслати знову"
     },
-    "showAll": "Показати все"
+    "showAll": "Показати все",
+    "summary": {
+      "received": "Отримано за {{month}}",
+      "sent": "Надіслано за {{month}}"
+    },
+    "loadMoreError": "Не вдалося завантажити ще",
+    "loadMoreErrorText": "Ваші кошти в безпеці. Перевірте з’єднання.",
+    "end": "Це все: тут усі перекази з найпершого.",
+    "search": "Пошук",
+    "searchPlaceholder": "Ім’я, адреса, сума",
+    "searchEmptyTitle": "Нічого не знайдено",
+    "searchEmptyText": "Спробуйте ім’я, адресу, суму або хеш.",
+    "onlyToken": "Лише {{token}}"
   },
   "hub": {
     "soon": "Незабаром",

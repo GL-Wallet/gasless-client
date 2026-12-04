@@ -1,12 +1,15 @@
 import type { TransactionItem } from '@/entities/transaction'
 import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import type { SheetAction } from '@/shared/ui/floating-sheet'
 import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
-import { TransactionDetail } from '@/entities/transaction'
+import { getTransactionLink, useTransactionReceipt } from '@/entities/transaction'
+import { sendPath } from '@/features/wallet-actions/transfer'
+import { ROUTES } from '@/shared/constants/routes'
 import { shortAddress, useContactResolver } from '@/shared/lib/contacts'
 import { useBalanceHidden } from '@/shared/lib/hide-balance'
-import { listStagger } from '@/shared/lib/motion'
-import { hapticImpact } from '@/shared/lib/telegram'
+import { listStagger, navigateForward } from '@/shared/lib/motion'
+import { hapticImpact, shareURL } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 /**
  * Shared pieces of the Wallet-style screens (spec 005, skill gasless-ui):
@@ -24,6 +27,7 @@ import { m } from 'motion/react'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { classifyTx, formatUsd, formatWalletDate, moneyDigits, TOKENS, useUsdPrices } from '../model'
+import { TxDetail, txState, TxStatusChip } from './TxDetail'
 
 /**
  * Wallet-style money headline: hint-coloured "$", bold digits that roll when the
@@ -92,7 +96,7 @@ const MotionCell = m.create(Cell)
  * green tint, sent on a neutral tint, exchange on an accent tint), with a 16 pt
  * token badge at the bottom right. `size` 64 is the detail-sheet hero.
  */
-export function TxAvatar({ tx, address, exchangeAddress, size = 40, badge = true }: { tx: TransactionItem, address: string, exchangeAddress?: string, size?: 40 | 72, badge?: boolean }) {
+export function TxAvatar({ tx, address, exchangeAddress, size = 40, badge = true, pending }: { tx: TransactionItem, address: string, exchangeAddress?: string, size?: 40 | 72, badge?: boolean, pending?: boolean }) {
   const resolve = useContactResolver()
   const { sent, counterparty, isExchange } = classifyTx(tx, address, exchangeAddress)
   const contact = isExchange ? undefined : resolve(counterparty)
@@ -120,6 +124,8 @@ export function TxAvatar({ tx, address, exchangeAddress, size = 40, badge = true
           <img src={TOKENS[tx.token].icon} alt="" className={cn('rounded-full', big ? 'size-6' : 'size-4')} />
         </span>
       )}
+      {/* GLASS-AND-LIFE C: an 8 pt accent dot pulses on a pending row until the status changes. */}
+      {pending && <span className="walt-pulse absolute -right-0.5 -top-0.5" />}
     </span>
   )
 }
@@ -130,8 +136,16 @@ export function TxAvatar({ tx, address, exchangeAddress, size = 40, badge = true
  * 14:02" under it; the signed amount (green when received) with its dollar
  * value under it. Tap opens the details.
  */
-export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: { tx: TransactionItem, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void, timeOnly?: boolean }) {
+/** Rows younger than this ask the chain for their status (Pending / Failed pill); older rows are final. */
+const LIVE_ROW_MS = 15 * 60_000
+
+export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly, live }: { tx: TransactionItem, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void, timeOnly?: boolean, live?: boolean }) {
   const { t, i18n } = useTranslation()
+  const fresh = !!live && Date.now() - tx.timestamp < LIVE_ROW_MS
+  const receipt = useTransactionReceipt(tx.txid, { enabled: fresh, pollUntil: tx.timestamp + LIVE_ROW_MS })
+  const state = fresh ? txState(receipt) : undefined
+  // Only pending and failed earn a pill; unknown keeps the dollar line (never "Failed").
+  const pill = state === 'pending' || state === 'failed' ? state : undefined
   const resolve = useContactResolver()
   const { sent, counterparty, isExchange } = classifyTx(tx, address, exchangeAddress)
   const contact = isExchange ? undefined : resolve(counterparty)
@@ -156,7 +170,7 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: {
       type="button"
       variants={listStagger.item}
       aria-label={`${hidden ? kind : `${kind} ${amount}`}, ${contact ? `${contact.name}, ` : ''}${short}, ${formatWalletDate(tx.timestamp, t, i18n.language)}`}
-      before={<TxAvatar tx={tx} address={address} exchangeAddress={exchangeAddress} />}
+      before={<TxAvatar tx={tx} address={address} exchangeAddress={exchangeAddress} pending={pill === 'pending'} />}
       className="w-full !min-h-[60px] text-left"
       // WALT-SYSTEM 12: "Received · 14:02" / "Exchange · USDT → TRX" under the name.
       subtitle={<span className="tabular">{`${kind} · ${detail}`}</span>}
@@ -164,7 +178,9 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: {
       after={(
         <span className="flex shrink-0 flex-col items-end gap-0.5 whitespace-nowrap">
           <Text weight="2" className={cn('tabular !leading-5', sent ? '!text-ds-text' : '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
-          {usd !== undefined && <Caption level="1" weight="3" className="tabular !leading-4 !text-ds-text-secondary"><HiddenAmount>{usd}</HiddenAmount></Caption>}
+          {pill
+            ? <TxStatusChip state={pill} pulse={false} className="!leading-4" />
+            : usd !== undefined && <Caption level="1" weight="3" className="tabular !leading-4 !text-ds-text-secondary"><HiddenAmount>{usd}</HiddenAmount></Caption>}
         </span>
       )}
       onClick={() => {
@@ -359,21 +375,60 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
 
 /**
  * The transaction detail sheet every history row opens (WALT-SYSTEM 12): the
- * amount hero, the on-chain status timeline, the details and the explorer link.
+ * amount hero, the on-chain status timeline, the details, and the pills inside
+ * the sheet: "Send again" (sent) / "Exchange again", plus "Share receipt".
  */
 export function TxDetailSheet({ tx, onClose, walletAddress, exchangeAddress }: { tx: TransactionItem | null, onClose: () => void, walletAddress: string, exchangeAddress?: string }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const resolve = useContactResolver()
+  const prices = useUsdPrices()
   // Keeps the last row while the sheet animates out.
   const [shown, setShown] = useState(tx)
   if (tx && tx !== shown)
     setShown(tx)
+  // Same cache as the sheet body: the share receipt waits for a confirmed transfer.
+  const receipt = useTransactionReceipt(shown?.txid ?? '', { enabled: !!shown })
+  const state = receipt.data?.status
   let detail: ReactNode = null
+  let actions: { primary?: SheetAction | null, secondary?: SheetAction | null } | undefined
   if (shown) {
     const { sent, counterparty, isExchange } = classifyTx(shown, walletAddress, exchangeAddress)
     const contact = isExchange ? undefined : resolve(counterparty)
     const title = isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : contact?.name ?? shortAddress(counterparty)
-    detail = <TransactionDetail tx={shown} sent={sent} title={title} avatar={<TxAvatar tx={shown} address={walletAddress} exchangeAddress={exchangeAddress} size={72} />} />
+    const price = prices[shown.token as AVAILABLE_TOKENS]
+    const usd = price !== undefined ? formatUsd(shown.amount * price, i18n.language) : undefined
+    const amountText = `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(shown.amount)} ${shown.token}`
+    const share: SheetAction = {
+      label: t('activity.detail.shareReceipt', 'Share receipt'),
+      onClick: () => shareURL(
+        getTransactionLink(shown.txid),
+        sent ? t('activity.detail.shareSent', { defaultValue: 'I sent {{amount}} on TRON', amount: amountText }) : t('activity.detail.shareReceived', { defaultValue: 'I received {{amount}} on TRON', amount: amountText }),
+      ),
+    }
+    const againLabel = state === 'failed' ? t('shared.error.retry', 'Try again') : t('activity.detail.sendAgain', 'Send again')
+    const again: SheetAction | null = isExchange
+      ? { label: t('activity.detail.exchangeAgain', 'Exchange again'), onClick: () => navigateForward(ROUTES.WALLET_EXCHANGE) }
+      : sent
+        ? {
+            label: againLabel,
+            // The same recipient and amount, as an editable draft: nothing is signed from here.
+            onClick: () => navigateForward(sendPath({ token: shown.token as 'USDT' | 'TRX', to: shown.to, label: contact?.name, amount: shown.amount.toFixed(6).replace(/\.?0+$/, '') })),
+          }
+        : null
+    // A receipt only for a confirmed transfer: never "I sent" for a failed or still open one.
+    const receiptAction = state === 'confirmed' ? share : null
+    actions = again ? { primary: again, secondary: receiptAction } : { primary: receiptAction }
+    detail = (
+      <TxDetail
+        tx={shown}
+        sent={sent}
+        isExchange={isExchange}
+        title={title}
+        contactName={contact?.name}
+        usd={usd}
+        avatar={<TxAvatar tx={shown} address={walletAddress} exchangeAddress={exchangeAddress} size={72} />}
+      />
+    )
   }
   return (
     <FloatingSheet
@@ -381,6 +436,7 @@ export function TxDetailSheet({ tx, onClose, walletAddress, exchangeAddress }: {
       open={!!tx}
       onOpenChange={o => !o && onClose()}
       title={t('transaction.details', 'Transaction details')}
+      actions={actions}
     >
       {detail}
     </FloatingSheet>

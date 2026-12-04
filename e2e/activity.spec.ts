@@ -1,0 +1,81 @@
+/**
+ * Activity tab (WALT-SYSTEM 12): infinite scroll over paged history, the sticky
+ * filter bar, the inline Retry for a failed page, and the detail sheet states.
+ * Mock mode pages TronGrid trc20 history 20 rows at a time (36 rows: 2 pages).
+ */
+import type { Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { enterPin, openScenario } from './helpers'
+
+const rows = (page: Page) => page.getByTestId('activity-list').getByRole('button')
+const scrollToEnd = (page: Page) => page.evaluate(() => document.getElementById('root')!.scrollTo(0, 1e6))
+
+async function openActivity(page: Page, scenario = 'funded', extra: Record<string, string> = {}) {
+  await openScenario(page, scenario, 'dark', extra)
+  await enterPin(page)
+  await page.locator('[data-tabbar]').getByText('Activity').click()
+  await expect(rows(page).first()).toBeVisible()
+}
+
+test('infinite scroll: scrolling to the end loads page 2, then "That\'s all"', async ({ page }) => {
+  await openActivity(page)
+  const first = await rows(page).count()
+  await expect(page.getByTestId('activity-end')).toHaveCount(0)
+  await scrollToEnd(page)
+  await expect.poll(async () => rows(page).count()).toBeGreaterThan(first)
+  // The oldest mock row is ~70 days old: it only exists on page 2.
+  await scrollToEnd(page)
+  await expect(page.getByTestId('activity-end')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Show older/ })).toHaveCount(0)
+})
+
+test('a failed page shows "Couldn\'t load more" with Retry, and never retries on its own', async ({ page }) => {
+  await openActivity(page)
+  const setFail = (on: boolean) => page.evaluate((v) => {
+    window.__GASLESS_MOCK__!.toggles.failOlderPages = v
+  }, on)
+  await setFail(true)
+  await scrollToEnd(page)
+  await expect(page.getByTestId('activity-load-error')).toBeVisible({ timeout: 15_000 })
+  // No loop: the error row stays, no skeleton comes back on its own.
+  await page.waitForTimeout(1500)
+  await expect(page.getByTestId('activity-loading-more')).toHaveCount(0)
+  await expect(page.getByTestId('activity-load-error')).toBeVisible()
+  await setFail(false)
+  const before = await rows(page).count()
+  await page.getByTestId('activity-load-error').getByRole('button', { name: 'Try again' }).click()
+  await expect.poll(async () => rows(page).count()).toBeGreaterThan(before)
+})
+
+test('the filter bar sticks to the top and the title collapses into it', async ({ page }) => {
+  await openActivity(page)
+  const bar = page.getByTestId('activity-bar')
+  await expect(bar).not.toHaveAttribute('data-stuck')
+  await page.evaluate(() => document.getElementById('root')!.scrollBy(0, 800))
+  await expect(bar).toHaveAttribute('data-stuck', 'true')
+  const box = await bar.boundingBox()
+  expect(box!.y).toBeLessThan(2)
+  await expect(bar.getByText('Sent', { exact: true })).toBeInViewport()
+})
+
+test('detail sheet: outcome unknown is never "Failed"; Send again lives in the sheet, no receipt until confirmed', async ({ page }) => {
+  await openActivity(page, 'outcome-unknown')
+  await page.getByTestId('activity-list').getByRole('button', { name: /^Sent/ }).first().click()
+  const sheet = page.getByRole('dialog')
+  await expect(sheet.getByTestId('tx-timeline')).toBeVisible()
+  await expect(sheet.locator('[data-tx-state="pending"]')).toBeVisible()
+  await expect(sheet.getByText(/failed/i)).toHaveCount(0)
+  await expect(sheet.getByTestId('sheet-actions').getByRole('button', { name: 'Send again' })).toBeVisible()
+  // "I sent …" is only shared for a confirmed transfer.
+  await expect(sheet.getByRole('button', { name: 'Share receipt' })).toHaveCount(0)
+})
+
+test('the scroll position survives leaving the tab and coming back', async ({ page }) => {
+  await openActivity(page)
+  await page.evaluate(() => document.getElementById('root')!.scrollTo(0, 1500))
+  await page.waitForTimeout(300)
+  await page.locator('[data-tabbar]').getByText('Wallet').click()
+  await expect(page).toHaveURL(/\/$|\/home/)
+  await page.locator('[data-tabbar]').getByText('Activity').click()
+  await expect.poll(() => page.evaluate(() => document.getElementById('root')!.scrollTop)).toBeGreaterThan(1400)
+})

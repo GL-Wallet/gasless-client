@@ -56,6 +56,9 @@ export function usdtHistory(scenario: Scenario, owner: string) {
     [2 * DAY + 4 * HOUR, 'in', contacts[0], 1000],
     [5 * DAY, 'out', contacts[1], 150],
     [9 * DAY, 'in', contacts[2], 0.5],
+    // Older months, so the Activity list pages (infinite scroll) in mock mode.
+    ...Array.from({ length: 30 }, (_, i): [number, 'in' | 'out', string, number] =>
+      [(11 + i * 2) * DAY + (i % 5) * HOUR, i % 3 === 0 ? 'in' : 'out', contacts[i % 3], [40, 12.5, 220, 75, 9.99, 300][i % 6]]),
   ]
   return rows.map(([ago, dir, other, amount], i) => ({
     transaction_id: `${'ab'.repeat(30)}${String(i).padStart(4, '0')}`,
