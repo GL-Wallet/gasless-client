@@ -1,8 +1,9 @@
 import { useSessionExpired } from '@/shared/lib/net/session'
 import { closeApp } from '@/shared/lib/telegram/closing'
+// kit-exception: rendered outside TGUI's AppRoot (it must show even when the app tree cannot), so the token Button (a pill)
+import { Button } from '@/shared/ui/button'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { HeroBlock } from '@/shared/ui/walt'
-import { Button } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -15,7 +16,6 @@ export function SessionExpired() {
   if (!useSessionExpired())
     return null
   return (
-    // kit-exception: a blocking full-screen state over every route (GLASS G plans a route-level Placeholder in Part 2)
     <div
       role="alertdialog"
       aria-modal="true"
@@ -33,7 +33,7 @@ export function SessionExpired() {
           subtitle={t('session.expired.text', 'Reopen Gasless from the bot to continue. Your wallet stays on this device.')}
         />
       </div>
-      <Button mode="filled" size="l" stretched className="ds-cta-pill" onClick={closeApp}>
+      <Button className="w-full" size="lg" onClick={closeApp}>
         {t('session.expired.close', 'Close Gasless')}
       </Button>
     </div>
