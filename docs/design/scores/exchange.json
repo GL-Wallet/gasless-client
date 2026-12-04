@@ -1,0 +1,762 @@
+{
+ "screen": "exchange",
+ "rule": "lower of two independent Opus judges counts",
+ "rounds": {
+  "r1": {
+   "dark-android-360": {
+    "score": 62,
+    "judges": {
+     "A": {
+      "total": 62,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 6,
+       "copy": 5,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "At 360 the 'Network fee' label truncates to 'Network f...' and the value wraps to two lines: shorten copy ('Network fee' -> value 'Included') or stack label/value",
+       "Make the amount the hero (bigger, keypad focus, fiat hint) as in Walt exchange",
+       "Add inline insufficient/minimum errors and a rate skeleton; disable Continue until valid"
+      ]
+     },
+     "B": {
+      "total": 62,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "'Network fee' label truncates to 'Network f…' and the value wraps to two lines at 360 px; shorten value to 'Included' or stack label/value (clipped text, -10)",
+       "Details Section renders square-cornered under rounded swap cards on Android; unify card shape (all TGUI Section, base platform) so the screen is one family",
+       "Make the amount the hero like Walt and add an inline insufficient-funds / minimum error state"
+      ]
+     }
+    }
+   },
+   "dark-android-390": {
+    "score": 75,
+    "judges": {
+     "A": {
+      "total": 75,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Android Section renders square/flat while swap cards are rounded 24px: unify corner radius and inset so the screen reads as one family",
+       "Make the amount the hero (bigger, keypad focus, fiat hint) as in Walt exchange",
+       "Add inline insufficient/minimum errors and a skeleton for rate loading; disable Continue until valid"
+      ]
+     },
+     "B": {
+      "total": 75,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Details Section renders square-cornered under rounded swap cards on Android; unify card shape (all TGUI Section, base platform) so the screen is one family",
+       "Make the amount the hero like Walt and add an inline insufficient-funds / minimum error state",
+       "Collapse Rate/Service fee/Minimum/Network fee into one footer line; four rows dilute the single primary action"
+      ]
+     }
+    }
+   },
+   "dark-ios-360": {
+    "score": 64,
+    "judges": {
+     "A": {
+      "total": 64,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 5,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "At 360 the 'Network fee' label truncates to 'Network f...' and the value wraps to two lines: shorten copy ('Network fee' -> value 'Included') or stack label/value",
+       "Make the amount the hero (bigger, keypad focus, fiat hint) as in Walt exchange",
+       "Add inline insufficient/minimum errors and a rate skeleton; disable Continue until valid"
+      ]
+     },
+     "B": {
+      "total": 64,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "'Network fee' label truncates to 'Network f…' and the value wraps to two lines at 360 px; shorten value to 'Included' or stack label/value (clipped text, -10)",
+       "Make the amount the hero like Walt and add an inline insufficient-funds / minimum error state",
+       "Collapse the four detail rows into one footer line so the MainButton is the single focus"
+      ]
+     }
+    }
+   },
+   "dark-ios-390": {
+    "score": 77,
+    "judges": {
+     "A": {
+      "total": 78,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Make the amount the hero like Walt: larger pay amount with inline numeric keypad/focus, and an amount-in-fiat hint under it",
+       "Use one TGUI Section (rounded on both platforms) for Rate/Fee/Minimum/Network fee and drop the 'Network fee: Included in the service fee' row in favour of a single 'Fee 1 USDT (network included)' line",
+       "Show states: insufficient funds inline error under the amount (Walt ref-25), below-minimum hint, rate-loading skeleton; disable Continue until valid"
+      ]
+     },
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Make the amount the hero like Walt: a much larger 'You pay' number with the asset switch beside it, and show the insufficient-funds / below-minimum error state inline in red under the amount",
+       "Drop the outlined focus card treatment and the floating arrow chip; use TGUI Section/Cell for the swap rows and a tappable swap (reverse) control like Walt's up/down button",
+       "Move Rate/Fees into one compact footer line ('1 USDT ≈ 3.62 TRX · fee 1 USDT, network fee included') so the screen has one focus and the MainButton reads 'Review exchange'"
+      ]
+     }
+    }
+   },
+   "light-android-360": {
+    "score": 62,
+    "judges": {
+     "A": {
+      "total": 62,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 6,
+       "copy": 5,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "At 360 the 'Network fee' label truncates to 'Network f...' and the value wraps to two lines: shorten copy ('Network fee' -> value 'Included') or stack label/value",
+       "Make the amount the hero (bigger, keypad focus, fiat hint) as in Walt exchange",
+       "Add inline insufficient/minimum errors and a rate skeleton; disable Continue until valid"
+      ]
+     },
+     "B": {
+      "total": 62,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "'Network fee' label truncates to 'Network f…' and the value wraps to two lines at 360 px; shorten value to 'Included' or stack label/value (clipped text, -10)",
+       "Details Section renders square-cornered under rounded swap cards on Android; unify card shape (all TGUI Section, base platform) so the screen is one family",
+       "Make the amount the hero like Walt and add an inline insufficient-funds / minimum error state"
+      ]
+     }
+    }
+   },
+   "light-android-390": {
+    "score": 75,
+    "judges": {
+     "A": {
+      "total": 75,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Android Section renders square/flat while swap cards are rounded 24px: unify corner radius and inset so the screen reads as one family",
+       "Make the amount the hero (bigger, keypad focus, fiat hint) as in Walt exchange",
+       "Add inline insufficient/minimum errors and a skeleton for rate loading; disable Continue until valid"
+      ]
+     },
+     "B": {
+      "total": 75,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Details Section renders square-cornered under rounded swap cards on Android; unify card shape (all TGUI Section, base platform) so the screen is one family",
+       "Make the amount the hero like Walt and add an inline insufficient-funds / minimum error state",
+       "Collapse Rate/Service fee/Minimum/Network fee into one footer line; four rows dilute the single primary action"
+      ]
+     }
+    }
+   },
+   "light-ios-360": {
+    "score": 64,
+    "judges": {
+     "A": {
+      "total": 64,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 5,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "At 360 the 'Network fee' label truncates to 'Network f...' and the value wraps to two lines: shorten copy ('Network fee' -> value 'Included') or stack label/value",
+       "Make the amount the hero (bigger, keypad focus, fiat hint) as in Walt exchange",
+       "Add inline insufficient/minimum errors and a rate skeleton; disable Continue until valid"
+      ]
+     },
+     "B": {
+      "total": 64,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "'Network fee' label truncates to 'Network f…' and the value wraps to two lines at 360 px; shorten value to 'Included' or stack label/value (clipped text, -10)",
+       "Make the amount the hero like Walt and add an inline insufficient-funds / minimum error state",
+       "Collapse the four detail rows into one footer line so the MainButton is the single focus"
+      ]
+     }
+    }
+   },
+   "light-ios-390": {
+    "score": 77,
+    "judges": {
+     "A": {
+      "total": 78,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Make the amount the hero like Walt: larger pay amount with inline numeric keypad/focus, and an amount-in-fiat hint under it",
+       "Use one TGUI Section (rounded on both platforms) for Rate/Fee/Minimum/Network fee and drop the 'Network fee: Included in the service fee' row in favour of a single 'Fee 1 USDT (network included)' line",
+       "Show states: insufficient funds inline error under the amount (Walt ref-25), below-minimum hint, rate-loading skeleton; disable Continue until valid"
+      ]
+     },
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Make the amount the hero like Walt: a much larger 'You pay' number with the asset switch beside it, and show the insufficient-funds / below-minimum error state inline in red under the amount",
+       "Drop the outlined focus card treatment and the floating arrow chip; use TGUI Section/Cell for the swap rows and a tappable swap (reverse) control like Walt's up/down button",
+       "Move Rate/Fees into one compact footer line ('1 USDT ≈ 3.62 TRX · fee 1 USDT, network fee included') so the screen has one focus and the MainButton reads 'Review exchange'"
+      ]
+     }
+    }
+   }
+  },
+  "r2": {
+   "dark-android-360": {
+    "score": 79,
+    "judges": {
+     "A": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Go Walt amount-first: drop the bordered input cards, make the pay amount a huge bare number with a fiat hint (~$50.00) under it, and show the token as a big tappable symbol with a chevron (the chips have no chevron, so they don't look like pickers)",
+       "Fill the empty lower half: put the Rate/fee Section right under the amounts and pin 'Balance … Max' with a 44pt hit area. Make the swap control a 44pt or larger IconButton with a ↑↓ swap glyph, not a plain ↓",
+       "Capture and design the states: insufficient balance (red amount plus 'Insufficient funds' and a Deposit link, like ref-25), below-minimum, and a rate skeleton while quoting. Grey the MainButton out until valid"
+      ]
+     },
+     "B": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Swap control is a one-way down arrow; Walt (ref-23/25) uses a tappable up/down swap button on the divider. Make it a real swap with a 44pt target and give the Max link at least a 44pt hit area",
+       "Show live states the reference has: an inline 'Insufficient funds' error under the amount in the destructive colour, a disabled MainButton while the quote loads, and a skeleton or shimmer on the 'You get' value. Only the default state is captured",
+       "Move 'Minimum 10 USDT' into a hint under the pay amount and keep the details Section to Rate / Fee / Network fee. Hide the dev-mock dashed divider above the MainButton. Android renders identically to iOS; use the platform styling (Material cells and headers)"
+      ]
+     }
+    }
+   },
+   "dark-android-390": {
+    "score": 79,
+    "judges": {
+     "A": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Go Walt amount-first: drop the bordered input cards, make the pay amount a huge bare number with a fiat hint (~$50.00) under it, and show the token as a big tappable symbol with a chevron (the chips have no chevron, so they don't look like pickers)",
+       "Fill the empty lower half: put the Rate/fee Section right under the amounts and pin 'Balance … Max' with a 44pt hit area. Make the swap control a 44pt or larger IconButton with a ↑↓ swap glyph, not a plain ↓",
+       "Capture and design the states: insufficient balance (red amount plus 'Insufficient funds' and a Deposit link, like ref-25), below-minimum, and a rate skeleton while quoting. Grey the MainButton out until valid"
+      ]
+     },
+     "B": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Swap control is a one-way down arrow; Walt (ref-23/25) uses a tappable up/down swap button on the divider. Make it a real swap with a 44pt target and give the Max link at least a 44pt hit area",
+       "Show live states the reference has: an inline 'Insufficient funds' error under the amount in the destructive colour, a disabled MainButton while the quote loads, and a skeleton or shimmer on the 'You get' value. Only the default state is captured",
+       "Move 'Minimum 10 USDT' into a hint under the pay amount and keep the details Section to Rate / Fee / Network fee. Hide the dev-mock dashed divider above the MainButton. Android renders identically to iOS; use the platform styling (Material cells and headers)"
+      ]
+     }
+    }
+   },
+   "dark-ios-360": {
+    "score": 79,
+    "judges": {
+     "A": {
+      "total": 80,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Go Walt amount-first: drop the bordered input cards, make the pay amount a huge bare number with a fiat hint (~$50.00) under it, and show the token as a big tappable symbol with a chevron (the chips have no chevron, so they don't look like pickers)",
+       "Fill the empty lower half: put the Rate/fee Section right under the amounts and pin 'Balance … Max' with a 44pt hit area. Make the swap control a 44pt or larger IconButton with a ↑↓ swap glyph, not a plain ↓",
+       "Capture and design the states: insufficient balance (red amount plus 'Insufficient funds' and a Deposit link, like ref-25), below-minimum, and a rate skeleton while quoting. Grey the MainButton out until valid"
+      ]
+     },
+     "B": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Swap control is a one-way down arrow; Walt (ref-23/25) uses a tappable up/down swap button on the divider. Make it a real swap with a 44pt target and give the Max link at least a 44pt hit area",
+       "Show live states the reference has: an inline 'Insufficient funds' error under the amount in the destructive colour, a disabled MainButton while the quote loads, and a skeleton or shimmer on the 'You get' value. Only the default state is captured",
+       "Move 'Minimum 10 USDT' into a hint under the pay amount and keep the details Section to Rate / Fee / Network fee. Hide the dev-mock dashed divider above the MainButton. Android renders identically to iOS; use the platform styling (Material cells and headers)"
+      ]
+     }
+    }
+   },
+   "dark-ios-390": {
+    "score": 79,
+    "judges": {
+     "A": {
+      "total": 80,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Go Walt amount-first: drop the bordered input cards, make the pay amount a huge bare number with a fiat hint (~$50.00) under it, and show the token as a big tappable symbol with a chevron (the chips have no chevron, so they don't look like pickers)",
+       "Fill the empty lower half: put the Rate/fee Section right under the amounts and pin 'Balance … Max' with a 44pt hit area. Make the swap control a 44pt or larger IconButton with a ↑↓ swap glyph, not a plain ↓",
+       "Capture and design the states: insufficient balance (red amount plus 'Insufficient funds' and a Deposit link, like ref-25), below-minimum, and a rate skeleton while quoting. Grey the MainButton out until valid"
+      ]
+     },
+     "B": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Swap control is a one-way down arrow; Walt (ref-23/25) uses a tappable up/down swap button on the divider. Make it a real swap with a 44pt target and give the Max link at least a 44pt hit area",
+       "Show live states the reference has: an inline 'Insufficient funds' error under the amount in the destructive colour, a disabled MainButton while the quote loads, and a skeleton or shimmer on the 'You get' value. Only the default state is captured",
+       "Move 'Minimum 10 USDT' into a hint under the pay amount and keep the details Section to Rate / Fee / Network fee. Hide the dev-mock dashed divider above the MainButton. Android renders identically to iOS; use the platform styling (Material cells and headers)"
+      ]
+     }
+    }
+   },
+   "light-android-360": {
+    "score": 79,
+    "judges": {
+     "A": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Go Walt amount-first: drop the bordered input cards, make the pay amount a huge bare number with a fiat hint (~$50.00) under it, and show the token as a big tappable symbol with a chevron (the chips have no chevron, so they don't look like pickers)",
+       "Fill the empty lower half: put the Rate/fee Section right under the amounts and pin 'Balance … Max' with a 44pt hit area. Make the swap control a 44pt or larger IconButton with a ↑↓ swap glyph, not a plain ↓",
+       "Capture and design the states: insufficient balance (red amount plus 'Insufficient funds' and a Deposit link, like ref-25), below-minimum, and a rate skeleton while quoting. Grey the MainButton out until valid"
+      ]
+     },
+     "B": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Swap control is a one-way down arrow; Walt (ref-23/25) uses a tappable up/down swap button on the divider. Make it a real swap with a 44pt target and give the Max link at least a 44pt hit area",
+       "Show live states the reference has: an inline 'Insufficient funds' error under the amount in the destructive colour, a disabled MainButton while the quote loads, and a skeleton or shimmer on the 'You get' value. Only the default state is captured",
+       "Move 'Minimum 10 USDT' into a hint under the pay amount and keep the details Section to Rate / Fee / Network fee. Hide the dev-mock dashed divider above the MainButton. Android renders identically to iOS; use the platform styling (Material cells and headers)"
+      ]
+     }
+    }
+   },
+   "light-android-390": {
+    "score": 79,
+    "judges": {
+     "A": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Go Walt amount-first: drop the bordered input cards, make the pay amount a huge bare number with a fiat hint (~$50.00) under it, and show the token as a big tappable symbol with a chevron (the chips have no chevron, so they don't look like pickers)",
+       "Fill the empty lower half: put the Rate/fee Section right under the amounts and pin 'Balance … Max' with a 44pt hit area. Make the swap control a 44pt or larger IconButton with a ↑↓ swap glyph, not a plain ↓",
+       "Capture and design the states: insufficient balance (red amount plus 'Insufficient funds' and a Deposit link, like ref-25), below-minimum, and a rate skeleton while quoting. Grey the MainButton out until valid"
+      ]
+     },
+     "B": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Swap control is a one-way down arrow; Walt (ref-23/25) uses a tappable up/down swap button on the divider. Make it a real swap with a 44pt target and give the Max link at least a 44pt hit area",
+       "Show live states the reference has: an inline 'Insufficient funds' error under the amount in the destructive colour, a disabled MainButton while the quote loads, and a skeleton or shimmer on the 'You get' value. Only the default state is captured",
+       "Move 'Minimum 10 USDT' into a hint under the pay amount and keep the details Section to Rate / Fee / Network fee. Hide the dev-mock dashed divider above the MainButton. Android renders identically to iOS; use the platform styling (Material cells and headers)"
+      ]
+     }
+    }
+   },
+   "light-ios-360": {
+    "score": 79,
+    "judges": {
+     "A": {
+      "total": 80,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Go Walt amount-first: drop the bordered input cards, make the pay amount a huge bare number with a fiat hint (~$50.00) under it, and show the token as a big tappable symbol with a chevron (the chips have no chevron, so they don't look like pickers)",
+       "Fill the empty lower half: put the Rate/fee Section right under the amounts and pin 'Balance … Max' with a 44pt hit area. Make the swap control a 44pt or larger IconButton with a ↑↓ swap glyph, not a plain ↓",
+       "Capture and design the states: insufficient balance (red amount plus 'Insufficient funds' and a Deposit link, like ref-25), below-minimum, and a rate skeleton while quoting. Grey the MainButton out until valid"
+      ]
+     },
+     "B": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Swap control is a one-way down arrow; Walt (ref-23/25) uses a tappable up/down swap button on the divider. Make it a real swap with a 44pt target and give the Max link at least a 44pt hit area",
+       "Show live states the reference has: an inline 'Insufficient funds' error under the amount in the destructive colour, a disabled MainButton while the quote loads, and a skeleton or shimmer on the 'You get' value. Only the default state is captured",
+       "Move 'Minimum 10 USDT' into a hint under the pay amount and keep the details Section to Rate / Fee / Network fee. Hide the dev-mock dashed divider above the MainButton. Android renders identically to iOS; use the platform styling (Material cells and headers)"
+      ]
+     }
+    }
+   },
+   "light-ios-390": {
+    "score": 79,
+    "judges": {
+     "A": {
+      "total": 80,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Go Walt amount-first: drop the bordered input cards, make the pay amount a huge bare number with a fiat hint (~$50.00) under it, and show the token as a big tappable symbol with a chevron (the chips have no chevron, so they don't look like pickers)",
+       "Fill the empty lower half: put the Rate/fee Section right under the amounts and pin 'Balance … Max' with a 44pt hit area. Make the swap control a 44pt or larger IconButton with a ↑↓ swap glyph, not a plain ↓",
+       "Capture and design the states: insufficient balance (red amount plus 'Insufficient funds' and a Deposit link, like ref-25), below-minimum, and a rate skeleton while quoting. Grey the MainButton out until valid"
+      ]
+     },
+     "B": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Swap control is a one-way down arrow; Walt (ref-23/25) uses a tappable up/down swap button on the divider. Make it a real swap with a 44pt target and give the Max link at least a 44pt hit area",
+       "Show live states the reference has: an inline 'Insufficient funds' error under the amount in the destructive colour, a disabled MainButton while the quote loads, and a skeleton or shimmer on the 'You get' value. Only the default state is captured",
+       "Move 'Minimum 10 USDT' into a hint under the pay amount and keep the details Section to Rate / Fee / Network fee. Hide the dev-mock dashed divider above the MainButton. Android renders identically to iOS; use the platform styling (Material cells and headers)"
+      ]
+     }
+    }
+   }
+  }
+ }
+}
