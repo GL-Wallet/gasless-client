@@ -1,5 +1,5 @@
 import { useAppSettingsStore } from '@/entities/app-settings'
-import { useSignOut } from '@/features/wallet-setup'
+import { healBiometryToken, useSignOut } from '@/features/wallet-setup'
 import { PasscodeRequired, useAuth } from '@/kernel/auth'
 
 import { ROUTES } from '@/shared/constants/routes'
@@ -38,6 +38,7 @@ export function PasscodeStartupPage() {
       <PasscodeRequired
         isBiometryEnabled={isBiometryEnabled}
         passcodeHash={_passcodeHash}
+        onBiometryHeal={(stale, passcode) => void healBiometryToken(stale, passcode)}
         onPasscodeSuccess={passcode => _onPasscodeSuccess(passcode)}
         onSignOut={() => void handleReset()}
       />

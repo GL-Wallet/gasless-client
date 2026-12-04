@@ -24,6 +24,60 @@ function ensureMounted(): Promise<boolean> {
 }
 
 /**
+ * Every way a biometric prompt can end. `empty`: the person was recognised but
+ * this device holds no token (biometry was turned on on another device, or the
+ * token was removed). The token is the passcode: never log it.
+ */
+export type BiometryResult =
+  | { kind: 'token', token: string }
+  | { kind: 'empty' }
+  | { kind: 'failed' }
+  | { kind: 'unavailable' }
+
+// One prompt at a time, app-wide: a second request (a double mount, a tap on
+// the biometric key while the auto prompt is open) shares the open one instead
+// of prompting again (a second prompt could cancel the first).
+let authInFlight: Promise<BiometryResult> | undefined
+
+export function authenticateBiometry({ reason }: Options = {}): Promise<BiometryResult> {
+  authInFlight ??= (async (): Promise<BiometryResult> => {
+    try {
+      if (!(await ensureMounted()) || !biometry.isAvailable() || !biometry.state().accessGranted)
+        return { kind: 'unavailable' }
+      const { status, token } = await biometry.authenticate({ reason })
+      if (status !== 'authorized')
+        return { kind: 'failed' }
+      return token ? { kind: 'token', token } : { kind: 'empty' }
+    }
+    catch {
+      return { kind: 'unavailable' }
+    }
+  })().finally(() => {
+    authInFlight = undefined
+  })
+  return authInFlight
+}
+
+/** Saves (a string) or removes (null) the token: true when done, null on any failure. */
+export async function updateBiometryToken(token: string | null): Promise<boolean | null> {
+  try {
+    if (!(await ensureMounted()))
+      return null
+    const status = await biometry.updateToken({ token: token ?? '' })
+    return status === 'updated' || status === 'removed'
+  }
+  catch {
+    return null
+  }
+}
+
+/** Test hook: forget a shared prompt or mount between tests. */
+export function _resetBiometryForTests() {
+  authInFlight = undefined
+  mounting = undefined
+}
+
+/**
  * Same contract as the 1.x hook (initBiometryManager):
  * - requestAccess -> boolean | null
  * - authenticate  -> the stored token (the passcode) | null
@@ -64,29 +118,12 @@ export function useBiometry() {
     }
   }, [])
 
-  const authenticate = useCallback(async ({ reason }: Options = {}) => {
-    try {
-      if (!(await ensureMounted()))
-        return null
-      const { status, token } = await biometry.authenticate({ reason })
-      return status === 'authorized' ? (token ?? null) : null
-    }
-    catch {
-      return null
-    }
+  const authenticate = useCallback(async (options: Options = {}) => {
+    const result = await authenticateBiometry(options)
+    return result.kind === 'token' ? result.token : null
   }, [])
 
-  const updateToken = useCallback(async (token: string | null) => {
-    try {
-      if (!(await ensureMounted()))
-        return null
-      const status = await biometry.updateToken({ token })
-      return status === 'updated' || status === 'removed'
-    }
-    catch {
-      return null
-    }
-  }, [])
+  const updateToken = useCallback((token: string | null) => updateBiometryToken(token), [])
 
   // 1.x also returned an unused `cleanup`; the shared mount needs none.
   return { isEnabled, isAvailable, type, requestAccess, authenticate, updateToken }

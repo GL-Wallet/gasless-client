@@ -18,7 +18,13 @@ export function useSettingsItems() {
     if (!isEnabled)
       await requestAccess()
 
-    await updateToken(checked ? passcode : null)
+    // On only with a saved token that is the session passcode: an empty or
+    // unsaved token would leave Face ID asking and then not unlocking.
+    if (checked && !passcode)
+      return
+    const saved = await updateToken(checked ? passcode : null)
+    if (checked && saved !== true)
+      return
 
     updateSettings({ isBiometryEnabled: checked })
   }

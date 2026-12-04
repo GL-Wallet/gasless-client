@@ -1,4 +1,5 @@
 import { useAppSettingsStore } from '@/entities/app-settings'
+import { healBiometryToken } from '@/features/wallet-setup'
 import { PasscodeRequired, useAuth } from '@/kernel/auth'
 import { getPasscodeReason } from '@/shared/lib/passcode-reason'
 import { useState } from 'react'
@@ -17,6 +18,7 @@ export function PasscodeRequestPage() {
         subtitle={reason}
         isBiometryEnabled={isBiometryEnabled}
         passcodeHash={_passcodeHash}
+        onBiometryHeal={(stale, passcode) => void healBiometryToken(stale, passcode)}
         onPasscodeSuccess={_onPasscodeSuccess}
       />
     </div>

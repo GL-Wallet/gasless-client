@@ -877,7 +877,14 @@
       "retry": "Try again"
     },
     "signOutFailed": "Couldn’t sign out safely. Nothing was deleted. Try again.",
-    "signOutFailed2": "Couldn’t finish signing out. Your recovery phrases are kept. Try again."
+    "signOutFailed2": "Couldn’t finish signing out. Your recovery phrases are kept. Try again.",
+    "biometry": {
+      "faceId": "Face ID",
+      "fingerprint": "Fingerprint",
+      "reenroll": "{{method}} needs to be set up again: enter your passcode once",
+      "failed": "{{method}} didn’t work. Enter your passcode.",
+      "unavailable": "{{method}} isn’t available right now. Enter your passcode."
+    }
   },
   "shared": {
     "copyToClipbard": "Copy to clipboard",
