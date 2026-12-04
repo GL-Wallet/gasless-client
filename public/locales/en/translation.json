@@ -1799,14 +1799,32 @@
     "copyLink": "Copy invite link",
     "faq": {
       "claim": "How do I get my reward?",
-      "claimAnswer": "When you have at least {{min}} to claim, tap Claim. We send the TRX to this wallet on the TRON network.",
-      "claimAnswerNoMin": "Tap Claim on this screen. We send the TRX to this wallet on the TRON network.",
       "friend": "What does my friend get?",
-      "friendAnswer": "The same Gasless wallet as everyone. Your link only tells us who invited them. Their fees stay the same.",
       "title": "Frequently asked",
       "what": "What do I get?",
-      "whatAnswer": "{{percent}}% of the network fee on every transfer your friends send from Gasless, batch transfers included. Rewards are counted in TRX.",
-      "gotIt": "Got it"
+      "gotIt": "Got it",
+      "rows": {
+        "share": "Fee share",
+        "shareText": "{{percent}}% of the network fee on every transfer your friends send, batch transfers included",
+        "trx": "Paid in TRX",
+        "trxText": "Rewards are counted in TRX and add up as your friends send",
+        "claimFrom": "Claim from {{min}}",
+        "claimAny": "Claim to this wallet",
+        "claimFromText": "Tap Claim and we send the TRX to this wallet",
+        "sameWallet": "The same wallet",
+        "sameWalletText": "Your link only tells us who invited them",
+        "sameFees": "The same fees",
+        "sameFeesText": "Your reward comes from our share, not from your friend",
+        "collect": "Collect {{min}}",
+        "collectAny": "Collect rewards",
+        "collectText": "Rewards add up as your friends send USDT",
+        "tap": "Tap Claim",
+        "tapText": "On this screen, under Your rewards",
+        "sent": "Sent to this wallet",
+        "sentText": "As TRX on the TRON network"
+      },
+      "termsLead": "Rewards follow the",
+      "termsLink": "Terms of Use"
     },
     "friends": {
       "allTime": "All time: {{amount}}",
