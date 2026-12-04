@@ -13,21 +13,13 @@ Builds on: [005 design system](005-design-system.md) (TGUI, tokens on Telegram t
 `src/shared/ui/illustrations/`:
 - `Sticker`: the player.
 - `sticker-registry.ts`: the files, plus `STICKER_FOR` (moment to sticker).
-- Files: `public/stickers/tg/`, animated WebP 240 px (320 px hero) plus a first-frame still.
+- Files: `public/stickers/tg/`, 23 animated WebP files, 240 px, plus a first-frame still each.
 
-The full table (moment, emoji, source, bytes, duration) is in [ASSETS.md](../design/ASSETS.md).
-
-| Moment | Sticker | Moment | Sticker |
-|---|---|---|---|
-| Welcome (hero) | 💸 money with wings | Error | 🤔 thinking face |
-| Passcode intro | 🔐 locked with key | Empty | 📥 inbox tray |
-| Passcode | 🙈 see-no-evil | Connect | 🤝 handshake |
-| Face ID | 😎 sunglasses | Rewards | 🏆 trophy |
-| Add to Home (hero) | 📲 mobile with arrow | Payroll | 💼 briefcase |
-| Success | 🎉 party popper | Request | 🫴 palm up |
-| Sent | ✅ check mark | Gift / check link | 💌 love letter |
-
-The CDN has no animated 📭, 🔗, 🎁 or 🧧; 📥, 🤝, 🏆 and 💌 replace them and need owner approval.
+`STICKER_FOR` has 42 moments across onboarding, send, receive, exchange, activity, rewards,
+payroll, requests and checks, wallets, notifications, errors and security. The moment
+table (job and emotion, pick, alt, why) is in [STICKERS.md](../design/STICKERS.md). The
+file table (source, bytes, duration) is in [ASSETS.md](../design/ASSETS.md). Each pick needs
+owner approval.
 
 ### Rendering rule
 - The sticker sits alone on the plain background: no card, tile or backdrop. It is centred, 120 pt (`STICKER_SIZE.default`), or 160 pt on hero moments (`STICKER_SIZE.hero`).
@@ -38,7 +30,7 @@ The CDN has no animated 📭, 🔗, 🎁 or 🧧; 📥, 🤝, 🏆 and 💌 repl
 
 ### Player behaviour and performance
 - The first frame (under 10 KB) shows at once.
-- The animation (60-285 KB, one fetch per session) downloads only when the sticker is on screen, the Mini App is visible and motion is allowed.
+- The animation (under 250 KB, one fetch per session) downloads only when the sticker is on screen, the Mini App is visible and motion is allowed.
 - Each play restarts with a fresh object URL. The still returns `ms` after the animation is decoded.
 - Off screen or hidden, it goes back to the still. Under `prefers-reduced-motion` (watched live), it shows the still only.
 - No Lottie runtime and no new dependencies.
