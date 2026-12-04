@@ -1,0 +1,38 @@
+# Specs
+
+One file per change that touches behaviour, money flow, or developer workflow.
+Write the spec before the code. Update its status when the change ships.
+
+- File name: `NNN-short-title.md`, numbered in order.
+- Backlog IDs (A3, B1, C8, ...) refer to the support-chat triage of 2026-12-04.
+- Changes that span repos get one spec in the repo that owns most of the change.
+  The other repos link to it.
+
+## Template
+
+```md
+# NNN: Title
+Status: draft | in progress | shipped (commit) | dropped
+Backlog: <IDs>
+Repos: <repos touched>
+
+## Problem
+What users or developers hit, with evidence (support messages, Sentry, data).
+
+## Change
+What we build. Behaviour before and after.
+
+## Out of scope
+
+## Risks and rollout
+Money-flow risk, migration, feature flag, deploy order between repos.
+
+## Verification
+How we know it works: tests, manual steps, metric to watch.
+```
+
+## Index
+
+| # | Title | Status | Backlog |
+|---|---|---|---|
+| 001 | [Browser and tunnel dev mode](001-browser-dev-mode.md) | in progress | DX |

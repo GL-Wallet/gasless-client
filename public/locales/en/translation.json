@@ -484,6 +484,12 @@
     },
     "toast": {
       "newVersion": "Updating... Restarting app."
+    },
+    "error": {
+      "tryAgain": "Please try again in a moment.",
+      "outcomeUnknown": "The request may have gone through. Check your history before trying again.",
+      "id": "Error ID",
+      "contactSupport": "Contact support"
     }
   }
 }

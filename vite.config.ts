@@ -9,10 +9,18 @@ import { obfuscator } from 'rollup-obfuscator'
 import { defineConfig, loadEnv } from 'vite'
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer'
 import tsconfigPaths from 'vite-tsconfig-paths'
+import { devAccessGuard, devApiGuard, devInitData, isTruthy } from './vite/dev-init-data'
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   process.env = { ...process.env, ...loadEnv(mode, process.cwd()) }
+  // Non-VITE_ variables (DEV_*) stay on the dev server and never reach the bundle.
+  const devEnv = loadEnv(mode, process.cwd(), 'DEV_')
+  // Set DEV_TUNNEL=1 when the dev server is opened through cloudflared/ngrok (HTTPS on 443).
+  const isTunnel = isTruthy(devEnv.DEV_TUNNEL)
+  // Browser/tunnel modes listen on localhost only (cloudflared connects locally).
+  // Classic `npm run dev` keeps LAN access for phones on the same network.
+  const isBrowserMode = mode === 'browser'
 
   return {
     build: {
@@ -39,6 +47,11 @@ export default defineConfig(({ mode }) => {
       // Allows using self-signed certificates to run the dev server using HTTPS.
       // https://www.npmjs.com/package/@vitejs/plugin-basic-ssl
       basicSsl(),
+
+      // Dev only: signed initData for running outside Telegram. See docs/dev-setup.md.
+      devAccessGuard(devEnv, { isBrowserMode, isTunnel }),
+      devInitData(devEnv, isBrowserMode),
+      devApiGuard(devEnv, isBrowserMode, process.env.VITE_API_BASE_URL),
 
       vitePluginCacheBuster(),
 
@@ -129,13 +142,25 @@ export default defineConfig(({ mode }) => {
 
     publicDir: './public',
 
+    // `vite preview` would otherwise reuse server.proxy without devApiGuard checks.
+    preview: { proxy: undefined },
+
     server: {
-      host: true,
+      host: isBrowserMode ? 'localhost' : true,
+      // Vite skips its own Host check under HTTPS; devAccessGuard enforces hosts.
+      allowedHosts: isTunnel ? ['.trycloudflare.com', '.ngrok-free.app'] : isBrowserMode ? undefined : ['.local'],
+      fs: {
+        // Vite 5 default deny list plus repo internals the dev server must not serve.
+        deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.claude/**'],
+      },
       port: 5173,
       strictPort: true,
-      hmr: {
-        port: 5173,
-      },
+      hmr: isTunnel ? { clientPort: 443 } : undefined,
+      // Dev only: forward /api to a local backend so the browser and a tunnelled
+      // phone both reach it through this server (no CORS, no mixed content).
+      proxy: devEnv.DEV_API_PROXY_TARGET
+        ? { '/api': { target: devEnv.DEV_API_PROXY_TARGET, changeOrigin: true } }
+        : undefined,
     },
   }
 })

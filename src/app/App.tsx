@@ -10,10 +10,13 @@ import { Providers } from './_providers'
 import { Routes } from './_routes'
 import './_styles/globals.css'
 
-TelegramAnalytics.init({
-  token: import.meta.env.VITE_TELEGRAM_ANALYTICS_TOKEN,
-  appName: 'gasless_wallet',
-})
+// Skip when no token (local browser mode): init throws "Token is not provided".
+if (import.meta.env.VITE_TELEGRAM_ANALYTICS_TOKEN) {
+  TelegramAnalytics.init({
+    token: import.meta.env.VITE_TELEGRAM_ANALYTICS_TOKEN,
+    appName: 'gasless_wallet',
+  })
+}
 
 export function App() {
   return (

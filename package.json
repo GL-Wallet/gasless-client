@@ -5,6 +5,9 @@
   "private": true,
   "scripts": {
     "dev": "vite",
+    "dev:browser": "vite --mode browser",
+    "dev:tunnel": "DEV_TUNNEL=1 vite --mode browser",
+    "tunnel": "cloudflared tunnel --url https://localhost:5173 --no-tls-verify",
     "build": "tsc -b && vite build",
     "lint": "eslint --fix",
     "lint:types": "tsc --noEmit",
@@ -76,6 +79,7 @@
     "@vitejs/plugin-basic-ssl": "^1.1.0",
     "@vitejs/plugin-react-swc": "^3.5.0",
     "autoprefixer": "^10.4.19",
+    "eruda": "^3.4.3",
     "eslint": "^9.25.1",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
@@ -88,7 +92,7 @@
     "tailwindcss-animate": "^1.0.7",
     "ts-prune": "^0.10.3",
     "typescript": "^5.2.2",
-    "vite": "^5.3.4",
+    "vite": "~5.4.21",
     "vite-plugin-image-optimizer": "^1.1.8",
     "vite-tsconfig-paths": "^4.3.2"
   }
