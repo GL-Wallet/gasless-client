@@ -1,86 +1,71 @@
 # Gasless visual assets
 
-Every illustration, animation, font and icon set that ships in the app (or in the
-`/__visual` dev showcase), where it comes from and under which licence.
-Spec: [011-visual-direction](../specs/011-visual-direction.md) (Telegram-native direction).
+Every illustration that ships in the app (or in the `/__visual` dev gallery), where it
+comes from and under which licence. Spec: [011-visual-direction](../specs/011-visual-direction.md).
+
+**Owner decision 2026-12-04: illustrations are Microsoft Fluent Emoji Animated only.**
+No home-made renders, no code-drawn art (coins, phone mockups, shields, mascots).
 
 Rules:
 
-- Never copy Walt / Telegram Wallet artwork, mascots, stickers, logo or name. They are references for patterns only (`docs/design/references/walt/README.md`).
-- Never use Telegram's own animated emoji or third-party sticker packs: Telegram or the pack author owns them. Our stickers are Microsoft Fluent Emoji (MIT), which only look like the same genre.
-- No official Tether, TRON, TON or Telegram logos in illustrations. The coins use generic glyphs ($, a bolt, an arrow). If we ever show real token logos (token lists), follow each brand kit and keep them unaltered.
-- Colours come from Telegram themeParams only (`--ds-*` in `tokens.css`). No brand palette.
-- Add a row here in the same commit as the asset.
+- Source: `microsoft/fluentui-emoji-animated` only. Not third-party re-packs (for example `Tarikul-Islam-Anik/Animated-Fluent-Emojis`, no clear licence) and not the npm `animated-fluent-emojis` component (it loads files from a third-party CDN). Self-host the files.
+- Never Telegram's own animated emoji, other sticker packs, or Walt / Telegram Wallet artwork.
+- Rendering: the sticker sits alone on the plain Telegram background (no card, tile or backdrop), centred, 120 pt (160 pt on hero moments), in the image slot (`children`) of a TGUI `Placeholder`. It plays once, then loops gently (rests 2.5 s on the first frame between plays). Under `prefers-reduced-motion` it shows the first frame only.
+- Add a row here in the same commit as a new sticker.
 
-## Components (stable names)
+## Licence
 
-Import from `@/shared/ui/illustrations`. The art behind a name can change without touching screens.
+MIT, (c) Microsoft Corporation. Checked 2026-12-04: the GitHub licence field and the
+`LICENSE` file of `microsoft/fluentui-emoji-animated` are MIT. MIT needs the copyright
+and licence notice kept with the files (`src/shared/ui/illustrations/stickers/LICENSE`).
+No attribution is required in the UI; we still add a credit line in About:
+"Stickers: Fluent Emoji by Microsoft (MIT)".
 
-| Component | Where it goes | Renders | Licence | Size | Motion |
-|---|---|---|---|---|---|
-| `HeroSurface` | Full-bleed hero screens only: onboarding 1 (welcome), 5 (add to home) | The Telegram-blue gradient from `button_color` (`.tg-hero`), white text | Ours | CSS | none |
-| `WelcomeCoins` | Onboarding 1, on `HeroSurface` | Glossy glass-blue coins drawn in code, generic glyphs ($, bolt, arrow), lens sparkles | Ours | ~2 KB code | slow CSS 3D sway; paused off screen; still under reduced motion |
-| `VaultShield` | Onboarding 2, passcode intro | Sticker `locked` | MIT (Fluent) | 2.1 KB | fade in 160 ms, gentle float |
-| `Sticker name="see-no-evil"` (`STICKER_FOR.passcodeEntry`) | Onboarding 3, passcode keypad | Animated monkey covering its eyes | MIT (Fluent) | 3 KB poster + 158 KB animation | loops while on screen |
-| `BiometryScan` (`kind="face"\|"finger"`) | Onboarding 4, biometry opt-in | Thin accent-colour Face ID / fingerprint glyph, drawn in code | Ours | ~1 KB code | brackets close in (calm spring), one scan sweep, check badge pops |
-| `HomeScreenMockup` | Onboarding 5, on `HeroSurface` | Generic phone cropped at the top, abstract tiles, our icon in the dock | Ours | ~1 KB code | icon pulses softly |
-| `GaslessMark` (`variant="icon"\|"glyph"`) | Proposed app icon and mark | button_color squircle, white G-arrow (proposal, not final) | Ours | <1 KB | none |
-| `StateArt scene="empty"` | Empty home | Sticker `mailbox` | MIT (Fluent) | 1.9 KB | fade in, float |
-| `StateArt scene="success"` | First USDT received, celebrations | Sticker `party-popper` (animated) | MIT (Fluent) | 5 KB poster + 170 KB animation | plays once |
-| `StateArt scene="connect"` | Connect a TRON wallet | Sticker `link` | MIT (Fluent) | 3.5 KB | fade in, float |
-| `StateArt scene="error"` | Load or network errors only | Sticker `thinking-face` (animated) | MIT (Fluent) | 4 KB poster + 215 KB animation | plays once |
-| `Sticker name="check-mark" entrance="pop"` (`STICKER_FOR.successCheck`) | Transfer sent | Fluent 3D check mark | MIT (Fluent) | 1.9 KB | the success pop: the one bouncy spring |
-| `Sticker name="warning"\|"shield"\|"electric-plug"` | Spares: warnings, security, connect alternative | Fluent 3D | MIT (Fluent) | 1.5-2.5 KB each | fade in, float |
+## Stickers (`src/shared/ui/illustrations/stickers/`)
 
-Motion tokens: `CALM_SPRING` (no overshoot) for every move, `POP_SPRING` only for the success check; screen and state changes crossfade in 160 ms.
+Import `Sticker` and `STICKER_FOR` from `@/shared/ui/illustrations`; screens pick by moment
+(`<Sticker name={STICKER_FOR.passcode} />`), so a file can change without touching screens.
+Only some of the requested emoji exist in the animated set; the substitutes are marked.
 
-## Sticker files (`src/shared/ui/illustrations/stickers/`)
+| Moment | Name | Emoji | Asked for | Source file | Animation + first frame (bytes) | One play (ms) |
+|---|---|---|---|---|---|---|
+| Welcome (hero, 160 pt) | `rocket` | U+1F680 Rocket | 💸 money with wings or 🚀 | `assets/Rocket/animated/rocket_animated.png` | 236,600 + 4,150 | 3050 |
+| Passcode intro | `zipper-mouth` | U+1F910 Zipper-mouth face | 🔐 (not animated in Fluent) | `assets/Zipper-mouth face/animated/zipper-mouth_face_animated.png` | 348,310 + 4,912 | 3900 |
+| Passcode | `see-no-evil` | U+1F648 See-no-evil monkey | 🙈 | `assets/See-no-evil monkey/animated/see-no-evil_monkey_animated.png` | 210,214 + 3,958 | 2950 |
+| Face ID | `sunglasses` | U+1F60E Smiling face with sunglasses | 😎 or 👤 | `assets/Smiling face with sunglasses/animated/smiling_face_with_sunglasses_animated.png` | 275,572 + 4,930 | 3050 |
+| Add to Home Screen (hero, 160 pt) | `star` | U+2B50 Star | 📲 (not animated) or ⭐ | `assets/Star/animated/star_animated.png` | 174,396 + 3,442 | 3000 |
+| Success | `party-popper` | U+1F389 Party popper | 🎉 | `assets/Party popper/animated/party_popper_animated.png` | 219,654 + 6,672 | 2550 |
+| Sent | `thumbs-up` | U+1F44D Thumbs up (Default) | ✅ (not animated) | `assets/Thumbs up/Default/animated/thumbs_up_animated_default.png` | 117,388 + 3,066 | 2150 |
+| Error (load or network only) | `thinking-face` | U+1F914 Thinking face | 🤔 or 😕 | `assets/Thinking face/animated/thinking_face_animated.png` | 279,906 + 5,034 | 3050 |
+| Empty | `eyes` | U+1F440 Eyes | 📭 (not animated) | `assets/Eyes/animated/eyes_animated.png` | 112,164 + 3,078 | 2050 |
+| Connect a wallet | `handshake` | U+1F91D Handshake (Default) | 🔗 (not animated) or 🤝 | `assets/Handshake/Default/animated/handshake_animated_default.png` | 181,340 + 3,682 | 2700 |
+| Rewards | `star-struck` | U+1F929 Star-struck | 🎁 (not animated) | `assets/Star-struck/animated/star-struck_animated.png` | 273,104 + 4,784 | 3000 |
+| Payroll | `spiral-calendar` | U+1F5D3 Spiral calendar | 💼 (not animated) | `assets/Spiral calendar/animated/spiral_calendar_animated.png` | 147,836 + 3,626 | 1800 |
+| Request | `palm-up` | U+1FAF4 Palm up hand (Default) | 🫴 or 🙏 | `assets/Palm up hand/Default/animated/palm_up_hand_animated_default.png` | 131,630 + 3,380 | 2200 |
+| Gift / check link | `love-letter` | U+1F48C Love letter | 🧧 / 🎟️ (not animated) | `assets/Love letter/animated/love_letter_animated.png` | 137,110 + 2,106 | 2750 |
 
-All from Microsoft Fluent Emoji, MIT, (c) Microsoft Corporation. Licence text with both
-source repos in `stickers/LICENSE`. Downloaded 2026-12-04, converted (resized, re-encoded), not otherwise changed.
+Total animation bytes: 2,845,224 (each fetched only when its sticker is on screen, once per session).
 
-| File | Emoji | Source file | Bytes |
-|---|---|---|---|
-| `see-no-evil.webp` + `.poster.webp` | U+1F648 | `microsoft/fluentui-emoji-animated`: `assets/See-no-evil monkey/animated/see-no-evil_monkey_animated.png` (APNG 256 px, 3.0 MB) | 158,310 + 3,010 |
-| `party-popper.webp` + `.poster.webp` | U+1F389 | `fluentui-emoji-animated`: `assets/Party popper/animated/party_popper_animated.png` (1.6 MB) | 170,210 + 5,302 |
-| `thinking-face.webp` + `.poster.webp` | U+1F914 | `fluentui-emoji-animated`: `assets/Thinking face/animated/thinking_face_animated.png` (3.0 MB) | 214,810 + 3,908 |
-| `locked.webp` | U+1F512 | `microsoft/fluentui-emoji`: `assets/Locked/3D/locked_3d.png` | 2,106 |
-| `check-mark.webp` | U+2705 | `fluentui-emoji`: `assets/Check mark button/3D/check_mark_button_3d.png` | 1,888 |
-| `mailbox.webp` | U+1F4ED | `fluentui-emoji`: `assets/Open mailbox with lowered flag/3D/...png` | 1,858 |
-| `link.webp` | U+1F517 | `fluentui-emoji`: `assets/Link/3D/link_3d.png` | 3,462 |
-| `warning.webp` | U+26A0 | `fluentui-emoji`: `assets/Warning/3D/warning_3d.png` | 2,262 |
-| `shield.webp` | U+1F6E1 | `fluentui-emoji`: `assets/Shield/3D/shield_3d.png` | 2,492 |
-| `electric-plug.webp` | U+1F50C | `fluentui-emoji`: `assets/Electric plug/3D/electric_plug_3d.png` | 1,456 |
+Not in the animated set (so not used): money with wings, locked / locked with key, key, mobile phone (with arrow), check mark (button), open mailbox, link, wrapped gift, briefcase, red envelope, ticket, money bag, coin, shield, bell, sparkles.
 
-Licences checked 2026-12-04: both repos' GitHub licence field is MIT and their `LICENSE` is the MIT text. (The earlier note in this file that the animated Fluent set is "not openly licensed" was wrong: `microsoft/fluentui-emoji-animated` is MIT. Third-party re-packs such as `Tarikul-Islam-Anik/Animated-Fluent-Emojis` have no clear licence: take files from Microsoft's repos only.) MIT needs the copyright and licence notice kept with the files, which `stickers/LICENSE` does; no in-app credit is required, the showcase credits them anyway.
+Conversion (ffmpeg + libwebp), reproducible:
 
-Conversion (ffmpeg + libwebp, reproducible):
+- Animation: `ffmpeg -i in.png -vf "fps=20,scale=256:256:flags=lanczos" f/%03d.png`, each frame `cwebp -q 60 -alpha_q 40 -m 6 -sharp_yuv`, then `webpmux -frame f.webp +50+0+0+0-b ... -loop 0`. Lossy alpha keeps them at 110-350 KB (lossless alpha: 2-3x larger).
+- First frame: `ffmpeg -vf "select=eq(n\,0)" -frames:v 1`, then `cwebp -q 75 -alpha_q 70 -m 6`.
+- After a re-encode, update `ms` (frames x 50) in `sticker-registry.ts`.
 
-- Animated: `ffmpeg -i in.png -vf "fps=20,scale=160:160:flags=lanczos" f/%03d.png`, then each frame `cwebp -q 55 -alpha_q 30 -m 6 -sharp_yuv`, then `webpmux -frame f.webp +50+0+0+0-b ... -loop 0`. Lossy alpha is what makes them small (img2webp keeps alpha lossless: 230 KB+). Poster: frame 0, `cwebp -q 70 -alpha_q 60`.
-- Still: `cwebp -q 78 -alpha_q 70 -m 6 -resize 192 192`.
-- Durations in `sticker-registry.ts` (`ms` = frames x 50 ms) must match after a re-encode.
+## Libraries
 
-Animated stickers are raster: ~160-215 KB each, against ~5-12 KB gz for an equivalent Lottie. They are only fetched when shown (poster first), at most one per screen, and cached. If the budget matters more than the Fluent look, Noto Animated Emoji (CC BY 4.0, Lottie) is the lighter fallback; it needs an in-app credit and brings back lottie-web (46.5 KB gz).
-
-## Libraries, fonts, icons
-
-| Asset | Used for | Licence | Notes |
-|---|---|---|---|
-| Telegram UI (`@telegram-apps/telegram-ui`, in use) | Buttons, Cells, Sections, Placeholder, SegmentedControl, Switch | MIT | `mode="white"` sets no text colour: on `HeroSurface` give it one (see the showcase `HERO_CTA`) |
-| System font (SF Pro / Roboto via `-apple-system, ... Roboto`) | All text | platform | No web fonts. Inter and Unbounded removed with Volt/Weightless |
-| Lucide (`lucide-react`, in use) | Action and cell icons | ISC | Untitled UI icons are not MIT (their LICENSE forbids redistribution): do not use without a licence check |
-| `@number-flow/react` (in use) | Animated amounts | MIT | |
-| `motion` (in use) | Springs, crossfades | MIT | |
-
-Removed in the Telegram-native pass: vendored Fluid Functionalism and `@base-ui/react` (not Telegram-native on phones, see spec 011), `lottie-web`, Noto stickers, `@fontsource-variable/inter`, `@fontsource-variable/unbounded`, the Zip mascot, the Volt and Weightless identities. They stay in git history (branch `proto/visual`, commit `f315901`).
-
-## Candidate sources (not used)
-
-| Source | Licence | Fit |
+| Asset | Used for | Licence |
 |---|---|---|
-| Noto Animated Emoji (Google) | CC BY 4.0, credit required | Lighter Lottie fallback for the animated stickers |
-| More Fluent Emoji Animated (746 animated, e.g. Rocket, Hundred points, Glowing star, Face exhaling) | MIT | Extra moments; Locked, Mailbox, Link, Check mark and Warning have no animated version, so those stay 3D stills |
-| 3dicons.co | CC0 | Static 3D objects for the web /pay pages |
-| LottieFiles free animations | Lottie Simple License, per file | Quality varies |
-| Rive | runtime MIT | Interactive art later; WASM runtime cost |
-| Commissioned or AI-generated set | ours (check the tool's terms) | A custom Gasless sticker pack for the app and the bot chat |
+| Telegram UI (`@telegram-apps/telegram-ui`) | `Placeholder` around stickers | MIT |
+| `motion` | 160 ms fade-in | MIT |
+
+No Lottie runtime, no web fonts, no new dependencies.
+
+## Removed
+
+Code-drawn art (WelcomeCoins, VaultShield, BiometryScan, HomeScreenMockup, StateArt,
+GaslessMark, HeroSurface), the Fluent 3D stills, the Noto stickers with lottie-web, the
+Zip mascot, the Volt and Weightless identities, Inter and Unbounded, vendored Fluid
+Functionalism. They stay in git history on `proto/visual` (`f315901`, `2fd94fe`).
