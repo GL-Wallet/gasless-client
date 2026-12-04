@@ -175,6 +175,12 @@ export function WalletExchangeForm() {
             />
             <TokenPill token={direction.from} />
           </div>
+          {/* Walt: a quiet hint under the amount. Fiat value once typed, else the minimum. */}
+          <Caption level="1" Component="p" className="mt-1 tabular-nums text-ds-text-secondary">
+            {amount > 0 && direction.from === 'USDT'
+              ? `≈ $${fmt(amount, 2)}`
+              : info && t('exchange.minHint', { defaultValue: 'Minimum {{amount}} {{token}}', amount: fmt(info.minAmount), token: direction.from })}
+          </Caption>
         </div>
 
         {/* Swap direction: interactive only when a second pair exists. */}
@@ -237,7 +243,6 @@ export function WalletExchangeForm() {
             <Section>
               <QuoteRow label={t('exchange.state.rate')} value={info && t('exchange.state.rateValue', { rate: fmt(info.rate) })} />
               <QuoteRow label={t('exchange.quote.fee', 'Service fee')} value={info && `${fmt(info.fee)} ${direction.from}`} />
-              <QuoteRow label={t('exchange.state.minimum')} value={info && `${fmt(info.minAmount)} ${direction.from}`} />
               <QuoteRow label={t('exchange.quote.network', 'Network fee')} value={t('exchange.quote.networkIncluded', 'Included')} />
             </Section>
           )}
@@ -271,9 +276,10 @@ export function WalletExchangeForm() {
             <QuoteRow label={t('exchange.quote.fee', 'Service fee')} value={info && `${fmt(info.fee)} ${direction.from}`} />
             <QuoteRow label={t('exchange.quote.network', 'Network fee')} value={t('exchange.quote.networkIncluded', 'Included')} />
             <QuoteRow label={t('exchange.confirm.network', 'Network')} value="TRON (TRC‑20)" />
+            <QuoteRow label={t('exchange.confirm.total', 'You pay')} value={`${fmt(confirmed ?? 0, 6)} ${direction.from}`} />
             <Cell multiline subhead={t('exchange.confirm.toWallet', 'To this wallet')}>
               <Subheadline level="1" className="text-ds-text">{wallet.name}</Subheadline>
-              <Caption level="1" className="block break-all font-mono text-ds-text-secondary">{wallet.address}</Caption>
+              <Caption level="1" className="block font-mono text-ds-text-secondary">{`${wallet.address.slice(0, 6)}…${wallet.address.slice(-6)}`}</Caption>
             </Cell>
           </Section>
           <Caption level="1" Component="p" className="px-4 text-ds-text-secondary">

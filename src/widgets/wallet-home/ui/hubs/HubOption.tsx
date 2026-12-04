@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/utils'
-import { Cell, Navigation, Section } from '@telegram-apps/telegram-ui'
+import { Avatar, Cell, Navigation, Section } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 
 /** One option in a method hub: icon tile, title, Walt-style facts subtitle, chevron. */
@@ -20,9 +20,9 @@ export function HubOption({ icon, title, subtitle, onClick, soon }: {
       disabled={soon}
       className={cn('w-full text-left', soon && 'opacity-60')}
       before={(
-        <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-ds-accent-tint text-ds-link [&_svg]:size-5">
+        <Avatar size={40} aria-hidden className="!bg-ds-accent !text-ds-on-accent [&_svg]:size-5">
           {icon}
-        </span>
+        </Avatar>
       )}
       subtitle={<span className="text-ds-text-secondary">{subtitle}</span>}
       multiline

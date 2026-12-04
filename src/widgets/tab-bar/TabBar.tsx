@@ -101,7 +101,7 @@ export function TabBar() {
                   text={t(labelKey, label)}
                   onClick={() => onSelect(path)}
                   className={cn(
-                    '!min-h-14 !w-full !rounded-3xl !p-0 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent',
+                    '!min-h-14 !w-full !gap-0.5 !rounded-3xl !p-0 outline-none [&>div]:!bg-transparent [&>div]:!p-0 focus-visible:ring-2 focus-visible:ring-ds-accent',
                     active ? '!bg-ds-accent-tint !text-ds-link-strong' : '!text-ds-text-secondary',
                   )}
                 >

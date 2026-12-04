@@ -13,13 +13,14 @@ import { RoundAction, RoundActions } from '@/shared/ui/round-action'
 import { Avatar, Caption, Spinner, Subheadline } from '@telegram-apps/telegram-ui'
 import { ArrowDown, ArrowLeftRight, ArrowUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { coinTransitionName, TOKENS, useHistoryPages, useUsdPrices } from '../model'
+import { coinTransitionName, TOKENS, useExchangeAddress, useHistoryPages, useUsdPrices } from '../model'
 import { BalanceHeadline, FlowAmount, HistoryFooterButton, HistorySheet } from './shared'
 
 function AssetHistory({ token }: { token: AVAILABLE_TOKENS }) {
   const wallet = useWallet()
   const { t } = useTranslation()
   const history = useHistoryPages(wallet.address, token)
+  const exchangeAddress = useExchangeAddress()
 
   return (
     <HistorySheet
@@ -29,6 +30,8 @@ function AssetHistory({ token }: { token: AVAILABLE_TOKENS }) {
       isLoading={history.isLoading}
       isError={history.isError}
       onRetry={() => history.refetch()}
+      exchangeAddress={exchangeAddress}
+      groupByDay
       footer={history.hasNextPage
         ? (
             <HistoryFooterButton onClick={() => history.fetchNextPage()} loading={history.isFetchingNextPage}>
