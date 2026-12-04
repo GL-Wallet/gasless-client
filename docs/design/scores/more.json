@@ -1,0 +1,93 @@
+{
+  "screen": "more",
+  "rubric": "docs/design/UI-SCORE.md",
+  "judges": "2 independent Opus agents per round; lower total counts",
+  "rounds": [
+    {
+      "round": "r1",
+      "note": "Baseline before the TGUI-first pass (custom stat tiles, ErrorState cards, custom chips). Some android/360 payroll and ios-360-dark More shots missing (capture script failures).",
+      "variants": {
+        "ios-390-light": {
+          "judgeA": 70,
+          "judgeB": 65,
+          "score": 65,
+          "top_fixes": [
+            "'Soon' badge contrast",
+            "Double-spaced iOS section footer",
+            "Switch in Notifications sheet instead of Turn on button"
+          ]
+        },
+        "ios-360-light": {
+          "judgeA": 70,
+          "judgeB": 65,
+          "score": 65,
+          "top_fixes": [
+            "'Soon' badge contrast",
+            "Footer line height",
+            "Tab bar covers Business section"
+          ]
+        },
+        "android-390-light": {
+          "judgeA": 69,
+          "judgeB": 64,
+          "score": 64,
+          "top_fixes": [
+            "'Soon' badge contrast",
+            "Notifications Switch",
+            "Biometrics switch disabled when unavailable"
+          ]
+        },
+        "android-360-light": {
+          "judgeA": 57,
+          "judgeB": 51,
+          "score": 51,
+          "top_fixes": [
+            "'Passcode & biometr…' truncated",
+            "'Soon' badge contrast",
+            "Tab bar covers Currency"
+          ]
+        },
+        "ios-390-dark": {
+          "judgeA": 70,
+          "judgeB": 64,
+          "score": 64,
+          "top_fixes": [
+            "'Soon' badge contrast",
+            "Dark Switch track invisible",
+            "Sheet backdrop / footer leading"
+          ]
+        },
+        "ios-360-dark": {
+          "judgeA": 0,
+          "judgeB": 0,
+          "score": 0,
+          "top_fixes": [
+            "Capture blank (script failed before More), re-capture",
+            "Paint theme before mount",
+            "Same as ios-390-dark"
+          ]
+        },
+        "android-390-dark": {
+          "judgeA": 69,
+          "judgeB": 63,
+          "score": 63,
+          "top_fixes": [
+            "'Soon' badge contrast",
+            "Dark Switch track",
+            "Tab bar padding"
+          ]
+        },
+        "android-360-dark": {
+          "judgeA": 57,
+          "judgeB": 51,
+          "score": 51,
+          "top_fixes": [
+            "Title truncation",
+            "'Soon' contrast",
+            "Tab bar covers Currency"
+          ]
+        }
+      }
+    }
+  ]
+}

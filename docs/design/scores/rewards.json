@@ -1,0 +1,93 @@
+{
+  "screen": "rewards",
+  "rubric": "docs/design/UI-SCORE.md",
+  "judges": "2 independent Opus agents per round; lower total counts",
+  "rounds": [
+    {
+      "round": "r1",
+      "note": "Baseline before the TGUI-first pass (custom stat tiles, ErrorState cards, custom chips). Some android/360 payroll and ios-360-dark More shots missing (capture script failures).",
+      "variants": {
+        "ios-390-light": {
+          "judgeA": 53,
+          "judgeB": 62,
+          "score": 53,
+          "top_fixes": [
+            "Two competing CTAs (Share + full-width Claim)",
+            "Custom 3-column stats instead of TGUI Cells",
+            "Error state shows raw debug text and error ID; low-contrast Try again"
+          ]
+        },
+        "ios-360-light": {
+          "judgeA": 44,
+          "judgeB": 64,
+          "score": 44,
+          "top_fixes": [
+            "Claim pill under 44pt",
+            "14.2 TRX repeated three times",
+            "Content bleeds under the tab bar"
+          ]
+        },
+        "android-390-light": {
+          "judgeA": 52,
+          "judgeB": 60,
+          "score": 52,
+          "top_fixes": [
+            "Rounded custom tiles clash with the base-skin Section",
+            "Stats as TGUI Cells, Claim inline",
+            "Step 2 orphan 'TRX'"
+          ]
+        },
+        "android-360-light": {
+          "judgeA": 43,
+          "judgeB": 62,
+          "score": 43,
+          "top_fixes": [
+            "Claim below the fold at 740 height",
+            "Claim pill under 44pt",
+            "Mixed container styles"
+          ]
+        },
+        "ios-390-dark": {
+          "judgeA": 53,
+          "judgeB": 63,
+          "score": 53,
+          "top_fixes": [
+            "Single primary CTA",
+            "FAQ modal backdrop",
+            "Error state debug output"
+          ]
+        },
+        "ios-360-dark": {
+          "judgeA": 43,
+          "judgeB": 64,
+          "score": 43,
+          "top_fixes": [
+            "Claim banner pure black on dark",
+            "Amount repeated",
+            "Tab bar overlap"
+          ]
+        },
+        "android-390-dark": {
+          "judgeA": 52,
+          "judgeB": 61,
+          "score": 52,
+          "top_fixes": [
+            "Container style mismatch",
+            "Stats as Cells",
+            "Orphan word in step 2"
+          ]
+        },
+        "android-360-dark": {
+          "judgeA": 43,
+          "judgeB": 62,
+          "score": 43,
+          "top_fixes": [
+            "Banner surface colour",
+            "Claim above the fold",
+            "One layout across widths"
+          ]
+        }
+      }
+    }
+  ]
+}

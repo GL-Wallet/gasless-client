@@ -1,0 +1,702 @@
+{
+  "en": {
+    "activity": {
+      "day": {
+        "today": "Today"
+      },
+      "errorText": "Your funds are safe. Check your connection and try again.",
+      "filteredEmptyMore": "No matches in recent activity. Load older transactions to look further.",
+      "filteredEmptyText": "No transactions of this kind yet.",
+      "filteredEmptyTitle": "Nothing here yet",
+      "row": {
+        "from": "From: {{address}}",
+        "sentTo": "Sent to: {{address}}"
+      },
+      "showMore": "Show older",
+      "detail": {
+        "confirmed": "Confirmed on TRON",
+        "failed": "Failed on TRON",
+        "unknown": "Status unavailable",
+        "waiting": "Waiting for confirmation",
+        "confirmedText": "Final. It can't be reversed.",
+        "failedText": "The network rejected it. Funds stayed in the wallet, except the fee.",
+        "unknownText": "Open the explorer to check it.",
+        "waitingText": "Usually under a minute.",
+        "broadcast": "Sent to the network",
+        "details": "Details",
+        "network": "Network",
+        "hash": "Transaction hash",
+        "sentTo": "Sent to {{name}}",
+        "from": "Received from {{name}}",
+        "networkValue": "TRON ({{standard}})"
+      }
+    },
+    "more": {
+      "about": {
+        "privacy": "Privacy policy",
+        "terms": "Terms of use",
+        "version": "Gasless {{version}}"
+      },
+      "appearance": {
+        "title": "Appearance",
+        "value": "Same as Telegram"
+      },
+      "currency": "Currency",
+      "notifications": {
+        "footer": "The bot sends these messages in your Telegram chat with Gasless.",
+        "incoming": "Transfers",
+        "incomingText": "A message when USDT arrives and when a transfer finishes",
+        "title": "Notifications",
+        "unsupported": "Open Gasless in the Telegram app to turn them on."
+      },
+      "paymentLinks": "Payment links",
+      "payroll": "Payroll and batch transfers",
+      "section": {
+        "business": "Business",
+        "preferences": "Preferences",
+        "security": "Security",
+        "support": "Support",
+        "wallet": "Wallet"
+      },
+      "security": {
+        "biometryFooter": "Unlock Gasless with Face ID or your fingerprint instead of the passcode.",
+        "biometryUnavailable": "Biometrics isn't available in this Telegram app or on this device.",
+        "changePasscode": "Change passcode",
+        "passcodeFooter": "The passcode protects this wallet on this device. If you forget it, restore the wallet with its recovery phrase.",
+        "title": "Passcode & biometrics"
+      },
+      "support": {
+        "contact": "Contact support",
+        "faq": "FAQ",
+        "news": "News channel"
+      },
+      "username": "Find me by username",
+      "value": {
+        "off": "Off",
+        "on": "On"
+      },
+      "wallets": {
+        "create": "Create a new wallet",
+        "import": "Import a wallet",
+        "rename": "Rename {{name}}",
+        "title": "Wallets"
+      }
+    },
+    "payroll": {
+      "create": {
+        "check": "Check",
+        "continueCount_one": "Review {{count}} transfer",
+        "continueCount_other": "Review {{count}} transfers",
+        "example": "See the format",
+        "field": "Recipients and amounts",
+        "invalid": "Lines to fix",
+        "needMore": "Add at least {{min}} valid lines to continue.",
+        "range": "From {{min}} to {{max}} transfers",
+        "title": "New batch transfer",
+        "tooMany": "Split the list: at most {{max}} transfers per batch.",
+        "usdtOnly": "USDT on TRON only",
+        "usdtOnlyText": "One line per transfer: a TRON address, a space, the USDT amount.",
+        "valid": "Ready to send"
+      },
+      "detail": {
+        "counts": "{{sent}} sent · {{waiting}} waiting · {{failed}} failed",
+        "empty": "No transfers here.",
+        "retry": "Retry failed transfers",
+        "title": "Batch transfer"
+      },
+      "done": {
+        "view": "View batch transfers"
+      },
+      "emptyText": "Paste a list of addresses and amounts, check the fee, sign once.",
+      "example": {
+        "lead": "One transfer per line: the TRON address, a space, then the USDT amount.",
+        "rule1": "Addresses start with T",
+        "rule2": "Amounts are positive; a comma or a dot works as the decimal mark"
+      },
+      "lead": "Pay many TRON addresses in one go: one review, one signature.",
+      "progress": "Preparing transfers",
+      "retry": {
+        "title": "Retry failed transfers"
+      },
+      "review": {
+        "lead": "You send",
+        "recipients": "Recipients · {{count}}",
+        "send": "Send {{amount}}",
+        "showAll": "Show all {{count}}",
+        "title": "Review batch",
+        "to_one": "to {{count}} address",
+        "to_other": "to {{count}} addresses"
+      },
+      "row_one": "{{count}} transfer",
+      "row_other": "{{count}} transfers",
+      "sign": {
+        "button": "Sign and send",
+        "cancel": "Cancel",
+        "text_one": "You send {{amount}} to {{count}} address. Signed transfers can't be cancelled.",
+        "text_other": "You send {{amount}} to {{count}} addresses. Signed transfers can't be cancelled.",
+        "title": "Sign the batch?"
+      },
+      "status": {
+        "idle": "Waiting to send",
+        "partially": "Partly sent",
+        "pending": "Sending…"
+      },
+      "summary": {
+        "about": "about {{value}}",
+        "balance": "Your USDT balance",
+        "extra": "Fee reserve",
+        "fee": "Network fee",
+        "policy": "The fee is paid in TRX. We reserve the most it can cost and refund what isn't used when the batch finishes.",
+        "total": "Total to send",
+        "totalFee": "Total fee",
+        "notEnough": "Not enough USDT for this batch"
+      },
+      "title": "Payroll",
+      "tx": {
+        "failed": "Failed",
+        "sent": "Sent",
+        "waiting": "Waiting"
+      },
+      "steps": {
+        "recipients": "Recipients",
+        "review": "Review and sign",
+        "sending": "Sending",
+        "caption": "Step {{step}} of 3 · {{label}}"
+      }
+    },
+    "referral": {
+      "shareText": "Join Gasless Wallet - a decentralized wallet on Tron that reduces gas fees by up to 50%"
+    },
+    "rewards": {
+      "claimShort": "Claim",
+      "claimReady": "{{amount}} ready to claim",
+      "claimReadyText": "We send it to this wallet on the TRON network.",
+      "claimHint": "You can claim from {{min}}. We send it to this wallet.",
+      "copyLink": "Copy invite link",
+      "faq": {
+        "claim": "How do I get my reward?",
+        "claimAnswer": "When you have at least {{min}} to claim, tap Claim. We send the TRX to this wallet on the TRON network.",
+        "claimAnswerNoMin": "Tap Claim on this screen. We send the TRX to this wallet on the TRON network.",
+        "friend": "What does my friend get?",
+        "friendAnswer": "The same Gasless wallet as everyone. Your link only tells us who invited them. Their fees stay the same.",
+        "title": "Questions",
+        "what": "What do I get?",
+        "whatAnswer": "{{percent}}% of the network fee on every transfer your friends send from Gasless, batch transfers included. Rewards are counted in TRX."
+      },
+      "friends": {
+        "allTime": "All time: {{amount}}",
+        "emptyText": "Friends who join from your link show up here.",
+        "emptyTitle": "No friends yet",
+        "noName": "Telegram user",
+        "title": "Friends",
+        "toClaim": "to claim"
+      },
+      "lead": "Invite friends to Gasless. Each time they send USDT, {{percent}}% of the network fee comes back to you in TRX.",
+      "linkCopied": "Invite link copied",
+      "more": {
+        "credits": "Fee credits",
+        "creditsText": "Prepay network fees in USDT",
+        "promo": "Promo code",
+        "promoText": "Redeem a code from a partner",
+        "title": "More rewards"
+      },
+      "share": "Share link",
+      "stats": {
+        "earned": "Earned",
+        "invited": "Invited",
+        "label": "Your rewards",
+        "toClaim": "To claim",
+        "unavailable": "Unavailable"
+      },
+      "steps": {
+        "earn": "You get {{percent}}% of that fee",
+        "earnText": "In TRX. Claim it to this wallet from {{min}}",
+        "earnTextNoMin": "In TRX, claimed to this wallet",
+        "send": "Your friend sends USDT",
+        "sendText": "Each transfer pays a fee in TRX",
+        "share": "Share your link",
+        "shareText": "A friend opens Gasless from it and creates a wallet",
+        "title": "How it works"
+      },
+      "terms": "Referral program terms",
+      "title": "Get {{percent}}% of your friends' fees"
+    },
+    "shared": {
+      "error": {
+        "supportId": "Support ID: {{id}}"
+      }
+    }
+  },
+  "ru": {
+    "activity": {
+      "day": {
+        "today": "Сегодня"
+      },
+      "errorText": "Ваши средства в безопасности. Проверьте соединение и попробуйте ещё раз.",
+      "filteredEmptyMore": "В последних операциях ничего нет. Загрузите более ранние, чтобы искать дальше.",
+      "filteredEmptyText": "Таких операций пока нет.",
+      "filteredEmptyTitle": "Здесь пока пусто",
+      "row": {
+        "from": "От: {{address}}",
+        "sentTo": "Кому: {{address}}"
+      },
+      "showMore": "Показать ранние",
+      "detail": {
+        "confirmed": "Подтверждено в сети TRON",
+        "failed": "Не прошла в сети TRON",
+        "unknown": "Статус недоступен",
+        "waiting": "Ждём подтверждения",
+        "confirmedText": "Окончательно, отменить нельзя.",
+        "failedText": "Сеть её отклонила. Средства остались в кошельке, кроме комиссии.",
+        "unknownText": "Проверьте в обозревателе.",
+        "waitingText": "Обычно меньше минуты.",
+        "broadcast": "Отправлено в сеть",
+        "details": "Подробности",
+        "network": "Сеть",
+        "hash": "Хеш транзакции",
+        "sentTo": "Отправлено: {{name}}",
+        "from": "Получено от {{name}}",
+        "networkValue": "TRON ({{standard}})"
+      }
+    },
+    "more": {
+      "about": {
+        "privacy": "Политика конфиденциальности",
+        "terms": "Условия использования",
+        "version": "Gasless {{version}}"
+      },
+      "appearance": {
+        "title": "Оформление",
+        "value": "Как в Telegram"
+      },
+      "currency": "Валюта",
+      "notifications": {
+        "footer": "Бот присылает эти сообщения в ваш чат с Gasless в Telegram.",
+        "incoming": "Переводы",
+        "incomingText": "Сообщение, когда приходят USDT и когда перевод завершён",
+        "title": "Уведомления",
+        "unsupported": "Откройте Gasless в приложении Telegram, чтобы их включить."
+      },
+      "paymentLinks": "Ссылки на оплату",
+      "payroll": "Выплаты и пакетные переводы",
+      "section": {
+        "business": "Бизнес",
+        "preferences": "Настройки",
+        "security": "Безопасность",
+        "support": "Поддержка",
+        "wallet": "Кошелёк"
+      },
+      "security": {
+        "biometryFooter": "Открывайте Gasless по Face ID или отпечатку пальца вместо код-пароля.",
+        "biometryUnavailable": "Биометрия недоступна в этом приложении Telegram или на этом устройстве.",
+        "changePasscode": "Сменить код-пароль",
+        "passcodeFooter": "Код-пароль защищает кошелёк на этом устройстве. Если вы его забудете, восстановите кошелёк по фразе восстановления.",
+        "title": "Код-пароль и биометрия"
+      },
+      "support": {
+        "contact": "Написать в поддержку",
+        "faq": "Вопросы и ответы",
+        "news": "Канал новостей"
+      },
+      "username": "Находить меня по юзернейму",
+      "value": {
+        "off": "Выкл.",
+        "on": "Вкл."
+      },
+      "wallets": {
+        "create": "Создать новый кошелёк",
+        "import": "Импортировать кошелёк",
+        "rename": "Переименовать {{name}}",
+        "title": "Кошельки"
+      }
+    },
+    "payroll": {
+      "create": {
+        "check": "Проверка",
+        "continueCount_one": "Проверить {{count}} перевод",
+        "continueCount_few": "Проверить {{count}} перевода",
+        "continueCount_many": "Проверить {{count}} переводов",
+        "continueCount_other": "Проверить {{count}} перевода",
+        "example": "Посмотреть формат",
+        "field": "Получатели и суммы",
+        "invalid": "Строки с ошибками",
+        "needMore": "Добавьте хотя бы {{min}} верные строки, чтобы продолжить.",
+        "range": "От {{min}} до {{max}} переводов",
+        "title": "Новый пакетный перевод",
+        "tooMany": "Разделите список: не больше {{max}} переводов в пакете.",
+        "usdtOnly": "Только USDT в сети TRON",
+        "usdtOnlyText": "Одна строка — один перевод: адрес TRON, пробел, сумма в USDT.",
+        "valid": "Готово к отправке"
+      },
+      "detail": {
+        "counts": "Отправлено: {{sent}} · в очереди: {{waiting}} · с ошибкой: {{failed}}",
+        "empty": "Здесь нет переводов.",
+        "retry": "Повторить неудачные",
+        "title": "Пакетный перевод"
+      },
+      "done": {
+        "view": "К пакетным переводам"
+      },
+      "emptyText": "Вставьте список адресов и сумм, проверьте комиссию и подпишите один раз.",
+      "example": {
+        "lead": "Одна строка — один перевод: адрес TRON, пробел, затем сумма в USDT.",
+        "rule1": "Адреса начинаются с T",
+        "rule2": "Суммы больше нуля; дробную часть можно отделять точкой или запятой"
+      },
+      "lead": "Платите на много адресов TRON сразу: одна проверка, одна подпись.",
+      "progress": "Готовим переводы",
+      "retry": {
+        "title": "Повтор неудачных переводов"
+      },
+      "review": {
+        "lead": "Вы отправляете",
+        "recipients": "Получатели · {{count}}",
+        "send": "Отправить {{amount}}",
+        "showAll": "Показать все ({{count}})",
+        "title": "Проверка пакета",
+        "to_one": "на {{count}} адрес",
+        "to_few": "на {{count}} адреса",
+        "to_many": "на {{count}} адресов",
+        "to_other": "на {{count}} адреса"
+      },
+      "row_one": "{{count}} перевод",
+      "row_few": "{{count}} перевода",
+      "row_many": "{{count}} переводов",
+      "row_other": "{{count}} перевода",
+      "sign": {
+        "button": "Подписать и отправить",
+        "cancel": "Отмена",
+        "text_one": "Вы отправляете {{amount}} на {{count}} адрес. Подписанные переводы нельзя отменить.",
+        "text_few": "Вы отправляете {{amount}} на {{count}} адреса. Подписанные переводы нельзя отменить.",
+        "text_many": "Вы отправляете {{amount}} на {{count}} адресов. Подписанные переводы нельзя отменить.",
+        "text_other": "Вы отправляете {{amount}} на {{count}} адреса. Подписанные переводы нельзя отменить.",
+        "title": "Подписать пакет?"
+      },
+      "status": {
+        "idle": "Ждёт отправки",
+        "partially": "Отправлен частично",
+        "pending": "Отправляем…"
+      },
+      "summary": {
+        "about": "около {{value}}",
+        "balance": "Ваш баланс USDT",
+        "extra": "Резерв на комиссию",
+        "fee": "Комиссия сети",
+        "policy": "Комиссия оплачивается в TRX. Мы резервируем максимум, а неиспользованное возвращаем после завершения пакета.",
+        "total": "Всего к отправке",
+        "totalFee": "Комиссия всего",
+        "notEnough": "Недостаточно USDT для этого пакета"
+      },
+      "title": "Выплаты",
+      "tx": {
+        "failed": "Ошибка",
+        "sent": "Отправлен",
+        "waiting": "В очереди"
+      },
+      "steps": {
+        "recipients": "Получатели",
+        "review": "Проверка и подпись",
+        "sending": "Отправка",
+        "caption": "Шаг {{step}} из 3 · {{label}}"
+      }
+    },
+    "referral": {
+      "shareText": "Присоединяйтесь к Gasless Wallet — децентрализованному кошельку в сети Tron, который снижает комиссии до 50%"
+    },
+    "rewards": {
+      "claimShort": "Получить",
+      "claimReady": "{{amount}} можно получить",
+      "claimReadyText": "Отправим на этот кошелёк в сети TRON.",
+      "claimHint": "Вывести можно от {{min}}. Мы отправим их на этот кошелёк.",
+      "copyLink": "Скопировать ссылку-приглашение",
+      "faq": {
+        "claim": "Как получить награду?",
+        "claimAnswer": "Когда накопится хотя бы {{min}}, нажмите «Получить». Мы отправим TRX на этот кошелёк в сети TRON.",
+        "claimAnswerNoMin": "Нажмите «Получить» на этом экране. Мы отправим TRX на этот кошелёк в сети TRON.",
+        "friend": "Что получит друг?",
+        "friendAnswer": "Такой же кошелёк Gasless, как у всех. Ссылка лишь показывает, кто его пригласил. Комиссии для друга не меняются.",
+        "title": "Вопросы",
+        "what": "Что я получу?",
+        "whatAnswer": "{{percent}}% комиссии сети с каждого перевода, который друзья отправляют из Gasless, включая пакетные. Награды считаются в TRX."
+      },
+      "friends": {
+        "allTime": "За всё время: {{amount}}",
+        "emptyText": "Здесь появятся друзья, которые придут по вашей ссылке.",
+        "emptyTitle": "Друзей пока нет",
+        "noName": "Пользователь Telegram",
+        "title": "Друзья",
+        "toClaim": "к выводу"
+      },
+      "lead": "Приглашайте друзей в Gasless. Когда они отправляют USDT, {{percent}}% комиссии сети возвращается вам в TRX.",
+      "linkCopied": "Ссылка скопирована",
+      "more": {
+        "credits": "Предоплата комиссий",
+        "creditsText": "Оплачивайте комиссии сети заранее в USDT",
+        "promo": "Промокод",
+        "promoText": "Активируйте код от партнёра",
+        "title": "Другие награды"
+      },
+      "share": "Поделиться ссылкой",
+      "stats": {
+        "earned": "Заработано",
+        "invited": "Приглашено",
+        "label": "Ваши награды",
+        "toClaim": "К выводу",
+        "unavailable": "Нет данных"
+      },
+      "steps": {
+        "earn": "Вы получаете {{percent}}% этой комиссии",
+        "earnText": "В TRX. Выводите на этот кошелёк от {{min}}",
+        "earnTextNoMin": "В TRX, вывод на этот кошелёк",
+        "send": "Друг отправляет USDT",
+        "sendText": "Каждый перевод оплачивает комиссию в TRX",
+        "share": "Поделитесь ссылкой",
+        "shareText": "Друг открывает по ней Gasless и создаёт кошелёк",
+        "title": "Как это работает"
+      },
+      "terms": "Условия реферальной программы",
+      "title": "Получайте {{percent}}% с комиссий друзей"
+    },
+    "shared": {
+      "error": {
+        "supportId": "ID для поддержки: {{id}}"
+      }
+    }
+  },
+  "uk": {
+    "activity": {
+      "day": {
+        "today": "Сьогодні"
+      },
+      "errorText": "Ваші кошти в безпеці. Перевірте з’єднання і спробуйте ще раз.",
+      "filteredEmptyMore": "В останніх операціях нічого немає. Завантажте давніші, щоб шукати далі.",
+      "filteredEmptyText": "Таких операцій поки немає.",
+      "filteredEmptyTitle": "Тут поки порожньо",
+      "row": {
+        "from": "Від: {{address}}",
+        "sentTo": "Кому: {{address}}"
+      },
+      "showMore": "Показати давніші",
+      "detail": {
+        "confirmed": "Підтверджено в мережі TRON",
+        "failed": "Не пройшла в мережі TRON",
+        "unknown": "Статус недоступний",
+        "waiting": "Чекаємо на підтвердження",
+        "confirmedText": "Остаточно, скасувати не можна.",
+        "failedText": "Мережа її відхилила. Кошти залишилися в гаманці, крім комісії.",
+        "unknownText": "Перевірте в оглядачі.",
+        "waitingText": "Зазвичай менше хвилини.",
+        "broadcast": "Надіслано в мережу",
+        "details": "Подробиці",
+        "network": "Мережа",
+        "hash": "Хеш транзакції",
+        "sentTo": "Надіслано: {{name}}",
+        "from": "Отримано від {{name}}",
+        "networkValue": "TRON ({{standard}})"
+      }
+    },
+    "more": {
+      "about": {
+        "privacy": "Політика конфіденційності",
+        "terms": "Умови використання",
+        "version": "Gasless {{version}}"
+      },
+      "appearance": {
+        "title": "Вигляд",
+        "value": "Як у Telegram"
+      },
+      "currency": "Валюта",
+      "notifications": {
+        "footer": "Бот надсилає ці повідомлення у ваш чат із Gasless у Telegram.",
+        "incoming": "Перекази",
+        "incomingText": "Повідомлення, коли надходять USDT і коли переказ завершено",
+        "title": "Сповіщення",
+        "unsupported": "Відкрийте Gasless у застосунку Telegram, щоб їх увімкнути."
+      },
+      "paymentLinks": "Посилання на оплату",
+      "payroll": "Виплати й пакетні перекази",
+      "section": {
+        "business": "Бізнес",
+        "preferences": "Налаштування",
+        "security": "Безпека",
+        "support": "Підтримка",
+        "wallet": "Гаманець"
+      },
+      "security": {
+        "biometryFooter": "Відкривайте Gasless за Face ID або відбитком пальця замість код-пароля.",
+        "biometryUnavailable": "Біометрія недоступна в цьому застосунку Telegram або на цьому пристрої.",
+        "changePasscode": "Змінити код-пароль",
+        "passcodeFooter": "Код-пароль захищає гаманець на цьому пристрої. Якщо ви його забудете, відновіть гаманець за фразою відновлення.",
+        "title": "Код-пароль і біометрія"
+      },
+      "support": {
+        "contact": "Написати в підтримку",
+        "faq": "Питання й відповіді",
+        "news": "Канал новин"
+      },
+      "username": "Знаходити мене за юзернеймом",
+      "value": {
+        "off": "Вимк.",
+        "on": "Увімк."
+      },
+      "wallets": {
+        "create": "Створити новий гаманець",
+        "import": "Імпортувати гаманець",
+        "rename": "Перейменувати {{name}}",
+        "title": "Гаманці"
+      }
+    },
+    "payroll": {
+      "create": {
+        "check": "Перевірка",
+        "continueCount_one": "Перевірити {{count}} переказ",
+        "continueCount_few": "Перевірити {{count}} перекази",
+        "continueCount_many": "Перевірити {{count}} переказів",
+        "continueCount_other": "Перевірити {{count}} переказу",
+        "example": "Переглянути формат",
+        "field": "Отримувачі й суми",
+        "invalid": "Рядки з помилками",
+        "needMore": "Додайте щонайменше {{min}} правильні рядки, щоб продовжити.",
+        "range": "Від {{min}} до {{max}} переказів",
+        "title": "Новий пакетний переказ",
+        "tooMany": "Розділіть список: не більше {{max}} переказів у пакеті.",
+        "usdtOnly": "Лише USDT у мережі TRON",
+        "usdtOnlyText": "Один рядок — один переказ: адреса TRON, пробіл, сума в USDT.",
+        "valid": "Готово до надсилання"
+      },
+      "detail": {
+        "counts": "Надіслано: {{sent}} · у черзі: {{waiting}} · з помилкою: {{failed}}",
+        "empty": "Тут немає переказів.",
+        "retry": "Повторити невдалі",
+        "title": "Пакетний переказ"
+      },
+      "done": {
+        "view": "До пакетних переказів"
+      },
+      "emptyText": "Вставте список адрес і сум, перевірте комісію й підпишіть один раз.",
+      "example": {
+        "lead": "Один рядок — один переказ: адреса TRON, пробіл, потім сума в USDT.",
+        "rule1": "Адреси починаються з T",
+        "rule2": "Суми більші за нуль; дробову частину можна відокремлювати крапкою або комою"
+      },
+      "lead": "Платіть на багато адрес TRON одразу: одна перевірка, один підпис.",
+      "progress": "Готуємо перекази",
+      "retry": {
+        "title": "Повтор невдалих переказів"
+      },
+      "review": {
+        "lead": "Ви надсилаєте",
+        "recipients": "Отримувачі · {{count}}",
+        "send": "Надіслати {{amount}}",
+        "showAll": "Показати всі ({{count}})",
+        "title": "Перевірка пакета",
+        "to_one": "на {{count}} адресу",
+        "to_few": "на {{count}} адреси",
+        "to_many": "на {{count}} адрес",
+        "to_other": "на {{count}} адреси"
+      },
+      "row_one": "{{count}} переказ",
+      "row_few": "{{count}} перекази",
+      "row_many": "{{count}} переказів",
+      "row_other": "{{count}} переказу",
+      "sign": {
+        "button": "Підписати й надіслати",
+        "cancel": "Скасувати",
+        "text_one": "Ви надсилаєте {{amount}} на {{count}} адресу. Підписані перекази не можна скасувати.",
+        "text_few": "Ви надсилаєте {{amount}} на {{count}} адреси. Підписані перекази не можна скасувати.",
+        "text_many": "Ви надсилаєте {{amount}} на {{count}} адрес. Підписані перекази не можна скасувати.",
+        "text_other": "Ви надсилаєте {{amount}} на {{count}} адреси. Підписані перекази не можна скасувати.",
+        "title": "Підписати пакет?"
+      },
+      "status": {
+        "idle": "Чекає надсилання",
+        "partially": "Надіслано частково",
+        "pending": "Надсилаємо…"
+      },
+      "summary": {
+        "about": "близько {{value}}",
+        "balance": "Ваш баланс USDT",
+        "extra": "Резерв на комісію",
+        "fee": "Комісія мережі",
+        "policy": "Комісія сплачується в TRX. Ми резервуємо максимум, а невикористане повертаємо після завершення пакета.",
+        "total": "Усього до надсилання",
+        "totalFee": "Комісія загалом",
+        "notEnough": "Недостатньо USDT для цього пакета"
+      },
+      "title": "Виплати",
+      "tx": {
+        "failed": "Помилка",
+        "sent": "Надіслано",
+        "waiting": "У черзі"
+      },
+      "steps": {
+        "recipients": "Отримувачі",
+        "review": "Перевірка й підпис",
+        "sending": "Надсилання",
+        "caption": "Крок {{step}} з 3 · {{label}}"
+      }
+    },
+    "referral": {
+      "shareText": "Приєднуйтеся до Gasless Wallet — децентралізованого гаманця в мережі Tron, що знижує комісії до 50%"
+    },
+    "rewards": {
+      "claimShort": "Отримати",
+      "claimReady": "{{amount}} можна отримати",
+      "claimReadyText": "Надішлемо на цей гаманець у мережі TRON.",
+      "claimHint": "Вивести можна від {{min}}. Ми надішлемо їх на цей гаманець.",
+      "copyLink": "Скопіювати посилання-запрошення",
+      "faq": {
+        "claim": "Як отримати винагороду?",
+        "claimAnswer": "Коли накопичиться щонайменше {{min}}, натисніть «Отримати». Ми надішлемо TRX на цей гаманець у мережі TRON.",
+        "claimAnswerNoMin": "Натисніть «Отримати» на цьому екрані. Ми надішлемо TRX на цей гаманець у мережі TRON.",
+        "friend": "Що отримає друг?",
+        "friendAnswer": "Такий самий гаманець Gasless, як у всіх. Посилання лише показує, хто його запросив. Комісії для друга не змінюються.",
+        "title": "Питання",
+        "what": "Що я отримаю?",
+        "whatAnswer": "{{percent}}% комісії мережі з кожного переказу, який друзі надсилають із Gasless, включно з пакетними. Винагороди рахуються в TRX."
+      },
+      "friends": {
+        "allTime": "За весь час: {{amount}}",
+        "emptyText": "Тут з’являться друзі, які прийдуть за вашим посиланням.",
+        "emptyTitle": "Друзів поки немає",
+        "noName": "Користувач Telegram",
+        "title": "Друзі",
+        "toClaim": "до виведення"
+      },
+      "lead": "Запрошуйте друзів у Gasless. Коли вони надсилають USDT, {{percent}}% комісії мережі повертається вам у TRX.",
+      "linkCopied": "Посилання скопійовано",
+      "more": {
+        "credits": "Передоплата комісій",
+        "creditsText": "Сплачуйте комісії мережі наперед у USDT",
+        "promo": "Промокод",
+        "promoText": "Активуйте код від партнера",
+        "title": "Інші винагороди"
+      },
+      "share": "Поділитися посиланням",
+      "stats": {
+        "earned": "Зароблено",
+        "invited": "Запрошено",
+        "label": "Ваші винагороди",
+        "toClaim": "До виведення",
+        "unavailable": "Немає даних"
+      },
+      "steps": {
+        "earn": "Ви отримуєте {{percent}}% цієї комісії",
+        "earnText": "У TRX. Виводьте на цей гаманець від {{min}}",
+        "earnTextNoMin": "У TRX, виведення на цей гаманець",
+        "send": "Друг надсилає USDT",
+        "sendText": "Кожен переказ сплачує комісію в TRX",
+        "share": "Поділіться посиланням",
+        "shareText": "Друг відкриває за ним Gasless і створює гаманець",
+        "title": "Як це працює"
+      },
+      "terms": "Умови реферальної програми",
+      "title": "Отримуйте {{percent}}% з комісій друзів"
+    },
+    "shared": {
+      "error": {
+        "supportId": "ID для підтримки: {{id}}"
+      }
+    }
+  }
+}
