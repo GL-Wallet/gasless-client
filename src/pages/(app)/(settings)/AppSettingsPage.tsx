@@ -1,6 +1,7 @@
 import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { AddToHomeCard } from '@/features/add-to-home'
 import { AppSettingsItems, AppVersion } from '@/features/app-settings'
+import { SocialSettingsSection } from '@/features/social/ui/FindByUsername'
 import { ROUTES } from '@/shared/constants/routes'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { ModalHeader } from '@/shared/ui/modal-header'
@@ -45,6 +46,7 @@ export function AppSettingsPage() {
     <List className="w-full !bg-transparent !p-0 [&>section]:!m-0 flex flex-col gap-5">
       <AddToHomeCard />
       <AppSettingsItems />
+      <SocialSettingsSection />
 
       <Section
         footer={(

@@ -1,0 +1,1200 @@
+{
+ "screen": "checks-create",
+ "rubric": "docs/design/UI-SCORE.md",
+ "rounds": [
+  {
+   "round": 1,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 6,
+       "states": 7,
+       "copy": 4,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 72,
+      "top_fixes": [
+       "Android 360: 'Claim a check' subtitle truncates to 'Paste or scan the link y...'; allow two lines.",
+       "Progress state: MainButton label is literally '...'; show 'Creating check...' with progress or hide the MainButton while the steps run.",
+       "Review: the required 'I understand...' checkbox is below the fold while 'Create check for 10 USDT' is disabled with no hint why; collapse the four warning rows (one summary row + 'Learn more') so the checkbox sits above the MainButton, or add a hint near the button."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 10,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 73,
+      "top_fixes": [
+       "At 360 px Android the 'Claim a check' subtitle truncates to 'Paste or scan the link y...'; allow two lines.",
+       "Review: the required 'I understand that anyone with the link can take this money' checkbox is below the fold while 'Create check for 10 USDT' is shown disabled with no reason; pin the checkbox directly above the MainButton (or make the MainButton label 'Tick the box to continue') so the blocker is visible.",
+       "Progress screen MainButton label is a bare '...'; give it a real label ('Creating check…' disabled, or hide it) and replace the tiny 12 px spinner on step 2 with a proper step indicator; this is the money-moving moment and needs to read as calm progress (Walt ref-24)."
+      ]
+     },
+     "score": 72
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 74,
+      "top_fixes": [
+       "Progress state: MainButton label is literally '...'; show 'Creating check...' with progress or hide the MainButton while the steps run.",
+       "Review: the required 'I understand...' checkbox is below the fold while 'Create check for 10 USDT' is disabled with no hint why; collapse the four warning rows (one summary row + 'Learn more') so the checkbox sits above the MainButton, or add a hint near the button.",
+       "Fee clarity: 'about 10.6 TRX' network fees on a 10 USDT check is shown without a USD value or what comes back; show '~$3.0, unused part returns on Reclaim' in the fee row, and give the empty state (No checks yet) its illustration inside the card instead of a separate tile above."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 10,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 75,
+      "top_fixes": [
+       "Review: the required 'I understand that anyone with the link can take this money' checkbox is below the fold while 'Create check for 10 USDT' is shown disabled with no reason; pin the checkbox directly above the MainButton (or make the MainButton label 'Tick the box to continue') so the blocker is visible.",
+       "Progress screen MainButton label is a bare '...'; give it a real label ('Creating check…' disabled, or hide it) and replace the tiny 12 px spinner on step 2 with a proper step indicator; this is the money-moving moment and needs to read as calm progress (Walt ref-24).",
+       "Review is a wall of four warning cells (~20 lines) before the action; collapse to the two that matter ('The link is the money', 'You can take it back') with the rest behind 'More', and show the ~10.6 TRX fee in $ too, since a fee near the check amount needs context."
+      ]
+     },
+     "score": 74
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 6,
+       "states": 7,
+       "copy": 4,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 72,
+      "top_fixes": [
+       "Android 360: 'Claim a check' subtitle truncates to 'Paste or scan the link y...'; allow two lines.",
+       "Progress state: MainButton label is literally '...'; show 'Creating check...' with progress or hide the MainButton while the steps run.",
+       "Review: the required 'I understand...' checkbox is below the fold while 'Create check for 10 USDT' is disabled with no hint why; collapse the four warning rows (one summary row + 'Learn more') so the checkbox sits above the MainButton, or add a hint near the button."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 10,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 73,
+      "top_fixes": [
+       "At 360 px Android the 'Claim a check' subtitle truncates to 'Paste or scan the link y...'; allow two lines.",
+       "Review: the required 'I understand that anyone with the link can take this money' checkbox is below the fold while 'Create check for 10 USDT' is shown disabled with no reason; pin the checkbox directly above the MainButton (or make the MainButton label 'Tick the box to continue') so the blocker is visible.",
+       "Progress screen MainButton label is a bare '...'; give it a real label ('Creating check…' disabled, or hide it) and replace the tiny 12 px spinner on step 2 with a proper step indicator; this is the money-moving moment and needs to read as calm progress (Walt ref-24)."
+      ]
+     },
+     "score": 72
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 74,
+      "top_fixes": [
+       "Progress state: MainButton label is literally '...'; show 'Creating check...' with progress or hide the MainButton while the steps run.",
+       "Review: the required 'I understand...' checkbox is below the fold while 'Create check for 10 USDT' is disabled with no hint why; collapse the four warning rows (one summary row + 'Learn more') so the checkbox sits above the MainButton, or add a hint near the button.",
+       "Fee clarity: 'about 10.6 TRX' network fees on a 10 USDT check is shown without a USD value or what comes back; show '~$3.0, unused part returns on Reclaim' in the fee row, and give the empty state (No checks yet) its illustration inside the card instead of a separate tile above."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 10,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 75,
+      "top_fixes": [
+       "Review: the required 'I understand that anyone with the link can take this money' checkbox is below the fold while 'Create check for 10 USDT' is shown disabled with no reason; pin the checkbox directly above the MainButton (or make the MainButton label 'Tick the box to continue') so the blocker is visible.",
+       "Progress screen MainButton label is a bare '...'; give it a real label ('Creating check…' disabled, or hide it) and replace the tiny 12 px spinner on step 2 with a proper step indicator; this is the money-moving moment and needs to read as calm progress (Walt ref-24).",
+       "Review is a wall of four warning cells (~20 lines) before the action; collapse to the two that matter ('The link is the money', 'You can take it back') with the rest behind 'More', and show the ~10.6 TRX fee in $ too, since a fee near the check amount needs context."
+      ]
+     },
+     "score": 74
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 6,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 73,
+      "top_fixes": [
+       "Progress state: MainButton label is literally '...'; show 'Creating check...' with progress or hide the MainButton while the steps run.",
+       "Review: the required 'I understand...' checkbox is below the fold while 'Create check for 10 USDT' is disabled with no hint why; collapse the four warning rows (one summary row + 'Learn more') so the checkbox sits above the MainButton, or add a hint near the button.",
+       "Fee clarity: 'about 10.6 TRX' network fees on a 10 USDT check is shown without a USD value or what comes back; show '~$3.0, unused part returns on Reclaim' in the fee row, and give the empty state (No checks yet) its illustration inside the card instead of a separate tile above."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 76,
+      "top_fixes": [
+       "Review: the required 'I understand that anyone with the link can take this money' checkbox is below the fold while 'Create check for 10 USDT' is shown disabled with no reason; pin the checkbox directly above the MainButton (or make the MainButton label 'Tick the box to continue') so the blocker is visible.",
+       "Progress screen MainButton label is a bare '...'; give it a real label ('Creating check…' disabled, or hide it) and replace the tiny 12 px spinner on step 2 with a proper step indicator; this is the money-moving moment and needs to read as calm progress (Walt ref-24).",
+       "Review is a wall of four warning cells (~20 lines) before the action; collapse to the two that matter ('The link is the money', 'You can take it back') with the rest behind 'More', and show the ~10.6 TRX fee in $ too, since a fee near the check amount needs context."
+      ]
+     },
+     "score": 73
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 74,
+      "top_fixes": [
+       "Progress state: MainButton label is literally '...'; show 'Creating check...' with progress or hide the MainButton while the steps run.",
+       "Review: the required 'I understand...' checkbox is below the fold while 'Create check for 10 USDT' is disabled with no hint why; collapse the four warning rows (one summary row + 'Learn more') so the checkbox sits above the MainButton, or add a hint near the button.",
+       "Fee clarity: 'about 10.6 TRX' network fees on a 10 USDT check is shown without a USD value or what comes back; show '~$3.0, unused part returns on Reclaim' in the fee row, and give the empty state (No checks yet) its illustration inside the card instead of a separate tile above."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 76,
+      "top_fixes": [
+       "Review: the required 'I understand that anyone with the link can take this money' checkbox is below the fold while 'Create check for 10 USDT' is shown disabled with no reason; pin the checkbox directly above the MainButton (or make the MainButton label 'Tick the box to continue') so the blocker is visible.",
+       "Progress screen MainButton label is a bare '...'; give it a real label ('Creating check…' disabled, or hide it) and replace the tiny 12 px spinner on step 2 with a proper step indicator; this is the money-moving moment and needs to read as calm progress (Walt ref-24).",
+       "Review is a wall of four warning cells (~20 lines) before the action; collapse to the two that matter ('The link is the money', 'You can take it back') with the rest behind 'More', and show the ~10.6 TRX fee in $ too, since a fee near the check amount needs context."
+      ]
+     },
+     "score": 74
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 6,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 73,
+      "top_fixes": [
+       "Progress state: MainButton label is literally '...'; show 'Creating check...' with progress or hide the MainButton while the steps run.",
+       "Review: the required 'I understand...' checkbox is below the fold while 'Create check for 10 USDT' is disabled with no hint why; collapse the four warning rows (one summary row + 'Learn more') so the checkbox sits above the MainButton, or add a hint near the button.",
+       "Fee clarity: 'about 10.6 TRX' network fees on a 10 USDT check is shown without a USD value or what comes back; show '~$3.0, unused part returns on Reclaim' in the fee row, and give the empty state (No checks yet) its illustration inside the card instead of a separate tile above."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 76,
+      "top_fixes": [
+       "Review: the required 'I understand that anyone with the link can take this money' checkbox is below the fold while 'Create check for 10 USDT' is shown disabled with no reason; pin the checkbox directly above the MainButton (or make the MainButton label 'Tick the box to continue') so the blocker is visible.",
+       "Progress screen MainButton label is a bare '...'; give it a real label ('Creating check…' disabled, or hide it) and replace the tiny 12 px spinner on step 2 with a proper step indicator; this is the money-moving moment and needs to read as calm progress (Walt ref-24).",
+       "Review is a wall of four warning cells (~20 lines) before the action; collapse to the two that matter ('The link is the money', 'You can take it back') with the rest behind 'More', and show the ~10.6 TRX fee in $ too, since a fee near the check amount needs context."
+      ]
+     },
+     "score": 73
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 74,
+      "top_fixes": [
+       "Progress state: MainButton label is literally '...'; show 'Creating check...' with progress or hide the MainButton while the steps run.",
+       "Review: the required 'I understand...' checkbox is below the fold while 'Create check for 10 USDT' is disabled with no hint why; collapse the four warning rows (one summary row + 'Learn more') so the checkbox sits above the MainButton, or add a hint near the button.",
+       "Fee clarity: 'about 10.6 TRX' network fees on a 10 USDT check is shown without a USD value or what comes back; show '~$3.0, unused part returns on Reclaim' in the fee row, and give the empty state (No checks yet) its illustration inside the card instead of a separate tile above."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 76,
+      "top_fixes": [
+       "Review: the required 'I understand that anyone with the link can take this money' checkbox is below the fold while 'Create check for 10 USDT' is shown disabled with no reason; pin the checkbox directly above the MainButton (or make the MainButton label 'Tick the box to continue') so the blocker is visible.",
+       "Progress screen MainButton label is a bare '...'; give it a real label ('Creating check…' disabled, or hide it) and replace the tiny 12 px spinner on step 2 with a proper step indicator; this is the money-moving moment and needs to read as calm progress (Walt ref-24).",
+       "Review is a wall of four warning cells (~20 lines) before the action; collapse to the two that matter ('The link is the money', 'You can take it back') with the rest behind 'More', and show the ~10.6 TRX fee in $ too, since a fee near the check amount needs context."
+      ]
+     },
+     "score": 74
+    }
+   },
+   "min": 72
+  },
+  {
+   "round": 2,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 77,
+      "top_fixes": [
+       "Review MainButton reads 'Tick the box below to continue' and looks fully enabled while the checkbox is below the fold; keep the button disabled with 'Create check for 10 USDT' and pin the 'I understand…' checkbox right above it.",
+       "Review screen is too dense: 4 warning rows + fee section + explainer paragraph, 5+ text sizes; collapse to the one key warning ('The link is the money') with a 'More safety tips' row, like Walt ref-15's single card.",
+       "Progress: third step's dot ('Move 10 USDT into the check') is nearly invisible (light grey on white / dark grey on dark) and 'Activate the check address with TRX' is jargon; use plain steps ('Prepare the check', 'Move 10 USDT') with visible pending dots."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Review: the MainButton now says 'Tick the box below to continue', but the checkbox is still below the fold behind four warning rows; move the 'I understand…' checkbox above the warnings, or collapse the four rows to two, so the blocker and the button are both on screen.",
+       "New check amount: no keypad, 'Max' or quick chips and a big empty middle (same as ref-08 gap); add 'Max 250' and amount chips under 'Available 250 USDT'.",
+       "Progress: the 'In progress' spinner is indented under the step title and the third dot is almost invisible; use TGUI Timeline/Steps with clear done/active/pending markers. Checks empty state stacks two titles ('Checks' and 'No checks yet'); merge into one Placeholder. On Android 360 'Paste or scan the link you got' leaves an orphan 'got'."
+      ]
+     },
+     "score": 77
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 78,
+      "top_fixes": [
+       "Review MainButton reads 'Tick the box below to continue' and looks fully enabled while the checkbox is below the fold; keep the button disabled with 'Create check for 10 USDT' and pin the 'I understand…' checkbox right above it.",
+       "Review screen is too dense: 4 warning rows + fee section + explainer paragraph, 5+ text sizes; collapse to the one key warning ('The link is the money') with a 'More safety tips' row, like Walt ref-15's single card.",
+       "Progress: third step's dot ('Move 10 USDT into the check') is nearly invisible (light grey on white / dark grey on dark) and 'Activate the check address with TRX' is jargon; use plain steps ('Prepare the check', 'Move 10 USDT') with visible pending dots."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Review: the MainButton now says 'Tick the box below to continue', but the checkbox is still below the fold behind four warning rows; move the 'I understand…' checkbox above the warnings, or collapse the four rows to two, so the blocker and the button are both on screen.",
+       "New check amount: no keypad, 'Max' or quick chips and a big empty middle (same as ref-08 gap); add 'Max 250' and amount chips under 'Available 250 USDT'.",
+       "Progress: the 'In progress' spinner is indented under the step title and the third dot is almost invisible; use TGUI Timeline/Steps with clear done/active/pending markers. Checks empty state stacks two titles ('Checks' and 'No checks yet'); merge into one Placeholder. On Android 360 'Paste or scan the link you got' leaves an orphan 'got'."
+      ]
+     },
+     "score": 78
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 78,
+      "top_fixes": [
+       "Review MainButton reads 'Tick the box below to continue' and looks fully enabled while the checkbox is below the fold; keep the button disabled with 'Create check for 10 USDT' and pin the 'I understand…' checkbox right above it.",
+       "Review screen is too dense: 4 warning rows + fee section + explainer paragraph, 5+ text sizes; collapse to the one key warning ('The link is the money') with a 'More safety tips' row, like Walt ref-15's single card.",
+       "Progress: third step's dot ('Move 10 USDT into the check') is nearly invisible (light grey on white / dark grey on dark) and 'Activate the check address with TRX' is jargon; use plain steps ('Prepare the check', 'Move 10 USDT') with visible pending dots."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Review: the MainButton now says 'Tick the box below to continue', but the checkbox is still below the fold behind four warning rows; move the 'I understand…' checkbox above the warnings, or collapse the four rows to two, so the blocker and the button are both on screen.",
+       "New check amount: no keypad, 'Max' or quick chips and a big empty middle (same as ref-08 gap); add 'Max 250' and amount chips under 'Available 250 USDT'.",
+       "Progress: the 'In progress' spinner is indented under the step title and the third dot is almost invisible; use TGUI Timeline/Steps with clear done/active/pending markers. Checks empty state stacks two titles ('Checks' and 'No checks yet'); merge into one Placeholder. On Android 360 'Paste or scan the link you got' leaves an orphan 'got'."
+      ]
+     },
+     "score": 78
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Review MainButton reads 'Tick the box below to continue' and looks fully enabled while the checkbox is below the fold; keep the button disabled with 'Create check for 10 USDT' and pin the 'I understand…' checkbox right above it.",
+       "Review screen is too dense: 4 warning rows + fee section + explainer paragraph, 5+ text sizes; collapse to the one key warning ('The link is the money') with a 'More safety tips' row, like Walt ref-15's single card.",
+       "Progress: third step's dot ('Move 10 USDT into the check') is nearly invisible (light grey on white / dark grey on dark) and 'Activate the check address with TRX' is jargon; use plain steps ('Prepare the check', 'Move 10 USDT') with visible pending dots."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Review: the MainButton now says 'Tick the box below to continue', but the checkbox is still below the fold behind four warning rows; move the 'I understand…' checkbox above the warnings, or collapse the four rows to two, so the blocker and the button are both on screen.",
+       "New check amount: no keypad, 'Max' or quick chips and a big empty middle (same as ref-08 gap); add 'Max 250' and amount chips under 'Available 250 USDT'.",
+       "Progress: the 'In progress' spinner is indented under the step title and the third dot is almost invisible; use TGUI Timeline/Steps with clear done/active/pending markers. Checks empty state stacks two titles ('Checks' and 'No checks yet'); merge into one Placeholder. On Android 360 'Paste or scan the link you got' leaves an orphan 'got'."
+      ]
+     },
+     "score": 79
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 77,
+      "top_fixes": [
+       "Review MainButton reads 'Tick the box below to continue' and looks fully enabled while the checkbox is below the fold; keep the button disabled with 'Create check for 10 USDT' and pin the 'I understand…' checkbox right above it.",
+       "Review screen is too dense: 4 warning rows + fee section + explainer paragraph, 5+ text sizes; collapse to the one key warning ('The link is the money') with a 'More safety tips' row, like Walt ref-15's single card.",
+       "Progress: third step's dot ('Move 10 USDT into the check') is nearly invisible (light grey on white / dark grey on dark) and 'Activate the check address with TRX' is jargon; use plain steps ('Prepare the check', 'Move 10 USDT') with visible pending dots."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Review: the MainButton now says 'Tick the box below to continue', but the checkbox is still below the fold behind four warning rows; move the 'I understand…' checkbox above the warnings, or collapse the four rows to two, so the blocker and the button are both on screen.",
+       "New check amount: no keypad, 'Max' or quick chips and a big empty middle (same as ref-08 gap); add 'Max 250' and amount chips under 'Available 250 USDT'.",
+       "Progress: the 'In progress' spinner is indented under the step title and the third dot is almost invisible; use TGUI Timeline/Steps with clear done/active/pending markers. Checks empty state stacks two titles ('Checks' and 'No checks yet'); merge into one Placeholder. On Android 360 'Paste or scan the link you got' leaves an orphan 'got'."
+      ]
+     },
+     "score": 77
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 78,
+      "top_fixes": [
+       "Review MainButton reads 'Tick the box below to continue' and looks fully enabled while the checkbox is below the fold; keep the button disabled with 'Create check for 10 USDT' and pin the 'I understand…' checkbox right above it.",
+       "Review screen is too dense: 4 warning rows + fee section + explainer paragraph, 5+ text sizes; collapse to the one key warning ('The link is the money') with a 'More safety tips' row, like Walt ref-15's single card.",
+       "Progress: third step's dot ('Move 10 USDT into the check') is nearly invisible (light grey on white / dark grey on dark) and 'Activate the check address with TRX' is jargon; use plain steps ('Prepare the check', 'Move 10 USDT') with visible pending dots."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Review: the MainButton now says 'Tick the box below to continue', but the checkbox is still below the fold behind four warning rows; move the 'I understand…' checkbox above the warnings, or collapse the four rows to two, so the blocker and the button are both on screen.",
+       "New check amount: no keypad, 'Max' or quick chips and a big empty middle (same as ref-08 gap); add 'Max 250' and amount chips under 'Available 250 USDT'.",
+       "Progress: the 'In progress' spinner is indented under the step title and the third dot is almost invisible; use TGUI Timeline/Steps with clear done/active/pending markers. Checks empty state stacks two titles ('Checks' and 'No checks yet'); merge into one Placeholder. On Android 360 'Paste or scan the link you got' leaves an orphan 'got'."
+      ]
+     },
+     "score": 78
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 78,
+      "top_fixes": [
+       "Review MainButton reads 'Tick the box below to continue' and looks fully enabled while the checkbox is below the fold; keep the button disabled with 'Create check for 10 USDT' and pin the 'I understand…' checkbox right above it.",
+       "Review screen is too dense: 4 warning rows + fee section + explainer paragraph, 5+ text sizes; collapse to the one key warning ('The link is the money') with a 'More safety tips' row, like Walt ref-15's single card.",
+       "Progress: third step's dot ('Move 10 USDT into the check') is nearly invisible (light grey on white / dark grey on dark) and 'Activate the check address with TRX' is jargon; use plain steps ('Prepare the check', 'Move 10 USDT') with visible pending dots."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Review: the MainButton now says 'Tick the box below to continue', but the checkbox is still below the fold behind four warning rows; move the 'I understand…' checkbox above the warnings, or collapse the four rows to two, so the blocker and the button are both on screen.",
+       "New check amount: no keypad, 'Max' or quick chips and a big empty middle (same as ref-08 gap); add 'Max 250' and amount chips under 'Available 250 USDT'.",
+       "Progress: the 'In progress' spinner is indented under the step title and the third dot is almost invisible; use TGUI Timeline/Steps with clear done/active/pending markers. Checks empty state stacks two titles ('Checks' and 'No checks yet'); merge into one Placeholder. On Android 360 'Paste or scan the link you got' leaves an orphan 'got'."
+      ]
+     },
+     "score": 78
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Review MainButton reads 'Tick the box below to continue' and looks fully enabled while the checkbox is below the fold; keep the button disabled with 'Create check for 10 USDT' and pin the 'I understand…' checkbox right above it.",
+       "Review screen is too dense: 4 warning rows + fee section + explainer paragraph, 5+ text sizes; collapse to the one key warning ('The link is the money') with a 'More safety tips' row, like Walt ref-15's single card.",
+       "Progress: third step's dot ('Move 10 USDT into the check') is nearly invisible (light grey on white / dark grey on dark) and 'Activate the check address with TRX' is jargon; use plain steps ('Prepare the check', 'Move 10 USDT') with visible pending dots."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Review: the MainButton now says 'Tick the box below to continue', but the checkbox is still below the fold behind four warning rows; move the 'I understand…' checkbox above the warnings, or collapse the four rows to two, so the blocker and the button are both on screen.",
+       "New check amount: no keypad, 'Max' or quick chips and a big empty middle (same as ref-08 gap); add 'Max 250' and amount chips under 'Available 250 USDT'.",
+       "Progress: the 'In progress' spinner is indented under the step title and the third dot is almost invisible; use TGUI Timeline/Steps with clear done/active/pending markers. Checks empty state stacks two titles ('Checks' and 'No checks yet'); merge into one Placeholder. On Android 360 'Paste or scan the link you got' leaves an orphan 'got'."
+      ]
+     },
+     "score": 79
+    }
+   },
+   "min": 77
+  },
+  {
+   "round": 3,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 77,
+      "top_fixes": [
+       "Review (Android 360): the sticky checkbox card slices the warning rows; in the accepted state the amount header has scrolled away. Pad the content and keep the amount visible.",
+       "Review: show the 10.6 TRX fee with its USD value.",
+       "Progress: plain-language step labels."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 6,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Only 2 of the 4 warnings are visible, and the 3rd is cut by the pinned checkbox; fix the layout at 360.",
+       "Pin the amount and fee summary in the accepted state.",
+       "Merge the empty-state heading and the card into one Placeholder with art."
+      ]
+     },
+     "score": 77
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 78,
+      "top_fixes": [
+       "Review (Android): the 4th warning row is sliced by the sticky 'I understand…' card (glyph tops only); pad the scroll content.",
+       "Review: show the 10.6 TRX fee with its USD value and a one-line reason.",
+       "Progress: rewrite 'Save the check key to your Telegram cloud' and 'Activate the check address with TRX' in plain words."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 84,
+      "top_fixes": [
+       "Fix the pinned checkbox cutting the 4th warning row into half glyphs.",
+       "Pin the amount summary in the accepted state.",
+       "Merge the empty-state heading and the card into one Placeholder."
+      ]
+     },
+     "score": 78
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 76,
+      "top_fixes": [
+       "Review (Android 360): the sticky checkbox card slices through the 3rd/4th warning rows (only glyph tops visible), and in the accepted state the '10 USDT' header has scrolled away, so the user ticks the box without seeing the amount. Pad the content and keep 'Check for 10 USDT' in view (or put the amount in the MainButton only).",
+       "Review: the unchecked checkbox outline is almost invisible; use a visible TGUI Checkbox outline.",
+       "Review: show the 10.6 TRX fee with its USD value; plain-language progress steps."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 6,
+       "states": 9,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Android review at 360 shows only 2 of the 4 warnings, and the 3rd is cut in half by the pinned checkbox; the user is asked to confirm warnings they cannot see. Shorten the warnings or let the checkbox scroll with them.",
+       "In the accepted state at 360 the amount and both fee rows are scrolled off; only the 'Paid now in TRX' note remains. Pin a compact '10 USDT · fee about 10.6 TRX' header.",
+       "The unchecked checkbox border is nearly invisible on white; raise the contrast."
+      ]
+     },
+     "score": 76
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 77,
+      "top_fixes": [
+       "Review (Android, also at 390): the 4th warning row is sliced horizontally by the sticky 'I understand…' card, so only the tops of the glyphs of 'We never ask you to verify' show. Pad the scroll content by the sticky card's height.",
+       "Review: the unchecked checkbox outline is almost invisible on white; use a visible TGUI Checkbox outline.",
+       "Review: show the 10.6 TRX fee with its USD value; rewrite the progress steps without 'Telegram cloud' and 'Activate the check address'."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Android review at 390: the checkbox card is pinned over the list, so the 4th warning title shows as a half-cut line of glyphs; add scroll padding or a fade, or put the checkbox inline after the warnings.",
+       "The unchecked checkbox is nearly invisible on white; increase the border contrast.",
+       "Review-accepted scrolls both 'Check for 10 USDT' and its fee rows to the top edge; keep the amount pinned."
+      ]
+     },
+     "score": 77
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 78,
+      "top_fixes": [
+       "Review (360): the sticky 'I understand…' card clips the 4th warning row ('We never ask you to verify'); pad the list so it scrolls clear.",
+       "Review: show the 10.6 TRX fee with its USD value and a reason.",
+       "Progress: rewrite the jargon steps ('Telegram cloud', 'Activate the check address with TRX')."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "The pinned checkbox overlaps and cuts the 4th warning row at 360; fix the scroll padding or the layering.",
+       "Pin the amount in the accepted state.",
+       "Merge the empty-state heading and the card into one Placeholder."
+      ]
+     },
+     "score": 78
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Review: show 'about 10.6 TRX' with its USD value and a one-line reason why a check costs more than a send.",
+       "Progress: rewrite 'Save the check key to your Telegram cloud' and 'Activate the check address with TRX' in plain words.",
+       "Checks empty: the 'No checks yet' card is text only; add the Placeholder illustration slot inside it (ref-35), or merge it with the header icon, so there is one empty state, not two stacked intros."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 87,
+      "top_fixes": [
+       "Merge the 'Checks' header and the 'No checks yet' card into one Placeholder.",
+       "Keep the amount summary visible in the review-accepted state.",
+       "'Network fees about 10.6 TRX' next to 'Your TRX 30 TRX' leaves the user to do the maths; show 'Left after: about 19.4 TRX' or a single 'Fee' row."
+      ]
+     },
+     "score": 82
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 77,
+      "top_fixes": [
+       "Review (360): the sticky 'I understand…' card covers the 4th warning row; 'We never ask you to verify' is cut through its icon and the subtitle is hidden. Add bottom padding equal to the sticky card's height (or don't make it sticky) so the last row scrolls fully clear.",
+       "Review: the unchecked checkbox border is almost invisible on white; use the TGUI Checkbox outline (3:1 or more).",
+       "Review: show the 10.6 TRX fee with its USD value and a one-line reason; replace the 'Telegram cloud' / 'Activate the check address' progress copy with plain words."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 84,
+      "top_fixes": [
+       "Review at 360: the pinned checkbox card cuts through the 4th warning row ('We never ask you to verify', icon half hidden); add bottom scroll padding or a fade, or place the checkbox inline after the list.",
+       "The unchecked checkbox border is nearly invisible on white; raise it to at least 3:1.",
+       "Review-accepted at 360 scrolls the amount off-screen; pin a compact amount header."
+      ]
+     },
+     "score": 77
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "checks-create",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Review: the unchecked 'I understand…' checkbox has an almost invisible pale-grey border on white (well under 3:1); use the TGUI Checkbox with a visible outline.",
+       "Review: 'Network fees about 10.6 TRX' for a 10 USDT check is shown without context; add the USD value ('≈ $2.80') and one line on why a check costs more than a send.",
+       "Progress: 'Save the check key to your Telegram cloud' and 'Activate the check address with TRX' are jargon; say 'Saving a backup of the check', 'Preparing the check (pays the network fee)', 'Moving 10 USDT into the check'."
+      ]
+     },
+     "B": {
+      "screen": "checks-create",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 9,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 86,
+      "top_fixes": [
+       "The unchecked 'I understand…' checkbox border is almost invisible on the white cell (well under 3:1); the one control that gates the button must be clearly visible unchecked.",
+       "Checks empty has two stacked headings ('Checks' header plus a 'No checks yet' card); merge them into one Placeholder with art, text and the 'New check' CTA (Walt ref-35).",
+       "Review-accepted scrolls the 'Check for 10 USDT' header away; keep the amount summary pinned or compact the review so the amount, the fee and the checkbox fit together."
+      ]
+     },
+     "score": 81
+    }
+   },
+   "min": 76
+  }
+ ]
+}

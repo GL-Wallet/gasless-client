@@ -1,0 +1,1200 @@
+{
+ "screen": "pay-sheet",
+ "rubric": "docs/design/UI-SCORE.md",
+ "rounds": [
+  {
+   "round": 1,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 5,
+       "states": 8,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 66,
+      "top_fixes": [
+       "Home banner 'Pay' pill: white on #2ea6ff is 2.62:1; use a darker fill (button_color darkened to >=4.5:1) or dark text. Banner also covers the 'Wallet 1' selector and truncates 'Bob requests · Dinne...'; put it below the wallet pill and give the memo its own line.",
+       "Checkout: show a total row ('25 USDT + about 3.84 TRX fee') and name the network ('TRON') next to 'To'; chunk the raw address into groups (TUJ2Y bSDGt ...) so it never wraps a lone character (Android 360 shows an orphan 'c').",
+       "Avatar initials 'UJ' do not match 'Bob' on banner and checkout; and the sending state's spinner badge overlaps the card edge with a grey ring that reads as a broken image - use the same tile size/position as the confirmed check badge."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 2,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 66,
+      "top_fixes": [
+       "At 360 px Android the checkout 'To' address wraps leaving a lone 'c' on line 2; group the address in 4-char blocks or middle-truncate with a copy/expand control.",
+       "Home request banner: the white-on-#2ea6ff 'Pay' pill fails contrast (2.62) and the toast overlaps/hides the Wallet pill at the top of Home; use the theme button colour with a 4.5:1 label (or dark text) and dock the banner below the balance like Walt ref-44 instead of floating it over the header.",
+       "Identity mismatch: the requester is 'Bob' but the avatar reads 'UJ' on the banner and checkout; derive initials from the display name (or use the Telegram photo) so the recipient the user confirms is consistent."
+      ]
+     },
+     "score": 66
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 69,
+      "top_fixes": [
+       "Home banner 'Pay' pill: white on #2ea6ff is 2.62:1; use a darker fill (button_color darkened to >=4.5:1) or dark text. Banner also covers the 'Wallet 1' selector and truncates 'Bob requests · Dinne...'; put it below the wallet pill and give the memo its own line.",
+       "Checkout: show a total row ('25 USDT + about 3.84 TRX fee') and name the network ('TRON') next to 'To'; chunk the raw address into groups (TUJ2Y bSDGt ...) so it never wraps a lone character (Android 360 shows an orphan 'c').",
+       "Avatar initials 'UJ' do not match 'Bob' on banner and checkout; and the sending state's spinner badge overlaps the card edge with a grey ring that reads as a broken image - use the same tile size/position as the confirmed check badge."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 3,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 68,
+      "top_fixes": [
+       "Home request banner: the white-on-#2ea6ff 'Pay' pill fails contrast (2.62) and the toast overlaps/hides the Wallet pill at the top of Home; use the theme button colour with a 4.5:1 label (or dark text) and dock the banner below the balance like Walt ref-44 instead of floating it over the header.",
+       "Identity mismatch: the requester is 'Bob' but the avatar reads 'UJ' on the banner and checkout; derive initials from the display name (or use the Telegram photo) so the recipient the user confirms is consistent.",
+       "Checkout lacks a total line and the network: add 'Network: TRON' and 'Total 25 USDT + ~3.84 TRX fee' above the MainButton; on the confirmed screen the confetti draws over 'Sent to Bob', 'View in explorer' and 'Share receipt' (very visible in dark) — keep particles behind the card or outside the text column."
+      ]
+     },
+     "score": 68
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 5,
+       "states": 8,
+       "copy": 7,
+       "a11y": 4,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 65,
+      "top_fixes": [
+       "Android light: 'Recent activity' header is 2.62:1 too.",
+       "Home banner 'Pay' pill: white on #2ea6ff is 2.62:1; use a darker fill (button_color darkened to >=4.5:1) or dark text. Banner also covers the 'Wallet 1' selector and truncates 'Bob requests · Dinne...'; put it below the wallet pill and give the memo its own line.",
+       "Checkout: show a total row ('25 USDT + about 3.84 TRX fee') and name the network ('TRON') next to 'To'; chunk the raw address into groups (TUJ2Y bSDGt ...) so it never wraps a lone character (Android 360 shows an orphan 'c')."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 3,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "At 360 px Android the checkout 'To' address wraps leaving a lone 'c' on line 2; group the address in 4-char blocks or middle-truncate with a copy/expand control.",
+       "Home request banner: the white-on-#2ea6ff 'Pay' pill fails contrast (2.62) and the toast overlaps/hides the Wallet pill at the top of Home; use the theme button colour with a 4.5:1 label (or dark text) and dock the banner below the balance like Walt ref-44 instead of floating it over the header.",
+       "Identity mismatch: the requester is 'Bob' but the avatar reads 'UJ' on the banner and checkout; derive initials from the display name (or use the Telegram photo) so the recipient the user confirms is consistent."
+      ]
+     },
+     "score": 65
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 4,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 68,
+      "top_fixes": [
+       "Android light: 'Recent activity' header is 2.62:1 too.",
+       "Home banner 'Pay' pill: white on #2ea6ff is 2.62:1; use a darker fill (button_color darkened to >=4.5:1) or dark text. Banner also covers the 'Wallet 1' selector and truncates 'Bob requests · Dinne...'; put it below the wallet pill and give the memo its own line.",
+       "Checkout: show a total row ('25 USDT + about 3.84 TRX fee') and name the network ('TRON') next to 'To'; chunk the raw address into groups (TUJ2Y bSDGt ...) so it never wraps a lone character (Android 360 shows an orphan 'c')."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 69,
+      "top_fixes": [
+       "Home request banner: the white-on-#2ea6ff 'Pay' pill fails contrast (2.62) and the toast overlaps/hides the Wallet pill at the top of Home; use the theme button colour with a 4.5:1 label (or dark text) and dock the banner below the balance like Walt ref-44 instead of floating it over the header.",
+       "Identity mismatch: the requester is 'Bob' but the avatar reads 'UJ' on the banner and checkout; derive initials from the display name (or use the Telegram photo) so the recipient the user confirms is consistent.",
+       "Checkout lacks a total line and the network: add 'Network: TRON' and 'Total 25 USDT + ~3.84 TRX fee' above the MainButton; on the confirmed screen the confetti draws over 'Sent to Bob', 'View in explorer' and 'Share receipt' (very visible in dark) — keep particles behind the card or outside the text column."
+      ]
+     },
+     "score": 68
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 8,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 68,
+      "top_fixes": [
+       "Home banner 'Pay' pill: white on #2ea6ff is 2.62:1; use a darker fill (button_color darkened to >=4.5:1) or dark text. Banner also covers the 'Wallet 1' selector and truncates 'Bob requests · Dinne...'; put it below the wallet pill and give the memo its own line.",
+       "Checkout: show a total row ('25 USDT + about 3.84 TRX fee') and name the network ('TRON') next to 'To'; chunk the raw address into groups (TUJ2Y bSDGt ...) so it never wraps a lone character (Android 360 shows an orphan 'c').",
+       "Avatar initials 'UJ' do not match 'Bob' on banner and checkout; and the sending state's spinner badge overlaps the card edge with a grey ring that reads as a broken image - use the same tile size/position as the confirmed check badge."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 3,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 68,
+      "top_fixes": [
+       "Home request banner: the white-on-#2ea6ff 'Pay' pill fails contrast (2.62) and the toast overlaps/hides the Wallet pill at the top of Home; use the theme button colour with a 4.5:1 label (or dark text) and dock the banner below the balance like Walt ref-44 instead of floating it over the header.",
+       "Identity mismatch: the requester is 'Bob' but the avatar reads 'UJ' on the banner and checkout; derive initials from the display name (or use the Telegram photo) so the recipient the user confirms is consistent.",
+       "Checkout lacks a total line and the network: add 'Network: TRON' and 'Total 25 USDT + ~3.84 TRX fee' above the MainButton; on the confirmed screen the confetti draws over 'Sent to Bob', 'View in explorer' and 'Share receipt' (very visible in dark) — keep particles behind the card or outside the text column."
+      ]
+     },
+     "score": 68
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 69,
+      "top_fixes": [
+       "Home banner 'Pay' pill: white on #2ea6ff is 2.62:1; use a darker fill (button_color darkened to >=4.5:1) or dark text. Banner also covers the 'Wallet 1' selector and truncates 'Bob requests · Dinne...'; put it below the wallet pill and give the memo its own line.",
+       "Checkout: show a total row ('25 USDT + about 3.84 TRX fee') and name the network ('TRON') next to 'To'; chunk the raw address into groups (TUJ2Y bSDGt ...) so it never wraps a lone character (Android 360 shows an orphan 'c').",
+       "Avatar initials 'UJ' do not match 'Bob' on banner and checkout; and the sending state's spinner badge overlaps the card edge with a grey ring that reads as a broken image - use the same tile size/position as the confirmed check badge."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 3,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 68,
+      "top_fixes": [
+       "Home request banner: the white-on-#2ea6ff 'Pay' pill fails contrast (2.62) and the toast overlaps/hides the Wallet pill at the top of Home; use the theme button colour with a 4.5:1 label (or dark text) and dock the banner below the balance like Walt ref-44 instead of floating it over the header.",
+       "Identity mismatch: the requester is 'Bob' but the avatar reads 'UJ' on the banner and checkout; derive initials from the display name (or use the Telegram photo) so the recipient the user confirms is consistent.",
+       "Checkout lacks a total line and the network: add 'Network: TRON' and 'Total 25 USDT + ~3.84 TRX fee' above the MainButton; on the confirmed screen the confetti draws over 'Sent to Bob', 'View in explorer' and 'Share receipt' (very visible in dark) — keep particles behind the card or outside the text column."
+      ]
+     },
+     "score": 68
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 8,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 68,
+      "top_fixes": [
+       "Home banner 'Pay' pill: white on #2ea6ff is 2.62:1; use a darker fill (button_color darkened to >=4.5:1) or dark text. Banner also covers the 'Wallet 1' selector and truncates 'Bob requests · Dinne...'; put it below the wallet pill and give the memo its own line.",
+       "Checkout: show a total row ('25 USDT + about 3.84 TRX fee') and name the network ('TRON') next to 'To'; chunk the raw address into groups (TUJ2Y bSDGt ...) so it never wraps a lone character (Android 360 shows an orphan 'c').",
+       "Avatar initials 'UJ' do not match 'Bob' on banner and checkout; and the sending state's spinner badge overlaps the card edge with a grey ring that reads as a broken image - use the same tile size/position as the confirmed check badge."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 69,
+      "top_fixes": [
+       "Home request banner: the white-on-#2ea6ff 'Pay' pill fails contrast (2.62) and the toast overlaps/hides the Wallet pill at the top of Home; use the theme button colour with a 4.5:1 label (or dark text) and dock the banner below the balance like Walt ref-44 instead of floating it over the header.",
+       "Identity mismatch: the requester is 'Bob' but the avatar reads 'UJ' on the banner and checkout; derive initials from the display name (or use the Telegram photo) so the recipient the user confirms is consistent.",
+       "Checkout lacks a total line and the network: add 'Network: TRON' and 'Total 25 USDT + ~3.84 TRX fee' above the MainButton; on the confirmed screen the confetti draws over 'Sent to Bob', 'View in explorer' and 'Share receipt' (very visible in dark) — keep particles behind the card or outside the text column."
+      ]
+     },
+     "score": 68
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 69,
+      "top_fixes": [
+       "Home banner 'Pay' pill: white on #2ea6ff is 2.62:1; use a darker fill (button_color darkened to >=4.5:1) or dark text. Banner also covers the 'Wallet 1' selector and truncates 'Bob requests · Dinne...'; put it below the wallet pill and give the memo its own line.",
+       "Checkout: show a total row ('25 USDT + about 3.84 TRX fee') and name the network ('TRON') next to 'To'; chunk the raw address into groups (TUJ2Y bSDGt ...) so it never wraps a lone character (Android 360 shows an orphan 'c').",
+       "Avatar initials 'UJ' do not match 'Bob' on banner and checkout; and the sending state's spinner badge overlaps the card edge with a grey ring that reads as a broken image - use the same tile size/position as the confirmed check badge."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 5,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 69,
+      "top_fixes": [
+       "Home request banner: the white-on-#2ea6ff 'Pay' pill fails contrast (2.62) and the toast overlaps/hides the Wallet pill at the top of Home; use the theme button colour with a 4.5:1 label (or dark text) and dock the banner below the balance like Walt ref-44 instead of floating it over the header.",
+       "Identity mismatch: the requester is 'Bob' but the avatar reads 'UJ' on the banner and checkout; derive initials from the display name (or use the Telegram photo) so the recipient the user confirms is consistent.",
+       "Checkout lacks a total line and the network: add 'Network: TRON' and 'Total 25 USDT + ~3.84 TRX fee' above the MainButton; on the confirmed screen the confetti draws over 'Sent to Bob', 'View in explorer' and 'Share receipt' (very visible in dark) — keep particles behind the card or outside the text column."
+      ]
+     },
+     "score": 69
+    }
+   },
+   "min": 65
+  },
+  {
+   "round": 2,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Sending state timeline: all three dots are identical filled dots, so 'Waiting for confirmation' looks finished; render the pending step with a spinner/hollow dot and muted text (TGUI Timeline active/pending), confirmed only after chain confirmation.",
+       "Home banner truncates the reason ('Bob requests · Dinner …' / 'Din…' at 360): put amount and Bob on line 1 and the note on line 2, or drop the note from the banner.",
+       "Confetti particles sit on top of 'Paid', '-25 USDT' and 'Sent to Bob'; keep confetti behind the text and outside the text column. On Android the checkout sheet has no 'Payment request' ModalHeader, unlike iOS."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Home request banner floats on top of the Wallet pill and hides it, and the text truncates to 'Bob requests · Dinner ...' ('Din...' at 360); dock it below the balance like Walt ref-44 and let the note go to a second line.",
+       "Status timeline: in 'Sending...' all three steps use the same filled dot and bold weight, so 'Waiting for confirmation' looks done; show done/active/pending (check, spinner, hollow dot) via TGUI Timeline. On Android the connector renders as broken dashes.",
+       "Confetti draws over 'Paid', '-25 USDT' and 'Sent to Bob' (very visible in dark); keep particles behind the sticker area. Also retitle the sheet from 'Payment request' to 'Payment sent' after paying, and on Android the checkout sheet has no title at all. In iOS dark the Bob header row is a different fill band from the card body."
+      ]
+     },
+     "score": 79
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Sending state timeline: all three dots are identical filled dots, so 'Waiting for confirmation' looks finished; render the pending step with a spinner/hollow dot and muted text (TGUI Timeline active/pending), confirmed only after chain confirmation.",
+       "Home banner truncates the reason ('Bob requests · Dinner …' / 'Din…' at 360): put amount and Bob on line 1 and the note on line 2, or drop the note from the banner.",
+       "Confetti particles sit on top of 'Paid', '-25 USDT' and 'Sent to Bob'; keep confetti behind the text and outside the text column. On Android the checkout sheet has no 'Payment request' ModalHeader, unlike iOS."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Home request banner floats on top of the Wallet pill and hides it, and the text truncates to 'Bob requests · Dinner ...' ('Din...' at 360); dock it below the balance like Walt ref-44 and let the note go to a second line.",
+       "Status timeline: in 'Sending...' all three steps use the same filled dot and bold weight, so 'Waiting for confirmation' looks done; show done/active/pending (check, spinner, hollow dot) via TGUI Timeline. On Android the connector renders as broken dashes.",
+       "Confetti draws over 'Paid', '-25 USDT' and 'Sent to Bob' (very visible in dark); keep particles behind the sticker area. Also retitle the sheet from 'Payment request' to 'Payment sent' after paying, and on Android the checkout sheet has no title at all. In iOS dark the Bob header row is a different fill band from the card body."
+      ]
+     },
+     "score": 80
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Sending state timeline: all three dots are identical filled dots, so 'Waiting for confirmation' looks finished; render the pending step with a spinner/hollow dot and muted text (TGUI Timeline active/pending), confirmed only after chain confirmation.",
+       "Home banner truncates the reason ('Bob requests · Dinner …' / 'Din…' at 360): put amount and Bob on line 1 and the note on line 2, or drop the note from the banner.",
+       "Confetti particles sit on top of 'Paid', '-25 USDT' and 'Sent to Bob'; keep confetti behind the text and outside the text column. On Android the checkout sheet has no 'Payment request' ModalHeader, unlike iOS."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Home request banner floats on top of the Wallet pill and hides it, and the text truncates to 'Bob requests · Dinner ...' ('Din...' at 360); dock it below the balance like Walt ref-44 and let the note go to a second line.",
+       "Status timeline: in 'Sending...' all three steps use the same filled dot and bold weight, so 'Waiting for confirmation' looks done; show done/active/pending (check, spinner, hollow dot) via TGUI Timeline. On Android the connector renders as broken dashes.",
+       "Confetti draws over 'Paid', '-25 USDT' and 'Sent to Bob' (very visible in dark); keep particles behind the sticker area. Also retitle the sheet from 'Payment request' to 'Payment sent' after paying, and on Android the checkout sheet has no title at all. In iOS dark the Bob header row is a different fill band from the card body."
+      ]
+     },
+     "score": 79
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Sending state timeline: all three dots are identical filled dots, so 'Waiting for confirmation' looks finished; render the pending step with a spinner/hollow dot and muted text (TGUI Timeline active/pending), confirmed only after chain confirmation.",
+       "Home banner truncates the reason ('Bob requests · Dinner …' / 'Din…' at 360): put amount and Bob on line 1 and the note on line 2, or drop the note from the banner.",
+       "Confetti particles sit on top of 'Paid', '-25 USDT' and 'Sent to Bob'; keep confetti behind the text and outside the text column. On Android the checkout sheet has no 'Payment request' ModalHeader, unlike iOS."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Home request banner floats on top of the Wallet pill and hides it, and the text truncates to 'Bob requests · Dinner ...' ('Din...' at 360); dock it below the balance like Walt ref-44 and let the note go to a second line.",
+       "Status timeline: in 'Sending...' all three steps use the same filled dot and bold weight, so 'Waiting for confirmation' looks done; show done/active/pending (check, spinner, hollow dot) via TGUI Timeline. On Android the connector renders as broken dashes.",
+       "Confetti draws over 'Paid', '-25 USDT' and 'Sent to Bob' (very visible in dark); keep particles behind the sticker area. Also retitle the sheet from 'Payment request' to 'Payment sent' after paying, and on Android the checkout sheet has no title at all. In iOS dark the Bob header row is a different fill band from the card body."
+      ]
+     },
+     "score": 80
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Sending state timeline: all three dots are identical filled dots, so 'Waiting for confirmation' looks finished; render the pending step with a spinner/hollow dot and muted text (TGUI Timeline active/pending), confirmed only after chain confirmation.",
+       "Home banner truncates the reason ('Bob requests · Dinner …' / 'Din…' at 360): put amount and Bob on line 1 and the note on line 2, or drop the note from the banner.",
+       "Confetti particles sit on top of 'Paid', '-25 USDT' and 'Sent to Bob'; keep confetti behind the text and outside the text column. On Android the checkout sheet has no 'Payment request' ModalHeader, unlike iOS."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Home request banner floats on top of the Wallet pill and hides it, and the text truncates to 'Bob requests · Dinner ...' ('Din...' at 360); dock it below the balance like Walt ref-44 and let the note go to a second line.",
+       "Status timeline: in 'Sending...' all three steps use the same filled dot and bold weight, so 'Waiting for confirmation' looks done; show done/active/pending (check, spinner, hollow dot) via TGUI Timeline. On Android the connector renders as broken dashes.",
+       "Confetti draws over 'Paid', '-25 USDT' and 'Sent to Bob' (very visible in dark); keep particles behind the sticker area. Also retitle the sheet from 'Payment request' to 'Payment sent' after paying, and on Android the checkout sheet has no title at all. In iOS dark the Bob header row is a different fill band from the card body."
+      ]
+     },
+     "score": 79
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Sending state timeline: all three dots are identical filled dots, so 'Waiting for confirmation' looks finished; render the pending step with a spinner/hollow dot and muted text (TGUI Timeline active/pending), confirmed only after chain confirmation.",
+       "Home banner truncates the reason ('Bob requests · Dinner …' / 'Din…' at 360): put amount and Bob on line 1 and the note on line 2, or drop the note from the banner.",
+       "Confetti particles sit on top of 'Paid', '-25 USDT' and 'Sent to Bob'; keep confetti behind the text and outside the text column. On Android the checkout sheet has no 'Payment request' ModalHeader, unlike iOS."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Home request banner floats on top of the Wallet pill and hides it, and the text truncates to 'Bob requests · Dinner ...' ('Din...' at 360); dock it below the balance like Walt ref-44 and let the note go to a second line.",
+       "Status timeline: in 'Sending...' all three steps use the same filled dot and bold weight, so 'Waiting for confirmation' looks done; show done/active/pending (check, spinner, hollow dot) via TGUI Timeline. On Android the connector renders as broken dashes.",
+       "Confetti draws over 'Paid', '-25 USDT' and 'Sent to Bob' (very visible in dark); keep particles behind the sticker area. Also retitle the sheet from 'Payment request' to 'Payment sent' after paying, and on Android the checkout sheet has no title at all. In iOS dark the Bob header row is a different fill band from the card body."
+      ]
+     },
+     "score": 80
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Sending state timeline: all three dots are identical filled dots, so 'Waiting for confirmation' looks finished; render the pending step with a spinner/hollow dot and muted text (TGUI Timeline active/pending), confirmed only after chain confirmation.",
+       "Home banner truncates the reason ('Bob requests · Dinner …' / 'Din…' at 360): put amount and Bob on line 1 and the note on line 2, or drop the note from the banner.",
+       "Confetti particles sit on top of 'Paid', '-25 USDT' and 'Sent to Bob'; keep confetti behind the text and outside the text column. On Android the checkout sheet has no 'Payment request' ModalHeader, unlike iOS."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Home request banner floats on top of the Wallet pill and hides it, and the text truncates to 'Bob requests · Dinner ...' ('Din...' at 360); dock it below the balance like Walt ref-44 and let the note go to a second line.",
+       "Status timeline: in 'Sending...' all three steps use the same filled dot and bold weight, so 'Waiting for confirmation' looks done; show done/active/pending (check, spinner, hollow dot) via TGUI Timeline. On Android the connector renders as broken dashes.",
+       "Confetti draws over 'Paid', '-25 USDT' and 'Sent to Bob' (very visible in dark); keep particles behind the sticker area. Also retitle the sheet from 'Payment request' to 'Payment sent' after paying, and on Android the checkout sheet has no title at all. In iOS dark the Bob header row is a different fill band from the card body."
+      ]
+     },
+     "score": 80
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 84,
+      "top_fixes": [
+       "Sending state timeline: all three dots are identical filled dots, so 'Waiting for confirmation' looks finished; render the pending step with a spinner/hollow dot and muted text (TGUI Timeline active/pending), confirmed only after chain confirmation.",
+       "Home banner truncates the reason ('Bob requests · Dinner …' / 'Din…' at 360): put amount and Bob on line 1 and the note on line 2, or drop the note from the banner.",
+       "Confetti particles sit on top of 'Paid', '-25 USDT' and 'Sent to Bob'; keep confetti behind the text and outside the text column. On Android the checkout sheet has no 'Payment request' ModalHeader, unlike iOS."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Home request banner floats on top of the Wallet pill and hides it, and the text truncates to 'Bob requests · Dinner ...' ('Din...' at 360); dock it below the balance like Walt ref-44 and let the note go to a second line.",
+       "Status timeline: in 'Sending...' all three steps use the same filled dot and bold weight, so 'Waiting for confirmation' looks done; show done/active/pending (check, spinner, hollow dot) via TGUI Timeline. On Android the connector renders as broken dashes.",
+       "Confetti draws over 'Paid', '-25 USDT' and 'Sent to Bob' (very visible in dark); keep particles behind the sticker area. Also retitle the sheet from 'Payment request' to 'Payment sent' after paying, and on Android the checkout sheet has no title at all. In iOS dark the Bob header row is a different fill band from the card body."
+      ]
+     },
+     "score": 81
+    }
+   },
+   "min": 79
+  },
+  {
+   "round": 3,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Checkout (Android 360): the sheet is full height with no title; add a ModalHeader and leave Home peeking.",
+       "Sending/Paid timeline (Android): replace the detached dash connectors with one continuous line.",
+       "Checkout: make the amount the hero; shorten the monospace address and add copy."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 84,
+      "top_fixes": [
+       "Add the sheet title and keep a backdrop peek on the 360 Android checkout.",
+       "Fix the dashed Timeline connector.",
+       "Give the checkout amount space under the Bob cell."
+      ]
+     },
+     "score": 82
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Checkout (Android): add a sheet title ('Pay Bob'); it has none, unlike iOS.",
+       "Sending/Paid timeline (Android): replace the detached dash connectors with one continuous line.",
+       "Checkout: make the amount the hero with more air; shorten the monospace address and add copy."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "Restore the 'Payment request' sheet title on Android.",
+       "Fix the broken dashed Timeline connector on Android.",
+       "Separate the amount hero from the Bob cell on checkout."
+      ]
+     },
+     "score": 83
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Checkout (Android 360): the sheet fills the whole screen with no title, so it reads as a new page; add a ModalHeader ('Pay Bob') and keep part of Home visible.",
+       "Sending/Paid timeline (Android): replace the detached dashes with one continuous connector.",
+       "Checkout: make 25 USDT the hero; shorten the monospace address and add copy."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 84,
+      "top_fixes": [
+       "At 360 the Android checkout sheet runs to the top edge with no title, so it reads as a new page rather than a sheet; add the ModalHeader and keep a peek of Home.",
+       "Fix the broken dashed Timeline connector.",
+       "Tighten the checkout so the Total row and the amount get breathing room."
+      ]
+     },
+     "score": 82
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Checkout (Android): the sheet has no title, while iOS shows 'Payment request'; add a ModalHeader ('Pay Bob') so the context is clear on both platforms.",
+       "Sending/Paid timeline (Android): the connectors render as detached short dashes between the dots; draw one continuous line (TGUI Timeline) so the steps read as a sequence.",
+       "Checkout: make 25 USDT the hero with more air, and replace the raw monospace address with a shortened system-font value plus copy."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "The Android checkout, sending and confirmed sheets lose the 'Payment request' ModalHeader that iOS has; restore the title so the user knows which sheet this is.",
+       "The Android Timeline draws its connector as short broken dashes between the dots, which looks like a rendering bug; use a continuous line, as on iOS or TGUI Timeline.",
+       "Checkout: give the '25 USDT' amount room under the Bob cell."
+      ]
+     },
+     "score": 83
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 84,
+      "top_fixes": [
+       "Checkout (360): the amount block is cramped under the Bob cell; give it air or merge it into the Bob card.",
+       "Checkout: shorten the monospace address and show it in the system font with copy.",
+       "Sending/Paid: retitle the sheet from 'Payment request'; put the banner note on its own line."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 87,
+      "top_fixes": [
+       "Checkout amount block is cramped under the Bob cell at 360; add spacing.",
+       "Use check marks for done Timeline steps.",
+       "Shorten the 3-line home banner text."
+      ]
+     },
+     "score": 84
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "Checkout: make 25 USDT the hero with more air; it floats between the Bob cell and the warning.",
+       "Checkout: replace the raw two-line monospace address with a shortened system-font value plus copy.",
+       "Sending/Paid: retitle the sheet from 'Payment request'; on Paid, add a short spring on the check (currently static) to match the Dribbble 22.5s/24.5s success beat."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 88,
+      "top_fixes": [
+       "Checkout: separate the amount hero from the Bob cell, and make it larger than its siblings.",
+       "Use check icons for completed Timeline steps in the confirmed state.",
+       "Home banner: avoid the mid-phrase wrap of the note, and align the 'Pay' button colour to the theme button colour."
+      ]
+     },
+     "score": 85
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 84,
+      "top_fixes": [
+       "Checkout (360): the sheet rises to the top and 'Dinner on Friday / 25 USDT' is jammed under the Bob cell; give the amount hero 16-24 px of air or fold it into the Bob card.",
+       "Checkout: show the address shortened in the system font with copy, not two lines of raw monospace.",
+       "Sending/Paid: retitle the sheet from 'Payment request' to 'Payment' or drop the title; put the banner note on its own line."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 87,
+      "top_fixes": [
+       "Checkout fills the screen at 360 and the amount block is cramped under the Bob cell; tighten the warning and give the amount space.",
+       "Show completed Timeline steps with check marks.",
+       "The home banner text wraps to 3 lines at 360; shorten it ('Bob · Dinner on Friday') or move the note into a subtitle."
+      ]
+     },
+     "score": 84
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "pay-sheet",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "Checkout: 'Dinner on Friday / 25 USDT / Valid until…' floats between the Bob cell and the warning with ~8 px above it; make 25 USDT the hero (larger, with 16-24 px air), like the Dribbble 19.5s frame, or move it into the Bob card.",
+       "Checkout: the recipient address is a raw monospace two-line block; show 'TUJ2Yb…jDAPXc' in the system font with a copy/expand affordance, and keep 'To · TRON network' as the label.",
+       "Sending/Paid: the sheet title still says 'Payment request'; change it to 'Payment' or drop it so the state headline ('Sending…'/'Paid') leads. The Home banner 'Bob requests · Dinner / on Friday' also wraps awkwardly: put the note on its own line."
+      ]
+     },
+     "B": {
+      "screen": "pay-sheet",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 88,
+      "top_fixes": [
+       "Checkout: 'Dinner on Friday' and '25 USDT' sit directly under the Bob cell with no gap, and the amount is smaller than on the Sending screen; give the amount hero room (dribbble 19.5s) so it reads as the main fact.",
+       "Paid-confirmed Timeline: done steps use the same plain dots as pending ones; show check marks for completed steps so 'Confirmed on chain' reads as done.",
+       "Home banner: 'Bob requests · Dinner on Friday' wraps mid-phrase, and the 'Pay' pill is a darker blue than the theme accent; put the note on its own subtitle line and use the button token."
+      ]
+     },
+     "score": 85
+    }
+   },
+   "min": 82
+  }
+ ]
+}

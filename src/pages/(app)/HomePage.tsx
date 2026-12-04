@@ -2,6 +2,9 @@ import { useWallet, useWalletStore } from '@/entities/wallet'
 import { WalletKindBadge } from '@/features/wallet-connect'
 import { useWalletSetupEntry } from '@/features/wallet-setup'
 import { feeIsInTrx } from '@/shared/config/flags'
+import { useStartAction } from '@/features/social/model/useStartAction'
+import { IncomingInvitesBanner } from '@/features/social/ui/IncomingInvitesBanner'
+import { IncomingRequestBanner } from '@/features/social/ui/IncomingRequestBanner'
 import { receivePath } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import {
@@ -22,6 +25,7 @@ import PullToRefresh from 'react-simple-pull-to-refresh'
 export function HomePage() {
   const wallet = useWallet()
   const { t } = useTranslation()
+  useStartAction()
   const fetchWalletBalances = useWalletStore(
     store => store.fetchWalletBalances,
   )
@@ -71,6 +75,8 @@ export function HomePage() {
           notices={(
             <div className="flex flex-col gap-2 pb-2 empty:hidden [&>section]:!m-0">
               {feeIsInTrx() && needsTrx && minTrx !== undefined && <TrxNeededNotice minTrx={minTrx} />}
+              <IncomingRequestBanner />
+              <IncomingInvitesBanner />
               <HomeFinishSetup backupPending={entry?.backup === 'pending'} hasFunds={!isEmpty || isFirstLoad} />
             </div>
           )}

@@ -1,0 +1,1200 @@
+{
+ "screen": "payment-request",
+ "rubric": "docs/design/UI-SCORE.md",
+ "rounds": [
+  {
+   "round": 1,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 76,
+      "top_fixes": [
+       "Android dark 360: receive hub header is clipped (the 'Wallet 1' pill is cut off behind the sheet top) and the note input sits on a black strip that does not match the section background.",
+       "Request card: avatar initials 'UE' do not match the name 'Dev'; derive initials from the display name and name the network on the card itself (e.g. 'USDT on TRON' chip), not only in the grey helper text below.",
+       "Request amount: unify the CTA label (empty says 'Create request', filled says 'Request 25 USDT') and fill the empty void between the note helper and the MainButton (Walt ref-08 keeps the keypad/amount block anchored low); show a 'Max/limit' or recent-amount chips row."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 77,
+      "top_fixes": [
+       "Request amount screens (request-empty/filled) have no keypad, fiat hint or 'Max'-style helper like Walt ref-08; the big 0 USDT floats above a lone note field with ~400 px of dead space before the MainButton. Add the in-app keypad (or pin the field above the system keyboard) and a fiat line under the amount.",
+       "Request card: the square QR toggle next to 'Copy link' is an unlabeled icon-only button with no visible selected state when the QR is open (request-card-qr shows the same icon); add aria-label/text ('Show QR'/'Hide QR') and a pressed state, and add a 'Link copied' toast state.",
+       "Card meta line 'To TUEZSd...hGWYdH · Valid until December 11' and the explainer under the card are ~12 px grey on grey; raise to 14-15 px secondary text and put the network ('TRON') in the card so the payer-facing card names the chain."
+      ]
+     },
+     "score": 76
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Request card: avatar initials 'UE' do not match the name 'Dev'; derive initials from the display name and name the network on the card itself (e.g. 'USDT on TRON' chip), not only in the grey helper text below.",
+       "Request amount: unify the CTA label (empty says 'Create request', filled says 'Request 25 USDT') and fill the empty void between the note helper and the MainButton (Walt ref-08 keeps the keypad/amount block anchored low); show a 'Max/limit' or recent-amount chips row.",
+       "Request card QR state: the QR toggle button shows no selected state, and the 'To TUEZSd...hGWYdH · Valid until December 11' line is ~12px grey; split it into two rows and raise it to the secondary text size."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 78,
+      "top_fixes": [
+       "Request amount screens (request-empty/filled) have no keypad, fiat hint or 'Max'-style helper like Walt ref-08; the big 0 USDT floats above a lone note field with ~400 px of dead space before the MainButton. Add the in-app keypad (or pin the field above the system keyboard) and a fiat line under the amount.",
+       "Request card: the square QR toggle next to 'Copy link' is an unlabeled icon-only button with no visible selected state when the QR is open (request-card-qr shows the same icon); add aria-label/text ('Show QR'/'Hide QR') and a pressed state, and add a 'Link copied' toast state.",
+       "Card meta line 'To TUEZSd...hGWYdH · Valid until December 11' and the explainer under the card are ~12 px grey on grey; raise to 14-15 px secondary text and put the network ('TRON') in the card so the payer-facing card names the chain."
+      ]
+     },
+     "score": 78
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 4,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Android light: section headers 'Crypto on TRON' / 'Other ways' are #2ea6ff on white (2.62:1); use the hint/section_header text colour at >=4.5:1.",
+       "Request card: avatar initials 'UE' do not match the name 'Dev'; derive initials from the display name and name the network on the card itself (e.g. 'USDT on TRON' chip), not only in the grey helper text below.",
+       "Request amount: unify the CTA label (empty says 'Create request', filled says 'Request 25 USDT') and fill the empty void between the note helper and the MainButton (Walt ref-08 keeps the keypad/amount block anchored low); show a 'Max/limit' or recent-amount chips row."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Android receive hub: 'Crypto on TRON'/'Other ways' section headers fail contrast (2.62) and the Wallet pill pokes out clipped above the sheet; use a passing header colour and hide the pill behind the sheet scrim.",
+       "Request amount screens (request-empty/filled) have no keypad, fiat hint or 'Max'-style helper like Walt ref-08; the big 0 USDT floats above a lone note field with ~400 px of dead space before the MainButton. Add the in-app keypad (or pin the field above the system keyboard) and a fiat line under the amount.",
+       "Request card: the square QR toggle next to 'Copy link' is an unlabeled icon-only button with no visible selected state when the QR is open (request-card-qr shows the same icon); add aria-label/text ('Show QR'/'Hide QR') and a pressed state, and add a 'Link copied' toast state."
+      ]
+     },
+     "score": 67
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 4,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 68,
+      "top_fixes": [
+       "Android light: section headers 'Crypto on TRON' / 'Other ways' are #2ea6ff on white (2.62:1); use the hint/section_header text colour at >=4.5:1.",
+       "Request card: avatar initials 'UE' do not match the name 'Dev'; derive initials from the display name and name the network on the card itself (e.g. 'USDT on TRON' chip), not only in the grey helper text below.",
+       "Request amount: unify the CTA label (empty says 'Create request', filled says 'Request 25 USDT') and fill the empty void between the note helper and the MainButton (Walt ref-08 keeps the keypad/amount block anchored low); show a 'Max/limit' or recent-amount chips row."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 68,
+      "top_fixes": [
+       "Request amount screens (request-empty/filled) have no keypad, fiat hint or 'Max'-style helper like Walt ref-08; the big 0 USDT floats above a lone note field with ~400 px of dead space before the MainButton. Add the in-app keypad (or pin the field above the system keyboard) and a fiat line under the amount.",
+       "Request card: the square QR toggle next to 'Copy link' is an unlabeled icon-only button with no visible selected state when the QR is open (request-card-qr shows the same icon); add aria-label/text ('Show QR'/'Hide QR') and a pressed state, and add a 'Link copied' toast state.",
+       "Card meta line 'To TUEZSd...hGWYdH · Valid until December 11' and the explainer under the card are ~12 px grey on grey; raise to 14-15 px secondary text and put the network ('TRON') in the card so the payer-facing card names the chain."
+      ]
+     },
+     "score": 68
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Request card: avatar initials 'UE' do not match the name 'Dev'; derive initials from the display name and name the network on the card itself (e.g. 'USDT on TRON' chip), not only in the grey helper text below.",
+       "Request amount: unify the CTA label (empty says 'Create request', filled says 'Request 25 USDT') and fill the empty void between the note helper and the MainButton (Walt ref-08 keeps the keypad/amount block anchored low); show a 'Max/limit' or recent-amount chips row.",
+       "Request card QR state: the QR toggle button shows no selected state, and the 'To TUEZSd...hGWYdH · Valid until December 11' line is ~12px grey; split it into two rows and raise it to the secondary text size."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Request amount screens (request-empty/filled) have no keypad, fiat hint or 'Max'-style helper like Walt ref-08; the big 0 USDT floats above a lone note field with ~400 px of dead space before the MainButton. Add the in-app keypad (or pin the field above the system keyboard) and a fiat line under the amount.",
+       "Request card: the square QR toggle next to 'Copy link' is an unlabeled icon-only button with no visible selected state when the QR is open (request-card-qr shows the same icon); add aria-label/text ('Show QR'/'Hide QR') and a pressed state, and add a 'Link copied' toast state.",
+       "Card meta line 'To TUEZSd...hGWYdH · Valid until December 11' and the explainer under the card are ~12 px grey on grey; raise to 14-15 px secondary text and put the network ('TRON') in the card so the payer-facing card names the chain."
+      ]
+     },
+     "score": 79
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Request card: avatar initials 'UE' do not match the name 'Dev'; derive initials from the display name and name the network on the card itself (e.g. 'USDT on TRON' chip), not only in the grey helper text below.",
+       "Request amount: unify the CTA label (empty says 'Create request', filled says 'Request 25 USDT') and fill the empty void between the note helper and the MainButton (Walt ref-08 keeps the keypad/amount block anchored low); show a 'Max/limit' or recent-amount chips row.",
+       "Request card QR state: the QR toggle button shows no selected state, and the 'To TUEZSd...hGWYdH · Valid until December 11' line is ~12px grey; split it into two rows and raise it to the secondary text size."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Request amount screens (request-empty/filled) have no keypad, fiat hint or 'Max'-style helper like Walt ref-08; the big 0 USDT floats above a lone note field with ~400 px of dead space before the MainButton. Add the in-app keypad (or pin the field above the system keyboard) and a fiat line under the amount.",
+       "Request card: the square QR toggle next to 'Copy link' is an unlabeled icon-only button with no visible selected state when the QR is open (request-card-qr shows the same icon); add aria-label/text ('Show QR'/'Hide QR') and a pressed state, and add a 'Link copied' toast state.",
+       "Card meta line 'To TUEZSd...hGWYdH · Valid until December 11' and the explainer under the card are ~12 px grey on grey; raise to 14-15 px secondary text and put the network ('TRON') in the card so the payer-facing card names the chain."
+      ]
+     },
+     "score": 79
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Request card: avatar initials 'UE' do not match the name 'Dev'; derive initials from the display name and name the network on the card itself (e.g. 'USDT on TRON' chip), not only in the grey helper text below.",
+       "Request amount: unify the CTA label (empty says 'Create request', filled says 'Request 25 USDT') and fill the empty void between the note helper and the MainButton (Walt ref-08 keeps the keypad/amount block anchored low); show a 'Max/limit' or recent-amount chips row.",
+       "Request card QR state: the QR toggle button shows no selected state, and the 'To TUEZSd...hGWYdH · Valid until December 11' line is ~12px grey; split it into two rows and raise it to the secondary text size."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Request amount screens (request-empty/filled) have no keypad, fiat hint or 'Max'-style helper like Walt ref-08; the big 0 USDT floats above a lone note field with ~400 px of dead space before the MainButton. Add the in-app keypad (or pin the field above the system keyboard) and a fiat line under the amount.",
+       "Request card: the square QR toggle next to 'Copy link' is an unlabeled icon-only button with no visible selected state when the QR is open (request-card-qr shows the same icon); add aria-label/text ('Show QR'/'Hide QR') and a pressed state, and add a 'Link copied' toast state.",
+       "Card meta line 'To TUEZSd...hGWYdH · Valid until December 11' and the explainer under the card are ~12 px grey on grey; raise to 14-15 px secondary text and put the network ('TRON') in the card so the payer-facing card names the chain."
+      ]
+     },
+     "score": 79
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Request card: avatar initials 'UE' do not match the name 'Dev'; derive initials from the display name and name the network on the card itself (e.g. 'USDT on TRON' chip), not only in the grey helper text below.",
+       "Request amount: unify the CTA label (empty says 'Create request', filled says 'Request 25 USDT') and fill the empty void between the note helper and the MainButton (Walt ref-08 keeps the keypad/amount block anchored low); show a 'Max/limit' or recent-amount chips row.",
+       "Request card QR state: the QR toggle button shows no selected state, and the 'To TUEZSd...hGWYdH · Valid until December 11' line is ~12px grey; split it into two rows and raise it to the secondary text size."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Request amount screens (request-empty/filled) have no keypad, fiat hint or 'Max'-style helper like Walt ref-08; the big 0 USDT floats above a lone note field with ~400 px of dead space before the MainButton. Add the in-app keypad (or pin the field above the system keyboard) and a fiat line under the amount.",
+       "Request card: the square QR toggle next to 'Copy link' is an unlabeled icon-only button with no visible selected state when the QR is open (request-card-qr shows the same icon); add aria-label/text ('Show QR'/'Hide QR') and a pressed state, and add a 'Link copied' toast state.",
+       "Card meta line 'To TUEZSd...hGWYdH · Valid until December 11' and the explainer under the card are ~12 px grey on grey; raise to 14-15 px secondary text and put the network ('TRON') in the card so the payer-facing card names the chain."
+      ]
+     },
+     "score": 80
+    }
+   },
+   "min": 67
+  },
+  {
+   "round": 2,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 78,
+      "top_fixes": [
+       "Request amount screen: no visible keypad, caret or 'Max'/balance hint under '0 USDT' - it reads as a static label, not an input; mirror Walt ref-08 (big amount with caret + keypad) and put 'Paid to Wallet 1' as a tappable wallet chip.",
+       "Request card ('Dev requests' ticket) floats at the top with ~55% empty page below; centre it vertically or follow ref-16/18 (card + QR shown by default, actions under it), and drop the monospace 'To TUEZSd…hGWYdH · TRON' line to a Caption with the regular font.",
+       "MainButton label is inconsistent: disabled 'Create request' vs enabled 'Request 25 USDT'; use one verb ('Create request' / 'Create request for 25 USDT') and add a 'Done' or close path after sharing."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Request amount (empty/filled): still no keypad, fiat line or quick-amount chips as in Walt ref-08; the hero '0 USDT' sits above a lone note field and ~400 px of dead space before the MainButton. Add the amount keypad (or chips 5/10/25/50) and a '≈ $25' line under the amount.",
+       "Request card: the header row (avatar + 'Dev requests' + 'Valid until') is a separate Cell with its own fill, so in dark theme it shows as a lighter band across the top of the card (iOS); on Android the note Input sits inside a full-width white/black band with an inner outlined box. Render the card as one surface and the note as a plain TGUI Input in a Section.",
+       "Icon-only QR toggle next to 'Copy link' has no visible label and reads as a second, unexplained button; make it a labelled segmented 'Link | QR' switch or 'Show QR' text, and drop the long footnote under the card to one line ('The payer pays the TRX fee')."
+      ]
+     },
+     "score": 78
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Request amount screen: no visible keypad, caret or 'Max'/balance hint under '0 USDT' - it reads as a static label, not an input; mirror Walt ref-08 (big amount with caret + keypad) and put 'Paid to Wallet 1' as a tappable wallet chip.",
+       "Request card ('Dev requests' ticket) floats at the top with ~55% empty page below; centre it vertically or follow ref-16/18 (card + QR shown by default, actions under it), and drop the monospace 'To TUEZSd…hGWYdH · TRON' line to a Caption with the regular font.",
+       "MainButton label is inconsistent: disabled 'Create request' vs enabled 'Request 25 USDT'; use one verb ('Create request' / 'Create request for 25 USDT') and add a 'Done' or close path after sharing."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Request amount (empty/filled): still no keypad, fiat line or quick-amount chips as in Walt ref-08; the hero '0 USDT' sits above a lone note field and ~400 px of dead space before the MainButton. Add the amount keypad (or chips 5/10/25/50) and a '≈ $25' line under the amount.",
+       "Request card: the header row (avatar + 'Dev requests' + 'Valid until') is a separate Cell with its own fill, so in dark theme it shows as a lighter band across the top of the card (iOS); on Android the note Input sits inside a full-width white/black band with an inner outlined box. Render the card as one surface and the note as a plain TGUI Input in a Section.",
+       "Icon-only QR toggle next to 'Copy link' has no visible label and reads as a second, unexplained button; make it a labelled segmented 'Link | QR' switch or 'Show QR' text, and drop the long footnote under the card to one line ('The payer pays the TRX fee')."
+      ]
+     },
+     "score": 79
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Request amount screen: no visible keypad, caret or 'Max'/balance hint under '0 USDT' - it reads as a static label, not an input; mirror Walt ref-08 (big amount with caret + keypad) and put 'Paid to Wallet 1' as a tappable wallet chip.",
+       "Request card ('Dev requests' ticket) floats at the top with ~55% empty page below; centre it vertically or follow ref-16/18 (card + QR shown by default, actions under it), and drop the monospace 'To TUEZSd…hGWYdH · TRON' line to a Caption with the regular font.",
+       "MainButton label is inconsistent: disabled 'Create request' vs enabled 'Request 25 USDT'; use one verb ('Create request' / 'Create request for 25 USDT') and add a 'Done' or close path after sharing."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Request amount (empty/filled): still no keypad, fiat line or quick-amount chips as in Walt ref-08; the hero '0 USDT' sits above a lone note field and ~400 px of dead space before the MainButton. Add the amount keypad (or chips 5/10/25/50) and a '≈ $25' line under the amount.",
+       "Request card: the header row (avatar + 'Dev requests' + 'Valid until') is a separate Cell with its own fill, so in dark theme it shows as a lighter band across the top of the card (iOS); on Android the note Input sits inside a full-width white/black band with an inner outlined box. Render the card as one surface and the note as a plain TGUI Input in a Section.",
+       "Icon-only QR toggle next to 'Copy link' has no visible label and reads as a second, unexplained button; make it a labelled segmented 'Link | QR' switch or 'Show QR' text, and drop the long footnote under the card to one line ('The payer pays the TRX fee')."
+      ]
+     },
+     "score": 80
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Request amount screen: no visible keypad, caret or 'Max'/balance hint under '0 USDT' - it reads as a static label, not an input; mirror Walt ref-08 (big amount with caret + keypad) and put 'Paid to Wallet 1' as a tappable wallet chip.",
+       "Request card ('Dev requests' ticket) floats at the top with ~55% empty page below; centre it vertically or follow ref-16/18 (card + QR shown by default, actions under it), and drop the monospace 'To TUEZSd…hGWYdH · TRON' line to a Caption with the regular font.",
+       "MainButton label is inconsistent: disabled 'Create request' vs enabled 'Request 25 USDT'; use one verb ('Create request' / 'Create request for 25 USDT') and add a 'Done' or close path after sharing."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Request amount (empty/filled): still no keypad, fiat line or quick-amount chips as in Walt ref-08; the hero '0 USDT' sits above a lone note field and ~400 px of dead space before the MainButton. Add the amount keypad (or chips 5/10/25/50) and a '≈ $25' line under the amount.",
+       "Request card: the header row (avatar + 'Dev requests' + 'Valid until') is a separate Cell with its own fill, so in dark theme it shows as a lighter band across the top of the card (iOS); on Android the note Input sits inside a full-width white/black band with an inner outlined box. Render the card as one surface and the note as a plain TGUI Input in a Section.",
+       "Icon-only QR toggle next to 'Copy link' has no visible label and reads as a second, unexplained button; make it a labelled segmented 'Link | QR' switch or 'Show QR' text, and drop the long footnote under the card to one line ('The payer pays the TRX fee')."
+      ]
+     },
+     "score": 81
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Request amount screen: no visible keypad, caret or 'Max'/balance hint under '0 USDT' - it reads as a static label, not an input; mirror Walt ref-08 (big amount with caret + keypad) and put 'Paid to Wallet 1' as a tappable wallet chip.",
+       "Request card ('Dev requests' ticket) floats at the top with ~55% empty page below; centre it vertically or follow ref-16/18 (card + QR shown by default, actions under it), and drop the monospace 'To TUEZSd…hGWYdH · TRON' line to a Caption with the regular font.",
+       "MainButton label is inconsistent: disabled 'Create request' vs enabled 'Request 25 USDT'; use one verb ('Create request' / 'Create request for 25 USDT') and add a 'Done' or close path after sharing."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Request amount (empty/filled): still no keypad, fiat line or quick-amount chips as in Walt ref-08; the hero '0 USDT' sits above a lone note field and ~400 px of dead space before the MainButton. Add the amount keypad (or chips 5/10/25/50) and a '≈ $25' line under the amount.",
+       "Request card: the header row (avatar + 'Dev requests' + 'Valid until') is a separate Cell with its own fill, so in dark theme it shows as a lighter band across the top of the card (iOS); on Android the note Input sits inside a full-width white/black band with an inner outlined box. Render the card as one surface and the note as a plain TGUI Input in a Section.",
+       "Icon-only QR toggle next to 'Copy link' has no visible label and reads as a second, unexplained button; make it a labelled segmented 'Link | QR' switch or 'Show QR' text, and drop the long footnote under the card to one line ('The payer pays the TRX fee')."
+      ]
+     },
+     "score": 80
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Request amount screen: no visible keypad, caret or 'Max'/balance hint under '0 USDT' - it reads as a static label, not an input; mirror Walt ref-08 (big amount with caret + keypad) and put 'Paid to Wallet 1' as a tappable wallet chip.",
+       "Request card ('Dev requests' ticket) floats at the top with ~55% empty page below; centre it vertically or follow ref-16/18 (card + QR shown by default, actions under it), and drop the monospace 'To TUEZSd…hGWYdH · TRON' line to a Caption with the regular font.",
+       "MainButton label is inconsistent: disabled 'Create request' vs enabled 'Request 25 USDT'; use one verb ('Create request' / 'Create request for 25 USDT') and add a 'Done' or close path after sharing."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Request amount (empty/filled): still no keypad, fiat line or quick-amount chips as in Walt ref-08; the hero '0 USDT' sits above a lone note field and ~400 px of dead space before the MainButton. Add the amount keypad (or chips 5/10/25/50) and a '≈ $25' line under the amount.",
+       "Request card: the header row (avatar + 'Dev requests' + 'Valid until') is a separate Cell with its own fill, so in dark theme it shows as a lighter band across the top of the card (iOS); on Android the note Input sits inside a full-width white/black band with an inner outlined box. Render the card as one surface and the note as a plain TGUI Input in a Section.",
+       "Icon-only QR toggle next to 'Copy link' has no visible label and reads as a second, unexplained button; make it a labelled segmented 'Link | QR' switch or 'Show QR' text, and drop the long footnote under the card to one line ('The payer pays the TRX fee')."
+      ]
+     },
+     "score": 80
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Request amount screen: no visible keypad, caret or 'Max'/balance hint under '0 USDT' - it reads as a static label, not an input; mirror Walt ref-08 (big amount with caret + keypad) and put 'Paid to Wallet 1' as a tappable wallet chip.",
+       "Request card ('Dev requests' ticket) floats at the top with ~55% empty page below; centre it vertically or follow ref-16/18 (card + QR shown by default, actions under it), and drop the monospace 'To TUEZSd…hGWYdH · TRON' line to a Caption with the regular font.",
+       "MainButton label is inconsistent: disabled 'Create request' vs enabled 'Request 25 USDT'; use one verb ('Create request' / 'Create request for 25 USDT') and add a 'Done' or close path after sharing."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Request amount (empty/filled): still no keypad, fiat line or quick-amount chips as in Walt ref-08; the hero '0 USDT' sits above a lone note field and ~400 px of dead space before the MainButton. Add the amount keypad (or chips 5/10/25/50) and a '≈ $25' line under the amount.",
+       "Request card: the header row (avatar + 'Dev requests' + 'Valid until') is a separate Cell with its own fill, so in dark theme it shows as a lighter band across the top of the card (iOS); on Android the note Input sits inside a full-width white/black band with an inner outlined box. Render the card as one surface and the note as a plain TGUI Input in a Section.",
+       "Icon-only QR toggle next to 'Copy link' has no visible label and reads as a second, unexplained button; make it a labelled segmented 'Link | QR' switch or 'Show QR' text, and drop the long footnote under the card to one line ('The payer pays the TRX fee')."
+      ]
+     },
+     "score": 81
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Request amount screen: no visible keypad, caret or 'Max'/balance hint under '0 USDT' - it reads as a static label, not an input; mirror Walt ref-08 (big amount with caret + keypad) and put 'Paid to Wallet 1' as a tappable wallet chip.",
+       "Request card ('Dev requests' ticket) floats at the top with ~55% empty page below; centre it vertically or follow ref-16/18 (card + QR shown by default, actions under it), and drop the monospace 'To TUEZSd…hGWYdH · TRON' line to a Caption with the regular font.",
+       "MainButton label is inconsistent: disabled 'Create request' vs enabled 'Request 25 USDT'; use one verb ('Create request' / 'Create request for 25 USDT') and add a 'Done' or close path after sharing."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Request amount (empty/filled): still no keypad, fiat line or quick-amount chips as in Walt ref-08; the hero '0 USDT' sits above a lone note field and ~400 px of dead space before the MainButton. Add the amount keypad (or chips 5/10/25/50) and a '≈ $25' line under the amount.",
+       "Request card: the header row (avatar + 'Dev requests' + 'Valid until') is a separate Cell with its own fill, so in dark theme it shows as a lighter band across the top of the card (iOS); on Android the note Input sits inside a full-width white/black band with an inner outlined box. Render the card as one surface and the note as a plain TGUI Input in a Section.",
+       "Icon-only QR toggle next to 'Copy link' has no visible label and reads as a second, unexplained button; make it a labelled segmented 'Link | QR' switch or 'Show QR' text, and drop the long footnote under the card to one line ('The payer pays the TRX fee')."
+      ]
+     },
+     "score": 81
+    }
+   },
+   "min": 78
+  },
+  {
+   "round": 3,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 78,
+      "top_fixes": [
+       "Request amount (Android dark): replace the full-width pure-black band around the note input with a rounded section-coloured surface.",
+       "Request card (Android): put the header, amount and QR in one card surface; at 360 the stack reads as loose text above the QR.",
+       "Request card: remove or label the redundant QR icon button; make 'Paid to Wallet 1' a tappable wallet chip."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "Remove the black band around the note Input.",
+       "Add spacing between the request card's header and its amount.",
+       "Replace the monospace recipient caption with a Cell, and label the QR button."
+      ]
+     },
+     "score": 78
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Request amount (Android dark): the note input sits in a full-width pure-black band on the dark-grey page, which reads as a hole; use the section background token and rounded insets.",
+       "Request card (Android): put the header, amount and QR in one TGUI Section/Card; the header has no surface here.",
+       "Request card: remove or label the redundant QR icon button; make 'Paid to Wallet 1' a tappable wallet chip."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "Remove the pure-black full-width band around the outlined note Input; it looks like a rendering bug in dark mode.",
+       "Request card: add spacing between the header cell and the amount hero.",
+       "Make the recipient line a readable Cell, and label the QR icon button."
+      ]
+     },
+     "score": 79
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Request amount (Android): the note input sits in a full-width white band; make it a rounded Section that matches the page.",
+       "Request card (Android): give the 'Dev requests' header, amount and QR one shared card surface; at 360 the block reads as loose text stacked over the QR.",
+       "Request card: remove or label the redundant QR icon button; make 'Paid to Wallet 1' a tappable wallet chip."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "Remove the extra white band wrapping the note Input.",
+       "Request card: the header cell, amount, note and address are stacked tight; add rhythm (8/16 pt steps).",
+       "Make the recipient line a Cell and label the QR icon button."
+      ]
+     },
+     "score": 79
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Request amount (Android): the outlined note input sits in a full-width white band that doesn't match the grey page or the rounded cards; drop the band or make it a rounded Section like the rest.",
+       "Request card (Android): the 'Dev requests' header has no card surface here (on iOS it has one); use one TGUI Section/Card for header, amount and QR on both platforms.",
+       "Request card: remove or label the redundant QR icon button next to 'Copy link'; make 'Paid to Wallet 1' a tappable wallet chip."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "Request amount (empty and filled): the outlined note Input sits inside an extra white full-width band that stops short of the screen edges and looks like a broken Section; drop the band, or make it a real Section that the Input fills.",
+       "Request card: the 'Dev requests' header and the '25 USDT' hero are crowded; add spacing and a clear card container.",
+       "The recipient 'To … · TRON' line is tiny monospace; use a Cell, and label the icon-only QR button."
+      ]
+     },
+     "score": 80
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Request amount (dark): the note input is a pure-black slab; use the TGUI section background token.",
+       "Request card: group the header, amount, note and QR into one Section/Card; add 16 px or more between the 'Dev requests' cell and '25 USDT'.",
+       "Request card: remove or label the redundant QR icon button; make 'Paid to Wallet 1' a tappable wallet chip."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 87,
+      "top_fixes": [
+       "Add a gap between the 'Dev requests' cell and the amount hero on the request card.",
+       "Make the recipient line a Cell, not a monospace caption.",
+       "Use the cell background token for the note Input instead of pure black."
+      ]
+     },
+     "score": 81
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Request amount (dark): the 'What is it for? (optional)' input is a pure-black slab on the #1c1c1e page; use the TGUI section background token so it matches the cards elsewhere.",
+       "Request card: group the 'Dev requests' header, amount, note and QR into one Section/Card with proper spacing; the header cell nearly touches '25 USDT'.",
+       "Request card: remove or label the redundant QR icon button next to 'Copy link'; make 'Paid to Wallet 1' a tappable wallet chip."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 87,
+      "top_fixes": [
+       "Request card: add a gap between the 'Dev requests' header cell and the '25 USDT' hero.",
+       "Replace the tiny monospace 'To … · TRON' caption with a proper recipient Cell.",
+       "The note Input is pure black on the dark secondary background, so it reads as a hole; use the section or cell background token."
+      ]
+     },
+     "score": 81
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Request card: the 'Dev requests' header cell nearly touches '25 USDT'; put header, amount, note and QR in one Section/Card with 16-24 px spacing between blocks.",
+       "Request card: the QR icon button beside 'Copy link' is redundant while the QR is visible; remove it or make it a labelled show/hide toggle; use the system font for the 'To … · TRON' line.",
+       "Request amount: turn 'Paid to Wallet 1' into a tappable wallet chip and show 'USDT · TRON' under the amount."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 87,
+      "top_fixes": [
+       "Request card: the header cell touches the '25 USDT' hero; add spacing.",
+       "Turn the 'To TUEZSd…hGWYdH · TRON' monospace caption into a readable recipient row.",
+       "Label the icon-only QR button, and keep the card compact so 'Share to chat' context stays above the fold."
+      ]
+     },
+     "score": 82
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "payment-request",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Request card: the 'Dev requests' header cell sits ~8 px above '25 USDT' and the amount, note, address and QR float on the page background; group them in one Section/Card (header cell, amount hero, note, then QR) with 16-24 px between blocks, like ref-16/ref-18.",
+       "Request card: the QR icon button next to 'Copy link' does nothing visible because the QR is already shown; drop it or make it a labelled 'Show QR'/'Hide QR' toggle with an aria-label, and render the 'To TUEZSd…hGWYdH · TRON' line in the system font, not monospace.",
+       "Request amount: 'Paid to Wallet 1' is plain grey text; make it a tappable wallet chip (Walt 'Transfer Gram' pill) and name the network under the amount ('USDT · TRON')."
+      ]
+     },
+     "B": {
+      "screen": "payment-request",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 87,
+      "top_fixes": [
+       "Request card: the 'Dev requests' header cell sits flush on the '25 USDT' hero with no gap; add 16-24 pt between them so the card does not look stacked.",
+       "Request card: 'To TUEZSd…hGWYdH · TRON' is a tiny monospace caption and is the only recipient cue; make it a Cell row ('To', short address, 'TRON network') in the system font at 13 pt or larger.",
+       "The icon-only QR button beside 'Copy link' has no visible label and toggles nothing in the captured card (the QR is always visible); give it a label or aria-label, or show the QR only when it is tapped, as Walt ref-18 does."
+      ]
+     },
+     "score": 82
+    }
+   },
+   "min": 78
+  }
+ ]
+}

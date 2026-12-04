@@ -26,6 +26,10 @@ const SENSITIVE_ROUTES = new Set<string>([
   ROUTES.PASSCODE_SETUP,
   ROUTES.PASSCODE_UPDATE,
   ROUTES.CLOUD_STORAGE_DEBUG,
+  // Social payments: check links are money (the key is on screen or in the input).
+  ROUTES.CHECKS,
+  ROUTES.CHECKS_NEW,
+  ROUTES.CLAIM_CHECK,
 ])
 
 function telegramPlatform(): string | undefined {

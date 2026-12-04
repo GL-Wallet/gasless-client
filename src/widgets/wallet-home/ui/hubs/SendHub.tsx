@@ -1,6 +1,6 @@
 import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { sendPath, useQuickSend } from '@/features/wallet-actions/transfer'
-import { feeIsInTrx, isFlagOn } from '@/shared/config/flags'
+import { FLAGS, feeIsInTrx, isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
@@ -62,8 +62,8 @@ export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (
             social && (
               <HubOption key="username" soon icon={<AtSign />} title={t('hub.send.username', 'A Telegram user (@username)')} subtitle={t('hub.send.usernameFacts', 'No address needed')} />
             ),
-            social && (
-              <HubOption key="check" soon icon={<Ticket />} title={t('hub.send.check', 'Create a check (link)')} subtitle={t('hub.send.checkFacts', 'Anyone with the link can claim it')} />
+            (social || FLAGS.checks) && (
+              <HubOption key="check" soon={!FLAGS.checks} icon={<Ticket />} title={t('hub.send.check', 'Create a check (link)')} subtitle={t('hub.send.checkFacts', 'Anyone with the link can claim it')} onClick={() => go(ROUTES.CHECKS)} />
             ),
           ]}
         </HubSection>

@@ -1,0 +1,85 @@
+/* Social payments (spec 016). Imported by the components that use it. */
+
+/* Request banner -> checkout card: shared-element morph (about 400 ms, spring-like, no overshoot). */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(pay-request) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    animation-timing-function: linear(0, 0.157, 0.438, 0.654, 0.794, 0.88, 0.932, 0.962, 0.979, 0.989, 0.995, 0.998, 1);
+  }
+  ::view-transition-old(pay-request),
+  ::view-transition-new(pay-request) {
+    animation-duration: 420ms;
+    height: 100%;
+    object-fit: cover;
+    overflow: clip;
+  }
+}
+
+/* Accent text in social screens: Telegram's link blue is about 2.6-4:1 on a
+   light surface, under WCAG AA for 15-17 px labels, and less on a tinted
+   (bezeled) button. Mix it 40% towards the text colour: >= 4.5:1 on the page,
+   the surface and the tint, in light and dark. TGUI plain and bezeled buttons,
+   Android section headers and Cell hints read these variables. The native
+   MainButton keeps the Telegram colour. */
+.social-ink {
+  --social-link: color-mix(in srgb, var(--ds-link) 60%, var(--ds-text));
+  --tgui--link_color: var(--social-link);
+  --tgui--hint_color: var(--ds-text-secondary);
+  --tgui--subtitle_text_color: var(--ds-text-secondary);
+  --tgui--section_header_text_color: var(--ds-text-secondary);
+  /* In-page filled buttons: white on Telegram's button blue can be 2.6:1. */
+  --tgui--button_color: color-mix(in srgb, var(--ds-accent) 70%, #000);
+}
+
+/* Steps (ui/kit/Steps.tsx): TGUI Timeline markers. The dot is the last child of
+   the item's first div; the header is the first child of its second div. */
+.social-steps > li[data-state='current'] > div:first-child > div:last-child {
+  background: var(--tgui--bg_color);
+  box-shadow: inset 0 0 0 3px var(--tgui--link_color);
+  animation: social-step-pulse 1.4s ease-in-out infinite;
+}
+.social-steps > li[data-state='pending'] > div:first-child > div:last-child {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ds-text-secondary) 70%, transparent);
+}
+.social-steps > li[data-state='pending'] > div:last-child > :first-child {
+  color: var(--ds-text-secondary);
+}
+.social-steps > li[data-state='current'] > div:last-child > :last-child {
+  color: var(--social-link);
+}
+@keyframes social-step-pulse {
+  0%, 100% { box-shadow: inset 0 0 0 3px var(--tgui--link_color), 0 0 0 0 color-mix(in srgb, var(--tgui--link_color) 35%, transparent); }
+  50% { box-shadow: inset 0 0 0 3px var(--tgui--link_color), 0 0 0 5px color-mix(in srgb, var(--tgui--link_color) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .social-steps > li[data-state='current'] > div:first-child > div:last-child { animation: none; }
+}
+
+/* A TGUI Input as one rounded field on the surface colour. Inside a Section,
+   TGUI draws a full-width band in bg_color (black in dark, a white strip on
+   Android), which reads as a broken card. */
+.social-field {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--ds-surface);
+}
+.social-field > *,
+.social-field > * > * {
+  background: transparent !important;
+}
+/* Unticked checkbox outline: >= 3:1 against the cell (WCAG non-text contrast). */
+.social-ink input[type='checkbox'] + * {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ds-text-secondary) 80%, transparent);
+}
+.social-ink input[type='checkbox']:checked + * {
+  box-shadow: none;
+}
+
+/* Android Timeline: TGUI draws each connector from below the dot to the item's
+   bottom, leaving gaps between items (dashes). Run it to the next dot. */
+.social-steps > li:not(:last-child) > div:first-child > div:first-child {
+  top: 16px;
+  height: calc(100% + 16px);
+}

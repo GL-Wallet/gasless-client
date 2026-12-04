@@ -55,6 +55,8 @@ export function ModalHeader({ children, before, after, close = true }: {
   close?: boolean
   /** @deprecated The title shows on every platform now. */
   titleOnAndroid?: boolean
+  /** @deprecated The title shows on every platform now. */
+  visible?: boolean
 }) {
   const title = <Drawer.Title className="m-0 text-[17px] font-semibold leading-[22px] text-ds-text">{children}</Drawer.Title>
   const trailing = close

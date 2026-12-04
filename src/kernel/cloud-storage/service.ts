@@ -132,10 +132,11 @@ class CloudStorageService {
     }
   }
 
-  async reset() {
+  /** Deletes every key, or only those `shouldDelete` accepts. */
+  async reset(shouldDelete: (key: string) => boolean = () => true) {
     try {
       const keys = await this.backend.getKeys()
-      await Promise.all(keys.map(k => this.backend.deleteItem(k)))
+      await Promise.all(keys.filter(shouldDelete).map(k => this.backend.deleteItem(k)))
     }
     catch (error) {
       console.error('Failed to save to CloudStorage:', error)

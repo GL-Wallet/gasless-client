@@ -23,7 +23,9 @@ export function useSignOut() {
 
     // The web sign-in token is not under the storage prefix (spec 007).
     clearWebSession()
-    await cloudStorageService.reset()
+    // Check keys (spec 003) are random, not derived from the mnemonic: deleting
+    // them would make unclaimed checks impossible to reclaim. Keep them.
+    await cloudStorageService.reset(key => !key.startsWith('chk_'))
   }
 
   return {

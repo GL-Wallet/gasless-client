@@ -15,7 +15,8 @@ export { getInitDataRaw, getPlatform, getStartParam, getTelegramUser } from './l
 export type { TelegramUser } from './launch'
 export { openExternalLink } from './links'
 export { scanQrCode } from './qr'
-export { shareURL } from './share'
+export { canShareMessage, openTelegramLink, shareMessage, shareURL, shareUrl, shareWithFallback } from './share'
+export type { ShareResult } from './share'
 export { getAccentColor, getTguiPlatform, setBottomButtonColors, setChromeColor, setChromeColors, useTelegramColorScheme } from './theme'
 export { canRequestWriteAccess, requestWriteAccess } from './write-access'
 // SDK components used directly by the app (stateful objects with their own

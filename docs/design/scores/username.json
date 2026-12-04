@@ -1,0 +1,1200 @@
+{
+ "screen": "username",
+ "rubric": "docs/design/UI-SCORE.md",
+ "rounds": [
+  {
+   "round": 1,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "username",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 10,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 75,
+      "top_fixes": [
+       "Android 360: the Payments section (the feature under test) is fully hidden under the tab bar; it must be visible or scrolled into view.",
+       "Settings: 'Remove Wallet 1' red text is below 4.5:1 and (Android light) section headers are 2.62:1; on Android 360 the 'Payments' section sits hidden under the floating tab bar - add bottom padding equal to the tab bar height.",
+       "Find me by username: the toggle row repeats the page title and truncates on 360 ('Find me by userna...'); label it 'Visible by @username' or just the handle, and show a confirmation state when on (e.g. 'Friends can now find @gasless_dev' + bot permission status)."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 10,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 73,
+      "top_fixes": [
+       "At 360 px Android the toggle title truncates to 'Find me by userna...' and the Payments section is hidden under the tab bar in settings-payments; let the title wrap and add bottom padding for the floating tab bar.",
+       "Findable on vs off differ only by the switch; after turning it on show a confirmed state ('You can be found as @gasless_dev' with a copy/share chip) and a pending state while Telegram's bot-permission prompt is open, so the user knows it worked.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment but is an invite to enable a setting; say 'Bob tried to send you USDT by username' with the amount if known, and make 'Turn it on' a proper tinted button ≥44 pt tall (it is ~40 pt)."
+      ]
+     },
+     "score": 73
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "username",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 10,
+      "total": 70,
+      "top_fixes": [
+       "Settings: 'Remove Wallet 1' red text is below 4.5:1 and (Android light) section headers are 2.62:1; on Android 360 the 'Payments' section sits hidden under the floating tab bar - add bottom padding equal to the tab bar height.",
+       "Find me by username: the toggle row repeats the page title and truncates on 360 ('Find me by userna...'); label it 'Visible by @username' or just the handle, and show a confirmation state when on (e.g. 'Friends can now find @gasless_dev' + bot permission status).",
+       "Home 'Bob wants to send you USDT' banner: the dismiss X is under 44pt and 'Turn it on' is a small tinted pill; make the whole card tappable with a 44pt close target, and say what happens next ('Bob gets a notification')."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Findable on vs off differ only by the switch; after turning it on show a confirmed state ('You can be found as @gasless_dev' with a copy/share chip) and a pending state while Telegram's bot-permission prompt is open, so the user knows it worked.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment but is an invite to enable a setting; say 'Bob tried to send you USDT by username' with the amount if known, and make 'Turn it on' a proper tinted button ≥44 pt tall (it is ~40 pt).",
+       "Settings: 'Remove Wallet 1' red-on-cell text fails contrast (3.81/4.23) and Android light section headers (Tools/General/Security, 2.62) fail; use the theme destructive and section-header colours that pass 4.5:1, and scroll the Payments section into view in this capture."
+      ]
+     },
+     "score": 67
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "username",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 10,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 7,
+       "copy": 5,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 10,
+      "total": 64,
+      "top_fixes": [
+       "Android 360: the Payments section (the feature under test) is fully hidden under the tab bar; it must be visible or scrolled into view.",
+       "Settings: 'Remove Wallet 1' red text is below 4.5:1 and (Android light) section headers are 2.62:1; on Android 360 the 'Payments' section sits hidden under the floating tab bar - add bottom padding equal to the tab bar height.",
+       "Find me by username: the toggle row repeats the page title and truncates on 360 ('Find me by userna...'); label it 'Visible by @username' or just the handle, and show a confirmation state when on (e.g. 'Friends can now find @gasless_dev' + bot permission status)."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 10,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 63,
+      "top_fixes": [
+       "At 360 px Android the toggle title truncates to 'Find me by userna...' and the Payments section is hidden under the tab bar in settings-payments; let the title wrap and add bottom padding for the floating tab bar.",
+       "Findable on vs off differ only by the switch; after turning it on show a confirmed state ('You can be found as @gasless_dev' with a copy/share chip) and a pending state while Telegram's bot-permission prompt is open, so the user knows it worked.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment but is an invite to enable a setting; say 'Bob tried to send you USDT by username' with the amount if known, and make 'Turn it on' a proper tinted button ≥44 pt tall (it is ~40 pt)."
+      ]
+     },
+     "score": 63
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "username",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 10,
+      "total": 69,
+      "top_fixes": [
+       "Settings: 'Remove Wallet 1' red text is below 4.5:1 and (Android light) section headers are 2.62:1; on Android 360 the 'Payments' section sits hidden under the floating tab bar - add bottom padding equal to the tab bar height.",
+       "Find me by username: the toggle row repeats the page title and truncates on 360 ('Find me by userna...'); label it 'Visible by @username' or just the handle, and show a confirmation state when on (e.g. 'Friends can now find @gasless_dev' + bot permission status).",
+       "Home 'Bob wants to send you USDT' banner: the dismiss X is under 44pt and 'Turn it on' is a small tinted pill; make the whole card tappable with a 44pt close target, and say what happens next ('Bob gets a notification')."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Findable on vs off differ only by the switch; after turning it on show a confirmed state ('You can be found as @gasless_dev' with a copy/share chip) and a pending state while Telegram's bot-permission prompt is open, so the user knows it worked.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment but is an invite to enable a setting; say 'Bob tried to send you USDT by username' with the amount if known, and make 'Turn it on' a proper tinted button ≥44 pt tall (it is ~40 pt).",
+       "Settings: 'Remove Wallet 1' red-on-cell text fails contrast (3.81/4.23) and Android light section headers (Tools/General/Security, 2.62) fail; use the theme destructive and section-header colours that pass 4.5:1, and scroll the Payments section into view in this capture."
+      ]
+     },
+     "score": 67
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "username",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 10,
+      "total": 69,
+      "top_fixes": [
+       "Settings: 'Remove Wallet 1' red text is below 4.5:1 and (Android light) section headers are 2.62:1; on Android 360 the 'Payments' section sits hidden under the floating tab bar - add bottom padding equal to the tab bar height.",
+       "Find me by username: the toggle row repeats the page title and truncates on 360 ('Find me by userna...'); label it 'Visible by @username' or just the handle, and show a confirmation state when on (e.g. 'Friends can now find @gasless_dev' + bot permission status).",
+       "Home 'Bob wants to send you USDT' banner: the dismiss X is under 44pt and 'Turn it on' is a small tinted pill; make the whole card tappable with a 44pt close target, and say what happens next ('Bob gets a notification')."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Findable on vs off differ only by the switch; after turning it on show a confirmed state ('You can be found as @gasless_dev' with a copy/share chip) and a pending state while Telegram's bot-permission prompt is open, so the user knows it worked.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment but is an invite to enable a setting; say 'Bob tried to send you USDT by username' with the amount if known, and make 'Turn it on' a proper tinted button ≥44 pt tall (it is ~40 pt).",
+       "Settings: 'Remove Wallet 1' red-on-cell text fails contrast (3.81/4.23) and Android light section headers (Tools/General/Security, 2.62) fail; use the theme destructive and section-header colours that pass 4.5:1, and scroll the Payments section into view in this capture."
+      ]
+     },
+     "score": 67
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "username",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 10,
+      "total": 70,
+      "top_fixes": [
+       "Settings: 'Remove Wallet 1' red text is below 4.5:1 and (Android light) section headers are 2.62:1; on Android 360 the 'Payments' section sits hidden under the floating tab bar - add bottom padding equal to the tab bar height.",
+       "Find me by username: the toggle row repeats the page title and truncates on 360 ('Find me by userna...'); label it 'Visible by @username' or just the handle, and show a confirmation state when on (e.g. 'Friends can now find @gasless_dev' + bot permission status).",
+       "Home 'Bob wants to send you USDT' banner: the dismiss X is under 44pt and 'Turn it on' is a small tinted pill; make the whole card tappable with a 44pt close target, and say what happens next ('Bob gets a notification')."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Findable on vs off differ only by the switch; after turning it on show a confirmed state ('You can be found as @gasless_dev' with a copy/share chip) and a pending state while Telegram's bot-permission prompt is open, so the user knows it worked.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment but is an invite to enable a setting; say 'Bob tried to send you USDT by username' with the amount if known, and make 'Turn it on' a proper tinted button ≥44 pt tall (it is ~40 pt).",
+       "Settings: 'Remove Wallet 1' red-on-cell text fails contrast (3.81/4.23) and Android light section headers (Tools/General/Security, 2.62) fail; use the theme destructive and section-header colours that pass 4.5:1, and scroll the Payments section into view in this capture."
+      ]
+     },
+     "score": 67
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "username",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 10,
+      "total": 69,
+      "top_fixes": [
+       "Settings: 'Remove Wallet 1' red text is below 4.5:1 and (Android light) section headers are 2.62:1; on Android 360 the 'Payments' section sits hidden under the floating tab bar - add bottom padding equal to the tab bar height.",
+       "Find me by username: the toggle row repeats the page title and truncates on 360 ('Find me by userna...'); label it 'Visible by @username' or just the handle, and show a confirmation state when on (e.g. 'Friends can now find @gasless_dev' + bot permission status).",
+       "Home 'Bob wants to send you USDT' banner: the dismiss X is under 44pt and 'Turn it on' is a small tinted pill; make the whole card tappable with a 44pt close target, and say what happens next ('Bob gets a notification')."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Findable on vs off differ only by the switch; after turning it on show a confirmed state ('You can be found as @gasless_dev' with a copy/share chip) and a pending state while Telegram's bot-permission prompt is open, so the user knows it worked.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment but is an invite to enable a setting; say 'Bob tried to send you USDT by username' with the amount if known, and make 'Turn it on' a proper tinted button ≥44 pt tall (it is ~40 pt).",
+       "Settings: 'Remove Wallet 1' red-on-cell text fails contrast (3.81/4.23) and Android light section headers (Tools/General/Security, 2.62) fail; use the theme destructive and section-header colours that pass 4.5:1, and scroll the Payments section into view in this capture."
+      ]
+     },
+     "score": 67
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "username",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 10,
+      "total": 70,
+      "top_fixes": [
+       "Settings: 'Remove Wallet 1' red text is below 4.5:1 and (Android light) section headers are 2.62:1; on Android 360 the 'Payments' section sits hidden under the floating tab bar - add bottom padding equal to the tab bar height.",
+       "Find me by username: the toggle row repeats the page title and truncates on 360 ('Find me by userna...'); label it 'Visible by @username' or just the handle, and show a confirmation state when on (e.g. 'Friends can now find @gasless_dev' + bot permission status).",
+       "Home 'Bob wants to send you USDT' banner: the dismiss X is under 44pt and 'Turn it on' is a small tinted pill; make the whole card tappable with a 44pt close target, and say what happens next ('Bob gets a notification')."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 10,
+      "total": 67,
+      "top_fixes": [
+       "Findable on vs off differ only by the switch; after turning it on show a confirmed state ('You can be found as @gasless_dev' with a copy/share chip) and a pending state while Telegram's bot-permission prompt is open, so the user knows it worked.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment but is an invite to enable a setting; say 'Bob tried to send you USDT by username' with the amount if known, and make 'Turn it on' a proper tinted button ≥44 pt tall (it is ~40 pt).",
+       "Settings: 'Remove Wallet 1' red-on-cell text fails contrast (3.81/4.23) and Android light section headers (Tools/General/Security, 2.62) fail; use the theme destructive and section-header colours that pass 4.5:1, and scroll the Payments section into view in this capture."
+      ]
+     },
+     "score": 67
+    }
+   },
+   "min": 63
+  },
+  {
+   "round": 2,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "username",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "'Find me by username' ON state looks identical apart from the switch; show a confirmation (e.g. 'Friends can now find @gasless_dev' + Share my username) and a pending state while Telegram's bot permission prompt is open.",
+       "Home banner: title wraps ('Bob wants to send you / USDT') and the body is small grey caption text; shorten to 'Bob wants to send you USDT' on one line at 390 with body as Subheadline, and use TGUI Banner. In dark mode the banner is a pure-black card unlike the other #1c1c1e cards.",
+       "Copy: 'Turning it on asks Telegram to let our bot message you' is jargon-heavy; say 'We'll message you in Telegram when a friend sends'. The cell repeats the page title 'Find me by username' (wraps on Android 360); use 'Visible as @gasless_dev'."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 77,
+      "top_fixes": [
+       "Findable on vs off still differ only by the switch; after turning it on show a result ('Friends can find you as @gasless_dev' with Copy/Share) and a pending state while Telegram's bot-permission prompt is open.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment, but it asks you to enable a setting; say 'Bob tried to pay you by @username' and make 'Turn it on' a full-width button. In dark the banner is a pure-black card that does not match the #1c1c1e cards around it.",
+       "Android 360: the toggle title wraps to 'Find me by / username' and the findable screen opens scrolled past its illustration; shorten the cell title to 'Findable by @username' (the page title already says it) and keep the header in view."
+      ]
+     },
+     "score": 77
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "username",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "'Find me by username' ON state looks identical apart from the switch; show a confirmation (e.g. 'Friends can now find @gasless_dev' + Share my username) and a pending state while Telegram's bot permission prompt is open.",
+       "Home banner: title wraps ('Bob wants to send you / USDT') and the body is small grey caption text; shorten to 'Bob wants to send you USDT' on one line at 390 with body as Subheadline, and use TGUI Banner. In dark mode the banner is a pure-black card unlike the other #1c1c1e cards.",
+       "Copy: 'Turning it on asks Telegram to let our bot message you' is jargon-heavy; say 'We'll message you in Telegram when a friend sends'. The cell repeats the page title 'Find me by username' (wraps on Android 360); use 'Visible as @gasless_dev'."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Findable on vs off still differ only by the switch; after turning it on show a result ('Friends can find you as @gasless_dev' with Copy/Share) and a pending state while Telegram's bot-permission prompt is open.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment, but it asks you to enable a setting; say 'Bob tried to pay you by @username' and make 'Turn it on' a full-width button. In dark the banner is a pure-black card that does not match the #1c1c1e cards around it.",
+       "Android 360: the toggle title wraps to 'Find me by / username' and the findable screen opens scrolled past its illustration; shorten the cell title to 'Findable by @username' (the page title already says it) and keep the header in view."
+      ]
+     },
+     "score": 79
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "username",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 84,
+      "top_fixes": [
+       "'Find me by username' ON state looks identical apart from the switch; show a confirmation (e.g. 'Friends can now find @gasless_dev' + Share my username) and a pending state while Telegram's bot permission prompt is open.",
+       "Home banner: title wraps ('Bob wants to send you / USDT') and the body is small grey caption text; shorten to 'Bob wants to send you USDT' on one line at 390 with body as Subheadline, and use TGUI Banner. In dark mode the banner is a pure-black card unlike the other #1c1c1e cards.",
+       "Copy: 'Turning it on asks Telegram to let our bot message you' is jargon-heavy; say 'We'll message you in Telegram when a friend sends'. The cell repeats the page title 'Find me by username' (wraps on Android 360); use 'Visible as @gasless_dev'."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 78,
+      "top_fixes": [
+       "Findable on vs off still differ only by the switch; after turning it on show a result ('Friends can find you as @gasless_dev' with Copy/Share) and a pending state while Telegram's bot-permission prompt is open.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment, but it asks you to enable a setting; say 'Bob tried to pay you by @username' and make 'Turn it on' a full-width button. In dark the banner is a pure-black card that does not match the #1c1c1e cards around it.",
+       "Android 360: the toggle title wraps to 'Find me by / username' and the findable screen opens scrolled past its illustration; shorten the cell title to 'Findable by @username' (the page title already says it) and keep the header in view."
+      ]
+     },
+     "score": 78
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "username",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 86,
+      "top_fixes": [
+       "'Find me by username' ON state looks identical apart from the switch; show a confirmation (e.g. 'Friends can now find @gasless_dev' + Share my username) and a pending state while Telegram's bot permission prompt is open.",
+       "Home banner: title wraps ('Bob wants to send you / USDT') and the body is small grey caption text; shorten to 'Bob wants to send you USDT' on one line at 390 with body as Subheadline, and use TGUI Banner. In dark mode the banner is a pure-black card unlike the other #1c1c1e cards.",
+       "Copy: 'Turning it on asks Telegram to let our bot message you' is jargon-heavy; say 'We'll message you in Telegram when a friend sends'. The cell repeats the page title 'Find me by username' (wraps on Android 360); use 'Visible as @gasless_dev'."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Findable on vs off still differ only by the switch; after turning it on show a result ('Friends can find you as @gasless_dev' with Copy/Share) and a pending state while Telegram's bot-permission prompt is open.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment, but it asks you to enable a setting; say 'Bob tried to pay you by @username' and make 'Turn it on' a full-width button. In dark the banner is a pure-black card that does not match the #1c1c1e cards around it.",
+       "Android 360: the toggle title wraps to 'Find me by / username' and the findable screen opens scrolled past its illustration; shorten the cell title to 'Findable by @username' (the page title already says it) and keep the header in view."
+      ]
+     },
+     "score": 80
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "username",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 84,
+      "top_fixes": [
+       "'Find me by username' ON state looks identical apart from the switch; show a confirmation (e.g. 'Friends can now find @gasless_dev' + Share my username) and a pending state while Telegram's bot permission prompt is open.",
+       "Home banner: title wraps ('Bob wants to send you / USDT') and the body is small grey caption text; shorten to 'Bob wants to send you USDT' on one line at 390 with body as Subheadline, and use TGUI Banner. In dark mode the banner is a pure-black card unlike the other #1c1c1e cards.",
+       "Copy: 'Turning it on asks Telegram to let our bot message you' is jargon-heavy; say 'We'll message you in Telegram when a friend sends'. The cell repeats the page title 'Find me by username' (wraps on Android 360); use 'Visible as @gasless_dev'."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 78,
+      "top_fixes": [
+       "Findable on vs off still differ only by the switch; after turning it on show a result ('Friends can find you as @gasless_dev' with Copy/Share) and a pending state while Telegram's bot-permission prompt is open.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment, but it asks you to enable a setting; say 'Bob tried to pay you by @username' and make 'Turn it on' a full-width button. In dark the banner is a pure-black card that does not match the #1c1c1e cards around it.",
+       "Android 360: the toggle title wraps to 'Find me by / username' and the findable screen opens scrolled past its illustration; shorten the cell title to 'Findable by @username' (the page title already says it) and keep the header in view."
+      ]
+     },
+     "score": 78
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "username",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "'Find me by username' ON state looks identical apart from the switch; show a confirmation (e.g. 'Friends can now find @gasless_dev' + Share my username) and a pending state while Telegram's bot permission prompt is open.",
+       "Home banner: title wraps ('Bob wants to send you / USDT') and the body is small grey caption text; shorten to 'Bob wants to send you USDT' on one line at 390 with body as Subheadline, and use TGUI Banner. In dark mode the banner is a pure-black card unlike the other #1c1c1e cards.",
+       "Copy: 'Turning it on asks Telegram to let our bot message you' is jargon-heavy; say 'We'll message you in Telegram when a friend sends'. The cell repeats the page title 'Find me by username' (wraps on Android 360); use 'Visible as @gasless_dev'."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Findable on vs off still differ only by the switch; after turning it on show a result ('Friends can find you as @gasless_dev' with Copy/Share) and a pending state while Telegram's bot-permission prompt is open.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment, but it asks you to enable a setting; say 'Bob tried to pay you by @username' and make 'Turn it on' a full-width button. In dark the banner is a pure-black card that does not match the #1c1c1e cards around it.",
+       "Android 360: the toggle title wraps to 'Find me by / username' and the findable screen opens scrolled past its illustration; shorten the cell title to 'Findable by @username' (the page title already says it) and keep the header in view."
+      ]
+     },
+     "score": 79
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "username",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "'Find me by username' ON state looks identical apart from the switch; show a confirmation (e.g. 'Friends can now find @gasless_dev' + Share my username) and a pending state while Telegram's bot permission prompt is open.",
+       "Home banner: title wraps ('Bob wants to send you / USDT') and the body is small grey caption text; shorten to 'Bob wants to send you USDT' on one line at 390 with body as Subheadline, and use TGUI Banner. In dark mode the banner is a pure-black card unlike the other #1c1c1e cards.",
+       "Copy: 'Turning it on asks Telegram to let our bot message you' is jargon-heavy; say 'We'll message you in Telegram when a friend sends'. The cell repeats the page title 'Find me by username' (wraps on Android 360); use 'Visible as @gasless_dev'."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Findable on vs off still differ only by the switch; after turning it on show a result ('Friends can find you as @gasless_dev' with Copy/Share) and a pending state while Telegram's bot-permission prompt is open.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment, but it asks you to enable a setting; say 'Bob tried to pay you by @username' and make 'Turn it on' a full-width button. In dark the banner is a pure-black card that does not match the #1c1c1e cards around it.",
+       "Android 360: the toggle title wraps to 'Find me by / username' and the findable screen opens scrolled past its illustration; shorten the cell title to 'Findable by @username' (the page title already says it) and keep the header in view."
+      ]
+     },
+     "score": 79
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "username",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 86,
+      "top_fixes": [
+       "'Find me by username' ON state looks identical apart from the switch; show a confirmation (e.g. 'Friends can now find @gasless_dev' + Share my username) and a pending state while Telegram's bot permission prompt is open.",
+       "Home banner: title wraps ('Bob wants to send you / USDT') and the body is small grey caption text; shorten to 'Bob wants to send you USDT' on one line at 390 with body as Subheadline, and use TGUI Banner. In dark mode the banner is a pure-black card unlike the other #1c1c1e cards.",
+       "Copy: 'Turning it on asks Telegram to let our bot message you' is jargon-heavy; say 'We'll message you in Telegram when a friend sends'. The cell repeats the page title 'Find me by username' (wraps on Android 360); use 'Visible as @gasless_dev'."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Findable on vs off still differ only by the switch; after turning it on show a result ('Friends can find you as @gasless_dev' with Copy/Share) and a pending state while Telegram's bot-permission prompt is open.",
+       "Home banner 'Bob wants to send you USDT' reads like an incoming payment, but it asks you to enable a setting; say 'Bob tried to pay you by @username' and make 'Turn it on' a full-width button. In dark the banner is a pure-black card that does not match the #1c1c1e cards around it.",
+       "Android 360: the toggle title wraps to 'Find me by / username' and the findable screen opens scrolled past its illustration; shorten the cell title to 'Findable by @username' (the page title already says it) and keep the header in view."
+      ]
+     },
+     "score": 80
+    }
+   },
+   "min": 77
+  },
+  {
+   "round": 3,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "username",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 3
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Findable (Android 360): the @ illustration scrolls off and the switch title wraps; keep a smaller illustration and shorten the cell title.",
+       "Findable ON: snackbar '@alice_dev' vs '@gasless_dev', and the snackbar covers the last row; fix both.",
+       "Home banner (dark): pure-black card vs grey cards, and a 4-line body; use one surface token and one line of copy."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Shorten the toggle cell label so it does not wrap at 360.",
+       "Fix the Snackbar handle mismatch.",
+       "Use the card surface for the pure-black banner, and cut its caption to one line."
+      ]
+     },
+     "score": 80
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "username",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 3
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Findable ON: the snackbar shows '@alice_dev' while the cell shows '@gasless_dev'; use the same username.",
+       "Home banner (dark): the pure-black card doesn't match the grey asset cards; use the section background token.",
+       "Add a pending state for the Telegram bot permission prompt."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "Fix the Snackbar handle mismatch.",
+       "Use the card surface token for the pure-black Home banner.",
+       "Remove the duplicated title and cell label."
+      ]
+     },
+     "score": 82
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "username",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Findable (Android 360): the @ illustration has scrolled off the top and the 'Find me by / username' switch title wraps; at 360 shrink the illustration rather than lose it, and use a shorter cell title ('Findable by @username').",
+       "Findable ON: the snackbar shows '@alice_dev' vs '@gasless_dev' and covers the last row ('Lookups stop right away' is hidden); fix the name and pad the content.",
+       "Home banner (360): the body wraps to 4 lines; shorten it to one line."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "At 360 Android the toggle cell title wraps to 'Find me by / username' next to the Switch, and the header illustration is scrolled off; use a shorter cell label ('Find me') so it fits on one line.",
+       "Fix the Snackbar handle mismatch (@alice_dev vs @gasless_dev).",
+       "The Home banner caption wraps to 4 lines and pushes the TRON row under the tab bar; cut it to one line."
+      ]
+     },
+     "score": 81
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "username",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Findable ON: the snackbar shows '@alice_dev' while the cell shows '@gasless_dev'; use the same username.",
+       "Add a pending state while Telegram's bot-permission prompt is open, and an error line if it is denied.",
+       "Home banner: shorten the body to one Subheadline line; the close X needs a 44 pt hit area."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 86,
+      "top_fixes": [
+       "Fix the Snackbar handle mismatch (@alice_dev vs @gasless_dev).",
+       "Remove the duplicated 'Find me by username' title and cell label.",
+       "Shorten the Home banner caption to one line."
+      ]
+     },
+     "score": 83
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "username",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 3
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Findable ON: the snackbar shows '@alice_dev' while the cell shows '@gasless_dev'; use the same username.",
+       "Findable ON (360): the snackbar covers the last privacy row; pad the content.",
+       "Home banner (dark): pure-black card vs grey asset cards; use one surface token and shorten the 4-line body."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 84,
+      "top_fixes": [
+       "Fix the Snackbar handle mismatch.",
+       "Use the card surface token for the pure-black banner, and shorten its 4-line caption.",
+       "Remove the duplicated title and cell label."
+      ]
+     },
+     "score": 81
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "username",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 3
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Findable ON: the snackbar shows '@alice_dev' while the cell shows '@gasless_dev'; use the same username.",
+       "Home banner (dark): the card is pure black while the asset cards below are #2c2c2e; use the same section background token.",
+       "Add a pending state for the Telegram bot permission prompt; shorten the banner body."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "Fix the Snackbar handle '@alice_dev' so it matches the cell's '@gasless_dev'.",
+       "The Home banner card is pure black while the asset cards use the secondary surface, so it looks like a different component; use the same card token.",
+       "Remove the duplicated 'Find me by username' title and cell label."
+      ]
+     },
+     "score": 82
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "username",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 3
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Findable ON: the snackbar says '@alice_dev' while the cell shows '@gasless_dev'; use the same username.",
+       "Findable ON (360): the snackbar sits over the last 'Turn it off any time…' row and hides 'right away'; add bottom padding equal to the snackbar height, or show it above the MainButton area.",
+       "Add a pending state for the Telegram bot permission prompt; shorten the Home banner body (4 lines at 360)."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 85,
+      "top_fixes": [
+       "Fix the Snackbar handle mismatch (@alice_dev vs @gasless_dev).",
+       "The Home banner caption wraps to 4 small lines at 360; cut it to one line.",
+       "Remove the duplicated title and cell label."
+      ]
+     },
+     "score": 82
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "username",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "auto_deductions": 0,
+      "total": 83,
+      "top_fixes": [
+       "Findable ON: the snackbar says 'Friends can now find you as @alice_dev' but the cell shows '@gasless_dev'; on a privacy toggle a mismatched identity breaks trust. Bind both to the same username.",
+       "Findable: there is no pending state while Telegram's 'allow bot to message you' prompt is open; show a spinner in the switch row (or keep the switch off) until the permission comes back, and an error line if it is denied.",
+       "Home banner 'Bob tried to pay you by @username': the 12 px body wraps to 3-4 lines and fights the title; shorten it to 'Turn on Find me by username to get paid without your address' in Subheadline, and give the close X a 44 pt hit area."
+      ]
+     },
+     "B": {
+      "screen": "username",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 86,
+      "top_fixes": [
+       "Data mismatch: the cell shows '@gasless_dev' but the success Snackbar says 'Friends can now find you as @alice_dev'; the toast must name the same handle, or users will doubt which account is exposed.",
+       "Findable page: 'Find me by username' appears twice (page title and cell title); retitle the page ('Payments by username') or label the cell 'Let friends find me'.",
+       "Home banner: 'Bob tried to pay you by @username' plus a 3-line caption is heavy; shorten it to 'Bob tried to pay you' with a one-line subtitle, and use a 44 pt close target."
+      ]
+     },
+     "score": 83
+    }
+   },
+   "min": 80
+  }
+ ]
+}

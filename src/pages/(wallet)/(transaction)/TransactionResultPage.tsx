@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 import { fetchTransactionStatus, getTransactionLink, getTronscanLink } from '@/entities/transaction'
 import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { NotificationsPromptCard } from '@/features/notifications'
+import { useSocialSheetStore } from '@/features/social/model/sheet'
+import { ShareReceiptButton } from '@/features/social/ui/ShareReceiptButton'
 import { getLastOutcome, isWalletErrorCode, WalletErrorState } from '@/features/wallet-actions'
 import { getSendSummary, shortAddress } from '@/features/wallet-actions/transfer'
 import { walletKindLabel } from '@/features/wallet-connect'
@@ -324,6 +326,8 @@ function SubmittedResult({ txid, kind, token, status, timedOut }: { txid: string
       />
       {kind === 'transfer' && <SendTimeline stage={confirmed ? 'confirmed' : 'pending'} />}
       <ExplorerLinks txid={txid} />
+      {/* Social payments (spec 016): receipt card, only for transfers sent in this session. */}
+      {confirmed && kind === 'transfer' && <ShareReceiptButton txid={txid} variant="plain" />}
     </div>
   )
 }
@@ -375,9 +379,11 @@ export function TransactionResultPage({ txid }: { txid: string }) {
     : status === 'failed' || chainFailed
       ? { text: t('transaction.outcome.failed.retryButton'), onClick: () => navigate(retryHref) }
       : { text: t('transaction.outcome.unknown.historyButton'), onClick: () => navigate(historyHref) }
-  const isNativeButton = useMainButton(primary)
+  // A social sheet (receipt) drives the bottom buttons while it is open.
+  const sheetOpen = useSocialSheetStore(st => st.open)
+  const isNativeButton = useMainButton(sheetOpen ? null : primary)
   const showHome = status !== 'submitted' || chainFailed
-  const isNativeSecondary = useSecondaryButton(showHome
+  const isNativeSecondary = useSecondaryButton(showHome && !sheetOpen
     ? { text: t('transaction.result.button'), onClick: () => navigate(ROUTES.HOME) }
     : null)
 

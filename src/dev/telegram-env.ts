@@ -387,6 +387,10 @@ function handleMethod(name: string, params: any, themeParams: Record<string, str
       renderBottomBar()
       emit('viewport_changed', viewportPayload())
       return
+    // Social payments (spec 003): answer like a client that sends.
+    case 'web_app_send_prepared_message':
+      emit('prepared_message_sent', {})
+      return
     default:
       // eslint-disable-next-line no-console
       console.debug('[tma-mock] method', name, params)

@@ -77,6 +77,11 @@ export default defineConfig(({ mode }) => {
       sourcemap: 'hidden',
       outDir: 'dist',
       rollupOptions: {
+        // claim.html: static landing for check links (spec 003).
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          claim: path.resolve(__dirname, 'claim.html'),
+        },
         output: {
           manualChunks: (id, { getModuleInfo }) => {
             // posthog-js is imported dynamically only when VITE_POSTHOG_KEY is set: keep it out of vendor.

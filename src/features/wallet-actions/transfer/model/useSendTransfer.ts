@@ -5,10 +5,11 @@ import type { SendDraft } from './send-draft'
 import type { TransferOutcome } from './useUsdtTransfer'
 import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { useAddressBookStore } from '@/features/social/model/address-book'
+import { rememberSentTransfer } from '@/features/social/model/sent-transfers'
 import { api } from '@/kernel/api'
 import { isSignerError } from '@/kernel/signer'
 import { isAccountActivated } from '@/kernel/tron'
-import { isFlagOn } from '@/shared/config/flags'
+import { FLAGS, isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { track } from '@/shared/lib/analytics'
@@ -327,6 +328,9 @@ export function useSendTransfer() {
       if (outcome.status === 'success') {
         if (social && confirmValues)
           touchContact(confirmValues.address, confirmValues.username).catch(() => {})
+        // Social payments (spec 016): the result page offers a receipt for this transfer.
+        if (FLAGS.receipts && confirmValues)
+          rememberSentTransfer({ txid: outcome.txid, to: confirmValues.address, amount: confirmValues.amount, token: confirmValues.token, at: Date.now() })
         // The transfer is out: a new Send starts empty. A refused one keeps the
         // draft, so "Try again" on the result page comes back filled in.
         useSendDraft.getState().reset()

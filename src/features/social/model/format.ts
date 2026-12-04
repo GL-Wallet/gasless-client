@@ -1,3 +1,5 @@
+import { TRONSCAN_BASE_URL } from '@/kernel/tron/config'
+
 export function shortAddress(address: string, head = 6, tail = 4): string {
   if (!address || address.length <= head + tail + 1)
     return address
@@ -15,4 +17,9 @@ const USERNAME_RE = /^@(\w{4,32})$/
 export function parseUsername(input: string): string | null {
   const m = USERNAME_RE.exec(input.trim())
   return m ? m[1].toLowerCase() : null
+}
+
+/** Tronscan page of an address on the app's network. */
+export function tronscanAddressLink(address: string): string {
+  return `${TRONSCAN_BASE_URL}/#/address/${address}`
 }

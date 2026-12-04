@@ -47,6 +47,12 @@ const BackButtonVisibleConfig: Record<ROUTES, boolean> = {
   [ROUTES.UPDATE_BATCH]: true,
   [ROUTES.PREPARE_BATCH]: true,
   [ROUTES.UPDATE_BATCH_PARAMS]: true,
+  [ROUTES.PAYMENT_REQUEST]: true,
+  [ROUTES.CHECKS]: true,
+  [ROUTES.CLAIM_CHECK]: true,
+  [ROUTES.PAY_REQUEST_PARAMS]: true,
+  [ROUTES.CHECKS_NEW]: true,
+  [ROUTES.FIND_BY_USERNAME]: true,
 }
 
 function safeCall(fn: () => void) {

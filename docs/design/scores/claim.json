@@ -1,0 +1,1200 @@
+{
+ "screen": "claim",
+ "rubric": "docs/design/UI-SCORE.md",
+ "rounds": [
+  {
+   "round": 1,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "claim",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 72,
+      "top_fixes": [
+       "Android dark: link input sits inside a black strip wider than the cell; use the secondary_bg section like other cells.",
+       "Claimed state has no MainButton/Done and confetti draws over 'Claimed' and 'The USDT is in your wallet'; add 'Done'/'Open wallet' and keep confetti behind text.",
+       "Claiming state shows '+15 USDT' in success green before chain confirmation; use neutral colour until confirmed, and show sender/expiry/fee in the preview card ('This check holds 15 USDT' lacks who sent it)."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 73,
+      "top_fixes": [
+       "Claiming… and Claimed screens have no MainButton or Done/Back action (dead end) and the claimed confetti draws over 'The USDT is in your wallet' and 'View in explorer'; add a 'Done' MainButton ('Open wallet') and keep particles off the text.",
+       "Link field: the pasted value is scrolled to its end with a half-clipped first glyph (';BC71C…', '5580D…', ':t:5350/…'), and the invalid state leaks a dev URL ('lhost:5350/claim.html#k=123'). Show a middle-ellipsis of the link (e.g. 'gasless…/claim#…BAD4') and a valid/invalid chip instead of the raw tail.",
+       "Preview card '15 USDT · Goes to Wallet 1' doesn't say who sent it or what the claim fee is ('the check pays its own fee' with no number); add 'From @sender' if known and 'Fee paid by the check: ~x TRX'. The web landing 'incomplete link' state has no CTA at all — add 'Open Gasless' or 'Ask sender' action."
+      ]
+     },
+     "score": 72
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "claim",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 73,
+      "top_fixes": [
+       "Android dark: link input sits inside a black strip wider than the cell; use the secondary_bg section like other cells.",
+       "Claimed state has no MainButton/Done and confetti draws over 'Claimed' and 'The USDT is in your wallet'; add 'Done'/'Open wallet' and keep confetti behind text.",
+       "Claiming state shows '+15 USDT' in success green before chain confirmation; use neutral colour until confirmed, and show sender/expiry/fee in the preview card ('This check holds 15 USDT' lacks who sent it)."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 73,
+      "top_fixes": [
+       "Claiming… and Claimed screens have no MainButton or Done/Back action (dead end) and the claimed confetti draws over 'The USDT is in your wallet' and 'View in explorer'; add a 'Done' MainButton ('Open wallet') and keep particles off the text.",
+       "Link field: the pasted value is scrolled to its end with a half-clipped first glyph (';BC71C…', '5580D…', ':t:5350/…'), and the invalid state leaks a dev URL ('lhost:5350/claim.html#k=123'). Show a middle-ellipsis of the link (e.g. 'gasless…/claim#…BAD4') and a valid/invalid chip instead of the raw tail.",
+       "Preview card '15 USDT · Goes to Wallet 1' doesn't say who sent it or what the claim fee is ('the check pays its own fee' with no number); add 'From @sender' if known and 'Fee paid by the check: ~x TRX'. The web landing 'incomplete link' state has no CTA at all — add 'Open Gasless' or 'Ask sender' action."
+      ]
+     },
+     "score": 73
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "claim",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 73,
+      "top_fixes": [
+       "Claimed state has no MainButton/Done and confetti draws over 'Claimed' and 'The USDT is in your wallet'; add 'Done'/'Open wallet' and keep confetti behind text.",
+       "Claiming state shows '+15 USDT' in success green before chain confirmation; use neutral colour until confirmed, and show sender/expiry/fee in the preview card ('This check holds 15 USDT' lacks who sent it).",
+       "Landing 'incomplete link' page is a dead end with only red text; add an 'Open Gasless' action and a hint, and make the landing CTA use the same button style/size as the app (current dark-blue small-text button looks like a web page). Pasted link field clips its start ('BC71C9...', 'lhost:5350...'); show a parsed short form instead."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 74,
+      "top_fixes": [
+       "Claiming… and Claimed screens have no MainButton or Done/Back action (dead end) and the claimed confetti draws over 'The USDT is in your wallet' and 'View in explorer'; add a 'Done' MainButton ('Open wallet') and keep particles off the text.",
+       "Link field: the pasted value is scrolled to its end with a half-clipped first glyph (';BC71C…', '5580D…', ':t:5350/…'), and the invalid state leaks a dev URL ('lhost:5350/claim.html#k=123'). Show a middle-ellipsis of the link (e.g. 'gasless…/claim#…BAD4') and a valid/invalid chip instead of the raw tail.",
+       "Preview card '15 USDT · Goes to Wallet 1' doesn't say who sent it or what the claim fee is ('the check pays its own fee' with no number); add 'From @sender' if known and 'Fee paid by the check: ~x TRX'. The web landing 'incomplete link' state has no CTA at all — add 'Open Gasless' or 'Ask sender' action."
+      ]
+     },
+     "score": 73
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "claim",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 74,
+      "top_fixes": [
+       "Claimed state has no MainButton/Done and confetti draws over 'Claimed' and 'The USDT is in your wallet'; add 'Done'/'Open wallet' and keep confetti behind text.",
+       "Claiming state shows '+15 USDT' in success green before chain confirmation; use neutral colour until confirmed, and show sender/expiry/fee in the preview card ('This check holds 15 USDT' lacks who sent it).",
+       "Landing 'incomplete link' page is a dead end with only red text; add an 'Open Gasless' action and a hint, and make the landing CTA use the same button style/size as the app (current dark-blue small-text button looks like a web page). Pasted link field clips its start ('BC71C9...', 'lhost:5350...'); show a parsed short form instead."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 74,
+      "top_fixes": [
+       "Claiming… and Claimed screens have no MainButton or Done/Back action (dead end) and the claimed confetti draws over 'The USDT is in your wallet' and 'View in explorer'; add a 'Done' MainButton ('Open wallet') and keep particles off the text.",
+       "Link field: the pasted value is scrolled to its end with a half-clipped first glyph (';BC71C…', '5580D…', ':t:5350/…'), and the invalid state leaks a dev URL ('lhost:5350/claim.html#k=123'). Show a middle-ellipsis of the link (e.g. 'gasless…/claim#…BAD4') and a valid/invalid chip instead of the raw tail.",
+       "Preview card '15 USDT · Goes to Wallet 1' doesn't say who sent it or what the claim fee is ('the check pays its own fee' with no number); add 'From @sender' if known and 'Fee paid by the check: ~x TRX'. The web landing 'incomplete link' state has no CTA at all — add 'Open Gasless' or 'Ask sender' action."
+      ]
+     },
+     "score": 74
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "claim",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 73,
+      "top_fixes": [
+       "Claimed state has no MainButton/Done and confetti draws over 'Claimed' and 'The USDT is in your wallet'; add 'Done'/'Open wallet' and keep confetti behind text.",
+       "Claiming state shows '+15 USDT' in success green before chain confirmation; use neutral colour until confirmed, and show sender/expiry/fee in the preview card ('This check holds 15 USDT' lacks who sent it).",
+       "Landing 'incomplete link' page is a dead end with only red text; add an 'Open Gasless' action and a hint, and make the landing CTA use the same button style/size as the app (current dark-blue small-text button looks like a web page). Pasted link field clips its start ('BC71C9...', 'lhost:5350...'); show a parsed short form instead."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 73,
+      "top_fixes": [
+       "Claiming… and Claimed screens have no MainButton or Done/Back action (dead end) and the claimed confetti draws over 'The USDT is in your wallet' and 'View in explorer'; add a 'Done' MainButton ('Open wallet') and keep particles off the text.",
+       "Link field: the pasted value is scrolled to its end with a half-clipped first glyph (';BC71C…', '5580D…', ':t:5350/…'), and the invalid state leaks a dev URL ('lhost:5350/claim.html#k=123'). Show a middle-ellipsis of the link (e.g. 'gasless…/claim#…BAD4') and a valid/invalid chip instead of the raw tail.",
+       "Preview card '15 USDT · Goes to Wallet 1' doesn't say who sent it or what the claim fee is ('the check pays its own fee' with no number); add 'From @sender' if known and 'Fee paid by the check: ~x TRX'. The web landing 'incomplete link' state has no CTA at all — add 'Open Gasless' or 'Ask sender' action."
+      ]
+     },
+     "score": 73
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "claim",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 74,
+      "top_fixes": [
+       "Claimed state has no MainButton/Done and confetti draws over 'Claimed' and 'The USDT is in your wallet'; add 'Done'/'Open wallet' and keep confetti behind text.",
+       "Claiming state shows '+15 USDT' in success green before chain confirmation; use neutral colour until confirmed, and show sender/expiry/fee in the preview card ('This check holds 15 USDT' lacks who sent it).",
+       "Landing 'incomplete link' page is a dead end with only red text; add an 'Open Gasless' action and a hint, and make the landing CTA use the same button style/size as the app (current dark-blue small-text button looks like a web page). Pasted link field clips its start ('BC71C9...', 'lhost:5350...'); show a parsed short form instead."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 73,
+      "top_fixes": [
+       "Claiming… and Claimed screens have no MainButton or Done/Back action (dead end) and the claimed confetti draws over 'The USDT is in your wallet' and 'View in explorer'; add a 'Done' MainButton ('Open wallet') and keep particles off the text.",
+       "Link field: the pasted value is scrolled to its end with a half-clipped first glyph (';BC71C…', '5580D…', ':t:5350/…'), and the invalid state leaks a dev URL ('lhost:5350/claim.html#k=123'). Show a middle-ellipsis of the link (e.g. 'gasless…/claim#…BAD4') and a valid/invalid chip instead of the raw tail.",
+       "Preview card '15 USDT · Goes to Wallet 1' doesn't say who sent it or what the claim fee is ('the check pays its own fee' with no number); add 'From @sender' if known and 'Fee paid by the check: ~x TRX'. The web landing 'incomplete link' state has no CTA at all — add 'Open Gasless' or 'Ask sender' action."
+      ]
+     },
+     "score": 73
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "claim",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 73,
+      "top_fixes": [
+       "Claimed state has no MainButton/Done and confetti draws over 'Claimed' and 'The USDT is in your wallet'; add 'Done'/'Open wallet' and keep confetti behind text.",
+       "Claiming state shows '+15 USDT' in success green before chain confirmation; use neutral colour until confirmed, and show sender/expiry/fee in the preview card ('This check holds 15 USDT' lacks who sent it).",
+       "Landing 'incomplete link' page is a dead end with only red text; add an 'Open Gasless' action and a hint, and make the landing CTA use the same button style/size as the app (current dark-blue small-text button looks like a web page). Pasted link field clips its start ('BC71C9...', 'lhost:5350...'); show a parsed short form instead."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 74,
+      "top_fixes": [
+       "Claiming… and Claimed screens have no MainButton or Done/Back action (dead end) and the claimed confetti draws over 'The USDT is in your wallet' and 'View in explorer'; add a 'Done' MainButton ('Open wallet') and keep particles off the text.",
+       "Link field: the pasted value is scrolled to its end with a half-clipped first glyph (';BC71C…', '5580D…', ':t:5350/…'), and the invalid state leaks a dev URL ('lhost:5350/claim.html#k=123'). Show a middle-ellipsis of the link (e.g. 'gasless…/claim#…BAD4') and a valid/invalid chip instead of the raw tail.",
+       "Preview card '15 USDT · Goes to Wallet 1' doesn't say who sent it or what the claim fee is ('the check pays its own fee' with no number); add 'From @sender' if known and 'Fee paid by the check: ~x TRX'. The web landing 'incomplete link' state has no CTA at all — add 'Open Gasless' or 'Ask sender' action."
+      ]
+     },
+     "score": 73
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "claim",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 74,
+      "top_fixes": [
+       "Claimed state has no MainButton/Done and confetti draws over 'Claimed' and 'The USDT is in your wallet'; add 'Done'/'Open wallet' and keep confetti behind text.",
+       "Claiming state shows '+15 USDT' in success green before chain confirmation; use neutral colour until confirmed, and show sender/expiry/fee in the preview card ('This check holds 15 USDT' lacks who sent it).",
+       "Landing 'incomplete link' page is a dead end with only red text; add an 'Open Gasless' action and a hint, and make the landing CTA use the same button style/size as the app (current dark-blue small-text button looks like a web page). Pasted link field clips its start ('BC71C9...', 'lhost:5350...'); show a parsed short form instead."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 74,
+      "top_fixes": [
+       "Claiming… and Claimed screens have no MainButton or Done/Back action (dead end) and the claimed confetti draws over 'The USDT is in your wallet' and 'View in explorer'; add a 'Done' MainButton ('Open wallet') and keep particles off the text.",
+       "Link field: the pasted value is scrolled to its end with a half-clipped first glyph (';BC71C…', '5580D…', ':t:5350/…'), and the invalid state leaks a dev URL ('lhost:5350/claim.html#k=123'). Show a middle-ellipsis of the link (e.g. 'gasless…/claim#…BAD4') and a valid/invalid chip instead of the raw tail.",
+       "Preview card '15 USDT · Goes to Wallet 1' doesn't say who sent it or what the claim fee is ('the check pays its own fee' with no number); add 'From @sender' if known and 'Fee paid by the check: ~x TRX'. The web landing 'incomplete link' state has no CTA at all — add 'Open Gasless' or 'Ask sender' action."
+      ]
+     },
+     "score": 74
+    }
+   },
+   "min": 72
+  },
+  {
+   "round": 2,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "claim",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Invalid-link field shows a clipped first glyph ('ısless.app/…', 's.app/…'); scroll the input to the start or show an ellipsized middle so no character is cut.",
+       "Claimed state: confetti draws over 'Claimed', '+15 USDT' and 'View in explorer' (worst in dark); keep particles behind/around the text. Claiming state should reuse the pay-sheet Timeline instead of a lone spinner on an empty page.",
+       "Copy drift: landing says 'This link is money', in-app says 'This link is the money'; 'Only this screen sees it' is unclear (say 'The link stays on this device'). On claim.html the 'Copy check link' label is smaller than 'Open Gasless'; use the same button size."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 2,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 78,
+      "top_fixes": [
+       "Claimed: confetti still sits on top of 'Claimed', '+15 USDT', 'The USDT is in your wallet' and 'View in explorer' (worst in dark); confine particles to behind the sticker and fade them before text renders.",
+       "Invalid link field: the value is scrolled to its end with a half-clipped first glyph ('ısless.app…', 's.app/…', 'p/claim…'); show the start of the link middle-truncated, and on Android drop the full-width white/black band around the outlined input.",
+       "claim.html landing: 'Copy check link' uses a smaller label and a darker blue than any other button while 'Open Gasless' is larger; make one primary with the same type size, and add a status timeline on 'Claiming...' like the pay flow. Android 360 preview wraps 'Only this screen sees / it'."
+      ]
+     },
+     "score": 78
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "claim",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Invalid-link field shows a clipped first glyph ('ısless.app/…', 's.app/…'); scroll the input to the start or show an ellipsized middle so no character is cut.",
+       "Claimed state: confetti draws over 'Claimed', '+15 USDT' and 'View in explorer' (worst in dark); keep particles behind/around the text. Claiming state should reuse the pay-sheet Timeline instead of a lone spinner on an empty page.",
+       "Copy drift: landing says 'This link is money', in-app says 'This link is the money'; 'Only this screen sees it' is unclear (say 'The link stays on this device'). On claim.html the 'Copy check link' label is smaller than 'Open Gasless'; use the same button size."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Claimed: confetti still sits on top of 'Claimed', '+15 USDT', 'The USDT is in your wallet' and 'View in explorer' (worst in dark); confine particles to behind the sticker and fade them before text renders.",
+       "Invalid link field: the value is scrolled to its end with a half-clipped first glyph ('ısless.app…', 's.app/…', 'p/claim…'); show the start of the link middle-truncated, and on Android drop the full-width white/black band around the outlined input.",
+       "claim.html landing: 'Copy check link' uses a smaller label and a darker blue than any other button while 'Open Gasless' is larger; make one primary with the same type size, and add a status timeline on 'Claiming...' like the pay flow. Android 360 preview wraps 'Only this screen sees / it'."
+      ]
+     },
+     "score": 80
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "claim",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Invalid-link field shows a clipped first glyph ('ısless.app/…', 's.app/…'); scroll the input to the start or show an ellipsized middle so no character is cut.",
+       "Claimed state: confetti draws over 'Claimed', '+15 USDT' and 'View in explorer' (worst in dark); keep particles behind/around the text. Claiming state should reuse the pay-sheet Timeline instead of a lone spinner on an empty page.",
+       "Copy drift: landing says 'This link is money', in-app says 'This link is the money'; 'Only this screen sees it' is unclear (say 'The link stays on this device'). On claim.html the 'Copy check link' label is smaller than 'Open Gasless'; use the same button size."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Claimed: confetti still sits on top of 'Claimed', '+15 USDT', 'The USDT is in your wallet' and 'View in explorer' (worst in dark); confine particles to behind the sticker and fade them before text renders.",
+       "Invalid link field: the value is scrolled to its end with a half-clipped first glyph ('ısless.app…', 's.app/…', 'p/claim…'); show the start of the link middle-truncated, and on Android drop the full-width white/black band around the outlined input.",
+       "claim.html landing: 'Copy check link' uses a smaller label and a darker blue than any other button while 'Open Gasless' is larger; make one primary with the same type size, and add a status timeline on 'Claiming...' like the pay flow. Android 360 preview wraps 'Only this screen sees / it'."
+      ]
+     },
+     "score": 79
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "claim",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Invalid-link field shows a clipped first glyph ('ısless.app/…', 's.app/…'); scroll the input to the start or show an ellipsized middle so no character is cut.",
+       "Claimed state: confetti draws over 'Claimed', '+15 USDT' and 'View in explorer' (worst in dark); keep particles behind/around the text. Claiming state should reuse the pay-sheet Timeline instead of a lone spinner on an empty page.",
+       "Copy drift: landing says 'This link is money', in-app says 'This link is the money'; 'Only this screen sees it' is unclear (say 'The link stays on this device'). On claim.html the 'Copy check link' label is smaller than 'Open Gasless'; use the same button size."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Claimed: confetti still sits on top of 'Claimed', '+15 USDT', 'The USDT is in your wallet' and 'View in explorer' (worst in dark); confine particles to behind the sticker and fade them before text renders.",
+       "Invalid link field: the value is scrolled to its end with a half-clipped first glyph ('ısless.app…', 's.app/…', 'p/claim…'); show the start of the link middle-truncated, and on Android drop the full-width white/black band around the outlined input.",
+       "claim.html landing: 'Copy check link' uses a smaller label and a darker blue than any other button while 'Open Gasless' is larger; make one primary with the same type size, and add a status timeline on 'Claiming...' like the pay flow. Android 360 preview wraps 'Only this screen sees / it'."
+      ]
+     },
+     "score": 81
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "claim",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Invalid-link field shows a clipped first glyph ('ısless.app/…', 's.app/…'); scroll the input to the start or show an ellipsized middle so no character is cut.",
+       "Claimed state: confetti draws over 'Claimed', '+15 USDT' and 'View in explorer' (worst in dark); keep particles behind/around the text. Claiming state should reuse the pay-sheet Timeline instead of a lone spinner on an empty page.",
+       "Copy drift: landing says 'This link is money', in-app says 'This link is the money'; 'Only this screen sees it' is unclear (say 'The link stays on this device'). On claim.html the 'Copy check link' label is smaller than 'Open Gasless'; use the same button size."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Claimed: confetti still sits on top of 'Claimed', '+15 USDT', 'The USDT is in your wallet' and 'View in explorer' (worst in dark); confine particles to behind the sticker and fade them before text renders.",
+       "Invalid link field: the value is scrolled to its end with a half-clipped first glyph ('ısless.app…', 's.app/…', 'p/claim…'); show the start of the link middle-truncated, and on Android drop the full-width white/black band around the outlined input.",
+       "claim.html landing: 'Copy check link' uses a smaller label and a darker blue than any other button while 'Open Gasless' is larger; make one primary with the same type size, and add a status timeline on 'Claiming...' like the pay flow. Android 360 preview wraps 'Only this screen sees / it'."
+      ]
+     },
+     "score": 80
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "claim",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Invalid-link field shows a clipped first glyph ('ısless.app/…', 's.app/…'); scroll the input to the start or show an ellipsized middle so no character is cut.",
+       "Claimed state: confetti draws over 'Claimed', '+15 USDT' and 'View in explorer' (worst in dark); keep particles behind/around the text. Claiming state should reuse the pay-sheet Timeline instead of a lone spinner on an empty page.",
+       "Copy drift: landing says 'This link is money', in-app says 'This link is the money'; 'Only this screen sees it' is unclear (say 'The link stays on this device'). On claim.html the 'Copy check link' label is smaller than 'Open Gasless'; use the same button size."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Claimed: confetti still sits on top of 'Claimed', '+15 USDT', 'The USDT is in your wallet' and 'View in explorer' (worst in dark); confine particles to behind the sticker and fade them before text renders.",
+       "Invalid link field: the value is scrolled to its end with a half-clipped first glyph ('ısless.app…', 's.app/…', 'p/claim…'); show the start of the link middle-truncated, and on Android drop the full-width white/black band around the outlined input.",
+       "claim.html landing: 'Copy check link' uses a smaller label and a darker blue than any other button while 'Open Gasless' is larger; make one primary with the same type size, and add a status timeline on 'Claiming...' like the pay flow. Android 360 preview wraps 'Only this screen sees / it'."
+      ]
+     },
+     "score": 80
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "claim",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Invalid-link field shows a clipped first glyph ('ısless.app/…', 's.app/…'); scroll the input to the start or show an ellipsized middle so no character is cut.",
+       "Claimed state: confetti draws over 'Claimed', '+15 USDT' and 'View in explorer' (worst in dark); keep particles behind/around the text. Claiming state should reuse the pay-sheet Timeline instead of a lone spinner on an empty page.",
+       "Copy drift: landing says 'This link is money', in-app says 'This link is the money'; 'Only this screen sees it' is unclear (say 'The link stays on this device'). On claim.html the 'Copy check link' label is smaller than 'Open Gasless'; use the same button size."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Claimed: confetti still sits on top of 'Claimed', '+15 USDT', 'The USDT is in your wallet' and 'View in explorer' (worst in dark); confine particles to behind the sticker and fade them before text renders.",
+       "Invalid link field: the value is scrolled to its end with a half-clipped first glyph ('ısless.app…', 's.app/…', 'p/claim…'); show the start of the link middle-truncated, and on Android drop the full-width white/black band around the outlined input.",
+       "claim.html landing: 'Copy check link' uses a smaller label and a darker blue than any other button while 'Open Gasless' is larger; make one primary with the same type size, and add a status timeline on 'Claiming...' like the pay flow. Android 360 preview wraps 'Only this screen sees / it'."
+      ]
+     },
+     "score": 81
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "claim",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Invalid-link field shows a clipped first glyph ('ısless.app/…', 's.app/…'); scroll the input to the start or show an ellipsized middle so no character is cut.",
+       "Claimed state: confetti draws over 'Claimed', '+15 USDT' and 'View in explorer' (worst in dark); keep particles behind/around the text. Claiming state should reuse the pay-sheet Timeline instead of a lone spinner on an empty page.",
+       "Copy drift: landing says 'This link is money', in-app says 'This link is the money'; 'Only this screen sees it' is unclear (say 'The link stays on this device'). On claim.html the 'Copy check link' label is smaller than 'Open Gasless'; use the same button size."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 82,
+      "top_fixes": [
+       "Claimed: confetti still sits on top of 'Claimed', '+15 USDT', 'The USDT is in your wallet' and 'View in explorer' (worst in dark); confine particles to behind the sticker and fade them before text renders.",
+       "Invalid link field: the value is scrolled to its end with a half-clipped first glyph ('ısless.app…', 's.app/…', 'p/claim…'); show the start of the link middle-truncated, and on Android drop the full-width white/black band around the outlined input.",
+       "claim.html landing: 'Copy check link' uses a smaller label and a darker blue than any other button while 'Open Gasless' is larger; make one primary with the same type size, and add a status timeline on 'Claiming...' like the pay flow. Android 360 preview wraps 'Only this screen sees / it'."
+      ]
+     },
+     "score": 82
+    }
+   },
+   "min": 78
+  },
+  {
+   "round": 3,
+   "variants": {
+    "android-dark-360": {
+     "A": {
+      "screen": "claim",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 79,
+      "top_fixes": [
+       "Claim empty/invalid (Android dark): replace the pure-black band around the input with a rounded, section-coloured surface.",
+       "Claim preview (360): fix the orphan 'it' in 'Only this screen sees it'.",
+       "Claim invalid: show a middle-ellipsis URL; unify the landing page buttons."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "android-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 84,
+      "top_fixes": [
+       "Fix the orphaned 'it' in 'Only this screen sees it'.",
+       "Show the start of the pasted link in claim-invalid.",
+       "Remove the black band around the Input, and fix the dashed Timeline connector."
+      ]
+     },
+     "score": 79
+    },
+    "android-dark-390": {
+     "A": {
+      "screen": "claim",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 6,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Claim empty/invalid (Android dark): the input sits in a full-width pure-black band on the dark-grey page, which reads as a hole; use a rounded, section-coloured surface.",
+       "Claim invalid: show a middle-ellipsis URL so the start of the link is visible.",
+       "claim.html landing: unify 'Copy check link' and 'Open Gasless' into one Button size with theme colours."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "android-dark-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 86,
+      "top_fixes": [
+       "Remove the pure-black band around the Input on Android dark.",
+       "Show the start of the pasted link in claim-invalid.",
+       "Fix the dashed Timeline connector."
+      ]
+     },
+     "score": 80
+    },
+    "android-light-360": {
+     "A": {
+      "screen": "claim",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Claim preview (Android 360): 'Only this screen sees it' wraps and leaves a one-word orphan 'it'; shorten it to 'Only you see this' or let the cell subtitle use the full width.",
+       "Claim empty/invalid (Android): remove the full-width white band around the outlined input.",
+       "Claim invalid: show a middle-ellipsis URL instead of 'p/claim.html#k=12ab'; unify the landing page buttons."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "android-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 84,
+      "top_fixes": [
+       "claim-preview at 360: 'Only this screen sees it' wraps and leaves 'it' alone on a line; shorten it ('Only you see it').",
+       "claim-invalid shows only 'p/claim.html#k=12ab'; the user cannot tell what they pasted. Show the start of the link.",
+       "Remove the extra band around the Input, and fix the dashed Timeline connector."
+      ]
+     },
+     "score": 80
+    },
+    "android-light-390": {
+     "A": {
+      "screen": "claim",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Claim empty/invalid (Android): the outlined input sits in a full-width white band that doesn't match the grey page or the rounded cards below; drop the band or make it a rounded Section.",
+       "Claim invalid: the field opens mid-URL ('s.app/claim.html#k=12ab'); show a middle-ellipsis value so the user can see it is a gasless.app link.",
+       "claim.html landing: unify 'Copy check link' and 'Open Gasless' into one Button size with theme colours."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "android-light-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 86,
+      "top_fixes": [
+       "Android claim-empty and claim-invalid wrap the outlined Input in an extra white full-width band; use a plain TGUI Input in a Section.",
+       "claim-invalid shows a cut-off URL tail; show the start or a chip.",
+       "Fix the broken dashed Timeline connector on Android claiming and claimed."
+      ]
+     },
+     "score": 81
+    },
+    "ios-dark-360": {
+     "A": {
+      "screen": "claim",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Claim invalid: the field clips the first glyph ('ːs.app/…'); scroll to the start or show a middle-ellipsis value.",
+       "claim.html landing: unify the two buttons' size and colours from the theme.",
+       "claim.html incomplete: smaller title at 360, neutral body text, and a second recovery action."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "ios-dark-360",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 87,
+      "top_fixes": [
+       "Show the start of the pasted link in claim-invalid.",
+       "Shorten the landing-bad title.",
+       "Unify the landing button styles."
+      ]
+     },
+     "score": 80
+    },
+    "ios-dark-390": {
+     "A": {
+      "screen": "claim",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 4
+      },
+      "auto_deductions": 0,
+      "total": 80,
+      "top_fixes": [
+       "Claim invalid: the field clips the first glyph ('ısless.app/…'); scroll to the start or show a middle-ellipsis value.",
+       "claim.html landing (dark): 'Copy check link' is a bright custom blue with a small label next to a navy 'Open Gasless'; use one Button size with theme primary and secondary.",
+       "claim.html incomplete: neutral body text (not all red) and a second recovery action."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "ios-dark-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 88,
+      "top_fixes": [
+       "claim-invalid: avoid showing a cut-off URL tail in the field.",
+       "Landing: unify the 'Copy check link' and 'Open Gasless' button styles and label sizes.",
+       "Landing-bad: neutral body text, red only for the accent. The confetti on 'Claimed' is barely visible in dark; raise its opacity."
+      ]
+     },
+     "score": 80
+    },
+    "ios-light-360": {
+     "A": {
+      "screen": "claim",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Claim invalid: the field still clips the first glyph ('ːs.app/claim…'); scroll to the start or show a middle-ellipsis value.",
+       "claim.html landing: unify 'Copy check link' and 'Open Gasless' into one TGUI Button size and theme colours.",
+       "claim.html incomplete: the title wraps to two lines at 360 and the body is all red; use a smaller title and neutral body text, and add a 'Paste the link in Gasless' action."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "ios-light-360",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 87,
+      "top_fixes": [
+       "claim-invalid shows a cut-off tail 's.app/claim.html#k=12ab'; show the start of the link.",
+       "The landing title 'This check link is incomplete' wraps to 2 heavy lines and the landing footer runs to the bottom edge; use a shorter title ('Link is incomplete') and keep the footer inside the safe area.",
+       "Unify the two landing button styles."
+      ]
+     },
+     "score": 81
+    },
+    "ios-light-390": {
+     "A": {
+      "screen": "claim",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 81,
+      "top_fixes": [
+       "Claim invalid (still unfixed from round 2): the field shows a clipped first glyph ('ısless.app/claim…'); scroll the input to the start on blur or show a middle-ellipsis value so no character is cut.",
+       "claim.html landing: 'Copy check link' uses a smaller label and a darker custom blue than 'Open Gasless', so the two buttons look like they come from different kits; use one TGUI Button size with primary and secondary modes from the theme.",
+       "claim.html incomplete link: the whole explanation is in error red and the page is empty below one button; keep the title neutral with a red icon only, add the 'Ask the sender to copy the whole link' step as a numbered row, and add 'Paste the link in Gasless' as a second action."
+      ]
+     },
+     "B": {
+      "screen": "claim",
+      "variant": "ios-light-390",
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 9,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 6,
+       "trust": 5
+      },
+      "auto_deductions": 0,
+      "total": 88,
+      "top_fixes": [
+       "claim-invalid: the field shows the tail of the URL with its first glyph cut ('ısless.app/claim…'); show the start of the link with a middle ellipsis, or a 'Link pasted' chip like the preview state.",
+       "claim.html landing: 'Copy check link' (smaller label, dark blue) and 'Open Gasless' (tonal) are two blue buttons with different label sizes; use one primary and a matching secondary at the same type size.",
+       "claim-landing-bad: the whole explanation is in red with only 'Open Gasless'; keep the body neutral, use red only for the icon or title, and add what to do ('Ask the sender to send the link again')."
+      ]
+     },
+     "score": 81
+    }
+   },
+   "min": 79
+  }
+ ]
+}

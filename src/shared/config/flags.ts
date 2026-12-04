@@ -37,3 +37,26 @@ export function isFlagOn(name: FlagName): boolean {
     return false
   }
 }
+/**
+ * Social payments (spec 003, redesign spec 016): one VITE_FF_* build flag per
+ * feature, all off by default. The socialPayments umbrella above turns all of
+ * them on (build env VITE_FLAG_SOCIAL_PAYMENTS or, for QA on a device,
+ * localStorage `flag.socialPayments` = '1'). Read once at startup.
+ */
+function on(value: unknown): boolean {
+  return value === '1' || value === 'true'
+}
+
+const SOCIAL = isFlagOn('socialPayments')
+
+export const FLAGS = {
+  paymentRequests: SOCIAL || on(import.meta.env.VITE_FF_PAYMENT_REQUESTS),
+  receipts: SOCIAL || on(import.meta.env.VITE_FF_RECEIPTS),
+  addressBook: SOCIAL || on(import.meta.env.VITE_FF_ADDRESS_BOOK),
+  sendToUsername: SOCIAL || on(import.meta.env.VITE_FF_SEND_TO_USERNAME),
+  checks: SOCIAL || on(import.meta.env.VITE_FF_CHECKS),
+  /** "Remind me monthly" after paying a request. Off even with the umbrella: needs its own spec (bot reminders). */
+  payReminders: on(import.meta.env.VITE_FF_PAY_REMINDERS),
+} as const
+
+export type FeatureFlag = keyof typeof FLAGS
