@@ -8,6 +8,7 @@ import type { Transition } from 'motion/react'
 import type { StackKind } from './page-stack'
 import { flushSync } from 'react-dom'
 import { navigate } from 'wouter/use-browser-location'
+import { canGoBack, parentOf, resolveBack, runBeforeBack } from './nav-stack'
 import { finishStackTransition, forgetPage, isNavigationLocked, rememberPage, stackTransition } from './page-stack'
 
 /** iOS-like curve: fast start, long soft landing. */
@@ -158,11 +159,18 @@ export function withPageTransition(update: () => void) {
 /**
  * Pop navigation (Telegram BackButton, edge swipe): the reverse of the push.
  * - No fallback: history.back(); the leaving page's copy covers the screen until the
- *   router's popstate render, then slides out.
+ *   router's popstate render, then slides out. With no in-app entry to go back
+ *   to (a deep link, a replaced way in; U13), the synthetic parent instead:
+ *   never history.back() into nothing or out of the app.
  * - With a fallback (a pushState navigation, no popstate): committed with flushSync.
  */
 export function navigateBack(fallback?: () => void) {
   const morph = isMorphPath(window.location.pathname)
+  if (!fallback && !canGoBack()) {
+    const to = parentOf(window.location.pathname)
+    runBeforeBack(to)
+    fallback = () => navigate(to, { replace: true })
+  }
   if (fallback) {
     transition('pop', () => {
       // eslint-disable-next-line react-dom/no-flush-sync
@@ -183,23 +191,33 @@ export function navigateBack(fallback?: () => void) {
 }
 
 /**
- * The user's Back (Telegram BackButton, edge swipe): to the page that opened this one
- * (a `path` in history.state), else one step back. False when there is nowhere to go.
+ * The user's Back (Telegram BackButton, edge swipe), decided in one place
+ * (nav-stack resolveBack, KEEP-LIST U13): a screen that owns Back (the
+ * passcode screens cancel authenticate(); a screen saving keys holds it), a
+ * flow end (Home), the page that opened this one (a `path` in history.state
+ * or the in-app stack), else the synthetic parent. Never `history.length`
+ * (1 in the Telegram webview, never grown by replace).
  */
 export function goBack(): boolean {
   // A pop or an edge swipe is under way: a second Back would step history twice.
   if (isNavigationLocked())
     return true
-  const path = (window.history.state as { path?: string } | null)?.path
-  if (path) {
-    navigateBack(() => navigate(path))
+  const action = resolveBack()
+  if (action.kind === 'handled') {
+    // The screen navigated (or held) by itself: an edge swipe ends here.
+    const done = interactiveDone
+    interactiveDone = null
+    done?.()
     return true
   }
-  if (window.history.length > 1) {
+  runBeforeBack(action.to)
+  if (action.kind === 'pop') {
     navigateBack()
     return true
   }
-  return false
+  const to = action.to
+  navigateBack(() => navigate(to, { replace: true }))
+  return true
 }
 
 /** Edge swipe commit: the pages are already in place; `done` runs once the route rendered. */

@@ -12,7 +12,9 @@ export function withAuth<P extends object>(
 
     useLayoutEffect(() => {
       if (!authenticated) {
-        authenticate(authParams)
+        // A cancel, or a setup that could not be saved (it showed a toast):
+        // the screen asks again on its next render; never an unhandled rejection.
+        authenticate(authParams).catch(() => {})
       }
     }, [authenticated, authenticate])
 

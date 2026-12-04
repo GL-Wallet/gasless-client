@@ -37,6 +37,7 @@ Rule: a rebuild or merge may restyle a screen, but it must KEEP every item below
 | U10 | **Amount chips** "10 · 50 · 100 · Max" above the keypad on Send and Exchange; presets over the Max are hidden; Max is the screen's own Max (U3 reserve) | e2e + unit amount-chips.test.ts |
 | U11 | **"You saved"** under a confirmed USDT send with a known fee; the typical fee is the named constant `TYPICAL_USDT_TRANSFER_FEE_TRX = 13` (conservative) | e2e + unit delight.test.ts |
 | U12 | **Long-press a history row** (Home, Activity, asset page): 450 ms, cancelled by an 8 px move; sheet with Copy hash, Send again (outgoing), Share receipt, Tronscan; a tap still opens the details | e2e/delight.spec.ts |
+| U13 | **Back everywhere**: every screen shows Telegram's BackButton except the roots (Wallet/Activity/Rewards/More tabs, /passcode-startup, the first-run welcome, the no-wallet chooser); Back returns where the user came from (in-app nav stack in shared/lib/nav-stack.ts, never `history.length`), a synthetic parent on deep links, Home from flow ends, the sheet re-opened when a sheet opened the page. Back on passcode setup/request cancels authenticate() (AuthCancelledError, nothing stored) | e2e/keep/back.spec.ts + unit nav-stack.test.ts, cancel-auth.test.ts |
 
 ## Process
 - Before any rebuild, read this file. After it, run `npm run test:e2e` (including `e2e/keep`) and record a flow video. The judge compares the motion with the previous video.

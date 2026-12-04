@@ -1,5 +1,6 @@
 import { isExternalWallet, isMnemonicWallet, useWallet } from '@/entities/wallet'
 import { api } from '@/kernel/api'
+import { isAuthCancelled } from '@/kernel/auth'
 import { isSignerError } from '@/kernel/signer'
 import { buildUsdtTransfer, EXTERNAL_EXPIRATION_MS, EXTERNAL_FEE_LIMIT_SUN, RELAY_FEE_LIMIT_SUN } from '@/kernel/tron'
 
@@ -117,6 +118,9 @@ export function useExchange() {
       })
     }
     catch (caught) {
+      // Back on the passcode screen: the form is back, nothing was signed or sent.
+      if (!submitted && isAuthCancelled(caught))
+        return
       // A connected wallet whose session ended: reconnect, like Send does.
       if (!submitted && isSignerError(caught) && caught.code === 'WALLET_NOT_CONNECTED' && isExternalWallet(wallet)) {
         toast.error(i18n.t('ownWallet.error.reconnect', { defaultValue: 'Reconnect your wallet to continue.' }))

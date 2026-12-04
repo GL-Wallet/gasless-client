@@ -4,6 +4,7 @@ import { RestoreArchivedSheet, useArchivedWallets, useWalletSetupActions } from 
 import { isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
+import { markWelcomeLeft } from '@/shared/lib/first-run'
 import { EASE_IOS, navigateForward, withPageTransition } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
@@ -33,7 +34,10 @@ export function OnboardingPage() {
   const wallet = useWallet()
   const play = useSplashHandedOver()
   const updateAppSettings = useAppSettingsStore(store => store.updateSettings)
-  const { isBusy, handleCreate, handleImport } = useWalletSetupActions()
+  // Back on the passcode screen returns to this welcome (start() turned it off).
+  const { isBusy, handleCreate, handleImport } = useWalletSetupActions({
+    onCancel: () => updateAppSettings({ isNewest: true }),
+  })
   // Outside Telegram only connected wallets exist (spec 007): connect is the way in.
   const telegram = isTelegramRuntime()
   const connect = () => navigateForward(`${ROUTES.CONNECT_WALLET}?entry=setup`)
@@ -51,6 +55,7 @@ export function OnboardingPage() {
   // renders for a frame and becomes the outgoing snapshot.
   const start = (go: () => void) => {
     hapticImpact('light')
+    markWelcomeLeft()
     withPageTransition(() => {
       go()
       updateAppSettings({ isNewest: false })

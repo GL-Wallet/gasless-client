@@ -3,7 +3,7 @@ import type { StoredCheck } from './store'
 import { getPrivateKeyFromPasscode, useWallet } from '@/entities/wallet'
 import { useTrc20Transfer } from '@/features/wallet-actions/transfer/model/useUsdtTransfer'
 import { api } from '@/kernel/api'
-import { useAuth } from '@/kernel/auth'
+import { ignoreAuthCancel, useAuth } from '@/kernel/auth'
 import { createMnemonicSigner } from '@/kernel/signer'
 import { tronService } from '@/kernel/tron'
 import { ROUTES } from '@/shared/constants/routes'
@@ -124,9 +124,12 @@ export function useCreateCheck() {
     if (!Number.isSafeInteger(amountUnits) || amountUnits <= 0)
       return
     const amount = unitsToApiAmount(amountUnits)
-    // The passcode promise never settles when the user backs out, so the
-    // guard starts after it: from here on money moves, once at a time.
-    const passcode = await authenticate({ redirectTo: ROUTES.CHECKS_NEW })
+    // Back on the passcode screen rejects (AuthCancelledError): stop quietly.
+    // The guard starts after it: from here on money moves, once at a time.
+    const passcode = await authenticate({ redirectTo: ROUTES.CHECKS_NEW }).catch((error: unknown) => {
+      ignoreAuthCancel(error)
+      return null
+    })
     if (!passcode)
       return
     await runExclusive(() => createFunded(amount, amountUnits, passcode))
