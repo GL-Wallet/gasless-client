@@ -64,8 +64,13 @@ function useBottomButton(button: AnyBottomButton, label: string, params: BottomB
   const loading = !!params?.loading
   const shine = !!params?.shine
 
+  // Cooldown only when the label CHANGES on a mounted button (e.g. Send -> Sign), so a tap meant
+  // for the old label can't trigger the new action. The first label on screen open is tappable at once.
+  const prevText = useRef(text)
   useEffect(() => {
-    relabeledAt.current = Date.now()
+    if (prevText.current !== undefined && prevText.current !== text)
+      relabeledAt.current = Date.now()
+    prevText.current = text
   }, [text])
 
   useEffect(() => {
