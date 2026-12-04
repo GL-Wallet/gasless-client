@@ -53,7 +53,7 @@ test('active referrer: rewards first, claim rolls to 0, how it works in a sheet'
   await page.getByTestId('rewards-claim').click()
   await expect(page.getByText('8.3 TRX sent to this wallet')).toBeVisible()
   await expect(page.getByTestId('rewards-claim-amount')).toHaveAttribute('data-value', '0', { timeout: 5000 })
-  await expect(page.getByTestId('rewards-claim')).toContainText('From 5 TRX')
+  await expect(page.getByTestId('rewards-claim')).toContainText('Claim from 5 TRX')
 })
 
 test('All friends: search, filter, and scrolling loads more rows', async ({ page }) => {
@@ -74,6 +74,6 @@ test('All friends: search, filter, and scrolling loads more rows', async ({ page
   await page.getByTestId('friends-search').fill('zzz')
   await expect(page.getByText('No friends found')).toBeVisible()
   await page.getByTestId('friends-reset').click()
-  await page.getByRole('button', { name: 'Inactive' }).click()
+  await page.getByRole('tab', { name: 'Inactive' }).click()
   await expect(page.getByTestId('friend-nudge').first()).toBeVisible()
 })

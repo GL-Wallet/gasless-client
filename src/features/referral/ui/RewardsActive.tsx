@@ -3,7 +3,7 @@ import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { getErrorInfo } from '@/shared/lib/api-error'
 import { celebrate } from '@/shared/lib/celebrate'
 import { SPRING } from '@/shared/lib/motion'
-import { hapticImpact, hapticNotify, openExternalLink, shareURL } from '@/shared/lib/telegram'
+import { hapticImpact, hapticNotify, openExternalLink, setHeaderColor, shareURL } from '@/shared/lib/telegram'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
 import { ErrorState } from '@/shared/ui/error-state'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
@@ -14,11 +14,11 @@ import NumberFlow from '@number-flow/react'
 import { Cell, LargeTitle, Skeleton, Subheadline, Tappable, Text } from '@telegram-apps/telegram-ui'
 import { Check, Copy, Forward, Gift } from 'lucide-react'
 import { m } from 'motion/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { REFERRAL_PERCENT } from '../model/constants'
-import { referralShareUrl } from './RewardsHero'
+import { referralShareUrl, REWARDS_HERO_TOP, TOP_INSET } from './RewardsHero'
 import { useFaqItems } from './RewardsSections'
 
 const TRX_DIGITS = { minimumFractionDigits: 0, maximumFractionDigits: 2 } as const
@@ -51,6 +51,12 @@ export function RewardsClaimCard({ toClaim, minClaim, trxUsd, loading, loadError
   const canClaim = toClaim !== undefined && hasMin && toClaim > 0 && toClaim >= minClaim!
   const trx = (v: number) => new Intl.NumberFormat(i18n.language, TRX_DIGITS).format(v)
 
+  // The band runs up under Telegram's header: paint the header the same colour, restore on leave.
+  useEffect(() => {
+    setHeaderColor(REWARDS_HERO_TOP)
+    return () => setHeaderColor(null)
+  }, [])
+
   if (loadError) {
     return (
       <ErrorPlaceholder
@@ -74,49 +80,61 @@ export function RewardsClaimCard({ toClaim, minClaim, trxUsd, loading, loadError
   const label = canClaim || claiming
     ? t('rewards.claimShort', 'Claim')
     : hasMin && !loading
-      ? t('rewards.claimFrom', { defaultValue: 'From {{min}} TRX', min: trx(minClaim!) })
+      ? t('rewards.claimFrom', { defaultValue: 'Claim from {{min}} TRX', min: trx(minClaim!) })
       : t('rewards.claimShort', 'Claim')
 
   return (
     <section aria-labelledby="rewards-claim-title" className="flex flex-col gap-3">
-      <div className="walt-claim-card relative overflow-hidden rounded-card px-5 pb-5 pt-4" data-testid="rewards-claim-card">
-        <m.span
-          key={popKey}
-          aria-hidden
-          className="pointer-events-none absolute right-3 top-3"
-          initial={popKey ? { scale: 0.6, rotate: -12 } : false}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={SPRING.pop}
-        >
-          <Sticker name={STICKER_FOR.rewardEarned} size={64} loop={popKey ? 'once' : undefined} />
-        </m.span>
-        <Subheadline level="1" Component="h1" id="rewards-claim-title" className="walt-claim-card__hint">
-          {t('rewards.claimAvailable', 'Available to claim')}
-        </Subheadline>
-        {loading
-          ? <Skeleton visible className="mt-1 w-36 overflow-hidden rounded-icon"><span className="walt-amount walt-amount--m">0.0 TRX</span></Skeleton>
-          : (
-              <LargeTitle Component="p" className="walt-amount walt-amount--m walt-claim-card__amount tabular mt-1 flex items-baseline gap-1.5" aria-live="polite" data-testid="rewards-claim-amount" data-value={toClaim}>
-                <NumberFlow value={toClaim ?? 0} locales={i18n.language} format={TRX_DIGITS} />
-                <span className="walt-claim-card__unit">TRX</span>
-              </LargeTitle>
-            )}
-        <Subheadline level="1" Component="p" className="walt-claim-card__hint tabular min-h-5">
-          {claimed !== undefined
-            ? t('rewards.claimedNote', { defaultValue: '{{amount}} TRX sent to this wallet', amount: trx(claimed) })
-            : toClaim !== undefined && trxUsd !== undefined ? `≈ ${formatUsd(toClaim * trxUsd, i18n.language)}` : ''}
-        </Subheadline>
-        <ActionPill
-          tone="white"
-          className="walt-pill--claim mt-4"
-          disabled={!canClaim || loading}
-          loading={claiming}
-          onClick={() => void claim()}
-          data-testid="rewards-claim"
-        >
-          {label}
-        </ActionPill>
-      </div>
+      {/* Owner 2026-12-04: the same full-bleed band as the new-referrer hero (under
+          Telegram's header, fading into the page), with the claim in it. */}
+      <header
+        className="walt-hero walt-hero--referral walt-hero--claim -mx-4"
+        style={{ marginTop: `calc(-1 * ${TOP_INSET})`, paddingTop: `calc(${TOP_INSET} + 16px)` }}
+        data-testid="rewards-claim-card"
+      >
+        <div className="flex flex-col items-center px-6 text-center">
+          <m.span
+            key={popKey}
+            aria-hidden
+            initial={popKey ? { scale: 0.6, rotate: -12 } : false}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={SPRING.pop}
+          >
+            <Sticker name={STICKER_FOR.rewardEarned} size={120} loop={popKey ? 'once' : undefined} />
+          </m.span>
+          <Subheadline level="1" Component="h1" id="rewards-claim-title" className="walt-claim-card__hint mt-4">
+            {t('rewards.claimAvailable', 'Available to claim')}
+          </Subheadline>
+          {loading
+            ? <Skeleton visible className="mt-1 w-40 overflow-hidden rounded-icon"><span className="walt-amount walt-amount--l">0.0 TRX</span></Skeleton>
+            : (
+                <LargeTitle Component="p" className="walt-amount walt-amount--l walt-claim-card__amount tabular mt-1 flex items-baseline justify-center gap-2" aria-live="polite" data-testid="rewards-claim-amount" data-value={toClaim}>
+                  <NumberFlow value={toClaim ?? 0} locales={i18n.language} format={TRX_DIGITS} />
+                  <span className="walt-claim-card__unit">TRX</span>
+                </LargeTitle>
+              )}
+          <Subheadline level="1" Component="p" className="walt-claim-card__hint tabular min-h-5">
+            {claimed !== undefined
+              ? t('rewards.claimedNote', { defaultValue: '{{amount}} TRX sent to this wallet', amount: trx(claimed) })
+              : toClaim !== undefined && trxUsd !== undefined ? `≈ ${formatUsd(toClaim * trxUsd, i18n.language)}` : ''}
+          </Subheadline>
+          <ActionPill
+            tone="white"
+            className="walt-pill--claim mt-6"
+            disabled={!canClaim || loading}
+            loading={claiming}
+            onClick={() => void claim()}
+            data-testid="rewards-claim"
+          >
+            {label}
+          </ActionPill>
+          {!canClaim && !loading && hasMin && claimed === undefined && (
+            <Subheadline level="2" Component="p" className="walt-claim-card__hint mt-2">
+              {t('rewards.claimBelowMin', 'Rewards add up each time your friends send USDT.')}
+            </Subheadline>
+          )}
+        </div>
+      </header>
       {claimError !== undefined && claimError !== null && (
         <ErrorState
           title={t('referral.state.claimErrorTitle', 'Couldn\'t claim the reward')}

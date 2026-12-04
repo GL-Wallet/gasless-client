@@ -11,7 +11,7 @@ import { REFERRAL_PERCENT } from '../model/constants'
 /** The hero's top colour (walt.css --rh-top): Telegram's header matches it while on Rewards. */
 export const REWARDS_HERO_TOP = '#2f6bea'
 
-const TOP_INSET = '(var(--ds-safe-top) + var(--ds-content-safe-top) + 12px)'
+export const TOP_INSET = '(var(--ds-safe-top) + var(--ds-content-safe-top) + 12px)'
 
 /** Invite link for this user: the bot's Mini App link with the user id as start param. */
 export function referralShareUrl(userId: string | undefined) {
