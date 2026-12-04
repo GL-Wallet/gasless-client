@@ -1,6 +1,6 @@
-import type { AnimationProps, HTMLMotionProps } from 'framer-motion'
+import type { HTMLMotionProps, MotionProps } from 'motion/react'
 import { cn } from '@/shared/lib/utils'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 
 import React, { useCallback } from 'react' // Import useCallback
 
@@ -23,7 +23,7 @@ const animationProps = {
       mass: 0.5,
     },
   },
-} as AnimationProps
+} as MotionProps
 
 type ShinyButtonProps = HTMLMotionProps<'button'> & {
   text: string

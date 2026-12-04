@@ -1,4 +1,8 @@
+export { TransactionListDateOptions } from './constants'
+export { fetchTransactionList } from './model/queries'
+export type { Transaction as TransactionItem } from './model/types'
 export { getTronscanLink } from './model/utils'
+export { formatDate, isSentByWallet } from './model/utils'
 export { Transaction } from './ui/Transaction'
 export { TransactionLink } from './ui/TransactionLink'
 export { TransactionList } from './ui/TransactionList'

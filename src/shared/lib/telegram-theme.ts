@@ -7,8 +7,9 @@
  * SDK 3 (@tma.js/sdk-react) replacement for this file:
  *   themeParams.mount(); themeParams.bindCssVars(); await viewport.mount(); viewport.bindCssVars()
  *   isDark = themeParams.isDark()
+ *   platform = retrieveLaunchParams().tgWebAppPlatform
  */
-import { bindThemeParamsCSSVars, useThemeParamsRaw } from '@telegram-apps/sdk-react'
+import { bindThemeParamsCSSVars, retrieveLaunchParams, useThemeParamsRaw } from '@telegram-apps/sdk-react'
 import { useEffect, useState } from 'react'
 
 export type ColorScheme = 'light' | 'dark'
@@ -51,4 +52,15 @@ export function useTelegramColorScheme(): ColorScheme {
   }, [scheme])
 
   return scheme
+}
+
+/** TGUI platform: iOS look on iOS/macOS clients, Material-like "base" elsewhere. */
+export function getTelegramPlatform(): 'ios' | 'base' {
+  try {
+    const { platform } = retrieveLaunchParams()
+    return platform === 'ios' || platform === 'macos' ? 'ios' : 'base'
+  }
+  catch {
+    return /iphone|ipad|mac os/i.test(navigator.userAgent) ? 'ios' : 'base'
+  }
 }

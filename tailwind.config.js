@@ -37,6 +37,19 @@ export const theme = {
       'accent': { DEFAULT: c('--accent'), foreground: c('--accent-foreground') },
       'popover': { DEFAULT: c('--popover'), foreground: c('--popover-foreground') },
       'card': { DEFAULT: c('--card'), foreground: c('--card-foreground') },
+      // TGUI variables (underscored names cannot go in arbitrary values: Tailwind
+      // turns `_` into a space). Use `text-tg-hint`, not `text-[var(--tgui--hint_color)]`.
+      'tg': {
+        'text': c('--tgui--text_color'),
+        'hint': c('--tgui--hint_color'),
+        'subtitle': c('--tgui--subtitle_text_color'),
+        'link': c('--tgui--link_color'),
+        'accent': c('--tgui--button_color'),
+        'destructive': c('--tgui--destructive_text_color'),
+        'secondary-fill': c('--tgui--secondary_fill'),
+        'section': c('--tgui--section_bg_color'),
+        'secondary-bg': c('--tgui--secondary_bg_color'),
+      },
       'ds': {
         'bg': c('--ds-bg'),
         'surface': c('--ds-surface'),
@@ -96,10 +109,14 @@ export const theme = {
       'slide': 'slide var(--speed) ease-in-out infinite alternate',
       'orbit': 'orbit calc(var(--duration)*1s) linear infinite',
       'shimmer': 'shimmer 8s infinite',
+      'shimmer-x': 'shimmer-x 1.4s cubic-bezier(0.32, 0.72, 0, 1) infinite',
       'ripple': 'ripple var(--duration,2s) ease calc(var(--i, 0)*.2s) infinite',
     },
 
     keyframes: {
+      'shimmer-x': {
+        '100%': { transform: 'translateX(100%)' },
+      },
       'accordion-down': {
         from: { height: '0' },
         to: { height: 'var(--radix-accordion-content-height)' },

@@ -1,5 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
 
+/* TGUI first: its single-class rules must lose to Tailwind utilities passed via
+   className, and must beat Tailwind preflight (element selectors), which they do
+   by specificity regardless of order. See spec 005. */
+@import "@telegram-apps/telegram-ui/dist/styles.css";
 @import "./tokens.css";
 
 @tailwind base;
@@ -75,4 +79,49 @@
 
 .light-border {
   @apply border border-neutral-300 dark:border-none;
+}
+
+/* Page transitions (spec 005 motion): View Transitions API, iOS push/pop.
+   html[data-nav] is set by navigateForward/navigateBack in shared/lib/motion.ts.
+   Elements with a view-transition-name (coin icons) morph between pages. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*) {
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  html[data-nav="forward"]::view-transition-old(root) {
+    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-to-left;
+  }
+  html[data-nav="forward"]::view-transition-new(root) {
+    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-from-right;
+  }
+  html[data-nav="back"]::view-transition-old(root) {
+    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-to-right;
+    z-index: 1;
+  }
+  html[data-nav="back"]::view-transition-new(root) {
+    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-from-left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@keyframes vt-slide-from-right {
+  from { transform: translateX(100%); }
+}
+@keyframes vt-slide-to-left {
+  to { transform: translateX(-30%); opacity: 0.6; }
+}
+@keyframes vt-slide-to-right {
+  to { transform: translateX(100%); }
+}
+@keyframes vt-slide-from-left {
+  from { transform: translateX(-30%); opacity: 0.6; }
 }

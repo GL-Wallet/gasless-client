@@ -2,7 +2,10 @@ import { getTronscanLink, TransactionLink } from '@/entities/transaction'
 import { getTransactionLink } from '@/entities/transaction/model/utils'
 
 import { ROUTES } from '@/shared/constants/routes'
+import { celebrate } from '@/shared/lib/celebrate'
+import { haptic } from '@/shared/lib/telegram-haptics'
 import { Button } from '@/shared/ui/button'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'wouter'
 
@@ -11,6 +14,14 @@ export function TransactionResultPage({ txid }: { txid: string }) {
 
   const isPending = txid !== 'no-txid'
   const title = t(`transaction.result.${isPending ? 'submitted' : 'failed'}`)
+
+  // Success moment (spec 005): confetti + success haptic once per result.
+  useEffect(() => {
+    if (isPending)
+      celebrate()
+    else
+      haptic.notify('error')
+  }, [isPending])
 
   const tronscanLink = getTronscanLink(txid)
   const transactionLink = getTransactionLink(txid)

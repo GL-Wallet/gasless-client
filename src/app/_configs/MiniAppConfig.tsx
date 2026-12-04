@@ -3,6 +3,7 @@ import type { PropsWithChildren } from 'react'
 import { useAuth } from '@/kernel/auth'
 
 import { ROUTES } from '@/shared/constants/routes'
+import { navigateBack } from '@/shared/lib/motion'
 import { useTheme } from '@/shared/ui/theme-provider'
 import {
   postEvent,
@@ -71,9 +72,8 @@ export function MiniAppConfig(props: PropsWithChildren) {
   const bb = useBackButton()
 
   useEffect(() => {
-    postEvent('web_app_set_header_color', {
-      color: getColorBasedOnTheme(theme),
-    })
+    // Match the page background (secondary_bg) so the header blends in (spec 005).
+    postEvent('web_app_set_header_color', { color_key: 'secondary_bg_color' })
     postEvent('web_app_set_background_color', {
       color: getColorBasedOnTheme(theme),
     })
@@ -104,11 +104,11 @@ export function MiniAppConfig(props: PropsWithChildren) {
       const path = window.history.state?.path
 
       if (path) {
-        return navigate(path)
+        return navigateBack(() => navigate(path))
       }
 
       if (window.history.length > 1) {
-        window.history.back()
+        navigateBack()
       }
     }
 
