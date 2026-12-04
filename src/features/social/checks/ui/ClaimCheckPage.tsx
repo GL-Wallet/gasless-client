@@ -5,11 +5,12 @@ import { ROUTES } from '@/shared/constants/routes'
 import { getErrorInfo } from '@/shared/lib/api-error'
 import { hapticNotify, scanQrCode, useMainButton } from '@/shared/lib/telegram'
 import { ErrorState } from '@/shared/ui/error-state'
+import { AddressField } from '@/shared/ui/form'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Caption, Cell, Headline, IconButton, Input, Placeholder, Section, Subheadline } from '@telegram-apps/telegram-ui'
-import { Check, ClipboardPaste, ExternalLink, ScanLine, X } from 'lucide-react'
+import { Button, Caption, Cell, Headline, IconButton, Placeholder, Section, Subheadline } from '@telegram-apps/telegram-ui'
+import { Check, ExternalLink, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
@@ -165,35 +166,19 @@ export function ClaimCheckPage() {
             </Section>
           )
         : (
-            <Section footer={t('social.claim.safety', 'Claiming never needs your recovery phrase or passcode. Anyone who asks for them is a scammer.')}>
-              <div className="social-field">
-                <Input
-                  ref={inputRef}
-                  data-testid="claim-input"
-                  aria-label={t('social.claim.inputLabel', 'Check link')}
-                  placeholder={t('social.claim.placeholder', 'Check link')}
-                  value={input}
-                  autoComplete="off"
-                  spellCheck={false}
-                  onChange={e => setInput(e.target.value)}
-                  status={input && !checkAddress ? 'error' : undefined}
-                  after={(
-                    <span className="flex gap-2">
-                      <IconButton mode="plain" size="l" className="!size-11" aria-label={t('social.claim.paste', 'Paste')} onClick={() => void paste()}>
-                        <ClipboardPaste className="size-5" />
-                      </IconButton>
-                      <IconButton mode="plain" size="l" className="!size-11" aria-label={t('social.claim.scan', 'Scan QR code')} onClick={() => void scan()}>
-                        <ScanLine className="size-5" />
-                      </IconButton>
-                    </span>
-                  )}
-                />
-              </div>
-            </Section>
+            <AddressField
+              ref={inputRef}
+              data-testid="claim-input"
+              aria-label={t('social.claim.inputLabel', 'Check link')}
+              placeholder={t('social.claim.placeholder', 'Check link')}
+              value={input}
+              onValueChange={setInput}
+              onPaste={() => void paste()}
+              onScan={() => void scan()}
+              error={input && !checkAddress ? t('social.claim.invalid', 'This is not a Gasless check link. Copy the whole link again.') : undefined}
+              hint={t('social.claim.safety', 'Claiming never needs your recovery phrase or passcode. Anyone who asks for them is a scammer.')}
+            />
           )}
-      {input && !checkAddress && (
-        <Subheadline level="1" Component="p" className="-mt-2 px-4 text-ds-danger" role="alert">{t('social.claim.invalid', 'This is not a Gasless check link. Copy the whole link again.')}</Subheadline>
-      )}
 
       {checkAddress && (
         <section className="flex min-h-[148px] flex-col items-center justify-center gap-1 rounded-hero bg-ds-surface px-5 py-6 text-center" data-testid="claim-preview" aria-live="polite">

@@ -1,6 +1,7 @@
 import { MAX_LABEL, useAddressBookStore } from '@/features/social/model/address-book'
 import { hapticNotify } from '@/shared/lib/telegram'
-import { Button, Cell, Input } from '@telegram-apps/telegram-ui'
+import { TextField } from '@/shared/ui/form'
+import { Button, Cell } from '@telegram-apps/telegram-ui'
 import { BookmarkPlus, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -58,7 +59,7 @@ export function SaveContact({ address, onSaved }: { address: string, onSaved?: (
         void submit()
       }}
     >
-      <Input
+      <TextField
         autoFocus
         className="min-w-0 flex-1"
         value={label}

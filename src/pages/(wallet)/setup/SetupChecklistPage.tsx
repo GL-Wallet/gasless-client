@@ -61,11 +61,11 @@ export function SetupChecklistPage() {
 
       {/* Walt: a sentence-case 15 pt hint header 8 pt over the card; separators
           start at the text (58 pt), not under the icons. The divider class is
-          TGUI 2.1.13's Section divider. */}
+          walt-divider-58 (walt.css). */}
       <Subheadline level="1" Component="h2" className="mt-8 block px-4 pb-2 text-ds-text-secondary">
         {t('setup.checklist.remaining', 'Remaining steps')}
       </Subheadline>
-      <Section className="[&_.tgui-a6d406c4dc060899]:!ml-[58px]">
+      <Section className="walt-divider-58">
         {steps.map(step => (
           <Cell
             key={step.key}

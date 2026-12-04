@@ -2,8 +2,9 @@ import type { PropsWithClassname } from '@/shared/types/react'
 import type { KeyboardEvent } from 'react'
 import { hapticNotify, hapticSelection, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
+import { FieldCircle, FieldPill, TextArea } from '@/shared/ui/form'
 import { StepActions } from '@/shared/ui/step-actions'
-import { Button, Caption, Chip, IconButton, Subheadline, VisuallyHidden } from '@telegram-apps/telegram-ui'
+import { Caption, Chip, Subheadline } from '@telegram-apps/telegram-ui'
 import { CircleCheck, ClipboardPaste, Lock, ScanLine } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -171,56 +172,54 @@ export function WalletImportForm(props: PropsWithClassname<{
       }}
       className={cn('flex grow flex-col gap-3', props.className)}
     >
-      <div className={cn('overflow-hidden rounded-input border bg-ds-surface transition-colors duration-150', status.error ? 'border-ds-destructive' : 'border-transparent focus-within:border-[color-mix(in_srgb,var(--ds-accent)_60%,transparent)]')}>
-        <VisuallyHidden Component="label" htmlFor={`${statusId}-field`}>{t('wallet.setup.import.fieldLabel')}</VisuallyHidden>
-        {/* kit-exception: TGUI Textarea can't host the word counter, Paste and Scan inside its own frame */}
-        <textarea
-          id={`${statusId}-field`}
-          ref={fieldRef}
-          value={value}
-          rows={4}
-          onChange={e => setText(e.target.value)}
-          onPaste={() => setTouched(true)}
-          onFocus={() => {
-            setFocused(true)
-            props.onFocusChange?.(true)
-          }}
-          onBlur={() => {
-            setFocused(false)
-            props.onFocusChange?.(false)
-            if (value.trim())
-              setTouched(true)
-          }}
-          onKeyDown={onKeyDown}
-          placeholder={t('onboarding.import.placeholder', 'Enter or paste 12 words')}
-          aria-invalid={status.error || undefined}
-          aria-describedby={statusId}
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          {...{ enterkeyhint: 'done' }}
-          data-1p-ignore
-          data-lpignore="true"
-          className="block min-h-40 w-full resize-none bg-transparent px-4 pt-4 text-[17px] leading-[26px] text-ds-text caret-ds-accent outline-none placeholder:text-ds-text-secondary"
-        />
-        {/* Counter, Paste and Scan on one 36 pt line, 8 pt apart, centred on each other. */}
-        <div className="flex h-12 items-center justify-between gap-2 px-3 pb-3 pl-4">
+      <TextArea
+        id={`${statusId}-field`}
+        ref={fieldRef}
+        aria-label={t('wallet.setup.import.fieldLabel')}
+        value={value}
+        rows={6}
+        onChange={e => setText(e.target.value)}
+        onPaste={() => setTouched(true)}
+        onFocus={() => {
+          setFocused(true)
+          props.onFocusChange?.(true)
+        }}
+        onBlur={() => {
+          setFocused(false)
+          props.onFocusChange?.(false)
+          if (value.trim())
+            setTouched(true)
+        }}
+        onKeyDown={onKeyDown}
+        placeholder={t('onboarding.import.placeholder', 'Enter or paste 12 words')}
+        error={status.error}
+        aria-describedby={statusId}
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        {...{ enterKeyHint: 'done' }}
+        data-1p-ignore
+        data-lpignore="true"
+        // Counter, Paste and Scan on one 36 pt line inside the field.
+        footer={(
           <Subheadline level="2" className={cn('tabular', count === PHRASE_LENGTH ? 'text-ds-success' : 'text-ds-text-secondary')}>
             {t('onboarding.import.count', { defaultValue: '{{count}} of 12 words', count })}
           </Subheadline>
-          <div className="flex items-center gap-2">
+        )}
+        actions={(
+          <>
             {canPaste && (
-              <Button type="button" mode="bezeled" size="s" className="gl-pill--tinted !h-9 !min-h-9 !rounded-full !px-3.5" before={<ClipboardPaste className="size-4" aria-hidden />} onClick={() => void paste()}>
+              <FieldPill before={<ClipboardPaste className="size-4" aria-hidden />} onClick={() => void paste()}>
                 {t('onboarding.import.paste', 'Paste')}
-              </Button>
+              </FieldPill>
             )}
-            <IconButton type="button" mode="bezeled" size="s" className="gl-pill--tinted !size-9 !min-h-9 !rounded-full" aria-label={t('onboarding.import.scan', 'Scan QR code')} onClick={() => void handleOpenQRScanner()}>
+            <FieldCircle aria-label={t('onboarding.import.scan', 'Scan QR code')} onClick={() => void handleOpenQRScanner()}>
               <ScanLine className="size-[18px]" />
-            </IconButton>
-          </div>
-        </div>
-      </div>
+            </FieldCircle>
+          </>
+        )}
+      />
 
       {/* QuickType-like row: up to five 36 pt chips, 8 pt apart, scrolling sideways. */}
       {suggestions.length > 0 && (

@@ -320,6 +320,8 @@ html.dark .walt-hero--referral { --rh-low: #3f80f2; }
 .tgui-4b78bed6e925088e > :has(.walt-settings-icon) + .tgui-a6d406c4dc060899 {
   margin-left: calc(var(--walt-inset) * 2 + var(--walt-icon));
 }
+/* Section separators that start at the text of 30 pt icon rows (58 pt). */
+.walt-divider-58 .tgui-a6d406c4dc060899 { margin-left: 58px !important; }
 
 /* Switch: the iOS off track (#E9E9EA light / #39393D dark), visible on a white card. */
 .tgui-a1dc55b304d32032 .tgui-3acc6d0262399734:before {
@@ -580,3 +582,42 @@ html.dark .walt-claim-card { --rh-low: #3f80f2; }
 /* Offline status pill: slides up once, like a toast. */
 .ds-offline-pill { animation: ds-offline-in 320ms cubic-bezier(0.32, 0.72, 0, 1) both; }
 @keyframes ds-offline-in { from { opacity: 0; transform: translateY(16px); } }
+
+/* ==== Moved here so hashed TGUI selectors live in ONE theme file (check-kit `no-hashed-tgui`) ==== */
+/* From glass.css (GLASS-AND-LIFE B): */
+/* ---- Radius on the TGUI kit (2.1.13 class names) ---- */
+/* Buttons: every TGUI Button is a pill. */
+.tgui-117e77cd385a9c8d,
+.tgui-117e77cd385a9c8d.tgui-1a16a49d89076ff4,
+.tgui-117e77cd385a9c8d.tgui-13f23a224303ddaa { border-radius: var(--r-pill); }
+/* Chips: pills. Over content they are thin glass (class `glass--thin` at the call site). */
+.tgui-6372c64c79ad2959,
+.tgui-fdfccf8f92c11530 { border-radius: var(--r-pill); }
+/* Snackbar: a glass pill. */
+.tgui-a869502f11f22b6c,
+.tgui-c2ca59c94a46245e .tgui-a869502f11f22b6c { border-radius: var(--r-pill); }
+
+/* Owner: every button is a full pill or a circle. InlineButtons items are pills;
+   IconButton is a circle (TGUI ships 12 pt rectangles for both). */
+.tgui-c5545e0bc6105e48 { border-radius: var(--r-pill) !important; }
+.tgui-dda0e80fdf796ba5 { border-radius: 50% !important; }
+
+/* ---- Typography: TGUI (AppRoot) inherits the app font; big numbers tighten ---- */
+.tgui-6a12827a138e8827 { --tgui--font-family: var(--ds-font) !important; font-family: var(--ds-font); }
+/* LargeTitle (34) and Title 1 (28): -0.02em, like SF Pro Display at that size. */
+.tgui-c6d7432a5c12debe,
+.tgui-2fc52ee93e8068a6 { letter-spacing: -0.02em; }
+
+/* From globals.css: */
+/* Sheet scrim: TGUI's overlay is the page colour at 40 %, which barely separates
+   a sheet from Home in light theme. A neutral dim reads as a modal layer. */
+.tgui-3197096cb603b35a {
+  background: rgb(0 0 0 / 0.5) !important;
+}
+
+/* SegmentedControl: the selected pill uses the section surface, which reads on
+   the fill track in both themes (TGUI's active token is near the track in dark). */
+.tgui-31f461ccfea23ec3 {
+  background: var(--ds-surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}

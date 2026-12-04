@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
+import { AmountInput } from '@/shared/ui/form'
 import { Button, Subheadline } from '@telegram-apps/telegram-ui'
 import { useId } from 'react'
 import { normalizeTypedAmount } from '../../model/amount'
@@ -34,15 +35,10 @@ export function AmountField({ value, onChange, token = 'USDT', label, hint, erro
       {/* kit-exception: screen-reader label for the bare amount input (TGUI Input is a boxed field) */}
       <label htmlFor={id} className="sr-only">{label}</label>
       <div className={cn('walt-amount flex max-w-full items-baseline justify-center gap-2', size)}>
-        {/* kit-exception: Walt's borderless big-number entry; TGUI has no such input */}
-        <input
+        <AmountInput
           id={id}
           data-testid={testId}
-          inputMode="decimal"
-          autoComplete="off"
           autoFocus={autoFocus}
-          enterKeyHint="done"
-          placeholder="0"
           value={value}
           onChange={(e) => {
             const next = normalizeTypedAmount(e.target.value)
@@ -51,7 +47,6 @@ export function AmountField({ value, onChange, token = 'USDT', label, hint, erro
           }}
           aria-invalid={!!error}
           style={{ width: `${length + 0.4}ch` }}
-          className="tabular min-w-[1.4ch] bg-transparent text-right text-ds-text caret-ds-accent outline-none placeholder:text-ds-text-tertiary"
         />
         <span className="walt-amount__unit">{token}</span>
       </div>

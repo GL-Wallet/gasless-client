@@ -21,10 +21,19 @@
  *     (not focus-visible:) together with rounded: list rows go in one InsetSection, selection is a trailing check
  *   - radius-scale-only: rounded-(sm|md|lg|xl|2xl|3xl) or rounded-[Npx]: use rounded-badge/icon/tile/input/
  *     card/hero/sheet/pill (the --r-* scale) or rounded-full
+ * Form rules (docs/design/KIT-AUDIT.md), ERRORS with no kit-exception escape:
+ *   - form-controls-from-kit: a screen renders raw <input>/<textarea>/<select> or imports TGUI
+ *     Input/Textarea/PinInput/Select/Multiselect (or the removed @/shared/ui/input|textarea|select):
+ *     use TextField / TextArea / SearchField / AddressField / AmountInput from @/shared/ui/form
+ *   - no-hashed-tgui: a `.tgui-<hash>` selector in any src/** CSS (or a string in TS) outside
+ *     src/app/_styles/walt.css, the one TGUI theme file. Hashed classes change with every TGUI
+ *     release; style our own stable class names instead.
+ * Strict on new files: a screen file not listed in scripts/check-kit-baseline.txt (the files that
+ * existed when the rules landed) gets the glass warnings as errors.
  * A real exception needs a comment on the line above: `// kit-exception: <reason>` (JSX: {/* kit-exception: <reason> *\/}).
  * Exempt: src/shared/** (the kit wrappers live there), src/dev/**, illustrations, tests, stories.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, relative, resolve, sep } from 'node:path'
 import process from 'node:process'
@@ -42,14 +51,19 @@ const STRICT = process.argv.includes('--strict')
 const OVERLAY_OK = /(^|\/)src\/(shared\/ui\/(sheet|walt)|widgets\/tab-bar)\//
 const LEGACY_SHEET = /^(@\/shared\/ui\/(drawer|dialog|alert-dialog|card|button)|vaul|@xelene\/vaul-with-scroll-fix)$/
 const BAD_RADIUS = /(^|:)!?rounded(-[tblr]{1,2})?-(sm|md|lg|xl|2xl|3xl|\[\d+(\.\d+)?px\])$/
+const FORM_TAGS = new Set(['input', 'textarea', 'select'])
+const TGUI_FORM = new Set(['Input', 'Textarea', 'PinInput', 'Select', 'Multiselect'])
+const LEGACY_FORM = /^@\/shared\/ui\/(input|textarea|select|input-otp)$/
+const THEME_FILE = 'src/app/_styles/walt.css'
+const HASHED = /\.?tgui-[0-9a-f]{12,}/
 const OTHER_KITS = /^(@mui\/|antd|@chakra-ui\/|@radix-ui\/|@headlessui\/|@mantine\/|@base-ui|@nextui|daisyui|@shadcn)/
 
-function walk(dir, out) {
+function walk(dir, out, ext = ['.tsx']) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)
     if (name === 'node_modules') continue
-    if (statSync(p).isDirectory()) walk(p, out)
-    else if (p.endsWith('.tsx')) out.push(p)
+    if (statSync(p).isDirectory()) walk(p, out, ext)
+    else if (ext.some(e => p.endsWith(e))) out.push(p)
   }
   return out
 }
@@ -59,9 +73,18 @@ const files = (args.length ? args.map(f => resolve(f)) : walk(join(root, 'src'),
   .map(f => relative(root, f).split(sep).join('/'))
   .filter(f => f.endsWith('.tsx') && SCREEN.test(f) && !EXEMPT.test(f))
 
+const baselinePath = join(root, 'scripts/check-kit-baseline.txt')
+const baseline = new Set(existsSync(baselinePath) ? readFileSync(baselinePath, 'utf8').split('\n').map(l => l.trim()).filter(Boolean) : [])
+if (process.argv.includes('--write-baseline')) {
+  writeFileSync(baselinePath, `${files.join('\n')}\n`)
+  console.log(`check-kit: baseline written (${files.length} screen files)`)
+  process.exit(0)
+}
+
 const violations = []
 const warnings = []
 for (const file of files) {
+  const isNew = baseline.size > 0 && !baseline.has(file)
   const text = readFileSync(join(root, file), 'utf8')
   const lines = text.split('\n')
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
@@ -77,7 +100,13 @@ for (const file of files) {
   const warn = (node, rule, detail) => {
     if (excepted(node)) return
     const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1
-    warnings.push(`${file}:${line}  ${rule}  ${detail}`)
+    if (isNew) violations.push(`${file}:${line}  ${rule}  ${detail} (new file: strict)`)
+    else warnings.push(`${file}:${line}  ${rule}  ${detail}`)
+  }
+  // No kit-exception escape: every form control comes from @/shared/ui/form.
+  const hard = (node, rule, detail) => {
+    const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1
+    violations.push(`${file}:${line}  ${rule}  ${detail}`)
   }
   const checkClassString = (node, value) => {
     for (const cls of value.split(/\s+/).filter(Boolean)) {
@@ -111,12 +140,22 @@ for (const file of files) {
       if (LEGACY_SHEET.test(from))
         warn(node, 'no-legacy-sheet', `import "${from}": use FloatingSheet (@/shared/ui/floating-sheet), TGUI Button or walt/*`)
       const named = node.importClause?.namedBindings
+      if (LEGACY_FORM.test(from))
+        hard(node, 'form-controls-from-kit', `import "${from}": use TextField / TextArea / SearchField / AddressField from @/shared/ui/form`)
+      if (from === '@telegram-apps/telegram-ui' && named && ts.isNamedImports(named)) {
+        for (const e of named.elements) {
+          const imported = (e.propertyName ?? e.name).text
+          if (TGUI_FORM.has(imported))
+            hard(e, 'form-controls-from-kit', `TGUI ${imported}: use TextField / TextArea / SearchField / AddressField from @/shared/ui/form`)
+        }
+      }
       if (from === '@telegram-apps/telegram-ui' && named && ts.isNamedImports(named) && named.elements.some(e => e.name.text === 'Modal'))
         warn(node, 'no-legacy-sheet', 'TGUI Modal: use FloatingSheet (@/shared/ui/floating-sheet)')
     }
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const tag = node.tagName.getText(sf)
-      if (BANNED_TAGS.has(tag)) report(node, 'raw-tag', `<${tag}>: use the TGUI component (Button/Input/Typography/List/Cell...)`)
+      if (FORM_TAGS.has(tag)) hard(node, 'form-controls-from-kit', `<${tag}>: use TextField / TextArea / SearchField / AddressField / AmountInput from @/shared/ui/form`)
+      else if (BANNED_TAGS.has(tag)) report(node, 'raw-tag', `<${tag}>: use the TGUI component (Button/Input/Typography/List/Cell...)`)
       for (const attr of node.attributes.properties) {
         if (!ts.isJsxAttribute(attr) || !attr.initializer) continue
         const name = attr.name.getText(sf)
@@ -145,6 +184,17 @@ for (const file of files) {
     ts.forEachChild(node, visit)
   }
   visit(sf)
+}
+
+// no-hashed-tgui: every CSS file and TS/TSX string under src, except the theme file.
+const hashedScope = args.length ? args.map(f => resolve(f)).filter(f => /\.(css|tsx?)$/.test(f)) : walk(join(root, 'src'), [], ['.css', '.ts', '.tsx'])
+for (const f of hashedScope.map(f => relative(root, f).split(sep).join('/'))) {
+  if (!f.startsWith('src/') || f === THEME_FILE || /\.(test|spec)\.tsx?$/.test(f)) continue
+  readFileSync(join(root, f), 'utf8').split('\n').forEach((l, i) => {
+    const code = f.endsWith('.css') ? l.replace(/\/\*.*?\*\//g, '') : l
+    if (f.endsWith('.css') && /^\s*\*/.test(l)) return
+    if (HASHED.test(code)) violations.push(`${f}:${i + 1}  no-hashed-tgui  "${code.match(HASHED)[0]}": hashed TGUI classes only in ${THEME_FILE}; style a stable class name`)
+  })
 }
 
 if (warnings.length) {

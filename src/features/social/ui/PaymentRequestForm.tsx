@@ -5,9 +5,10 @@ import { getErrorInfo } from '@/shared/lib/api-error'
 import { SPRING } from '@/shared/lib/motion'
 import { getTelegramUser, hapticNotify, hapticSelection, shareWithFallback, useMainButton } from '@/shared/lib/telegram'
 import { ErrorState } from '@/shared/ui/error-state'
+import { TextField } from '@/shared/ui/form'
 import { ActionPill, ActionRound, AmountDisplay, HeroBlock } from '@/shared/ui/walt'
 import { useMutation } from '@tanstack/react-query'
-import { Button, Input, Section, Subheadline } from '@telegram-apps/telegram-ui'
+import { Button, Subheadline } from '@telegram-apps/telegram-ui'
 import { Check, Copy, QrCode } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
@@ -99,19 +100,16 @@ function RequestAmount({ onCreated }: { onCreated: (r: CreatedPaymentRequest) =>
         hint={t('social.request.toWallet', { defaultValue: 'Paid to {{name}}', name: wallet.name })}
         presets={['5', '10', '25', '50'].map(v => ({ label: v, value: v }))}
       />
-      <Section footer={t('social.request.noteFooter', 'The payer sees the note. Do not add passwords or private details.')}>
-        <div className="social-field">
-          <Input
-            data-testid="request-note"
-            aria-label={t('social.request.noteLabel', 'Note')}
-            placeholder={t('social.request.notePlaceholder', 'What is it for? (optional)')}
-            value={note}
-            maxLength={NOTE_MAX}
-            onChange={e => setNote(e.target.value)}
-            after={note.length > NOTE_MAX - 30 ? <span className="tabular text-footnote text-ds-text-secondary">{NOTE_MAX - note.length}</span> : undefined}
-          />
-        </div>
-      </Section>
+      <TextField
+        data-testid="request-note"
+        aria-label={t('social.request.noteLabel', 'Note')}
+        placeholder={t('social.request.notePlaceholder', 'What is it for? (optional)')}
+        value={note}
+        maxLength={NOTE_MAX}
+        counter
+        onChange={e => setNote(e.target.value)}
+        helper={t('social.request.noteFooter', 'The payer sees the note. Do not add passwords or private details.')}
+      />
       {create.isError && (
         <ErrorState
           title={t('social.request.createFailed', 'Could not create the request')}
