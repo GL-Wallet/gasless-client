@@ -2,10 +2,11 @@
  * /__visual: dev-only sticker gallery for docs/specs/011-visual-direction.md.
  *
  * Owner decision 2026-12-04: illustrations are Telegram animated emoji
- * (self-hosted copies, see docs/design/ASSETS.md). Each sticker sits alone on
- * the plain Telegram background, centred, 120 pt (160 pt on hero moments), in the image slot of a TGUI Placeholder, and
- * plays once then loops gently. Screens are not wired yet: the owner approves
- * the set first.
+ * (self-hosted copies, see docs/design/ASSETS.md). One section per moment in
+ * STICKER_FOR (docs/design/STICKERS.md). Each sticker sits alone on the plain
+ * Telegram background, centred, 120 pt (160 pt on hero moments), in the image
+ * slot of a TGUI Placeholder, and plays once then loops gently. Screens are not
+ * wired yet: the owner approves the set first.
  *
  * Mounted by App.tsx only when import.meta.env.DEV, outside the startup loaders,
  * so production builds drop it.
@@ -17,22 +18,13 @@ import { ThemeProvider, useTheme } from '@/shared/ui/theme-provider'
 import { AppRoot, Placeholder } from '@telegram-apps/telegram-ui'
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 
-const MOMENTS: { moment: keyof typeof STICKER_FOR, label: string, hero?: boolean }[] = [
-  { moment: 'welcome', label: 'Welcome', hero: true },
-  { moment: 'passcodeIntro', label: 'Passcode intro' },
-  { moment: 'passcode', label: 'Passcode' },
-  { moment: 'faceId', label: 'Face ID' },
-  { moment: 'addToHome', label: 'Add to Home Screen', hero: true },
-  { moment: 'success', label: 'Success' },
-  { moment: 'sent', label: 'Sent' },
-  { moment: 'error', label: 'Error (load or network only)' },
-  { moment: 'empty', label: 'Empty' },
-  { moment: 'connect', label: 'Connect a wallet' },
-  { moment: 'rewards', label: 'Rewards' },
-  { moment: 'payroll', label: 'Payroll' },
-  { moment: 'request', label: 'Request' },
-  { moment: 'giftLink', label: 'Gift / check link' },
-]
+type Moment = keyof typeof STICKER_FOR
+
+/** Every moment in STICKER_FOR, in registry order (grouped by flow). */
+const MOMENTS = Object.keys(STICKER_FOR) as Moment[]
+
+/** Hero moments get the 160 pt size. */
+const HERO = new Set<Moment>(['welcome', 'addToHome', 'walletReady'])
 
 export function VisualShowcasePage() {
   return (
@@ -51,11 +43,12 @@ function Gallery() {
   return (
     <AppRoot appearance={theme} platform={getTguiPlatform()} className="flex min-w-0 flex-1 flex-col">
       <div className="mx-auto flex w-full max-w-[440px] flex-col gap-2 bg-ds-plain-bg pb-10">
-        {MOMENTS.map(({ moment, label, hero }) => {
+        {MOMENTS.map((moment) => {
           const name: StickerName = STICKER_FOR[moment]
+          const hero = HERO.has(moment)
           return (
             <section key={moment} data-shot={moment}>
-              <Placeholder header={label} description={`${name}, ${hero ? STICKER_SIZE.hero : STICKER_SIZE.default} pt`}>
+              <Placeholder header={moment} description={`${name}, ${hero ? STICKER_SIZE.hero : STICKER_SIZE.default} pt`}>
                 <Sticker name={name} size={hero ? STICKER_SIZE.hero : STICKER_SIZE.default} />
               </Placeholder>
             </section>

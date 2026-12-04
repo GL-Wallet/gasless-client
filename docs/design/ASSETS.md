@@ -37,42 +37,54 @@ Telegram Mini App by owner decision (2026-12-04).**
   featured-app listing can object to reused Telegram artwork; the files must not be used
   outside the Mini App (web `/send`, `/pay`, landing pages, store screenshots, ads).
 - Exit plan: screens pick stickers by moment (`STICKER_FOR`), so a takedown means replacing
-  the 14 stickers and `sticker-registry.ts` only. The previous MIT set (Microsoft Fluent Emoji
+  the 23 stickers and `sticker-registry.ts` only. The previous MIT set (Microsoft Fluent Emoji
   Animated) is in git history on `proto/visual` (`668dbd0`) as the fallback.
 - No credit line in the UI is needed for licence reasons. The dev gallery shows
   "Stickers: Telegram animated emoji (artwork © Telegram)."
 
 ## Stickers (`public/stickers/tg/`)
 
-Import `Sticker` and `STICKER_FOR` from `@/shared/ui/illustrations`; screens pick by moment
-(`<Sticker name={STICKER_FOR.passcode} />`), so a file can change without touching screens.
-Every file is `<name>.webp` (animation) plus `<name>.poster.webp` (first frame, still).
-All sources are 512 px, about 15 fps (66 ms frames); 27-45 frames.
+Import `Sticker` and `STICKER_FOR` from `@/shared/ui/illustrations`. Screens pick by moment
+(`<Sticker name={STICKER_FOR.sent} />`), so a file can change without touching screens.
+Which moment uses which sticker, and why: [STICKERS.md](STICKERS.md).
+Every file is `<name>.webp` (the animation) plus `<name>.poster.webp` (the first frame, still).
+All sources are 512 px and play at about 15 fps (65-66 ms frames, some held longer), with 27-45 frames.
+All files are 240 px. Hero moments (160 pt) show them scaled up 1.33x on 2x screens.
 
-| Moment | Name | Emoji | Asked for | Source file (CDN) | Size | Animation + first frame (bytes) | One play (ms) |
-|---|---|---|---|---|---|---|---|
-| Welcome (hero, 160 pt) | `money-with-wings` | U+1F4B8 💸 | 💸 or 🚀 | `1f4b8.webp` | 320 px | 284,916 + 9,586 | 2970 |
-| Passcode intro | `locked-with-key` | U+1F510 🔐 | 🔐 | `1f510.webp` | 240 px | 205,780 + 7,124 | 2970 |
-| Passcode | `see-no-evil` | U+1F648 🙈 | 🙈 | `1f648.webp` | 240 px | 249,888 + 8,408 | 2970 |
-| Face ID | `sunglasses` | U+1F60E 😎 | 😎 or 🔑 | `1f60e.webp` | 240 px | 247,302 + 7,608 | 2970 |
-| Add to Home Screen (hero, 160 pt) | `mobile-arrow` | U+1F4F2 📲 | 📲 | `1f4f2.webp` | 320 px | 209,902 + 7,358 | 2970 |
-| Success | `party-popper` | U+1F389 🎉 | 🎉 | `1f389.webp` | 240 px | 247,252 + 7,420 | 2970 |
-| Sent | `check-mark` | U+2705 ✅ | ✅ | `2705.webp` | 240 px | 90,442 + 4,438 | 2970 |
-| Error (load or network only) | `thinking-face` | U+1F914 🤔 | 🤔 | `1f914.webp` | 240 px | 227,326 + 7,432 | 2970 |
-| Empty | `inbox-tray` | U+1F4E5 📥 | 📭 (not available) | `1f4e5.webp` | 240 px | 152,260 + 4,806 | 2970 |
-| Connect a wallet | `handshake` | U+1F91D 🤝 | 🔗 (not available) | `1f91d.webp` | 240 px | 187,648 + 6,306 | 2970 |
-| Rewards | `trophy` | U+1F3C6 🏆 | 🎁 (not available) | `1f3c6.webp` | 240 px | 215,744 + 8,744 | 2970 |
-| Payroll | `briefcase` | U+1F4BC 💼 | 💼 | `1f4bc.webp` | 240 px | 162,502 + 4,916 | 2970 |
-| Request | `palm-up` | U+1FAF4 🫴 | 🫴 | `1faf4.webp` | 240 px | 80,454 + 5,168 | 1885 |
-| Gift / check link | `love-letter` | U+1F48C 💌 | 💌 or 🧧 (🧧 not available) | `1f48c.webp` | 240 px | 59,566 + 2,772 | 2970 |
+| Name | Emoji | Source file (CDN) | Used by | Animation + first frame (bytes) | One play (ms) |
+|---|---|---|---|---|---|
+| `money-with-wings` | U+1F4B8 💸 Money With Wings | `1f4b8.webp` | `sendAmount`, `sending` | 241,620 + 6,920 | 2970 |
+| `key` | U+1F511 🔑 Key | `1f511.webp` | `createOrImport`, `import` | 171,812 + 7,370 | 2600 |
+| `locked-with-key` | U+1F510 🔐 Closed Lock With Key | `1f510.webp` | `passcodeIntro`, `faceId`, `securityTip` | 205,780 + 7,124 | 2970 |
+| `see-no-evil` | U+1F648 🙈 See-No-Evil Monkey | `1f648.webp` | `passcode` | 249,888 + 8,408 | 2970 |
+| `thinking-face` | U+1F914 🤔 Thinking Face | `1f914.webp` | `passcodeWrong`, `networkError`, `genericError` | 227,326 + 7,432 | 2970 |
+| `shushing-face` | U+1F92B 🤫 Face With Finger Covering Closed Lips | `1f92b.webp` | `seedIntro`, `seedReveal` | 235,286 + 7,310 | 2970 |
+| `check-mark` | U+2705 ✅ White Heavy Check Mark | `2705.webp` | `seedCheckSuccess`, `sent`, `exchangeDone`, `payrollDone`, `requestPaid`, `walletConnected` | 90,442 + 4,438 | 2970 |
+| `mobile-arrow` | U+1F4F2 📲 Mobile Phone With Rightwards Arrow At Left | `1f4f2.webp` | `addToHome` | 170,924 + 5,894 | 2970 |
+| `party-popper` | U+1F389 🎉 Party Popper | `1f389.webp` | `walletReady`, `rewardEarned`, `checkClaimed` | 247,252 + 7,420 | 2970 |
+| `confused-face` | U+1F615 😕 Confused Face | `1f615.webp` | `insufficientFunds`, `sendFailed` | 193,656 + 6,288 | 2970 |
+| `high-voltage` | U+26A1 ⚡ High Voltage Sign | `26a1.webp` | `noTrxFee` | 216,834 + 5,286 | 2970 |
+| `hourglass` | U+23F3 ⏳ Hourglass With Flowing Sand | `23f3.webp` | `outcomeUnknown`, `exchangeInProgress` | 186,310 + 9,726 | 2970 |
+| `eyes` | U+1F440 👀 Eyes | `1f440.webp` | `depositWaiting` | 190,644 + 7,344 | 2970 |
+| `money-bag` | U+1F4B0 💰 Money Bag | `1f4b0.webp` | `depositReceived` | 238,682 + 6,384 | 2970 |
+| `inbox-tray` | U+1F4E5 📥 Inbox Tray | `1f4e5.webp` | `checkExpired`, `notificationsOptIn` | 152,260 + 4,806 | 2970 |
+| `love-letter` | U+1F48C 💌 Love Letter | `1f48c.webp` | `inviteFriends`, `checkCreate` | 59,566 + 2,772 | 2970 |
+| `briefcase` | U+1F4BC 💼 Briefcase | `1f4bc.webp` | `payrollIntro` | 162,502 + 4,916 | 2970 |
+| `handshake` | U+1F91D 🤝 Handshake | `1f91d.webp` | `connectWallet` | 187,648 + 6,306 | 2970 |
+| `sleeping-face` | U+1F634 😴 Sleeping Face | `1f634.webp` | `offline` | 213,314 + 7,486 | 2970 |
+| `toolbox` | U+1F9F0 🧰 Toolbox | `1f9f0.webp` | `maintenance` | 188,730 + 3,944 | 2970 |
+| `rocket` | U+1F680 🚀 Rocket | `1f680.webp` | `welcome` | 228,472 + 6,966 | 2970 |
+| `incoming-envelope` | U+1F4E8 📨 Incoming Envelope | `1f4e8.webp` | `requestCreate`, `requestReceived` | 143,722 + 6,360 | 2860 |
+| `seedling` | U+1F331 🌱 Seedling | `1f331.webp` | `activityEmpty` | 89,952 + 6,506 | 1980 |
 
-Totals: animations 2,620,982 bytes, first frames 92,086 bytes. Each animation is fetched
-only when its sticker is on screen, once per session. One file is over the 250 KB aim:
-`money-with-wings` (hero, 320 px, already at quality 38); `see-no-evil` (249,888) is at the limit.
+Totals: animations 4,292,622 bytes, first frames 147,406 bytes. Every animation is under
+250 KB and every first frame is under 10 KB. Each animation is fetched only when its
+sticker is on screen, and only once per session.
 
 Checked and not on the CDN (HTTP 404): 📭 1f4ed, 📪 1f4ea, 📬 1f4ec, 🔗 1f517, 🎁 1f381,
-🧧 1f9e7, 📦 1f4e6 (also as `-fe0f`). 🎟 exists only as `1f39f-fe0f.webp`. Downloaded as alternatives, not used: 🚀 1f680, 🔑 1f511,
-👀 1f440, 💰 1f4b0, 🎈 1f388, 🙏 1f64f.
+🧧 1f9e7, 📦 1f4e6 (also as `-fe0f`), 🔔, 🛡 and ⛽ (not in the catalog). 🎟 exists only
+as `1f39f-fe0f.webp`. The other candidates and alternates are listed in STICKERS.md. They
+were downloaded for review only and are not in the repo.
 
 Conversion (Pillow 11 with libwebp), reproducible:
 
@@ -85,9 +97,9 @@ frames[0].save('see-no-evil.webp', save_all=True, append_images=frames[1:], dura
 frames[0].save('see-no-evil.poster.webp', quality=82, alpha_quality=80, method=6)
 ```
 
-- `S` = 240 (320 for hero). `Q`/`A` = 70/40 for 240 px; `money-with-wings` 38/25,
-  `mobile-arrow` 62/35, `party-popper` 52/30. Lossy alpha keeps the files small.
-- First frames of `money-with-wings` and `party-popper` use quality 65/60 to stay under 10 KB.
+- `S` = 240. `Q`/`A` = 70/40, except `money-with-wings` 55/30, `party-popper` 52/30,
+  `money-bag` 60/35 and `rocket` 42/25. Lossy alpha keeps the files small.
+- The first frames of `money-with-wings`, `party-popper` and `rocket` use quality 65/60 to stay under 10 KB.
 - After a re-encode, update `ms` (sum of frame durations) in `sticker-registry.ts`.
 
 ## Libraries
