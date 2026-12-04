@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex" />
+  <title>Gasless check</title>
+  <!--
+    Landing page for Gasless check links: /claim.html#k=<key>&app=<t.me link>.
+    The key lives in the URL fragment, which browsers never send to a server.
+    This page loads no scripts from other origins and makes no network requests.
+    See docs/specs/003-social-payments.md.
+  -->
+  <style>
+    :root { color-scheme: light dark; font-family: -apple-system, system-ui, sans-serif; }
+    body { margin: 0; padding: 24px; max-width: 480px; margin-inline: auto; line-height: 1.45; }
+    h1 { font-size: 22px; margin: 8px 0 4px; }
+    .warn { border: 1px solid #d97706; background: rgba(217,119,6,.1); border-radius: 10px; padding: 12px; font-size: 14px; }
+    ol { padding-left: 20px; }
+    button, a.btn { display: block; width: 100%; box-sizing: border-box; padding: 14px; margin-top: 12px; border-radius: 10px; border: 0;
+      font-size: 16px; text-align: center; text-decoration: none; cursor: pointer; background: #2ea6ff; color: #fff; }
+    button.secondary { background: transparent; color: inherit; border: 1px solid #8e8e93; }
+    .err { color: #dc2626; }
+  </style>
+</head>
+<body>
+  <h1>You received a Gasless check</h1>
+  <p id="intro">Someone sent you USDT as a link. Claim it into your own Gasless wallet in Telegram. You need no TRX.</p>
+  <div id="ok">
+    <ol>
+      <li>Tap <b>Copy check link</b>.</li>
+      <li>Tap <b>Open Gasless</b> and create or unlock your wallet.</li>
+      <li>On the <b>Claim a check</b> screen, paste the link and tap <b>Claim</b>.</li>
+    </ol>
+    <button id="copy">Copy check link</button>
+    <a id="open" class="btn" href="#" style="display:none">Open Gasless</a>
+    <p class="warn">This link is money. Whoever claims it first gets it. Do not forward it, and do not paste it on any website.
+      Gasless will never ask you to “verify” or “unlock” a check on a website.</p>
+  </div>
+  <p id="bad" class="err" style="display:none">This check link is incomplete. Ask the sender to copy it again.</p>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.hash.slice(1));
+      var key = params.get('k');
+      var app = params.get('app');
+      if (!key || !/^[0-9a-fA-F]{64}$/.test(key)) {
+        document.getElementById('ok').style.display = 'none';
+        document.getElementById('bad').style.display = 'block';
+        return;
+      }
+      var open = document.getElementById('open');
+      if (app && /^https:\/\/t\.me\/[A-Za-z0-9_]+\/[A-Za-z0-9_]+$/.test(app)) {
+        open.href = app + '?startapp=claim';
+        open.style.display = 'block';
+      }
+      document.getElementById('copy').addEventListener('click', function () {
+        var btn = this;
+        navigator.clipboard.writeText(location.href).then(function () {
+          btn.textContent = 'Copied';
+          btn.className = 'secondary';
+        }, function () {
+          window.prompt('Copy this link', location.href);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

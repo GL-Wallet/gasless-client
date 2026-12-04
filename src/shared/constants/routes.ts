@@ -37,6 +37,11 @@ export enum ROUTES {
   UPDATE_BATCH = '/update-batch',
   UPDATE_BATCH_PARAMS = '/update-batch/:id',
   PREPARE_BATCH = '/prepare-batch',
+
+  // Social payments prototype (feature-flagged)
+  PAYMENT_REQUEST = '/request',
+  CHECKS = '/checks',
+  CLAIM_CHECK = '/claim',
 }
 
 export type ReceiveSource = 'home' | 'empty_state' | 'asset'

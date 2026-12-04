@@ -37,5 +37,6 @@ How we know it works: tests, manual steps, metric to watch.
 |---|---|---|---|
 | 001 | [Browser and tunnel dev mode](001-browser-dev-mode.md) | in progress | DX |
 | 002 | [Sprint 1: trust and first success](002-sprint1-trust-and-first-success.md) | in progress | C1, C7, B1, S3–S5, D, E2 |
+| 003 | [Social payments: requests, receipts, address book, @username, checks](003-social-payments.md) | draft | growth |
 | 004 | [Telegram SDK upgrade and native Mini App UX](004-sdk-v3-native.md) | in progress | platform 4, 5, 6; DX |
 | 006 | [Test in real Telegram during development](006-real-telegram-dev.md) | in progress | DX |

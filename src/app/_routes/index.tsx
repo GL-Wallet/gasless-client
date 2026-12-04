@@ -11,6 +11,9 @@ import { PasscodeUpdatePage } from '@/pages/(app)/(passcode)/PasscodeUpdatePage'
 import { ReferralPage } from '@/pages/(app)/(referral)/ReferralPage'
 import { AppSettingsPage } from '@/pages/(app)/(settings)/AppSettingsPage'
 import { HomePage } from '@/pages/(app)/HomePage'
+import { ChecksPage } from '@/pages/(social)/ChecksPage'
+import { ClaimCheckPage } from '@/pages/(social)/ClaimCheckPage'
+import { PaymentRequestPage } from '@/pages/(social)/PaymentRequestPage'
 import { BackupMnemonic } from '@/pages/(wallet)/(backup)/BackupMnemonic'
 import { BackupPrivateKey } from '@/pages/(wallet)/(backup)/BackupPrivateKey'
 import { TransactionInProgress } from '@/pages/(wallet)/(transaction)/TransactionInProgress'
@@ -29,6 +32,7 @@ import { BatchBySlugPage } from '@/pages/Batch/BatchBySlugPage'
 import { BatchPage } from '@/pages/Batch/BatchPage'
 import { CreateBatchPage } from '@/pages/Batch/CreateBatchPage'
 import { PrepareBatchPage } from '@/pages/Batch/PrepareBatchPage'
+import { FLAGS } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { PageLoader } from '@/shared/ui/page-loader'
 import { lazy, Suspense } from 'react'
@@ -163,6 +167,26 @@ export function Routes() {
         <Route path={ROUTES.PREPARE_BATCH} component={PrepareBatchPage} />
         <Route path={ROUTES.CREATE_BATCH} component={CreateBatchPage} />
         <Route path={ROUTES.UPDATE_BATCH_PARAMS} component={CreateBatchPage} />
+
+        {/* Social payments prototype (feature flags, docs/specs/003) */}
+        {FLAGS.paymentRequests && (
+          <Route
+            path={ROUTES.PAYMENT_REQUEST}
+            component={withWallet(PaymentRequestPage, ROUTES.WALLET_SETUP)}
+          />
+        )}
+        {FLAGS.checks && (
+          <Route
+            path={ROUTES.CHECKS}
+            component={withWallet(ChecksPage, ROUTES.WALLET_SETUP)}
+          />
+        )}
+        {FLAGS.checks && (
+          <Route
+            path={ROUTES.CLAIM_CHECK}
+            component={withWallet(ClaimCheckPage, ROUTES.WALLET_SETUP)}
+          />
+        )}
       </Suspense>
     </Switch>
   )

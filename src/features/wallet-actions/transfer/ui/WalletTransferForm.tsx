@@ -6,9 +6,18 @@ import type { UseFormReturn } from 'react-hook-form'
 import type { FeeRange } from '../model/useFeeRange'
 import type { TransferOutcome } from '../model/useUsdtTransfer'
 import { useWallet } from '@/entities/wallet'
+import { useAddressBookStore } from '@/features/social/model/address-book'
+import { parseUsername } from '@/features/social/model/format'
+import { rememberSentTransfer } from '@/features/social/model/sent-transfers'
+import { useTransferDraftStore } from '@/features/social/model/transfer-draft'
+import { RecipientChips } from '@/features/social/ui/RecipientChips'
+import { RequestBanner } from '@/features/social/ui/RequestBanner'
+import { SaveContactInline } from '@/features/social/ui/SaveContactInline'
+import { UsernameResolver } from '@/features/social/ui/UsernameResolver'
 import { api } from '@/kernel/api'
 import { useAuth } from '@/kernel/auth'
 import { isAccountActivated } from '@/kernel/tron'
+import { FLAGS } from '@/shared/config/flags'
 
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
@@ -125,14 +134,27 @@ export function WalletTransferForm(props: Props) {
   const wallet = useWallet()
   const alert = useAlert()
 
+  // Prefill from a payment request / contact (social payments prototype).
+  // Read once, cleared in an effect (StrictMode-safe).
+  const [draft] = useState(() => useTransferDraftStore.getState().draft)
+  const [resolvedUsername, setResolvedUsername] = useState<{ username: string, address: string } | null>(null)
+  const touchContact = useAddressBookStore(store => store.touch)
+
   const form = useForm<FormFields>({
     resolver: zodResolver(formSchema),
     mode: 'onChange',
     defaultValues: {
-      address: props.initialAddress ?? '',
-      amount: '' as unknown as number,
+      address: draft?.address ?? props.initialAddress ?? '',
+      amount: (draft?.amount ?? '') as unknown as number,
     },
   })
+
+  useEffect(() => {
+    if (!draft)
+      return
+    useTransferDraftStore.getState().setDraft(null)
+    form.trigger()
+  }, [draft, form])
 
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false)
   const [isSigning, setIsSigning] = useState<boolean>(false)
@@ -141,6 +163,17 @@ export function WalletTransferForm(props: Props) {
   const [formValues, setFormValues] = useState<FormFields>()
   const address = form.watch('address')
   const amount = form.watch('amount')
+  const typedUsername = FLAGS.sendToUsername ? parseUsername(address) : null
+
+  const handleUsernameResolved = useCallback((resolved: string, username: string) => {
+    setResolvedUsername({ username, address: resolved })
+    form.setValue('address', resolved, { shouldValidate: true })
+  }, [form])
+
+  const pickRecipient = useCallback((picked: string, username?: string) => {
+    setResolvedUsername(username ? { username, address: picked } : null)
+    form.setValue('address', picked, { shouldValidate: true })
+  }, [form])
 
   // validateTransaction sets manual (business-rule) errors on submit — e.g.
   // insufficient balance or sending to your own address. These flip
@@ -303,6 +336,8 @@ export function WalletTransferForm(props: Props) {
           return
         }
 
+        if (outcome.status === 'success')
+          onTransferSent(outcome.txid, formValues.address, formValues.amount)
         showOutcome(outcome)
 
         // status === 'rejected': the backend did not broadcast, so it is safe
@@ -362,11 +397,23 @@ export function WalletTransferForm(props: Props) {
           false,
         )
 
+        if (retry?.status === 'success')
+          onTransferSent(retry.txid, address, amount)
         showOutcome(
           retry ?? { status: 'rejected', error: new Error('Transfer was not started: fee details are missing') },
         )
       },
     })
+  }
+
+  // Social payments prototype: remember for receipts + recent recipients.
+  const onTransferSent = (txid: string, to: string, sentAmount: number) => {
+    if (FLAGS.receipts)
+      rememberSentTransfer({ txid, to, amount: sentAmount, token, at: Date.now() })
+    if (FLAGS.addressBook) {
+      const username = resolvedUsername?.address === to ? resolvedUsername.username : undefined
+      touchContact(to, username).catch(() => {})
+    }
   }
 
   const handleProcessTransaction = useCallback(
@@ -490,7 +537,32 @@ export function WalletTransferForm(props: Props) {
       >
         <div className="space-y-2">
           <div className="relative py-3 space-y-4">
-            <AddressInput form={form} />
+            {draft?.context && <RequestBanner context={draft.context} />}
+
+            {FLAGS.addressBook && (
+              <RecipientChips selected={address} onPick={pickRecipient} />
+            )}
+
+            <AddressInput form={form} hideError={!!typedUsername} />
+
+            {typedUsername && (
+              <UsernameResolver
+                username={typedUsername}
+                onResolved={handleUsernameResolved}
+              />
+            )}
+
+            {resolvedUsername?.address === address && (
+              <p className="-mt-2 text-xs text-muted-foreground" data-testid="resolved-username">
+                {t('social.username.sendingTo', 'Sending to @{{username}}', { username: resolvedUsername.username })}
+              </p>
+            )}
+
+            {FLAGS.addressBook && !typedUsername && TronWeb.isAddress(address) && address !== wallet.address && (
+              <div className="-mt-2">
+                <SaveContactInline key={address} address={address} />
+              </div>
+            )}
 
             <TokenAmountInput
               form={form}
@@ -759,7 +831,7 @@ function TransferFee({
 }
 
 // Address input component
-function AddressInput({ form }: { form: UseFormReturn<FormFields> }) {
+function AddressInput({ form, hideError }: { form: UseFormReturn<FormFields>, hideError?: boolean }) {
   const { t } = useTranslation()
 
   return (
@@ -775,7 +847,9 @@ function AddressInput({ form }: { form: UseFormReturn<FormFields> }) {
             <div className="relative">
               <Input
                 {...field}
-                placeholder={t('transfer.address')}
+                placeholder={FLAGS.sendToUsername
+                  ? t('social.username.placeholder', 'Address or @username')
+                  : t('transfer.address')}
                 className="h-14 bg-transparent pr-12 text-[12px] dark:border-white/40"
               />
               <QrScannerButton
@@ -785,7 +859,7 @@ function AddressInput({ form }: { form: UseFormReturn<FormFields> }) {
               />
             </div>
           </FormControl>
-          <FormMessage />
+          {!hideError && <FormMessage />}
         </FormItem>
       )}
     />

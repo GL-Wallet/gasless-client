@@ -4,6 +4,7 @@ import { useAppSettingsStore } from '@/entities/app-settings'
 
 import { useUserStore } from '@/entities/user'
 import { useWalletStore } from '@/entities/wallet'
+import { referrerIdFromStartParam } from '@/features/social/model/start-param'
 import { SplashPage } from '@/pages/(app)/(splash)/SplashPage'
 import { track } from '@/shared/lib/analytics'
 import { getErrorInfo } from '@/shared/lib/api-error'
@@ -85,7 +86,8 @@ export function Loaders(props: PropsWithChildren) {
     let cancelled = false
 
     if (!userLoadRef.current) {
-      const pending = userLoader(initData.user, initData?.startParam)
+      // Only legacy referral payloads are referrer ids (not pay_<id>, claim).
+      const pending = userLoader(initData.user, referrerIdFromStartParam(initData?.startParam))
       userLoadRef.current = pending
       pending.catch(() => {
         if (userLoadRef.current === pending)
