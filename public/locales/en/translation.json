@@ -669,7 +669,8 @@
       "pending": "Pending",
       "unavailable": "Unavailable"
     },
-    "viewInExplorer": "View in explorer"
+    "viewInExplorer": "View in explorer",
+    "explorerShort": "Explorer"
   },
   "referral": {
     "link": "Get 10% of your friends transaction fees",
@@ -759,7 +760,8 @@
       "forgotText": "A passcode can’t be recovered: it never leaves this device. Sign out, then restore the wallet with its 12-word recovery phrase and choose a new passcode.",
       "forgotOk": "Got it",
       "useFaceId": "Use Face ID",
-      "useBiometry": "Use fingerprint"
+      "useBiometry": "Use fingerprint",
+      "wrong": "Wrong passcode. Try again."
     },
     "setup": {
       "status": {
@@ -1152,7 +1154,8 @@
     "fix": {
       "getTrx": "Get TRX",
       "receive": "Receive {{token}}",
-      "sendMax": "Send {{amount}} TRX"
+      "sendMax": "Send {{amount}} TRX",
+      "useMax": "Use max {{amount}} {{token}}"
     },
     "identity": {
       "sendTo": "Send to {{name}}",
@@ -1160,7 +1163,8 @@
       "tron": "TRON address",
       "newRecipient": "New recipient",
       "sentBefore": "You sent here before",
-      "tronAddress": "TRON address"
+      "tronAddress": "TRON address",
+      "sentBeforeWhen": "You sent here before · last {{when}}"
     },
     "issue": {
       "checksum": "This address has a typo. Copy it again from the source.",
@@ -1171,7 +1175,9 @@
       "notEnough": "Not enough {{token}}",
       "own": "This is your own address.",
       "tooShort": "Too short: {{count}} of 34 characters",
-      "tooLong": "Too long: {{count}} of 34 characters"
+      "tooLong": "Too long: {{count}} of 34 characters",
+      "notFull": "This isn’t a full TRON address. Copy all of it.",
+      "tooLongPlain": "This is longer than a TRON address. Check for extra characters."
     },
     "keypad": "Amount keypad",
     "max": "Max",
@@ -1180,7 +1186,8 @@
     "pasteBlocked": "Long-press the field and choose Paste.",
     "pending": {
       "description": "Waiting for the TRON network. Don’t close the app.",
-      "title": "Sending…"
+      "title": "Sending…",
+      "keepOpen": "Keep the app open for a few seconds."
     },
     "reason": {
       "fee": "Loading the fee…",
@@ -1226,7 +1233,13 @@
         "sent": "Sent",
         "unknown": "May already be sent",
         "failed": "Not sent"
-      }
+      },
+      "details": "Details",
+      "unknownShort": "Check your history before sending again, or you may pay twice.",
+      "failedShort": "No funds were taken from your wallet.",
+      "to": "to {{name}}",
+      "reference": "Reference",
+      "closeHint": "You can close this. The transfer is already on the network."
     },
     "tokenPicker": {
       "label": "Token: {{token}}. Change",
@@ -1247,7 +1260,9 @@
       "waiting": "Usually within a minute",
       "refused": "Refused before sending, so nothing went out",
       "final": "Final, it can’t be reversed",
-      "signedIn": "Signed in {{wallet}}"
+      "signedIn": "Signed in {{wallet}}",
+      "unknownShort": "Not confirmed",
+      "refusedShort": "Nothing went out"
     },
     "copied": "Copied",
     "lastSent": "Last sent {{when}}",
@@ -1257,7 +1272,10 @@
     "chooseRecipient": "Choose recipient",
     "copyAddress": "Copy address",
     "editAmount": "Change amount",
-    "sendingSummary": "Sending {{amount}} {{token}}"
+    "sendingSummary": "Sending {{amount}} {{token}}",
+    "sendTo": "Send to",
+    "pasteAddress": "Paste from clipboard",
+    "validAddress": "Valid TRON address"
   },
   "ownWallet": {
     "badge": {

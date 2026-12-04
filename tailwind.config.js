@@ -76,6 +76,7 @@ export const theme = {
         'separator': c('--ds-separator'),
         'fill': c('--ds-fill'),
         'fill-strong': c('--ds-fill-strong'),
+        'fill-solid': 'var(--ds-fill-solid)',
         'success': c('--ds-success'),
         'success-bg': c('--ds-success-bg'),
         'success-fill': c('--ds-success-fill'),
@@ -98,6 +99,8 @@ export const theme = {
         'keypad-panel': 'var(--ds-keypad-panel)',
         'keypad-key': 'var(--ds-keypad-key)',
         'keypad-key-pressed': 'var(--ds-keypad-key-pressed)',
+        'pin-key': 'var(--ds-pin-key)',
+        'pin-key-pressed': 'var(--ds-pin-key-pressed)',
         'scrim': 'var(--ds-scrim)',
       },
     },
@@ -108,11 +111,19 @@ export const theme = {
       'amount-m': ['2.5rem', { lineHeight: '3.5rem', letterSpacing: '-0.02em', fontWeight: '700' }],
       'amount-s': ['2rem', { lineHeight: '3.5rem', letterSpacing: '-0.01em', fontWeight: '700' }],
       'amount-unit': ['2.125rem', { lineHeight: '3.5rem', letterSpacing: '-0.01em', fontWeight: '700' }],
+      // Review sheet hero (Walt display amount: 44 pt, unit at 0.7x).
+      'amount-review': ['2.75rem', { lineHeight: '3.25rem', letterSpacing: '-0.02em', fontWeight: '700' }],
+      'amount-review-unit': ['1.9375rem', { lineHeight: '3.25rem', letterSpacing: '-0.01em', fontWeight: '700' }],
       'amount-unit-s': ['1.625rem', { lineHeight: '3.5rem', fontWeight: '700' }],
       // Passcode pad digits (iOS lock screen: 36 pt light, 10 pt letters).
       'pin-digit': ['2.25rem', { lineHeight: '2.5rem', fontWeight: '300' }],
       'pin-letters': ['0.625rem', { lineHeight: '0.75rem', letterSpacing: '0.18em', fontWeight: '600' }],
       'keypad-digit': ['1.625rem', { lineHeight: '2rem', fontWeight: '400' }],
+      // Amount keypad with letters (iOS number pad: 25 pt digit over 10 pt letters, 2 pt tracking).
+      'keypad-digit-l': ['1.625rem', { lineHeight: '1.75rem', fontWeight: '400' }],
+      'keypad-letters': ['0.625rem', { lineHeight: '0.75rem', letterSpacing: '0.2em', fontWeight: '700' }],
+      // The decimal key: a 28 pt glyph that sits on the digits' baseline.
+      'keypad-decimal': ['1.75rem', { lineHeight: '1.75rem', fontWeight: '400' }],
       'display': ['2.5rem', { lineHeight: '2.75rem', letterSpacing: '-0.02em', fontWeight: '700' }],
       'title1': ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.01em', fontWeight: '700' }],
       'title2': ['1.375rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em', fontWeight: '700' }],
@@ -134,6 +145,7 @@ export const theme = {
     boxShadow: {
       e1: 'var(--ds-e1)',
       e2: 'var(--ds-e2)',
+      keypad: 'var(--ds-keypad-shadow)',
     },
     spacing: {
       'safe-top': 'var(--ds-safe-top)',

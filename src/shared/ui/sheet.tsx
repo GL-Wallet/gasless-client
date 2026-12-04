@@ -26,11 +26,11 @@ SheetOverlay.displayName = 'SheetOverlay'
  */
 export function SheetHeader({ title, closeLabel, after }: { title: ReactNode, closeLabel: string, after?: ReactNode }) {
   return (
-    <header className="relative flex min-h-[60px] items-center justify-center px-16 pt-2">
+    <header className="relative flex min-h-14 items-center justify-center px-16 pt-1">
       <Drawer.Title asChild>
         <Headline weight="2" Component="h2" className="m-0 text-center text-ds-text">{title}</Headline>
       </Drawer.Title>
-      <div className="absolute right-2 top-2 flex items-center">
+      <div className="absolute right-2.5 top-1.5 flex items-center">
         {after}
         <Modal.Close>
           <IconButton mode="plain" size="s" aria-label={closeLabel} className="group !size-11 !p-0">

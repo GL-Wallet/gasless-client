@@ -11,6 +11,7 @@ export type FlagName =
   | 'paymentLinks' // /pay/<id>, web send
   | 'scheduledPayments' // payment reminders on Home (needs its own spec)
   | 'promoCodes' // promo codes on the Rewards tab (no backend yet)
+  | 'stickers' // Telegram animated emoji on result states (proto/visual, approval pending; on in dev:mock)
 
 const ENV: Record<FlagName, string | undefined> = {
   socialPayments: import.meta.env.VITE_FLAG_SOCIAL_PAYMENTS,
@@ -19,6 +20,7 @@ const ENV: Record<FlagName, string | undefined> = {
   paymentLinks: import.meta.env.VITE_FLAG_PAYMENT_LINKS,
   scheduledPayments: import.meta.env.VITE_FLAG_SCHEDULED_PAYMENTS,
   promoCodes: import.meta.env.VITE_FLAG_PROMO_CODES,
+  stickers: import.meta.env.VITE_FLAG_STICKERS,
 }
 
 /**

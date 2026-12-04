@@ -1,6 +1,6 @@
 import { shortAddress } from '@/features/wallet-actions/transfer'
 import { cn } from '@/shared/lib/utils'
-import { AddressAvatar } from '@/widgets/wallet-home'
+import { Identicon } from '@/shared/ui/identicon'
 import { useTranslation } from 'react-i18next'
 
 function initials(label: string) {
@@ -10,13 +10,13 @@ function initials(label: string) {
 }
 
 /**
- * Contact avatar: a named contact shows its initials, an unnamed address the
- * address identicon. The hue always comes from the address, so the same
- * recipient keeps its colour with or without a name.
+ * Contact avatar: a saved name shows its initials; a bare address draws its
+ * deterministic identicon (letters taken from an address meant nothing). The
+ * hue always comes from the address.
  */
 export function ContactAvatar({ address, label, size = 40 }: { address: string, label?: string, size?: 28 | 40 | 48 }) {
   if (!label)
-    return <AddressAvatar address={address} size={size} />
+    return <Identicon value={address} size={size} />
   let h = 0
   for (const ch of address) h = (h * 31 + ch.charCodeAt(0)) % 360
   return (

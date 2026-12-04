@@ -17,9 +17,9 @@ export function useSendSteps(stage: 'signing' | 'pending' | 'confirmed' | 'unkno
       label: t('send.timeline.broadcast', 'Sent to the TRON network'),
       state: stage === 'signing' ? 'current' : stage === 'failed' ? 'error' : stage === 'unknown' ? 'pending' : 'done',
       note: stage === 'unknown'
-        ? t('send.timeline.unknown', 'We could not confirm this step')
+        ? t('send.timeline.unknownShort', 'Not confirmed')
         : stage === 'failed'
-          ? t('send.timeline.refused', 'Refused before sending, so nothing went out')
+          ? t('send.timeline.refusedShort', 'Nothing went out')
           : undefined,
     },
     {

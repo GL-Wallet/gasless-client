@@ -44,14 +44,14 @@ function getBlob(src: string) {
 
 /**
  * A Telegram animated emoji sticker (self-hosted, public/stickers/tg/):
- * animated WebP 240 px with a still first frame (sticker-registry.ts).
+ * animated WebP 240 px (320 px hero) with a still first frame (sticker-registry.ts).
  *
  * Rendering rule: the sticker sits alone on the plain background (no card, tile
  * or backdrop), centred, 120 pt (160 pt on hero moments). In a TGUI Placeholder
  * it goes in the image slot (children).
  *
- * - Lazy: the still first frame (under 10 KB) shows at once; the animation
- *   (under 250 KB, once per session) downloads only when the sticker is on screen,
+ * - Lazy: the still first frame (3-10 KB) shows at once; the animation
+ *   (60-285 KB, once per session) downloads only when the sticker is on screen,
  *   the Mini App is visible and motion is allowed.
  * - Each play gets a fresh object URL (restarts the animation); the still returns
  *   `ms` after the animation is decoded, so no frames are cut off.

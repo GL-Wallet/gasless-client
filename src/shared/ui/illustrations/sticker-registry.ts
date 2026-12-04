@@ -1,5 +1,5 @@
 export interface StickerSpec {
-  /** Animated WebP, 240 px (2x of 120 pt). */
+  /** Animated WebP: 240 px (2x of 120 pt), 320 px for hero stickers. */
   src: string
   /** Its first frame, still WebP: shown first and under reduced motion. */
   poster: string
@@ -74,6 +74,7 @@ export const STICKER_FOR = {
   sent: 'check-mark',
   outcomeUnknown: 'hourglass',
   sendFailed: 'confused-face',
+  unsure: 'thinking-face',
   networkError: 'thinking-face',
   sessionExpired: 'hourglass',
   // Receive

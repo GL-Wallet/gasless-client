@@ -49,7 +49,8 @@
       "fix": {
         "getTrx": "Get TRX",
         "receive": "Receive {{token}}",
-        "sendMax": "Send {{amount}} TRX"
+        "sendMax": "Send {{amount}} TRX",
+        "useMax": "Use max {{amount}} {{token}}"
       },
       "identity": {
         "sendTo": "Send to {{name}}",
@@ -57,7 +58,8 @@
         "tron": "TRON address",
         "newRecipient": "New recipient",
         "sentBefore": "You sent here before",
-        "tronAddress": "TRON address"
+        "tronAddress": "TRON address",
+        "sentBeforeWhen": "You sent here before · last {{when}}"
       },
       "issue": {
         "checksum": "This address has a typo. Copy it again from the source.",
@@ -68,7 +70,9 @@
         "notEnough": "Not enough {{token}}",
         "own": "This is your own address.",
         "tooShort": "Too short: {{count}} of 34 characters",
-        "tooLong": "Too long: {{count}} of 34 characters"
+        "tooLong": "Too long: {{count}} of 34 characters",
+        "notFull": "This isn’t a full TRON address. Copy all of it.",
+        "tooLongPlain": "This is longer than a TRON address. Check for extra characters."
       },
       "keypad": "Amount keypad",
       "max": "Max",
@@ -77,7 +81,8 @@
       "pasteBlocked": "Long-press the field and choose Paste.",
       "pending": {
         "description": "Waiting for the TRON network. Don’t close the app.",
-        "title": "Sending…"
+        "title": "Sending…",
+        "keepOpen": "Keep the app open for a few seconds."
       },
       "reason": {
         "fee": "Loading the fee…",
@@ -123,7 +128,13 @@
           "sent": "Sent",
           "unknown": "May already be sent",
           "failed": "Not sent"
-        }
+        },
+        "details": "Details",
+        "unknownShort": "Check your history before sending again, or you may pay twice.",
+        "failedShort": "No funds were taken from your wallet.",
+        "to": "to {{name}}",
+        "reference": "Reference",
+        "closeHint": "You can close this. The transfer is already on the network."
       },
       "tokenPicker": {
         "label": "Token: {{token}}. Change",
@@ -143,7 +154,9 @@
         "confirmed": "Confirmed on TRON",
         "waiting": "Usually within a minute",
         "refused": "Refused before sending, so nothing went out",
-        "final": "Final, it can’t be reversed"
+        "final": "Final, it can’t be reversed",
+        "unknownShort": "Not confirmed",
+        "refusedShort": "Nothing went out"
       },
       "copied": "Copied",
       "lastSent": "Last sent {{when}}",
@@ -153,7 +166,10 @@
       "chooseRecipient": "Choose recipient",
       "copyAddress": "Copy address",
       "editAmount": "Change amount",
-      "sendingSummary": "Sending {{amount}} {{token}}"
+      "sendingSummary": "Sending {{amount}} {{token}}",
+      "sendTo": "Send to",
+      "pasteAddress": "Paste from clipboard",
+      "validAddress": "Valid TRON address"
     },
     "auth": {
       "required": {
@@ -162,8 +178,12 @@
         "forgotText": "A passcode can’t be recovered: it never leaves this device. Sign out, then restore the wallet with its 12-word recovery phrase and choose a new passcode.",
         "forgotOk": "Got it",
         "useFaceId": "Use Face ID",
-        "useBiometry": "Use fingerprint"
+        "useBiometry": "Use fingerprint",
+        "wrong": "Wrong passcode. Try again."
       }
+    },
+    "transaction": {
+      "explorerShort": "Explorer"
     }
   },
   "ru": {
@@ -216,7 +236,8 @@
       "fix": {
         "getTrx": "Получить TRX",
         "receive": "Получить {{token}}",
-        "sendMax": "Отправить {{amount}} TRX"
+        "sendMax": "Отправить {{amount}} TRX",
+        "useMax": "Отправить всё: {{amount}} {{token}}"
       },
       "identity": {
         "sendTo": "Отправить: {{name}}",
@@ -224,7 +245,8 @@
         "tron": "Адрес TRON",
         "newRecipient": "Новый получатель",
         "sentBefore": "Вы уже отправляли сюда",
-        "tronAddress": "Адрес TRON"
+        "tronAddress": "Адрес TRON",
+        "sentBeforeWhen": "Вы уже отправляли сюда · {{when}}"
       },
       "issue": {
         "checksum": "В адресе опечатка. Скопируйте его заново.",
@@ -235,7 +257,9 @@
         "notEnough": "Недостаточно {{token}}",
         "own": "Это ваш собственный адрес.",
         "tooShort": "Слишком коротко: {{count}} из 34 символов",
-        "tooLong": "Слишком длинно: {{count}} из 34 символов"
+        "tooLong": "Слишком длинно: {{count}} из 34 символов",
+        "notFull": "Это не полный адрес TRON. Скопируйте его целиком.",
+        "tooLongPlain": "Это длиннее адреса TRON. Проверьте лишние символы."
       },
       "keypad": "Клавиатура суммы",
       "max": "Макс.",
@@ -244,7 +268,8 @@
       "pasteBlocked": "Нажмите и удерживайте поле, затем выберите «Вставить».",
       "pending": {
         "description": "Ждём сеть TRON. Не закрывайте приложение.",
-        "title": "Отправляем…"
+        "title": "Отправляем…",
+        "keepOpen": "Не закрывайте приложение несколько секунд."
       },
       "reason": {
         "fee": "Загружаем комиссию…",
@@ -290,7 +315,13 @@
           "sent": "Отправлено",
           "unknown": "Возможно, уже отправлено",
           "failed": "Не отправлено"
-        }
+        },
+        "details": "Подробнее",
+        "unknownShort": "Проверьте историю, прежде чем отправлять снова, иначе можно заплатить дважды.",
+        "failedShort": "Средства не списаны с кошелька.",
+        "to": "на {{name}}",
+        "reference": "Номер обращения",
+        "closeHint": "Можно закрыть экран: перевод уже в сети."
       },
       "tokenPicker": {
         "label": "Токен: {{token}}. Сменить",
@@ -310,7 +341,9 @@
         "confirmed": "Подтверждено в TRON",
         "waiting": "Обычно в течение минуты",
         "refused": "Отклонено до отправки, ничего не ушло",
-        "final": "Окончательно, отменить нельзя"
+        "final": "Окончательно, отменить нельзя",
+        "unknownShort": "Не подтверждено",
+        "refusedShort": "Ничего не ушло"
       },
       "copied": "Скопировано",
       "lastSent": "Последний перевод {{when}}",
@@ -320,7 +353,10 @@
       "chooseRecipient": "Выбрать получателя",
       "copyAddress": "Скопировать адрес",
       "editAmount": "Изменить сумму",
-      "sendingSummary": "Отправка {{amount}} {{token}}"
+      "sendingSummary": "Отправка {{amount}} {{token}}",
+      "sendTo": "Кому",
+      "pasteAddress": "Вставить из буфера",
+      "validAddress": "Адрес TRON верный"
     },
     "auth": {
       "required": {
@@ -329,8 +365,12 @@
         "forgotText": "Код-пароль нельзя восстановить: он не покидает это устройство. Выйдите, затем восстановите кошелёк по фразе из 12 слов и задайте новый код-пароль.",
         "forgotOk": "Понятно",
         "useFaceId": "Войти с Face ID",
-        "useBiometry": "Войти по отпечатку"
+        "useBiometry": "Войти по отпечатку",
+        "wrong": "Неверный код-пароль. Попробуйте ещё раз."
       }
+    },
+    "transaction": {
+      "explorerShort": "Обозреватель"
     }
   },
   "uk": {
@@ -383,7 +423,8 @@
       "fix": {
         "getTrx": "Отримати TRX",
         "receive": "Отримати {{token}}",
-        "sendMax": "Надіслати {{amount}} TRX"
+        "sendMax": "Надіслати {{amount}} TRX",
+        "useMax": "Надіслати все: {{amount}} {{token}}"
       },
       "identity": {
         "sendTo": "Надіслати: {{name}}",
@@ -391,7 +432,8 @@
         "tron": "Адреса TRON",
         "newRecipient": "Новий отримувач",
         "sentBefore": "Ви вже надсилали сюди",
-        "tronAddress": "Адреса TRON"
+        "tronAddress": "Адреса TRON",
+        "sentBeforeWhen": "Ви вже надсилали сюди · {{when}}"
       },
       "issue": {
         "checksum": "В адресі помилка. Скопіюйте її знову.",
@@ -402,7 +444,9 @@
         "notEnough": "Недостатньо {{token}}",
         "own": "Це ваша власна адреса.",
         "tooShort": "Закоротко: {{count}} з 34 символів",
-        "tooLong": "Задовго: {{count}} з 34 символів"
+        "tooLong": "Задовго: {{count}} з 34 символів",
+        "notFull": "Це не повна адреса TRON. Скопіюйте її повністю.",
+        "tooLongPlain": "Це довше за адресу TRON. Перевірте зайві символи."
       },
       "keypad": "Клавіатура суми",
       "max": "Макс.",
@@ -411,7 +455,8 @@
       "pasteBlocked": "Натисніть і утримуйте поле, потім виберіть «Вставити».",
       "pending": {
         "description": "Чекаємо на мережу TRON. Не закривайте застосунок.",
-        "title": "Надсилаємо…"
+        "title": "Надсилаємо…",
+        "keepOpen": "Не закривайте застосунок кілька секунд."
       },
       "reason": {
         "fee": "Завантажуємо комісію…",
@@ -457,7 +502,13 @@
           "sent": "Надіслано",
           "unknown": "Можливо, вже надіслано",
           "failed": "Не надіслано"
-        }
+        },
+        "details": "Деталі",
+        "unknownShort": "Перевірте історію, перш ніж надсилати знову, інакше можна заплатити двічі.",
+        "failedShort": "Кошти не списано з гаманця.",
+        "to": "на {{name}}",
+        "reference": "Номер звернення",
+        "closeHint": "Можна закрити екран: переказ уже в мережі."
       },
       "tokenPicker": {
         "label": "Токен: {{token}}. Змінити",
@@ -477,7 +528,9 @@
         "confirmed": "Підтверджено в TRON",
         "waiting": "Зазвичай протягом хвилини",
         "refused": "Відхилено до надсилання, нічого не пішло",
-        "final": "Остаточно, скасувати не можна"
+        "final": "Остаточно, скасувати не можна",
+        "unknownShort": "Не підтверджено",
+        "refusedShort": "Нічого не пішло"
       },
       "copied": "Скопійовано",
       "lastSent": "Останній переказ {{when}}",
@@ -487,7 +540,10 @@
       "chooseRecipient": "Вибрати отримувача",
       "copyAddress": "Скопіювати адресу",
       "editAmount": "Змінити суму",
-      "sendingSummary": "Надсилання {{amount}} {{token}}"
+      "sendingSummary": "Надсилання {{amount}} {{token}}",
+      "sendTo": "Кому",
+      "pasteAddress": "Вставити з буфера",
+      "validAddress": "Адреса TRON правильна"
     },
     "auth": {
       "required": {
@@ -496,8 +552,12 @@
         "forgotText": "Код-пароль не можна відновити: він не залишає цей пристрій. Вийдіть, потім відновіть гаманець за фразою з 12 слів і задайте новий код-пароль.",
         "forgotOk": "Зрозуміло",
         "useFaceId": "Увійти з Face ID",
-        "useBiometry": "Увійти відбитком"
+        "useBiometry": "Увійти відбитком",
+        "wrong": "Неправильний код-пароль. Спробуйте ще раз."
       }
+    },
+    "transaction": {
+      "explorerShort": "Оглядач"
     }
   }
 }

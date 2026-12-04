@@ -91,8 +91,9 @@ function withViewTransition(direction: Direction, update: () => void | Promise<v
 /** Pages reached with the slide push; leaving them slides back. */
 const SLIDE_PATHS = ['/transactions/']
 
+/** Steps inside one flow (Send amount -> recipient) push like iOS too. */
 function isSlidePath(path: string) {
-  return SLIDE_PATHS.some(p => path.startsWith(p))
+  return SLIDE_PATHS.some(p => path.startsWith(p)) || /[?&]step=/.test(path)
 }
 
 /**
@@ -130,7 +131,7 @@ export function withPageTransition(update: () => void) {
  *   the 400 ms safety timeout.
  */
 export function navigateBack(fallback?: () => void) {
-  const style: NavStyle = isSlidePath(window.location.pathname) ? 'slide' : 'fade'
+  const style: NavStyle = isSlidePath(window.location.pathname + window.location.search) ? 'slide' : 'fade'
   if (fallback) {
     withViewTransition('back', () => {
       // eslint-disable-next-line react-dom/no-flush-sync

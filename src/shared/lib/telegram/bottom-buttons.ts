@@ -15,6 +15,8 @@ export interface BottomButtonParams {
   shine?: boolean
   /** SecondaryButton only: where it sits next to the MainButton. Telegram's default is 'left'. */
   position?: 'left' | 'right' | 'top' | 'bottom'
+  /** Tap haptic. Default 'light'; 'medium' for commits such as Confirm and send. */
+  haptic?: 'light' | 'medium'
 }
 
 type Hex = `#${string}`
@@ -47,7 +49,7 @@ function surfaceColor(): Hex | undefined {
  * since the native button takes no opacity), so it still reads as the CTA;
  * secondary = accent label on the surface.
  */
-function buttonColors(which: 'mainButton' | 'secondaryButton', enabled: boolean): { bgColor?: Hex, textColor?: Hex } {
+function buttonColors(which: 'mainButton' | 'secondaryButton', enabled: boolean, loading = false): { bgColor?: Hex, textColor?: Hex } {
   const surface = surfaceColor()
   if (which === 'secondaryButton')
     return { bgColor: surface, textColor: (themeParams.linkColor() ?? themeParams.buttonColor()) as Hex | undefined }
@@ -59,7 +61,10 @@ function buttonColors(which: 'mainButton' | 'secondaryButton', enabled: boolean)
       return { bgColor: surface, textColor: themeParams.hintColor() as Hex | undefined }
     return { bgColor: mix(accent, under, 0.6), textColor: mix(label, under, 0.45) }
   }
-  return { bgColor: themeParams.buttonColor() as Hex | undefined, textColor: themeParams.buttonTextColor() as Hex | undefined }
+  const bg = themeParams.buttonColor() as Hex | undefined
+  const text = themeParams.buttonTextColor() as Hex | undefined
+  // Pressed and working: the label dims to 60 % next to the spinner, so it reads as "busy".
+  return { bgColor: bg, textColor: loading && bg && text ? mix(text, bg, 0.4) : text }
 }
 
 type AnyBottomButton = typeof mainButton | typeof secondaryButton
@@ -96,7 +101,7 @@ function useBottomButton(button: AnyBottomButton, label: 'mainButton' | 'seconda
         return
       if (Date.now() - relabeledAt.current < RELABEL_COOLDOWN_MS)
         return
-      hapticImpact('light')
+      hapticImpact(p.haptic ?? 'light')
       p.onClick()
     }
     const off = safe(`${label} onClick`, () => button.onClick(listener))
@@ -125,7 +130,7 @@ function useBottomButton(button: AnyBottomButton, label: 'mainButton' | 'seconda
   useEffect(() => {
     if (!isMounted)
       return
-    const colors = buttonColors(label, enabled || loading)
+    const colors = buttonColors(label, enabled || loading, loading)
     safe(`${label} setParams`, () => button.setParams({
       text: text || ' ',
       isVisible: visible,

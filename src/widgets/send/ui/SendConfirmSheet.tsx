@@ -1,16 +1,13 @@
 import type { ConfirmValues, FeeView } from '@/features/wallet-actions/transfer'
 import type { ReactNode } from 'react'
-import { formatAmountInput, formatFee, numberToUnits, shortAddress, toUnits, unitsToAmount } from '@/features/wallet-actions/transfer'
-import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
+import { formatAmountInput, formatFee, numberToUnits, toUnits, unitsToAmount } from '@/features/wallet-actions/transfer'
 import { SheetHeader, SheetOverlay } from '@/shared/ui/sheet'
 import { InlineStatus } from '@/shared/ui/status'
-import { formatUsd } from '@/widgets/wallet-home'
-import { Button, Cell, IconButton, LargeTitle, Modal, Section, Text } from '@telegram-apps/telegram-ui'
-import { Copy } from 'lucide-react'
-import { useState } from 'react'
+import { formatUsd, TOKENS } from '@/widgets/wallet-home'
+import { Avatar, Button, Caption, Cell, LargeTitle, Modal, Section, Text } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 import { FeeCell, useFeeNote } from './FeeRow'
-import { AddressText, ContactAvatar } from './RecipientIdentity'
+import { AddressText } from './RecipientIdentity'
 
 export interface SendConfirmSheetProps {
   open: boolean
@@ -31,48 +28,67 @@ export interface SendConfirmSheetProps {
   fallbackButton?: { text: string, onClick: () => void, loading: boolean, disabled: boolean }
 }
 
+/** Row labels are secondary; the values carry the label colour (iOS grouped rows). */
+function Label({ children }: { children: ReactNode }) {
+  return <Text className="text-ds-text-secondary">{children}</Text>
+}
+
 /**
  * Review before signing (skill flows.md "Confirm step", Walt sheet pattern):
- * a content-height sheet with a centred title and close, the amount, then one
- * card of 44 pt rows: recipient (short address; tap shows all 34 characters,
- * copy is one tap), network, fee in TRX, total. The fee's explanation is the
- * card footer. The MainButton says "Confirm and send 120 USDT".
+ * a content-height sheet with a centred title and close, the token and a 40 pt
+ * amount, then one card of 44 pt rows (secondary labels, values in the label
+ * colour): To (the full address on two lines), network, fee in TRX, and the
+ * total as "≈ $26.37" with the token breakdown under it. The fee's explanation
+ * is the card footer. The MainButton says "Confirm and send 120 USDT"; once
+ * pressed it dims its label and spins (no double tap).
  */
 export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerTrx, signingNotice, externalSignatures, fallbackButton }: SendConfirmSheetProps) {
   const { t, i18n } = useTranslation()
   const lng = i18n.language
-  const [showFull, setShowFull] = useState(false)
-  const { copy } = useCopyToClipboard()
   const feeNote = useFeeNote(fee, usdPerTrx)
   const amount = values ? formatAmountInput(values.amountText, lng) : ''
-  const usd = values && usdPrice !== undefined ? formatUsd(Number(values.amountText) * usdPrice, lng) : undefined
   const name = values?.label || (values?.username ? `@${values.username}` : undefined)
   const feeTrx = values?.fee !== undefined ? formatFee(values.fee) : undefined
 
+  // The total in one currency (fiat), with the two-token breakdown under it.
+  const amountNum = values ? Number(values.amountText) : 0
+  const totalUsd = values && values.fee !== undefined && usdPerTrx !== undefined
+    ? values.token === 'TRX'
+      ? (amountNum + values.fee) * usdPerTrx
+      : usdPrice !== undefined ? amountNum * usdPrice + values.fee * usdPerTrx : undefined
+    : undefined
+  const breakdown = values
+    ? values.token === 'TRX' && values.fee !== undefined
+      ? `≤ ${formatAmountInput(unitsToAmount(toUnits(values.amountText) + numberToUnits(values.fee)), lng)} TRX`
+      : feeTrx
+        ? t('send.confirm.totalPlusFee', { defaultValue: '{{amount}} {{token}} + {{fee}} TRX', amount, token: values.token, fee: feeTrx })
+        : `${amount} ${values.token}`
+    : ''
+
   return (
     <Modal
+      // Hugs its content (header, hero, four rows, CTA): no void under the Total row.
       className="!bg-ds-bg"
       open={open}
       onOpenChange={(o) => {
-        if (!o) {
-          setShowFull(false)
+        if (!o)
           onClose()
-        }
       }}
       overlayComponent={<SheetOverlay />}
       header={<SheetHeader title={t('send.confirm.title', 'Review transfer')} closeLabel={t('send.close', 'Close')} />}
     >
       {values && (
-        <div className="flex flex-col gap-4 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] [&>section]:!m-0">
-          <div className="flex flex-col items-center pb-1 text-center">
-            <LargeTitle weight="1" className="tabular text-ds-text">
+        <div className="flex flex-col gap-5 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] [&>section]:!m-0">
+          <div className="flex flex-col items-center gap-3 pt-1 text-center">
+            <Avatar size={40} src={TOKENS[values.token].icon} alt="" />
+            <LargeTitle weight="1" className="tabular !text-amount-m text-ds-text">
               {`${amount} `}
-              <span className="text-ds-text-tertiary">{values.token}</span>
+              <span className="!text-amount-unit-s text-ds-text-tertiary">{values.token}</span>
             </LargeTitle>
-            {usd && <Text className="tabular text-ds-text-secondary">{`≈ ${usd}`}</Text>}
           </div>
 
           <Section
+            className="[&_.tgui-cell]:!min-h-11"
             footer={feeNote.note && (
               <Section.Footer>
                 <span className={feeNote.warning ? 'text-ds-warning' : undefined}>{feeNote.note}</span>
@@ -80,63 +96,40 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
             )}
           >
             {[
+              // The full address where people cross-check it (Walt shows all of it):
+              // two lines of 15 pt mono, the name above when there is one.
               <Cell
                 key="to"
-                // A div with a button role: the copy IconButton sits inside it.
-                Component="div"
-                role="button"
-                tabIndex={0}
-                className="w-full text-left"
-                multiline={showFull}
-                aria-expanded={showFull}
-                onClick={() => setShowFull(v => !v)}
-                onKeyDown={(e) => {
-                  if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
-                    e.preventDefault()
-                    setShowFull(v => !v)
-                  }
-                }}
-                before={<ContactAvatar address={values.address} label={name} size={28} />}
-                subtitle={showFull ? <AddressText address={values.address} /> : undefined}
+                multiline
+                className="!items-start !py-2.5"
                 after={(
-                  <span className="flex items-center gap-1">
-                    {!showFull && (
-                      <Text className="tabular text-ds-text-secondary">{shortAddress(values.address)}</Text>
-                    )}
-                    <IconButton
-                      mode="plain"
-                      size="s"
-                      className="!-my-2 !flex !size-11 items-center justify-center"
-                      aria-label={t('send.copyAddress', 'Copy address')}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        copy(values.address)
-                      }}
-                    >
-                      <Copy className="size-[18px] text-ds-link" aria-hidden />
-                    </IconButton>
+                  <span className="flex max-w-[13.5rem] flex-col items-end gap-0.5 text-right">
+                    {name && <Text weight="2" className="text-ds-text">{name}</Text>}
+                    <AddressText address={values.address} className="text-right" />
                   </span>
                 )}
               >
-                {name ?? t('send.confirm.to', 'To')}
+                <Label>{t('send.confirm.to', 'To')}</Label>
               </Cell>,
               <Cell key="network" after={<Text className="text-ds-text">{t('send.confirm.networkValue', 'TRON (TRC-20)')}</Text>}>
-                {t('send.confirm.network', 'Network')}
+                <Label>{t('send.confirm.network', 'Network')}</Label>
               </Cell>,
-              <FeeCell key="fee" fee={fee} usdPerTrx={usdPerTrx} />,
+              <FeeCell key="fee" fee={fee} usdPerTrx={usdPerTrx} label={<Label>{t('send.fee.label', 'Network fee')}</Label>} />,
               <Cell
                 key="total"
-                after={(
-                  <Text weight="2" className="tabular whitespace-nowrap text-ds-text">
-                    {values.token === 'TRX' && values.fee !== undefined
-                      ? `≤ ${formatAmountInput(unitsToAmount(toUnits(values.amountText) + numberToUnits(values.fee)), lng)} TRX`
-                      : feeTrx
-                        ? t('send.confirm.totalPlusFee', { defaultValue: '{{amount}} {{token}} + {{fee}} TRX', amount, token: values.token, fee: feeTrx })
-                        : `${amount} ${values.token}`}
-                  </Text>
-                )}
+                after={totalUsd !== undefined
+                  ? (
+                      <span className="tabular flex flex-col items-end">
+                        {/* "≈ $26.37": a value, not a charge in dollars. */}
+                        <Text weight="2" className="whitespace-nowrap text-ds-text">
+                          {`${values.token === 'TRX' ? '≤' : '≈'} ${formatUsd(totalUsd, lng)}`}
+                        </Text>
+                        <Caption level="1" className="whitespace-nowrap text-ds-text-secondary">{breakdown}</Caption>
+                      </span>
+                    )
+                  : <Text weight="2" className="tabular whitespace-nowrap text-ds-text">{breakdown}</Text>}
               >
-                {t('send.confirm.total', 'Total')}
+                <Label>{t('send.confirm.total', 'Total')}</Label>
               </Cell>,
             ]}
           </Section>
