@@ -1,4 +1,4 @@
-# 011: Visual direction: Telegram-native, Fluent animated stickers
+# 011: Visual direction: Telegram-native, Telegram animated stickers
 Status: draft. Sticker set awaiting owner approval; screens not wired yet. Prototype on branch `proto/visual`, dev route `/__visual`.
 Backlog: owner requests 2026-12-04 (Walt-style art, onboarding like Walt, Fluid Functionalism review).
 Repos: gaslesswallet
@@ -6,27 +6,28 @@ Builds on: [005 design system](005-design-system.md) (TGUI, tokens on Telegram t
 
 ## Decisions (owner, 2026-12-04)
 1. Keep the Telegram look "with Walt stuff": themeParams colours only, the system font, TGUI components, Walt timing (160 ms crossfade, calm springs; the only bounce is the success check).
-2. **Illustrations: Microsoft Fluent Emoji Animated only** (MIT). No home-made renders and no code-drawn art. Rejected on the way: the Volt and Weightless identities with the Zip mascot, code-drawn coins, shield, phone and orbs, and Blender 3D renders.
+2. **Illustrations: Telegram animated emoji only**, self-hosted copies taken once from the SpaceUI CDN. No home-made renders and no code-drawn art. Rejected on the way: the Volt and Weightless identities with the Zip mascot, code-drawn coins, shield, phone and orbs, Blender 3D renders, and Microsoft Fluent Emoji Animated (MIT; kept in history as the fallback).
+3. Licence risk accepted by the owner: the artwork is © Telegram and we hold no licence (SpaceUI's MIT covers its code only). Use the stickers inside the Mini App only, never on the web pages, store listings or ads. Details: [ASSETS.md](../design/ASSETS.md#licence-and-risk).
 
 ## Sticker set
 `src/shared/ui/illustrations/`:
 - `Sticker`: the player.
 - `sticker-registry.ts`: the files, plus `STICKER_FOR` (moment to sticker).
-- `stickers/`: animated WebP 256 px plus a first-frame still, and the LICENSE.
+- Files: `public/stickers/tg/`, animated WebP 240 px (320 px hero) plus a first-frame still.
 
 The full table (moment, emoji, source, bytes, duration) is in [ASSETS.md](../design/ASSETS.md).
 
 | Moment | Sticker | Moment | Sticker |
 |---|---|---|---|
-| Welcome (hero) | 🚀 rocket | Error | 🤔 thinking face |
-| Passcode intro | 🤐 zipper-mouth | Empty | 👀 eyes |
+| Welcome (hero) | 💸 money with wings | Error | 🤔 thinking face |
+| Passcode intro | 🔐 locked with key | Empty | 📥 inbox tray |
 | Passcode | 🙈 see-no-evil | Connect | 🤝 handshake |
-| Face ID | 😎 sunglasses | Rewards | 🤩 star-struck |
-| Add to Home (hero) | ⭐ star | Payroll | 🗓 spiral calendar |
+| Face ID | 😎 sunglasses | Rewards | 🏆 trophy |
+| Add to Home (hero) | 📲 mobile with arrow | Payroll | 💼 briefcase |
 | Success | 🎉 party popper | Request | 🫴 palm up |
-| Sent | 👍 thumbs up | Gift / check link | 💌 love letter |
+| Sent | ✅ check mark | Gift / check link | 💌 love letter |
 
-The animated set has no 🔐, 💸, 📲, ✅, 📭, 🔗, 🎁, 💼, 🧧 or 🎟️. The marked substitutes need owner approval.
+The CDN has no animated 📭, 🔗, 🎁 or 🧧; 📥, 🤝, 🏆 and 💌 replace them and need owner approval.
 
 ### Rendering rule
 - The sticker sits alone on the plain background: no card, tile or backdrop. It is centred, 120 pt (`STICKER_SIZE.default`), or 160 pt on hero moments (`STICKER_SIZE.hero`).
@@ -36,13 +37,14 @@ The animated set has no 🔐, 💸, 📲, ✅, 📭, 🔗, 🎁, 💼, 🧧 or �
 - Never on money-at-risk states (send failed, outcome unknown). Those keep the plain ErrorState from 002.
 
 ### Player behaviour and performance
-- The first frame (2-7 KB) shows at once.
-- The animation (110-350 KB, one fetch per session) downloads only when the sticker is on screen, the Mini App is visible and motion is allowed.
+- The first frame (under 10 KB) shows at once.
+- The animation (60-285 KB, one fetch per session) downloads only when the sticker is on screen, the Mini App is visible and motion is allowed.
 - Each play restarts with a fresh object URL. The still returns `ms` after the animation is decoded.
 - Off screen or hidden, it goes back to the still. Under `prefers-reduced-motion` (watched live), it shows the still only.
 - No Lottie runtime and no new dependencies.
 - Budget: at most one sticker per screen.
-- Before production use, set `build.assetsInlineLimit` so `stickers/` files are never inlined as base64 (reviewer finding). Today no production code imports them.
+- The files are in `public/`, so Vite never inlines them as base64. Paths use `import.meta.env.BASE_URL`.
+- `vite.config.ts`: the image optimizer skips `.webp` (it keeps only the first frame of an animated WebP), and `drop-unwired-stickers` removes `dist/stickers/` from production builds. Remove that plugin when the first screen uses a sticker.
 
 ## Fluid Functionalism: verdict
 FF:

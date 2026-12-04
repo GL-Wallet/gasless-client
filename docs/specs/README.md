@@ -39,4 +39,4 @@ How we know it works: tests, manual steps, metric to watch.
 | 002 | [Sprint 1: trust and first success](002-sprint1-trust-and-first-success.md) | in progress | C1, C7, B1, S3–S5, D, E2 |
 | 004 | [Telegram SDK upgrade and native Mini App UX](004-sdk-v3-native.md) | in progress | platform 4, 5, 6; DX |
 | 006 | [Test in real Telegram during development](006-real-telegram-dev.md) | in progress | DX |
-| 011 | [Visual direction: Telegram-native, Fluent animated stickers](011-visual-direction.md) | draft | owner requests 2026-12-04 |
+| 011 | [Visual direction: Telegram-native, Telegram animated stickers](011-visual-direction.md) | draft | owner requests 2026-12-04 |
