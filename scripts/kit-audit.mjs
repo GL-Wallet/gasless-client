@@ -138,9 +138,11 @@ for (const file of files) {
         const { cls, style } = classes(node)
         const rounded = cls.some(c => /^!?rounded(-[tblr]{1,2})?-(?!none)/.test(c)) || /borderRadius/.test(style)
         const painted = cls.some(c => SURFACE_BG.test(c)) || /section_bg_color|--ds-surface/.test(style)
-        // A round icon badge (rounded-full + a fixed size) is an icon tile, not a card.
-        const badge = cls.some(c => /^!?rounded-full$/.test(c)) && cls.some(c => /^!?size-/.test(c))
-        if (((rounded && painted) || cls.includes('walt-card')) && !badge)
+        // A round icon badge (rounded-full + a fixed size, or pinned on an avatar) is not a card.
+        const badge = cls.some(c => /^!?rounded-full$/.test(c)) && cls.some(c => /^!?(size-|absolute$)/.test(c))
+        if (cls.some(c => /^(walt-card|hl-card|walt-received)$/.test(c)))
+          add(node, 'card/surface', 'shared', `<${tag} class="walt-card">`)
+        else if (rounded && painted && !badge)
           add(node, 'card/surface', 'hand-rolled', `<${tag}> painted as a card`)
       }
     }
