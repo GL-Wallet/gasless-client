@@ -8,29 +8,31 @@ import usdtB from './hero/usdt-b.webp'
 /**
  * Coins of the welcome scene (our own Blender renders: the green T coin for
  * USDT, the red bolt coin for TRX, the gold G for Gasless). Positions are in
- * screen units so the scene fills any phone: x in % of the width (negative or
- * past 100 bleeds off the edge), y in % of the height, size in px at 390 pt.
+ * screen units so the scene fills any phone: x (the centre) in % of the
+ * width, y (the top) in % of the height, size in px at 390 pt.
  * Smaller coins sit "further away": a touch of blur and less opacity.
  */
 const COINS = [
-  { src: usdtA, x: 40, y: 6, size: 178, depth: 0, delay: 0 },
-  { src: trxB, x: 96, y: 17, size: 128, depth: 1, delay: -1.6 },
-  { src: goldA, x: 1, y: 27, size: 88, depth: 2, delay: -3.1 },
-  { src: trxA, x: 4, y: 56, size: 150, depth: 0, delay: -2.2 },
-  { src: usdtB, x: 94, y: 53, size: 118, depth: 1, delay: -0.8 },
+  { src: usdtA, x: 36, y: 6, size: 172, depth: 0, delay: 0, flip: false },
+  { src: trxB, x: 85, y: 19, size: 116, depth: 1, delay: -1.6, flip: false },
+  { src: goldA, x: 12, y: 29, size: 84, depth: 2, delay: -3.1, flip: false },
+  { src: trxA, x: 13, y: 57, size: 132, depth: 0, delay: -2.2, flip: false },
+  { src: usdtB, x: 87, y: 55, size: 112, depth: 1, delay: -0.8, flip: false },
+  // Under the title, so the band between it and the buttons is not empty.
+  { src: goldA, x: 60, y: 66, size: 76, depth: 2, delay: -4.0, flip: true },
 ] as const
 
 const SPARKS = [
-  { x: 78, y: 12, size: 22, delay: 0 },
-  { x: 24, y: 62, size: 18, delay: -1.2 },
-  { x: 14, y: 20, size: 12, delay: -2.4 },
-  { x: 86, y: 68, size: 14, delay: -0.6 },
+  { x: 76, y: 10, size: 22, delay: 0 },
+  { x: 30, y: 64, size: 16, delay: -1.2 },
+  { x: 22, y: 21, size: 12, delay: -2.4 },
+  { x: 80, y: 72, size: 14, delay: -0.6 },
 ] as const
 
 // Fetch and decode the coins as soon as the app bundle runs (behind the
 // splash), so the welcome paints its scene in the first frame.
 if (typeof Image !== 'undefined') {
-  for (const { src } of COINS) {
+  for (const src of new Set(COINS.map(c => c.src))) {
     const img = new Image()
     img.src = src
     void img.decode?.().catch(() => {})
@@ -38,18 +40,19 @@ if (typeof Image !== 'undefined') {
 }
 
 /**
- * Full-bleed welcome scene (Walt pattern, own art): five 3D coins at
- * different depths bleeding off both edges, a few sparkles and a slow idle
- * float (5 s loop; still under reduced motion). Decorative, behind the content.
+ * Full-bleed welcome scene (Walt pattern, own art): six 3D coins at
+ * different depths in a ring around the title (side coins show at least
+ * 60% of their face; one sits under the title), a few sparkles and a slow
+ * idle float (5-6.4 s loops; still under reduced motion). Decorative.
  */
 export function WelcomeHero({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn('pointer-events-none fixed inset-0 overflow-hidden', className)}>
-      {/* Soft glow behind the title, so it reads as the brightest place. */}
-      <div className="absolute left-1/2 top-[44%] h-[46svh] w-[150%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(255_255_255/0.22),transparent)]" />
+      {/* A 240 pt soft glow behind the title, so it reads as the brightest place. */}
+      <div className="absolute left-1/2 top-[45%] size-[240px] -translate-x-1/2 -translate-y-1/2 scale-x-150 rounded-full bg-[radial-gradient(closest-side,rgb(255_255_255/0.2),transparent)]" />
       {COINS.map(coin => (
         <img
-          key={coin.src}
+          key={`${coin.src}-${coin.x}`}
           src={coin.src}
           alt=""
           draggable={false}
@@ -64,6 +67,7 @@ export function WelcomeHero({ className }: { className?: string }) {
             opacity: coin.depth === 2 ? 0.85 : 1,
             animationDelay: `${coin.delay}s`,
             animationDuration: `${5 + coin.depth * 0.7}s`,
+            scale: coin.flip ? '-1 1' : undefined,
           }}
         />
       ))}

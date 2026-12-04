@@ -76,8 +76,8 @@ export function OnboardingPage() {
       <WelcomeHero className="-z-[4]" />
 
       <div className="flex-[1.25]" />
-      <div className="flex flex-none flex-col items-center gap-3 px-6 text-center">
-        <Wordmark />
+      <div className="flex flex-none flex-col items-center gap-2 px-6 text-center">
+        <Wordmark size={24} title="Gasless" />
         <Title level="1" weight="1" Component="h1" className="max-w-[15ch] text-balance [text-shadow:0_1px_12px_rgb(0_60_140/0.25)]">
           {t('onboarding.welcome.title2', 'Send USDT on TRON in Telegram for about $1')}
         </Title>
