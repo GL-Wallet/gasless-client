@@ -11,6 +11,7 @@ import {
   themeParams,
   viewport,
 } from '@tma.js/sdk-react'
+import { detectSecureStorage } from './capabilities'
 import { ensureSdkCanParse, getPlatform } from './launch'
 import { safe, safeAsync } from './safe'
 
@@ -61,6 +62,12 @@ export function initTelegram(): boolean {
   void mountViewport()
 
   safe('miniApp.ready', () => miniApp.ready())
+
+  if (import.meta.env.DEV) {
+    // Capability report for SecureStorage (spec 004 design note). Detection only.
+    // eslint-disable-next-line no-console
+    void detectSecureStorage().then(s => console.info('[telegram] SecureStorage:', s, '| platform', getPlatform()))
+  }
   return true
 }
 

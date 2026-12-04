@@ -5,6 +5,8 @@ import type { UseFormReturn } from 'react-hook-form'
 import { useWallet } from '@/entities/wallet'
 import { api } from '@/kernel/api'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import { hapticNotify, useMainButton } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
 import ShinyButton from '@/shared/magicui/shiny-button'
 
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
@@ -52,6 +54,7 @@ export function WalletExchangeForm() {
     null,
   )
   const [isDrawerOpened, setIsDrawerOpened] = useState(false)
+  const [isSigning, setIsSigning] = useState(false)
 
   const { t } = useTranslation()
 
@@ -89,6 +92,7 @@ export function WalletExchangeForm() {
         }),
       })
       toast.error(t('exchange.error.notEnoughBalance'))
+      hapticNotify('error')
       return
     }
 
@@ -98,11 +102,22 @@ export function WalletExchangeForm() {
 
   const handleSign = async () => {
     const amount = +form.getValues('amount')
-    if (!exchangeInfo || amount < exchangeInfo?.minAmount)
+    if (isSigning || !exchangeInfo || amount < exchangeInfo?.minAmount)
       return
 
-    await exchange(amount)
+    setIsSigning(true)
+    try {
+      await exchange(amount)
+    }
+    finally {
+      setIsSigning(false)
+    }
   }
+
+  // Native MainButton: "Buy" on the form, "Sign" in the confirm drawer.
+  const isNativeButton = useMainButton(isDrawerOpened
+    ? { text: t('exchange.button.sign'), onClick: handleSign, loading: isSigning }
+    : { text: t('exchange.button.buy'), onClick: () => form.handleSubmit(handleSubmit)(), enabled: !!exchangeInfo })
 
   return (
     <Form {...form}>
@@ -173,7 +188,7 @@ export function WalletExchangeForm() {
         </div>
 
         <Button
-          className="dark:text-white bg-secondary/80 dark:border-neutral-500"
+          className={cn('dark:text-white bg-secondary/80 dark:border-neutral-500', isNativeButton && 'hidden')}
           variant="outline"
           type="submit"
         >
@@ -188,6 +203,7 @@ export function WalletExchangeForm() {
           token={AVAILABLE_TOKENS.USDT}
           walletAddress={wallet.address}
           receive={receive}
+          isNativeSign={isNativeButton}
         />
       </form>
     </Form>
@@ -311,6 +327,7 @@ function TransactionDrawer({
   walletAddress,
   handleSign,
   receive,
+  isNativeSign,
 }: {
   token: string
   isOpen: boolean
@@ -319,6 +336,7 @@ function TransactionDrawer({
   walletAddress: string
   handleSign: () => void
   receive: number
+  isNativeSign: boolean
 }) {
   const { t } = useTranslation()
 
@@ -354,7 +372,9 @@ function TransactionDrawer({
         </div>
 
         <DrawerFooter className="space-y-2 mt-10">
-          <ShinyButton text={t('exchange.button.sign')} onClick={handleSign} />
+          {!isNativeSign && (
+            <ShinyButton text={t('exchange.button.sign')} onClick={handleSign} />
+          )}
           <DrawerClose asChild>
             <Button variant="outline" onClick={onClose}>
               {t('exchange.button.reject')}

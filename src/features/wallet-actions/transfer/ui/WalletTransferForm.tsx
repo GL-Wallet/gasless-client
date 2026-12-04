@@ -9,6 +9,8 @@ import { useAuth } from '@/kernel/auth'
 import { ROUTES } from '@/shared/constants/routes'
 
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import { hapticNotify, holdClosingConfirmation, useMainButton } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
 import ShinyButton from '@/shared/magicui/shiny-button'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { useAlert } from '@/shared/ui/alert/Alert'
@@ -192,6 +194,9 @@ export function WalletTransferForm(props: Props) {
         setFormValues(values)
         setIsDrawerOpen(true)
       }
+      else {
+        hapticNotify('error')
+      }
     },
     [validateTransaction],
   )
@@ -317,6 +322,9 @@ export function WalletTransferForm(props: Props) {
       if (inFlightTransfers.has(intentKey))
         return
       inFlightTransfers.add(intentKey)
+      // Telegram asks "close anyway?" while the transfer is in flight. Module
+      // scoped, so it survives the navigation to the in-progress screen.
+      const releaseClosing = holdClosingConfirmation()
 
       try {
         switch (token) {
@@ -348,6 +356,7 @@ export function WalletTransferForm(props: Props) {
       }
       finally {
         inFlightTransfers.delete(intentKey)
+        releaseClosing()
       }
     },
     [token, transferInfo, transferTrx, transferUsdt],
@@ -360,6 +369,25 @@ export function WalletTransferForm(props: Props) {
 
     navigate(resultRoute)
   }, [])
+
+  // USDT needs the relay fee/deposit address before a sign can succeed;
+  // TRX transfers do not depend on transferInfo.
+  const canSign = !isUsdtToken || !!transferInfo?.fee
+
+  // Native MainButton: "Send" on the form, "Sign" while the confirm drawer is
+  // open. The in-page buttons stay as the fallback where it is unavailable.
+  const isNativeButton = useMainButton(isDrawerOpen
+    ? {
+        text: t('transfer.button.sign'),
+        onClick: handleAuthenticateAndSign,
+        enabled: canSign,
+        loading: isSigning,
+      }
+    : {
+        text: t('transfer.button.send'),
+        onClick: () => form.handleSubmit(handleFormSubmit)(),
+        enabled: form.formState.isValid,
+      })
 
   return (
     <Form {...form}>
@@ -443,7 +471,7 @@ export function WalletTransferForm(props: Props) {
         </div>
 
         <Button
-          className="dark:text-white bg-secondary/80 dark:border-neutral-500"
+          className={cn('dark:text-white bg-secondary/80 dark:border-neutral-500', isNativeButton && 'hidden')}
           variant="outline"
           type="submit"
           disabled={!form.formState.isValid}
@@ -459,9 +487,8 @@ export function WalletTransferForm(props: Props) {
           walletAddress={wallet.address}
           onSign={handleAuthenticateAndSign}
           isSigning={isSigning}
-          // USDT needs the relay fee/deposit address before a sign can succeed;
-          // TRX transfers do not depend on transferInfo.
-          canSign={!isUsdtToken || !!transferInfo?.fee}
+          canSign={canSign}
+          isNativeSign={isNativeButton}
         />
       </form>
     </Form>
@@ -603,6 +630,7 @@ const TransactionDrawer: React.FC<{
   onSign: () => void
   isSigning: boolean
   canSign: boolean
+  isNativeSign: boolean
 }> = ({
   token,
   isOpen,
@@ -612,6 +640,7 @@ const TransactionDrawer: React.FC<{
   onSign,
   isSigning,
   canSign,
+  isNativeSign,
 }) => {
   const { t } = useTranslation()
 
@@ -640,11 +669,13 @@ const TransactionDrawer: React.FC<{
           </div>
         </div>
         <DrawerFooter className="space-y-2 mt-10">
-          <ShinyButton
-            text={t('transfer.button.sign')}
-            onClick={onSign}
-            disabled={isSigning || !canSign}
-          />
+          {!isNativeSign && (
+            <ShinyButton
+              text={t('transfer.button.sign')}
+              onClick={onSign}
+              disabled={isSigning || !canSign}
+            />
+          )}
           <DrawerClose asChild>
             <Button variant="outline" onClick={onClose}>
               {t('transfer.button.reject')}

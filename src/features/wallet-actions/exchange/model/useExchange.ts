@@ -4,6 +4,7 @@ import { api } from '@/kernel/api'
 import { useAuth } from '@/kernel/auth'
 import { decryptAndGetWallet, tronService } from '@/kernel/tron'
 import { ROUTES } from '@/shared/constants/routes'
+import { holdClosingConfirmation } from '@/shared/lib/telegram'
 import { urlJoin } from '@/shared/utils/urlJoin'
 import { navigate } from 'wouter/use-browser-location'
 
@@ -12,6 +13,8 @@ export function useExchange() {
   const wallet = useWallet()
 
   const exchange = async (amount: number) => {
+    // Telegram asks "close anyway?" until the exchange settles.
+    const releaseClosing = holdClosingConfirmation()
     try {
       const passcode = await authenticate({
         redirectTo: ROUTES.TRANSACTION_IN_PROGRESS,
@@ -34,6 +37,9 @@ export function useExchange() {
     }
     catch {
       navigate(urlJoin(ROUTES.TRANSACTION_RESULT, 'no-txid'))
+    }
+    finally {
+      releaseClosing()
     }
   }
 

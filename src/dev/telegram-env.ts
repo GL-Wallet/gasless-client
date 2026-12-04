@@ -125,7 +125,13 @@ function renderBottomBar() {
       background: 'var(--tg-bottom-bar-color, #111)',
       borderTop: '1px dashed rgba(128,128,128,.5)',
       zIndex: '2147483647',
+      // Modal dialogs set pointer-events: none on <body>; the real bar is outside the page.
+      pointerEvents: 'auto',
     })
+    // Taps on the real bar never reach the page, so they must not count as
+    // "outside clicks" that close an open drawer or dialog.
+    for (const type of ['pointerdown', 'mousedown', 'touchstart', 'focusin'])
+      el.addEventListener(type, e => e.stopPropagation())
     document.body.appendChild(el)
   }
   el.replaceChildren()
@@ -162,6 +168,14 @@ function renderBottomBar() {
   const root = document.getElementById('root')
   if (root)
     root.style.height = visible ? `calc(100% - ${BAR_HEIGHT}px)` : ''
+  // Portaled bottom sheets (vaul drawers) are fixed to the window bottom; lift them too.
+  let lift = document.getElementById('tma-mock-bottom-bar-lift')
+  if (!lift) {
+    lift = document.createElement('style')
+    lift.id = 'tma-mock-bottom-bar-lift'
+    document.head.appendChild(lift)
+  }
+  lift.textContent = visible ? `[vaul-drawer]{bottom:${BAR_HEIGHT}px !important}` : ''
 }
 
 // --- Method handling --------------------------------------------------------
