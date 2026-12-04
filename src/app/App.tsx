@@ -1,6 +1,7 @@
 import { MainLayout } from '@/pages/(layouts)/MainLayout'
 
 import { PageLoader } from '@/shared/ui/page-loader'
+import { StagingBadge } from '@/shared/ui/staging-badge'
 import { Toaster } from '@/shared/ui/toaster'
 import { OfflineBanner } from '@/widgets/offline-banner'
 import { SessionExpired } from '@/widgets/session-expired'
@@ -62,6 +63,7 @@ export function App() {
         </LazyMotion>
       </MotionConfig>
       <Toaster />
+      <StagingBadge />
     </MainLayout>
   )
 }
