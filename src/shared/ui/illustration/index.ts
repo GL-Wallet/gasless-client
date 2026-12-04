@@ -1,4 +1,6 @@
 export { BiometryGlyph } from './BiometryGlyph'
+export { HeroBackdrop } from './HeroBackdrop'
+export { HomeScreenArt } from './HomeScreenArt'
 export { Illustration, preloadIllustrations } from './Illustration'
 export type { IllustrationName } from './Illustration'
 export { STEP_ART_SIZE, STEP_ART_SIZE_SMALL, StepHero } from './StepHero'

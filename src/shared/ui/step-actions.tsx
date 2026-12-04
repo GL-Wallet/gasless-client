@@ -74,7 +74,7 @@ export function StepActions({ primary, secondary, link, hint, tone = 'filled', c
             size="l"
             stretched
             aria-disabled={link.disabled || undefined}
-            className={cn('gl-pill', tone === 'white' && '!text-white', link.disabled && 'gl-pill--off')}
+            className={cn('gl-pill', tone === 'white' && '!text-ds-on-hero/80', link.disabled && 'gl-pill--off')}
             onClick={press(link)}
           >
             {link.label}
@@ -82,7 +82,7 @@ export function StepActions({ primary, secondary, link, hint, tone = 'filled', c
         )}
       </div>
       {hint && (
-        <Subheadline level="2" Component="p" className={cn('mt-4 max-w-[280px] text-balance text-center', tone === 'white' ? 'text-white/75' : 'text-ds-text-secondary')}>
+        <Subheadline level="2" Component="p" className={cn('mt-4 max-w-[280px] text-balance text-center', tone === 'white' ? 'text-ds-on-hero/75' : 'text-ds-text-secondary')}>
           {hint}
         </Subheadline>
       )}

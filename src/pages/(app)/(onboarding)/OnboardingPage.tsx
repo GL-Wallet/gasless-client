@@ -5,11 +5,11 @@ import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { withPageTransition } from '@/shared/lib/motion'
 import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
-import { preloadIllustrations, WelcomeHero } from '@/shared/ui/illustration'
+import { HeroBackdrop, preloadIllustrations, WelcomeHero } from '@/shared/ui/illustration'
 import { Wordmark } from '@/shared/ui/logo/wordmark'
 import { StepActions } from '@/shared/ui/step-actions'
 import { useTheme } from '@/shared/ui/theme-provider'
-import { Title } from '@telegram-apps/telegram-ui'
+import { Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { useEffect } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
@@ -60,19 +60,13 @@ export function OnboardingPage() {
   }
 
   const link = (url: string | undefined) => url
-    ? (
-        <button
-          type="button"
-          className="font-semibold text-white"
-          onClick={() => openExternalLink(url)}
-        />
-      )
-    : <span className="font-semibold text-white" />
+    ? <Subheadline level="2" weight="2" Component="button" className="text-ds-on-hero" onClick={() => openExternalLink(url)} />
+    : <Subheadline level="2" weight="2" Component="span" className="text-ds-on-hero" />
 
   return (
-    <div className="flex flex-1 flex-col text-white">
-      {/* Full-bleed surface under MainLayout's padding (fixed, behind the content). */}
-      <div aria-hidden className="fixed inset-0 -z-[5] bg-[image:var(--gl-welcome-grad)]" />
+    <div className="flex flex-1 flex-col text-ds-on-hero">
+      {/* Full-bleed sky and coins under MainLayout's padding (fixed, behind the content). */}
+      <HeroBackdrop glowSize={0} />
       <WelcomeHero className="-z-[4]" />
 
       <div className="flex-[1.25]" />

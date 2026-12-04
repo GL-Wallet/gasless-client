@@ -143,6 +143,8 @@ html[data-page-bg="plain"] {
   --gl-pill-width: 296px;
   /* Welcome hero (Walt: deeper sky at the top, lighter towards the buttons, a
      soft glow behind the title). Fixed hues; white 28 pt bold title >= 3:1. */
+  /* Text and controls on the blue hero screens (welcome, add to home). */
+  --ds-on-hero: #ffffff;
   --gl-welcome-top: #2f8ff0;
   --gl-welcome-mid: #45a6f6;
   --gl-welcome-bottom: #6cc0fa;

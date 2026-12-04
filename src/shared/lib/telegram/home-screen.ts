@@ -24,6 +24,30 @@ export async function maybePromptAddToHomeScreen(): Promise<void> {
   safe('addToHomeScreen', () => addToHomeScreen())
 }
 
+/**
+ * Whether to show the full-screen "Open Gasless in one tap" promo now: once
+ * per device, after the first successful transfer, only when the client can
+ * add the shortcut and it is not there yet. Does not mark it shown.
+ */
+export async function canOfferAddToHome(): Promise<boolean> {
+  try {
+    if (localStorage.getItem(PROMPTED_KEY))
+      return false
+  }
+  catch {
+    return false
+  }
+  return (await getHomeScreenStatus()) === 'missed'
+}
+
+/** The promo was shown on this device: never again (shared with the old prompt). */
+export function markAddToHomeOffered() {
+  try {
+    localStorage.setItem(PROMPTED_KEY, String(Date.now()))
+  }
+  catch {}
+}
+
 export type HomeScreenState = 'added' | 'missed' | 'unsupported' | 'unknown'
 
 /**
