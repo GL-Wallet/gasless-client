@@ -1,34 +1,43 @@
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { useWallet } from '@/entities/wallet'
+import { useWalletSetupActions } from '@/features/wallet-setup'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
-import { DURATION, EASE_IOS, navigateForward, SPRING } from '@/shared/lib/motion'
+import { withPageTransition } from '@/shared/lib/motion'
 import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
-import { Illustration } from '@/shared/ui/illustration'
+import { preloadIllustrations, WelcomeHero } from '@/shared/ui/illustration'
+import { Wordmark } from '@/shared/ui/logo/wordmark'
+import { StepActions } from '@/shared/ui/step-actions'
 import { useTheme } from '@/shared/ui/theme-provider'
-import { m, useReducedMotion } from 'motion/react'
+import { Title } from '@telegram-apps/telegram-ui'
 import { useEffect } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { navigate } from 'wouter/use-browser-location'
 import { paintHeroChrome } from './hero-color'
 
 const TERMS_URL = import.meta.env.VITE_TERMS_URL as string | undefined
 const PRIVACY_URL = import.meta.env.VITE_PRIVACY_URL as string | undefined
 
 /**
- * Welcome (Walt pattern, spec 012). Job: "what is this, and is it for me?"
- * Full-bleed gradient from the user's Telegram button colour, the coins, one
- * value line, one white pill. Telegram's header and bottom bar take the hero
- * colours so the screen bleeds to the edges.
+ * Welcome (Walt pattern, spec 012 round 1). Job: "what is this, and is it for
+ * me?" A luminous full-bleed coin scene, our wordmark over one 28 pt title,
+ * one white capsule. The create/import choice lives here (no separate chooser
+ * screen): "Create new wallet" goes straight to the passcode, "I already have
+ * a wallet" to the import. Telegram's header and bottom bar take the hero
+ * colours so the screen bleeds to the edges. No entrance animation: the first
+ * frame is the final one.
  */
 export function OnboardingPage() {
   const { t } = useTranslation()
   const wallet = useWallet()
   const { theme } = useTheme()
-  const reduced = useReducedMotion()
   const updateAppSettings = useAppSettingsStore(store => store.updateSettings)
+  const { isBusy, handleCreate, handleImport } = useWalletSetupActions()
 
   useEffect(() => {
     track('onboarding_viewed', { step: 'value' })
+    // The next steps' stickers are decoded while the user reads this screen.
+    preloadIllustrations()
   }, [])
 
   // After MiniAppConfig's own chrome effect (it runs after ours on theme change).
@@ -43,74 +52,59 @@ export function OnboardingPage() {
     }
   }, [theme])
 
-  const onStart = () => {
+  // Navigate first: once isNewest is false, "/" would redirect on its own.
+  const start = (go: () => void) => {
     hapticImpact('light')
-    // Navigate first: once isNewest is false, "/" would redirect on its own.
-    navigateForward(wallet ? ROUTES.HOME : ROUTES.WALLET_SETUP)
+    withPageTransition(go)
     updateAppSettings({ isNewest: false })
   }
-
-  const enter = (delay: number) => reduced
-    ? {}
-    : {
-        initial: { opacity: 0, y: 12 },
-        animate: { opacity: 1, y: 0 },
-        transition: { duration: DURATION.base * 1.4, ease: EASE_IOS, delay },
-      }
 
   const link = (url: string | undefined) => url
     ? (
         <button
           type="button"
-          className="font-semibold text-ds-on-accent underline decoration-ds-on-accent/50 underline-offset-2"
+          className="font-semibold text-white"
           onClick={() => openExternalLink(url)}
         />
       )
-    : <span className="font-semibold" />
+    : <span className="font-semibold text-white" />
 
   return (
-    <div className="flex flex-1 flex-col text-ds-on-accent">
-      {/* Full-bleed surface under MainLayout's padding (fixed, behind the content).
-          The gradient reaches --ds-hero by 52% height, so all text below the coins
-          sits on the dark end (button-text >= 4.5:1, tokens.css). */}
-      <div
-        aria-hidden
-        className="fixed inset-0 -z-[5]"
-        style={{ background: 'linear-gradient(180deg, var(--ds-hero-top) 0%, var(--ds-accent) 28%, var(--ds-hero) 52%)' }}
-      />
+    <div className="flex flex-1 flex-col text-white">
+      {/* Full-bleed surface under MainLayout's padding (fixed, behind the content). */}
+      <div aria-hidden className="fixed inset-0 -z-[5] bg-[image:var(--gl-welcome-grad)]" />
+      <WelcomeHero className="-z-[4]" />
 
-      {/* The art owns the upper ~55% of the screen; the words sit under it. */}
-      <div className="flex h-[50svh] flex-none items-end justify-center pb-4">
-        <Illustration name="welcome-coins" size={160} />
+      <div className="flex-[1.25]" />
+      <div className="flex flex-none flex-col items-center gap-3 px-6 text-center">
+        <Wordmark />
+        <Title level="1" weight="1" Component="h1" className="max-w-[15ch] text-balance [text-shadow:0_1px_12px_rgb(0_60_140/0.25)]">
+          {t('onboarding.welcome.title2', 'Send USDT on TRON in Telegram for about $1')}
+        </Title>
       </div>
+      <div className="flex-1" />
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 pb-6 pt-2 text-center">
-        <m.h1 className="max-w-[16ch] text-balance text-[34px] font-bold leading-[40px] tracking-[-0.02em]" {...enter(0.25)}>
-          {t('onboarding.welcome.title', 'Send USDT on TRON in Telegram')}
-        </m.h1>
-        <m.p className="max-w-[30ch] text-body" {...enter(0.32)}>
-          {t('onboarding.welcome.lead', 'Fee about $1, no hidden costs. Only you hold the keys.')}
-        </m.p>
-      </div>
-
-      <m.div className="flex flex-col gap-3" {...enter(0.4)}>
-        <m.button
-          type="button"
-          onClick={onStart}
-          whileTap={{ scale: 0.97 }}
-          transition={SPRING.press}
-          className="h-[52px] w-full rounded-full bg-ds-on-accent text-headline text-ds-hero shadow-e2 outline-none focus-visible:ring-2 focus-visible:ring-ds-on-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ds-hero"
-        >
-          {wallet ? t('onboarding.welcome.continue', 'Continue') : t('onboarding.welcome.start', 'Get started')}
-        </m.button>
-        <p className="px-4 text-center text-footnote">
-          <Trans
-            i18nKey="onboarding.welcome.terms"
-            defaults="By continuing, you agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>."
-            components={{ terms: link(TERMS_URL), privacy: link(PRIVACY_URL) }}
-          />
-        </p>
-      </m.div>
+      {wallet
+        ? (
+            <StepActions
+              tone="white"
+              primary={{ label: t('onboarding.welcome.continue', 'Continue'), onClick: () => start(() => navigate(ROUTES.HOME)) }}
+            />
+          )
+        : (
+            <StepActions
+              tone="white"
+              primary={{ label: t('onboarding.choose.create', 'Create new wallet'), loading: isBusy, onClick: () => start(() => void handleCreate()) }}
+              link={{ label: t('onboarding.welcome.haveWallet', 'I already have a wallet'), disabled: isBusy, onClick: () => start(() => void handleImport()) }}
+              hint={(
+                <Trans
+                  i18nKey="onboarding.welcome.terms"
+                  defaults="By continuing, you agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>."
+                  components={{ terms: link(TERMS_URL), privacy: link(PRIVACY_URL) }}
+                />
+              )}
+            />
+          )}
     </div>
   )
 }
