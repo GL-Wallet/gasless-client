@@ -3,7 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
     <title>App Name</title>
+    <!-- First paint before any JS (spec 012 round 1): the Telegram theme's page
+         colour, never a white flash in dark mode. Telegram passes the theme in
+         the launch hash; outside Telegram the OS scheme decides. -->
+    <style>
+      html, body { margin: 0; background: #f2f2f7; }
+      @media (prefers-color-scheme: dark) { html, body { background: #1c1c1e; } }
+    </style>
+    <script>
+      try {
+        var m = /tgWebAppThemeParams=([^&]*)/.exec(location.hash)
+        if (m) {
+          var p = JSON.parse(decodeURIComponent(m[1]))
+          var bg = p.secondary_bg_color || p.bg_color
+          if (bg) document.documentElement.style.background = bg
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

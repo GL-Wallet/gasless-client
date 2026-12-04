@@ -16,13 +16,13 @@ export function useTelegramColorScheme(): 'dark' | 'light' | undefined {
 
 /**
  * Paints Telegram's header, background and bottom bar with the page background
- * (secondary_bg, spec 005). A theme key, not an RGB value: the client keeps it in
+ * (secondary_bg, spec 005; bg_color on the setup flow's plain pages). A theme key, not an RGB value: the client keeps it in
  * sync when the user switches the Telegram theme.
  */
-export function setChromeColors() {
-  safe('setHeaderColor', () => miniApp.setHeaderColor('secondary_bg_color'))
-  safe('setBgColor', () => miniApp.setBgColor('secondary_bg_color'))
-  safe('setBottomBarColor', () => miniApp.setBottomBarColor('secondary_bg_color'))
+export function setChromeColors(key: 'secondary_bg_color' | 'bg_color' = 'secondary_bg_color') {
+  safe('setHeaderColor', () => miniApp.setHeaderColor(key))
+  safe('setBgColor', () => miniApp.setBgColor(key))
+  safe('setBottomBarColor', () => miniApp.setBottomBarColor(key))
 }
 
 /**

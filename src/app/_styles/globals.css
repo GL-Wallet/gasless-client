@@ -147,3 +147,43 @@ body:has([vaul-drawer]) [data-tabbar] {
 @keyframes vt-slide-from-left {
   from { transform: translateX(-20%); }
 }
+
+/* Onboarding capsules (StepActions, spec 012 round 1; Walt: 48.7 pt, fully
+   round, a 1 px light stroke on the filled one). TGUI Button keeps its press
+   feedback and spinner; only the geometry changes. */
+.gl-pill {
+  flex: none !important;
+  height: 48px !important;
+  min-height: 48px;
+  border-radius: var(--gl-radius-pill) !important;
+}
+.gl-pill--filled {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+.gl-pill--white {
+  color: #000 !important;
+  box-shadow: none !important;
+}
+.gl-pill--off {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Welcome scene idle motion (WelcomeHero): a slow float and sparkle twinkle. */
+@media (prefers-reduced-motion: no-preference) {
+  .gl-float {
+    animation: gl-float 5s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .gl-twinkle {
+    animation: gl-twinkle 2.8s ease-in-out infinite;
+  }
+}
+@keyframes gl-float {
+  from { transform: translate3d(0, -5px, 0) rotate(-2deg); }
+  to { transform: translate3d(0, 6px, 0) rotate(2deg); }
+}
+@keyframes gl-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1); }
+}

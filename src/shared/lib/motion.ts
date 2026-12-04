@@ -109,6 +109,18 @@ export function navigateForward(to: string, options?: { state?: unknown }) {
 }
 
 /**
+ * Runs a state change that navigates (e.g. `authenticate()`, which routes to
+ * the passcode screen itself) inside the same 160 ms crossfade as
+ * navigateForward. `update` must navigate synchronously.
+ */
+export function withPageTransition(update: () => void) {
+  withViewTransition('forward', () => {
+    // eslint-disable-next-line react-dom/no-flush-sync
+    flushSync(update)
+  })
+}
+
+/**
  * Pop navigation (Telegram BackButton) inside a view transition.
  * - No fallback: history.back(), and the snapshot waits for popstate (async).
  * - With a fallback (a pushState navigation, no popstate): it is committed with

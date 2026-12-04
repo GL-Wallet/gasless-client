@@ -1,6 +1,7 @@
-import { SPRING } from '@/shared/lib/motion'
+import { EASE_IOS } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
-import { m, useReducedMotion } from 'motion/react'
+import { useAnimate, useReducedMotion } from 'motion/react'
+import { useEffect, useRef } from 'react'
 import checkMark from './stickers/check-mark.webp'
 import key from './stickers/key.webp'
 import locked from './stickers/locked.webp'
@@ -39,30 +40,62 @@ const STICKERS = {
 
 export type IllustrationName = keyof typeof STICKERS
 
-export function Illustration({ name, size = 120, playKey = 0, className }: {
+let preloaded = false
+/**
+ * Fetch and decode every sticker once (called on the welcome screen), so the
+ * next steps paint their art in the first frame instead of popping in late.
+ */
+export function preloadIllustrations() {
+  if (preloaded || typeof Image === 'undefined')
+    return
+  preloaded = true
+  for (const src of new Set(Object.values(STICKERS))) {
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = src
+    void img.decode?.().catch(() => {})
+  }
+}
+
+/**
+ * A sticker, painted at once (no entrance animation: the page crossfade is the
+ * entrance, and a pop-in after it reads as a late load). Change `playKey` to
+ * replay it (a small squash, e.g. the monkey after a wrong passcode); the
+ * image itself is never remounted, so it never flashes.
+ */
+export function Illustration({ name, size = 96, playKey = 0, className }: {
   name: IllustrationName
-  /** Square size in px: 120 on steps, 160 for the welcome hero. */
+  /** Square size in px: 96 on centred steps, 80 on form-like steps. */
   size?: number
-  /** Change it to play the sticker again (e.g. the monkey after a wrong passcode). */
   playKey?: number
   className?: string
 }) {
   const reduced = useReducedMotion()
+  const [scope, animate] = useAnimate<HTMLImageElement>()
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    if (reduced || !scope.current)
+      return
+    void animate(scope.current, { scale: [1, 0.86, 1.06, 1] }, { duration: 0.42, ease: EASE_IOS })
+  }, [playKey, reduced, animate, scope])
+
   return (
-    <m.img
-      key={playKey}
+    <img
+      ref={scope}
       src={STICKERS[name]}
       alt=""
       aria-hidden
       draggable={false}
+      decoding="sync"
       width={size}
       height={size}
       data-illustration={name}
       className={cn('shrink-0 select-none', className)}
       style={{ width: size, height: size }}
-      initial={reduced ? false : { opacity: 0, scale: 0.6 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={reduced ? { duration: 0 } : SPRING.pop}
     />
   )
 }

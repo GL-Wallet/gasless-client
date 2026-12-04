@@ -1,11 +1,11 @@
 import type { PropsWithChildren } from 'react'
 import { useAuth } from '@/kernel/auth'
 
-import { ROUTES } from '@/shared/constants/routes'
+import { PLAIN_PAGE_ROUTES, ROUTES } from '@/shared/constants/routes'
 import { navigateBack } from '@/shared/lib/motion'
 import { backButton, setBottomButtonColors, setChromeColors, settingsButton } from '@/shared/lib/telegram'
 import { useTheme } from '@/shared/ui/theme-provider'
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { navigate, usePathname, useSearch } from 'wouter/use-browser-location'
 
 // Startup setup (main button hidden, settings button shown, vertical swipes
@@ -20,6 +20,8 @@ const BackButtonVisibleConfig: Record<ROUTES, boolean> = {
   [ROUTES.WALLET_UPDATE]: true,
   [ROUTES.WALLET_CUSTOMIZATION]: true,
   [ROUTES.WALLET_CREATION_SUCCESS]: false,
+  [ROUTES.SETUP_CHECKLIST]: false,
+  [ROUTES.ADD_TO_HOME]: false,
   [ROUTES.SEED_PHRASE]: true,
   [ROUTES.SEED_PHRASE_CONFIRMATION]: false,
   [ROUTES.PASSCODE_STARTUP]: false,
@@ -79,10 +81,21 @@ export function MiniAppConfig(props: PropsWithChildren) {
   // Header, background and bottom bar use Telegram's secondary_bg (the page
   // background, spec 005); native bottom buttons use Telegram's button colours.
   // Re-applied when the Telegram theme changes.
+  const isPlain = PLAIN_PAGE_ROUTES.includes(pathname)
+  // Before paint (and inside the view transition's flushSync), so the new page
+  // never shows one frame on the other background.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    if (isPlain)
+      root.dataset.pageBg = 'plain'
+    else
+      delete root.dataset.pageBg
+  }, [isPlain])
+
   useEffect(() => {
-    setChromeColors()
+    setChromeColors(isPlain ? 'bg_color' : 'secondary_bg_color')
     setBottomButtonColors()
-  }, [theme])
+  }, [theme, isPlain])
 
   useEffect(() => {
     const handleClick = () => {
