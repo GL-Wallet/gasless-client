@@ -1,0 +1,533 @@
+import type { AppErrorInfo } from '@/shared/lib/api-error'
+import type { AmountIssue } from './amount'
+import type { SendDraft } from './send-draft'
+import type { TransferOutcome } from './useUsdtTransfer'
+import { useWallet, useWalletStore } from '@/entities/wallet'
+import { useAddressBookStore } from '@/features/social/model/address-book'
+import { api } from '@/kernel/api'
+import { useAuth } from '@/kernel/auth'
+import { isAccountActivated } from '@/kernel/tron'
+import { isFlagOn } from '@/shared/config/flags'
+import { ROUTES } from '@/shared/constants/routes'
+import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import { track } from '@/shared/lib/analytics'
+import { getErrorInfo } from '@/shared/lib/api-error'
+import { setPasscodeReason } from '@/shared/lib/passcode-reason'
+import { holdClosingConfirmation } from '@/shared/lib/telegram'
+import { useAlert } from '@/shared/ui/alert/Alert'
+import { useQuery } from '@tanstack/react-query'
+import { createElement, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useTranslation } from 'react-i18next'
+import { TronWeb } from 'tronweb'
+import { navigate } from 'wouter/use-browser-location'
+import { reportOutcome } from '../../model/outcome'
+import { checkAmount, formatAmountInput, maxUnits, numberToUnits, toSignerAmount, toUnits, unitsToAmount } from './amount'
+import { looksLikeTronAddress, parseUsername, shortAddress } from './recipient'
+import { useSendDraft } from './send-draft'
+import { rememberSendSummary } from './send-summary'
+import { useFeeRange } from './useFeeRange'
+import { useTrxTransfer } from './useTrxTransfer'
+import { useTrc20Transfer } from './useUsdtTransfer'
+
+// Module-scoped in-flight guard, keyed by transfer intent (token→recipient→
+// amount). Unlike a component-local ref it survives the unmount/remount that the
+// passcode-auth navigation and the in-progress-screen navigation force, so a
+// back-navigation re-tap of Send cannot dispatch a second broadcast of the same
+// transfer while the first is still in flight. This is the client-side backstop
+// until the relay exposes an Idempotency-Key (which is the real fix, since the
+// standard-fee retry broadcasts directly on-chain, bypassing server dedup).
+// (Moved unchanged from WalletTransferForm.tsx.)
+const inFlightTransfers = new Set<string>()
+
+const inFlightListeners = new Set<() => void>()
+function notifyInFlight() {
+  inFlightListeners.forEach(fn => fn())
+}
+
+/**
+ * True while a transfer started on this device has no outcome yet. Send shows
+ * "Sending…" instead of the form then (the passcode screen returns to Send
+ * while a TRX transfer is still broadcasting).
+ */
+export function useTransferInFlight(): boolean {
+  return useSyncExternalStore(
+    (fn) => {
+      inFlightListeners.add(fn)
+      return () => inFlightListeners.delete(fn)
+    },
+    () => inFlightTransfers.size > 0,
+  )
+}
+
+export const BANDWIDTH_COST = 0.345
+/** Sending TRX to an address that doesn't exist yet: 1 TRX activation + 0.1 TRX bandwidth. */
+export const NEW_ACCOUNT_COST = 1.1
+const TRANSACTION_FEE = 13.5
+
+/** Display rounding for fees: at most 2 decimals. */
+export function formatFee(value: number): string {
+  return String(Math.round(value * 100) / 100)
+}
+
+/** What the recipient field still needs. */
+export type RecipientIssue =
+  | 'empty'
+  /** "@name" typed: waiting for the lookup and the "Use" tap. */
+  | 'username'
+  /** Not 34 base58 characters starting with T (yet). */
+  | 'format'
+  /** Right shape, wrong checksum. */
+  | 'checksum'
+  | 'own'
+
+export type FeeIssue = 'loading' | 'unavailable'
+
+/** The fee as the fee row shows it. TRX amounts; `usdPerTrx` converts. */
+export type FeeView =
+  | { state: 'loading' }
+  | { state: 'error', error: AppErrorInfo, retry: () => void, scope: 'range' | 'exact' }
+  /** USDT, recipient unknown: cheapest and dearest relay fee. */
+  | { state: 'range', min: number, max: number }
+  /** USDT, recipient known. `higherThan` is set when an empty recipient costs more. */
+  | { state: 'exact', fee: number, standard?: number, higherThan?: number }
+  /** USDT, the relay turned optimisation off: the standard on-chain fee applies. */
+  | { state: 'standard' }
+  /** TRX transfer: bandwidth, or bandwidth plus activation for a new address. */
+  | { state: 'trx', fee: number, newAccount: boolean }
+
+export interface ConfirmValues {
+  token: 'USDT' | 'TRX'
+  address: string
+  /** Canonical amount string as confirmed (what the user saw). */
+  amountText: string
+  /** The signer's number (Number(amountText), as before). */
+  amount: number
+  label?: string
+  username?: string
+  /** TRX, for the summary. */
+  fee?: number
+}
+
+/**
+ * Everything the Send screens need, without any UI. Money logic (queries,
+ * fee and reserve rules, validation, signing, the in-flight guard and outcome
+ * mapping) is the sprint 1 WalletTransferForm logic, moved here unchanged;
+ * the only new parts are string amounts with integer-unit comparisons and the
+ * draft store that keeps the input across steps.
+ */
+export function useSendTransfer() {
+  const draft = useSendDraft()
+  const token = draft.token
+  const isUsdtToken = token === AVAILABLE_TOKENS.USDT
+  const { transferUsdt } = useTrc20Transfer()
+  const { transferTrx } = useTrxTransfer()
+  const { authenticate } = useAuth()
+  const { t, i18n } = useTranslation()
+  const wallet = useWallet()
+  const alert = useAlert()
+  const social = isFlagOn('socialPayments')
+  const touchContact = useAddressBookStore(store => store.touch)
+
+  // Fresh balances when Send opens (cached ones render first).
+  const fetchBalances = useWalletStore(s => s.fetchWalletBalances)
+  useEffect(() => {
+    if (wallet.address)
+      fetchBalances(wallet.address).catch(() => {})
+  }, [wallet.address, fetchBalances])
+
+  const address = draft.input.trim()
+  const typedUsername = social ? parseUsername(address) : null
+  const isAddressFormatOk = looksLikeTronAddress(address)
+  const isAddressValid = isAddressFormatOk && TronWeb.isAddress(address)
+
+  const transferInfoQuery = useQuery({
+    queryKey: ['transferInfo', address],
+    queryFn: () => api.transferInfo(address),
+    enabled: isAddressValid && isUsdtToken,
+    retry: 1,
+  })
+  const { data: transferInfo } = transferInfoQuery
+
+  // Fee range is shown before the address is entered (fee up front).
+  const feeRangeQuery = useFeeRange()
+
+  const { data: prevFee } = useQuery({
+    queryKey: ['previous-fee', address],
+    queryFn: async () => {
+      const energyCount = await api.getEnergyCountByAddress(address)
+      return energyCount * TRANSACTION_FEE
+    },
+    enabled: isAddressValid && isUsdtToken,
+  })
+
+  // TRX to an address that doesn't exist yet also pays the activation fee.
+  const { data: recipientActivated } = useQuery({
+    queryKey: ['account-activated', address],
+    queryFn: () => isAccountActivated(address),
+    enabled: isAddressValid && !isUsdtToken,
+    staleTime: 60_000,
+  })
+  // Unknown (still loading, or the lookup failed) counts as new: reserve the activation fee
+  // rather than let MAX build a tx the network rejects.
+  const isNewRecipient = !isUsdtToken && isAddressValid && recipientActivated !== true
+  const trxFee = isNewRecipient ? NEW_ACCOUNT_COST : BANDWIDTH_COST
+
+  // USD prices: USDT is pegged; TRX from /exchange/info (rate = TRX per USDT). Same cache as Home.
+  const { data: exchangeInfo } = useQuery({
+    queryKey: ['exchange-info'],
+    queryFn: api.exchangeInfo,
+    staleTime: 60_000,
+    retry: 1,
+  })
+  const usdPerTrx = exchangeInfo?.rate ? 1 / exchangeInfo.rate : undefined
+  const usdPrice = isUsdtToken ? 1 : usdPerTrx
+
+  // --- Amount (integer units) ---
+  const balance = wallet.balances[token as keyof typeof wallet.balances] ?? 0
+  const balanceUnits = numberToUnits(balance)
+  const trxBalanceUnits = numberToUnits(wallet.balances.TRX)
+  // MAX before the recipient is known keeps the activation fee too (unknown counts as new).
+  const maxReserve = isUsdtToken ? 0 : (isAddressValid ? trxFee : NEW_ACCOUNT_COST)
+  const maxAmountUnits = maxUnits(token, balanceUnits, numberToUnits(maxReserve))
+  const amountText = draft.isMax ? unitsToAmount(maxAmountUnits) : draft.amount
+  const amountUnits = toUnits(amountText)
+
+  const range = feeRangeQuery.data
+  const usdtFee = transferInfo?.fee ? transferInfo.fee + BANDWIDTH_COST : undefined
+  const minUsdtFee = usdtFee ?? (range ? range.minFee + BANDWIDTH_COST : undefined)
+
+  const amountIssue: AmountIssue | null = checkAmount({
+    token,
+    amountUnits,
+    balanceUnits,
+    trxBalanceUnits,
+    trxReserveUnits: numberToUnits(trxFee),
+    minUsdtFeeUnits: isUsdtToken && minUsdtFee !== undefined ? numberToUnits(minUsdtFee) : undefined,
+  })
+
+  // --- Recipient ---
+  const recipientIssue: RecipientIssue | null = !address
+    ? 'empty'
+    : typedUsername
+      ? 'username'
+      : !isAddressFormatOk
+          ? 'format'
+          : !isAddressValid
+              ? 'checksum'
+              : address === wallet.address
+                ? 'own'
+                : null
+
+  const feeIssue: FeeIssue | null = isUsdtToken && isAddressValid
+    ? (transferInfoQuery.isError ? 'unavailable' : !transferInfo ? 'loading' : null)
+    : null
+
+  // USDT needs the relay fee/deposit address before a sign can succeed;
+  // TRX transfers do not depend on transferInfo.
+  const canSign = !isUsdtToken || !!transferInfo?.fee
+
+  const fee: FeeView = ((): FeeView => {
+    if (!isUsdtToken)
+      return { state: 'trx', fee: trxFee, newAccount: isNewRecipient }
+    if (isAddressValid) {
+      if (transferInfoQuery.isError)
+        return { state: 'error', scope: 'exact', error: getErrorInfo(transferInfoQuery.error), retry: () => void transferInfoQuery.refetch() }
+      if (!transferInfo)
+        return { state: 'loading' }
+      if (transferInfo.optimization === false)
+        return { state: 'standard' }
+      const exact = transferInfo.fee + BANDWIDTH_COST
+      return {
+        state: 'exact',
+        fee: exact,
+        standard: prevFee && prevFee > exact ? prevFee : undefined,
+        higherThan: range && transferInfo.fee > range.minFee ? range.minFee + BANDWIDTH_COST : undefined,
+      }
+    }
+    if (feeRangeQuery.isError)
+      return { state: 'error', scope: 'range', error: getErrorInfo(feeRangeQuery.error), retry: () => void feeRangeQuery.refetch() }
+    if (!range)
+      return { state: 'loading' }
+    return { state: 'range', min: range.minFee + BANDWIDTH_COST, max: range.maxFee + BANDWIDTH_COST }
+  })()
+
+  /** Ready to confirm: the order is the order of the fixes the user makes. */
+  const blocker = recipientIssue ?? (amountIssue?.kind === 'empty' ? amountIssue : null)
+    ?? amountIssue ?? feeIssue
+
+  // --- Draft edits ---
+  const setDraft = useSendDraft(s => s.set)
+  const setAmount = useCallback((amount: string) => setDraft({ amount, isMax: false }), [setDraft])
+  const setMax = useCallback(() => setDraft({ isMax: true }), [setDraft])
+  const setToken = useCallback((next: 'USDT' | 'TRX') => setDraft({ token: next, isMax: false }), [setDraft])
+  const setRecipient = useCallback(
+    (input: string, extra: Pick<SendDraft, 'label' | 'username'> = {}) =>
+      setDraft({ input, label: extra.label, username: extra.username }),
+    [setDraft],
+  )
+
+  // --- Confirm and sign (sprint 1 logic) ---
+  const [confirmValues, setConfirmValues] = useState<ConfirmValues>()
+  const [isSigning, setIsSigning] = useState<boolean>(false)
+  // Synchronous guard: two native MainButton taps can arrive before isSigning re-renders.
+  const signingRef = useRef(false)
+
+  /** Freezes what the user confirms. False when something still blocks the send. */
+  const openConfirm = useCallback((): boolean => {
+    if (blocker)
+      return false
+    setConfirmValues({
+      token,
+      address,
+      amountText,
+      amount: toSignerAmount(amountText),
+      label: draft.label,
+      username: draft.username,
+      fee: isUsdtToken ? usdtFee : trxFee,
+    })
+    return true
+  }, [address, amountText, blocker, draft.label, draft.username, isUsdtToken, token, trxFee, usdtFee])
+
+  const closeConfirm = useCallback(() => setConfirmValues(undefined), [])
+
+  // Maps a transfer attempt to what the user sees on the result screen.
+  // `indeterminate` (may be on-chain) is never shown as "Failed".
+  const showOutcome = useCallback(
+    (outcome: TransferOutcome) => {
+      if (confirmValues) {
+        rememberSendSummary({
+          amountText: confirmValues.amountText,
+          token: confirmValues.token,
+          address: confirmValues.address,
+          label: confirmValues.label || (confirmValues.username ? `@${confirmValues.username}` : undefined),
+        })
+      }
+      if (outcome.status === 'success') {
+        if (social && confirmValues)
+          touchContact(confirmValues.address, confirmValues.username).catch(() => {})
+        // The transfer is out: a new Send starts empty. A refused one keeps the
+        // draft, so "Try again" on the result page comes back filled in.
+        useSendDraft.getState().reset()
+        reportOutcome({ kind: 'transfer', status: 'submitted', token, txid: outcome.txid })
+        return
+      }
+      if (outcome.status === 'indeterminate')
+        useSendDraft.getState().reset()
+      reportOutcome({
+        kind: 'transfer',
+        status: outcome.status === 'indeterminate' ? 'unknown' : 'failed',
+        token,
+        txid: outcome.status === 'indeterminate' ? outcome.txid : undefined,
+        error: getErrorInfo(outcome.error),
+      })
+    },
+    [confirmValues, social, token, touchContact],
+  )
+
+  const handleProcessTransaction = useCallback(
+    async (
+      address: string,
+      amount: number,
+      passcode: string,
+      optimization?: boolean,
+    ): Promise<TransferOutcome | undefined> => {
+      // Only USDT goes through the relay and needs its deposit address and fee.
+      if (token === AVAILABLE_TOKENS.USDT && (!transferInfo?.address || !transferInfo?.fee))
+        return
+
+      // Block a duplicate dispatch of the SAME transfer (same token→recipient→
+      // amount) while one is already in flight. Survives remounts because the
+      // Set is module-scoped, so a back-nav re-tap cannot double-send.
+      const intentKey = `${token}:${address}:${amount}`
+      if (inFlightTransfers.has(intentKey))
+        return
+      inFlightTransfers.add(intentKey)
+      notifyInFlight()
+      // Telegram asks "close anyway?" while the transfer is in flight. Module
+      // scoped, so it survives the navigation to the in-progress screen.
+      const releaseClosing = holdClosingConfirmation()
+
+      try {
+        switch (token) {
+          case AVAILABLE_TOKENS.USDT:
+            navigate(ROUTES.TRANSACTION_IN_PROGRESS)
+
+            if (!transferInfo)
+              return undefined
+            return await transferUsdt({
+              recipientAddress: address,
+              depositAddress: transferInfo.address,
+              transferAmount: amount,
+              transactionFee: transferInfo.fee,
+              userPasscode: passcode,
+              optimization: optimization ?? transferInfo.optimization,
+            })
+          case AVAILABLE_TOKENS.TRX: {
+            return await transferTrx({
+              recipientAddress: address,
+              transferAmount: amount,
+              userPasscode: passcode,
+            })
+          }
+          default:
+            console.error(`Unsupported token: ${token}`)
+            return undefined
+        }
+      }
+      finally {
+        inFlightTransfers.delete(intentKey)
+        notifyInFlight()
+        releaseClosing()
+      }
+    },
+    [token, transferInfo, transferTrx, transferUsdt],
+  )
+
+  const processTransferResult = (
+    address: string,
+    amount: number,
+    passcode: string,
+  ) => {
+    alert.setState({
+      title: t('transfer.error.alert.title'),
+      description: createElement(
+        'span',
+        null,
+        t('transfer.error.alert.description'),
+        ' ',
+        createElement('br'),
+        createElement('span', { className: 'text-md font-bold' }, `(~${prevFee} ${AVAILABLE_TOKENS.TRX})`),
+        '?',
+      ),
+    })
+    alert.setIsOpen(true)
+    alert.setActions({
+      async handleContinue() {
+        // Retry with the standard (non-optimized) fee. Only reached when the
+        // optimized attempt was cleanly rejected (never broadcast).
+        const retry = await handleProcessTransaction(
+          address,
+          amount,
+          passcode,
+          false,
+        )
+
+        showOutcome(
+          retry ?? { status: 'rejected', error: new Error('Transfer was not started: fee details are missing') },
+        )
+      },
+    })
+  }
+
+  const sign = async () => {
+    if (isSigning || signingRef.current)
+      return
+    signingRef.current = true
+    setIsSigning(true)
+    const formValues = confirmValues
+    try {
+      if (formValues) {
+        const who = formValues.label || (formValues.username ? `@${formValues.username}` : shortAddress(formValues.address))
+        setPasscodeReason(t('send.passcodeReason', {
+          defaultValue: 'Send {{amount}} {{token}} to {{name}}',
+          amount: formatAmountInput(formValues.amountText, i18n.language),
+          token: formValues.token,
+          name: who,
+        }))
+      }
+      const passcode = await authenticate().finally(() => setPasscodeReason(undefined))
+      if (!passcode)
+        return
+      if (!formValues?.address || !formValues.amount)
+        return
+
+      track('transfer_started', {
+        token,
+        optimized: isUsdtToken ? (transferInfo?.optimization ?? true) : false,
+      })
+
+      // A previous attempt of this exact transfer is still running: its
+      // result is not known yet, so do not say "failed".
+      if (inFlightTransfers.has(`${token}:${formValues.address}:${formValues.amount}`)) {
+        showOutcome({ status: 'indeterminate', error: new Error('Transfer already in progress') })
+        return
+      }
+
+      try {
+        const outcome = await handleProcessTransaction(
+          formValues.address,
+          formValues.amount,
+          passcode,
+        )
+
+        if (!outcome) {
+          showOutcome({ status: 'rejected', error: new Error('Transfer was not started: fee details are missing') })
+          return
+        }
+
+        showOutcome(outcome)
+
+        // status === 'rejected': the backend did not broadcast, so it is safe
+        // to offer a retry with the standard fee (USDT only).
+        if (outcome.status === 'rejected' && token === AVAILABLE_TOKENS.USDT) {
+          processTransferResult(
+            formValues.address,
+            formValues.amount,
+            passcode,
+          )
+        }
+      }
+      catch (error) {
+        console.error(`Transaction processing error:`, error)
+        // Unexpected error after the attempt started: the result is unknown.
+        showOutcome({ status: 'indeterminate', error })
+      }
+    }
+    finally {
+      signingRef.current = false
+      setIsSigning(false)
+    }
+  }
+
+  return {
+    draft,
+    token,
+    wallet,
+    // amount
+    amountText,
+    amountUnits,
+    balance,
+    maxAmountUnits,
+    maxReserve,
+    amountIssue,
+    usdPrice,
+    usdPerTrx,
+    // recipient
+    address,
+    typedUsername,
+    isAddressValid,
+    isNewRecipient,
+    recipientActivated,
+    recipientIssue,
+    // fee
+    fee,
+    feeIssue,
+    trxFee,
+    usdtFee,
+    // flow
+    blocker,
+    canSign,
+    confirmValues,
+    isSigning,
+    // actions
+    setAmount,
+    setMax,
+    setToken,
+    setRecipient,
+    openConfirm,
+    closeConfirm,
+    sign,
+  }
+}
+
+export type SendTransfer = ReturnType<typeof useSendTransfer>

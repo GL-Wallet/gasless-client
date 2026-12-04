@@ -1,0 +1,329 @@
+{
+  "en": {
+    "send": {
+      "amount": "Amount",
+      "amountLabel": "Amount: {{amount}} {{token}}",
+      "available": "Available",
+      "change": "Change",
+      "changeRecipient": "Change recipient",
+      "clear": "Clear",
+      "confirm": {
+        "button": "Send {{amount}} {{token}}",
+        "network": "Network",
+        "networkValue": "TRON (TRC-20)",
+        "signCount": "You will sign {{count}} transactions",
+        "signCountHint": "Your wallet asks twice: first the fee, then the payment.",
+        "title": "Confirm",
+        "to": "To",
+        "total": "Total",
+        "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX"
+      },
+      "contact": {
+        "name": "Contact name",
+        "placeholder": "Name, e.g. Mom",
+        "rename": "Rename contact",
+        "save": "Save as contact",
+        "saveButton": "Save"
+      },
+      "contacts": "Contacts",
+      "continue": "Continue",
+      "delete": "Delete",
+      "fee": {
+        "bandwidth": "Often free: TRON gives every wallet a small daily allowance.",
+        "higher": "More than {{base}} TRX: this address has never held USDT, so the network charges about double.",
+        "label": "Network fee",
+        "newAccount": "New address: includes 1 TRX to activate it.",
+        "range": "{{min}}–{{max}} TRX",
+        "rangeHint": "More if the recipient has never held USDT.",
+        "standard": "Standard network fee",
+        "trx": "{{fee}} TRX",
+        "unavailableShort": "Fee not loaded.",
+        "upTo": "up to {{fee}} TRX"
+      },
+      "feeOptions": {
+        "credit": "Fee credit",
+        "payIn": "Pay fee in",
+        "soon": "Paying the fee in USDT is coming soon."
+      },
+      "fix": {
+        "getTrx": "Get TRX",
+        "receive": "Receive {{token}}",
+        "sendMax": "Send {{amount}} TRX"
+      },
+      "identity": {
+        "sendTo": "Send to {{name}}",
+        "to": "to {{address}}",
+        "tron": "TRON address"
+      },
+      "issue": {
+        "checksum": "This address has a typo. Copy it again from the source.",
+        "enterAmount": "Enter an amount",
+        "format": "A TRON address starts with T and has 34 characters.",
+        "keepTrx": "Leave {{fee}} TRX for the network fee",
+        "noTrxForFee": "Not enough TRX for the fee: you need {{fee}} TRX",
+        "notEnough": "Not enough {{token}}",
+        "own": "This is your own address."
+      },
+      "keypad": "Amount keypad",
+      "max": "Max",
+      "newAddress": "This address is new on TRON. 1 TRX of the fee activates it.",
+      "paste": "Paste",
+      "pasteBlocked": "Long-press the field and choose Paste.",
+      "pending": {
+        "description": "Waiting for the TRON network. Don’t close the app.",
+        "title": "Sending…"
+      },
+      "reason": {
+        "fee": "Loading the fee…",
+        "recipient": "Paste, scan or pick who gets it",
+        "username": "Tap Use to send to this username"
+      },
+      "recent": "Recent",
+      "recipient": "Recipient",
+      "scan": {
+        "amountTitle": "The QR code asks for {{amount}} {{token}}",
+        "hint": "Scan a TRON address",
+        "label": "Scan QR code",
+        "payLink": "This is a payment request. Open it with Scan on Home.",
+        "unavailable": "The scanner is not available here. Paste the address instead.",
+        "useAmount": "Use this amount"
+      },
+      "to": "To",
+      "toPlaceholder": "TRON address",
+      "toPlaceholderSocial": "Address or @username",
+      "token": "Token",
+      "username": {
+        "error": "Couldn’t look up @{{username}}",
+        "errorHint": "Check your connection and try again.",
+        "invite": "Invite @{{username}}",
+        "inviteFailed": "Could not create the invite. Try again.",
+        "inviteText": "I want to send you USDT. Open Gasless and turn on “Find me by username”.",
+        "invited": "We will tell you when @{{username}} can receive",
+        "looking": "Looking up @{{username}}…",
+        "notFound": "@{{username}} can’t receive by username",
+        "notFoundHint": "They may not use Gasless yet, or have not turned on “Find me by username”.",
+        "rateLimited": "Too many lookups. Try again in a few minutes.",
+        "use": "Use"
+      },
+      "passcodeReason": "Send {{amount}} {{token}} to {{name}}"
+    }
+  },
+  "ru": {
+    "send": {
+      "amount": "Сумма",
+      "amountLabel": "Сумма: {{amount}} {{token}}",
+      "available": "Доступно",
+      "change": "Сменить",
+      "changeRecipient": "Сменить получателя",
+      "clear": "Очистить",
+      "confirm": {
+        "button": "Отправить {{amount}} {{token}}",
+        "network": "Сеть",
+        "networkValue": "TRON (TRC-20)",
+        "signCount": "Нужно подписать {{count}} транзакции",
+        "signCountHint": "Кошелёк спросит дважды: сначала комиссию, потом платёж.",
+        "title": "Подтверждение",
+        "to": "Кому",
+        "total": "Итого",
+        "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX"
+      },
+      "contact": {
+        "name": "Имя контакта",
+        "placeholder": "Имя, например Мама",
+        "rename": "Переименовать контакт",
+        "save": "Сохранить в контакты",
+        "saveButton": "Сохранить"
+      },
+      "contacts": "Контакты",
+      "continue": "Продолжить",
+      "delete": "Удалить",
+      "fee": {
+        "bandwidth": "Часто бесплатно: TRON даёт каждому кошельку небольшой суточный лимит.",
+        "higher": "Больше {{base}} TRX: на этом адресе никогда не было USDT, поэтому сеть берёт примерно вдвое больше.",
+        "label": "Комиссия сети",
+        "newAccount": "Новый адрес: включает 1 TRX на активацию.",
+        "range": "{{min}}–{{max}} TRX",
+        "rangeHint": "Больше, если у получателя никогда не было USDT.",
+        "standard": "Обычная комиссия сети",
+        "trx": "{{fee}} TRX",
+        "unavailableShort": "Комиссия не загрузилась.",
+        "upTo": "до {{fee}} TRX"
+      },
+      "feeOptions": {
+        "credit": "Кредит на комиссию",
+        "payIn": "Комиссия в",
+        "soon": "Оплата комиссии в USDT скоро появится."
+      },
+      "fix": {
+        "getTrx": "Получить TRX",
+        "receive": "Получить {{token}}",
+        "sendMax": "Отправить {{amount}} TRX"
+      },
+      "identity": {
+        "sendTo": "Отправить: {{name}}",
+        "to": "на {{address}}",
+        "tron": "Адрес TRON"
+      },
+      "issue": {
+        "checksum": "В адресе опечатка. Скопируйте его заново.",
+        "enterAmount": "Введите сумму",
+        "format": "Адрес TRON начинается с T и содержит 34 символа.",
+        "keepTrx": "Оставьте {{fee}} TRX на комиссию",
+        "noTrxForFee": "Не хватает TRX на комиссию: нужно {{fee}} TRX",
+        "notEnough": "Недостаточно {{token}}",
+        "own": "Это ваш собственный адрес."
+      },
+      "keypad": "Клавиатура суммы",
+      "max": "Макс.",
+      "newAddress": "Этот адрес новый в TRON. 1 TRX из комиссии активирует его.",
+      "paste": "Вставить",
+      "pasteBlocked": "Нажмите и удерживайте поле, затем выберите «Вставить».",
+      "pending": {
+        "description": "Ждём сеть TRON. Не закрывайте приложение.",
+        "title": "Отправляем…"
+      },
+      "reason": {
+        "fee": "Загружаем комиссию…",
+        "recipient": "Вставьте, отсканируйте или выберите получателя",
+        "username": "Нажмите «Выбрать», чтобы отправить по юзернейму"
+      },
+      "recent": "Недавние",
+      "recipient": "Получатель",
+      "scan": {
+        "amountTitle": "QR-код запрашивает {{amount}} {{token}}",
+        "hint": "Отсканируйте адрес TRON",
+        "label": "Сканировать QR-код",
+        "payLink": "Это запрос на оплату. Откройте его через «Сканировать» на главном экране.",
+        "unavailable": "Сканер здесь недоступен. Вставьте адрес.",
+        "useAmount": "Подставить сумму"
+      },
+      "to": "Кому",
+      "toPlaceholder": "Адрес TRON",
+      "toPlaceholderSocial": "Адрес или @юзернейм",
+      "token": "Токен",
+      "username": {
+        "error": "Не удалось найти @{{username}}",
+        "errorHint": "Проверьте соединение и попробуйте ещё раз.",
+        "invite": "Пригласить @{{username}}",
+        "inviteFailed": "Не удалось создать приглашение. Попробуйте ещё раз.",
+        "inviteText": "Хочу отправить тебе USDT. Открой Gasless и включи «Найти меня по юзернейму».",
+        "invited": "Сообщим, когда @{{username}} сможет получать",
+        "looking": "Ищем @{{username}}…",
+        "notFound": "@{{username}} нельзя найти по юзернейму",
+        "notFoundHint": "Возможно, он ещё не в Gasless или не включил «Найти меня по юзернейму».",
+        "rateLimited": "Слишком много поисков. Попробуйте через пару минут.",
+        "use": "Выбрать"
+      },
+      "passcodeReason": "Отправить {{amount}} {{token}}: {{name}}"
+    }
+  },
+  "uk": {
+    "send": {
+      "amount": "Сума",
+      "amountLabel": "Сума: {{amount}} {{token}}",
+      "available": "Доступно",
+      "change": "Змінити",
+      "changeRecipient": "Змінити отримувача",
+      "clear": "Очистити",
+      "confirm": {
+        "button": "Надіслати {{amount}} {{token}}",
+        "network": "Мережа",
+        "networkValue": "TRON (TRC-20)",
+        "signCount": "Потрібно підписати {{count}} транзакції",
+        "signCountHint": "Гаманець запитає двічі: спершу комісію, потім платіж.",
+        "title": "Підтвердження",
+        "to": "Кому",
+        "total": "Разом",
+        "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX"
+      },
+      "contact": {
+        "name": "Ім'я контакту",
+        "placeholder": "Ім'я, наприклад Мама",
+        "rename": "Перейменувати контакт",
+        "save": "Зберегти в контакти",
+        "saveButton": "Зберегти"
+      },
+      "contacts": "Контакти",
+      "continue": "Продовжити",
+      "delete": "Видалити",
+      "fee": {
+        "bandwidth": "Часто безкоштовно: TRON дає кожному гаманцю невеликий добовий ліміт.",
+        "higher": "Більше {{base}} TRX: на цій адресі ніколи не було USDT, тому мережа бере приблизно вдвічі більше.",
+        "label": "Комісія мережі",
+        "newAccount": "Нова адреса: включає 1 TRX на активацію.",
+        "range": "{{min}}–{{max}} TRX",
+        "rangeHint": "Більше, якщо в отримувача ніколи не було USDT.",
+        "standard": "Звичайна комісія мережі",
+        "trx": "{{fee}} TRX",
+        "unavailableShort": "Комісія не завантажилась.",
+        "upTo": "до {{fee}} TRX"
+      },
+      "feeOptions": {
+        "credit": "Кредит на комісію",
+        "payIn": "Комісія в",
+        "soon": "Оплата комісії в USDT незабаром."
+      },
+      "fix": {
+        "getTrx": "Отримати TRX",
+        "receive": "Отримати {{token}}",
+        "sendMax": "Надіслати {{amount}} TRX"
+      },
+      "identity": {
+        "sendTo": "Надіслати: {{name}}",
+        "to": "на {{address}}",
+        "tron": "Адреса TRON"
+      },
+      "issue": {
+        "checksum": "В адресі помилка. Скопіюйте її знову.",
+        "enterAmount": "Введіть суму",
+        "format": "Адреса TRON починається з T і має 34 символи.",
+        "keepTrx": "Залиште {{fee}} TRX на комісію",
+        "noTrxForFee": "Бракує TRX на комісію: потрібно {{fee}} TRX",
+        "notEnough": "Недостатньо {{token}}",
+        "own": "Це ваша власна адреса."
+      },
+      "keypad": "Клавіатура суми",
+      "max": "Макс.",
+      "newAddress": "Ця адреса нова в TRON. 1 TRX з комісії активує її.",
+      "paste": "Вставити",
+      "pasteBlocked": "Натисніть і утримуйте поле, потім виберіть «Вставити».",
+      "pending": {
+        "description": "Чекаємо на мережу TRON. Не закривайте застосунок.",
+        "title": "Надсилаємо…"
+      },
+      "reason": {
+        "fee": "Завантажуємо комісію…",
+        "recipient": "Вставте, відскануйте або виберіть отримувача",
+        "username": "Натисніть «Вибрати», щоб надіслати за юзернеймом"
+      },
+      "recent": "Нещодавні",
+      "recipient": "Отримувач",
+      "scan": {
+        "amountTitle": "QR-код запитує {{amount}} {{token}}",
+        "hint": "Відскануйте адресу TRON",
+        "label": "Сканувати QR-код",
+        "payLink": "Це запит на оплату. Відкрийте його через «Сканувати» на головному екрані.",
+        "unavailable": "Сканер тут недоступний. Вставте адресу.",
+        "useAmount": "Підставити суму"
+      },
+      "to": "Кому",
+      "toPlaceholder": "Адреса TRON",
+      "toPlaceholderSocial": "Адреса або @юзернейм",
+      "token": "Токен",
+      "username": {
+        "error": "Не вдалося знайти @{{username}}",
+        "errorHint": "Перевірте з'єднання і спробуйте ще раз.",
+        "invite": "Запросити @{{username}}",
+        "inviteFailed": "Не вдалося створити запрошення. Спробуйте ще раз.",
+        "inviteText": "Хочу надіслати тобі USDT. Відкрий Gasless і увімкни «Знайти мене за юзернеймом».",
+        "invited": "Повідомимо, коли @{{username}} зможе отримувати",
+        "looking": "Шукаємо @{{username}}…",
+        "notFound": "@{{username}} не можна знайти за юзернеймом",
+        "notFoundHint": "Можливо, він ще не в Gasless або не увімкнув «Знайти мене за юзернеймом».",
+        "rateLimited": "Забагато пошуків. Спробуйте за кілька хвилин.",
+        "use": "Вибрати"
+      },
+      "passcodeReason": "Надіслати {{amount}} {{token}}: {{name}}"
+    }
+  }
+}
