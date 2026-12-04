@@ -1,46 +1,11 @@
-import { PrepareBatch } from '@/features/Batch'
-import { WalletTransferForm } from '@/features/wallet-actions/transfer'
-import { WalletManagerDrawer } from '@/features/wallet-setup'
-import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import { SendFlow } from '@/widgets/send'
+import { parseToken } from '@/widgets/wallet-home'
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
-import { memo } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useSearch } from 'wouter'
-
-// Wrap WalletTransferForm with React.memo
-const MemoizedWalletTransferForm = memo(WalletTransferForm)
-
+/**
+ * Send (spec 013): amount-first with a keypad, then the recipient, then a
+ * confirm sheet. Batch transfers live in the Send hub, not here.
+ * Prefill: `sendPath({ to, label, amount, token })`.
+ */
 export function WalletTransferPage(props: { token?: string }) {
-  const { t } = useTranslation()
-
-  const token = props.token ?? AVAILABLE_TOKENS.USDT
-  // Recent-recipient chips in the Send hub open the form with the address filled in.
-  const initialAddress = new URLSearchParams(useSearch()).get('to') ?? undefined
-
-  return (
-    <div className="relative flex-1 flex flex-col gap-6">
-      <div className="flex justify-center">
-        <WalletManagerDrawer />
-      </div>
-      <Tabs defaultValue="single" className="flex-1">
-        <TabsList className="w-full">
-          <TabsTrigger value="single" className="w-full text-sm px-2">
-            {t('transfer.tabs.single')}
-          </TabsTrigger>
-          <TabsTrigger value="multiple" className="w-full text-sm px-2">
-            {t('transfer.tabs.multiple')}
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="single" className="h-[90%]">
-          <MemoizedWalletTransferForm token={token} initialAddress={initialAddress} />
-        </TabsContent>
-
-        <TabsContent value="multiple" className="h-[90%]">
-          <PrepareBatch />
-        </TabsContent>
-      </Tabs>
-    </div>
-  )
+  return <SendFlow token={parseToken(props.token)} />
 }

@@ -1,0 +1,183 @@
+import type { ReactNode } from 'react'
+import {
+  formatAmountInput,
+  normalizeLinkAmount,
+  useSendDraft,
+  useSendTransfer,
+  useTransferInFlight,
+} from '@/features/wallet-actions/transfer'
+import { ROUTES } from '@/shared/constants/routes'
+import { navigateBack, navigateForward } from '@/shared/lib/motion'
+import { hapticNotify, useMainButton } from '@/shared/lib/telegram'
+import { Button, Placeholder, Spinner } from '@telegram-apps/telegram-ui'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useSearch } from 'wouter'
+import { navigate } from 'wouter/use-browser-location'
+import { SendAmountScreen } from './SendAmountScreen'
+import { SendConfirmSheet } from './SendConfirmSheet'
+import { SendRecipientScreen } from './SendRecipientScreen'
+
+const FIT_VIEWPORT = 'calc(var(--tg-viewport-stable-height, 100svh) - var(--ds-safe-top) - var(--ds-content-safe-top) - var(--ds-safe-bottom) - 36px)'
+
+/** Paths that keep the draft when Send unmounts: its own steps, the passcode screen, the in-progress screen. */
+function keepsDraft(path: string) {
+  return path.startsWith(ROUTES.WALLET_TRANSFER)
+    || path.startsWith('/passcode-')
+    || path === ROUTES.TRANSACTION_IN_PROGRESS
+    // A refused TRX send lands here straight from Send: keep the draft so
+    // "Try again" comes back filled in (submitted/unknown reset it themselves).
+    || path.startsWith(ROUTES.TRANSACTION_RESULT)
+}
+
+/**
+ * Applies `?to=&label=&amount=` (Send hub chips, Home quick send and scan,
+ * `sendPath()`) once, then strips them from the URL so Back never re-applies
+ * them over what the user typed since.
+ */
+function usePrefill(tokenProp: 'USDT' | 'TRX' | undefined) {
+  const params = new URLSearchParams(useSearch())
+  const to = params.get('to')
+  const label = params.get('label') ?? undefined
+  const amount = normalizeLinkAmount(params.get('amount') ?? '') ?? ''
+  const [applied] = useState(() => {
+    const draft = useSendDraft.getState()
+    if (to) {
+      draft.reset({ token: tokenProp ?? draft.token, input: to.trim(), label: label?.slice(0, 64), amount })
+      return true
+    }
+    if (tokenProp && tokenProp !== draft.token)
+      draft.set({ token: tokenProp, isMax: false })
+    return false
+  })
+  useEffect(() => {
+    if (applied)
+      navigate(window.location.pathname, { replace: true })
+  }, [applied])
+}
+
+export interface SendFlowProps {
+  token?: 'USDT' | 'TRX'
+  /** Own-wallet slice: notice shown in the confirm sheet (e.g. "You will sign 2 transactions"). */
+  signingNotice?: ReactNode
+  externalSignatures?: number
+}
+
+/**
+ * Send: amount (keypad) -> recipient -> confirm sheet -> passcode -> result.
+ * Steps are `?step=to` on the same route, so the Telegram BackButton walks
+ * back through them. The draft lives in a store (see send-draft.ts); this
+ * component only maps state to screens and the native MainButton.
+ */
+export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowProps) {
+  const { t, i18n } = useTranslation()
+  usePrefill(token)
+  const s = useSendTransfer()
+  const inFlight = useTransferInFlight()
+  const step = new URLSearchParams(useSearch()).get('step') === 'to' ? 'to' : 'amount'
+  const [confirmFor, setConfirmFor] = useState<'amount' | 'to'>()
+  // The sheet belongs to the step it was opened on: Back closes it with the step.
+  const confirmOpen = confirmFor === step
+
+  // Leaving Send (Back to Home, a fix link) starts the next Send empty.
+  // The check waits a tick: on unmount the router may not have committed the new path yet.
+  useEffect(() => () => {
+    queueMicrotask(() => {
+      if (!keepsDraft(window.location.pathname))
+        useSendDraft.getState().reset()
+    })
+  }, [])
+
+  const goToRecipient = () => navigateForward(`${window.location.pathname}?step=to`)
+  const openConfirm = () => {
+    if (s.openConfirm())
+      setConfirmFor(step)
+    else
+      hapticNotify('error')
+  }
+  const closeConfirm = () => {
+    setConfirmFor(undefined)
+    s.closeConfirm()
+  }
+
+  const recipientReady = !s.recipientIssue
+  const amountReady = !s.amountIssue
+  const confirmText = s.confirmValues
+    ? t('send.confirm.button', {
+        defaultValue: 'Confirm and send {{amount}} {{token}}',
+        amount: formatAmountInput(s.confirmValues.amountText, i18n.language),
+        token: s.confirmValues.token,
+      })
+    : ''
+
+  const main = inFlight
+    ? null
+    : confirmOpen && s.confirmValues
+      ? { text: confirmText, onClick: s.sign, enabled: s.canSign, loading: s.isSigning }
+      : step === 'amount'
+        ? {
+            text: t('send.continue', 'Continue'),
+            onClick: () => (recipientReady ? openConfirm() : goToRecipient()),
+            enabled: amountReady && !(recipientReady && s.feeIssue),
+          }
+        : { text: t('send.continue', 'Continue'), onClick: openConfirm, enabled: !s.blocker }
+  const isNative = useMainButton(main)
+
+  if (inFlight) {
+    return (
+      <div className="flex flex-1 items-center justify-center">
+        <Placeholder
+          header={t('send.pending.title', 'Sending…')}
+          description={t('send.pending.description', 'Waiting for the TRON network. Don’t close the app.')}
+        >
+          <Spinner size="l" />
+        </Placeholder>
+      </div>
+    )
+  }
+
+  // The reason Continue is off, when no other line on screen says it.
+  const quietReason = step === 'to'
+    ? s.recipientIssue === 'empty'
+      ? t('send.reason.recipient', 'Paste, scan or pick who gets it')
+      : s.recipientIssue === 'username'
+        ? t('send.reason.username', 'Tap Use to send to this username')
+        : !s.recipientIssue && s.feeIssue === 'loading'
+            ? t('send.reason.fee', 'Loading the fee…')
+            : undefined
+    : undefined
+
+  return (
+    <div
+      className="flex flex-1 flex-col"
+      // Sized to the visible webview (Telegram's viewport minus MainLayout's
+      // padding): the keypad screen never scrolls, and the recipient step keeps
+      // its amount/fee summary just above the MainButton.
+      style={step === 'amount' ? { height: FIT_VIEWPORT, flex: 'none' } : { minHeight: FIT_VIEWPORT, flex: 'none' }}
+    >
+      {step === 'amount'
+        ? <SendAmountScreen s={s} onEditRecipient={goToRecipient} />
+        : <SendRecipientScreen s={s} onEditAmount={() => navigateBack()} reason={quietReason} />}
+
+      {!isNative && main && !confirmOpen && (
+        <Button mode="filled" size="l" stretched disabled={!main.enabled} onClick={main.onClick}>
+          {main.text}
+        </Button>
+      )}
+
+      <SendConfirmSheet
+        open={confirmOpen && !!s.confirmValues}
+        onClose={closeConfirm}
+        values={s.confirmValues}
+        fee={s.fee}
+        usdPrice={s.usdPrice}
+        usdPerTrx={s.usdPerTrx}
+        signingNotice={signingNotice}
+        externalSignatures={externalSignatures}
+        fallbackButton={isNative
+          ? undefined
+          : { text: confirmText, onClick: s.sign, loading: s.isSigning, disabled: !s.canSign }}
+      />
+    </div>
+  )
+}

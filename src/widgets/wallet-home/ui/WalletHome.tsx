@@ -22,7 +22,6 @@ import { ArrowDown, ArrowLeftRight, ArrowUp, Gift, Link2, LoaderCircle, Plus } f
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
-import { useQuickSendRecipients } from '../lib/quick-send'
 import { coinTransitionName, formatToken, formatUsd, TOKENS, useExchangeAddress, useRecentActivity, useUsdPrices } from '../model'
 import { ReceiveHub } from './hubs/ReceiveHub'
 import { SendHub } from './hubs/SendHub'
@@ -262,8 +261,6 @@ export function WalletHome({ loading, refreshing = false, header, balanceLabel, 
   className?: string
 }) {
   const { t } = useTranslation()
-  const wallet = useWallet()
-  const { recipients } = useQuickSendRecipients(wallet.address)
   const [hub, setHub] = useState<'send' | 'receive' | null>(null)
 
   return (
@@ -280,7 +277,7 @@ export function WalletHome({ loading, refreshing = false, header, balanceLabel, 
       {notices}
       <AssetList loading={loading} onReceive={() => setHub('receive')} />
       <RecentHistory emptyAction={emptyAction} />
-      <SendHub open={hub === 'send'} onOpenChange={o => setHub(o ? 'send' : null)} recipients={recipients} />
+      <SendHub open={hub === 'send'} onOpenChange={o => setHub(o ? 'send' : null)} />
       <ReceiveHub open={hub === 'receive'} onOpenChange={o => setHub(o ? 'receive' : null)} />
     </div>
   )

@@ -282,8 +282,9 @@ export function PasscodeSetupPage() {
               variant="pin"
               letters
               label={pinTitle}
-              onDigit={onDigit}
-              onBackspace={onBackspace}
+              decimal={null}
+              captureKeyboard
+              onKey={k => (k === 'backspace' ? onBackspace() : k === 'decimal' ? false : onDigit(k))}
             />
           </m.div>
         )}

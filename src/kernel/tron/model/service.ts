@@ -42,7 +42,7 @@ async function sendTrx(
     const tronWeb = createTronWebInstance(privateKey)
     const transaction = await tronWeb.transactionBuilder.sendTrx(
       to,
-      Math.floor(amount * 1e6),
+      Math.round(amount * 1e6),
     )
     const signedTx = await tronWeb.trx.sign(transaction, privateKey)
     const broadcastTx: TransactionResponse
@@ -65,7 +65,7 @@ async function sendUsdt(
     const tronWeb = createTronWebInstance(privateKey)
     const contract = tronWeb.contract(usdtAbi, USDT_CONTRACT_ADDRESS)
     const resp = await contract.methods
-      .transfer(to, Math.floor(amount * 1e6))
+      .transfer(to, Math.round(amount * 1e6))
       .send()
     return resp
   }
@@ -104,7 +104,9 @@ async function createAndSignTrc20Transaction(
 
       {
         type: 'uint256',
-        value: amount * 1e6,
+        // Integer base units: amount * 1e6 is often fractional in floating
+        // point (1.005 * 1e6 = 1004999.9999999999) and TronWeb throws on it.
+        value: Math.round(amount * 1e6),
       },
     ],
     tronWeb.address.toHex(senderAddress),
@@ -140,7 +142,7 @@ async function createAndSignTrxTransaction(
 
   let transaction = await tronWeb.transactionBuilder.sendTrx(
     address,
-    amount * 1e6,
+    Math.round(amount * 1e6),
     senderAddres,
   )
 

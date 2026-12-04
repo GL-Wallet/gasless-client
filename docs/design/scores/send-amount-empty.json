@@ -1,0 +1,717 @@
+{
+  "screen": "send-amount-empty",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "lower of two judges counts",
+  "rounds": [
+    {
+      "round": 1,
+      "min": 77,
+      "variants": {
+        "dark-android-360": {
+          "A": 79,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 79,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 79,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 79,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 79,
+          "B": 78,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 79,
+          "B": 78,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 79,
+          "B": 78,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 79,
+          "B": 78,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "min": 77,
+      "variants": {
+        "dark-android-360": {
+          "A": 79,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 79,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 79,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 79,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 79,
+          "B": 78,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 79,
+          "B": 78,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 79,
+          "B": 78,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 79,
+          "B": 78,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Close the dead gap between the amount and the Available pill: move the pill and fee line up under the amount (or add a Walt-style asset pill 'Transfer USDT v' there) so the screen has no empty band",
+              "Raise disabled-Continue and dark segmented-control contrast: the selected USDT segment in dark is almost the same grey as the track, and disabled 'Continue' text is ~1.6:1",
+              "Add a blinking caret and number-roll on the hero amount, and give the '.' key the same tile as the other keys"
+            ],
+            "B": [
+              "Fill the dead gap between the amount and the Available chip: move the asset (USDT/TRX) into a Walt-style pill under the amount and keep Available+fee directly under it, so the keypad block is not cramped.",
+              "Replace the USDT/TRX segmented control with Walt's 'Transfer Dollars v' asset pill; in dark theme the selected segment is nearly invisible.",
+              "Give the disabled Continue a readable label (dark: grey on dark blue is under 3:1) and show the recipient step hint ('Choose recipient') like Walt."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "min": 79,
+      "variants": {
+        "dark-android-360": {
+          "A": 80,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Close the dead band between 'Enter an amount' and the USDT chip/Available row (≈180pt empty at 390); pull the chip+balance row up under the amount like Walt ref-08",
+              "Use one layout at all widths: at 360 the chip and Available pill stack vertically, at 390 they sit side by side",
+              "Raise disabled-Continue contrast (light-blue on white text ≈1.6:1) and tile the '.' key like the others"
+            ],
+            "B": [
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08.",
+              "Disabled Continue is unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the native MainButton disabled colours from the theme.",
+              "Make the 390 and 360 layouts the same: at 390 the pill and Available chip sit side by side, at 360 they stack; pick one (stacked, centred like Walt)."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 80,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Close the dead band between 'Enter an amount' and the USDT chip/Available row (≈180pt empty at 390); pull the chip+balance row up under the amount like Walt ref-08",
+              "Use one layout at all widths: at 360 the chip and Available pill stack vertically, at 390 they sit side by side",
+              "Raise disabled-Continue contrast (light-blue on white text ≈1.6:1) and tile the '.' key like the others"
+            ],
+            "B": [
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08.",
+              "Disabled Continue is unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the native MainButton disabled colours from the theme.",
+              "Make the 390 and 360 layouts the same: at 390 the pill and Available chip sit side by side, at 360 they stack; pick one (stacked, centred like Walt)."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 80,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Close the dead band between 'Enter an amount' and the USDT chip/Available row (≈180pt empty at 390); pull the chip+balance row up under the amount like Walt ref-08",
+              "Use one layout at all widths: at 360 the chip and Available pill stack vertically, at 390 they sit side by side",
+              "Raise disabled-Continue contrast (light-blue on white text ≈1.6:1) and tile the '.' key like the others"
+            ],
+            "B": [
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08.",
+              "Disabled Continue is unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the native MainButton disabled colours from the theme.",
+              "Make the 390 and 360 layouts the same: at 390 the pill and Available chip sit side by side, at 360 they stack; pick one (stacked, centred like Walt)."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 80,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Close the dead band between 'Enter an amount' and the USDT chip/Available row (≈180pt empty at 390); pull the chip+balance row up under the amount like Walt ref-08",
+              "Use one layout at all widths: at 360 the chip and Available pill stack vertically, at 390 they sit side by side",
+              "Raise disabled-Continue contrast (light-blue on white text ≈1.6:1) and tile the '.' key like the others"
+            ],
+            "B": [
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08.",
+              "Disabled Continue is unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the native MainButton disabled colours from the theme.",
+              "Make the 390 and 360 layouts the same: at 390 the pill and Available chip sit side by side, at 360 they stack; pick one (stacked, centred like Walt)."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Close the dead band between 'Enter an amount' and the USDT chip/Available row (≈180pt empty at 390); pull the chip+balance row up under the amount like Walt ref-08",
+              "Use one layout at all widths: at 360 the chip and Available pill stack vertically, at 390 they sit side by side",
+              "Raise disabled-Continue contrast (light-blue on white text ≈1.6:1) and tile the '.' key like the others"
+            ],
+            "B": [
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08.",
+              "Disabled Continue is unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the native MainButton disabled colours from the theme.",
+              "Make the 390 and 360 layouts the same: at 390 the pill and Available chip sit side by side, at 360 they stack; pick one (stacked, centred like Walt)."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Close the dead band between 'Enter an amount' and the USDT chip/Available row (≈180pt empty at 390); pull the chip+balance row up under the amount like Walt ref-08",
+              "Use one layout at all widths: at 360 the chip and Available pill stack vertically, at 390 they sit side by side",
+              "Raise disabled-Continue contrast (light-blue on white text ≈1.6:1) and tile the '.' key like the others"
+            ],
+            "B": [
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08.",
+              "Disabled Continue is unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the native MainButton disabled colours from the theme.",
+              "Make the 390 and 360 layouts the same: at 390 the pill and Available chip sit side by side, at 360 they stack; pick one (stacked, centred like Walt)."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Close the dead band between 'Enter an amount' and the USDT chip/Available row (≈180pt empty at 390); pull the chip+balance row up under the amount like Walt ref-08",
+              "Use one layout at all widths: at 360 the chip and Available pill stack vertically, at 390 they sit side by side",
+              "Raise disabled-Continue contrast (light-blue on white text ≈1.6:1) and tile the '.' key like the others"
+            ],
+            "B": [
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08.",
+              "Disabled Continue is unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the native MainButton disabled colours from the theme.",
+              "Make the 390 and 360 layouts the same: at 390 the pill and Available chip sit side by side, at 360 they stack; pick one (stacked, centred like Walt)."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Close the dead band between 'Enter an amount' and the USDT chip/Available row (≈180pt empty at 390); pull the chip+balance row up under the amount like Walt ref-08",
+              "Use one layout at all widths: at 360 the chip and Available pill stack vertically, at 390 they sit side by side",
+              "Raise disabled-Continue contrast (light-blue on white text ≈1.6:1) and tile the '.' key like the others"
+            ],
+            "B": [
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08.",
+              "Disabled Continue is unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the native MainButton disabled colours from the theme.",
+              "Make the 390 and 360 layouts the same: at 390 the pill and Available chip sit side by side, at 360 they stack; pick one (stacked, centred like Walt)."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 4,
+      "min": 79,
+      "variants": {
+        "dark-android-360": {
+          "A": 81,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Close the remaining ~120pt empty band between the USDT/Available pills and the 'Network fee' line; anchor the fee line directly under the pills or push the amount block down so the screen is balanced",
+              "Raise disabled-Continue contrast (pale blue with white text ≈1.6:1) using the TGUI disabled Button tokens",
+              "Tile the '.' key like the others and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Available chip text is about 11pt at 390; use TGUI Subheadline size."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 81,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Close the remaining ~120pt empty band between the USDT/Available pills and the 'Network fee' line; anchor the fee line directly under the pills or push the amount block down so the screen is balanced",
+              "Raise disabled-Continue contrast (pale blue with white text ≈1.6:1) using the TGUI disabled Button tokens",
+              "Tile the '.' key like the others and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Available chip text is about 11pt at 390; use TGUI Subheadline size."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 81,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Close the remaining ~120pt empty band between the USDT/Available pills and the 'Network fee' line; anchor the fee line directly under the pills or push the amount block down so the screen is balanced",
+              "Raise disabled-Continue contrast (pale blue with white text ≈1.6:1) using the TGUI disabled Button tokens",
+              "Tile the '.' key like the others and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Available chip text is about 11pt at 390; use TGUI Subheadline size."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 81,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Close the remaining ~120pt empty band between the USDT/Available pills and the 'Network fee' line; anchor the fee line directly under the pills or push the amount block down so the screen is balanced",
+              "Raise disabled-Continue contrast (pale blue with white text ≈1.6:1) using the TGUI disabled Button tokens",
+              "Tile the '.' key like the others and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Available chip text is about 11pt at 390; use TGUI Subheadline size."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 81,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Close the remaining ~120pt empty band between the USDT/Available pills and the 'Network fee' line; anchor the fee line directly under the pills or push the amount block down so the screen is balanced",
+              "Raise disabled-Continue contrast (pale blue with white text ≈1.6:1) using the TGUI disabled Button tokens",
+              "Tile the '.' key like the others and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Available chip text is about 11pt at 390; use TGUI Subheadline size."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 81,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Close the remaining ~120pt empty band between the USDT/Available pills and the 'Network fee' line; anchor the fee line directly under the pills or push the amount block down so the screen is balanced",
+              "Raise disabled-Continue contrast (pale blue with white text ≈1.6:1) using the TGUI disabled Button tokens",
+              "Tile the '.' key like the others and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Available chip text is about 11pt at 390; use TGUI Subheadline size."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 81,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Close the remaining ~120pt empty band between the USDT/Available pills and the 'Network fee' line; anchor the fee line directly under the pills or push the amount block down so the screen is balanced",
+              "Raise disabled-Continue contrast (pale blue with white text ≈1.6:1) using the TGUI disabled Button tokens",
+              "Tile the '.' key like the others and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Available chip text is about 11pt at 390; use TGUI Subheadline size."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 81,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Close the remaining ~120pt empty band between the USDT/Available pills and the 'Network fee' line; anchor the fee line directly under the pills or push the amount block down so the screen is balanced",
+              "Raise disabled-Continue contrast (pale blue with white text ≈1.6:1) using the TGUI disabled Button tokens",
+              "Tile the '.' key like the others and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Available chip text is about 11pt at 390; use TGUI Subheadline size."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 5,
+      "min": 80,
+      "variants": {
+        "dark-android-360": {
+          "A": 81,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "The empty band moved: ~100pt now sits between the fee line and the keypad. Centre the amount+pills+fee group in the space above the keypad",
+              "Raise disabled-Continue contrast (≈1.6:1) using TGUI disabled Button tokens",
+              "Tile the '.' key and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Show a Walt-style recipient hint ('Choose recipient') on the disabled button state."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 81,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "The empty band moved: ~100pt now sits between the fee line and the keypad. Centre the amount+pills+fee group in the space above the keypad",
+              "Raise disabled-Continue contrast (≈1.6:1) using TGUI disabled Button tokens",
+              "Tile the '.' key and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Show a Walt-style recipient hint ('Choose recipient') on the disabled button state."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 81,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "The empty band moved: ~100pt now sits between the fee line and the keypad. Centre the amount+pills+fee group in the space above the keypad",
+              "Raise disabled-Continue contrast (≈1.6:1) using TGUI disabled Button tokens",
+              "Tile the '.' key and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Show a Walt-style recipient hint ('Choose recipient') on the disabled button state."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 81,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "The empty band moved: ~100pt now sits between the fee line and the keypad. Centre the amount+pills+fee group in the space above the keypad",
+              "Raise disabled-Continue contrast (≈1.6:1) using TGUI disabled Button tokens",
+              "Tile the '.' key and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Show a Walt-style recipient hint ('Choose recipient') on the disabled button state."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 81,
+          "B": 81,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "The empty band moved: ~100pt now sits between the fee line and the keypad. Centre the amount+pills+fee group in the space above the keypad",
+              "Raise disabled-Continue contrast (≈1.6:1) using TGUI disabled Button tokens",
+              "Tile the '.' key and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Show a Walt-style recipient hint ('Choose recipient') on the disabled button state."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 81,
+          "B": 81,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "The empty band moved: ~100pt now sits between the fee line and the keypad. Centre the amount+pills+fee group in the space above the keypad",
+              "Raise disabled-Continue contrast (≈1.6:1) using TGUI disabled Button tokens",
+              "Tile the '.' key and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Show a Walt-style recipient hint ('Choose recipient') on the disabled button state."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 81,
+          "B": 81,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "The empty band moved: ~100pt now sits between the fee line and the keypad. Centre the amount+pills+fee group in the space above the keypad",
+              "Raise disabled-Continue contrast (≈1.6:1) using TGUI disabled Button tokens",
+              "Tile the '.' key and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Show a Walt-style recipient hint ('Choose recipient') on the disabled button state."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 81,
+          "B": 81,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "The empty band moved: ~100pt now sits between the fee line and the keypad. Centre the amount+pills+fee group in the space above the keypad",
+              "Raise disabled-Continue contrast (≈1.6:1) using TGUI disabled Button tokens",
+              "Tile the '.' key and add a digit-roll on the amount"
+            ],
+            "B": [
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours.",
+              "Show a Walt-style recipient hint ('Choose recipient') on the disabled button state."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

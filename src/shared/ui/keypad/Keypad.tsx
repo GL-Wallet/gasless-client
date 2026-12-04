@@ -1,12 +1,54 @@
 import type { ReactNode } from 'react'
-import { hapticImpact } from '@/shared/lib/telegram'
+import { hapticImpact, hapticNotify } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Delete } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const
-const LETTERS: Record<string, string> = {
+export type KeypadDigit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
+export type KeypadKey = KeypadDigit | 'decimal' | 'backspace'
+
+export interface KeypadExtraKey {
+  /** Accessible name, e.g. "Use Face ID". */
+  label: string
+  icon: ReactNode
+  onPress: () => void
+}
+
+export interface KeypadProps {
+  /**
+   * Called for every key. Return `false` when the key was refused (too many
+   * decimals, max length): the keypad then plays the error haptic instead of
+   * the tap haptic, so one press never fires two haptics.
+   */
+  onKey: (key: KeypadKey) => boolean | void
+  /**
+   * Label of the bottom-left decimal key, e.g. "," for ru/uk or "." for en.
+   * `null` leaves the slot to `extraKey` (or empty): PIN pads.
+   */
+  decimal?: string | null
+  /** A custom bottom-left key (e.g. biometry on an unlock screen). Used only when `decimal` is null. */
+  extraKey?: KeypadExtraKey
+  /** Phone-style letters under the digits (passcode screens). */
+  letters?: boolean
+  /** 'pin': 72 pt round keys (passcode screens); 'pad' (default): flat tiles for amounts. */
+  variant?: 'pad' | 'pin'
+  /** Holding backspace repeats it (iOS keyboard behaviour). Default true. */
+  repeatBackspace?: boolean
+  /** Also accept digits, "," "." and Backspace from a hardware keyboard. Ignored while a text field has focus. */
+  captureKeyboard?: boolean
+  /** Default true: `hapticImpact('light')` per key, `hapticNotify('error')` on refusal. */
+  haptics?: boolean
+  disabled?: boolean
+  /** Accessible name of the pad. */
+  label?: string
+  /** Accessible name of the backspace key. */
+  backspaceLabel?: string
+  className?: string
+}
+
+const DIGITS: KeypadDigit[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
+const LETTERS: Partial<Record<KeypadDigit, string>> = {
   2: 'ABC',
   3: 'DEF',
   4: 'GHI',
@@ -17,172 +59,120 @@ const LETTERS: Record<string, string> = {
   9: 'WXYZ',
 }
 
-export interface KeypadExtraKey {
-  /** Accessible name, e.g. "Use Face ID". */
-  label: string
-  icon: ReactNode
-  onPress: () => void
-}
-
-export interface KeypadProps {
-  /** A digit key, '0'–'9'. */
-  onDigit: (digit: string) => void
-  onBackspace: () => void
-  /**
-   * Shows the decimal key bottom-left (amount entry). The caller stores the
-   * value with a dot; `decimalLabel` is only what the key shows.
-   */
-  onDecimal?: () => void
-  /** Default ','. Pass the locale's separator for amounts. */
-  decimalLabel?: string
-  /** A custom bottom-left key (e.g. biometry on an unlock screen). Ignored when `onDecimal` is set. */
-  extraKey?: KeypadExtraKey
-  /** Phone-style letters under the digits (passcode screens). */
-  letters?: boolean
-  /** 'pin' looks like TGUI PinInput (passcode screens); 'pad' (default) is for amounts. */
-  variant?: 'pad' | 'pin'
-  disabled?: boolean
-  /** Light impact haptic on key down. Default true. */
-  haptics?: boolean
-  /**
-   * Also take digits, Backspace and , / . from a physical keyboard (desktop
-   * clients). Default true. Ignored while focus is in a text field.
-   */
-  hardwareKeyboard?: boolean
-  /** Accessible name of the key group. */
-  label?: string
-  className?: string
-}
-
 /**
- * Number pad of the app (Telegram Wallet style): passcode entry, and amount
- * entry on Send. Large keys on section surfaces, full width, thumb reach.
- *
- * Feedback is immediate and silent in motion: the key darkens on press (no
- * animation, it is hit dozens of times per flow) and a light haptic fires on
- * key down; the value commits on release, like native keys.
+ * The app's one numeric keypad (Telegram Wallet pattern): amount entry on Send
+ * and passcode entry (onboarding setup and unlock). No OS keyboard jump in the
+ * WebView, big 3x4 targets, instant press state (no animation: it is pressed
+ * dozens of times per use).
  */
 export function Keypad({
-  onDigit,
-  onBackspace,
-  onDecimal,
-  decimalLabel = ',',
+  onKey,
+  decimal = '.',
   extraKey,
   letters = false,
   variant = 'pad',
-  disabled = false,
+  repeatBackspace = true,
+  captureKeyboard = false,
   haptics = true,
-  hardwareKeyboard = true,
+  disabled,
   label,
+  backspaceLabel,
   className,
 }: KeypadProps) {
   const { t } = useTranslation()
+  const latest = useRef(onKey)
+  latest.current = onKey
 
-  // Latest callbacks for the window listener without re-subscribing per render.
-  const handlers = useRef({ onDigit, onBackspace, onDecimal, disabled })
-  handlers.current = { onDigit, onBackspace, onDecimal, disabled }
+  const press = useCallback((key: KeypadKey) => {
+    if (disabled)
+      return
+    const accepted = latest.current(key) !== false
+    if (!haptics)
+      return
+    if (accepted)
+      hapticImpact('light')
+    else
+      hapticNotify('error')
+  }, [disabled, haptics])
+
+  // Backspace auto-repeat while held: first repeat after 450 ms, then every 75 ms.
+  const repeatTimer = useRef<ReturnType<typeof setTimeout>>()
+  const stopRepeat = useCallback(() => {
+    clearTimeout(repeatTimer.current)
+    repeatTimer.current = undefined
+  }, [])
+  useEffect(() => stopRepeat, [stopRepeat])
+  // A hold that already repeated must not delete once more on release (click).
+  const repeated = useRef(false)
+  const startRepeat = useCallback(() => {
+    repeated.current = false
+    if (!repeatBackspace || disabled)
+      return
+    const tick = (delay: number) => {
+      repeatTimer.current = setTimeout(() => {
+        repeated.current = true
+        if (latest.current('backspace') === false)
+          return stopRepeat()
+        tick(75)
+      }, delay)
+    }
+    tick(450)
+  }, [disabled, repeatBackspace, stopRepeat])
 
   useEffect(() => {
-    if (!hardwareKeyboard)
+    if (!captureKeyboard || disabled)
       return
     const onKeyDown = (e: KeyboardEvent) => {
-      const h = handlers.current
-      if (h.disabled || e.metaKey || e.ctrlKey || e.altKey)
-        return
       const target = e.target as HTMLElement | null
-      if (target?.closest('input, textarea, select, [contenteditable="true"]'))
+      if (target?.closest('input, textarea, select, [contenteditable="true"]') || e.metaKey || e.ctrlKey || e.altKey)
         return
-      if (/^\d$/.test(e.key)) {
-        e.preventDefault()
-        h.onDigit(e.key)
-      }
-      else if (e.key === 'Backspace') {
-        e.preventDefault()
-        h.onBackspace()
-      }
-      else if ((e.key === ',' || e.key === '.') && h.onDecimal) {
-        e.preventDefault()
-        h.onDecimal()
-      }
+      if (/^\d$/.test(e.key))
+        press(e.key as KeypadDigit)
+      else if ((e.key === '.' || e.key === ',') && decimal)
+        press('decimal')
+      else if (e.key === 'Backspace')
+        press('backspace')
+      else
+        return
+      e.preventDefault()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [hardwareKeyboard])
+  }, [captureKeyboard, decimal, disabled, press])
 
-  // 'pin': TGUI PinInput's keys (iOS: 76 pt circles, base: 56 pt rounded tiles,
-  // tertiary_bg). 'pad': flat tiles for amounts.
   const isPin = variant === 'pin'
-  // Same 72 pt round keys on both platforms (Walt, iOS passcode).
-  const pinKey = 'size-[72px] rounded-full'
+  const base = cn(
+    'flex select-none flex-col items-center justify-center font-normal leading-none text-ds-text outline-none [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40',
+    isPin ? 'size-[72px] justify-self-center rounded-full text-[30px]' : 'h-[clamp(44px,7svh,56px)] rounded-xl text-[26px]',
+  )
+  const digitCls = cn(base, 'bg-ds-surface active:bg-ds-fill-strong tabular', isPin && 'shadow-e1')
+  const bare = cn(base, 'active:bg-ds-fill')
 
-  const tick = () => {
-    if (haptics && !disabled)
-      hapticImpact('light')
-  }
-
-  const key = (props: {
-    id: string
-    content: ReactNode
-    ariaLabel: string
-    onPress: () => void
-    plain?: boolean
-  }) => (
-    <button
-      key={props.id}
-      type="button"
-      disabled={disabled}
-      aria-label={props.ariaLabel}
-      onPointerDown={tick}
-      onClick={props.onPress}
-      className={cn(
-        'flex select-none flex-col items-center justify-center text-ds-text outline-none [-webkit-tap-highlight-color:transparent] [touch-action:manipulation]',
-        'focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40',
-        isPin ? cn(pinKey, 'justify-self-center') : 'h-14 rounded-[14px]',
-        props.plain
-          ? 'active:bg-ds-fill'
-          : isPin
-            ? 'bg-ds-surface shadow-e1 active:bg-ds-fill-strong'
-            : 'bg-ds-surface shadow-e1 active:bg-ds-fill-strong',
+  const digit = (d: KeypadDigit) => (
+    <button key={d} type="button" className={digitCls} disabled={disabled} aria-label={letters ? d : undefined} onClick={() => press(d)}>
+      <span>{d}</span>
+      {letters && (
+        <span aria-hidden className={cn('text-[10px] font-medium leading-3 tracking-[0.18em] text-ds-text-secondary', !LETTERS[d] && 'invisible')}>
+          {LETTERS[d] ?? '·'}
+        </span>
       )}
-    >
-      {props.content}
     </button>
   )
 
-  const digit = (d: string) => key({
-    id: d,
-    ariaLabel: d,
-    onPress: () => onDigit(d),
-    content: (
-      <>
-        <span className={cn('tabular leading-none', isPin ? 'text-[30px]' : 'text-[28px]')}>{d}</span>
-        {letters && (
-          <span aria-hidden className={cn('text-[10px] font-medium leading-3 tracking-[0.18em] text-ds-text-secondary', !LETTERS[d] && 'invisible')}>
-            {LETTERS[d] ?? '·'}
-          </span>
-        )}
-      </>
-    ),
-  })
-
   let bottomLeft: ReactNode = <span aria-hidden />
-  if (onDecimal) {
-    bottomLeft = key({
-      id: 'decimal',
-      ariaLabel: t('keypad.decimal', 'Decimal separator'),
-      onPress: onDecimal,
-      plain: true,
-      content: <span className="text-[26px] leading-7">{decimalLabel}</span>,
-    })
+  if (decimal) {
+    bottomLeft = (
+      <button type="button" className={bare} disabled={disabled} aria-label={decimal} onClick={() => press('decimal')}>
+        {decimal}
+      </button>
+    )
   }
   else if (extraKey) {
-    bottomLeft = key({
-      id: 'extra',
-      ariaLabel: extraKey.label,
-      onPress: extraKey.onPress,
-      plain: true,
-      content: <span className="[&_svg]:size-7">{extraKey.icon}</span>,
-    })
+    bottomLeft = (
+      <button type="button" className={bare} disabled={disabled} aria-label={extraKey.label} onClick={extraKey.onPress}>
+        <span aria-hidden className="[&_svg]:size-7">{extraKey.icon}</span>
+      </button>
+    )
   }
 
   return (
@@ -194,13 +184,26 @@ export function Keypad({
       {DIGITS.map(digit)}
       {bottomLeft}
       {digit('0')}
-      {key({
-        id: 'backspace',
-        ariaLabel: t('keypad.backspace', 'Delete'),
-        onPress: onBackspace,
-        plain: true,
-        content: <Delete className="size-7" strokeWidth={1.75} />,
-      })}
+      <button
+        type="button"
+        className={bare}
+        disabled={disabled}
+        aria-label={backspaceLabel ?? t('keypad.backspace', 'Delete')}
+        onClick={() => {
+          if (repeated.current) {
+            repeated.current = false
+            return
+          }
+          press('backspace')
+        }}
+        onPointerDown={startRepeat}
+        onPointerUp={stopRepeat}
+        onPointerLeave={stopRepeat}
+        onPointerCancel={stopRepeat}
+        onContextMenu={e => e.preventDefault()}
+      >
+        <Delete className="size-7" strokeWidth={1.75} aria-hidden />
+      </button>
     </div>
   )
 }

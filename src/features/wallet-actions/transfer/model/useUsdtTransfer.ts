@@ -107,7 +107,12 @@ export function useTrc20Transfer() {
         return { status: 'success', txid }
       }
       catch (error) {
-        console.error('Error transferring TRC-20 token:', error)
+        // Logging only. After the relay call was dispatched, a failure is an
+        // expected "outcome unknown" path with its own screen, so it is a warning.
+        if (submitted)
+          console.warn('TRC-20 relay call failed after dispatch, outcome unknown:', error)
+        else
+          console.error('Error transferring TRC-20 token:', error)
 
         // Nothing was dispatched yet (passcode / signing / validation failure),
         // so nothing could have been broadcast — safe to surface as rejected.

@@ -1,0 +1,717 @@
+{
+  "screen": "result-unknown",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "lower of two judges counts",
+  "rounds": [
+    {
+      "round": 1,
+      "min": 45,
+      "variants": {
+        "dark-android-360": {
+          "A": 45,
+          "B": 48,
+          "score": 45,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Replace the raw 'cccc…' hash link (34px, flagged tap target) with a short copyable row",
+              "Add View in explorer / Done actions"
+            ],
+            "B": [
+              "Replace the lone warning banner with a full result screen (icon, title, amount, recipient) like Sending/Success.",
+              "The hash shows mock garbage 'cccc…' as a 34px-tall underlined link: show a short hash with copy + 'View in explorer', 44pt target.",
+              "Add a secondary 'Done' exit."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 45,
+          "B": 48,
+          "score": 45,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Replace the raw 'cccc…' hash link (34px, flagged tap target) with a short copyable row",
+              "Add View in explorer / Done actions"
+            ],
+            "B": [
+              "Replace the lone warning banner with a full result screen (icon, title, amount, recipient) like Sending/Success.",
+              "The hash shows mock garbage 'cccc…' as a 34px-tall underlined link: show a short hash with copy + 'View in explorer', 44pt target.",
+              "Add a secondary 'Done' exit."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 45,
+          "B": 48,
+          "score": 45,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Replace the raw 'cccc…' hash link (34px, flagged tap target) with a short copyable row",
+              "Add View in explorer / Done actions"
+            ],
+            "B": [
+              "Replace the lone warning banner with a full result screen (icon, title, amount, recipient) like Sending/Success.",
+              "The hash shows mock garbage 'cccc…' as a 34px-tall underlined link: show a short hash with copy + 'View in explorer', 44pt target.",
+              "Add a secondary 'Done' exit."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 45,
+          "B": 48,
+          "score": 45,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Replace the raw 'cccc…' hash link (34px, flagged tap target) with a short copyable row",
+              "Add View in explorer / Done actions"
+            ],
+            "B": [
+              "Replace the lone warning banner with a full result screen (icon, title, amount, recipient) like Sending/Success.",
+              "The hash shows mock garbage 'cccc…' as a 34px-tall underlined link: show a short hash with copy + 'View in explorer', 44pt target.",
+              "Add a secondary 'Done' exit."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 45,
+          "B": 48,
+          "score": 45,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Replace the raw 'cccc…' hash link (34px, flagged tap target) with a short copyable row",
+              "Add View in explorer / Done actions"
+            ],
+            "B": [
+              "Replace the lone warning banner with a full result screen (icon, title, amount, recipient) like Sending/Success.",
+              "The hash shows mock garbage 'cccc…' as a 34px-tall underlined link: show a short hash with copy + 'View in explorer', 44pt target.",
+              "Add a secondary 'Done' exit."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 45,
+          "B": 48,
+          "score": 45,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Replace the raw 'cccc…' hash link (34px, flagged tap target) with a short copyable row",
+              "Add View in explorer / Done actions"
+            ],
+            "B": [
+              "Replace the lone warning banner with a full result screen (icon, title, amount, recipient) like Sending/Success.",
+              "The hash shows mock garbage 'cccc…' as a 34px-tall underlined link: show a short hash with copy + 'View in explorer', 44pt target.",
+              "Add a secondary 'Done' exit."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 45,
+          "B": 48,
+          "score": 45,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Replace the raw 'cccc…' hash link (34px, flagged tap target) with a short copyable row",
+              "Add View in explorer / Done actions"
+            ],
+            "B": [
+              "Replace the lone warning banner with a full result screen (icon, title, amount, recipient) like Sending/Success.",
+              "The hash shows mock garbage 'cccc…' as a 34px-tall underlined link: show a short hash with copy + 'View in explorer', 44pt target.",
+              "Add a secondary 'Done' exit."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 45,
+          "B": 48,
+          "score": 45,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Replace the raw 'cccc…' hash link (34px, flagged tap target) with a short copyable row",
+              "Add View in explorer / Done actions"
+            ],
+            "B": [
+              "Replace the lone warning banner with a full result screen (icon, title, amount, recipient) like Sending/Success.",
+              "The hash shows mock garbage 'cccc…' as a 34px-tall underlined link: show a short hash with copy + 'View in explorer', 44pt target.",
+              "Add a secondary 'Done' exit."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "min": 77,
+      "variants": {
+        "dark-android-360": {
+          "A": 83,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Add a secondary exit ('Done') next to 'Check history' so users aren't forced into history",
+              "Shorten the body: 'We couldn't confirm it yet. Check history before sending again.'",
+              "Show the tx hash as a short copyable row (TXYZ…AeBf, copy icon) for support"
+            ],
+            "B": [
+              "Shorten the title so it fits one line at 360 ('Status unknown' / 'Couldn't confirm yet') and keep the 'may pay twice' warning in the body.",
+              "Add an illustration or sticker and fill the empty lower half (e.g. tx hash row with copy).",
+              "Add a secondary 'Done' so 'Check history' is not the only exit."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 83,
+          "B": 78,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Add a secondary exit ('Done') next to 'Check history' so users aren't forced into history",
+              "Shorten the body: 'We couldn't confirm it yet. Check history before sending again.'",
+              "Show the tx hash as a short copyable row (TXYZ…AeBf, copy icon) for support"
+            ],
+            "B": [
+              "Shorten the title so it fits one line at 360 ('Status unknown' / 'Couldn't confirm yet') and keep the 'may pay twice' warning in the body.",
+              "Add an illustration or sticker and fill the empty lower half (e.g. tx hash row with copy).",
+              "Add a secondary 'Done' so 'Check history' is not the only exit."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 83,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Add a secondary exit ('Done') next to 'Check history' so users aren't forced into history",
+              "Shorten the body: 'We couldn't confirm it yet. Check history before sending again.'",
+              "Show the tx hash as a short copyable row (TXYZ…AeBf, copy icon) for support"
+            ],
+            "B": [
+              "Shorten the title so it fits one line at 360 ('Status unknown' / 'Couldn't confirm yet') and keep the 'may pay twice' warning in the body.",
+              "Add an illustration or sticker and fill the empty lower half (e.g. tx hash row with copy).",
+              "Add a secondary 'Done' so 'Check history' is not the only exit."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 83,
+          "B": 78,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Add a secondary exit ('Done') next to 'Check history' so users aren't forced into history",
+              "Shorten the body: 'We couldn't confirm it yet. Check history before sending again.'",
+              "Show the tx hash as a short copyable row (TXYZ…AeBf, copy icon) for support"
+            ],
+            "B": [
+              "Shorten the title so it fits one line at 360 ('Status unknown' / 'Couldn't confirm yet') and keep the 'may pay twice' warning in the body.",
+              "Add an illustration or sticker and fill the empty lower half (e.g. tx hash row with copy).",
+              "Add a secondary 'Done' so 'Check history' is not the only exit."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 83,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Add a secondary exit ('Done') next to 'Check history' so users aren't forced into history",
+              "Shorten the body: 'We couldn't confirm it yet. Check history before sending again.'",
+              "Show the tx hash as a short copyable row (TXYZ…AeBf, copy icon) for support"
+            ],
+            "B": [
+              "Shorten the title so it fits one line at 360 ('Status unknown' / 'Couldn't confirm yet') and keep the 'may pay twice' warning in the body.",
+              "Add an illustration or sticker and fill the empty lower half (e.g. tx hash row with copy).",
+              "Add a secondary 'Done' so 'Check history' is not the only exit."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 83,
+          "B": 78,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Add a secondary exit ('Done') next to 'Check history' so users aren't forced into history",
+              "Shorten the body: 'We couldn't confirm it yet. Check history before sending again.'",
+              "Show the tx hash as a short copyable row (TXYZ…AeBf, copy icon) for support"
+            ],
+            "B": [
+              "Shorten the title so it fits one line at 360 ('Status unknown' / 'Couldn't confirm yet') and keep the 'may pay twice' warning in the body.",
+              "Add an illustration or sticker and fill the empty lower half (e.g. tx hash row with copy).",
+              "Add a secondary 'Done' so 'Check history' is not the only exit."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 83,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Add a secondary exit ('Done') next to 'Check history' so users aren't forced into history",
+              "Shorten the body: 'We couldn't confirm it yet. Check history before sending again.'",
+              "Show the tx hash as a short copyable row (TXYZ…AeBf, copy icon) for support"
+            ],
+            "B": [
+              "Shorten the title so it fits one line at 360 ('Status unknown' / 'Couldn't confirm yet') and keep the 'may pay twice' warning in the body.",
+              "Add an illustration or sticker and fill the empty lower half (e.g. tx hash row with copy).",
+              "Add a secondary 'Done' so 'Check history' is not the only exit."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 83,
+          "B": 78,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Add a secondary exit ('Done') next to 'Check history' so users aren't forced into history",
+              "Shorten the body: 'We couldn't confirm it yet. Check history before sending again.'",
+              "Show the tx hash as a short copyable row (TXYZ…AeBf, copy icon) for support"
+            ],
+            "B": [
+              "Shorten the title so it fits one line at 360 ('Status unknown' / 'Couldn't confirm yet') and keep the 'may pay twice' warning in the body.",
+              "Add an illustration or sticker and fill the empty lower half (e.g. tx hash row with copy).",
+              "Add a secondary 'Done' so 'Check history' is not the only exit."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "min": 82,
+      "variants": {
+        "dark-android-360": {
+          "A": 82,
+          "B": 83,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Add a status title ('Not confirmed yet') above or below the amount; the state now lives only in a small subline",
+              "Shorten the body to 2 lines: 'Check history before sending again, or you may pay twice.'",
+              "Show the explorer action as a primary secondary button since it resolves the doubt fastest"
+            ],
+            "B": [
+              "TGUI-FIRST: 'Back to Home' should be the native SecondaryButton, not a floating text link.",
+              "Add a sticker/illustration via TGUI Placeholder instead of the custom warning disc.",
+              "Show the tx hash with copy on the 'Sent to the TRON network' step so users can verify themselves."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 82,
+          "B": 83,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Add a status title ('Not confirmed yet') above or below the amount; the state now lives only in a small subline",
+              "Shorten the body to 2 lines: 'Check history before sending again, or you may pay twice.'",
+              "Show the explorer action as a primary secondary button since it resolves the doubt fastest"
+            ],
+            "B": [
+              "TGUI-FIRST: 'Back to Home' should be the native SecondaryButton, not a floating text link.",
+              "Add a sticker/illustration via TGUI Placeholder instead of the custom warning disc.",
+              "Show the tx hash with copy on the 'Sent to the TRON network' step so users can verify themselves."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 82,
+          "B": 83,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Add a status title ('Not confirmed yet') above or below the amount; the state now lives only in a small subline",
+              "Shorten the body to 2 lines: 'Check history before sending again, or you may pay twice.'",
+              "Show the explorer action as a primary secondary button since it resolves the doubt fastest"
+            ],
+            "B": [
+              "TGUI-FIRST: 'Back to Home' should be the native SecondaryButton, not a floating text link.",
+              "Add a sticker/illustration via TGUI Placeholder instead of the custom warning disc.",
+              "Show the tx hash with copy on the 'Sent to the TRON network' step so users can verify themselves."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 82,
+          "B": 83,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Add a status title ('Not confirmed yet') above or below the amount; the state now lives only in a small subline",
+              "Shorten the body to 2 lines: 'Check history before sending again, or you may pay twice.'",
+              "Show the explorer action as a primary secondary button since it resolves the doubt fastest"
+            ],
+            "B": [
+              "TGUI-FIRST: 'Back to Home' should be the native SecondaryButton, not a floating text link.",
+              "Add a sticker/illustration via TGUI Placeholder instead of the custom warning disc.",
+              "Show the tx hash with copy on the 'Sent to the TRON network' step so users can verify themselves."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 82,
+          "B": 83,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Add a status title ('Not confirmed yet') above or below the amount; the state now lives only in a small subline",
+              "Shorten the body to 2 lines: 'Check history before sending again, or you may pay twice.'",
+              "Show the explorer action as a primary secondary button since it resolves the doubt fastest"
+            ],
+            "B": [
+              "TGUI-FIRST: 'Back to Home' should be the native SecondaryButton, not a floating text link.",
+              "Add a sticker/illustration via TGUI Placeholder instead of the custom warning disc.",
+              "Show the tx hash with copy on the 'Sent to the TRON network' step so users can verify themselves."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 82,
+          "B": 83,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Add a status title ('Not confirmed yet') above or below the amount; the state now lives only in a small subline",
+              "Shorten the body to 2 lines: 'Check history before sending again, or you may pay twice.'",
+              "Show the explorer action as a primary secondary button since it resolves the doubt fastest"
+            ],
+            "B": [
+              "TGUI-FIRST: 'Back to Home' should be the native SecondaryButton, not a floating text link.",
+              "Add a sticker/illustration via TGUI Placeholder instead of the custom warning disc.",
+              "Show the tx hash with copy on the 'Sent to the TRON network' step so users can verify themselves."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 82,
+          "B": 83,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Add a status title ('Not confirmed yet') above or below the amount; the state now lives only in a small subline",
+              "Shorten the body to 2 lines: 'Check history before sending again, or you may pay twice.'",
+              "Show the explorer action as a primary secondary button since it resolves the doubt fastest"
+            ],
+            "B": [
+              "TGUI-FIRST: 'Back to Home' should be the native SecondaryButton, not a floating text link.",
+              "Add a sticker/illustration via TGUI Placeholder instead of the custom warning disc.",
+              "Show the tx hash with copy on the 'Sent to the TRON network' step so users can verify themselves."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 82,
+          "B": 83,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Add a status title ('Not confirmed yet') above or below the amount; the state now lives only in a small subline",
+              "Shorten the body to 2 lines: 'Check history before sending again, or you may pay twice.'",
+              "Show the explorer action as a primary secondary button since it resolves the doubt fastest"
+            ],
+            "B": [
+              "TGUI-FIRST: 'Back to Home' should be the native SecondaryButton, not a floating text link.",
+              "Add a sticker/illustration via TGUI Placeholder instead of the custom warning disc.",
+              "Show the tx hash with copy on the 'Sent to the TRON network' step so users can verify themselves."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 4,
+      "min": 81,
+      "variants": {
+        "dark-android-360": {
+          "A": 81,
+          "B": 84,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Remove the duplicate message: title 'Your transfer may already be sent' and subline 'May already be sent to…' say the same thing; use 'To TXYZ…AeBf'",
+              "Fix the Timeline alignment: the middle step text is indented relative to the others",
+              "Title colour: amber text on light is low-contrast and colours a title (TGUI-FIRST rule 3); use the normal text colour, keep amber on the icon"
+            ],
+            "B": [
+              "Timeline step 2 ('Sent to the TRON network' + note) is indented/centred differently from steps 1 and 3; align all step text left.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 81,
+          "B": 84,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Remove the duplicate message: title 'Your transfer may already be sent' and subline 'May already be sent to…' say the same thing; use 'To TXYZ…AeBf'",
+              "Fix the Timeline alignment: the middle step text is indented relative to the others",
+              "Title colour: amber text on light is low-contrast and colours a title (TGUI-FIRST rule 3); use the normal text colour, keep amber on the icon"
+            ],
+            "B": [
+              "Timeline step 2 ('Sent to the TRON network' + note) is indented/centred differently from steps 1 and 3; align all step text left.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 81,
+          "B": 84,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Remove the duplicate message: title 'Your transfer may already be sent' and subline 'May already be sent to…' say the same thing; use 'To TXYZ…AeBf'",
+              "Fix the Timeline alignment: the middle step text is indented relative to the others",
+              "Title colour: amber text on light is low-contrast and colours a title (TGUI-FIRST rule 3); use the normal text colour, keep amber on the icon"
+            ],
+            "B": [
+              "Timeline step 2 ('Sent to the TRON network' + note) is indented/centred differently from steps 1 and 3; align all step text left.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 81,
+          "B": 84,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Remove the duplicate message: title 'Your transfer may already be sent' and subline 'May already be sent to…' say the same thing; use 'To TXYZ…AeBf'",
+              "Fix the Timeline alignment: the middle step text is indented relative to the others",
+              "Title colour: amber text on light is low-contrast and colours a title (TGUI-FIRST rule 3); use the normal text colour, keep amber on the icon"
+            ],
+            "B": [
+              "Timeline step 2 ('Sent to the TRON network' + note) is indented/centred differently from steps 1 and 3; align all step text left.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 81,
+          "B": 84,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Remove the duplicate message: title 'Your transfer may already be sent' and subline 'May already be sent to…' say the same thing; use 'To TXYZ…AeBf'",
+              "Fix the Timeline alignment: the middle step text is indented relative to the others",
+              "Title colour: amber text on light is low-contrast and colours a title (TGUI-FIRST rule 3); use the normal text colour, keep amber on the icon"
+            ],
+            "B": [
+              "Timeline step 2 ('Sent to the TRON network' + note) is indented/centred differently from steps 1 and 3; align all step text left.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 81,
+          "B": 84,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Remove the duplicate message: title 'Your transfer may already be sent' and subline 'May already be sent to…' say the same thing; use 'To TXYZ…AeBf'",
+              "Fix the Timeline alignment: the middle step text is indented relative to the others",
+              "Title colour: amber text on light is low-contrast and colours a title (TGUI-FIRST rule 3); use the normal text colour, keep amber on the icon"
+            ],
+            "B": [
+              "Timeline step 2 ('Sent to the TRON network' + note) is indented/centred differently from steps 1 and 3; align all step text left.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 81,
+          "B": 84,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Remove the duplicate message: title 'Your transfer may already be sent' and subline 'May already be sent to…' say the same thing; use 'To TXYZ…AeBf'",
+              "Fix the Timeline alignment: the middle step text is indented relative to the others",
+              "Title colour: amber text on light is low-contrast and colours a title (TGUI-FIRST rule 3); use the normal text colour, keep amber on the icon"
+            ],
+            "B": [
+              "Timeline step 2 ('Sent to the TRON network' + note) is indented/centred differently from steps 1 and 3; align all step text left.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 81,
+          "B": 84,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Remove the duplicate message: title 'Your transfer may already be sent' and subline 'May already be sent to…' say the same thing; use 'To TXYZ…AeBf'",
+              "Fix the Timeline alignment: the middle step text is indented relative to the others",
+              "Title colour: amber text on light is low-contrast and colours a title (TGUI-FIRST rule 3); use the normal text colour, keep amber on the icon"
+            ],
+            "B": [
+              "Timeline step 2 ('Sent to the TRON network' + note) is indented/centred differently from steps 1 and 3; align all step text left.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 5,
+      "min": 84,
+      "variants": {
+        "dark-android-360": {
+          "A": 84,
+          "B": 86,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Swap a static warning disc for a Walt-style sticker",
+              "Make 'View in explorer' a button, it resolves the doubt fastest",
+              "Shorten the body to two lines"
+            ],
+            "B": [
+              "Step markers are still plain dots: show a check on done steps and an open/? marker on the unconfirmed step.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 84,
+          "B": 86,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Swap a static warning disc for a Walt-style sticker",
+              "Make 'View in explorer' a button, it resolves the doubt fastest",
+              "Shorten the body to two lines"
+            ],
+            "B": [
+              "Step markers are still plain dots: show a check on done steps and an open/? marker on the unconfirmed step.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 84,
+          "B": 86,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Swap a static warning disc for a Walt-style sticker",
+              "Make 'View in explorer' a button, it resolves the doubt fastest",
+              "Shorten the body to two lines"
+            ],
+            "B": [
+              "Step markers are still plain dots: show a check on done steps and an open/? marker on the unconfirmed step.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 84,
+          "B": 86,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Swap a static warning disc for a Walt-style sticker",
+              "Make 'View in explorer' a button, it resolves the doubt fastest",
+              "Shorten the body to two lines"
+            ],
+            "B": [
+              "Step markers are still plain dots: show a check on done steps and an open/? marker on the unconfirmed step.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 84,
+          "B": 86,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Swap a static warning disc for a Walt-style sticker",
+              "Make 'View in explorer' a button, it resolves the doubt fastest",
+              "Shorten the body to two lines"
+            ],
+            "B": [
+              "Step markers are still plain dots: show a check on done steps and an open/? marker on the unconfirmed step.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 84,
+          "B": 86,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Swap a static warning disc for a Walt-style sticker",
+              "Make 'View in explorer' a button, it resolves the doubt fastest",
+              "Shorten the body to two lines"
+            ],
+            "B": [
+              "Step markers are still plain dots: show a check on done steps and an open/? marker on the unconfirmed step.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 84,
+          "B": 86,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Swap a static warning disc for a Walt-style sticker",
+              "Make 'View in explorer' a button, it resolves the doubt fastest",
+              "Shorten the body to two lines"
+            ],
+            "B": [
+              "Step markers are still plain dots: show a check on done steps and an open/? marker on the unconfirmed step.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 84,
+          "B": 86,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Swap a static warning disc for a Walt-style sticker",
+              "Make 'View in explorer' a button, it resolves the doubt fastest",
+              "Shorten the body to two lines"
+            ],
+            "B": [
+              "Step markers are still plain dots: show a check on done steps and an open/? marker on the unconfirmed step.",
+              "Put the tx hash with copy on step 2 so the user can verify.",
+              "Sticker/illustration in a Placeholder instead of the warning disc."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

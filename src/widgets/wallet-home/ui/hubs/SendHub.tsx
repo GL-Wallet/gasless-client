@@ -1,13 +1,13 @@
-import type { QuickRecipient } from '../../lib/quick-send'
+import { sendPath, useQuickSend } from '@/features/wallet-actions/transfer'
 import { feeIsInTrx, isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { ModalHeader } from '@/shared/ui/modal-header'
+import { RecipientChip } from '@/widgets/send'
 import { Caption, Modal } from '@telegram-apps/telegram-ui'
 import { AtSign, Layers, ScanLine, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { AddressAvatar } from '../shared'
 import { HubOption, HubSection } from './HubOption'
 
 /**
@@ -15,9 +15,10 @@ import { HubOption, HubSection } from './HubOption'
  * to a prefilled form), then the ways to send, each with its facts. @username
  * and checks appear behind the socialPayments flag.
  */
-export function SendHub({ open, onOpenChange, recipients: all }: { open: boolean, onOpenChange: (open: boolean) => void, recipients: QuickRecipient[] }) {
+export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation()
-  const recipients = all.slice(0, 5).map(r => r.address)
+  // Recent recipients with contact names (address book, flag socialPayments).
+  const { recipients, open: openQuickSend } = useQuickSend(5)
   const social = isFlagOn('socialPayments')
   const go = (to: string) => {
     onOpenChange(false)
@@ -31,20 +32,18 @@ export function SendHub({ open, onOpenChange, recipients: all }: { open: boolean
           <section aria-label={t('hub.send.recent', 'Recent')} className="flex flex-col gap-2">
             <Caption level="1" Component="h3" className="px-4 text-ds-text-secondary">{t('hub.send.recent', 'Recent')}</Caption>
             <div className="-mx-4 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none]">
-              {recipients.map(address => (
-                <button
-                  key={address}
-                  type="button"
-                  aria-label={t('hub.send.toRecent', { defaultValue: 'Send to {{address}}', address })}
+              {recipients.map(r => (
+                <RecipientChip
+                  key={r.address}
+                  address={r.address}
+                  label={r.label}
+                  username={r.username}
                   onClick={() => {
                     hapticImpact('light')
-                    go(`${ROUTES.WALLET_TRANSFER}?to=${encodeURIComponent(address)}`)
+                    onOpenChange(false)
+                    openQuickSend(r)
                   }}
-                  className="flex w-20 shrink-0 flex-col items-center gap-1.5 rounded-2xl py-1 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
-                >
-                  <AddressAvatar address={address} size={48} />
-                  <Caption level="2" className="tabular w-full truncate text-center text-ds-text">{`${address.slice(0, 3)}…${address.slice(-3)}`}</Caption>
-                </button>
+                />
               ))}
             </div>
           </section>
@@ -56,7 +55,7 @@ export function SendHub({ open, onOpenChange, recipients: all }: { open: boolean
               icon={<ScanLine />}
               title={t('hub.send.address', 'A TRON address')}
               subtitle={feeIsInTrx() ? t('hub.send.addressFactsShort', 'Paste or scan · ~$1 fee') : t('hub.send.addressFactsV2', 'Paste or scan · Fee paid in USDT')}
-              onClick={() => go(ROUTES.WALLET_TRANSFER)}
+              onClick={() => go(sendPath())}
             />,
             social && (
               <HubOption key="username" soon icon={<AtSign />} title={t('hub.send.username', 'A Telegram user (@username)')} subtitle={t('hub.send.usernameFacts', 'No address needed')} />
@@ -64,11 +63,15 @@ export function SendHub({ open, onOpenChange, recipients: all }: { open: boolean
             social && (
               <HubOption key="check" soon icon={<Ticket />} title={t('hub.send.check', 'Create a check (link)')} subtitle={t('hub.send.checkFacts', 'Anyone with the link can claim it')} />
             ),
+          ]}
+        </HubSection>
+        <HubSection title={t('hub.send.many', 'Many people')}>
+          {[
             <HubOption
               key="batch"
               icon={<Layers />}
-              title={t('hub.send.batchShort', 'Send to many')}
-              subtitle={t('hub.send.batchFactsShort', 'Up to 100 addresses at once')}
+              title={t('hub.send.batch', 'Batch transfer / payroll')}
+              subtitle={t('hub.send.batchFacts', 'Up to 100 addresses in one go')}
               onClick={() => go(ROUTES.PREPARE_BATCH)}
             />,
           ]}
