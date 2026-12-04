@@ -6,13 +6,13 @@ import { navigateForward } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { CARD_SECTION } from '@/shared/ui/card-section'
 import { ProgressRing } from '@/shared/ui/progress-ring'
-import { Cell, Navigation, Section, Text } from '@telegram-apps/telegram-ui'
+import { Caption, Tappable, Text } from '@telegram-apps/telegram-ui'
+import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 /**
- * Setup progress, one card (Telegram Wallet "Unlock 15% APY · Just one more step").
+ * Setup progress, one pill (Telegram Wallet "Unlock 15% APY · Just one more step").
  * Job: "is my wallet safe and ready?" The ring shows the share of done steps; the
  * subtitle names the next step, biggest risk first (recovery phrase backup,
  * biometrics, first deposit). A tap opens the setup checklist (in-app wallets) or
@@ -63,35 +63,37 @@ export function HomeFinishSetup({
     return null
   const progress = (steps.length - open.length) / steps.length
 
+  const pct = Math.round(progress * 100)
+  const go = () => {
+    hapticImpact('light')
+    if (activeIsMnemonic)
+      navigateForward(ROUTES.SETUP_CHECKLIST)
+    else
+      next.run?.()
+  }
+
   return (
-    <Section className={cn(CARD_SECTION, className)}>
-      <Cell
-        Component="button"
-        type="button"
-        multiline
-        // Walt ref-04 "Unlock 15% APY": 64 pt row, 32 pt ring, 17 title over a 15 hint line.
-        className="walt-row-64 w-full text-left"
-        before={<ProgressRing value={progress} size={32} />}
-        subtitle={(
-          <span className="text-ds-text-secondary">
-            {next.title}
-            <span className="sr-only">
-              {'. '}
-              {t('home.finishSetup.stepsLeft', { count: open.length, defaultValue_one: '{{count}} step left', defaultValue_other: '{{count}} steps left' })}
-            </span>
+    // Walt ref-04 "75 % Unlock 15 % APY": a full pill, 32 pt ring with the share
+    // done, "Finish setup · 75%" over the next step, a chevron. Opens the checklist.
+    <Tappable
+      Component="button"
+      type="button"
+      onClick={go}
+      data-testid="home-setup"
+      className={cn('hl-setup flex min-h-14 w-full items-center gap-3 py-2 pl-3 pr-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ds-accent', className)}
+    >
+      <ProgressRing value={progress} size={36} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <Text weight="2" className="truncate !leading-5">{t('home.finishSetup.pill', { defaultValue: 'Finish setup · {{pct}}%', pct })}</Text>
+        <Caption level="1" className="truncate text-ds-text-secondary">
+          {next.title}
+          <span className="sr-only">
+            {'. '}
+            {t('home.finishSetup.stepsLeft', { count: open.length, defaultValue_one: '{{count}} step left', defaultValue_other: '{{count}} steps left' })}
           </span>
-        )}
-        after={<Navigation />}
-        onClick={() => {
-          hapticImpact('light')
-          if (activeIsMnemonic)
-            navigateForward(ROUTES.SETUP_CHECKLIST)
-          else
-            next.run?.()
-        }}
-      >
-        <Text weight="2">{t('home.finishSetup.title')}</Text>
-      </Cell>
-    </Section>
+        </Caption>
+      </span>
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-ds-text-secondary" />
+    </Tappable>
   )
 }

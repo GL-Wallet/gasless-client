@@ -59,7 +59,7 @@ for (const theme of THEMES) {
       await openScenario(page, 'outcome-unknown', theme)
       await enterPin(page)
       await expect(page.getByText('1,250.75 USDT')).toBeVisible()
-      await expect(page.getByText('Transaction history')).toBeVisible()
+      await expect(page.getByText('Recent activity')).toBeVisible()
       await shot(page, `${info.project.name}-${theme}-3-home-funded`)
 
       await page.getByRole('button', { name: 'Send', exact: true }).first().click()
