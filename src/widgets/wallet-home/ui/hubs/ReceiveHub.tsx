@@ -29,7 +29,7 @@ export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange
               key="usdt"
               icon={<img src="/icons/usdt.png" alt="" className="!size-10 rounded-full" />}
               title={t('hub.receive.usdt', 'USDT on TRON')}
-              subtitle={t('hub.receive.facts', 'No fee to receive · Arrives in about 1 min')}
+              subtitle={t('hub.receive.facts', 'No fee · Arrives in about 1 min')}
               onClick={() => go(receivePath('home', { token: 'USDT' }))}
             />,
             <HubOption

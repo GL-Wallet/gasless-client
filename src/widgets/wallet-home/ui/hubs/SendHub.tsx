@@ -70,7 +70,7 @@ export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (
               key="address"
               icon={<ScanLine />}
               title={t('hub.send.address', 'A TRON address')}
-              subtitle={t('hub.send.addressFacts', 'Paste or scan · Fee about $1 in TRX')}
+              subtitle={t('hub.send.addressFacts', 'Paste or scan · About $1 fee in TRX')}
               onClick={() => go(ROUTES.WALLET_TRANSFER)}
             />,
             social && (

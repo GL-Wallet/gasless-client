@@ -7,7 +7,7 @@ import { DURATION, EASE_EXIT, SPRING } from '@/shared/lib/motion'
 import { hapticNotify, hapticSelection, shareURL } from '@/shared/lib/telegram'
 import { Button, Cell, IconButton, Section, SegmentedControl } from '@telegram-apps/telegram-ui'
 import { Check, CircleCheck, Copy, QrCode, Share } from 'lucide-react'
-import { AnimatePresence, m } from 'motion/react'
+import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'
@@ -62,6 +62,9 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
   const [token, setToken] = useState<ReceiveToken>(query.get('token') === 'TRX' ? 'TRX' : 'USDT')
   const exchangeTips = query.get('tips') === 'exchange'
   const [qrOpen, setQrOpen] = useState(false)
+  // The QR card grows in height (the one layout animation we allow: one small
+  // card, 200 ms). Reduced motion: it appears at once.
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     track('receive_viewed', { source })
@@ -141,8 +144,8 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
               key="qr"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0, transition: { duration: DURATION.exit, ease: EASE_EXIT } }}
-              transition={SPRING.layout}
+              exit={{ height: 0, opacity: 0, transition: reduceMotion ? { duration: 0 } : { duration: DURATION.exit, ease: EASE_EXIT } }}
+              transition={reduceMotion ? { duration: 0 } : SPRING.layout}
               className="flex justify-center overflow-hidden"
             >
               {/* White quiet zone in both themes so the code always scans. */}
@@ -212,13 +215,12 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
         </Section>
       )}
 
-      <Section header={<Section.Header className="[&_*]:!normal-case">{t('receive.notes.title', 'Important to know')}</Section.Header>}>
-        {notes.map(note => (
-          <Cell key={note} multiline before={<span aria-hidden className="mx-1 size-1.5 rounded-full bg-ds-text-secondary" />}>
-            <span className="text-[15px] leading-5 text-ds-text">{note}</span>
-          </Cell>
-        ))}
-      </Section>
+      <section className="flex flex-col gap-2">
+        <h2 className="px-4 text-footnote text-ds-text-secondary">{t('receive.notes.title', 'Important to know')}</h2>
+        <ul className="flex list-disc flex-col gap-2.5 rounded-2xl bg-ds-surface py-3.5 pl-9 pr-4 text-[15px] leading-5 text-ds-text marker:text-ds-text-secondary">
+          {notes.map(note => <li key={note}>{note}</li>)}
+        </ul>
+      </section>
 
       <NotificationsPromptCard />
 

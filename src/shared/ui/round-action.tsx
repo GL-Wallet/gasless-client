@@ -22,7 +22,7 @@ export const RoundAction = React.forwardRef<HTMLButtonElement, RoundActionProps>
     <m.button
       ref={ref}
       type="button"
-      whileTap={{ scale: 0.92 }}
+      whileTap={{ scale: 0.95 }}
       transition={SPRING.press}
       onPointerDown={(e) => {
         hapticImpact('light')
