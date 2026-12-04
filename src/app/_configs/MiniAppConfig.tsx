@@ -2,8 +2,9 @@ import type { PropsWithChildren } from 'react'
 import { useAuth } from '@/kernel/auth'
 
 import { PLAIN_PAGE_ROUTES, ROUTES } from '@/shared/constants/routes'
-import { navigateBack } from '@/shared/lib/motion'
-import { backButton, setBottomButtonColors, setChromeColors, settingsButton } from '@/shared/lib/telegram'
+import { installEdgeSwipeBack } from '@/shared/lib/edge-swipe'
+import { goBack, goBackInteractive } from '@/shared/lib/motion'
+import { backButton, hapticSelection, setBottomButtonColors, setChromeColors, settingsButton } from '@/shared/lib/telegram'
 import { useTheme } from '@/shared/ui/theme-provider'
 import { useEffect, useLayoutEffect } from 'react'
 import { navigate, usePathname, useSearch } from 'wouter/use-browser-location'
@@ -109,22 +110,23 @@ export function MiniAppConfig(props: PropsWithChildren) {
       delete root.dataset.pageBg
   }, [isPlain])
 
-  useEffect(() => {
+  // iOS edge swipe back: wherever the Telegram BackButton shows (never on tab roots).
+  useEffect(() => installEdgeSwipeBack({
+    enabled: () => isBackButtonVisible(window.location.pathname, window.location.search),
+    onBack: goBackInteractive,
+    onCommit: hapticSelection,
+  }), [])
+
+  // Layout effect: the Telegram header takes the new page's colour in the same frame as
+  // the page (owner bug: the header "jumps" when a page opens).
+  useLayoutEffect(() => {
     setChromeColors(isPlain ? 'bg_color' : 'secondary_bg_color')
     setBottomButtonColors()
   }, [theme, isPlain])
 
   useEffect(() => {
     const handleClick = () => {
-      const path = window.history.state?.path
-
-      if (path) {
-        return navigateBack(() => navigate(path))
-      }
-
-      if (window.history.length > 1) {
-        navigateBack()
-      }
+      goBack()
     }
 
     safeCall(() => (isBackButtonVisible(pathname, search) ? backButton.show() : backButton.hide()))

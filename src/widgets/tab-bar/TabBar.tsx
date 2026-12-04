@@ -1,12 +1,14 @@
 import type { LucideIcon } from 'lucide-react'
 import { ROUTES } from '@/shared/constants/routes'
 import { prefersReducedMotion } from '@/shared/lib/motion'
+import { stackTransition } from '@/shared/lib/page-stack'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticSelection, useBottomButtonsVisible } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Tabbar } from '@telegram-apps/telegram-ui'
 import { Gift, LayoutGrid, ListOrdered, Wallet } from 'lucide-react'
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'wouter'
 import { navigate } from 'wouter/use-browser-location'
@@ -76,7 +78,11 @@ function scroller(): HTMLElement | null {
 export function TabBar() {
   const { t } = useTranslation()
   const [pathname] = useLocation()
-  const activeTab = tabForPath(pathname)
+  // The tapped tab lights up in the next frame (perf: tap response); the route, which
+  // renders the whole next page, follows right after that frame is painted.
+  const [pending, setPending] = useState<{ tab: string, from: string } | null>(null)
+  const routeTab = tabForPath(pathname)
+  const activeTab = pending && pending.from === pathname ? pending.tab : routeTab
   const bottomButtons = useBottomButtonsVisible()
   const visible = !bottomButtons
 
@@ -107,13 +113,16 @@ export function TabBar() {
 
   const onSelect = (path: string) => {
     const el = scroller()
-    if (path === activeTab) {
+    if (path === routeTab) {
       el?.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
       return
     }
     scrollByTab.set(pathname, el?.scrollTop ?? 0)
     hapticSelection()
-    navigate(path)
+    setPending({ tab: path, from: pathname })
+    // Tabs crossfade (150 ms), never slide: the stack push is for pages within a tab.
+    // eslint-disable-next-line react-dom/no-flush-sync
+    requestAnimationFrame(() => setTimeout(() => stackTransition('fade', () => flushSync(() => navigate(path))), 0))
   }
 
   return (
