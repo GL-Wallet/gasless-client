@@ -3,4 +3,6 @@ export type {
   ExchangeInfoResponse,
   ExchangeResponse,
   TransferInfoResponse,
+  TransferResponse,
+  TransferStatusResponse,
 } from './model/types'

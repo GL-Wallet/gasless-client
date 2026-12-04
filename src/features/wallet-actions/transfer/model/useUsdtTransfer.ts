@@ -14,6 +14,7 @@ import {
   toSun,
   tronService,
 } from '@/kernel/tron'
+import { detailString, getErrorInfo, OutcomePendingError } from '@/shared/lib/api-error'
 import { isAxiosError } from 'axios'
 import { useCallback } from 'react'
 import { assertStillValid, signBatch, signStep } from '../../model/signing'
@@ -26,6 +27,8 @@ interface TransferTrc20Props {
   /** Signs for the active wallet (in-app key or connected wallet). */
   signer: Signer
   optimization: boolean
+  /** Signed fee quote from /transfer/info (spec 009 §3), sent back with the transfer. */
+  quoteId?: string
 }
 
 /** Build options: unchanged for the in-app wallet; longer-lived, locally built for wallets. */
@@ -45,7 +48,9 @@ function usdtBuildOptions(signer: Signer, feeLimitSun: number) {
  * double-send and double-debit the user. Only `rejected` is safe to retry.
  */
 export type TransferOutcome =
-  | { status: 'success', txid: TransactionID }
+  // alreadyBroadcast: 409 ALREADY_BROADCAST, the wallet itself broadcast this
+  // tx (no fee taken); txid is that tx, followed on chain like any other.
+  | { status: 'success', txid: TransactionID, alreadyBroadcast?: boolean }
   | { status: 'rejected', error: unknown }
   // txid: the signed USDT tx that may be on-chain, when known (relay path).
   | { status: 'indeterminate', error: unknown, txid?: TransactionID }
@@ -63,6 +68,7 @@ export async function executeUsdtTransfer(
     transactionFee,
     signer,
     optimization,
+    quoteId,
   }: TransferTrc20Props,
 ): Promise<TransferOutcome> {
   // The Telegram user is needed for the in-app wallet (unchanged). A
@@ -132,11 +138,18 @@ export async function executeUsdtTransfer(
 
     pendingTxid = signedUsdtTransaction.txID
     submitted = true
-    const payload = { signedTrxTransaction, signedUsdtTransaction }
-    const { txid } = user
+    const payload = { signedTrxTransaction, signedUsdtTransaction, ...(quoteId && { quoteId }) }
+    const response = user
       ? await api.transfer(user.id, payload)
       : await api.transferAnonymous(payload)
-    return { status: 'success', txid }
+    // 202 PENDING / OUTCOME_UNKNOWN: being confirmed, never "failed" (spec 009 §3).
+    if (response?.status === 'PENDING' || response?.code === 'OUTCOME_UNKNOWN') {
+      const txid = response.usdtTxHash || response.txid || pendingTxid
+      return { status: 'indeterminate', error: new OutcomePendingError(response.operationId, txid), txid }
+    }
+    if (!response?.txid)
+      return { status: 'indeterminate', error: new Error('Transfer answer has no txid'), txid: pendingTxid }
+    return { status: 'success', txid: response.txid }
   }
   catch (error) {
     // Logging only. After the relay call was dispatched, a failure is an
@@ -151,37 +164,55 @@ export async function executeUsdtTransfer(
     if (!submitted)
       return { status: 'rejected', error }
 
-    // A broadcast/relay was already dispatched, so the transaction MAY be
-    // on-chain. We may only report `rejected` (which lets the caller
-    // auto-retry) when we have positive proof it was never broadcast.
-    const httpStatus = isAxiosError(error)
-      ? error.response?.status
-      : undefined
-
-    // 409 Conflict = the relay already has this exact transfer in flight or
-    // already submitted on-chain (it dedups on transfer intent, not txID).
-    // It is NOT a failure and must NOT be resent: the standard-fee retry
-    // broadcasts directly on-chain, bypassing that server-side dedup, so a
-    // resend here would double-debit. Report indeterminate — the caller
-    // shows "processing" and the user verifies on-chain instead of retrying.
-    if (httpStatus === 409)
-      return { status: 'indeterminate', error, txid: pendingTxid }
-
-    // Any other 4xx = the server refused a bad request (fee / validation /
-    // undecodable tx) BEFORE broadcasting, so nothing is on-chain and it is
-    // safe to let the caller retry with the standard fee. Everything else —
-    // 5xx (energy failure / on-chain revert / unexpected: outcome UNKNOWN),
-    // gateway 502/504, connection timeout / no response, or a post-broadcast
-    // error from the direct send (a plain Error, not an AxiosError) — is
-    // indeterminate: the transfer may be on-chain, so retrying could
-    // double-send and double-debit the user.
-    const serverRefusedBeforeBroadcast
-          = httpStatus !== undefined && httpStatus >= 400 && httpStatus < 500
-
-    return serverRefusedBeforeBroadcast
-      ? { status: 'rejected', error }
-      : { status: 'indeterminate', error, txid: pendingTxid }
+    return classifyDispatchedError(error, pendingTxid)
   }
+}
+
+/**
+ * A failure after the broadcast / relay POST was dispatched. The transaction
+ * MAY be on chain; `rejected` (which allows a retry) needs positive proof
+ * that nothing was broadcast.
+ *
+ * With the backend envelope (spec 009 §3) its verdict decides:
+ * - outcome UNKNOWN: indeterminate, txid from details.usdtTxid;
+ * - 409 ALREADY_BROADCAST: the wallet already broadcast this very tx (no fee
+ *   taken): followed as a sent transfer;
+ * - outcome NOT_SENT / FAILED: rejected (nothing moved).
+ * Without it (old backend, gateway, timeout, a plain Error from a direct
+ * broadcast): 409 and 5xx / no response are indeterminate; other 4xx are
+ * refusals before broadcast.
+ */
+export function classifyDispatchedError(error: unknown, pendingTxid?: TransactionID): TransferOutcome {
+  if (error instanceof OutcomePendingError)
+    return { status: 'indeterminate', error, txid: error.txid ?? pendingTxid }
+  const httpStatus = isAxiosError(error) ? error.response?.status : undefined
+  if (httpStatus !== undefined) {
+    const info = getErrorInfo(error)
+    if (info.code === 'ALREADY_BROADCAST') {
+      const txid = detailString(info, 'txid') ?? pendingTxid
+      if (txid)
+        return { status: 'success', txid, alreadyBroadcast: true }
+      return { status: 'indeterminate', error, txid }
+    }
+    if (info.outcome === 'UNKNOWN')
+      return { status: 'indeterminate', error, txid: detailString(info, 'usdtTxid') ?? pendingTxid }
+    if (info.outcome === 'NOT_SENT' || info.outcome === 'FAILED')
+      return { status: 'rejected', error }
+  }
+
+  // 409 Conflict without a verdict = the relay already has this exact transfer
+  // in flight or submitted. NOT a failure and must NOT be resent.
+  if (httpStatus === 409)
+    return { status: 'indeterminate', error, txid: pendingTxid }
+
+  // Any other 4xx = refused before broadcasting. Everything else (5xx, gateway
+  // 502/504, timeout / no response, a post-broadcast Error) may be on chain.
+  const serverRefusedBeforeBroadcast
+    = httpStatus !== undefined && httpStatus >= 400 && httpStatus < 500
+
+  return serverRefusedBeforeBroadcast
+    ? { status: 'rejected', error }
+    : { status: 'indeterminate', error, txid: pendingTxid }
 }
 
 export function useTrc20Transfer() {

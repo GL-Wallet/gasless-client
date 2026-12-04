@@ -180,3 +180,36 @@ describe('uSDT relay transfer with the in-app wallet (unchanged)', () => {
     expect(Trx.ecRecover(payload.signedTrxTransaction)).toBe(me.address)
   })
 })
+
+describe('relay answers of spec 009', () => {
+  beforeEach(() => {
+    mockNode()
+    vi.spyOn(tronService, 'getAccountEnergy').mockResolvedValue(0)
+    api.getEnergyRequirementsByAddress.mockResolvedValue(65_000)
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+    api.transfer.mockReset()
+  })
+
+  it('sends the signed fee quote back with the transfer', async () => {
+    api.transfer.mockResolvedValue({ txid: 'relay-txid' })
+    const signer = createMnemonicSigner(me.privateKey)
+    await executeUsdtTransfer({ id: 'u1' }, { ...props(walletSigner(async () => null)), signer, quoteId: 'q-1' })
+    expect(api.transfer.mock.calls[0][1].quoteId).toBe('q-1')
+  })
+
+  it('202 PENDING is "being confirmed" with the USDT txid, never success or failed', async () => {
+    api.transfer.mockResolvedValue({ status: 'PENDING', code: 'OUTCOME_UNKNOWN', txid: 'pending-tx', usdtTxHash: 'pending-tx', operationId: 'op' })
+    const signer = createMnemonicSigner(me.privateKey)
+    const outcome = await executeUsdtTransfer({ id: 'u1' }, { ...props(walletSigner(async () => null)), signer })
+    expect(outcome).toMatchObject({ status: 'indeterminate', txid: 'pending-tx' })
+  })
+
+  it('a 2xx without a txid is not a success', async () => {
+    api.transfer.mockResolvedValue({})
+    const signer = createMnemonicSigner(me.privateKey)
+    const outcome = await executeUsdtTransfer({ id: 'u1' }, { ...props(walletSigner(async () => null)), signer })
+    expect(outcome.status).toBe('indeterminate')
+  })
+})

@@ -5,9 +5,13 @@ import type {
   ExchangeResponse,
   TransferInfoResponse,
   TransferResponse,
+  TransferStatusResponse,
 } from './types'
 
 import { axiosInstance } from '@/shared/lib/axios'
+
+/** React Query passes `{ signal }`; reads forward it so leaving a screen aborts them. */
+interface Abortable { signal?: AbortSignal }
 
 export const api = {
   transfer: async <T>(id: string, data: T) =>
@@ -18,14 +22,19 @@ export const api = {
   transferAnonymous: async <T>(data: T) =>
     (await axiosInstance.post('/transfer', data)).data as TransferResponse,
 
-  transferInfo: async (address: string) =>
-    (await axiosInstance.get(`/transfer/info/${address}`))
+  transferInfo: async (address: string, { signal }: Abortable = {}) =>
+    (await axiosInstance.get(`/transfer/info/${address}`, { signal }))
       .data as TransferInfoResponse,
+
+  /** Relay status of a txid this user sent (spec 009 §3); 404 for someone else's. */
+  transferStatus: async (txid: string, { signal }: Abortable = {}) =>
+    (await axiosInstance.get(`/transfer/status/${encodeURIComponent(txid)}`, { signal }))
+      .data as TransferStatusResponse,
 
   exchange: async <T>(data: T) =>
     (await axiosInstance.post('/exchange', data)).data as ExchangeResponse,
-  exchangeInfo: async () =>
-    (await axiosInstance.get('/exchange/info')).data as ExchangeInfoResponse,
+  exchangeInfo: async ({ signal }: Abortable = {}) =>
+    (await axiosInstance.get('/exchange/info', { signal })).data as ExchangeInfoResponse,
 
   updateUserLocale: async (data: { locale: string }) =>
     (await axiosInstance.patch('/user', data)).data,
@@ -53,13 +62,13 @@ export const api = {
   getReferralsCount: async (id: string) =>
     (await axiosInstance.get(`/referral/referrals/count/${id}`)).data as number,
 
-  getEnergyRequirementsByAddress: async (address: string) =>
-    (await axiosInstance.get(`/energy/requirements/${address}`)).data as number,
-  getEnergyCountByAddress: async (address: string) =>
-    (await axiosInstance.get(`/energy/count/${address}`)).data as number,
+  getEnergyRequirementsByAddress: async (address: string, { signal }: Abortable = {}) =>
+    (await axiosInstance.get(`/energy/requirements/${address}`, { signal })).data as number,
+  getEnergyCountByAddress: async (address: string, { signal }: Abortable = {}) =>
+    (await axiosInstance.get(`/energy/count/${address}`, { signal })).data as number,
 
-  getBankAddress: async () =>
-    (await axiosInstance.get('/config/address')).data as string,
+  getBankAddress: async ({ signal }: Abortable = {}) =>
+    (await axiosInstance.get('/config/address', { signal })).data as string,
 
   subscribe: async (address: string) =>
     (await axiosInstance.post('/bot/subscribe', { address })).data,

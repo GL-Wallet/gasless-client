@@ -13,11 +13,12 @@ import { FLAGS, isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { track } from '@/shared/lib/analytics'
-import { getErrorInfo } from '@/shared/lib/api-error'
+import { AppError, getErrorInfo } from '@/shared/lib/api-error'
+import { describeError, isRelayRefusal } from '@/shared/lib/error-copy'
 import { setPasscodeReason } from '@/shared/lib/passcode-reason'
 import { holdClosingConfirmation } from '@/shared/lib/telegram'
 import { useAlert } from '@/shared/ui/alert/Alert'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createElement, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -26,6 +27,7 @@ import { navigate } from 'wouter/use-browser-location'
 import { reportOutcome } from '../../model/outcome'
 import { useObtainSigner } from '../../model/useSigner'
 import { checkAmount, formatAmountInput, maxUnits, numberToUnits, toSignerAmount, toUnits, unitsToAmount } from './amount'
+import { isQuoteFresh, quoteRefreshInterval } from './quote'
 import { looksLikeTronAddress, parseUsername, shortAddress } from './recipient'
 import { useSendDraft } from './send-draft'
 import { rememberSendSummary } from './send-summary'
@@ -110,6 +112,8 @@ export interface ConfirmValues {
   username?: string
   /** TRX, for the summary. */
   fee?: number
+  /** USDT relay: the relay fee (TRX) the user confirmed, to spot a quote that rose. */
+  relayFee?: number
 }
 
 /**
@@ -144,11 +148,14 @@ export function useSendTransfer() {
   const isAddressFormatOk = looksLikeTronAddress(address)
   const isAddressValid = isAddressFormatOk && TronWeb.isAddress(address)
 
+  const queryClient = useQueryClient()
   const transferInfoQuery = useQuery({
     queryKey: ['transferInfo', address],
-    queryFn: () => api.transferInfo(address),
+    queryFn: ({ signal }) => api.transferInfo(address, { signal }),
     enabled: isAddressValid && isUsdtToken,
     retry: 1,
+    // The signed quote lives 10 min (spec 009 §3): a new one before it runs out.
+    refetchInterval: q => quoteRefreshInterval(q.state.data),
   })
   const { data: transferInfo } = transferInfoQuery
 
@@ -157,8 +164,8 @@ export function useSendTransfer() {
 
   const { data: prevFee } = useQuery({
     queryKey: ['previous-fee', address],
-    queryFn: async () => {
-      const energyCount = await api.getEnergyCountByAddress(address)
+    queryFn: async ({ signal }) => {
+      const energyCount = await api.getEnergyCountByAddress(address, { signal })
       return energyCount * TRANSACTION_FEE
     },
     enabled: isAddressValid && isUsdtToken,
@@ -291,9 +298,23 @@ export function useSendTransfer() {
       label: draft.label,
       username: draft.username,
       fee: isUsdtToken ? usdtFee : trxFee,
+      relayFee: isUsdtToken ? transferInfo?.fee : undefined,
     })
     return true
-  }, [address, amountText, blocker, draft.label, draft.username, isUsdtToken, token, trxFee, usdtFee])
+  }, [address, amountText, blocker, draft.label, draft.username, isUsdtToken, token, transferInfo?.fee, trxFee, usdtFee])
+
+  /**
+   * The transfer info with a quote that still has time left, fetched again if
+   * needed. Used right before signing: the review may have stayed open for
+   * minutes, the passcode screen too.
+   */
+  const freshTransferInfo = useCallback(async (to: string) => {
+    const key = ['transferInfo', to]
+    const cached = queryClient.getQueryData<typeof transferInfo>(key)
+    if (cached && isQuoteFresh(cached))
+      return cached
+    return queryClient.fetchQuery({ queryKey: key, queryFn: ({ signal }) => api.transferInfo(to, { signal }), staleTime: 0 })
+  }, [queryClient])
 
   const closeConfirm = useCallback(() => {
     setConfirmValues(undefined)
@@ -326,6 +347,9 @@ export function useSendTransfer() {
         })
       }
       if (outcome.status === 'success') {
+        // 409 ALREADY_BROADCAST: the wallet had sent this tx itself; it is followed like any other.
+        if (outcome.alreadyBroadcast)
+          toast(t('errors.code.ALREADY_BROADCAST', 'Your wallet already sent this transfer. No fee was taken.'))
         if (social && confirmValues)
           touchContact(confirmValues.address, confirmValues.username).catch(() => {})
         // Social payments (spec 016): the result page offers a receipt for this transfer.
@@ -339,15 +363,20 @@ export function useSendTransfer() {
       }
       if (outcome.status === 'indeterminate')
         useSendDraft.getState().reset()
+      // The fee rose (FEE_TOO_LOW, or the quote changed while signing): drop the
+      // old quote so "Try again" shows the new fee to confirm.
+      const info = getErrorInfo(outcome.error)
+      if (info.code === 'FEE_TOO_LOW')
+        void queryClient.invalidateQueries({ queryKey: ['transferInfo'] })
       reportOutcome({
         kind: 'transfer',
         status: outcome.status === 'indeterminate' ? 'unknown' : 'failed',
         token,
         txid: outcome.status === 'indeterminate' ? outcome.txid : undefined,
-        error: getErrorInfo(outcome.error),
+        error: info,
       })
     },
-    [confirmValues, external, social, t, token, touchContact],
+    [confirmValues, external, queryClient, social, t, token, touchContact],
   )
 
   const handleProcessTransaction = useCallback(
@@ -356,6 +385,8 @@ export function useSendTransfer() {
       amount: number,
       signer: Signer,
       optimization?: boolean,
+      /** The relay fee the user confirmed (TRX). */
+      confirmFee?: number,
     ): Promise<TransferOutcome | undefined> => {
       // Only USDT goes through the relay and needs its deposit address and fee.
       if (token === AVAILABLE_TOKENS.USDT && (!transferInfo?.address || !transferInfo?.fee))
@@ -382,14 +413,37 @@ export function useSendTransfer() {
 
             if (!transferInfo)
               return undefined
-            return await transferUsdt({
-              recipientAddress: address,
-              depositAddress: transferInfo.address,
-              transferAmount: amount,
-              transactionFee: transferInfo.fee,
-              signer,
-              optimization: optimization ?? transferInfo.optimization,
-            })
+            {
+              // The quote the user confirmed may have expired behind the
+              // passcode screen: sign against a live one, never a higher fee
+              // than the one confirmed. The standard-fee retry (optimization
+              // false) sends directly and needs no quote.
+              let info = transferInfo
+              if (optimization !== false) {
+                try {
+                  info = await freshTransferInfo(address)
+                }
+                catch (error) {
+                  return { status: 'rejected', error }
+                }
+              }
+              const confirmedFee = confirmFee ?? transferInfo.fee
+              if (numberToUnits(info.fee) > numberToUnits(confirmedFee)) {
+                return {
+                  status: 'rejected',
+                  error: new AppError('FEE_TOO_LOW', 'The relay fee rose before signing', 'NOT_SENT', { requiredFee: info.fee }),
+                }
+              }
+              return await transferUsdt({
+                recipientAddress: address,
+                depositAddress: info.address,
+                transferAmount: amount,
+                transactionFee: info.fee,
+                signer,
+                optimization: optimization ?? info.optimization,
+                quoteId: info.quoteId,
+              })
+            }
           case AVAILABLE_TOKENS.TRX: {
             return await transferTrx({
               recipientAddress: address,
@@ -408,7 +462,7 @@ export function useSendTransfer() {
         releaseClosing()
       }
     },
-    [token, transferInfo, transferTrx, transferUsdt],
+    [freshTransferInfo, token, transferInfo, transferTrx, transferUsdt],
   )
 
   const processTransferResult = (
@@ -439,6 +493,7 @@ export function useSendTransfer() {
           amount,
           signer,
           false,
+          Number.POSITIVE_INFINITY,
         )
 
         showOutcome(
@@ -469,6 +524,21 @@ export function useSendTransfer() {
     setSignError(undefined)
     const formValues = confirmValues
     try {
+      // USDT relay: the review may have outlived the 10-minute fee quote. Get a
+      // live one first; if the fee rose, show it and ask again.
+      if (formValues?.token === AVAILABLE_TOKENS.USDT && formValues.relayFee !== undefined && transferInfo?.optimization !== false) {
+        const info = await freshTransferInfo(formValues.address).catch(() => undefined)
+        if (!info) {
+          toast.error(t('errors.code.FEE_UNAVAILABLE', 'The fee is unavailable right now. Nothing was sent; try again shortly.'))
+          return
+        }
+        if (numberToUnits(info.fee) > numberToUnits(formValues.relayFee)) {
+          setConfirmValues({ ...formValues, relayFee: info.fee, fee: info.fee + BANDWIDTH_COST })
+          const copy = describeError(getErrorInfo(new AppError('FEE_TOO_LOW', 'quote rose', 'NOT_SENT', { requiredFee: info.fee })), t)
+          toast(copy?.message ?? '')
+          return
+        }
+      }
       if (formValues) {
         const who = formValues.label || (formValues.username ? `@${formValues.username}` : shortAddress(formValues.address))
         setPasscodeReason(t('send.passcodeReason', {
@@ -513,6 +583,8 @@ export function useSendTransfer() {
           formValues.address,
           formValues.amount,
           signer,
+          undefined,
+          formValues.relayFee,
         )
 
         if (!outcome) {
@@ -528,7 +600,11 @@ export function useSendTransfer() {
         // Not for a connected wallet either: its relayed USDT tx stays valid
         // for ~15 min, so a direct resend could pay the recipient twice if the
         // 4xx came after the tx was forwarded (spec 007).
-        if (outcome.status === 'rejected' && token === AVAILABLE_TOKENS.USDT && !isSignerError(outcome.error) && !signer.external) {
+        // Only a relay refusal with proof nothing was sent (spec 009 §3-4:
+        // outcome NOT_SENT with a relay code). Other refusals would fail the
+        // same way on chain or are not the relay's fault.
+        if (outcome.status === 'rejected' && token === AVAILABLE_TOKENS.USDT && !isSignerError(outcome.error) && !signer.external
+          && isRelayRefusal(getErrorInfo(outcome.error))) {
           processTransferResult(
             formValues.address,
             formValues.amount,
