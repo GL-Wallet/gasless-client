@@ -1,6 +1,5 @@
 import type { TransferOutcome } from '@/features/wallet-actions/transfer/model/useUsdtTransfer'
-import type { PaymentRequest } from '../model/api'
-import type { PayDeps } from '../model/usePayRequest'
+import type { PayDeps, PricedRequest } from '../model/usePayRequest'
 import { mockNode, RECIPIENT } from '@/kernel/signer/__tests__/fixtures'
 import { SignerError } from '@/kernel/signer/errors'
 import { AxiosError } from 'axios'
@@ -64,13 +63,13 @@ describe('social amounts use integer base units (issue 2)', () => {
   })
 })
 
-const REQUEST: PaymentRequest = {
+const REQUEST: PricedRequest = {
   id: 'req0000001',
   amount: 25.5,
   address: 'TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf',
   createdAt: new Date().toISOString(),
   expired: false,
-} as PaymentRequest
+} as PricedRequest
 const FEE = { address: 'TDeposit', fee: 3.5, optimization: true }
 
 function deps(over: Partial<PayDeps> = {}): PayDeps {
@@ -92,6 +91,28 @@ describe('paying a request (issue 3)', () => {
     expect(await payRequest(REQUEST, FEE, d)).toEqual({ kind: 'sent', txid: 'tx1' })
     expect(usePayFlowStore.getState().flows[REQUEST.id]).toMatchObject({ phase: 'sent', txid: 'tx1' })
     expect(d.transferUsdt).toHaveBeenCalledWith(expect.objectContaining({ transferAmount: 25.5, transactionFee: 3.5, depositAddress: 'TDeposit' }))
+  })
+
+  it('an open request (server amount null) pays the amount the payer typed', async () => {
+    const id = 'req-open-1'
+    const d = deps({ getRequest: vi.fn(async () => ({ ...REQUEST, id, amount: null })) })
+    expect(await payRequest({ ...REQUEST, id, amount: 7 }, FEE, { ...d, openAmount: true })).toEqual({ kind: 'sent', txid: 'tx1' })
+    expect(d.transferUsdt).toHaveBeenCalledWith(expect.objectContaining({ transferAmount: 7 }))
+    expect(usePayFlowStore.getState().flows[id]).toMatchObject({ phase: 'sent', amount: 7 })
+  })
+
+  it('an open request that gained a fixed amount meanwhile is refused (nothing sent)', async () => {
+    const id = 'req-open-2'
+    const d = deps({ getRequest: vi.fn(async () => ({ ...REQUEST, id, amount: 7 })) })
+    expect(await payRequest({ ...REQUEST, id, amount: 7 }, FEE, { ...d, openAmount: true })).toMatchObject({ kind: 'outcome', maybePaid: false })
+    expect(d.transferUsdt).not.toHaveBeenCalled()
+  })
+
+  it('a fixed request that became open is refused too', async () => {
+    const id = 'req-open-3'
+    const d = deps({ getRequest: vi.fn(async () => ({ ...REQUEST, id, amount: null })) })
+    expect(await payRequest({ ...REQUEST, id }, FEE, d)).toMatchObject({ kind: 'outcome', maybePaid: false })
+    expect(d.transferUsdt).not.toHaveBeenCalled()
   })
 
   it('refuses a second payment while the first runs (double tap, remount)', async () => {
@@ -263,5 +284,17 @@ describe('paying a request after a backed-out passcode (review finding)', () => 
     lateSigner({ external: true } as never)
     expect(await first).toEqual({ kind: 'busy' })
     expect(late.transferUsdt).not.toHaveBeenCalled()
+  })
+})
+
+describe('requester name (spoofing hardening)', () => {
+  it('keeps an @username and drops anything else', async () => {
+    const { normaliseRequest } = await import('../model/api')
+    const base = { ...REQUEST, requesterName: null }
+    expect(normaliseRequest({ ...base, requesterName: '@alex_morgan' }).requesterName).toBe('@alex_morgan')
+    expect(normaliseRequest({ ...base, requesterName: 'Alex Morgan' }).requesterName).toBeNull()
+    expect(normaliseRequest({ ...base, requesterName: '@ab' }).requesterName).toBeNull()
+    expect(normaliseRequest({ ...base, requesterName: '@Binance Support' }).requesterName).toBeNull()
+    expect(normaliseRequest(base).requesterName).toBeNull()
   })
 })

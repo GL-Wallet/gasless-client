@@ -22,6 +22,7 @@ import QRCode from 'react-qr-code'
 import { useSearch } from 'wouter'
 import { navigate } from 'wouter/use-browser-location'
 import { DepositCelebration, WaitingRow } from './DepositStatus'
+import { ExchangeGuide } from './ExchangeGuide'
 import { returnToOrigin } from './origin'
 import { useDepositWatch } from './useDepositWatch'
 import './receive-life.css'
@@ -51,7 +52,8 @@ const NET = <b className="rl-net" />
 
 /**
  * Receive: the address page (Walt ref-16/18) for one way in, picked on the
- * method hub. One TRON address takes USDT and TRX, so there is no token or
+ * method hub. "From an exchange" swaps the address card and steps for its own
+ * step guide (ExchangeGuide); the deposit watch and notes stay the same. One TRON address takes USDT and TRX, so there is no token or
  * network step: the page names both and warns "only on TRON (TRC-20)". Then
  * the address with Copy and a round QR toggle, the steps for the chosen method,
  * the facts, "Waiting for your deposit" (live), and "Important to know". When a
@@ -116,19 +118,8 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
 
   const share = () => shareAddressWithFriend(wallet.address, t('receive.friend.shareText', 'Send me USDT on TRON (TRC-20) to this address:'))
   const arrival = { icon: <Clock className="size-[18px]" />, title: t('receive.steps.arrives', 'It arrives in about 1 minute'), subtitle: t('receive.steps.arrivesSub', 'This page updates by itself.') }
-  const STEPS: Record<ReceiveMethod, { header: string, steps: { title: ReactNode, subtitle?: ReactNode, icon?: ReactNode, after?: ReactNode }[] }> = {
-    exchange: {
-      header: t('receive.steps.exchangeTitle', 'Withdraw from an exchange'),
-      steps: [
-        { title: t('receive.steps.copy', 'Copy your address'), subtitle: t('receive.steps.copySub', 'Tap Copy address above.') },
-        {
-          title: t('receive.steps.withdraw', 'In the exchange, open Withdraw → USDT'),
-          subtitle: <Trans i18nKey="receive.steps.network" defaults="Choose the network <b>TRON (TRC-20)</b>. A wrong network loses the funds." components={{ b: NET }} />,
-        },
-        { title: t('receive.steps.paste', 'Paste the address and send'), subtitle: t('receive.steps.pasteSub', 'Check the first and last characters first.') },
-        arrival,
-      ],
-    },
+  // The exchange has its own guide (ExchangeGuide).
+  const STEPS: Record<Exclude<ReceiveMethod, 'exchange'>, { header: string, steps: { title: ReactNode, subtitle?: ReactNode, icon?: ReactNode, after?: ReactNode }[] }> = {
     wallet: {
       header: t('receive.steps.walletTitle', 'Send from another wallet'),
       steps: [
@@ -167,7 +158,8 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
       ],
     },
   }
-  const plan = STEPS[method]
+  const isExchange = method === 'exchange'
+  const plan = STEPS[isExchange ? 'wallet' : method]
 
   const facts = [
     { key: 'network', label: t('receive.facts.network', 'Network'), value: t('receive.facts.networkValueWalt', 'Tron (TRC20)') },
@@ -196,93 +188,105 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
         <TronCoins waiting />
         <div className="flex flex-col gap-2">
           <Title level="1" weight="1" Component="h1" className="text-ds-text">
-            {t('receive.page.titleTron', 'Your TRON address')}
+            {isExchange ? t('receive.exchange.title', 'Withdraw from an exchange') : t('receive.page.titleTron', 'Your TRON address')}
           </Title>
           <Text Component="p" className="mx-auto max-w-80 text-ds-text-secondary">
-            {t('receive.page.subtitleTron', 'Receive USDT and TRX on TRON (TRC‑20)')}
+            {isExchange
+              ? t('receive.exchange.subtitle', 'Four steps in your exchange app. USDT lands here about a minute after the exchange sends it.')
+              : t('receive.page.subtitleTron', 'Receive USDT and TRX on TRON (TRC‑20)')}
           </Text>
         </div>
-        <Subheadline level="1" Component="p" className="rl-warning">
-          <TriangleAlert className="size-4 shrink-0" aria-hidden />
-          <span><Trans i18nKey="receive.page.warningTron" defaults="Send only on <b>TRON (TRC-20)</b>. Other networks lose the funds." components={{ b: <strong /> }} /></span>
-        </Subheadline>
+        {/* The exchange guide has its own, larger network warning. */}
+        {!isExchange && (
+          <Subheadline level="1" Component="p" className="rl-warning">
+            <TriangleAlert className="size-4 shrink-0" aria-hidden />
+            <span><Trans i18nKey="receive.page.warningTron" defaults="Send only on <b>TRON (TRC-20)</b>. Other networks lose the funds." components={{ b: <strong /> }} /></span>
+          </Subheadline>
+        )}
       </header>
 
+      {isExchange && <ExchangeGuide address={wallet.address} onCopy={handleCopy} arrival={arrival} />}
+
       {/* Walt ref-16 / ref-18: the address (or the QR in its place), Copy + a round QR toggle. */}
-      <section aria-label={t('receive.page.addressLabel', 'Your TRON address')} className="walt-card p-4">
-        <AnimatePresence initial={false}>
-          {qrOpen && (
-            <m.div
-              key="qr"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0, transition: { duration: DURATION.exit, ease: EASE_EXIT } }}
-              transition={SPRING.layout}
-              className="flex justify-center overflow-hidden"
-            >
-              {/* White quiet zone in both themes so the code always scans. */}
+      {!isExchange && (
+        <section aria-label={t('receive.page.addressLabel', 'Your TRON address')} className="walt-card p-4">
+          <AnimatePresence initial={false}>
+            {qrOpen && (
               <m.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ ...SPRING.pop, delay: 0.06 }}
-                /* kit-exception: the QR quiet zone must stay white in both themes */
-                className="mb-1 rounded-tile bg-white p-2.5"
+                key="qr"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0, transition: { duration: DURATION.exit, ease: EASE_EXIT } }}
+                transition={SPRING.layout}
+                className="flex justify-center overflow-hidden"
               >
-                <QRCode value={wallet.address} size={220} aria-label={t('receive.page.qrLabel', 'QR code of your address')} />
+                {/* White quiet zone in both themes so the code always scans. */}
+                <m.div
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ ...SPRING.pop, delay: 0.06 }}
+                  /* kit-exception: the QR quiet zone must stay white in both themes */
+                  className="mb-1 rounded-tile bg-white p-2.5"
+                >
+                  <QRCode value={wallet.address} size={220} aria-label={t('receive.page.qrLabel', 'QR code of your address')} />
+                </m.div>
               </m.div>
-            </m.div>
-          )}
-        </AnimatePresence>
-        <Text Component="p" className="tabular mx-auto max-w-[18ch] select-all break-all py-1 text-center font-mono text-ds-text">
-          {wallet.address}
-        </Text>
-        <div className="mt-4 flex items-center gap-3">
-          <Button
-            mode="filled"
-            size="l"
-            stretched
-            className="walt-copy-pill"
-            before={<Copy className="size-5" aria-hidden />}
-            onClick={handleCopy}
-          >
-            {t('receive.page.copy', 'Copy address')}
-          </Button>
-          <IconButton
-            mode="bezeled"
-            size="l"
-            className="walt-qr-toggle"
-            aria-label={t(qrOpen ? 'receive.page.hideQr' : 'receive.page.showQr', qrOpen ? 'Hide QR code' : 'Show QR code')}
-            aria-expanded={qrOpen}
-            onClick={() => {
-              hapticSelection()
-              setQrOpen(o => !o)
-            }}
-          >
-            <QrCode className="size-6" />
-          </IconButton>
-        </div>
-      </section>
+            )}
+          </AnimatePresence>
+          <Text Component="p" className="tabular mx-auto max-w-[18ch] select-all break-all py-1 text-center font-mono text-ds-text">
+            {wallet.address}
+          </Text>
+          <div className="mt-4 flex items-center gap-3">
+            <Button
+              mode="filled"
+              size="l"
+              stretched
+              className="walt-copy-pill"
+              before={<Copy className="size-5" aria-hidden />}
+              onClick={handleCopy}
+            >
+              {t('receive.page.copy', 'Copy address')}
+            </Button>
+            <IconButton
+              mode="bezeled"
+              size="l"
+              className="walt-qr-toggle"
+              aria-label={t(qrOpen ? 'receive.page.hideQr' : 'receive.page.showQr', qrOpen ? 'Hide QR code' : 'Show QR code')}
+              aria-expanded={qrOpen}
+              onClick={() => {
+                hapticSelection()
+                setQrOpen(o => !o)
+              }}
+            >
+              <QrCode className="size-6" />
+            </IconButton>
+          </div>
+        </section>
+
+      )}
 
       {/* The chosen way in, step by step (Walt "How it works"). */}
-      <InsetSection header={plan.header} data-testid="receive-steps">
-        {[
-          ...plan.steps.map((s, i) => (
-            <NumberedCell key={i} n={s.icon ? undefined : i + 1} icon={s.icon} title={s.title} subtitle={s.subtitle} after={s.after} />
-          )),
-          method === 'buy' && LINKS.buy && (
-            <NavCell
-              key="where"
-              Component="button"
-              type="button"
-              className="w-full text-left"
-              before={<span aria-hidden className="walt-number"><ExternalLink className="size-[18px]" /></span>}
-              onClick={() => openExternalLink(LINKS.buy!)}
-            >
-              <span className="text-ds-link">{t('receive.steps.whereToBuy', 'Where to buy USDT')}</span>
-            </NavCell>
-          ),
-        ].filter(Boolean)}
-      </InsetSection>
+      {!isExchange && (
+        <InsetSection header={plan.header} data-testid="receive-steps">
+          {[
+            ...plan.steps.map((s, i) => (
+              <NumberedCell key={i} n={s.icon ? undefined : i + 1} icon={s.icon} title={s.title} subtitle={s.subtitle} after={s.after} />
+            )),
+            method === 'buy' && LINKS.buy && (
+              <NavCell
+                key="where"
+                Component="button"
+                type="button"
+                className="w-full text-left"
+                before={<span aria-hidden className="walt-number"><ExternalLink className="size-[18px]" /></span>}
+                onClick={() => openExternalLink(LINKS.buy!)}
+              >
+                <span className="text-ds-link">{t('receive.steps.whereToBuy', 'Where to buy USDT')}</span>
+              </NavCell>
+            ),
+          ].filter(Boolean)}
+        </InsetSection>
+      )}
 
       <WaitingRow ready={deposit.ready} />
 

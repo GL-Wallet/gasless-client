@@ -25,10 +25,10 @@ test('checklist → receive → exchange steps → deposit → celebration → c
     await expect(page.getByRole('button', { name })).toBeVisible()
   await page.getByRole('button', { name: /From an exchange/ }).click()
 
-  // Straight to the address page: TRON for USDT and TRX, the exchange steps, the live watch.
+  // The exchange step guide (its own screen), the network label, the live watch.
   await expect(page).toHaveURL(/method=exchange/)
-  await expect(page.getByRole('heading', { name: 'Your TRON address' })).toBeVisible()
-  await expect(page.getByTestId('receive-steps')).toContainText('TRON (TRC-20)')
+  await expect(page.getByRole('heading', { name: 'Withdraw from an exchange' })).toBeVisible()
+  await expect(page.getByTestId('receive-steps')).toContainText('Tron (TRC20)')
   await expect(page.getByTestId('deposit-status')).toHaveAttribute('data-status', 'waiting')
   // The watch has read the balance it compares against.
   await expect(page.getByTestId('deposit-status')).toHaveAttribute('data-ready', 'true')

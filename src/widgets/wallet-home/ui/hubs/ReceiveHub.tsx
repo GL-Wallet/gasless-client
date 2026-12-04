@@ -10,9 +10,9 @@ import { HubOption } from './HubOption'
 
 /**
  * Receive hub (Walt ref-11 method hub). Job: "how do I get money in?" Each way
- * in goes straight to the address page with its own steps: one TRON address
- * takes USDT and TRX, so there is no token or network step. Claiming a check
- * shows behind its flag.
+ * in has its own screen (ReceiveMethods): request via link, the exchange step
+ * guide, the address with QR, buy. One TRON address takes USDT and TRX, so
+ * there is no token or network step. Claiming a check shows behind its flag.
  */
 export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation()
