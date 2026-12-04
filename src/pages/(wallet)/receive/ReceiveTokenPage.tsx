@@ -2,7 +2,7 @@ import { receivePath } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticSelection } from '@/shared/lib/telegram'
 import { InsetSection } from '@/shared/ui/walt'
-import { Avatar, Cell, Section, Subheadline } from '@telegram-apps/telegram-ui'
+import { Avatar, Caption, Cell } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 
 const TOKENS = [
@@ -18,15 +18,14 @@ const TOKENS = [
 export function ReceiveTokenPage() {
   const { t } = useTranslation()
   return (
-    <div className="flex w-full flex-col gap-5 [&>*]:shrink-0">
-      <Section>
-        <Cell multiline>
-          <Subheadline level="1" Component="span" className="text-ds-text">
-            {t('receive.token.note', 'Deposits arrive on the TRON network (TRC-20). Other networks are not supported.')}
-          </Subheadline>
-        </Cell>
-      </Section>
-      <InsetSection header={t('receive.token.title', 'Choose token to deposit')}>
+    <div className="flex w-full flex-col gap-4 pt-4 [&>*]:shrink-0">
+      {/* Walt ref-12/13: one 14 pt line in a 40 pt card. */}
+      <div className="walt-card flex min-h-10 items-center px-4">
+        <Caption level="1" Component="p" className="walt-note">
+          {t('receive.token.noteShort', 'Deposits on TRON (TRC-20) only')}
+        </Caption>
+      </div>
+      <InsetSection className="walt-header-17 walt-row-58" header={t('receive.token.title', 'Choose token to deposit')}>
         {TOKENS.map(tk => (
           <Cell
             key={tk.token}

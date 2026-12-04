@@ -529,7 +529,8 @@
       "hideQr": "Hide QR code",
       "warningShort": "Send only <b>{{token}}</b> on <b>TRON (TRC‑20)</b>. Anything else is lost.",
       "copiedToast": "Address copied to clipboard",
-      "warningWalt": "Send only <b>{{token}}</b> in <b>TRON (TRC-20)</b>. Otherwise you might lose your funds."
+      "warningWalt": "Send only <b>{{token}}</b> in <b>TRON (TRC-20)</b>. Otherwise you might lose your funds.",
+      "copiedToastWalt": "Address copied to clipboard."
     },
     "facts": {
       "network": "Network",
@@ -556,7 +557,8 @@
     },
     "token": {
       "note": "Deposits arrive on the TRON network (TRC-20). Other networks are not supported.",
-      "title": "Choose token to deposit"
+      "title": "Choose token to deposit",
+      "noteShort": "Deposits on TRON (TRC-20) only"
     },
     "deposit": {
       "waiting": "Waiting for your deposit",
@@ -922,7 +924,8 @@
       "subtitle": "Ways to add money to your wallet",
       "cryptoDeposit": "Crypto deposit",
       "cryptoDepositFacts": "USDT or TRX · From a wallet",
-      "friends": "From friends"
+      "friends": "From friends",
+      "noteV3": "Only USDT and TRX on TRON"
     },
     "send": {
       "title": "Send",

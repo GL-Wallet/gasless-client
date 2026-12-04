@@ -150,3 +150,33 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 .walt-initials--xs { font-size: 13px; line-height: 16px; }
 /* Secondary amount line (17 hint), e.g. the token amount under a fiat hero. */
 .walt-amount-sub { font-size: 17px; line-height: 22px; font-weight: 400; color: var(--tgui--hint_color); }
+
+/* Receive (WALT-SYSTEM patterns 3, 4; ref-11..18). */
+.walt-title-28 { font-size: 28px !important; line-height: 34px !important; font-weight: 700 !important; }
+.walt-hub-option .tgui-b8dfba0b5c3d054c,
+.walt-hub-option.tgui-b8dfba0b5c3d054c { min-height: 64px; --tgui--cell--middle--padding: 12px 0; }
+.walt-header-8 header.tgui-d0251b46536ac046 { padding-bottom: 8px; }
+.walt-header-17 header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde6 {
+  font-size: 17px; line-height: 22px; font-weight: 500;
+}
+.walt-header-17 header.tgui-d0251b46536ac046 { padding-bottom: 8px; }
+.walt-row-58 .tgui-b8dfba0b5c3d054c { min-height: 58px; }
+/* Divider inset to the text column: 16 inset + 40 icon + 12 gap = 68. */
+.walt-row-58 .tgui-b8dfba0b5c3d054c { gap: 12px; }
+.walt-row-58 hr.tgui-8af0d10d5540c6cc { margin-left: 68px !important; }
+.walt-note { font-size: 14px; line-height: 18px; color: var(--tgui--hint_color); }
+.walt-text-15 { font-size: 15px; line-height: 20px; }
+.walt-amount-17 { font-size: 17px; line-height: 22px; font-weight: 600; }
+.walt-copy-pill { height: 48px !important; border-radius: 24px !important; }
+.walt-qr-toggle { width: 44px !important; height: 44px !important; border-radius: 9999px !important; flex: none; }
+.walt-qr-toggle[aria-expanded='true'] { background: var(--ds-accent-tint, color-mix(in srgb, var(--tgui--link_color) 20%, transparent)) !important; color: var(--tgui--link_color) !important; }
+.walt-received { background: color-mix(in srgb, var(--ds-success, #34c759) 14%, var(--tgui--section_bg_color)); border-radius: var(--walt-radius); }
+.walt-light-page { background: var(--tgui--secondary_bg_color); }
+.walt-toast {
+  background: color-mix(in srgb, var(--ds-text) 10%, var(--ds-surface)) !important;
+  color: var(--ds-text) !important;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.24) !important;
+  font-size: 15px !important;
+  line-height: 20px !important;
+}
+.walt-toast > div[role='status'] { justify-content: flex-start !important; margin: 0 0 0 12px !important; }

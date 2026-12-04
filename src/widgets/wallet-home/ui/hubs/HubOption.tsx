@@ -20,7 +20,7 @@ export function HubOption({ icon, title, subtitle, onClick, soon, tone }: {
       Component="button"
       type="button"
       disabled={soon}
-      className={cn('w-full text-left', soon && 'opacity-60')}
+      className={cn('walt-hub-option w-full text-left', soon && 'opacity-60')}
       before={(
         <Avatar
           size={40}
@@ -51,7 +51,7 @@ export function HubSection({ title, children, separate }: { title?: string, chil
   if (separate) {
     const items = children.filter(Boolean)
     return (
-      <div className="flex flex-col gap-3">
+      <div className="walt-header-8 flex flex-col gap-3">
         {items.map((child, i) => (
           // Options are static per render; their own keys live on the inner cell.
           // eslint-disable-next-line react/no-array-index-key
