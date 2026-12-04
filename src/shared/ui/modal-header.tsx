@@ -66,5 +66,5 @@ export function SheetTitle({ children, className }: { children: ReactNode, class
  * as a layer above the page. Pass as Modal `overlayComponent`.
  */
 export function ModalScrim() {
-  return <Modal.Overlay style={{ backgroundColor: 'rgba(0, 0, 0, 0.4)' }} />
+  return <Modal.Overlay style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }} />
 }

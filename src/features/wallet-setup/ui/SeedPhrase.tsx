@@ -4,7 +4,7 @@ import { DURATION, EASE_EXIT, EASE_IOS } from '@/shared/lib/motion'
 import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ParticleField } from '@/shared/ui/particle-field'
-import { WordGrid, wordGridStyle, wordRowClass } from '@/shared/ui/word-grid'
+import { WordGrid, wordGridHeight } from '@/shared/ui/word-grid'
 import { Button, Caption, Tappable } from '@telegram-apps/telegram-ui'
 import { Eye, EyeOff } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
@@ -25,12 +25,19 @@ interface Props {
   hideControl?: boolean
 }
 
-// Telegram spoiler timing: reveal 200 ms ease-out, hide 180 ms; the two
-// states crossfade in one grid cell, so there is never an empty frame.
+// Telegram spoiler timing: the words fade in over 200 ms while the dot field
+// dissolves over 300 ms (it fades, blurs and spreads a little, like the
+// particles scattering); hiding again is 180 ms. Both states share one grid
+// cell, so there is never an empty frame.
 const fade = {
   initial: { opacity: 0 },
   animate: { opacity: 1, transition: { duration: 0.2, ease: EASE_IOS } },
   exit: { opacity: 0, transition: { duration: DURATION.fast, ease: EASE_EXIT } },
+}
+const dissolve = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, scale: 1, filter: 'blur(0px)', transition: { duration: DURATION.fast, ease: EASE_IOS } },
+  exit: { opacity: 0, scale: 1.04, filter: 'blur(6px)', transition: { duration: 0.3, ease: [0, 0, 0.2, 1] as const } },
 }
 
 const block = (e: ClipboardEvent | MouseEvent) => e.preventDefault()
@@ -88,10 +95,9 @@ export function SeedPhrase({
     onReveal?.()
   }
 
-  const rows = Math.ceil(count / 2)
   const showWords = isRevealed && !concealed && !!seedPhrase
-  // The hidden card has the word card's geometry, so revealing moves nothing.
-  const gridStyle = wordGridStyle(count)
+  // The hidden block is as tall as the word cards, so revealing moves nothing.
+  const height = wordGridHeight(count)
 
   return (
     <div className={cn('w-full', className)}>
@@ -112,11 +118,10 @@ export function SeedPhrase({
                 </m.div>
               )
             : (
-                <m.div key="hidden" {...fade} className="relative col-start-1 row-start-1">
-                  {/* Same card, no words in it: Telegram's spoiler dots drift over it. */}
-                  <div aria-hidden className="relative grid grid-flow-col grid-cols-2 overflow-hidden rounded-xl bg-ds-surface text-ds-hint dark:text-ds-text" style={gridStyle}>
-                    {Array.from({ length: count }, (_, i) => <span key={i} className={wordRowClass(i, rows)} />)}
-                    <ParticleField />
+                <m.div key="hidden" {...dissolve} className="relative col-start-1 row-start-1">
+                  {/* One block, no rows or separators: Telegram's spoiler dots drift over it. */}
+                  <div aria-hidden className="relative overflow-hidden rounded-xl bg-ds-surface text-ds-hint dark:text-ds-text" style={{ height }}>
+                    <ParticleField className="opacity-55 dark:opacity-100" />
                   </div>
                   <Tappable
                     Component="button"
