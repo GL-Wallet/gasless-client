@@ -4,9 +4,8 @@ import { useAuth } from '@/kernel/auth'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateBack, navigateForward } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
-import { InsetSection, NavCell, SettingsIcon } from '@/shared/ui/walt'
+import { DocumentGlyph, InsetSection, KeyGlyph, NavCell, PencilGlyph, SettingsIcon, WalletGlyph } from '@/shared/ui/walt'
 import { ButtonCell, Cell } from '@telegram-apps/telegram-ui'
-import { FileKey2, KeyRound, Pencil, Wallet2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
@@ -48,14 +47,14 @@ export function WalletSettings() {
   return (
     <>
       <InsetSection header={t('more.wallet.current', 'Current wallet')}>
-        <Cell before={<WalletIdentity wallet={wallet} />} subtitle={short(wallet.address)}>
+        <Cell className="walt-cell-60" before={<WalletIdentity wallet={wallet} />} subtitle={short(wallet.address)}>
           {wallet.name}
         </Cell>
         <NavCell
           Component="button"
           type="button"
           className="w-full text-left"
-          before={<SettingsIcon color="blue"><Pencil /></SettingsIcon>}
+          before={<SettingsIcon color="blue"><PencilGlyph /></SettingsIcon>}
           onClick={() => navigateForward(ROUTES.WALLET_UPDATE)}
         >
           {t('ownWallet.switcher.rename', 'Rename')}
@@ -64,8 +63,8 @@ export function WalletSettings() {
           Component="button"
           type="button"
           className="w-full text-left"
-          before={<SettingsIcon color="indigo"><Wallet2 /></SettingsIcon>}
-          value={count}
+          before={<SettingsIcon color="indigo"><WalletGlyph /></SettingsIcon>}
+          value={count > 1 ? count : undefined}
           onClick={() => {
             hapticImpact('light')
             setSwitcherOpen(true)
@@ -80,10 +79,10 @@ export function WalletSettings() {
           header={t('more.wallet.backup', 'Backup')}
           footer={t('setting.section.securityFooter', 'Anyone with your recovery phrase or private key controls your wallet. Never share them.')}
         >
-          <NavCell Component="button" type="button" className="w-full text-left" before={<SettingsIcon color="orange"><FileKey2 /></SettingsIcon>} onClick={() => authenticate({ redirectTo: ROUTES.BACKUP_MNEMONIC })}>
+          <NavCell Component="button" type="button" className="w-full text-left" before={<SettingsIcon color="orange"><DocumentGlyph /></SettingsIcon>} onClick={() => authenticate({ redirectTo: ROUTES.BACKUP_MNEMONIC })}>
             {t('setting.backupMnemonic', 'Back up recovery phrase')}
           </NavCell>
-          <NavCell Component="button" type="button" className="w-full text-left" before={<SettingsIcon color="gray"><KeyRound /></SettingsIcon>} onClick={() => authenticate({ redirectTo: ROUTES.BACKUP_PRIVATE_KEY })}>
+          <NavCell Component="button" type="button" className="w-full text-left" before={<SettingsIcon color="gray"><KeyGlyph /></SettingsIcon>} onClick={() => authenticate({ redirectTo: ROUTES.BACKUP_PRIVATE_KEY })}>
             {t('setting.backupPrivateKey', 'Back up private key')}
           </NavCell>
         </InsetSection>
@@ -94,10 +93,10 @@ export function WalletSettings() {
           ? t('ownWallet.disconnect.footer', { defaultValue: 'Gasless forgets this address. Your funds stay in {{wallet}}; connect it again at any time.', wallet: wallet.name })
           : t('setting.remove.footer', 'Removes this wallet from this device only. You can restore it later with its recovery phrase.')}
       >
-        <ButtonCell mode="destructive" onClick={() => setToRemove(wallet)}>
+        <ButtonCell mode="destructive" className="walt-row-44" onClick={() => setToRemove(wallet)}>
           {external
-            ? t('ownWallet.disconnect.button', { defaultValue: 'Disconnect {{name}}', name: wallet.name })
-            : t('setting.remove.button', { defaultValue: 'Remove {{name}}', name: wallet.name })}
+            ? t('more.wallet.disconnect', 'Disconnect wallet')
+            : t('setting.remove.confirmButton', 'Remove wallet')}
         </ButtonCell>
       </InsetSection>
 
