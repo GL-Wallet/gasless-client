@@ -3,33 +3,44 @@ import { cn } from '@/shared/lib/utils'
 import { Slot } from '@radix-ui/react-slot'
 import { cva } from 'class-variance-authority'
 
-import { Loader } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import * as React from 'react'
 
+/**
+ * Button hierarchy (spec 005). One `primary` per screen.
+ * - primary: filled Telegram accent, the main action.
+ * - secondary: accent tint, an alternative action.
+ * - neutral: grey fill, low-emphasis actions in lists and cards.
+ * - ghost / plain: text-only, tertiary actions.
+ * - destructive: filled danger, irreversible actions.
+ * `default`, `outline` and `link` are kept as aliases for unmigrated screens.
+ */
 const buttonVariants = cva(
-  'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
+  'relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-semibold transition-[transform,opacity,background-color] duration-150 active:scale-[0.98] active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ds-bg disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-5 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        destructive:
-          'bg-destructive text-destructive-foreground hover:bg-destructive/90',
-        outline:
-          'border border-input bg-none hover:bg-accent hover:text-accent-foreground',
-        secondary:
-          'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
-        link: 'text-primary underline-offset-4 hover:underline',
+        primary: 'bg-ds-accent text-ds-on-accent',
+        secondary: 'bg-ds-accent-tint text-ds-link',
+        neutral: 'bg-ds-fill-strong text-ds-text',
+        ghost: 'text-ds-link active:bg-ds-fill',
+        plain: 'text-ds-link underline-offset-4 active:underline',
+        destructive: 'bg-ds-danger-solid text-white',
+        // Aliases for unmigrated screens.
+        default: 'bg-ds-accent text-ds-on-accent',
+        outline: 'bg-ds-fill-strong text-ds-text',
+        link: 'text-ds-link underline-offset-4 active:underline',
       },
       size: {
-        default: 'h-12 px-4 py-2',
-        sm: 'h-9 rounded-md px-3',
-        lg: 'h-11 rounded-md px-8',
-        icon: 'h-10 w-10',
+        lg: 'h-[3.125rem] rounded-xl px-5 text-headline',
+        default: 'h-12 rounded-xl px-4 text-headline',
+        sm: 'h-9 rounded-lg px-3 text-subhead [&_svg]:size-4',
+        icon: 'size-10 rounded-full [&_svg]:size-5',
+        inline: 'h-auto p-0 text-subhead',
       },
     },
     defaultVariants: {
-      variant: 'default',
+      variant: 'primary',
       size: 'default',
     },
   },
@@ -62,10 +73,17 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
         disabled={isLoading || disabled}
+        aria-busy={isLoading || undefined}
         {...props}
       >
-        {isLoading && <Loader className="size-5 animate-spin mr-2" />}
-        {children}
+        {asChild
+          ? children
+          : (
+              <>
+                {isLoading && <Loader2 className="animate-spin" aria-hidden />}
+                {children}
+              </>
+            )}
       </Comp>
     )
   },

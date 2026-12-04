@@ -11,9 +11,9 @@ import QRCode from 'react-qr-code'
 import { useSearch } from 'wouter'
 import { navigate } from 'wouter/use-browser-location'
 
-export type ReceiveSource = 'post_create' | 'post_import' | 'home' | 'empty_state'
+export type ReceiveSource = 'post_create' | 'post_import' | 'home' | 'empty_state' | 'asset'
 
-const SOURCES: ReceiveSource[] = ['post_create', 'post_import', 'home', 'empty_state']
+const SOURCES: ReceiveSource[] = ['post_create', 'post_import', 'home', 'empty_state', 'asset']
 
 function useReceiveSource(fallback: ReceiveSource): ReceiveSource {
   const value = new URLSearchParams(useSearch()).get('source')

@@ -1,13 +1,14 @@
 import type { PropsWithClassname } from '@/shared/types/react'
 import { useWallet } from '@/entities/wallet'
 import { ROUTES } from '@/shared/constants/routes'
+import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { cn } from '@/shared/lib/utils'
 
-import AnimatedShinyText from '@/shared/magicui/animated-shiny-text'
+import { Amount } from '@/shared/ui/amount'
 import { Button } from '@/shared/ui/button'
 import { CopyToClipboard } from '@/shared/ui/copy-to-clipboard'
 import { truncateString } from '@/shared/utils/truncateString'
-import { ArrowDownUp, Send } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight } from 'lucide-react'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
@@ -16,51 +17,52 @@ import { WalletReceiveDrawer } from './WalletReceiveDrawer'
 
 const MemoizedCopyToClipboard = memo(CopyToClipboard)
 
-export function WalletActionsCard({ className }: PropsWithClassname) {
+/**
+ * Balance hero (spec 005): USDT balance as the headline number, the address
+ * with copy, and one primary action. Receive is primary (a new wallet's first
+ * step); Send is secondary. "Get TRX" lives in the More section on Home.
+ */
+export function WalletActionsCard({ className, loading }: PropsWithClassname<{ loading?: boolean }>) {
   const wallet = useWallet()
   const { t } = useTranslation()
 
   return (
-    <div
-      className={cn(
-        'relative flex flex-col justify-between border bg-card/40 dark:bg-card/50 p-4 h-fit w-full rounded-lg border',
-        className,
-      )}
-    >
-      <div className="hidden dark:block absolute top-0 z-[-1] bottom-0 left-0 right-0 rounded-md bg-secondary bg-[radial-gradient(ellipse_80%_80%_at_50%_-5%,#505050,rgba(255,255,255,0))]" />
+    <div className={cn('flex w-full flex-col items-center pb-1 pt-4', className)}>
+      <p className="text-subhead text-ds-text-secondary">
+        {t('wallet.balance.usdt', 'USDT balance')}
+      </p>
+      <Amount
+        size="display"
+        className="mt-1 text-ds-text"
+        value={loading ? undefined : wallet.balances[AVAILABLE_TOKENS.USDT]}
+        token={AVAILABLE_TOKENS.USDT}
+        maxDecimals={2}
+      />
 
-      <div className="flex items-center justify-between">
-        <p className="dark:text-muted-foreground">
+      <div className="mt-3 flex items-center gap-2 rounded-full bg-ds-fill px-3 py-1.5">
+        <span className="tabular font-mono text-footnote text-ds-text-secondary">
           {truncateString(wallet.address, 12)}
-        </p>
-
-        <div className="flex items-center space-x-2">
-          <MemoizedCopyToClipboard value={wallet.address} />
-          <WalletReceiveDrawer address={wallet.address} />
-        </div>
+        </span>
+        <MemoizedCopyToClipboard value={wallet.address} size={4} />
       </div>
 
-      <div className="flex space-x-2">
+      <div className="mt-6 grid w-full grid-cols-2 gap-3">
+        <WalletReceiveDrawer
+          address={wallet.address}
+          trigger={(
+            <Button variant="primary" size="lg">
+              <ArrowDownLeft />
+              {t('wallet.button.receive', 'Receive')}
+            </Button>
+          )}
+        />
         <Button
-          className="p-0 w-full space-x-2 border border dark:border-neutral-600 dark:bg-transparent"
-          variant="ghost"
+          variant="secondary"
+          size="lg"
           onClick={() => navigate(ROUTES.WALLET_TRANSFER)}
         >
-          <AnimatedShinyText className="space-x-2 text-black text-sm inline-flex items-center justify-center py-1 transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-            <Send className="size-5 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
-            <span>{t('wallet.button.send')}</span>
-          </AnimatedShinyText>
-        </Button>
-
-        <Button
-          className="p-0 w-full border border dark:border-neutral-600 dark:bg-transparent"
-          variant="ghost"
-          onClick={() => navigate(ROUTES.WALLET_EXCHANGE)}
-        >
-          <AnimatedShinyText className="text-black text-sm inline-flex items-center justify-center transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-            <span>{t('wallet.button.getTrx')}</span>
-            <ArrowDownUp className="ml-1 size-4 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
-          </AnimatedShinyText>
+          <ArrowUpRight />
+          {t('wallet.button.send')}
         </Button>
       </div>
     </div>

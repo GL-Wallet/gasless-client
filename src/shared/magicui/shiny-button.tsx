@@ -1,6 +1,6 @@
-import type { AnimationProps, HTMLMotionProps } from 'framer-motion'
+import type { HTMLMotionProps, MotionProps } from 'motion/react'
 import { cn } from '@/shared/lib/utils'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 
 import React, { useCallback } from 'react' // Import useCallback
 
@@ -23,7 +23,7 @@ const animationProps = {
       mass: 0.5,
     },
   },
-} as AnimationProps
+} as MotionProps
 
 type ShinyButtonProps = HTMLMotionProps<'button'> & {
   text: string
@@ -52,7 +52,7 @@ const ShinyButton = React.forwardRef<HTMLButtonElement, ShinyButtonProps>(
         className={cn(
           'relative rounded-lg px-6 py-4 font-medium backdrop-blur-xl transition-[box-shadow] duration-300 ease-in-out',
           {
-            'bg-[radial-gradient(circle_at_50%_0%,hsl(var(--primary)/10%)_0%,transparent_60%)] hover:shadow dark:bg-[radial-gradient(circle_at_50%_0%,hsl(var(--primary)/10%)_0%,transparent_60%)] dark:hover:shadow-[0_0_20px_hsl(var(--primary)/10%)]':
+            'bg-[radial-gradient(circle_at_50%_0%,color-mix(in_srgb,var(--primary)_10%,transparent)_0%,transparent_60%)] hover:shadow dark:bg-[radial-gradient(circle_at_50%_0%,color-mix(in_srgb,var(--primary)_10%,transparent)_0%,transparent_60%)] dark:hover:shadow-[0_0_20px_color-mix(in_srgb,var(--primary)_10%,transparent)]':
               !disabled,
             'border cursor-not-allowed': disabled,
           },
@@ -69,7 +69,7 @@ const ShinyButton = React.forwardRef<HTMLButtonElement, ShinyButtonProps>(
             },
           )}
           style={{
-            maskImage: `linear-gradient(-75deg,hsl(var(--primary)) calc(var(--x) + 20%),transparent calc(var(--x) + 30%),hsl(var(--primary)) calc(var(--x) + 100%))`,
+            maskImage: `linear-gradient(-75deg,var(--primary) calc(var(--x) + 20%),transparent calc(var(--x) + 30%),var(--primary) calc(var(--x) + 100%))`,
           }}
         >
           {text}
@@ -80,7 +80,7 @@ const ShinyButton = React.forwardRef<HTMLButtonElement, ShinyButtonProps>(
             maskComposite: 'exclude',
           }}
           className={cn('absolute inset-0 z-10 block rounded-[inherit]', {
-            'bg-[linear-gradient(-75deg,hsl(var(--primary)/10%)_calc(var(--x)+20%),hsl(var(--primary)/50%)_calc(var(--x)+25%),hsl(var(--primary)/10%)_calc(var(--x)+100%))] p-px':
+            'bg-[linear-gradient(-75deg,color-mix(in_srgb,var(--primary)_10%,transparent)_calc(var(--x)+20%),color-mix(in_srgb,var(--primary)_50%,transparent)_calc(var(--x)+25%),color-mix(in_srgb,var(--primary)_10%,transparent)_calc(var(--x)+100%))] p-px':
               !disabled,
           })}
         >

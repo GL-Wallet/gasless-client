@@ -29,12 +29,12 @@ export function ErrorState({ title, description, error, actions, className }: Er
   const { copy, isCopied } = useCopyToClipboard()
 
   return (
-    <div role="alert" className={cn('rounded-lg border border-destructive/60 bg-destructive/10 p-4 space-y-2', className)}>
+    <div role="alert" className={cn('rounded-xl bg-ds-danger-bg px-4 py-3 space-y-2', className)}>
       <div className="flex items-start gap-2">
-        <AlertCircle className="size-5 shrink-0 text-red-400 mt-0.5" />
+        <AlertCircle className="size-5 shrink-0 text-ds-danger mt-0.5" />
         <div className="space-y-1 min-w-0">
-          <p className="font-semibold text-red-300 break-words">{title}</p>
-          <p className="text-sm text-foreground/80 break-words whitespace-pre-wrap">{hint}</p>
+          <p className="font-semibold text-ds-danger break-words">{title}</p>
+          <p className="text-sm text-ds-text break-words whitespace-pre-wrap">{hint}</p>
           {error?.serverMessage && (
             <p className="text-xs text-muted-foreground break-words">{error.serverMessage}</p>
           )}
@@ -63,7 +63,7 @@ export function ErrorState({ title, description, error, actions, className }: Er
         <div className="flex flex-wrap gap-2 pt-1">
           {actions}
           {supportUrl && (
-            <a href={supportUrl} target="_blank" rel="noreferrer" className="text-sm underline text-foreground/80">
+            <a href={supportUrl} target="_blank" rel="noreferrer" className="text-sm underline text-ds-text">
               {t('shared.error.contactSupport')}
             </a>
           )}

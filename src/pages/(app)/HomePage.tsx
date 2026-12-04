@@ -1,71 +1,92 @@
 import { useWallet, useWalletStore } from '@/entities/wallet'
-import { AppSettingsLink } from '@/features/app-settings'
 import { BatchLink } from '@/features/Batch'
 import { ReferralLink } from '@/features/referral'
-import { WalletAssets } from '@/features/wallet-assets'
 import { useWalletSetupEntry, WalletManagerDrawer } from '@/features/wallet-setup'
-import { ModeToggle } from '@/shared/ui/mode-toggle'
+import { ROUTES } from '@/shared/constants/routes'
+import { navigateForward } from '@/shared/lib/motion'
 import {
   HomeEmptyState,
   HomeFinishSetup,
-  HomeWalletCard,
   TrxNeededNotice,
   useDepositDetection,
   useHomeBalanceState,
 } from '@/widgets/home'
+import { WalletHome } from '@/widgets/wallet-home'
+import { IconButton } from '@telegram-apps/telegram-ui'
+import { Settings } from 'lucide-react'
 import { memo, useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import PullToRefresh from 'react-simple-pull-to-refresh'
 
-const MemoizedWalletAssets = memo(WalletAssets)
 const MemoizedWalletManagerDrawer = memo(WalletManagerDrawer)
 const MemoizedReferralLink = memo(ReferralLink)
 const MemoizedBatchLink = memo(BatchLink)
 
+/** Home, Telegram Wallet style (spec 005), on the sprint1 balance logic. */
 export function HomePage() {
   const wallet = useWallet()
+  const { t } = useTranslation()
   const fetchWalletBalances = useWalletStore(
     store => store.fetchWalletBalances,
   )
   const [fetchCount, setFetchCount] = useState(0)
+  // Skeletons until the first balance fetch settles.
+  const [isFirstLoad, setIsFirstLoad] = useState(true)
   const { entry, loaded } = useWalletSetupEntry(wallet.address)
   const { isEmpty, needsTrx, minTrx } = useHomeBalanceState(wallet)
 
   useDepositDetection(wallet, entry?.origin, loaded, fetchCount)
 
   const handleUpdateBalance = useCallback(async () => {
-    // Count only real updates of this wallet's balances, so deposit detection
-    // never compares against a fetch that didn't happen.
-    if (await fetchWalletBalances(wallet.address))
-      setFetchCount(n => n + 1)
+    try {
+      // Count only real updates of this wallet's balances, so deposit detection
+      // never compares against a fetch that didn't happen.
+      if (await fetchWalletBalances(wallet.address))
+        setFetchCount(n => n + 1)
+    }
+    finally {
+      setIsFirstLoad(false)
+    }
   }, [fetchWalletBalances, wallet.address])
 
   useEffect(() => {
     handleUpdateBalance()
   }, [handleUpdateBalance, wallet.address])
 
+  // Full-bleed container: the history sheet spans edge to edge (PullToRefresh clips overflow).
   return (
-    <PullToRefresh onRefresh={handleUpdateBalance} pullingContent="">
-      <div className="relative h-full flex flex-col items-center">
-        <ModeToggle className="absolute top-1 left-0" />
-        <AppSettingsLink className="absolute top-1 right-0" />
-        <MemoizedWalletManagerDrawer />
-        <HomeWalletCard
-          className="mt-6"
-          isEmpty={isEmpty}
-          hideGetTrx={needsTrx}
-        />
-        {isEmpty && <HomeEmptyState className="mt-4" />}
-        {needsTrx && minTrx !== undefined && (
-          <TrxNeededNotice className="mt-4" minTrx={minTrx} />
+    <PullToRefresh onRefresh={handleUpdateBalance} pullingContent="" className="-mx-4 !w-auto">
+      <WalletHome
+        className="px-4"
+        loading={isFirstLoad}
+        header={(
+          <header className="grid w-full grid-cols-[2.75rem_1fr_2.75rem] items-center">
+            <span />
+            <div className="flex justify-center">
+              <MemoizedWalletManagerDrawer />
+            </div>
+            <IconButton
+              mode="plain"
+              size="l"
+              aria-label={t('setting.title', 'Settings')}
+              onClick={() => navigateForward(ROUTES.APP_SETTINGS)}
+            >
+              <Settings className="size-6" />
+            </IconButton>
+          </header>
         )}
-        <MemoizedWalletAssets className="mt-4" />
-        <MemoizedReferralLink className="mt-4" />
-        <MemoizedBatchLink className="mt-2" />
-        <HomeFinishSetup
-          className="mt-8"
-          backupPending={entry?.backup === 'pending'}
-        />
-      </div>
+        footer={(
+          <div className="flex flex-col gap-4 pb-6">
+            {isEmpty && !isFirstLoad && <HomeEmptyState />}
+            {needsTrx && minTrx !== undefined && <TrxNeededNotice minTrx={minTrx} />}
+            <HomeFinishSetup backupPending={entry?.backup === 'pending'} />
+            <div className="flex flex-col gap-2">
+              <MemoizedReferralLink />
+              <MemoizedBatchLink className="mt-0" />
+            </div>
+          </div>
+        )}
+      />
     </PullToRefresh>
   )
 }

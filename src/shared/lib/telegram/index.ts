@@ -14,7 +14,7 @@ export { getInitDataRaw, getPlatform, getStartParam, getTelegramUser } from './l
 export type { TelegramUser } from './launch'
 export { scanQrCode } from './qr'
 export { shareURL } from './share'
-export { setBottomButtonColors, setChromeColors, useTelegramColorScheme } from './theme'
+export { getTguiPlatform, setBottomButtonColors, setChromeColors, useTelegramColorScheme } from './theme'
 export { canRequestWriteAccess, requestWriteAccess } from './write-access'
 // SDK components used directly by the app (stateful objects with their own
 // mount/isSupported API). Re-exported here so no file outside this folder

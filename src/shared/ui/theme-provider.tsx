@@ -1,36 +1,24 @@
 import { useTelegramColorScheme } from '@/shared/lib/telegram'
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
-type ResolvedTheme = 'dark' | 'light'
-/** 'system' = follow Telegram's theme (or the OS outside Telegram). */
-type ThemePreference = ResolvedTheme | 'system'
+export type ColorScheme = 'light' | 'dark'
 
-interface ThemeProviderProps {
-  children: React.ReactNode
-  storageKey?: string
-}
-
+/**
+ * The theme follows Telegram (themeParams) or, outside Telegram, the system
+ * setting. There is no in-app toggle (spec 005): Telegram owns the colours.
+ */
 interface ThemeProviderState {
-  /** The theme in effect. Existing consumers compare it with 'light' / 'dark'. */
-  theme: ResolvedTheme
-  /** What the user chose: a manual override, or 'system'. */
-  preference: ThemePreference
-  /**
-   * Manual override. Choosing the theme Telegram already uses clears the
-   * override, so the app follows Telegram again from then on.
-   */
-  setTheme: (theme: ResolvedTheme | 'system') => void
+  theme: ColorScheme
 }
 
-const ThemeProviderContext = createContext<ThemeProviderState>({
-  theme: 'dark',
-  preference: 'system',
-  setTheme: () => null,
-})
+const ThemeProviderContext = createContext<ThemeProviderState>({ theme: 'light' })
 
-function useOsColorScheme(): ResolvedTheme {
+/** The toggle removed in spec 005 stored its choice here; drop it so it never comes back. */
+const LEGACY_STORAGE_KEY = 'vite-ui-theme'
+
+function useOsColorScheme(): ColorScheme {
   const query = '(prefers-color-scheme: dark)'
-  const [dark, setDark] = useState(() => window.matchMedia?.(query).matches ?? true)
+  const [dark, setDark] = useState(() => window.matchMedia?.(query).matches ?? false)
   useEffect(() => {
     const mql = window.matchMedia?.(query)
     if (!mql)
@@ -42,53 +30,36 @@ function useOsColorScheme(): ResolvedTheme {
   return dark ? 'dark' : 'light'
 }
 
-export function ThemeProvider({
-  children,
-  storageKey = 'vite-ui-theme',
-  ...props
-}: ThemeProviderProps) {
-  // Before 004 the default was 'dark' and 'system' meant the OS. Only users who
-  // tapped the toggle have a stored value, and that stays their override.
-  const [preference, setPreference] = useState<ThemePreference>(
-    () => (localStorage.getItem(storageKey) as ThemePreference) || 'system',
-  )
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const telegramScheme = useTelegramColorScheme()
   const osScheme = useOsColorScheme()
-  const followed = telegramScheme ?? osScheme
-  const theme: ResolvedTheme = preference === 'system' ? followed : preference
+  const theme = telegramScheme ?? osScheme
 
   useEffect(() => {
-    const root = window.document.documentElement
+    try {
+      localStorage.removeItem(LEGACY_STORAGE_KEY)
+    }
+    catch {
+      // Storage unavailable: nothing to clean up.
+    }
+  }, [])
+
+  useEffect(() => {
+    const root = document.documentElement
     root.classList.remove('light', 'dark')
     root.classList.add(theme)
+    root.style.colorScheme = theme
   }, [theme])
 
-  const value: ThemeProviderState = {
-    theme,
-    preference,
-    setTheme: (next) => {
-      if (next === 'system' || next === followed) {
-        localStorage.removeItem(storageKey)
-        setPreference('system')
-        return
-      }
-      localStorage.setItem(storageKey, next)
-      setPreference(next)
-    },
-  }
+  const value = useMemo(() => ({ theme }), [theme])
 
   return (
-    <ThemeProviderContext.Provider {...props} value={value}>
+    <ThemeProviderContext.Provider value={value}>
       {children}
     </ThemeProviderContext.Provider>
   )
 }
 
 export function useTheme() {
-  const context = useContext(ThemeProviderContext)
-
-  if (context === undefined)
-    throw new Error('useTheme must be used within a ThemeProvider')
-
-  return context
+  return useContext(ThemeProviderContext)
 }

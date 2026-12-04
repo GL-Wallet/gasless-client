@@ -2,7 +2,7 @@
 
 import type { RefObject } from 'react'
 import { cn } from '@/shared/lib/utils'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 
 import { useEffect, useId, useState } from 'react'
 

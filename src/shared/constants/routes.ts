@@ -37,3 +37,10 @@ export enum ROUTES {
   UPDATE_BATCH_PARAMS = '/update-batch/:id',
   PREPARE_BATCH = '/prepare-batch',
 }
+
+export type ReceiveSource = 'home' | 'empty_state' | 'asset'
+
+/** Receive page. The post-setup Receive route doubles as it; `source` feeds analytics. */
+export function receivePath(source: ReceiveSource) {
+  return `${ROUTES.WALLET_CREATION_SUCCESS}?source=${source}`
+}

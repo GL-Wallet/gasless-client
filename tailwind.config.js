@@ -1,4 +1,10 @@
 /** @type {import('tailwindcss').Config} */
+
+/** Colour from a CSS variable holding a full colour (hex, rgb, color-mix). */
+function c(name) {
+  return `color-mix(in srgb, var(${name}) calc(<alpha-value> * 100%), transparent)`
+}
+
 export const darkMode = ['class']
 export const content = [
   './pages/**/*.{ts,tsx}',
@@ -16,57 +22,88 @@ export const theme = {
     },
   },
   extend: {
+    // Every colour is a CSS variable (spec 005, src/app/_styles/tokens.css).
+    // color-mix keeps Tailwind opacity modifiers (bg-card/40) working on full colours.
     colors: {
-      border: 'hsl(var(--border))',
-      input: 'hsl(var(--input))',
-      ring: 'hsl(var(--ring))',
-      background: 'hsl(var(--background))',
-      foreground: 'hsl(var(--foreground))',
-      primary: {
-        DEFAULT: 'hsl(var(--primary))',
-        foreground: 'hsl(var(--primary-foreground))',
+      'border': c('--border'),
+      'input': c('--input'),
+      'ring': c('--ring'),
+      'background': c('--background'),
+      'foreground': c('--foreground'),
+      'primary': { DEFAULT: c('--primary'), foreground: c('--primary-foreground') },
+      'secondary': { DEFAULT: c('--secondary'), foreground: c('--secondary-foreground') },
+      'destructive': { DEFAULT: c('--destructive'), foreground: c('--destructive-foreground') },
+      'muted': { DEFAULT: c('--muted'), foreground: c('--muted-foreground') },
+      'accent': { DEFAULT: c('--accent'), foreground: c('--accent-foreground') },
+      'popover': { DEFAULT: c('--popover'), foreground: c('--popover-foreground') },
+      'card': { DEFAULT: c('--card'), foreground: c('--card-foreground') },
+      // TGUI variables (underscored names cannot go in arbitrary values: Tailwind
+      // turns `_` into a space). Use `text-tg-hint`, not `text-[var(--tgui--hint_color)]`.
+      'tg': {
+        'text': c('--tgui--text_color'),
+        'hint': c('--tgui--hint_color'),
+        'subtitle': c('--tgui--subtitle_text_color'),
+        'link': c('--tgui--link_color'),
+        'accent': c('--tgui--button_color'),
+        'destructive': c('--tgui--destructive_text_color'),
+        'secondary-fill': c('--tgui--secondary_fill'),
+        'section': c('--tgui--section_bg_color'),
+        'secondary-bg': c('--tgui--secondary_bg_color'),
+        // Sprint1 names (spec 004), Telegram themeParams bound by initTelegram().
+        'bg': 'var(--tg-theme-bg-color, var(--ds-fb-bg))',
+        'button': c('--tgui--button_color'),
+        'button-text': c('--tgui--button_text_color'),
       },
-      secondary: {
-        DEFAULT: 'hsl(var(--secondary))',
-        foreground: 'hsl(var(--secondary-foreground))',
-      },
-      destructive: {
-        DEFAULT: 'hsl(var(--destructive))',
-        foreground: 'hsl(var(--destructive-foreground))',
-      },
-      muted: {
-        DEFAULT: 'hsl(var(--muted))',
-        foreground: 'hsl(var(--muted-foreground))',
-      },
-      accent: {
-        DEFAULT: 'hsl(var(--accent))',
-        foreground: 'hsl(var(--accent-foreground))',
-      },
-      popover: {
-        DEFAULT: 'hsl(var(--popover))',
-        foreground: 'hsl(var(--popover-foreground))',
-      },
-      card: {
-        DEFAULT: 'hsl(var(--card))',
-        foreground: 'hsl(var(--card-foreground))',
-      },
-      // Telegram themeParams, bound as --tg-theme-* by initTelegram() (spec 004).
-      // Fallbacks keep the classes usable outside Telegram.
-      tg: {
-        'bg': 'var(--tg-theme-bg-color, hsl(var(--background)))',
-        'text': 'var(--tg-theme-text-color, hsl(var(--foreground)))',
-        'hint': 'var(--tg-theme-hint-color, hsl(var(--muted-foreground)))',
-        'link': 'var(--tg-theme-link-color, #2ea6ff)',
-        'button': 'var(--tg-theme-button-color, hsl(var(--primary)))',
-        'button-text': 'var(--tg-theme-button-text-color, hsl(var(--primary-foreground)))',
-        'secondary-bg': 'var(--tg-theme-secondary-bg-color, hsl(var(--secondary)))',
-        'destructive': 'var(--tg-theme-destructive-text-color, hsl(var(--destructive)))',
+      'ds': {
+        'bg': c('--ds-bg'),
+        'surface': c('--ds-surface'),
+        'text': c('--ds-text'),
+        'text-secondary': c('--ds-text-secondary'),
+        'text-tertiary': c('--ds-text-tertiary'),
+        'section-header': c('--ds-section-header'),
+        'accent': c('--ds-accent'),
+        'on-accent': c('--ds-on-accent'),
+        'accent-tint': c('--ds-accent-tint'),
+        'link': c('--ds-link'),
+        'separator': c('--ds-separator'),
+        'fill': c('--ds-fill'),
+        'fill-strong': c('--ds-fill-strong'),
+        'success': c('--ds-success'),
+        'success-bg': c('--ds-success-bg'),
+        'warning': c('--ds-warning'),
+        'warning-bg': c('--ds-warning-bg'),
+        'danger': c('--ds-danger'),
+        'danger-bg': c('--ds-danger-bg'),
+        'danger-solid': c('--ds-danger-solid'),
       },
     },
+    // iOS-style type ramp: [size, { lineHeight, letterSpacing, fontWeight }].
+    fontSize: {
+      'display': ['2.5rem', { lineHeight: '2.75rem', letterSpacing: '-0.02em', fontWeight: '700' }],
+      'title1': ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.01em', fontWeight: '700' }],
+      'title2': ['1.375rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em', fontWeight: '700' }],
+      'title3': ['1.25rem', { lineHeight: '1.5625rem', fontWeight: '600' }],
+      'headline': ['1.0625rem', { lineHeight: '1.375rem', fontWeight: '600' }],
+      'body': ['1.0625rem', { lineHeight: '1.375rem' }],
+      'callout': ['1rem', { lineHeight: '1.3125rem' }],
+      'subhead': ['0.9375rem', { lineHeight: '1.25rem' }],
+      'footnote': ['0.8125rem', { lineHeight: '1.125rem' }],
+      'caption': ['0.75rem', { lineHeight: '1rem' }],
+    },
     borderRadius: {
-      lg: 'var(--radius)',
-      md: 'calc(var(--radius) - 2px)',
-      sm: 'calc(var(--radius) - 4px)',
+      'sm': '0.5rem',
+      'md': '0.625rem',
+      'lg': 'var(--radius)',
+      'xl': '1rem',
+      '2xl': '1.25rem',
+    },
+    boxShadow: {
+      e1: 'var(--ds-e1)',
+      e2: 'var(--ds-e2)',
+    },
+    spacing: {
+      'safe-top': 'var(--ds-safe-top)',
+      'safe-bottom': 'var(--ds-safe-bottom)',
     },
 
     animation: {
@@ -76,10 +113,14 @@ export const theme = {
       'slide': 'slide var(--speed) ease-in-out infinite alternate',
       'orbit': 'orbit calc(var(--duration)*1s) linear infinite',
       'shimmer': 'shimmer 8s infinite',
+      'shimmer-x': 'shimmer-x 1.4s cubic-bezier(0.32, 0.72, 0, 1) infinite',
       'ripple': 'ripple var(--duration,2s) ease calc(var(--i, 0)*.2s) infinite',
     },
 
     keyframes: {
+      'shimmer-x': {
+        '100%': { transform: 'translateX(100%)' },
+      },
       'accordion-down': {
         from: { height: '0' },
         to: { height: 'var(--radix-accordion-content-height)' },

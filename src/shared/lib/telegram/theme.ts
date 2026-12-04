@@ -1,4 +1,5 @@
 import { mainButton, miniApp, secondaryButton, themeParams, useSignal } from '@tma.js/sdk-react'
+import { getPlatform } from './launch'
 import { safe } from './safe'
 
 /**
@@ -13,26 +14,41 @@ export function useTelegramColorScheme(): 'dark' | 'light' | undefined {
   return isDark ? 'dark' : 'light'
 }
 
-type Rgb = `#${string}`
-
-/** Paints Telegram's header, background and bottom bar to match the app surface. */
-export function setChromeColors(color: Rgb) {
-  safe('setHeaderColor', () => miniApp.setHeaderColor(color))
-  safe('setBgColor', () => miniApp.setBgColor(color))
-  safe('setBottomBarColor', () => miniApp.setBottomBarColor(color))
+/**
+ * Paints Telegram's header, background and bottom bar with the page background
+ * (secondary_bg, spec 005). A theme key, not an RGB value: the client keeps it in
+ * sync when the user switches the Telegram theme.
+ */
+export function setChromeColors() {
+  safe('setHeaderColor', () => miniApp.setHeaderColor('secondary_bg_color'))
+  safe('setBgColor', () => miniApp.setBgColor('secondary_bg_color'))
+  safe('setBottomBarColor', () => miniApp.setBottomBarColor('secondary_bg_color'))
 }
 
 /**
- * App palette for the native bottom buttons (monochrome, like the in-page
- * primary button). Without this they use Telegram's button_color (blue).
+ * Native bottom buttons in Telegram's own button colours (Telegram Wallet look).
+ * Explicit, because the SDK restores colours from sessionStorage after a reload,
+ * and builds before spec 005 set a monochrome palette there.
+ * Secondary: accent text on the section surface (TGUI "bezeled" look).
  */
-export function setBottomButtonColors(scheme: 'dark' | 'light') {
-  const main = scheme === 'dark'
-    ? { bgColor: '#fafafa', textColor: '#171717' } as const
-    : { bgColor: '#000000', textColor: '#fafafa' } as const
-  const secondary = scheme === 'dark'
-    ? { bgColor: '#262626', textColor: '#fafafa' } as const
-    : { bgColor: '#f5f5f5', textColor: '#171717' } as const
-  safe('mainButton colors', () => mainButton.setParams(main))
-  safe('secondaryButton colors', () => secondaryButton.setParams(secondary))
+export function setBottomButtonColors() {
+  const button = themeParams.buttonColor()
+  const buttonText = themeParams.buttonTextColor()
+  const section = themeParams.sectionBgColor() ?? themeParams.bgColor()
+  const link = themeParams.linkColor() ?? button
+  if (button && buttonText)
+    safe('mainButton colors', () => mainButton.setParams({ bgColor: button, textColor: buttonText }))
+  if (section && link)
+    safe('secondaryButton colors', () => secondaryButton.setParams({ bgColor: section, textColor: link }))
+}
+
+/** TGUI platform: iOS look on iOS and macOS clients, Material-like "base" elsewhere. */
+export function getTguiPlatform(): 'ios' | 'base' {
+  const platform = getPlatform()
+  if (platform === 'ios' || platform === 'macos')
+    return 'ios'
+  if (platform !== 'unknown')
+    return 'base'
+  // Browser dev mode: no launch params.
+  return /iphone|ipad|mac os/i.test(navigator.userAgent) ? 'ios' : 'base'
 }

@@ -1,17 +1,11 @@
 import type { Wallet } from '@/entities/wallet'
 import type { WalletOrigin } from '@/features/wallet-setup'
-import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { axiosInstance } from '@/shared/lib/axios'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 
-export type ReceiveSource = 'home' | 'empty_state'
-
-export function receivePath(source: ReceiveSource) {
-  // The post-setup Receive route doubles as the Receive page.
-  return `${ROUTES.WALLET_CREATION_SUCCESS}?source=${source}`
-}
+export { receivePath } from '@/shared/constants/routes'
 
 /** TRX left after a USDT transfer's bandwidth (same constant as Send). */
 const BANDWIDTH_COST = 0.345

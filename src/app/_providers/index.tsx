@@ -3,22 +3,49 @@ import type { PropsWithChildren } from 'react'
 import { AuthProvider } from '@/kernel/auth'
 import { ControlledDialogEmitter } from '@/shared/lib/dialog-promise'
 import { queryClient } from '@/shared/lib/react-query'
+import { getTguiPlatform } from '@/shared/lib/telegram'
 import { AlertProvider } from '@/shared/ui/alert/Alert'
-import { ThemeProvider } from '@/shared/ui/theme-provider'
+import { ThemeProvider, useTheme } from '@/shared/ui/theme-provider'
 import { QueryClientProvider } from '@tanstack/react-query'
+import { AppRoot } from '@telegram-apps/telegram-ui'
+import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import { AnalyticsBridge } from './AnalyticsBridge'
 
 // The 1.x <SDKProvider> is gone: the SDK is initialized in main.tsx (initTelegram).
 export function Providers(props: PropsWithChildren) {
   return (
     <ThemeProvider>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <AlertProvider>{props.children}</AlertProvider>
-          <ControlledDialogEmitter />
-          <AnalyticsBridge />
-        </AuthProvider>
-      </QueryClientProvider>
+      {/* Motion (spec 005): honour the OS reduced-motion setting everywhere;
+          `m` components load only the DOM animation features. */}
+      <MotionConfig reducedMotion="user">
+        <LazyMotion features={domAnimation}>
+          <TelegramUIRoot>
+            <QueryClientProvider client={queryClient}>
+              <AuthProvider>
+                <AlertProvider>{props.children}</AlertProvider>
+                <ControlledDialogEmitter />
+                <AnalyticsBridge />
+              </AuthProvider>
+            </QueryClientProvider>
+          </TelegramUIRoot>
+        </LazyMotion>
+      </MotionConfig>
     </ThemeProvider>
+  )
+}
+
+const platform = getTguiPlatform()
+
+/**
+ * TGUI root. Appearance and platform are passed explicitly: TGUI's own detection
+ * reads window.Telegram.WebApp, which this app does not load (it uses the SDK).
+ * Colours come from the --tg-theme-* CSS vars bound by initTelegram().
+ */
+function TelegramUIRoot(props: PropsWithChildren) {
+  const { theme } = useTheme()
+  return (
+    <AppRoot appearance={theme} platform={platform} className="flex min-w-0 flex-1 flex-col">
+      {props.children}
+    </AppRoot>
   )
 }

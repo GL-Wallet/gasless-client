@@ -2,6 +2,7 @@ import type { PropsWithChildren } from 'react'
 import { useAuth } from '@/kernel/auth'
 
 import { ROUTES } from '@/shared/constants/routes'
+import { navigateBack } from '@/shared/lib/motion'
 import { backButton, setBottomButtonColors, setChromeColors, settingsButton } from '@/shared/lib/telegram'
 import { useTheme } from '@/shared/ui/theme-provider'
 import { useEffect } from 'react'
@@ -9,9 +10,6 @@ import { navigate, usePathname } from 'wouter/use-browser-location'
 
 // Startup setup (main button hidden, settings button shown, vertical swipes
 // off, expand, ready) moved to initTelegram() in src/shared/lib/telegram/init.ts.
-const Config = {
-  COLOR: { light: '#ffffff', dark: '#000000' },
-} as const
 
 const BackButtonVisibleConfig: Record<ROUTES, boolean> = {
   [ROUTES.HOME]: false,
@@ -70,12 +68,12 @@ export function MiniAppConfig(props: PropsWithChildren) {
   const { theme } = useTheme()
   const { passcode } = useAuth()
 
-  // Header, background and bottom bar follow the app surface (black/white),
-  // which follows Telegram's theme unless the user picked one (ThemeProvider).
+  // Header, background and bottom bar use Telegram's secondary_bg (the page
+  // background, spec 005); native bottom buttons use Telegram's button colours.
+  // Re-applied when the Telegram theme changes.
   useEffect(() => {
-    const scheme = theme === 'light' ? 'light' : 'dark'
-    setChromeColors(Config.COLOR[scheme])
-    setBottomButtonColors(scheme)
+    setChromeColors()
+    setBottomButtonColors()
   }, [theme])
 
   useEffect(() => {
@@ -83,11 +81,11 @@ export function MiniAppConfig(props: PropsWithChildren) {
       const path = window.history.state?.path
 
       if (path) {
-        return navigate(path)
+        return navigateBack(() => navigate(path))
       }
 
       if (window.history.length > 1) {
-        window.history.back()
+        navigateBack()
       }
     }
 
