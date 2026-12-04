@@ -42,6 +42,11 @@ export default defineConfig(({ mode }) => {
             if (/node_modules\/(?:posthog-js|@posthog)\//.test(id)) {
               return 'analytics'
             }
+            // lottie-web is imported dynamically by shared/ui/illustrations/Sticker (spec 011):
+            // its own chunk, loaded on the first sticker, not part of vendor.
+            if (/node_modules\/lottie-web\//.test(id)) {
+              return 'lottie'
+            }
             if (id.includes('node_modules')) {
               return 'vendor'
             }
