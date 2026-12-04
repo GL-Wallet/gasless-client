@@ -128,9 +128,8 @@ html[data-page-bg="plain"] {
   --ds-bg: var(--ds-plain-bg);
   --ds-surface: var(--tg-theme-secondary-bg-color, var(--ds-fb-secondary-bg));
 }
-html.dark[data-page-bg="plain"] {
-  --ds-surface: var(--tg-theme-section-bg-color, color-mix(in srgb, var(--ds-text) 11%, var(--ds-plain-bg)));
-}
+/* Walt on #000: cards, word cells and chips are #1c1c1e (secondary_bg), not
+   the lighter section colour used for cards on the grey list pages. */
 
 :root,
 .dark {

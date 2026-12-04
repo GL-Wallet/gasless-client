@@ -46,7 +46,6 @@ export enum ROUTES {
  * with the Telegram header and bottom bar. Everything else uses secondary_bg.
  */
 export const PLAIN_PAGE_ROUTES: readonly string[] = [
-  ROUTES.WALLET_SETUP,
   ROUTES.WALLET_IMPORT,
   ROUTES.SEED_PHRASE,
   ROUTES.SEED_PHRASE_CONFIRMATION,
