@@ -1,0 +1,762 @@
+{
+ "screen": "home-empty",
+ "rule": "lower of two independent Opus judges counts",
+ "rounds": {
+  "r1": {
+   "dark-android-360": {
+    "score": 37,
+    "judges": {
+     "B": {
+      "total": 42,
+      "scores": {
+       "clarity": 5,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 7,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 5,
+       "polish": 3,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The captured 'home-empty' state is the passcode lock screen, not an empty home; fix the capture/mock so it shows $0 balance with an empty-state Placeholder (illustration + 'Receive USDT' CTA) like Walt ref-28/ref-35",
+       "On the passcode screen, the title is accent-coloured (rule 3) and 'Sign Out' is the only full-width button, which makes a destructive action look primary; demote it to a text/plain link and use TGUI PinInput",
+       "Add a calm lock illustration or app icon and a 'Forgot passcode?' path; empty PIN dots are very low contrast in light theme"
+      ]
+     },
+     "A": {
+      "total": 37,
+      "scores": {
+       "clarity": 3,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 6,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 4,
+       "polish": 2,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Capture shows the passcode lock screen, not the empty Home: the harness must unlock (or seed a no-PIN mock) so the empty state is actually rendered and judged.",
+       "Empty Home needs a TGUI Placeholder with a sticker, 'Your wallet is empty' and a Receive/Deposit CTA (Walt ref-35 / ref-28 pattern), not a bare zero.",
+       "Passcode screen itself: title 'Enter passcode' is accent-coloured (low contrast in light, and accent on a title breaks TGUI-FIRST); use PinInput, add a lock icon/app identity and a quiet 'Forgot passcode?' instead of a prominent 'Sign Out' button."
+      ]
+     }
+    }
+   },
+   "dark-android-390": {
+    "score": 37,
+    "judges": {
+     "B": {
+      "total": 42,
+      "scores": {
+       "clarity": 5,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 7,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 5,
+       "polish": 3,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The captured 'home-empty' state is the passcode lock screen, not an empty home; fix the capture/mock so it shows $0 balance with an empty-state Placeholder (illustration + 'Receive USDT' CTA) like Walt ref-28/ref-35",
+       "On the passcode screen, the title is accent-coloured (rule 3) and 'Sign Out' is the only full-width button, which makes a destructive action look primary; demote it to a text/plain link and use TGUI PinInput",
+       "Add a calm lock illustration or app icon and a 'Forgot passcode?' path; empty PIN dots are very low contrast in light theme"
+      ]
+     },
+     "A": {
+      "total": 37,
+      "scores": {
+       "clarity": 3,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 6,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 4,
+       "polish": 2,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Capture shows the passcode lock screen, not the empty Home: the harness must unlock (or seed a no-PIN mock) so the empty state is actually rendered and judged.",
+       "Empty Home needs a TGUI Placeholder with a sticker, 'Your wallet is empty' and a Receive/Deposit CTA (Walt ref-35 / ref-28 pattern), not a bare zero.",
+       "Passcode screen itself: title 'Enter passcode' is accent-coloured (low contrast in light, and accent on a title breaks TGUI-FIRST); use PinInput, add a lock icon/app identity and a quiet 'Forgot passcode?' instead of a prominent 'Sign Out' button."
+      ]
+     }
+    }
+   },
+   "dark-ios-360": {
+    "score": 37,
+    "judges": {
+     "B": {
+      "total": 42,
+      "scores": {
+       "clarity": 5,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 7,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 5,
+       "polish": 3,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The captured 'home-empty' state is the passcode lock screen, not an empty home; fix the capture/mock so it shows $0 balance with an empty-state Placeholder (illustration + 'Receive USDT' CTA) like Walt ref-28/ref-35",
+       "On the passcode screen, the title is accent-coloured (rule 3) and 'Sign Out' is the only full-width button, which makes a destructive action look primary; demote it to a text/plain link and use TGUI PinInput",
+       "Add a calm lock illustration or app icon and a 'Forgot passcode?' path; empty PIN dots are very low contrast in light theme"
+      ]
+     },
+     "A": {
+      "total": 37,
+      "scores": {
+       "clarity": 3,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 6,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 4,
+       "polish": 2,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Capture shows the passcode lock screen, not the empty Home: the harness must unlock (or seed a no-PIN mock) so the empty state is actually rendered and judged.",
+       "Empty Home needs a TGUI Placeholder with a sticker, 'Your wallet is empty' and a Receive/Deposit CTA (Walt ref-35 / ref-28 pattern), not a bare zero.",
+       "Passcode screen itself: title 'Enter passcode' is accent-coloured (low contrast in light, and accent on a title breaks TGUI-FIRST); use PinInput, add a lock icon/app identity and a quiet 'Forgot passcode?' instead of a prominent 'Sign Out' button."
+      ]
+     }
+    }
+   },
+   "dark-ios-390": {
+    "score": 37,
+    "judges": {
+     "B": {
+      "total": 42,
+      "scores": {
+       "clarity": 5,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 7,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 5,
+       "polish": 3,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The captured 'home-empty' state is the passcode lock screen, not an empty home; fix the capture/mock so it shows $0 balance with an empty-state Placeholder (illustration + 'Receive USDT' CTA) like Walt ref-28/ref-35",
+       "On the passcode screen, the title is accent-coloured (rule 3) and 'Sign Out' is the only full-width button, which makes a destructive action look primary; demote it to a text/plain link and use TGUI PinInput",
+       "Add a calm lock illustration or app icon and a 'Forgot passcode?' path; empty PIN dots are very low contrast in light theme"
+      ]
+     },
+     "A": {
+      "total": 37,
+      "scores": {
+       "clarity": 3,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 6,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 4,
+       "polish": 2,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Capture shows the passcode lock screen, not the empty Home: the harness must unlock (or seed a no-PIN mock) so the empty state is actually rendered and judged.",
+       "Empty Home needs a TGUI Placeholder with a sticker, 'Your wallet is empty' and a Receive/Deposit CTA (Walt ref-35 / ref-28 pattern), not a bare zero.",
+       "Passcode screen itself: title 'Enter passcode' is accent-coloured (low contrast in light, and accent on a title breaks TGUI-FIRST); use PinInput, add a lock icon/app identity and a quiet 'Forgot passcode?' instead of a prominent 'Sign Out' button."
+      ]
+     }
+    }
+   },
+   "light-android-360": {
+    "score": 36,
+    "judges": {
+     "B": {
+      "total": 42,
+      "scores": {
+       "clarity": 5,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 7,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 5,
+       "polish": 3,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The captured 'home-empty' state is the passcode lock screen, not an empty home; fix the capture/mock so it shows $0 balance with an empty-state Placeholder (illustration + 'Receive USDT' CTA) like Walt ref-28/ref-35",
+       "On the passcode screen, the title is accent-coloured (rule 3) and 'Sign Out' is the only full-width button, which makes a destructive action look primary; demote it to a text/plain link and use TGUI PinInput",
+       "Add a calm lock illustration or app icon and a 'Forgot passcode?' path; empty PIN dots are very low contrast in light theme"
+      ]
+     },
+     "A": {
+      "total": 36,
+      "scores": {
+       "clarity": 3,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 6,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 3,
+       "polish": 2,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Capture shows the passcode lock screen, not the empty Home: the harness must unlock (or seed a no-PIN mock) so the empty state is actually rendered and judged.",
+       "Empty Home needs a TGUI Placeholder with a sticker, 'Your wallet is empty' and a Receive/Deposit CTA (Walt ref-35 / ref-28 pattern), not a bare zero.",
+       "Passcode screen itself: title 'Enter passcode' is accent-coloured (low contrast in light, and accent on a title breaks TGUI-FIRST); use PinInput, add a lock icon/app identity and a quiet 'Forgot passcode?' instead of a prominent 'Sign Out' button."
+      ]
+     }
+    }
+   },
+   "light-android-390": {
+    "score": 36,
+    "judges": {
+     "B": {
+      "total": 42,
+      "scores": {
+       "clarity": 5,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 7,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 5,
+       "polish": 3,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The captured 'home-empty' state is the passcode lock screen, not an empty home; fix the capture/mock so it shows $0 balance with an empty-state Placeholder (illustration + 'Receive USDT' CTA) like Walt ref-28/ref-35",
+       "On the passcode screen, the title is accent-coloured (rule 3) and 'Sign Out' is the only full-width button, which makes a destructive action look primary; demote it to a text/plain link and use TGUI PinInput",
+       "Add a calm lock illustration or app icon and a 'Forgot passcode?' path; empty PIN dots are very low contrast in light theme"
+      ]
+     },
+     "A": {
+      "total": 36,
+      "scores": {
+       "clarity": 3,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 6,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 3,
+       "polish": 2,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Capture shows the passcode lock screen, not the empty Home: the harness must unlock (or seed a no-PIN mock) so the empty state is actually rendered and judged.",
+       "Empty Home needs a TGUI Placeholder with a sticker, 'Your wallet is empty' and a Receive/Deposit CTA (Walt ref-35 / ref-28 pattern), not a bare zero.",
+       "Passcode screen itself: title 'Enter passcode' is accent-coloured (low contrast in light, and accent on a title breaks TGUI-FIRST); use PinInput, add a lock icon/app identity and a quiet 'Forgot passcode?' instead of a prominent 'Sign Out' button."
+      ]
+     }
+    }
+   },
+   "light-ios-360": {
+    "score": 36,
+    "judges": {
+     "B": {
+      "total": 42,
+      "scores": {
+       "clarity": 5,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 7,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 5,
+       "polish": 3,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The captured 'home-empty' state is the passcode lock screen, not an empty home; fix the capture/mock so it shows $0 balance with an empty-state Placeholder (illustration + 'Receive USDT' CTA) like Walt ref-28/ref-35",
+       "On the passcode screen, the title is accent-coloured (rule 3) and 'Sign Out' is the only full-width button, which makes a destructive action look primary; demote it to a text/plain link and use TGUI PinInput",
+       "Add a calm lock illustration or app icon and a 'Forgot passcode?' path; empty PIN dots are very low contrast in light theme"
+      ]
+     },
+     "A": {
+      "total": 36,
+      "scores": {
+       "clarity": 3,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 6,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 3,
+       "polish": 2,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Capture shows the passcode lock screen, not the empty Home: the harness must unlock (or seed a no-PIN mock) so the empty state is actually rendered and judged.",
+       "Empty Home needs a TGUI Placeholder with a sticker, 'Your wallet is empty' and a Receive/Deposit CTA (Walt ref-35 / ref-28 pattern), not a bare zero.",
+       "Passcode screen itself: title 'Enter passcode' is accent-coloured (low contrast in light, and accent on a title breaks TGUI-FIRST); use PinInput, add a lock icon/app identity and a quiet 'Forgot passcode?' instead of a prominent 'Sign Out' button."
+      ]
+     }
+    }
+   },
+   "light-ios-390": {
+    "score": 36,
+    "judges": {
+     "B": {
+      "total": 42,
+      "scores": {
+       "clarity": 5,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 7,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 5,
+       "polish": 3,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The captured 'home-empty' state is the passcode lock screen, not an empty home; fix the capture/mock so it shows $0 balance with an empty-state Placeholder (illustration + 'Receive USDT' CTA) like Walt ref-28/ref-35",
+       "On the passcode screen, the title is accent-coloured (rule 3) and 'Sign Out' is the only full-width button, which makes a destructive action look primary; demote it to a text/plain link and use TGUI PinInput",
+       "Add a calm lock illustration or app icon and a 'Forgot passcode?' path; empty PIN dots are very low contrast in light theme"
+      ]
+     },
+     "A": {
+      "total": 36,
+      "scores": {
+       "clarity": 3,
+       "walt": 2,
+       "native": 5,
+       "hierarchy": 6,
+       "spacing": 7,
+       "states": 1,
+       "copy": 4,
+       "a11y": 3,
+       "polish": 2,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Capture shows the passcode lock screen, not the empty Home: the harness must unlock (or seed a no-PIN mock) so the empty state is actually rendered and judged.",
+       "Empty Home needs a TGUI Placeholder with a sticker, 'Your wallet is empty' and a Receive/Deposit CTA (Walt ref-35 / ref-28 pattern), not a bare zero.",
+       "Passcode screen itself: title 'Enter passcode' is accent-coloured (low contrast in light, and accent on a title breaks TGUI-FIRST); use PinInput, add a lock icon/app identity and a quiet 'Forgot passcode?' instead of a prominent 'Sign Out' button."
+      ]
+     }
+    }
+   }
+  },
+  "r2": {
+   "dark-android-360": {
+    "score": 71,
+    "judges": {
+     "B": {
+      "total": 76,
+      "scores": {
+       "clarity": 11,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 4,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Empty history is completely hidden behind the tab bar at 360 (only 'Tr' visible); with $0 there is no visible empty state at all",
+       "With a $0 balance the first job is funding; promote a clear 'Deposit / Receive USDT' CTA (MainButton or prominent banner) above 'Finish setting up' and 'Invite friends'",
+       "$0 assets rows add noise; collapse to a single 'Get your first USDT' card or hide zero TRX, and drop the referral promo until the wallet is funded"
+      ]
+     },
+     "A": {
+      "total": 71,
+      "scores": {
+       "clarity": 10,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 4,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The empty history state sits under the tabbar: only the clock icon shows at 390 and nothing shows at 360; put a TGUI Placeholder (art, 'No transactions yet', 'Receive USDT' action) above the fold, or reserve space for the tabbar.",
+       "With $0, Receive should be the obvious primary action (Walt-style 'Top up' card or highlighted Receive) instead of three equal circles plus a referral promo.",
+       "The setup ring shows 50% with the same 'Back up your recovery phrase' subtitle as at 75%; name the next step that changes, and fix light-theme accent text contrast on the action labels."
+      ]
+     }
+    }
+   },
+   "dark-android-390": {
+    "score": 73,
+    "judges": {
+     "B": {
+      "total": 78,
+      "scores": {
+       "clarity": 11,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 5,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Empty history shows only a clock icon cut off by the tab bar; the title/description/CTA are below the fold; use TGUI Placeholder with a sticker, 'No transactions yet' and a 'Receive USDT' action, fully visible above the tab bar",
+       "With a $0 balance the first job is funding; promote a clear 'Deposit / Receive USDT' CTA (MainButton or prominent banner) above 'Finish setting up' and 'Invite friends'",
+       "$0 assets rows add noise; collapse to a single 'Get your first USDT' card or hide zero TRX, and drop the referral promo until the wallet is funded"
+      ]
+     },
+     "A": {
+      "total": 73,
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 5,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The empty history state sits under the tabbar: only the clock icon shows at 390 and nothing shows at 360; put a TGUI Placeholder (art, 'No transactions yet', 'Receive USDT' action) above the fold, or reserve space for the tabbar.",
+       "With $0, Receive should be the obvious primary action (Walt-style 'Top up' card or highlighted Receive) instead of three equal circles plus a referral promo.",
+       "The setup ring shows 50% with the same 'Back up your recovery phrase' subtitle as at 75%; name the next step that changes, and fix light-theme accent text contrast on the action labels."
+      ]
+     }
+    }
+   },
+   "dark-ios-360": {
+    "score": 71,
+    "judges": {
+     "B": {
+      "total": 76,
+      "scores": {
+       "clarity": 11,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 4,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Empty history is completely hidden behind the tab bar at 360 (only 'Tr' visible); with $0 there is no visible empty state at all",
+       "With a $0 balance the first job is funding; promote a clear 'Deposit / Receive USDT' CTA (MainButton or prominent banner) above 'Finish setting up' and 'Invite friends'",
+       "$0 assets rows add noise; collapse to a single 'Get your first USDT' card or hide zero TRX, and drop the referral promo until the wallet is funded"
+      ]
+     },
+     "A": {
+      "total": 71,
+      "scores": {
+       "clarity": 10,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 4,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The empty history state sits under the tabbar: only the clock icon shows at 390 and nothing shows at 360; put a TGUI Placeholder (art, 'No transactions yet', 'Receive USDT' action) above the fold, or reserve space for the tabbar.",
+       "With $0, Receive should be the obvious primary action (Walt-style 'Top up' card or highlighted Receive) instead of three equal circles plus a referral promo.",
+       "The setup ring shows 50% with the same 'Back up your recovery phrase' subtitle as at 75%; name the next step that changes, and fix light-theme accent text contrast on the action labels."
+      ]
+     }
+    }
+   },
+   "dark-ios-390": {
+    "score": 73,
+    "judges": {
+     "B": {
+      "total": 78,
+      "scores": {
+       "clarity": 11,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 5,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Empty history shows only a clock icon cut off by the tab bar; the title/description/CTA are below the fold; use TGUI Placeholder with a sticker, 'No transactions yet' and a 'Receive USDT' action, fully visible above the tab bar",
+       "With a $0 balance the first job is funding; promote a clear 'Deposit / Receive USDT' CTA (MainButton or prominent banner) above 'Finish setting up' and 'Invite friends'",
+       "$0 assets rows add noise; collapse to a single 'Get your first USDT' card or hide zero TRX, and drop the referral promo until the wallet is funded"
+      ]
+     },
+     "A": {
+      "total": 73,
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 5,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The empty history state sits under the tabbar: only the clock icon shows at 390 and nothing shows at 360; put a TGUI Placeholder (art, 'No transactions yet', 'Receive USDT' action) above the fold, or reserve space for the tabbar.",
+       "With $0, Receive should be the obvious primary action (Walt-style 'Top up' card or highlighted Receive) instead of three equal circles plus a referral promo.",
+       "The setup ring shows 50% with the same 'Back up your recovery phrase' subtitle as at 75%; name the next step that changes, and fix light-theme accent text contrast on the action labels."
+      ]
+     }
+    }
+   },
+   "light-android-360": {
+    "score": 70,
+    "judges": {
+     "B": {
+      "total": 75,
+      "scores": {
+       "clarity": 11,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 4,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Empty history is completely hidden behind the tab bar at 360 (only 'Tr' visible); with $0 there is no visible empty state at all",
+       "With a $0 balance the first job is funding; promote a clear 'Deposit / Receive USDT' CTA (MainButton or prominent banner) above 'Finish setting up' and 'Invite friends'",
+       "$0 assets rows add noise; collapse to a single 'Get your first USDT' card or hide zero TRX, and drop the referral promo until the wallet is funded"
+      ]
+     },
+     "A": {
+      "total": 70,
+      "scores": {
+       "clarity": 10,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 4,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The empty history state sits under the tabbar: only the clock icon shows at 390 and nothing shows at 360; put a TGUI Placeholder (art, 'No transactions yet', 'Receive USDT' action) above the fold, or reserve space for the tabbar.",
+       "With $0, Receive should be the obvious primary action (Walt-style 'Top up' card or highlighted Receive) instead of three equal circles plus a referral promo.",
+       "The setup ring shows 50% with the same 'Back up your recovery phrase' subtitle as at 75%; name the next step that changes, and fix light-theme accent text contrast on the action labels."
+      ]
+     }
+    }
+   },
+   "light-android-390": {
+    "score": 72,
+    "judges": {
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 11,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 5,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Empty history shows only a clock icon cut off by the tab bar; the title/description/CTA are below the fold; use TGUI Placeholder with a sticker, 'No transactions yet' and a 'Receive USDT' action, fully visible above the tab bar",
+       "With a $0 balance the first job is funding; promote a clear 'Deposit / Receive USDT' CTA (MainButton or prominent banner) above 'Finish setting up' and 'Invite friends'",
+       "$0 assets rows add noise; collapse to a single 'Get your first USDT' card or hide zero TRX, and drop the referral promo until the wallet is funded"
+      ]
+     },
+     "A": {
+      "total": 72,
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 5,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The empty history state sits under the tabbar: only the clock icon shows at 390 and nothing shows at 360; put a TGUI Placeholder (art, 'No transactions yet', 'Receive USDT' action) above the fold, or reserve space for the tabbar.",
+       "With $0, Receive should be the obvious primary action (Walt-style 'Top up' card or highlighted Receive) instead of three equal circles plus a referral promo.",
+       "The setup ring shows 50% with the same 'Back up your recovery phrase' subtitle as at 75%; name the next step that changes, and fix light-theme accent text contrast on the action labels."
+      ]
+     }
+    }
+   },
+   "light-ios-360": {
+    "score": 70,
+    "judges": {
+     "B": {
+      "total": 75,
+      "scores": {
+       "clarity": 11,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 4,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Empty history is completely hidden behind the tab bar at 360 (only 'Tr' visible); with $0 there is no visible empty state at all",
+       "With a $0 balance the first job is funding; promote a clear 'Deposit / Receive USDT' CTA (MainButton or prominent banner) above 'Finish setting up' and 'Invite friends'",
+       "$0 assets rows add noise; collapse to a single 'Get your first USDT' card or hide zero TRX, and drop the referral promo until the wallet is funded"
+      ]
+     },
+     "A": {
+      "total": 70,
+      "scores": {
+       "clarity": 10,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 4,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The empty history state sits under the tabbar: only the clock icon shows at 390 and nothing shows at 360; put a TGUI Placeholder (art, 'No transactions yet', 'Receive USDT' action) above the fold, or reserve space for the tabbar.",
+       "With $0, Receive should be the obvious primary action (Walt-style 'Top up' card or highlighted Receive) instead of three equal circles plus a referral promo.",
+       "The setup ring shows 50% with the same 'Back up your recovery phrase' subtitle as at 75%; name the next step that changes, and fix light-theme accent text contrast on the action labels."
+      ]
+     }
+    }
+   },
+   "light-ios-390": {
+    "score": 72,
+    "judges": {
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 11,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 5,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Empty history shows only a clock icon cut off by the tab bar; the title/description/CTA are below the fold; use TGUI Placeholder with a sticker, 'No transactions yet' and a 'Receive USDT' action, fully visible above the tab bar",
+       "With a $0 balance the first job is funding; promote a clear 'Deposit / Receive USDT' CTA (MainButton or prominent banner) above 'Finish setting up' and 'Invite friends'",
+       "$0 assets rows add noise; collapse to a single 'Get your first USDT' card or hide zero TRX, and drop the referral promo until the wallet is funded"
+      ]
+     },
+     "A": {
+      "total": 72,
+      "scores": {
+       "clarity": 11,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 5,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "The empty history state sits under the tabbar: only the clock icon shows at 390 and nothing shows at 360; put a TGUI Placeholder (art, 'No transactions yet', 'Receive USDT' action) above the fold, or reserve space for the tabbar.",
+       "With $0, Receive should be the obvious primary action (Walt-style 'Top up' card or highlighted Receive) instead of three equal circles plus a referral promo.",
+       "The setup ring shows 50% with the same 'Back up your recovery phrase' subtitle as at 75%; name the next step that changes, and fix light-theme accent text contrast on the action labels."
+      ]
+     }
+    }
+   }
+  }
+ }
+}

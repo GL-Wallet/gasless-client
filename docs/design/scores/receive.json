@@ -1,0 +1,762 @@
+{
+ "screen": "receive",
+ "rule": "lower of two independent Opus judges counts",
+ "rounds": {
+  "r1": {
+   "dark-android-360": {
+    "score": 76,
+    "judges": {
+     "B": {
+      "total": 76,
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 5,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Resolve contradictory copy: header says 'Send only USDT ... Other tokens will be lost' while the bullet says 'Only USDT and TRX ... arrive here'; make both say the same thing for the selected tab",
+       "Break the address into balanced groups (e.g. 2 lines of 17 chars or 4-char chunks) so it never leaves a 2-5 char orphan line like 'kE' / 'zH'",
+       "Dark theme SegmentedControl selected state is barely distinguishable from the track; add an accessible label to the QR icon button and give it a clearer affordance"
+      ]
+     },
+     "A": {
+      "total": 84,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Address wraps leaving 1-2 orphan chars ('kE'); split into balanced 2 lines (e.g. 17/17) or group in 4-char chunks with the first/last 4 bolded for checking.",
+       "Copy contradicts itself: header says 'Send only USDT', bullet says 'Only USDT and TRX arrive here'; and 'lost.' orphans on its own line; tighten header to 'Send only USDT on TRON (TRC-20).'",
+       "QR button has no label/visible text and the dark SegmentedControl selected state is near-invisible; add aria-label 'Show QR' and use TGUI SegmentedControl tokens with visible selection."
+      ]
+     }
+    }
+   },
+   "dark-android-390": {
+    "score": 77,
+    "judges": {
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 5,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Resolve contradictory copy: header says 'Send only USDT ... Other tokens will be lost' while the bullet says 'Only USDT and TRX ... arrive here'; make both say the same thing for the selected tab",
+       "Break the address into balanced groups (e.g. 2 lines of 17 chars or 4-char chunks) so it never leaves a 2-5 char orphan line like 'kE' / 'zH'",
+       "Dark theme SegmentedControl selected state is barely distinguishable from the track; add an accessible label to the QR icon button and give it a clearer affordance"
+      ]
+     },
+     "A": {
+      "total": 84,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Address wraps leaving 1-2 orphan chars ('kE'); split into balanced 2 lines (e.g. 17/17) or group in 4-char chunks with the first/last 4 bolded for checking.",
+       "Copy contradicts itself: header says 'Send only USDT', bullet says 'Only USDT and TRX arrive here'; and 'lost.' orphans on its own line; tighten header to 'Send only USDT on TRON (TRC-20).'",
+       "QR button has no label/visible text and the dark SegmentedControl selected state is near-invisible; add aria-label 'Show QR' and use TGUI SegmentedControl tokens with visible selection."
+      ]
+     }
+    }
+   },
+   "dark-ios-360": {
+    "score": 76,
+    "judges": {
+     "B": {
+      "total": 76,
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 5,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Resolve contradictory copy: header says 'Send only USDT ... Other tokens will be lost' while the bullet says 'Only USDT and TRX ... arrive here'; make both say the same thing for the selected tab",
+       "Break the address into balanced groups (e.g. 2 lines of 17 chars or 4-char chunks) so it never leaves a 2-5 char orphan line like 'kE' / 'zH'",
+       "Dark theme SegmentedControl selected state is barely distinguishable from the track; add an accessible label to the QR icon button and give it a clearer affordance"
+      ]
+     },
+     "A": {
+      "total": 84,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Address wraps leaving 1-2 orphan chars ('kE'); split into balanced 2 lines (e.g. 17/17) or group in 4-char chunks with the first/last 4 bolded for checking.",
+       "Copy contradicts itself: header says 'Send only USDT', bullet says 'Only USDT and TRX arrive here'; and 'lost.' orphans on its own line; tighten header to 'Send only USDT on TRON (TRC-20).'",
+       "QR button has no label/visible text and the dark SegmentedControl selected state is near-invisible; add aria-label 'Show QR' and use TGUI SegmentedControl tokens with visible selection."
+      ]
+     }
+    }
+   },
+   "dark-ios-390": {
+    "score": 77,
+    "judges": {
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 5,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Resolve contradictory copy: header says 'Send only USDT ... Other tokens will be lost' while the bullet says 'Only USDT and TRX ... arrive here'; make both say the same thing for the selected tab",
+       "Break the address into balanced groups (e.g. 2 lines of 17 chars or 4-char chunks) so it never leaves a 2-5 char orphan line like 'kE' / 'zH'",
+       "Dark theme SegmentedControl selected state is barely distinguishable from the track; add an accessible label to the QR icon button and give it a clearer affordance"
+      ]
+     },
+     "A": {
+      "total": 84,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Address wraps leaving 1-2 orphan chars ('kE'); split into balanced 2 lines (e.g. 17/17) or group in 4-char chunks with the first/last 4 bolded for checking.",
+       "Copy contradicts itself: header says 'Send only USDT', bullet says 'Only USDT and TRX arrive here'; and 'lost.' orphans on its own line; tighten header to 'Send only USDT on TRON (TRC-20).'",
+       "QR button has no label/visible text and the dark SegmentedControl selected state is near-invisible; add aria-label 'Show QR' and use TGUI SegmentedControl tokens with visible selection."
+      ]
+     }
+    }
+   },
+   "light-android-360": {
+    "score": 77,
+    "judges": {
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Resolve contradictory copy: header says 'Send only USDT ... Other tokens will be lost' while the bullet says 'Only USDT and TRX ... arrive here'; make both say the same thing for the selected tab",
+       "Break the address into balanced groups (e.g. 2 lines of 17 chars or 4-char chunks) so it never leaves a 2-5 char orphan line like 'kE' / 'zH'",
+       "Dark theme SegmentedControl selected state is barely distinguishable from the track; add an accessible label to the QR icon button and give it a clearer affordance"
+      ]
+     },
+     "A": {
+      "total": 85,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Address wraps leaving 1-2 orphan chars ('kE'); split into balanced 2 lines (e.g. 17/17) or group in 4-char chunks with the first/last 4 bolded for checking.",
+       "Copy contradicts itself: header says 'Send only USDT', bullet says 'Only USDT and TRX arrive here'; and 'lost.' orphans on its own line; tighten header to 'Send only USDT on TRON (TRC-20).'",
+       "QR button has no label/visible text and the dark SegmentedControl selected state is near-invisible; add aria-label 'Show QR' and use TGUI SegmentedControl tokens with visible selection."
+      ]
+     }
+    }
+   },
+   "light-android-390": {
+    "score": 78,
+    "judges": {
+     "B": {
+      "total": 78,
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Resolve contradictory copy: header says 'Send only USDT ... Other tokens will be lost' while the bullet says 'Only USDT and TRX ... arrive here'; make both say the same thing for the selected tab",
+       "Break the address into balanced groups (e.g. 2 lines of 17 chars or 4-char chunks) so it never leaves a 2-5 char orphan line like 'kE' / 'zH'",
+       "Dark theme SegmentedControl selected state is barely distinguishable from the track; add an accessible label to the QR icon button and give it a clearer affordance"
+      ]
+     },
+     "A": {
+      "total": 85,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Address wraps leaving 1-2 orphan chars ('kE'); split into balanced 2 lines (e.g. 17/17) or group in 4-char chunks with the first/last 4 bolded for checking.",
+       "Copy contradicts itself: header says 'Send only USDT', bullet says 'Only USDT and TRX arrive here'; and 'lost.' orphans on its own line; tighten header to 'Send only USDT on TRON (TRC-20).'",
+       "QR button has no label/visible text and the dark SegmentedControl selected state is near-invisible; add aria-label 'Show QR' and use TGUI SegmentedControl tokens with visible selection."
+      ]
+     }
+    }
+   },
+   "light-ios-360": {
+    "score": 77,
+    "judges": {
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Resolve contradictory copy: header says 'Send only USDT ... Other tokens will be lost' while the bullet says 'Only USDT and TRX ... arrive here'; make both say the same thing for the selected tab",
+       "Break the address into balanced groups (e.g. 2 lines of 17 chars or 4-char chunks) so it never leaves a 2-5 char orphan line like 'kE' / 'zH'",
+       "Dark theme SegmentedControl selected state is barely distinguishable from the track; add an accessible label to the QR icon button and give it a clearer affordance"
+      ]
+     },
+     "A": {
+      "total": 85,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Address wraps leaving 1-2 orphan chars ('kE'); split into balanced 2 lines (e.g. 17/17) or group in 4-char chunks with the first/last 4 bolded for checking.",
+       "Copy contradicts itself: header says 'Send only USDT', bullet says 'Only USDT and TRX arrive here'; and 'lost.' orphans on its own line; tighten header to 'Send only USDT on TRON (TRC-20).'",
+       "QR button has no label/visible text and the dark SegmentedControl selected state is near-invisible; add aria-label 'Show QR' and use TGUI SegmentedControl tokens with visible selection."
+      ]
+     }
+    }
+   },
+   "light-ios-390": {
+    "score": 78,
+    "judges": {
+     "B": {
+      "total": 78,
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Resolve contradictory copy: header says 'Send only USDT ... Other tokens will be lost' while the bullet says 'Only USDT and TRX ... arrive here'; make both say the same thing for the selected tab",
+       "Break the address into balanced groups (e.g. 2 lines of 17 chars or 4-char chunks) so it never leaves a 2-5 char orphan line like 'kE' / 'zH'",
+       "Dark theme SegmentedControl selected state is barely distinguishable from the track; add an accessible label to the QR icon button and give it a clearer affordance"
+      ]
+     },
+     "A": {
+      "total": 85,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Address wraps leaving 1-2 orphan chars ('kE'); split into balanced 2 lines (e.g. 17/17) or group in 4-char chunks with the first/last 4 bolded for checking.",
+       "Copy contradicts itself: header says 'Send only USDT', bullet says 'Only USDT and TRX arrive here'; and 'lost.' orphans on its own line; tighten header to 'Send only USDT on TRON (TRC-20).'",
+       "QR button has no label/visible text and the dark SegmentedControl selected state is near-invisible; add aria-label 'Show QR' and use TGUI SegmentedControl tokens with visible selection."
+      ]
+     }
+    }
+   }
+  },
+  "r2": {
+   "dark-android-360": {
+    "score": 80,
+    "judges": {
+     "B": {
+      "total": 80,
+      "scores": {
+       "clarity": 13,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 7,
+       "copy": 6,
+       "a11y": 4,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "White 'Copy address' label on light accent blue (#31A6F5-ish) is ~2.6:1; use the Telegram button colour/MainButton (darker) or bold larger text, and add an aria-label to the icon-only QR button",
+       "Dark segmented control: selected 'USDT' tab is almost indistinguishable from the track; use TGUI SegmentedControl defaults with a visible selected surface",
+       "'Sending USDT later costs a network fee of about $1 in TRX' contradicts the gasless promise on a receive screen; drop it or phrase as the app's own fee, and show a 'Copied' Snackbar state"
+      ]
+     },
+     "A": {
+      "total": 82,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "In dark theme the selected USDT segment is nearly the same tone as the track; raise the selected-pill contrast (TGUI SegmentedControl with theme bg vs secondary bg).",
+       "The subtitle breaks to a single orphan 'lost.' line; rewrite shorter ('Send only USDT on TRON (TRC-20). Anything else is lost.') or balance the lines.",
+       "QR is hidden behind a small icon button; Walt keeps QR one tap away with a labelled control. Add an aria-label/visible 'QR' hint and consider making the Network row tappable to explain TRC-20."
+      ]
+     }
+    }
+   },
+   "dark-android-390": {
+    "score": 80,
+    "judges": {
+     "B": {
+      "total": 80,
+      "scores": {
+       "clarity": 13,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 7,
+       "copy": 6,
+       "a11y": 4,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "White 'Copy address' label on light accent blue (#31A6F5-ish) is ~2.6:1; use the Telegram button colour/MainButton (darker) or bold larger text, and add an aria-label to the icon-only QR button",
+       "Dark segmented control: selected 'USDT' tab is almost indistinguishable from the track; use TGUI SegmentedControl defaults with a visible selected surface",
+       "'Sending USDT later costs a network fee of about $1 in TRX' contradicts the gasless promise on a receive screen; drop it or phrase as the app's own fee, and show a 'Copied' Snackbar state"
+      ]
+     },
+     "A": {
+      "total": 82,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "In dark theme the selected USDT segment is nearly the same tone as the track; raise the selected-pill contrast (TGUI SegmentedControl with theme bg vs secondary bg).",
+       "The subtitle breaks to a single orphan 'lost.' line; rewrite shorter ('Send only USDT on TRON (TRC-20). Anything else is lost.') or balance the lines.",
+       "QR is hidden behind a small icon button; Walt keeps QR one tap away with a labelled control. Add an aria-label/visible 'QR' hint and consider making the Network row tappable to explain TRC-20."
+      ]
+     }
+    }
+   },
+   "dark-ios-360": {
+    "score": 80,
+    "judges": {
+     "B": {
+      "total": 80,
+      "scores": {
+       "clarity": 13,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 7,
+       "copy": 6,
+       "a11y": 4,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "White 'Copy address' label on light accent blue (#31A6F5-ish) is ~2.6:1; use the Telegram button colour/MainButton (darker) or bold larger text, and add an aria-label to the icon-only QR button",
+       "Dark segmented control: selected 'USDT' tab is almost indistinguishable from the track; use TGUI SegmentedControl defaults with a visible selected surface",
+       "'Sending USDT later costs a network fee of about $1 in TRX' contradicts the gasless promise on a receive screen; drop it or phrase as the app's own fee, and show a 'Copied' Snackbar state"
+      ]
+     },
+     "A": {
+      "total": 82,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "In dark theme the selected USDT segment is nearly the same tone as the track; raise the selected-pill contrast (TGUI SegmentedControl with theme bg vs secondary bg).",
+       "The subtitle breaks to a single orphan 'lost.' line; rewrite shorter ('Send only USDT on TRON (TRC-20). Anything else is lost.') or balance the lines.",
+       "QR is hidden behind a small icon button; Walt keeps QR one tap away with a labelled control. Add an aria-label/visible 'QR' hint and consider making the Network row tappable to explain TRC-20."
+      ]
+     }
+    }
+   },
+   "dark-ios-390": {
+    "score": 80,
+    "judges": {
+     "B": {
+      "total": 80,
+      "scores": {
+       "clarity": 13,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 7,
+       "copy": 6,
+       "a11y": 4,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "White 'Copy address' label on light accent blue (#31A6F5-ish) is ~2.6:1; use the Telegram button colour/MainButton (darker) or bold larger text, and add an aria-label to the icon-only QR button",
+       "Dark segmented control: selected 'USDT' tab is almost indistinguishable from the track; use TGUI SegmentedControl defaults with a visible selected surface",
+       "'Sending USDT later costs a network fee of about $1 in TRX' contradicts the gasless promise on a receive screen; drop it or phrase as the app's own fee, and show a 'Copied' Snackbar state"
+      ]
+     },
+     "A": {
+      "total": 82,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 9,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "In dark theme the selected USDT segment is nearly the same tone as the track; raise the selected-pill contrast (TGUI SegmentedControl with theme bg vs secondary bg).",
+       "The subtitle breaks to a single orphan 'lost.' line; rewrite shorter ('Send only USDT on TRON (TRC-20). Anything else is lost.') or balance the lines.",
+       "QR is hidden behind a small icon button; Walt keeps QR one tap away with a labelled control. Add an aria-label/visible 'QR' hint and consider making the Network row tappable to explain TRC-20."
+      ]
+     }
+    }
+   },
+   "light-android-360": {
+    "score": 81,
+    "judges": {
+     "B": {
+      "total": 81,
+      "scores": {
+       "clarity": 13,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 7,
+       "copy": 6,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "White 'Copy address' label on light accent blue (#31A6F5-ish) is ~2.6:1; use the Telegram button colour/MainButton (darker) or bold larger text, and add an aria-label to the icon-only QR button",
+       "Subtitle ends in a widow ('lost.') on its own line; rewrite shorter, e.g. 'Send only USDT on TRON (TRC-20). Other tokens or networks will be lost.' with balanced wrapping",
+       "'Sending USDT later costs a network fee of about $1 in TRX' contradicts the gasless promise on a receive screen; drop it or phrase as the app's own fee, and show a 'Copied' Snackbar state"
+      ]
+     },
+     "A": {
+      "total": 84,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "In dark theme the selected USDT segment is nearly the same tone as the track; raise the selected-pill contrast (TGUI SegmentedControl with theme bg vs secondary bg).",
+       "The subtitle breaks to a single orphan 'lost.' line; rewrite shorter ('Send only USDT on TRON (TRC-20). Anything else is lost.') or balance the lines.",
+       "QR is hidden behind a small icon button; Walt keeps QR one tap away with a labelled control. Add an aria-label/visible 'QR' hint and consider making the Network row tappable to explain TRC-20."
+      ]
+     }
+    }
+   },
+   "light-android-390": {
+    "score": 81,
+    "judges": {
+     "B": {
+      "total": 81,
+      "scores": {
+       "clarity": 13,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 7,
+       "copy": 6,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "White 'Copy address' label on light accent blue (#31A6F5-ish) is ~2.6:1; use the Telegram button colour/MainButton (darker) or bold larger text, and add an aria-label to the icon-only QR button",
+       "Subtitle ends in a widow ('lost.') on its own line; rewrite shorter, e.g. 'Send only USDT on TRON (TRC-20). Other tokens or networks will be lost.' with balanced wrapping",
+       "'Sending USDT later costs a network fee of about $1 in TRX' contradicts the gasless promise on a receive screen; drop it or phrase as the app's own fee, and show a 'Copied' Snackbar state"
+      ]
+     },
+     "A": {
+      "total": 84,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "In dark theme the selected USDT segment is nearly the same tone as the track; raise the selected-pill contrast (TGUI SegmentedControl with theme bg vs secondary bg).",
+       "The subtitle breaks to a single orphan 'lost.' line; rewrite shorter ('Send only USDT on TRON (TRC-20). Anything else is lost.') or balance the lines.",
+       "QR is hidden behind a small icon button; Walt keeps QR one tap away with a labelled control. Add an aria-label/visible 'QR' hint and consider making the Network row tappable to explain TRC-20."
+      ]
+     }
+    }
+   },
+   "light-ios-360": {
+    "score": 81,
+    "judges": {
+     "B": {
+      "total": 81,
+      "scores": {
+       "clarity": 13,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 7,
+       "copy": 6,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "White 'Copy address' label on light accent blue (#31A6F5-ish) is ~2.6:1; use the Telegram button colour/MainButton (darker) or bold larger text, and add an aria-label to the icon-only QR button",
+       "Subtitle ends in a widow ('lost.') on its own line; rewrite shorter, e.g. 'Send only USDT on TRON (TRC-20). Other tokens or networks will be lost.' with balanced wrapping",
+       "'Sending USDT later costs a network fee of about $1 in TRX' contradicts the gasless promise on a receive screen; drop it or phrase as the app's own fee, and show a 'Copied' Snackbar state"
+      ]
+     },
+     "A": {
+      "total": 84,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "In dark theme the selected USDT segment is nearly the same tone as the track; raise the selected-pill contrast (TGUI SegmentedControl with theme bg vs secondary bg).",
+       "The subtitle breaks to a single orphan 'lost.' line; rewrite shorter ('Send only USDT on TRON (TRC-20). Anything else is lost.') or balance the lines.",
+       "QR is hidden behind a small icon button; Walt keeps QR one tap away with a labelled control. Add an aria-label/visible 'QR' hint and consider making the Network row tappable to explain TRC-20."
+      ]
+     }
+    }
+   },
+   "light-ios-390": {
+    "score": 81,
+    "judges": {
+     "B": {
+      "total": 81,
+      "scores": {
+       "clarity": 13,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 9,
+       "states": 7,
+       "copy": 6,
+       "a11y": 5,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "White 'Copy address' label on light accent blue (#31A6F5-ish) is ~2.6:1; use the Telegram button colour/MainButton (darker) or bold larger text, and add an aria-label to the icon-only QR button",
+       "Subtitle ends in a widow ('lost.') on its own line; rewrite shorter, e.g. 'Send only USDT on TRON (TRC-20). Other tokens or networks will be lost.' with balanced wrapping",
+       "'Sending USDT later costs a network fee of about $1 in TRX' contradicts the gasless promise on a receive screen; drop it or phrase as the app's own fee, and show a 'Copied' Snackbar state"
+      ]
+     },
+     "A": {
+      "total": 84,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "In dark theme the selected USDT segment is nearly the same tone as the track; raise the selected-pill contrast (TGUI SegmentedControl with theme bg vs secondary bg).",
+       "The subtitle breaks to a single orphan 'lost.' line; rewrite shorter ('Send only USDT on TRON (TRC-20). Anything else is lost.') or balance the lines.",
+       "QR is hidden behind a small icon button; Walt keeps QR one tap away with a labelled control. Add an aria-label/visible 'QR' hint and consider making the Network row tappable to explain TRC-20."
+      ]
+     }
+    }
+   }
+  }
+ }
+}

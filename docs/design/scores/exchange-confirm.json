@@ -1,0 +1,762 @@
+{
+ "screen": "exchange-confirm",
+ "rule": "lower of two independent Opus judges counts",
+ "rounds": {
+  "r1": {
+   "dark-android-360": {
+    "score": 74,
+    "judges": {
+     "A": {
+      "total": 74,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Android sheet: left-aligned title and square edge-to-edge Section inside a rounded sheet look mismatched; align header and Section radius with the rest of the app",
+       "Name the network (TRON TRC-20) and show the total debit including the 1 USDT fee before 'Exchange 50 USDT'",
+       "Dim the backdrop more and add token icons to the amount summary; use native SecondaryButton for Cancel"
+      ]
+     },
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Android sheet title is left-aligned while the amount block is centred and the Section is square-cornered; align title and use one card shape",
+       "Name the network (TRON) and show the network-fee row on confirm",
+       "Remove the grey 'Cancel' button; rely on sheet close / SecondaryButton so the MainButton is the only CTA"
+      ]
+     }
+    }
+   },
+   "dark-android-390": {
+    "score": 74,
+    "judges": {
+     "A": {
+      "total": 74,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Android sheet: left-aligned title and square edge-to-edge Section inside a rounded sheet look mismatched; align header and Section radius with the rest of the app",
+       "Name the network (TRON TRC-20) and show the total debit including the 1 USDT fee before 'Exchange 50 USDT'",
+       "Dim the backdrop more and add token icons to the amount summary; use native SecondaryButton for Cancel"
+      ]
+     },
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Android sheet title is left-aligned while the amount block is centred and the Section is square-cornered; align title and use one card shape",
+       "Name the network (TRON) and show the network-fee row on confirm",
+       "Remove the grey 'Cancel' button; rely on sheet close / SecondaryButton so the MainButton is the only CTA"
+      ]
+     }
+    }
+   },
+   "dark-ios-360": {
+    "score": 79,
+    "judges": {
+     "A": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Name the network and the full cost: add 'Network: TRON (TRC-20)' and a 'You pay total 51 USDT' (or state the fee is deducted) row so the user confirms exact debit",
+       "Dim the backdrop (light theme shows the exchange form at near full contrast behind the sheet) and add token icons next to 50 USDT / 177.38 TRX",
+       "Truncate the address middle (TMat...RAkE) with a copy affordance, and consider moving Cancel to a text button or native SecondaryButton so the MainButton stays the only filled CTA"
+      ]
+     },
+     "B": {
+      "total": 80,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Name the network and show every fee on confirm: add 'Network: TRON' and 'Network fee: included' rows, and a 'You receive (min)' row; trust cue is incomplete next to the exchange screen",
+       "Remove the full-width grey 'Cancel' button (sheet swipe/close or SecondaryButton covers it); two stacked full-width buttons compete with the MainButton",
+       "Dim the background more under the sheet and add token avatars beside '50 USDT' / '≈ 177.38 TRX' like Walt's review sheet, plus a rate-refresh countdown"
+      ]
+     }
+    }
+   },
+   "dark-ios-390": {
+    "score": 79,
+    "judges": {
+     "A": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Name the network and the full cost: add 'Network: TRON (TRC-20)' and a 'You pay total 51 USDT' (or state the fee is deducted) row so the user confirms exact debit",
+       "Dim the backdrop (light theme shows the exchange form at near full contrast behind the sheet) and add token icons next to 50 USDT / 177.38 TRX",
+       "Truncate the address middle (TMat...RAkE) with a copy affordance, and consider moving Cancel to a text button or native SecondaryButton so the MainButton stays the only filled CTA"
+      ]
+     },
+     "B": {
+      "total": 80,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Name the network and show every fee on confirm: add 'Network: TRON' and 'Network fee: included' rows, and a 'You receive (min)' row; trust cue is incomplete next to the exchange screen",
+       "Remove the full-width grey 'Cancel' button (sheet swipe/close or SecondaryButton covers it); two stacked full-width buttons compete with the MainButton",
+       "Dim the background more under the sheet and add token avatars beside '50 USDT' / '≈ 177.38 TRX' like Walt's review sheet, plus a rate-refresh countdown"
+      ]
+     }
+    }
+   },
+   "light-android-360": {
+    "score": 74,
+    "judges": {
+     "A": {
+      "total": 74,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Android sheet: left-aligned title and square edge-to-edge Section inside a rounded sheet look mismatched; align header and Section radius with the rest of the app",
+       "Name the network (TRON TRC-20) and show the total debit including the 1 USDT fee before 'Exchange 50 USDT'",
+       "Dim the backdrop more and add token icons to the amount summary; use native SecondaryButton for Cancel"
+      ]
+     },
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Android sheet title is left-aligned while the amount block is centred and the Section is square-cornered; align title and use one card shape",
+       "Name the network (TRON) and show the network-fee row on confirm",
+       "Remove the grey 'Cancel' button; rely on sheet close / SecondaryButton so the MainButton is the only CTA"
+      ]
+     }
+    }
+   },
+   "light-android-390": {
+    "score": 74,
+    "judges": {
+     "A": {
+      "total": 74,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Android sheet: left-aligned title and square edge-to-edge Section inside a rounded sheet look mismatched; align header and Section radius with the rest of the app",
+       "Name the network (TRON TRC-20) and show the total debit including the 1 USDT fee before 'Exchange 50 USDT'",
+       "Dim the backdrop more and add token icons to the amount summary; use native SecondaryButton for Cancel"
+      ]
+     },
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 6,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Android sheet title is left-aligned while the amount block is centred and the Section is square-cornered; align title and use one card shape",
+       "Name the network (TRON) and show the network-fee row on confirm",
+       "Remove the grey 'Cancel' button; rely on sheet close / SecondaryButton so the MainButton is the only CTA"
+      ]
+     }
+    }
+   },
+   "light-ios-360": {
+    "score": 79,
+    "judges": {
+     "A": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Name the network and the full cost: add 'Network: TRON (TRC-20)' and a 'You pay total 51 USDT' (or state the fee is deducted) row so the user confirms exact debit",
+       "Dim the backdrop (light theme shows the exchange form at near full contrast behind the sheet) and add token icons next to 50 USDT / 177.38 TRX",
+       "Truncate the address middle (TMat...RAkE) with a copy affordance, and consider moving Cancel to a text button or native SecondaryButton so the MainButton stays the only filled CTA"
+      ]
+     },
+     "B": {
+      "total": 80,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Name the network and show every fee on confirm: add 'Network: TRON' and 'Network fee: included' rows, and a 'You receive (min)' row; trust cue is incomplete next to the exchange screen",
+       "Remove the full-width grey 'Cancel' button (sheet swipe/close or SecondaryButton covers it); two stacked full-width buttons compete with the MainButton",
+       "Dim the background more under the sheet and add token avatars beside '50 USDT' / '≈ 177.38 TRX' like Walt's review sheet, plus a rate-refresh countdown"
+      ]
+     }
+    }
+   },
+   "light-ios-390": {
+    "score": 79,
+    "judges": {
+     "A": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Name the network and the full cost: add 'Network: TRON (TRC-20)' and a 'You pay total 51 USDT' (or state the fee is deducted) row so the user confirms exact debit",
+       "Dim the backdrop (light theme shows the exchange form at near full contrast behind the sheet) and add token icons next to 50 USDT / 177.38 TRX",
+       "Truncate the address middle (TMat...RAkE) with a copy affordance, and consider moving Cancel to a text button or native SecondaryButton so the MainButton stays the only filled CTA"
+      ]
+     },
+     "B": {
+      "total": 80,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Name the network and show every fee on confirm: add 'Network: TRON' and 'Network fee: included' rows, and a 'You receive (min)' row; trust cue is incomplete next to the exchange screen",
+       "Remove the full-width grey 'Cancel' button (sheet swipe/close or SecondaryButton covers it); two stacked full-width buttons compete with the MainButton",
+       "Dim the background more under the sheet and add token avatars beside '50 USDT' / '≈ 177.38 TRX' like Walt's review sheet, plus a rate-refresh countdown"
+      ]
+     }
+    }
+   }
+  },
+  "r2": {
+   "dark-android-360": {
+    "score": 86,
+    "judges": {
+     "A": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a Total / 'You pay' row (50 USDT including the 1 USDT service fee) and a fiat equivalent, so the debit is unambiguous before signing",
+       "Chunk the recipient address in 4-char groups (or a middle ellipsis with a copy action). It currently runs as one long monospace string at caption size",
+       "Show a quote timer or refresh state and a loading/skeleton state for the rate (Walt ref-24 shows review loading). Haptic and spinner state on 'Exchange 50 USDT' after tap"
+      ]
+     },
+     "B": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a 'Total / You pay' row (50 USDT incl. 1 USDT fee) so the debit is unambiguous, as TGUI-FIRST's Confirm pattern requires (Recipient, Network, Fee, Total)",
+       "The hero stack (icon + 50 USDT, arrow, icon + ≈177.38 TRX) uses two large sizes plus a tiny arrow. Make the received amount the single hero, or align both rows on one left edge so the icons do not stagger",
+       "No loading or quote-expiry state is visible (Walt ref-24 shows a spinner in the button while the order is reviewed). Add a quote countdown or refresh and a MainButton progress state. Show the wallet address in middle-ellipsis to cut monospace noise"
+      ]
+     }
+    }
+   },
+   "dark-android-390": {
+    "score": 86,
+    "judges": {
+     "A": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a Total / 'You pay' row (50 USDT including the 1 USDT service fee) and a fiat equivalent, so the debit is unambiguous before signing",
+       "Chunk the recipient address in 4-char groups (or a middle ellipsis with a copy action). It currently runs as one long monospace string at caption size",
+       "Show a quote timer or refresh state and a loading/skeleton state for the rate (Walt ref-24 shows review loading). Haptic and spinner state on 'Exchange 50 USDT' after tap"
+      ]
+     },
+     "B": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a 'Total / You pay' row (50 USDT incl. 1 USDT fee) so the debit is unambiguous, as TGUI-FIRST's Confirm pattern requires (Recipient, Network, Fee, Total)",
+       "The hero stack (icon + 50 USDT, arrow, icon + ≈177.38 TRX) uses two large sizes plus a tiny arrow. Make the received amount the single hero, or align both rows on one left edge so the icons do not stagger",
+       "No loading or quote-expiry state is visible (Walt ref-24 shows a spinner in the button while the order is reviewed). Add a quote countdown or refresh and a MainButton progress state. Show the wallet address in middle-ellipsis to cut monospace noise"
+      ]
+     }
+    }
+   },
+   "dark-ios-360": {
+    "score": 86,
+    "judges": {
+     "A": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a Total / 'You pay' row (50 USDT including the 1 USDT service fee) and a fiat equivalent, so the debit is unambiguous before signing",
+       "Chunk the recipient address in 4-char groups (or a middle ellipsis with a copy action). It currently runs as one long monospace string at caption size",
+       "Show a quote timer or refresh state and a loading/skeleton state for the rate (Walt ref-24 shows review loading). Haptic and spinner state on 'Exchange 50 USDT' after tap"
+      ]
+     },
+     "B": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a 'Total / You pay' row (50 USDT incl. 1 USDT fee) so the debit is unambiguous, as TGUI-FIRST's Confirm pattern requires (Recipient, Network, Fee, Total)",
+       "The hero stack (icon + 50 USDT, arrow, icon + ≈177.38 TRX) uses two large sizes plus a tiny arrow. Make the received amount the single hero, or align both rows on one left edge so the icons do not stagger",
+       "No loading or quote-expiry state is visible (Walt ref-24 shows a spinner in the button while the order is reviewed). Add a quote countdown or refresh and a MainButton progress state. Show the wallet address in middle-ellipsis to cut monospace noise"
+      ]
+     }
+    }
+   },
+   "dark-ios-390": {
+    "score": 86,
+    "judges": {
+     "A": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a Total / 'You pay' row (50 USDT including the 1 USDT service fee) and a fiat equivalent, so the debit is unambiguous before signing",
+       "Chunk the recipient address in 4-char groups (or a middle ellipsis with a copy action). It currently runs as one long monospace string at caption size",
+       "Show a quote timer or refresh state and a loading/skeleton state for the rate (Walt ref-24 shows review loading). Haptic and spinner state on 'Exchange 50 USDT' after tap"
+      ]
+     },
+     "B": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a 'Total / You pay' row (50 USDT incl. 1 USDT fee) so the debit is unambiguous, as TGUI-FIRST's Confirm pattern requires (Recipient, Network, Fee, Total)",
+       "The hero stack (icon + 50 USDT, arrow, icon + ≈177.38 TRX) uses two large sizes plus a tiny arrow. Make the received amount the single hero, or align both rows on one left edge so the icons do not stagger",
+       "No loading or quote-expiry state is visible (Walt ref-24 shows a spinner in the button while the order is reviewed). Add a quote countdown or refresh and a MainButton progress state. Show the wallet address in middle-ellipsis to cut monospace noise"
+      ]
+     }
+    }
+   },
+   "light-android-360": {
+    "score": 86,
+    "judges": {
+     "A": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a Total / 'You pay' row (50 USDT including the 1 USDT service fee) and a fiat equivalent, so the debit is unambiguous before signing",
+       "Chunk the recipient address in 4-char groups (or a middle ellipsis with a copy action). It currently runs as one long monospace string at caption size",
+       "Show a quote timer or refresh state and a loading/skeleton state for the rate (Walt ref-24 shows review loading). Haptic and spinner state on 'Exchange 50 USDT' after tap"
+      ]
+     },
+     "B": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a 'Total / You pay' row (50 USDT incl. 1 USDT fee) so the debit is unambiguous, as TGUI-FIRST's Confirm pattern requires (Recipient, Network, Fee, Total)",
+       "The hero stack (icon + 50 USDT, arrow, icon + ≈177.38 TRX) uses two large sizes plus a tiny arrow. Make the received amount the single hero, or align both rows on one left edge so the icons do not stagger",
+       "No loading or quote-expiry state is visible (Walt ref-24 shows a spinner in the button while the order is reviewed). Add a quote countdown or refresh and a MainButton progress state. Show the wallet address in middle-ellipsis to cut monospace noise"
+      ]
+     }
+    }
+   },
+   "light-android-390": {
+    "score": 86,
+    "judges": {
+     "A": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a Total / 'You pay' row (50 USDT including the 1 USDT service fee) and a fiat equivalent, so the debit is unambiguous before signing",
+       "Chunk the recipient address in 4-char groups (or a middle ellipsis with a copy action). It currently runs as one long monospace string at caption size",
+       "Show a quote timer or refresh state and a loading/skeleton state for the rate (Walt ref-24 shows review loading). Haptic and spinner state on 'Exchange 50 USDT' after tap"
+      ]
+     },
+     "B": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a 'Total / You pay' row (50 USDT incl. 1 USDT fee) so the debit is unambiguous, as TGUI-FIRST's Confirm pattern requires (Recipient, Network, Fee, Total)",
+       "The hero stack (icon + 50 USDT, arrow, icon + ≈177.38 TRX) uses two large sizes plus a tiny arrow. Make the received amount the single hero, or align both rows on one left edge so the icons do not stagger",
+       "No loading or quote-expiry state is visible (Walt ref-24 shows a spinner in the button while the order is reviewed). Add a quote countdown or refresh and a MainButton progress state. Show the wallet address in middle-ellipsis to cut monospace noise"
+      ]
+     }
+    }
+   },
+   "light-ios-360": {
+    "score": 86,
+    "judges": {
+     "A": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a Total / 'You pay' row (50 USDT including the 1 USDT service fee) and a fiat equivalent, so the debit is unambiguous before signing",
+       "Chunk the recipient address in 4-char groups (or a middle ellipsis with a copy action). It currently runs as one long monospace string at caption size",
+       "Show a quote timer or refresh state and a loading/skeleton state for the rate (Walt ref-24 shows review loading). Haptic and spinner state on 'Exchange 50 USDT' after tap"
+      ]
+     },
+     "B": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a 'Total / You pay' row (50 USDT incl. 1 USDT fee) so the debit is unambiguous, as TGUI-FIRST's Confirm pattern requires (Recipient, Network, Fee, Total)",
+       "The hero stack (icon + 50 USDT, arrow, icon + ≈177.38 TRX) uses two large sizes plus a tiny arrow. Make the received amount the single hero, or align both rows on one left edge so the icons do not stagger",
+       "No loading or quote-expiry state is visible (Walt ref-24 shows a spinner in the button while the order is reviewed). Add a quote countdown or refresh and a MainButton progress state. Show the wallet address in middle-ellipsis to cut monospace noise"
+      ]
+     }
+    }
+   },
+   "light-ios-390": {
+    "score": 86,
+    "judges": {
+     "A": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 6,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a Total / 'You pay' row (50 USDT including the 1 USDT service fee) and a fiat equivalent, so the debit is unambiguous before signing",
+       "Chunk the recipient address in 4-char groups (or a middle ellipsis with a copy action). It currently runs as one long monospace string at caption size",
+       "Show a quote timer or refresh state and a loading/skeleton state for the rate (Walt ref-24 shows review loading). Haptic and spinner state on 'Exchange 50 USDT' after tap"
+      ]
+     },
+     "B": {
+      "total": 86,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a 'Total / You pay' row (50 USDT incl. 1 USDT fee) so the debit is unambiguous, as TGUI-FIRST's Confirm pattern requires (Recipient, Network, Fee, Total)",
+       "The hero stack (icon + 50 USDT, arrow, icon + ≈177.38 TRX) uses two large sizes plus a tiny arrow. Make the received amount the single hero, or align both rows on one left edge so the icons do not stagger",
+       "No loading or quote-expiry state is visible (Walt ref-24 shows a spinner in the button while the order is reviewed). Add a quote countdown or refresh and a MainButton progress state. Show the wallet address in middle-ellipsis to cut monospace noise"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,762 @@
+{
+ "screen": "receive-hub",
+ "rule": "lower of two independent Opus judges counts",
+ "rounds": {
+  "r1": {
+   "dark-android-360": {
+    "score": 70,
+    "judges": {
+     "B": {
+      "total": 70,
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 8,
+       "spacing": 6,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a visible close control and a real dimming scrim behind the Modal (light theme backdrop is barely dimmed, home content competes with the sheet)",
+       "Fix wrapping: 'TRC-\\n20' hyphen break (iOS 360), 'about 1 / min' orphan (Android 360), 2-line title 'From an exchange or another wallet'; shorten to 'From an exchange' / 'Arrives in ~1 min'",
+       "On Android, Section cards render square and full-bleed with accent headers, which looks unlike Walt's rounded cells; also reword 'Other networks are lost' to 'Funds sent on other networks are lost'"
+      ]
+     },
+     "A": {
+      "total": 81,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 8,
+       "copy": 5,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "'Arrives in about 1 / min' leaves an orphan word; shorten to '~1 min' at small widths.",
+       "Sheet top edge slices the balance digits ('$293.10' half-cut); raise sheet or dim the background more.",
+       "Sheet has no close button and the backdrop is a weak fade, not a scrim: use TGUI Modal with ModalHeader close and a proper dimmed overlay so the sheet edge is clear."
+      ]
+     }
+    }
+   },
+   "dark-android-390": {
+    "score": 74,
+    "judges": {
+     "B": {
+      "total": 74,
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a visible close control and a real dimming scrim behind the Modal (light theme backdrop is barely dimmed, home content competes with the sheet)",
+       "Fix wrapping: 'TRC-\\n20' hyphen break (iOS 360), 'about 1 / min' orphan (Android 360), 2-line title 'From an exchange or another wallet'; shorten to 'From an exchange' / 'Arrives in ~1 min'",
+       "On Android, Section cards render square and full-bleed with accent headers, which looks unlike Walt's rounded cells; also reword 'Other networks are lost' to 'Funds sent on other networks are lost'"
+      ]
+     },
+     "A": {
+      "total": 85,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Sheet has no close button and the backdrop is a weak fade, not a scrim: use TGUI Modal with ModalHeader close and a proper dimmed overlay so the sheet edge is clear.",
+       "Android sheet title 'Receive' left-aligned with a big empty band above the first section; tighten header-to-section gap to 16 px.",
+       "Copy: 'Other networks are lost' is blunt and duplicated by the receive screen; say 'Sending on other networks loses the funds' once, and drop 'TRC-20' jargon from the subtitle ('Withdraw on the TRON network')."
+      ]
+     }
+    }
+   },
+   "dark-ios-360": {
+    "score": 78,
+    "judges": {
+     "B": {
+      "total": 78,
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a visible close control and a real dimming scrim behind the Modal (light theme backdrop is barely dimmed, home content competes with the sheet)",
+       "Fix wrapping: 'TRC-\\n20' hyphen break (iOS 360), 'about 1 / min' orphan (Android 360), 2-line title 'From an exchange or another wallet'; shorten to 'From an exchange' / 'Arrives in ~1 min'",
+       "On Android, Section cards render square and full-bleed with accent headers, which looks unlike Walt's rounded cells; also reword 'Other networks are lost' to 'Funds sent on other networks are lost'"
+      ]
+     },
+     "A": {
+      "total": 83,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 5,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "'TRC-' / '20' breaks across lines; use a non-breaking hyphen or reword.",
+       "Sheet has no close button and the backdrop is a weak fade, not a scrim: use TGUI Modal with ModalHeader close and a proper dimmed overlay so the sheet edge is clear.",
+       "Copy: 'Other networks are lost' is blunt and duplicated by the receive screen; say 'Sending on other networks loses the funds' once, and drop 'TRC-20' jargon from the subtitle ('Withdraw on the TRON network')."
+      ]
+     }
+    }
+   },
+   "dark-ios-390": {
+    "score": 80,
+    "judges": {
+     "B": {
+      "total": 80,
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a visible close control and a real dimming scrim behind the Modal (light theme backdrop is barely dimmed, home content competes with the sheet)",
+       "Fix wrapping: 'TRC-\\n20' hyphen break (iOS 360), 'about 1 / min' orphan (Android 360), 2-line title 'From an exchange or another wallet'; shorten to 'From an exchange' / 'Arrives in ~1 min'",
+       "On Android, Section cards render square and full-bleed with accent headers, which looks unlike Walt's rounded cells; also reword 'Other networks are lost' to 'Funds sent on other networks are lost'"
+      ]
+     },
+     "A": {
+      "total": 85,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Sheet has no close button and the backdrop is a weak fade, not a scrim: use TGUI Modal with ModalHeader close and a proper dimmed overlay so the sheet edge is clear.",
+       "Copy: 'Other networks are lost' is blunt and duplicated by the receive screen; say 'Sending on other networks loses the funds' once, and drop 'TRC-20' jargon from the subtitle ('Withdraw on the TRON network').",
+       "Sheet cuts through the 'Finish setting up' card text behind it; open the sheet higher or dim harder so no half-visible text sits at its top edge."
+      ]
+     }
+    }
+   },
+   "light-android-360": {
+    "score": 70,
+    "judges": {
+     "B": {
+      "total": 70,
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 8,
+       "spacing": 6,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a visible close control and a real dimming scrim behind the Modal (light theme backdrop is barely dimmed, home content competes with the sheet)",
+       "Fix wrapping: 'TRC-\\n20' hyphen break (iOS 360), 'about 1 / min' orphan (Android 360), 2-line title 'From an exchange or another wallet'; shorten to 'From an exchange' / 'Arrives in ~1 min'",
+       "On Android, Section cards render square and full-bleed with accent headers, which looks unlike Walt's rounded cells; also reword 'Other networks are lost' to 'Funds sent on other networks are lost'"
+      ]
+     },
+     "A": {
+      "total": 81,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 8,
+       "copy": 5,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "'Arrives in about 1 / min' leaves an orphan word; shorten to '~1 min' at small widths.",
+       "Sheet top edge slices the balance digits ('$293.10' half-cut); raise sheet or dim the background more.",
+       "Sheet has no close button and the backdrop is a weak fade, not a scrim: use TGUI Modal with ModalHeader close and a proper dimmed overlay so the sheet edge is clear."
+      ]
+     }
+    }
+   },
+   "light-android-390": {
+    "score": 74,
+    "judges": {
+     "B": {
+      "total": 74,
+      "scores": {
+       "clarity": 12,
+       "walt": 12,
+       "native": 7,
+       "hierarchy": 9,
+       "spacing": 7,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a visible close control and a real dimming scrim behind the Modal (light theme backdrop is barely dimmed, home content competes with the sheet)",
+       "Fix wrapping: 'TRC-\\n20' hyphen break (iOS 360), 'about 1 / min' orphan (Android 360), 2-line title 'From an exchange or another wallet'; shorten to 'From an exchange' / 'Arrives in ~1 min'",
+       "On Android, Section cards render square and full-bleed with accent headers, which looks unlike Walt's rounded cells; also reword 'Other networks are lost' to 'Funds sent on other networks are lost'"
+      ]
+     },
+     "A": {
+      "total": 85,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Sheet has no close button and the backdrop is a weak fade, not a scrim: use TGUI Modal with ModalHeader close and a proper dimmed overlay so the sheet edge is clear.",
+       "Android sheet title 'Receive' left-aligned with a big empty band above the first section; tighten header-to-section gap to 16 px.",
+       "Copy: 'Other networks are lost' is blunt and duplicated by the receive screen; say 'Sending on other networks loses the funds' once, and drop 'TRC-20' jargon from the subtitle ('Withdraw on the TRON network')."
+      ]
+     }
+    }
+   },
+   "light-ios-360": {
+    "score": 78,
+    "judges": {
+     "B": {
+      "total": 78,
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a visible close control and a real dimming scrim behind the Modal (light theme backdrop is barely dimmed, home content competes with the sheet)",
+       "Fix wrapping: 'TRC-\\n20' hyphen break (iOS 360), 'about 1 / min' orphan (Android 360), 2-line title 'From an exchange or another wallet'; shorten to 'From an exchange' / 'Arrives in ~1 min'",
+       "On Android, Section cards render square and full-bleed with accent headers, which looks unlike Walt's rounded cells; also reword 'Other networks are lost' to 'Funds sent on other networks are lost'"
+      ]
+     },
+     "A": {
+      "total": 83,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 8,
+       "copy": 5,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "'TRC-' / '20' breaks across lines; use a non-breaking hyphen or reword.",
+       "Sheet has no close button and the backdrop is a weak fade, not a scrim: use TGUI Modal with ModalHeader close and a proper dimmed overlay so the sheet edge is clear.",
+       "Copy: 'Other networks are lost' is blunt and duplicated by the receive screen; say 'Sending on other networks loses the funds' once, and drop 'TRC-20' jargon from the subtitle ('Withdraw on the TRON network')."
+      ]
+     }
+    }
+   },
+   "light-ios-390": {
+    "score": 80,
+    "judges": {
+     "B": {
+      "total": 80,
+      "scores": {
+       "clarity": 13,
+       "walt": 13,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Add a visible close control and a real dimming scrim behind the Modal (light theme backdrop is barely dimmed, home content competes with the sheet)",
+       "Fix wrapping: 'TRC-\\n20' hyphen break (iOS 360), 'about 1 / min' orphan (Android 360), 2-line title 'From an exchange or another wallet'; shorten to 'From an exchange' / 'Arrives in ~1 min'",
+       "On Android, Section cards render square and full-bleed with accent headers, which looks unlike Walt's rounded cells; also reword 'Other networks are lost' to 'Funds sent on other networks are lost'"
+      ]
+     },
+     "A": {
+      "total": 85,
+      "scores": {
+       "clarity": 14,
+       "walt": 13,
+       "native": 9,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 8,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Sheet has no close button and the backdrop is a weak fade, not a scrim: use TGUI Modal with ModalHeader close and a proper dimmed overlay so the sheet edge is clear.",
+       "Copy: 'Other networks are lost' is blunt and duplicated by the receive screen; say 'Sending on other networks loses the funds' once, and drop 'TRC-20' jargon from the subtitle ('Withdraw on the TRON network').",
+       "Sheet cuts through the 'Finish setting up' card text behind it; open the sheet higher or dim harder so no half-visible text sits at its top edge."
+      ]
+     }
+    }
+   }
+  },
+  "r2": {
+   "dark-android-360": {
+    "score": 82,
+    "judges": {
+     "B": {
+      "total": 89,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Section headers sit inside the card on Android while iOS puts them outside; fine per-platform, but the 'Other ways' section with one cell could merge into the first list to shorten the sheet",
+       "'From an exchange' icon uses a pale tinted IconContainer while USDT/TRX use full-colour token avatars; give methods consistent icon treatment (coloured IconContainer squares as in Walt method hubs)",
+       "TRX subtitle 'Pays the network fee when you send USDT' wraps to 2 lines and implies a fee in a gasless app; shorten to 'For network fees' and keep the warning footer as a TGUI Section footer"
+      ]
+     },
+     "A": {
+      "total": 82,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "iOS sheet leaves a ~60 pt dead gap between the 'Receive' header and the first section header; tighten it to 8-16 pt as in Android.",
+       "Walt's deposit hub also offers request/claim style methods; add 'Request a payment' / 'Show QR' or 'Share link' cells so the hub is more than two coins plus one exchange row.",
+       "The 'From an exchange' icon is a pale tinted square-ish glyph next to solid brand avatars; use a filled IconContainer in the same visual weight, and make the warning footer a TGUI Section footer."
+      ]
+     }
+    }
+   },
+   "dark-android-390": {
+    "score": 82,
+    "judges": {
+     "B": {
+      "total": 89,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Section headers sit inside the card on Android while iOS puts them outside; fine per-platform, but the 'Other ways' section with one cell could merge into the first list to shorten the sheet",
+       "'From an exchange' icon uses a pale tinted IconContainer while USDT/TRX use full-colour token avatars; give methods consistent icon treatment (coloured IconContainer squares as in Walt method hubs)",
+       "TRX subtitle 'Pays the network fee when you send USDT' wraps to 2 lines and implies a fee in a gasless app; shorten to 'For network fees' and keep the warning footer as a TGUI Section footer"
+      ]
+     },
+     "A": {
+      "total": 82,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "iOS sheet leaves a ~60 pt dead gap between the 'Receive' header and the first section header; tighten it to 8-16 pt as in Android.",
+       "Walt's deposit hub also offers request/claim style methods; add 'Request a payment' / 'Show QR' or 'Share link' cells so the hub is more than two coins plus one exchange row.",
+       "The 'From an exchange' icon is a pale tinted square-ish glyph next to solid brand avatars; use a filled IconContainer in the same visual weight, and make the warning footer a TGUI Section footer."
+      ]
+     }
+    }
+   },
+   "dark-ios-360": {
+    "score": 81,
+    "judges": {
+     "B": {
+      "total": 88,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Large empty gap (~60px) between the 'Receive' modal header and the 'Crypto on TRON' section header on iOS; tighten to 8-16px",
+       "'From an exchange' icon uses a pale tinted IconContainer while USDT/TRX use full-colour token avatars; give methods consistent icon treatment (coloured IconContainer squares as in Walt method hubs)",
+       "TRX subtitle 'Pays the network fee when you send USDT' wraps to 2 lines and implies a fee in a gasless app; shorten to 'For network fees' and keep the warning footer as a TGUI Section footer"
+      ]
+     },
+     "A": {
+      "total": 81,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "iOS sheet leaves a ~60 pt dead gap between the 'Receive' header and the first section header; tighten it to 8-16 pt as in Android.",
+       "Walt's deposit hub also offers request/claim style methods; add 'Request a payment' / 'Show QR' or 'Share link' cells so the hub is more than two coins plus one exchange row.",
+       "The 'From an exchange' icon is a pale tinted square-ish glyph next to solid brand avatars; use a filled IconContainer in the same visual weight, and make the warning footer a TGUI Section footer."
+      ]
+     }
+    }
+   },
+   "dark-ios-390": {
+    "score": 81,
+    "judges": {
+     "B": {
+      "total": 88,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Large empty gap (~60px) between the 'Receive' modal header and the 'Crypto on TRON' section header on iOS; tighten to 8-16px",
+       "'From an exchange' icon uses a pale tinted IconContainer while USDT/TRX use full-colour token avatars; give methods consistent icon treatment (coloured IconContainer squares as in Walt method hubs)",
+       "TRX subtitle 'Pays the network fee when you send USDT' wraps to 2 lines and implies a fee in a gasless app; shorten to 'For network fees' and keep the warning footer as a TGUI Section footer"
+      ]
+     },
+     "A": {
+      "total": 81,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "iOS sheet leaves a ~60 pt dead gap between the 'Receive' header and the first section header; tighten it to 8-16 pt as in Android.",
+       "Walt's deposit hub also offers request/claim style methods; add 'Request a payment' / 'Show QR' or 'Share link' cells so the hub is more than two coins plus one exchange row.",
+       "The 'From an exchange' icon is a pale tinted square-ish glyph next to solid brand avatars; use a filled IconContainer in the same visual weight, and make the warning footer a TGUI Section footer."
+      ]
+     }
+    }
+   },
+   "light-android-360": {
+    "score": 82,
+    "judges": {
+     "B": {
+      "total": 89,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Section headers sit inside the card on Android while iOS puts them outside; fine per-platform, but the 'Other ways' section with one cell could merge into the first list to shorten the sheet",
+       "'From an exchange' icon uses a pale tinted IconContainer while USDT/TRX use full-colour token avatars; give methods consistent icon treatment (coloured IconContainer squares as in Walt method hubs)",
+       "TRX subtitle 'Pays the network fee when you send USDT' wraps to 2 lines and implies a fee in a gasless app; shorten to 'For network fees' and keep the warning footer as a TGUI Section footer"
+      ]
+     },
+     "A": {
+      "total": 82,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "iOS sheet leaves a ~60 pt dead gap between the 'Receive' header and the first section header; tighten it to 8-16 pt as in Android.",
+       "Walt's deposit hub also offers request/claim style methods; add 'Request a payment' / 'Show QR' or 'Share link' cells so the hub is more than two coins plus one exchange row.",
+       "The 'From an exchange' icon is a pale tinted square-ish glyph next to solid brand avatars; use a filled IconContainer in the same visual weight, and make the warning footer a TGUI Section footer."
+      ]
+     }
+    }
+   },
+   "light-android-390": {
+    "score": 82,
+    "judges": {
+     "B": {
+      "total": 89,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 9,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Section headers sit inside the card on Android while iOS puts them outside; fine per-platform, but the 'Other ways' section with one cell could merge into the first list to shorten the sheet",
+       "'From an exchange' icon uses a pale tinted IconContainer while USDT/TRX use full-colour token avatars; give methods consistent icon treatment (coloured IconContainer squares as in Walt method hubs)",
+       "TRX subtitle 'Pays the network fee when you send USDT' wraps to 2 lines and implies a fee in a gasless app; shorten to 'For network fees' and keep the warning footer as a TGUI Section footer"
+      ]
+     },
+     "A": {
+      "total": 82,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "iOS sheet leaves a ~60 pt dead gap between the 'Receive' header and the first section header; tighten it to 8-16 pt as in Android.",
+       "Walt's deposit hub also offers request/claim style methods; add 'Request a payment' / 'Show QR' or 'Share link' cells so the hub is more than two coins plus one exchange row.",
+       "The 'From an exchange' icon is a pale tinted square-ish glyph next to solid brand avatars; use a filled IconContainer in the same visual weight, and make the warning footer a TGUI Section footer."
+      ]
+     }
+    }
+   },
+   "light-ios-360": {
+    "score": 81,
+    "judges": {
+     "B": {
+      "total": 88,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Large empty gap (~60px) between the 'Receive' modal header and the 'Crypto on TRON' section header on iOS; tighten to 8-16px",
+       "'From an exchange' icon uses a pale tinted IconContainer while USDT/TRX use full-colour token avatars; give methods consistent icon treatment (coloured IconContainer squares as in Walt method hubs)",
+       "TRX subtitle 'Pays the network fee when you send USDT' wraps to 2 lines and implies a fee in a gasless app; shorten to 'For network fees' and keep the warning footer as a TGUI Section footer"
+      ]
+     },
+     "A": {
+      "total": 81,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "iOS sheet leaves a ~60 pt dead gap between the 'Receive' header and the first section header; tighten it to 8-16 pt as in Android.",
+       "Walt's deposit hub also offers request/claim style methods; add 'Request a payment' / 'Show QR' or 'Share link' cells so the hub is more than two coins plus one exchange row.",
+       "The 'From an exchange' icon is a pale tinted square-ish glyph next to solid brand avatars; use a filled IconContainer in the same visual weight, and make the warning footer a TGUI Section footer."
+      ]
+     }
+    }
+   },
+   "light-ios-390": {
+    "score": 81,
+    "judges": {
+     "B": {
+      "total": 88,
+      "scores": {
+       "clarity": 14,
+       "walt": 14,
+       "native": 9,
+       "hierarchy": 11,
+       "spacing": 8,
+       "states": 8,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Large empty gap (~60px) between the 'Receive' modal header and the 'Crypto on TRON' section header on iOS; tighten to 8-16px",
+       "'From an exchange' icon uses a pale tinted IconContainer while USDT/TRX use full-colour token avatars; give methods consistent icon treatment (coloured IconContainer squares as in Walt method hubs)",
+       "TRX subtitle 'Pays the network fee when you send USDT' wraps to 2 lines and implies a fee in a gasless app; shorten to 'For network fees' and keep the warning footer as a TGUI Section footer"
+      ]
+     },
+     "A": {
+      "total": 81,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 7,
+       "copy": 7,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 5
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "iOS sheet leaves a ~60 pt dead gap between the 'Receive' header and the first section header; tighten it to 8-16 pt as in Android.",
+       "Walt's deposit hub also offers request/claim style methods; add 'Request a payment' / 'Show QR' or 'Share link' cells so the hub is more than two coins plus one exchange row.",
+       "The 'From an exchange' icon is a pale tinted square-ish glyph next to solid brand avatars; use a filled IconContainer in the same visual weight, and make the warning footer a TGUI Section footer."
+      ]
+     }
+    }
+   }
+  }
+ }
+}

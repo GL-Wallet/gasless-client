@@ -1,0 +1,762 @@
+{
+ "screen": "activity",
+ "rule": "lower of two independent Opus judges counts",
+ "rounds": {
+  "r1": {
+   "dark-android-360": {
+    "score": 55,
+    "judges": {
+     "A": {
+      "total": 55,
+      "scores": {
+       "clarity": 11,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 8,
+       "spacing": 5,
+       "states": 6,
+       "copy": 5,
+       "a11y": 7,
+       "polish": 2,
+       "trust": 4
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "Android: nearly every amount wraps to two lines and titles/dates ellipsize ('Gasless exchan...'); nowrap amounts and use short dates/time-only under date headers",
+       "Group by date Section headers like Walt history",
+       "Replace 'DE' initials/'TDemo...xxxxx' with type icons or avatars and pad the list bottom to clear the floating Tabbar"
+      ]
+     },
+     "B": {
+      "total": 55,
+      "scores": {
+       "clarity": 11,
+       "walt": 10,
+       "native": 7,
+       "hierarchy": 9,
+       "spacing": 6,
+       "states": 5,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 3
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "Amounts wrap onto two lines and dates/titles truncate ('Gasless exchan…', '10:1…'); right column needs nowrap + min-width, title column should truncate (clipped text, -10)",
+       "Group rows under date Section headers (Today, Yesterday, December 2) like Walt history; drop the repeated full timestamps",
+       "Exchange rows show only the USDT leg ('−46.5 USDT'); show both legs ('−46.5 USDT → +168 TRX') and use direction icons instead of identical 'DE' avatars"
+      ]
+     }
+    }
+   },
+   "dark-android-390": {
+    "score": 57,
+    "judges": {
+     "A": {
+      "total": 59,
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 9,
+       "spacing": 5,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 4
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "Android: nearly every amount wraps to two lines and titles/dates ellipsize ('Gasless exchan...'); nowrap amounts and use short dates/time-only under date headers",
+       "Group by date Section headers like Walt history",
+       "Replace 'DE' initials/'TDemo...xxxxx' with type icons or avatars and pad the list bottom to clear the floating Tabbar"
+      ]
+     },
+     "B": {
+      "total": 57,
+      "scores": {
+       "clarity": 12,
+       "walt": 10,
+       "native": 7,
+       "hierarchy": 9,
+       "spacing": 6,
+       "states": 5,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 3
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "Amounts wrap onto two lines and dates/titles truncate ('Gasless exchan…', '10:1…'); right column needs nowrap + min-width, title column should truncate (clipped text, -10)",
+       "Group rows under date Section headers (Today, Yesterday, December 2) like Walt history; drop the repeated full timestamps",
+       "Exchange rows show only the USDT leg ('−46.5 USDT'); show both legs ('−46.5 USDT → +168 TRX') and use direction icons instead of identical 'DE' avatars"
+      ]
+     }
+    }
+   },
+   "dark-ios-360": {
+    "score": 60,
+    "judges": {
+     "A": {
+      "total": 61,
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 9,
+       "spacing": 6,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 4
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "Amounts wrap ('-86.25' / 'USDT') and dates ellipsize ('November 30 at 7:47 ...'): nowrap the amount column and use short dates or date headers",
+       "Group rows under date Section headers like Walt so subtitles can be just times",
+       "Replace 'DE' initials/'TDemo...xxxxx' with type icons or avatars, and pad the list bottom so the last row clears the floating Tabbar"
+      ]
+     },
+     "B": {
+      "total": 60,
+      "scores": {
+       "clarity": 12,
+       "walt": 10,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 5,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 3
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "Amounts wrap onto two lines and dates/titles truncate ('Gasless exchan…', '10:1…'); right column needs nowrap + min-width, title column should truncate (clipped text, -10)",
+       "Group rows under date Section headers (Today, Yesterday, December 2) like Walt history; drop the repeated full timestamps",
+       "Exchange rows show only the USDT leg ('−46.5 USDT'); show both legs ('−46.5 USDT → +168 TRX') and use direction icons instead of identical 'DE' avatars"
+      ]
+     }
+    }
+   },
+   "dark-ios-390": {
+    "score": 73,
+    "judges": {
+     "A": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date Section headers (Today, Yesterday, December 2) like Walt history instead of repeating full dates in every subtitle",
+       "Replace 'DE' initials and 'TDemo...xxxxx' with direction/type icons or contact avatars; 'Gasless exchange' rows should show the pair (USDT -> TRX)",
+       "Add bottom padding so the last row clears the floating Tabbar (rows show through/under it), and fade the chip row edge to signal horizontal scroll"
+      ]
+     },
+     "B": {
+      "total": 73,
+      "scores": {
+       "clarity": 12,
+       "walt": 10,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 5,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date Section headers (Today, Yesterday, December 2) like Walt history; drop the repeated full timestamps",
+       "Exchange rows show only the USDT leg ('−46.5 USDT'); show both legs ('−46.5 USDT → +168 TRX') and use direction icons instead of identical 'DE' avatars",
+       "Last chip 'Ba…' is cut by the screen edge with no fade; add an edge fade or shorter labels so the filter row reads as scrollable"
+      ]
+     }
+    }
+   },
+   "light-android-360": {
+    "score": 55,
+    "judges": {
+     "A": {
+      "total": 55,
+      "scores": {
+       "clarity": 11,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 8,
+       "spacing": 5,
+       "states": 6,
+       "copy": 5,
+       "a11y": 7,
+       "polish": 2,
+       "trust": 4
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "Android: nearly every amount wraps to two lines and titles/dates ellipsize ('Gasless exchan...'); nowrap amounts and use short dates/time-only under date headers",
+       "Group by date Section headers like Walt history",
+       "Replace 'DE' initials/'TDemo...xxxxx' with type icons or avatars and pad the list bottom to clear the floating Tabbar"
+      ]
+     },
+     "B": {
+      "total": 55,
+      "scores": {
+       "clarity": 11,
+       "walt": 10,
+       "native": 7,
+       "hierarchy": 9,
+       "spacing": 6,
+       "states": 5,
+       "copy": 5,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 3
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "Amounts wrap onto two lines and dates/titles truncate ('Gasless exchan…', '10:1…'); right column needs nowrap + min-width, title column should truncate (clipped text, -10)",
+       "Group rows under date Section headers (Today, Yesterday, December 2) like Walt history; drop the repeated full timestamps",
+       "Exchange rows show only the USDT leg ('−46.5 USDT'); show both legs ('−46.5 USDT → +168 TRX') and use direction icons instead of identical 'DE' avatars"
+      ]
+     }
+    }
+   },
+   "light-android-390": {
+    "score": 57,
+    "judges": {
+     "A": {
+      "total": 59,
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 6,
+       "hierarchy": 9,
+       "spacing": 5,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 4
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "Android: nearly every amount wraps to two lines and titles/dates ellipsize ('Gasless exchan...'); nowrap amounts and use short dates/time-only under date headers",
+       "Group by date Section headers like Walt history",
+       "Replace 'DE' initials/'TDemo...xxxxx' with type icons or avatars and pad the list bottom to clear the floating Tabbar"
+      ]
+     },
+     "B": {
+      "total": 57,
+      "scores": {
+       "clarity": 12,
+       "walt": 10,
+       "native": 7,
+       "hierarchy": 9,
+       "spacing": 6,
+       "states": 5,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 3,
+       "trust": 3
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "Amounts wrap onto two lines and dates/titles truncate ('Gasless exchan…', '10:1…'); right column needs nowrap + min-width, title column should truncate (clipped text, -10)",
+       "Group rows under date Section headers (Today, Yesterday, December 2) like Walt history; drop the repeated full timestamps",
+       "Exchange rows show only the USDT leg ('−46.5 USDT'); show both legs ('−46.5 USDT → +168 TRX') and use direction icons instead of identical 'DE' avatars"
+      ]
+     }
+    }
+   },
+   "light-ios-360": {
+    "score": 60,
+    "judges": {
+     "A": {
+      "total": 61,
+      "scores": {
+       "clarity": 12,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 9,
+       "spacing": 6,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 3,
+       "trust": 4
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "Amounts wrap ('-86.25' / 'USDT') and dates ellipsize ('November 30 at 7:47 ...'): nowrap the amount column and use short dates or date headers",
+       "Group rows under date Section headers like Walt so subtitles can be just times",
+       "Replace 'DE' initials/'TDemo...xxxxx' with type icons or avatars, and pad the list bottom so the last row clears the floating Tabbar"
+      ]
+     },
+     "B": {
+      "total": 60,
+      "scores": {
+       "clarity": 12,
+       "walt": 10,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 7,
+       "states": 5,
+       "copy": 6,
+       "a11y": 6,
+       "polish": 4,
+       "trust": 3
+      },
+      "deductions": 10,
+      "top_fixes": [
+       "Amounts wrap onto two lines and dates/titles truncate ('Gasless exchan…', '10:1…'); right column needs nowrap + min-width, title column should truncate (clipped text, -10)",
+       "Group rows under date Section headers (Today, Yesterday, December 2) like Walt history; drop the repeated full timestamps",
+       "Exchange rows show only the USDT leg ('−46.5 USDT'); show both legs ('−46.5 USDT → +168 TRX') and use direction icons instead of identical 'DE' avatars"
+      ]
+     }
+    }
+   },
+   "light-ios-390": {
+    "score": 73,
+    "judges": {
+     "A": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date Section headers (Today, Yesterday, December 2) like Walt history instead of repeating full dates in every subtitle",
+       "Replace 'DE' initials and 'TDemo...xxxxx' with direction/type icons or contact avatars; 'Gasless exchange' rows should show the pair (USDT -> TRX)",
+       "Add bottom padding so the last row clears the floating Tabbar (rows show through/under it), and fade the chip row edge to signal horizontal scroll"
+      ]
+     },
+     "B": {
+      "total": 73,
+      "scores": {
+       "clarity": 12,
+       "walt": 10,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 5,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 3
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date Section headers (Today, Yesterday, December 2) like Walt history; drop the repeated full timestamps",
+       "Exchange rows show only the USDT leg ('−46.5 USDT'); show both legs ('−46.5 USDT → +168 TRX') and use direction icons instead of identical 'DE' avatars",
+       "Last chip 'Ba…' is cut by the screen edge with no fade; add an edge fade or shorter labels so the filter row reads as scrollable"
+      ]
+     }
+    }
+   }
+  },
+  "r2": {
+   "dark-android-360": {
+    "score": 77,
+    "judges": {
+     "A": {
+      "total": 78,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date headers (Today / Yesterday / Dec 2) as TGUI Section headers, like Walt history. Drop the repeated date from each subtitle",
+       "Exchange rows should show both legs (−46.5 USDT → +167 TRX) with a USDT/TRX AvatarStack. 'Gasless exchange +15 USDT' is confusing. Replace the address-initial avatars with direction icons",
+       "Add bottom padding equal to the tabbar height so the last row isn't hidden behind the floating tabbar. On Android, remove the double highlight (inner pill inside outer pill) on the active tab. Fade the chip row edge instead of hard-clipping 'Ba…'"
+      ]
+     },
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date Section headers (Today, Yesterday, Dec 2…) like Walt's history list. Swap the meaningless initials avatars for direction icons or contact avatars",
+       "Exchange rows show only the USDT leg ('+15 USDT · Exchange' in green is confusing for a swap). Show 'USDT → TRX' with both amounts, and keep green only for real incoming funds, with an icon or sign as well as colour",
+       "The floating Tabbar covers the last list row with no bottom padding or fade-safe inset; add a bottom inset equal to the Tabbar height. On Android the active tab draws a second pill inside the highlight pill (double indicator); keep one."
+      ]
+     }
+    }
+   },
+   "dark-android-390": {
+    "score": 77,
+    "judges": {
+     "A": {
+      "total": 78,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date headers (Today / Yesterday / Dec 2) as TGUI Section headers, like Walt history. Drop the repeated date from each subtitle",
+       "Exchange rows should show both legs (−46.5 USDT → +167 TRX) with a USDT/TRX AvatarStack. 'Gasless exchange +15 USDT' is confusing. Replace the address-initial avatars with direction icons",
+       "Add bottom padding equal to the tabbar height so the last row isn't hidden behind the floating tabbar. On Android, remove the double highlight (inner pill inside outer pill) on the active tab. Fade the chip row edge instead of hard-clipping 'Ba…'"
+      ]
+     },
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date Section headers (Today, Yesterday, Dec 2…) like Walt's history list. Swap the meaningless initials avatars for direction icons or contact avatars",
+       "Exchange rows show only the USDT leg ('+15 USDT · Exchange' in green is confusing for a swap). Show 'USDT → TRX' with both amounts, and keep green only for real incoming funds, with an icon or sign as well as colour",
+       "The floating Tabbar covers the last list row with no bottom padding or fade-safe inset; add a bottom inset equal to the Tabbar height. On Android the active tab draws a second pill inside the highlight pill (double indicator); keep one."
+      ]
+     }
+    }
+   },
+   "dark-ios-360": {
+    "score": 78,
+    "judges": {
+     "A": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date headers (Today / Yesterday / Dec 2) as TGUI Section headers, like Walt history. Drop the repeated date from each subtitle",
+       "Exchange rows should show both legs (−46.5 USDT → +167 TRX) with a USDT/TRX AvatarStack. 'Gasless exchange +15 USDT' is confusing. Replace the address-initial avatars with direction icons",
+       "Add bottom padding equal to the tabbar height so the last row isn't hidden behind the floating tabbar. On Android, remove the double highlight (inner pill inside outer pill) on the active tab. Fade the chip row edge instead of hard-clipping 'Ba…'"
+      ]
+     },
+     "B": {
+      "total": 78,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date Section headers (Today, Yesterday, Dec 2…) like Walt's history list. Swap the meaningless initials avatars for direction icons or contact avatars",
+       "Exchange rows show only the USDT leg ('+15 USDT · Exchange' in green is confusing for a swap). Show 'USDT → TRX' with both amounts, and keep green only for real incoming funds, with an icon or sign as well as colour",
+       "The floating Tabbar covers the last list row with no bottom padding or fade-safe inset; add a bottom inset equal to the Tabbar height. The filter chips (All/Sent/Received/Exchange/Ba…) are cut at the edge with no fade; add an edge fade or scroll hint."
+      ]
+     }
+    }
+   },
+   "dark-ios-390": {
+    "score": 78,
+    "judges": {
+     "A": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date headers (Today / Yesterday / Dec 2) as TGUI Section headers, like Walt history. Drop the repeated date from each subtitle",
+       "Exchange rows should show both legs (−46.5 USDT → +167 TRX) with a USDT/TRX AvatarStack. 'Gasless exchange +15 USDT' is confusing. Replace the address-initial avatars with direction icons",
+       "Add bottom padding equal to the tabbar height so the last row isn't hidden behind the floating tabbar. On Android, remove the double highlight (inner pill inside outer pill) on the active tab. Fade the chip row edge instead of hard-clipping 'Ba…'"
+      ]
+     },
+     "B": {
+      "total": 78,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date Section headers (Today, Yesterday, Dec 2…) like Walt's history list. Swap the meaningless initials avatars for direction icons or contact avatars",
+       "Exchange rows show only the USDT leg ('+15 USDT · Exchange' in green is confusing for a swap). Show 'USDT → TRX' with both amounts, and keep green only for real incoming funds, with an icon or sign as well as colour",
+       "The floating Tabbar covers the last list row with no bottom padding or fade-safe inset; add a bottom inset equal to the Tabbar height. The filter chips (All/Sent/Received/Exchange/Ba…) are cut at the edge with no fade; add an edge fade or scroll hint."
+      ]
+     }
+    }
+   },
+   "light-android-360": {
+    "score": 77,
+    "judges": {
+     "A": {
+      "total": 78,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date headers (Today / Yesterday / Dec 2) as TGUI Section headers, like Walt history. Drop the repeated date from each subtitle",
+       "Exchange rows should show both legs (−46.5 USDT → +167 TRX) with a USDT/TRX AvatarStack. 'Gasless exchange +15 USDT' is confusing. Replace the address-initial avatars with direction icons",
+       "Add bottom padding equal to the tabbar height so the last row isn't hidden behind the floating tabbar. On Android, remove the double highlight (inner pill inside outer pill) on the active tab. Fade the chip row edge instead of hard-clipping 'Ba…'"
+      ]
+     },
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date Section headers (Today, Yesterday, Dec 2…) like Walt's history list. Swap the meaningless initials avatars for direction icons or contact avatars",
+       "Exchange rows show only the USDT leg ('+15 USDT · Exchange' in green is confusing for a swap). Show 'USDT → TRX' with both amounts, and keep green only for real incoming funds, with an icon or sign as well as colour",
+       "The floating Tabbar covers the last list row with no bottom padding or fade-safe inset; add a bottom inset equal to the Tabbar height. On Android the active tab draws a second pill inside the highlight pill (double indicator); keep one."
+      ]
+     }
+    }
+   },
+   "light-android-390": {
+    "score": 77,
+    "judges": {
+     "A": {
+      "total": 78,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date headers (Today / Yesterday / Dec 2) as TGUI Section headers, like Walt history. Drop the repeated date from each subtitle",
+       "Exchange rows should show both legs (−46.5 USDT → +167 TRX) with a USDT/TRX AvatarStack. 'Gasless exchange +15 USDT' is confusing. Replace the address-initial avatars with direction icons",
+       "Add bottom padding equal to the tabbar height so the last row isn't hidden behind the floating tabbar. On Android, remove the double highlight (inner pill inside outer pill) on the active tab. Fade the chip row edge instead of hard-clipping 'Ba…'"
+      ]
+     },
+     "B": {
+      "total": 77,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 4,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date Section headers (Today, Yesterday, Dec 2…) like Walt's history list. Swap the meaningless initials avatars for direction icons or contact avatars",
+       "Exchange rows show only the USDT leg ('+15 USDT · Exchange' in green is confusing for a swap). Show 'USDT → TRX' with both amounts, and keep green only for real incoming funds, with an icon or sign as well as colour",
+       "The floating Tabbar covers the last list row with no bottom padding or fade-safe inset; add a bottom inset equal to the Tabbar height. On Android the active tab draws a second pill inside the highlight pill (double indicator); keep one."
+      ]
+     }
+    }
+   },
+   "light-ios-360": {
+    "score": 78,
+    "judges": {
+     "A": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date headers (Today / Yesterday / Dec 2) as TGUI Section headers, like Walt history. Drop the repeated date from each subtitle",
+       "Exchange rows should show both legs (−46.5 USDT → +167 TRX) with a USDT/TRX AvatarStack. 'Gasless exchange +15 USDT' is confusing. Replace the address-initial avatars with direction icons",
+       "Add bottom padding equal to the tabbar height so the last row isn't hidden behind the floating tabbar. On Android, remove the double highlight (inner pill inside outer pill) on the active tab. Fade the chip row edge instead of hard-clipping 'Ba…'"
+      ]
+     },
+     "B": {
+      "total": 78,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date Section headers (Today, Yesterday, Dec 2…) like Walt's history list. Swap the meaningless initials avatars for direction icons or contact avatars",
+       "Exchange rows show only the USDT leg ('+15 USDT · Exchange' in green is confusing for a swap). Show 'USDT → TRX' with both amounts, and keep green only for real incoming funds, with an icon or sign as well as colour",
+       "The floating Tabbar covers the last list row with no bottom padding or fade-safe inset; add a bottom inset equal to the Tabbar height. The filter chips (All/Sent/Received/Exchange/Ba…) are cut at the edge with no fade; add an edge fade or scroll hint."
+      ]
+     }
+    }
+   },
+   "light-ios-390": {
+    "score": 78,
+    "judges": {
+     "A": {
+      "total": 79,
+      "scores": {
+       "clarity": 13,
+       "walt": 12,
+       "native": 8,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 6,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date headers (Today / Yesterday / Dec 2) as TGUI Section headers, like Walt history. Drop the repeated date from each subtitle",
+       "Exchange rows should show both legs (−46.5 USDT → +167 TRX) with a USDT/TRX AvatarStack. 'Gasless exchange +15 USDT' is confusing. Replace the address-initial avatars with direction icons",
+       "Add bottom padding equal to the tabbar height so the last row isn't hidden behind the floating tabbar. On Android, remove the double highlight (inner pill inside outer pill) on the active tab. Fade the chip row edge instead of hard-clipping 'Ba…'"
+      ]
+     },
+     "B": {
+      "total": 78,
+      "scores": {
+       "clarity": 13,
+       "walt": 11,
+       "native": 7,
+       "hierarchy": 10,
+       "spacing": 8,
+       "states": 7,
+       "copy": 6,
+       "a11y": 7,
+       "polish": 5,
+       "trust": 4
+      },
+      "deductions": 0,
+      "top_fixes": [
+       "Group rows under date Section headers (Today, Yesterday, Dec 2…) like Walt's history list. Swap the meaningless initials avatars for direction icons or contact avatars",
+       "Exchange rows show only the USDT leg ('+15 USDT · Exchange' in green is confusing for a swap). Show 'USDT → TRX' with both amounts, and keep green only for real incoming funds, with an icon or sign as well as colour",
+       "The floating Tabbar covers the last list row with no bottom padding or fade-safe inset; add a bottom inset equal to the Tabbar height. The filter chips (All/Sent/Received/Exchange/Ba…) are cut at the edge with no fade; add an edge fade or scroll hint."
+      ]
+     }
+    }
+   }
+  }
+ }
+}
