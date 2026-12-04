@@ -59,7 +59,7 @@ function BackspaceGlyph() {
   return (
     <svg viewBox="0 0 28 28" aria-hidden className="size-7">
       <path fill="currentColor" d="M9.6 6h13.1A3.3 3.3 0 0 1 26 9.3v9.4a3.3 3.3 0 0 1-3.3 3.3H9.6a2.6 2.6 0 0 1-2-.9l-5-5.6a2.3 2.3 0 0 1 0-3l5-5.6a2.6 2.6 0 0 1 2-.9Z" />
-      <path stroke="var(--ds-plain-bg)" strokeWidth="1.9" strokeLinecap="round" d="m12.6 10.4 7.2 7.2m0-7.2-7.2 7.2" />
+      <path stroke="var(--ds-key)" strokeWidth="1.9" strokeLinecap="round" d="m12.6 10.4 7.2 7.2m0-7.2-7.2 7.2" />
     </svg>
   )
 }
@@ -120,7 +120,8 @@ export function Keypad({
   }, [hardwareKeyboard])
 
   // 'pin': iOS passcode keys (Walt): 76 pt flat circles in a low-contrast fill
-  // of the page, 22 pt apart (row pitch 98 pt). 'pad': flat tiles for amounts.
+  // of the page, 22 pt apart (row pitch 98 pt), the delete key included.
+  // 'pad': flat tiles for amounts.
   const isPin = variant === 'pin'
   const pinKey = 'size-[76px] rounded-full'
 
@@ -135,6 +136,8 @@ export function Keypad({
     ariaLabel: string
     onPress: () => void
     plain?: boolean
+    /** Fill the key even though it is a function key (the pin backspace). */
+    filled?: boolean
   }) => (
     <button
       key={props.id}
@@ -149,7 +152,7 @@ export function Keypad({
         isPin && 'transition-colors duration-[250ms] ease-out active:duration-0',
         'focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40',
         isPin ? cn(pinKey, 'justify-self-center') : 'h-14 rounded-[14px]',
-        props.plain
+        props.plain && !props.filled
           ? 'active:bg-ds-fill'
           : isPin
             ? 'bg-ds-key active:bg-ds-key-pressed'
@@ -210,6 +213,9 @@ export function Keypad({
         ariaLabel: t('keypad.backspace', 'Delete'),
         onPress: onBackspace,
         plain: true,
+        // Pin: the delete key is a filled circle like the digits (Walt), so
+        // the bottom row keeps the column rhythm.
+        filled: isPin,
         content: isPin ? <BackspaceGlyph /> : <Delete className="size-7" strokeWidth={1.75} />,
       })}
     </div>
