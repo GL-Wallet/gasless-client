@@ -52,6 +52,7 @@ export function PasscodeRequired({
   const [errorTick, setErrorTick] = useState(0)
   const [checking, setChecking] = useState(false)
   const [forgotOpen, setForgotOpen] = useState(false)
+  const [wrong, setWrong] = useState(false)
 
   // Checked once per completed code: the callbacks are read from a ref, so a
   // re-render (new onPasscodeSuccess identity) never checks or succeeds twice.
@@ -72,11 +73,13 @@ export function PasscodeRequired({
     else {
       hapticNotify('error')
       setChecking(true)
+      setWrong(true)
       setErrorTick(n => n + 1)
+      // Red dots shake, then clear after 600 ms; the message stays until the next digit.
       const timer = setTimeout(() => {
         setEnteredPasscode(null)
         setChecking(false)
-      }, 420)
+      }, 600)
       return () => clearTimeout(timer)
     }
   }, [enteredPasscode])
@@ -96,9 +99,13 @@ export function PasscodeRequired({
           length={PASSCODE_LENGTH}
           value={enteredPasscode ?? ''}
           errorTick={errorTick}
+          error={wrong ? t('auth.required.wrong', 'Wrong passcode. Try again.') : undefined}
           disabled={checking}
           backspaceLabel={t('send.delete', 'Delete')}
-          onDigit={digit => setEnteredPasscode(prev => ((prev ?? '').length < PASSCODE_LENGTH ? (prev ?? '') + digit : prev))}
+          onDigit={(digit) => {
+            setWrong(false)
+            setEnteredPasscode(prev => ((prev ?? '').length < PASSCODE_LENGTH ? (prev ?? '') + digit : prev))
+          }}
           onBackspace={() => setEnteredPasscode(prev => (prev && prev.length > 1 ? prev.slice(0, -1) : null))}
           footer={isBiometryEnabled
             ? (

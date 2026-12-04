@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { Subheadline, Title } from '@telegram-apps/telegram-ui'
+import { Caption, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { m, useAnimationControls, useReducedMotion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 
@@ -20,7 +20,7 @@ const KEYS = [
 /** Solid delete glyph (iOS lock screen): a filled key shape with the × cut out. */
 function BackspaceGlyph() {
   return (
-    <svg viewBox="0 0 28 22" className="h-[22px] w-7" aria-hidden>
+    <svg viewBox="0 0 28 22" className="h-6 w-[30px]" aria-hidden>
       <path
         fill="currentColor"
         fillRule="evenodd"
@@ -37,8 +37,10 @@ export interface PinPadProps {
   value: string
   onDigit: (digit: string) => void
   onBackspace: () => void
-  /** Increments on a wrong code: the dots shake (4 × 10 pt, 400 ms). */
+  /** Increments on a wrong code: the dots shake (4 × 8 pt, 400 ms). */
   errorTick: number
+  /** Shown in red under the dots after a wrong code (the dots turn red while it is full). */
+  error?: string
   disabled?: boolean
   /** Under the keypad: "Use Face ID" or "Forgot passcode?". */
   footer?: ReactNode
@@ -52,7 +54,7 @@ export interface PinPadProps {
  * delete glyph on a transparent key, and one text action right under it. The
  * whole block sits a little above the centre, like the iOS lock screen.
  */
-export function PinPad({ title, subtitle, length, value, onDigit, onBackspace, errorTick, disabled, footer, backspaceLabel }: PinPadProps) {
+export function PinPad({ title, subtitle, length, value, onDigit, onBackspace, errorTick, error, disabled, footer, backspaceLabel }: PinPadProps) {
   const reduced = useReducedMotion()
   const controls = useAnimationControls()
   const latest = useRef({ onDigit, onBackspace, disabled })
@@ -61,8 +63,8 @@ export function PinPad({ title, subtitle, length, value, onDigit, onBackspace, e
   useEffect(() => {
     if (!errorTick || reduced)
       return
-    // iOS wrong-passcode shake: 4 cycles, ±10 pt, 400 ms.
-    void controls.start({ x: [0, -10, 10, -10, 10, -10, 10, -10, 10, 0], transition: { duration: 0.4, ease: 'easeInOut' } })
+    // iOS wrong-passcode shake: 4 cycles, ±8 pt, 400 ms.
+    void controls.start({ x: [0, -8, 8, -8, 8, -8, 8, -8, 8, 0], transition: { duration: 0.4, ease: 'easeInOut' } })
   }, [controls, errorTick, reduced])
 
   // Hardware keyboard (desktop Telegram, tests).
@@ -91,20 +93,23 @@ export function PinPad({ title, subtitle, length, value, onDigit, onBackspace, e
 
   const key = 'flex size-[78px] select-none flex-col items-center justify-center rounded-full outline-none [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-ds-accent'
 
+  const wrong = !!error && value.length === length
+
   return (
-    // One block (title, dots, keypad, footer), sitting optically ~20 pt above the centre.
+    // Title, dots and keypad centred in the space above the footer; the footer
+    // sits 32 pt above the safe area (Walt ref-41: "Forgot passcode?" low on the screen).
     <div className="flex w-full flex-1 flex-col items-center">
       <div className="min-h-4 flex-1" />
       <header className="flex flex-col items-center gap-1 px-6 text-center">
-        <Title level="2" weight="2" Component="h1" className="text-ds-text">{title}</Title>
-        {subtitle && <Subheadline level="1" className="tabular max-w-80 text-ds-text-secondary">{subtitle}</Subheadline>}
+        <Title level="2" weight="2" Component="h1" className="!text-title2 text-ds-text">{title}</Title>
+        {subtitle && <Subheadline level="2" className="tabular max-w-80 text-ds-text-secondary">{subtitle}</Subheadline>}
       </header>
 
       <m.div
         animate={controls}
         role="img"
         aria-label={`${value.length} / ${length}`}
-        className="mt-6 flex items-center gap-[22px]"
+        className="mt-5 flex items-center gap-[15px]"
       >
         {Array.from({ length }, (_, i) => {
           const filled = i < value.length
@@ -116,14 +121,20 @@ export function PinPad({ title, subtitle, length, value, onDigit, onBackspace, e
               transition={{ duration: 0.12, ease: 'easeOut' }}
               className={cn(
                 'size-[13px] rounded-full border-[1.5px] border-solid transition-colors duration-100',
-                filled ? 'border-ds-text bg-ds-text' : 'border-ds-text-tertiary bg-transparent',
+                wrong
+                  ? 'border-ds-danger bg-ds-danger'
+                  : filled ? 'border-ds-text bg-ds-text' : 'border-ds-text-secondary bg-transparent',
               )}
             />
           )
         })}
       </m.div>
+      {/* Reserved line 16 pt under the dots: the wrong-code message, so nothing moves. */}
+      <div className="mt-3 flex h-5 items-center" role="alert" aria-live="assertive">
+        {error && <Caption level="1" className="text-ds-danger">{error}</Caption>}
+      </div>
 
-      <div className="h-14 shrink-0" />
+      <div className="h-9 shrink-0" />
 
       <div role="group" aria-label={title} className="grid grid-cols-[repeat(3,78px)] gap-x-6 gap-y-4">
         {KEYS.map(([digit, letters]) => (
@@ -152,11 +163,12 @@ export function PinPad({ title, subtitle, length, value, onDigit, onBackspace, e
           <span className="tabular text-pin-digit text-ds-text">0</span>
           <span aria-hidden className="h-3" />
         </button>
+        {/* Delete on the same round key surface as the digits (Walt ref-41). */}
         <button
           type="button"
           disabled={disabled || !value.length}
           aria-label={backspaceLabel}
-          className={cn(key, 'text-ds-text transition-opacity active:opacity-50 disabled:opacity-0')}
+          className={cn(key, 'bg-ds-pin-key text-ds-text transition-colors duration-75 active:bg-ds-pin-key-pressed')}
           onClick={() => {
             hapticImpact('light')
             onBackspace()
@@ -166,8 +178,8 @@ export function PinPad({ title, subtitle, length, value, onDigit, onBackspace, e
         </button>
       </div>
 
-      <div className="mt-6 flex min-h-11 items-center">{footer}</div>
-      <div className="min-h-4 flex-[1.35]" />
+      <div className="min-h-4 flex-1" />
+      <div className="flex min-h-11 items-center pb-5">{footer}</div>
     </div>
   )
 }
