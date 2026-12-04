@@ -47,6 +47,11 @@ test('payroll: CSV upload with a bad line, fix, review, send, retry failed, expo
   await clickMain(page, /Send 245\.5/, () => expect(page.getByTestId('batch-sign-sheet')).toBeVisible({ timeout: 1000 }))
   await page.locator('[data-testid=sheet-actions] [data-bottom-action=main]').click()
   await expect(page.getByTestId('batch-sent')).toBeVisible({ timeout: 20_000 })
+  // "Save as payroll list" is the standard pill (it once stretched into a big circle).
+  const save = await page.getByTestId('batch-done-save').locator('button').boundingBox()
+  expect(save!.height).toBeLessThan(64)
+  expect(save!.width).toBeGreaterThan(save!.height * 3)
+  await page.screenshot({ path: 'test-results/batch-sent.png' })
 
   // A partly sent batch: retry only the failed row, then export the report.
   await go(page, '/batch/mock-batch-2')
