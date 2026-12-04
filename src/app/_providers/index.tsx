@@ -24,9 +24,9 @@ const motionFeatures = supportsViewTransitions()
 export function Providers(props: PropsWithChildren) {
   return (
     <ThemeProvider>
-      {/* Motion (spec 005): honour the OS reduced-motion setting everywhere;
+      {/* Motion (spec 005): always on, the OS reduce-motion setting is ignored (KEEP-LIST M11);
           `m` components load only the DOM animation features. */}
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion="never">
         <LazyMotion features={motionFeatures}>
           <TelegramUIRoot>
             <QueryClientProvider client={queryClient}>

@@ -29,7 +29,7 @@ const HERO = new Set<Moment>(['welcome', 'addToHome', 'walletReady'])
 export function VisualShowcasePage() {
   return (
     <ThemeProvider>
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion="never">
         <LazyMotion features={domAnimation}>
           <Gallery />
         </LazyMotion>

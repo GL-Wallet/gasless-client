@@ -1,5 +1,5 @@
 import { FLAGS } from '@/shared/config/flags'
-import { SPRING } from '@/shared/lib/motion'
+import { prefersReducedMotion, SPRING } from '@/shared/lib/motion'
 import { hapticImpact, hapticNotify } from '@/shared/lib/telegram'
 import { Button, Headline, IconButton, Subheadline } from '@telegram-apps/telegram-ui'
 import { X } from 'lucide-react'
@@ -39,7 +39,7 @@ export function IncomingRequestBanner() {
     hapticImpact('light')
     // Shared-element morph from the banner card into the sheet card (social.css).
     const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
-    if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && card.current) {
+    if (doc.startViewTransition && !prefersReducedMotion() && card.current) {
       // Only one element may carry the name per snapshot: the banner before, the sheet card after.
       const el = card.current
       el.style.setProperty('view-transition-name', 'pay-request')

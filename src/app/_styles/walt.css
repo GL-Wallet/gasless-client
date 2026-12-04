@@ -203,7 +203,6 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
   50% { -webkit-mask-position: 6px -4px, -5px 6px; mask-position: 6px -4px, -5px 6px; }
   100% { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; }
 }
-@media (prefers-reduced-motion: reduce) { .walt-spoiler::before { animation: none; } }
 
 /* Compact key / value rows (KeyValueCell): 40 pt, hint label 15, value 17 tabular. */
 .tgui-b8dfba0b5c3d054c.walt-cell--compact { min-height: 40px; --tgui--cell--middle--padding: 8px 0; }
@@ -390,7 +389,6 @@ html:not(.dark) .walt-ghost { background: #e5e5ea; }
 }
 html:not(.dark) .walt-shimmer .walt-ghost::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent); }
 @keyframes walt-sweep { to { transform: translateX(100%); } }
-@media (prefers-reduced-motion: reduce) { .walt-shimmer .walt-ghost::after { animation: none; display: none; } }
 /* Empty state: ghost rows faintly behind the sticker (ref-35). */
 .walt-empty-ghosts { opacity: 0.8; }
 html:not(.dark) .walt-empty-ghosts { opacity: 0.3; }

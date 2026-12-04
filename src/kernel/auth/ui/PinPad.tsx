@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
+import { useReducedMotion } from '@/shared/lib/motion'
 import { Keypad, PinDots } from '@/shared/ui/keypad'
 import { Caption, Subheadline, Title } from '@telegram-apps/telegram-ui'
-import { m, useAnimationControls, useReducedMotion } from 'motion/react'
+import { m, useAnimationControls } from 'motion/react'
 import { useEffect } from 'react'
 
 export interface PinPadProps {

@@ -35,9 +35,6 @@ html:not(.dark) .hl-shimmer::after { background-image: linear-gradient(100deg, t
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .hl-glass-thin { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
 
 /* --- Cards: radius 20 (spec B --r-lg) --- */
 .hl-card {
@@ -150,8 +147,4 @@ html:not(.dark) .hl-shimmer::after { background-image: linear-gradient(100deg, t
 }
 @keyframes hl-pulse { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.2); opacity: 0; } }
 
-@media (prefers-reduced-motion: reduce) {
-  .hl-shimmer::after, .hl-pending-dot::after { animation: none; display: none; }
-  .hl-dot { transition: none; }
-}
 .hl-focus-on-color:focus-visible { box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9); border-radius: inherit; }

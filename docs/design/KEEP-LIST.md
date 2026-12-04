@@ -17,7 +17,7 @@ Rule: a rebuild or merge may restyle a screen, but it must KEEP every item below
 | M8 | Seed: blurred until "Tap to reveal" (Spoiler), never in the DOM before reveal | onboarding | unit plus e2e |
 | M9 | Haptics: impact on keypad taps and primary buttons, notification on success/error | tma wrappers | unit |
 | M10 | Stickers play once, rest, replay; still frame under reduced motion | proto/visual | unit |
-| M11 | Reduced-motion respected everywhere (`prefersReducedMotion()`) | motion.ts | e2e with reducedMotion: 'reduce' |
+| M11 | Owner decision 2026-12-04: animations always on; the OS reduce-motion setting is ignored (also reduce-transparency / more-contrast: the glass stays glass). `prefersReducedMotion()` / `useReducedMotion()` (shared/lib/motion.ts) return false, MotionConfig reducedMotion="never". Glass falls back to solid (still rounded) only without backdrop-filter or on Telegram Android performance class LOW (`html[data-perf]`) | motion.ts, glass.css, index.html (data-perf) | e2e keep/motion M11 (reducedMotion: 'reduce' + reduced transparency emulated: glass and motion on) |
 
 ## UX and logic
 | # | Solution | Guard |

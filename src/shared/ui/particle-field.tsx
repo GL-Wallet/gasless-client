@@ -1,13 +1,12 @@
+import { prefersReducedMotion } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
 import { useEffect, useRef } from 'react'
-
-const REDUCED = '(prefers-reduced-motion: reduce)'
 
 /**
  * Telegram's spoiler: a field of tiny drifting dots that twinkle (the
  * hidden-text effect in chats), drawn on a canvas that fills its parent.
  * Dots take the current text colour. Pauses off screen and when the app is
- * hidden; a still field under reduced motion. Decorative (aria-hidden).
+ * hidden. Decorative (aria-hidden).
  */
 export function ParticleField({ density = 1, className }: { density?: number, className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -18,7 +17,7 @@ export function ParticleField({ density = 1, className }: { density?: number, cl
     if (!canvas || !ctx)
       return
     const dpr = Math.min(window.devicePixelRatio || 1, 3)
-    const reduced = window.matchMedia(REDUCED).matches
+    const reduced = prefersReducedMotion()
     let w = 0
     let h = 0
     let raf = 0

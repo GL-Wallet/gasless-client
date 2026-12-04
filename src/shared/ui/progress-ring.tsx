@@ -1,5 +1,6 @@
+import { useReducedMotion } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
-import { animate, useReducedMotion } from 'motion/react'
+import { animate } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
 /**

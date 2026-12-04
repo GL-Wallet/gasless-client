@@ -1,7 +1,8 @@
 import type { LucideIcon } from 'lucide-react'
+import { useReducedMotion } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
 import { Calendar, Camera, Cloud, Compass, Gamepad2, Heart, Image, Map, MessageCircle, Music, NotebookPen, Phone, Settings, ShoppingBag, Timer } from 'lucide-react'
-import { m, useReducedMotion } from 'motion/react'
+import { m } from 'motion/react'
 
 /**
  * Generic app icons of the stylised home screen: a white system glyph on a

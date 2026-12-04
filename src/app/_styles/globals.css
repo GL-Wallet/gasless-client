@@ -91,7 +91,7 @@ body:has([vaul-drawer]) [data-tabbar] {
    html[data-nav] / [data-nav-style] are set by navigateForward/navigateBack in
    shared/lib/motion.ts. Default: a 160 ms crossfade. Slide: only Home to asset
    detail and back (260 ms), where the coin icon morphs (view-transition-name). */
-@media (prefers-reduced-motion: no-preference) {
+@media all { /* motion always on (owner 2026-12-04, KEEP-LIST M11) */
   ::view-transition-group(*) {
     animation-duration: 260ms;
     animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
@@ -121,13 +121,6 @@ body:has([vaul-drawer]) [data-tabbar] {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-}
 
 @keyframes vt-fade-out {
   to { opacity: 0; }
@@ -245,7 +238,7 @@ html:not(.dark) .ds-aa {
 }
 
 /* Welcome scene idle motion (WelcomeHero): a slow float and sparkle twinkle. */
-@media (prefers-reduced-motion: no-preference) {
+@media all { /* motion always on (owner 2026-12-04, KEEP-LIST M11) */
   .gl-float {
     animation: gl-float 5s ease-in-out infinite alternate;
     will-change: transform;

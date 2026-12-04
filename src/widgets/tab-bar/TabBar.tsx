@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { ROUTES } from '@/shared/constants/routes'
+import { prefersReducedMotion } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticSelection, useBottomButtonsVisible } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
@@ -72,7 +73,7 @@ export function TabBar() {
   const onSelect = (path: string) => {
     const el = scroller()
     if (path === pathname) {
-      el?.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      el?.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
       return
     }
     scrollByTab.set(pathname, el?.scrollTop ?? 0)

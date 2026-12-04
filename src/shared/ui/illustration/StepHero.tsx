@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
+import { useReducedMotion } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Subheadline, Title } from '@telegram-apps/telegram-ui'
-import { m, useReducedMotion } from 'motion/react'
+import { m } from 'motion/react'
 
 /** Page-in: the art settles from 0.9 on a ~300 ms spring, the text fades in 60 ms behind it. */
 const ART_IN = { type: 'spring', stiffness: 380, damping: 26, mass: 0.8 } as const

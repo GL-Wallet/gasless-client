@@ -9,7 +9,6 @@ import { enterPin, openScenario } from '../helpers'
 const USDT_ROW = /^Dollars, 1,250\.75 USDT/
 
 test.describe('M1: coin morph Home → asset page', () => {
-  // The morph is off under reduced motion (M11), so these run with motion on.
   test.use({ contextOptions: { reducedMotion: 'no-preference' } })
 
   test('same transition name on both ends, navigation through startViewTransition or the layoutId fallback', async ({ page }) => {

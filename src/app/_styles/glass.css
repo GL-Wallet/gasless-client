@@ -69,20 +69,18 @@ html[data-perf="average"] { --glass-blur: 16px; }
   box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.28);
 }
 
-/* Fallbacks: no backdrop-filter, reduced transparency / more contrast, low-end Android. */
+/* Fallbacks (owner 2026-12-04: the OS reduce-transparency / contrast settings are
+   NOT honoured, KEEP-LIST M11). Only two remain, both solid but keeping the shape
+   (radius comes from the element) and the soft hairline rim, never a 1 px ring:
+   - browsers without backdrop-filter;
+   - Telegram Android performance class LOW (html[data-perf="low"], set in
+     index.html, from the Telegram Android UA): no blur, to avoid jank. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .glass--thin { background: var(--glass-solid); }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass, .glass--thin {
-    background: var(--glass-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--tgui--text_color, var(--ds-text)) 20%, transparent);
-  }
+  .glass, .glass--thin, .hl-glass-thin { background: var(--glass-solid); }
 }
 html[data-perf="low"] .glass,
-html[data-perf="low"] .glass--thin {
+html[data-perf="low"] .glass--thin,
+html[data-perf="low"] .hl-glass-thin {
   background: var(--glass-solid);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -111,16 +109,18 @@ html[data-perf="low"] .glass--thin {
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   box-shadow: var(--glass-rim), var(--glass-shadow) !important;
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .ds-toast { background: var(--glass-solid) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .ds-toast { background: var(--glass-solid) !important; }
 }
+html[data-perf="low"] .ds-toast { background: var(--glass-solid) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* ---- Tab bar (floating glass capsule) ---- */
 /* Concentric: capsule 30 - gap 4 = 26. Active: accent 14% tint; idle: text at 70%
    (hint colour is not allowed on glass below 15 pt). */
+/* The capsule's own radius is set here, not only by the `rounded-pill` utility: a
+   Tailwind dev server started before the token existed generated no such class
+   and left the bar square. 60 tall, radius 30. */
+[data-tabbar] [role="list"] { border-radius: 30px; }
 [data-tabbar] [role="listitem"] > * { border-radius: 26px !important; }
 .ds-tab-active { background: color-mix(in srgb, var(--tgui--link_color, var(--ds-accent)) 14%, transparent) !important; }
 .ds-tab-idle { color: var(--glass-text-muted) !important; }
@@ -204,10 +204,6 @@ html.dark .ds-floating-sheet { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1), v
 }
 [data-ambient] { transition: filter 0.5s ease; }
 html:has(.ds-floating-sheet[data-state="open"]) [data-ambient] { filter: hue-rotate(34deg) saturate(1.1); }
-@media (prefers-reduced-motion: reduce) {
-  .ds-floating-sheet { transition-duration: 0.2s !important; transition-timing-function: ease-out !important; }
-  [data-ambient] { transition: none; }
-}
 
 /* ---- Welcome mesh (H) ---- */
 :root {
@@ -231,7 +227,7 @@ html:has(.ds-floating-sheet[data-state="open"]) [data-ambient] { filter: hue-rot
     radial-gradient(150% 92% at 50% 100%, var(--gl-mesh-blue) 0 48%, var(--gl-mesh-mid) 60%, var(--gl-mesh-cyan) 70%, var(--gl-mesh-top) 84%);
   will-change: transform;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media all { /* motion always on (owner 2026-12-04, KEEP-LIST M11) */
   .gl-mesh__layer { animation: gl-mesh-drift 26s ease-in-out infinite alternate; }
 }
 @keyframes gl-mesh-drift {

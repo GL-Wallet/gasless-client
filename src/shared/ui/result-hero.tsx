@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
+import { useReducedMotion } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Caption, LargeTitle, Spinner, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { Check, X } from 'lucide-react'
-import { AnimatePresence, m, useReducedMotion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 
 export type ResultTone = 'pending' | 'success' | 'warning' | 'danger'
 
