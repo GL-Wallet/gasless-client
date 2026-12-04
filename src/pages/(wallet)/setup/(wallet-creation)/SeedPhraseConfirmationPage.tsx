@@ -6,13 +6,16 @@ import {
 } from '@/features/wallet-setup'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
-import { navigateBack } from '@/shared/lib/motion'
+import { navigateBack, withPageTransition } from '@/shared/lib/motion'
 import { StepHero } from '@/shared/ui/illustration'
 import { Button } from '@telegram-apps/telegram-ui'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearch } from 'wouter'
 import { navigate } from 'wouter/use-browser-location'
+
+/** How long the "Phrase backed up" moment stays before the checklist. */
+const DONE_HOLD_MS = 900
 
 /**
  * Word check (spec 012). Job: "prove to myself the note is right" before the
@@ -41,19 +44,24 @@ export function SeedPhraseConfirmationPage() {
     if (wallet)
       markBackupDone(wallet.address)
     track('seed_backup_confirmed')
-    navigate(
-      fromHome
-        ? ROUTES.HOME
-        : `${ROUTES.WALLET_CREATION_SUCCESS}?source=post_create`,
-    )
+    withPageTransition(() => navigate(fromHome ? ROUTES.HOME : ROUTES.SETUP_CHECKLIST))
   }
 
+  // All words right: hold the success for a beat, then move on by itself
+  // (Walt never parks the user on a lone "done" screen). The backup counts as
+  // done only here, after the check, exactly as with the button.
+  useEffect(() => {
+    if (!done)
+      return
+    const timer = setTimeout(handleConfirmed, DONE_HOLD_MS)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done])
+
   return (
-    <div className="flex flex-1 flex-col gap-5">
+    <div className="flex flex-1 flex-col gap-6">
       <StepHero
-        compact={!done}
         center={done}
-        className={done ? undefined : '!pt-2'}
         art={done ? 'seed-done' : 'seed-check'}
         playKey={done ? 1 : 0}
         title={done ? t('onboarding.seed.doneTitle', 'Phrase backed up') : t('wallet.setup.confirmSeedPhrase.heading')}
@@ -65,7 +73,7 @@ export function SeedPhraseConfirmationPage() {
       )}
 
       {!done && (
-        <Button mode="plain" size="l" stretched className="!flex-none" onClick={() => navigateBack()}>
+        <Button mode="plain" size="l" stretched className="gl-pill mt-auto" onClick={() => navigateBack()}>
           {t('onboarding.seed.showAgain', 'Show the words again')}
         </Button>
       )}
