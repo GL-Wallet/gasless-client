@@ -1,6 +1,7 @@
 import type { SendTransfer } from '@/features/wallet-actions/transfer'
 import type { KeypadKey } from '@/shared/ui/keypad'
 import { applyKey, decimalSeparator, formatAmountInput } from '@/features/wallet-actions/transfer'
+import { useStableCallback } from '@/shared/hooks/useStableCallback'
 import { navigateBack, useReducedMotion } from '@/shared/lib/motion'
 import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
@@ -10,8 +11,8 @@ import { formatUsd } from '@/widgets/wallet-home'
 import NumberFlow from '@number-flow/react'
 import { Button, Caption, Cell, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { CirclePlus } from 'lucide-react'
-import { AnimatePresence, m } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { animate, AnimatePresence, m, useMotionValue } from 'motion/react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FeeLine } from './FeeRow'
 import { amountIssueMessage } from './issues'
@@ -122,6 +123,28 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
   const fontPx = heroFontPx(display.length + Math.ceil(s.token.length * 0.6))
   const chars = Array.from(display)
 
+  // The amount shrinks as it grows (perf): the font size steps at once and a transform
+  // scale springs from the old size to the new one (same spring as before), so typing
+  // no longer re-lays out the text on every frame of the spring.
+  const fontScale = useMotionValue(1)
+  const prevFont = useRef(fontPx)
+  const outputRef = useRef<HTMLOutputElement>(null)
+  useLayoutEffect(() => {
+    const from = prevFont.current / fontPx * fontScale.get()
+    prevFont.current = fontPx
+    if (from === 1 || reduced) {
+      fontScale.set(1)
+      return
+    }
+    fontScale.set(from)
+    // Motion writes the scale on its next frame; the first paint must not show the new
+    // size at the old scale.
+    if (outputRef.current)
+      outputRef.current.style.transform = `scale(${from})`
+    const controls = animate(fontScale, 1, SHRINK_SPRING)
+    return () => controls.stop()
+  }, [fontPx, fontScale, reduced])
+
   // The moment it goes over the balance: shake the number (6 pt, 3 cycles, 300 ms)
   // and play the error haptic once (the keypad already played the tap).
   const prevWrong = useRef(false)
@@ -139,6 +162,12 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
     hapticSelection()
     rollFrom(s.setMax)
   }
+  // Stable handlers (perf): the memoised keypad and chips skip re-rendering per keystroke.
+  const stableOnKey = useStableCallback(onKey)
+  const stablePick = useStableCallback((v: number) => rollFrom(() => s.setAmount(String(v))))
+  const stableMax = useStableCallback(tapMax)
+  const stableEnter = useStableCallback(() => cta?.enabled && !cta.loading && cta.onClick())
+  const stableEscape = useStableCallback(() => navigateBack())
 
   return (
     <div data-keypad-screen className="flex min-h-0 flex-1 flex-col">
@@ -153,11 +182,10 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
           className="flex max-w-full justify-center px-2"
         >
           <m.output
+            ref={outputRef}
             aria-live="polite"
             aria-label={t('send.amountLabel', { defaultValue: 'Amount: {{amount}} {{token}}', amount: display, token: s.token })}
-            initial={false}
-            animate={{ fontSize: `${fontPx}px` }}
-            transition={reduced ? { duration: 0 } : SHRINK_SPRING}
+            style={{ fontSize: `${fontPx}px`, scale: fontScale }}
             // SF bold, tabular digits, one line; the ticker at 0.6x in the hint colour, 6 pt away.
             className={cn(
               'tabular flex min-w-0 items-baseline whitespace-nowrap font-bold leading-[1.15] tracking-[-0.02em] transition-colors duration-150',
@@ -299,8 +327,8 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
             locale={lng}
             label={t('send.quickAmounts', 'Quick amounts')}
             maxLabel={t('send.max', 'Max')}
-            onPick={v => rollFrom(() => s.setAmount(String(v)))}
-            onMax={tapMax}
+            onPick={stablePick}
+            onMax={stableMax}
           />
           <Button
             data-send-cta
@@ -327,11 +355,11 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
         transition={reduced ? { duration: 0 } : { duration: 0.15, ease: [0.32, 0.72, 0, 1] }}
       >
         <Keypad
-          onKey={onKey}
+          onKey={stableOnKey}
           decimal={decimalSeparator(lng)}
           captureKeyboard={!keypadAway}
-          onEnter={() => cta?.enabled && !cta.loading && cta.onClick()}
-          onEscape={() => navigateBack()}
+          onEnter={stableEnter}
+          onEscape={stableEscape}
           label={t('send.keypad', 'Amount keypad')}
           backspaceLabel={t('send.delete', 'Delete')}
           // The home indicator inset of the iOS keyboard (34 pt), or the real safe area when larger.

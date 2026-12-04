@@ -24,7 +24,7 @@ import NumberFlow from '@number-flow/react'
 import { Avatar, Button, ButtonCell, Caption, Cell, Placeholder, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Copy, ExternalLink, Repeat, Share } from 'lucide-react'
 import { m } from 'motion/react'
-import { Fragment, useState } from 'react'
+import { Fragment, memo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { classifyTx, formatUsd, formatWalletDate, moneyDigits, TOKENS, useUsdPrices } from '../model'
@@ -140,7 +140,11 @@ export function TxAvatar({ tx, address, exchangeAddress, size = 40, badge = true
 /** Rows younger than this ask the chain for their status (Pending / Failed pill); older rows are final. */
 const LIVE_ROW_MS = 15 * 60_000
 
-export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly, live }: { tx: TransactionItem, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void, timeOnly?: boolean, live?: boolean }) {
+// Memoised (perf): a page re-render (sticky bar, next page loaded) no longer re-renders
+// every row; a row updates when its own tx, prices, contacts or the hide toggle change.
+export const HistoryRow = memo(HistoryRowImpl)
+
+function HistoryRowImpl({ tx, address, exchangeAddress, onOpen, timeOnly, live }: { tx: TransactionItem, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void, timeOnly?: boolean, live?: boolean }) {
   const { t, i18n } = useTranslation()
   const fresh = !!live && Date.now() - tx.timestamp < LIVE_ROW_MS
   const receipt = useTransactionReceipt(tx.txid, { enabled: fresh, pollUntil: tx.timestamp + LIVE_ROW_MS })
