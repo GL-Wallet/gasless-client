@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { TextFieldProps } from './TextField'
+import { mergeRefs, useDesktopAutoFocus } from '@/shared/lib/desktop-focus'
 import { useReducedMotion } from '@/shared/lib/motion'
 import { hapticNotify } from '@/shared/lib/telegram'
 import { CircleX, ScanLine } from 'lucide-react'
@@ -26,6 +27,8 @@ export interface AddressFieldProps extends Omit<TextFieldProps, 'actions' | 'err
   hint?: ReactNode
   /** id of the reserved status line (aria-describedby). */
   statusId?: string
+  /** Focus on open on desktop platforms (never on mobile: no OS keyboard jump). */
+  desktopAutoFocus?: boolean
 }
 
 /**
@@ -45,9 +48,11 @@ export const AddressField = forwardRef<HTMLInputElement, AddressFieldProps>(({
   statusId,
   className,
   fieldClassName,
+  desktopAutoFocus = false,
   ...props
 }, ref) => {
   const { t } = useTranslation()
+  const focusRef = useDesktopAutoFocus<HTMLInputElement>(desktopAutoFocus)
   const reduced = useReducedMotion()
   // Shake once (4 pt, 2 cycles) with the error haptic when an error appears.
   const [shakeTick, setShakeTick] = useState(0)
@@ -70,7 +75,7 @@ export const AddressField = forwardRef<HTMLInputElement, AddressFieldProps>(({
           transition={{ duration: 0.25, ease: 'easeInOut' }}
         >
           <TextField
-            ref={ref}
+            ref={mergeRefs(ref, focusRef)}
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"

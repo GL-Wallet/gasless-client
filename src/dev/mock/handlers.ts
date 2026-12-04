@@ -210,10 +210,13 @@ export function createHandlers(scenario: Scenario) {
 
     // Social (payment requests, receipts, @username directory, invites).
     http.post('*/api/social/requests', async ({ request }) => {
-      const body = await request.json() as { amount: number, address: string, note?: string }
-      return HttpResponse.json({ id: 'MockReq001', amount: body.amount, address: body.address, note: body.note ?? null, link: 'https://t.me/gasless_bot/app?startapp=pay_MockReq001', preparedMessageId: null, expiresAt: new Date(Date.now() + 7 * 864e5).toISOString() }, { status: 201 })
+      const body = await request.json() as { amount?: number, address: string, note?: string }
+      // No amount: an open request (the payer chooses); its own id so GET answers with amount null.
+      const id = body.amount === undefined ? 'MockOpen01' : 'MockReq001'
+      return HttpResponse.json({ id, amount: body.amount ?? null, address: body.address, note: body.note ?? null, link: `https://t.me/gasless_bot/app?startapp=pay_${id}`, preparedMessageId: null, expiresAt: new Date(Date.now() + 7 * 864e5).toISOString() }, { status: 201 })
     }),
-    http.get('*/api/social/requests/:id', ({ params }) => HttpResponse.json({ id: params.id, amount: 25, address: contacts[0], note: 'Dinner on Friday', requesterName: 'Alex Morgan', expired: params.id === 'MockExpired', createdAt: new Date(Date.now() - 3600e3).toISOString(), expiresAt: new Date(Date.now() + 6 * 864e5).toISOString() })),
+    // Backend contract: an expired request hides address, note and requester; requesterName is an @username or null.
+    http.get('*/api/social/requests/:id', ({ params }) => HttpResponse.json({ id: params.id, amount: params.id === 'MockOpen01' ? null : 25, ...(params.id === 'MockExpir1' ? { address: null, note: null, requesterName: null } : { address: contacts[0], note: 'Dinner on Friday', requesterName: '@alexmorgan' }), expired: params.id === 'MockExpir1', createdAt: new Date(Date.now() - 3600e3).toISOString(), expiresAt: new Date(Date.now() + 6 * 864e5).toISOString() })),
     http.post('*/api/social/receipts', async ({ request }) => {
       const body = await request.json() as { txid: string }
       return HttpResponse.json({ preparedMessageId: null, text: 'Paid 25 USDT', tronscanUrl: `https://tronscan.org/#/transaction/${body.txid}`, amount: 25, from: wallet, to: contacts[0] }, { status: 201 })

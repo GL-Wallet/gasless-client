@@ -113,7 +113,7 @@ function isSlidePath(path: string) {
  * shared element (`view-transition-name`). Falls back to an instant route
  * change where the API is missing (older iOS/Android WebViews) or motion is reduced.
  */
-export function navigateForward(to: string, options?: { state?: unknown }) {
+export function navigateForward(to: string, options?: { state?: unknown, replace?: boolean }) {
   withViewTransition('forward', () => {
     // The View Transitions API snapshots the DOM when this callback returns, so the
     // route must be committed synchronously.

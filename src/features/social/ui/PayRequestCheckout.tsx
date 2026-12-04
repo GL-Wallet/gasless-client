@@ -1,5 +1,6 @@
 import type { PaymentRequest } from '../model/api'
 import type { PayFlow } from '../model/pay-request-flow'
+import type { PricedRequest } from '../model/usePayRequest'
 import { getTronscanLink } from '@/entities/transaction'
 import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { SigningSheet } from '@/features/wallet-actions'
@@ -30,7 +31,7 @@ import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { TronWeb } from 'tronweb'
 import { navigate } from 'wouter/use-browser-location'
-import { amountNumberToUnits, numberToUnits } from '../model/amount'
+import { amountNumberToUnits, amountTextToUnits, numberToUnits, unitsToApiAmount, USDT_UNIT } from '../model/amount'
 import { socialApi } from '../model/api'
 import { shortAddress } from '../model/format'
 import { useIncomingRequestStore } from '../model/incoming-request'
@@ -41,6 +42,7 @@ import { useSocialSheetStore } from '../model/sheet'
 import { useChainStatus } from '../model/useChainStatus'
 import { isPaying, payRequest, payRequestSteps, usePayRequestSheet } from '../model/usePayRequest'
 import { Amount } from './kit/Amount'
+import { AmountPad } from './kit/AmountPad'
 import { PersonAvatar } from './kit/PersonAvatar'
 import { ResultSticker } from './kit/ResultSticker'
 import { Steps } from './kit/Steps'
@@ -73,6 +75,7 @@ export function PaySheet() {
   const sheetId = useIncomingRequestStore(s => s.sheetId)
   const closeSheet = useIncomingRequestStore(s => s.closeSheet)
   const flow = usePayFlowStore(s => (sheetId ? s.flows[sheetId] : undefined))
+  const choose = usePayFlowStore(s => s.choose)
   const receipt = useIncomingRequestStore(s => s.receipt)
   if (!FLAGS.paymentRequests)
     return null
@@ -81,7 +84,14 @@ export function PaySheet() {
       className="!bg-ds-bg"
       open={!!sheetId}
       // While the payment is being signed the sheet stays: closing it would hide the outcome.
-      onOpenChange={open => !open && flow?.phase !== 'paying' && closeSheet()}
+      onOpenChange={(open) => {
+        if (open || flow?.phase === 'paying')
+          return
+        // Closed without paying: an open request asks for the amount again next time.
+        if (sheetId)
+          choose(sheetId, null)
+        closeSheet()
+      }}
       title={receipt ? t('social.receipt.title', 'Receipt') : flow?.phase === 'sent' ? t('social.pay.sheetTitleSent', 'Payment') : t('social.pay.sheetTitle', 'Payment request')}
     >
       {sheetId && <PayRequestCheckout id={sheetId} inSheet onDone={closeSheet} />}
@@ -101,7 +111,17 @@ export function PayRequestCheckout({ id, inSheet = false, onDone }: { id: string
   const { t } = useTranslation()
   const fromBanner = useIncomingRequestStore(s => (s.request?.id === id ? s.request : null))
   const flow = usePayFlowStore(s => s.flows[id]) ?? { phase: 'idle' }
-  const done = onDone ?? (() => navigate(ROUTES.HOME))
+  const chosen = usePayFlowStore(s => s.chosen[id] as number | undefined)
+  const choose = usePayFlowStore(s => s.choose)
+  // Leaving the checkout forgets an open request's typed amount (reopening asks again).
+  const done = () => {
+    if (flow.phase !== 'paying')
+      choose(id, null)
+    if (onDone)
+      onDone()
+    else
+      navigate(ROUTES.HOME)
+  }
 
   const query = useQuery({
     queryKey: ['social-request', id],
@@ -127,10 +147,29 @@ export function PayRequestCheckout({ id, inSheet = false, onDone }: { id: string
     content = <CheckoutSkeleton />
   }
   else if (flow.phase === 'sent') {
-    content = <PaidRequest request={query.data} flow={flow} onDone={done} />
+    content = <PaidRequest request={{ ...query.data, amount: flow.amount ?? query.data.amount ?? 0 }} flow={flow} onDone={done} />
+  }
+  else if (query.data.address === null) {
+    // Expired: the server no longer says who asked or where to pay.
+    content = <ExpiredRequest onDone={done} />
+  }
+  // Already paid (or maybe paid) on this device: straight to the blocked checkout, no keypad first.
+  else if (query.data.amount === null && chosen === undefined && !findPaidRequest(id)) {
+    // An open request: the payer says how much first, then the usual checkout.
+    content = <OpenAmount request={{ ...query.data, address: query.data.address }} onContinue={amount => choose(id, amount)} />
   }
   else {
-    content = <Checkout request={query.data} flow={flow} onDone={done} />
+    const open = query.data.amount === null
+    content = (
+      <Checkout
+        request={{ ...query.data, address: query.data.address, amount: query.data.amount ?? chosen ?? 0 }}
+        openAmount={open}
+        // The amount can change only before the payment starts.
+        onChangeAmount={open && flow.phase !== 'paying' ? () => choose(id, null) : undefined}
+        flow={flow}
+        onDone={done}
+      />
+    )
   }
 
   return (
@@ -149,7 +188,83 @@ function CheckoutSkeleton() {
   )
 }
 
-function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: PayFlow, onDone: () => void }) {
+const OPEN_MAX_UNITS = 1_000_000 * USDT_UNIT
+const OPEN_MIN_UNITS = USDT_UNIT / 100 // 0.01 USDT
+
+/** An expired request: nothing to show or pay (the server hides the details). */
+function ExpiredRequest({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation()
+  const isNative = useMainButton({ text: t('social.common.close', 'Close'), onClick: onDone })
+  return (
+    <div className="flex w-full flex-1 flex-col" data-testid="pay-expired">
+      <ErrorState
+        className="w-full"
+        title={t('social.pay.expired', 'This request has expired')}
+        description={t('social.pay.expiredHint', 'Nothing was paid. Ask for a new link if you still want to pay.')}
+      />
+      {!isNative && (
+        <div className="mt-auto pt-4">
+          <Button mode="plain" size="l" stretched onClick={onDone}>{t('social.common.close', 'Close')}</Button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
+ * An open request (no amount): who asks and what for, then the payer types the
+ * amount on the shared keypad. "Continue" opens the usual checkout with it.
+ */
+function OpenAmount({ request, onContinue }: { request: PaymentRequest & { address: string }, onContinue: (amount: number) => void }) {
+  const { t } = useTranslation()
+  const [value, setValue] = useState('')
+  const units = amountTextToUnits(value)
+  const tooBig = units > OPEN_MAX_UNITS
+  // The same floor as a request: at least 0.01 USDT.
+  const tooSmall = units > 0 && units < OPEN_MIN_UNITS
+  const valid = units >= OPEN_MIN_UNITS && !tooBig
+  const expired = isExpired(request)
+  return (
+    <div className="flex w-full flex-1 flex-col" data-testid="pay-open-amount">
+      <div className="flex flex-col items-center gap-2 text-center">
+        <PersonAvatar address={request.address} name={request.requesterName} size={48} />
+        <Subheadline level="1" weight="2" Component="h1" className="text-balance !text-ds-text">
+          {request.requesterName
+            ? t('social.pay.requestsAny', { defaultValue: '{{name}} asks you to send USDT', name: request.requesterName })
+            : t('social.pay.unknownRequester', 'Payment request')}
+        </Subheadline>
+        {request.note && <Subheadline level="1" Component="p" className="text-balance !text-ds-text-secondary">{request.note}</Subheadline>}
+      </div>
+      <AmountPad
+        testId="pay-open-amount-pad"
+        label={t('social.pay.openAmountLabel', 'Amount to send')}
+        value={value}
+        onChange={setValue}
+        error={expired
+          ? t('social.pay.expired', 'This request has expired')
+          : tooBig ? t('social.request.tooBig', 'Up to 1,000,000 USDT per request') : undefined}
+        hint={tooSmall
+          ? t('social.pay.openAmountMin', 'At least 0.01 USDT')
+          : t('social.pay.openAmountHint', 'They did not set an amount. You choose how much.')}
+        cta={{
+          label: t('social.pay.openAmountContinue', 'Continue'),
+          onClick: () => valid && !expired && onContinue(unitsToApiAmount(units)),
+          disabled: !valid || expired,
+        }}
+      />
+    </div>
+  )
+}
+
+function Checkout({ request, flow, onDone, openAmount = false, onChangeAmount }: {
+  request: PricedRequest
+  flow: PayFlow
+  onDone: () => void
+  /** The payer typed the amount (the request has none). */
+  openAmount?: boolean
+  /** Back to the amount keypad (open requests only). */
+  onChangeAmount?: () => void
+}) {
   const { t } = useTranslation()
   const f = useFormat()
   const wallet = useWallet()
@@ -197,6 +312,7 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
       transferUsdt,
       getTransferInfo: address => api.transferInfo(address),
       changedMessage: t('social.pay.changed', 'The request changed or expired. Nothing was sent.'),
+      openAmount,
     })
     // Another attempt of this request is running: leave its state alone.
     if (step.kind === 'busy')
@@ -283,6 +399,11 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
           value={<span data-testid="pay-amount">{f.num(request.amount)}</span>}
           unit="USDT"
         />
+        {onChangeAmount && !sheet.open && !sheet.signing && (
+          <Button mode="plain" size="s" className="min-h-11" data-testid="pay-change-amount" onClick={onChangeAmount}>
+            {t('social.pay.changeAmount', 'Change amount')}
+          </Button>
+        )}
         {request.note && <Subheadline level="1" Component="p" className="mt-1 text-balance !text-ds-text">{request.note}</Subheadline>}
         <Subheadline level="2" weight="3" Component="span" className={cn('mt-3 inline-flex h-7 items-center rounded-pill px-3', expired ? 'bg-ds-danger/15 text-ds-danger' : 'bg-ds-fill text-ds-text-secondary')}>
           {expired
@@ -416,7 +537,7 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
   )
 }
 
-function PaidRequest({ request, flow, onDone }: { request: PaymentRequest, flow: Extract<PayFlow, { phase: 'sent' }>, onDone: () => void }) {
+function PaidRequest({ request, flow, onDone }: { request: PaymentRequest & { amount: number }, flow: Extract<PayFlow, { phase: 'sent' }>, onDone: () => void }) {
   const { t } = useTranslation()
   const f = useFormat()
   const payer = useWallet()
@@ -430,8 +551,10 @@ function PaidRequest({ request, flow, onDone }: { request: PaymentRequest, flow:
   useEffect(() => {
   }, [confirmed])
 
+  const choose = usePayFlowStore(s => s.choose)
   const done = () => {
     setFlow(request.id, { phase: 'idle' })
+    choose(request.id, null)
     onDone()
   }
   const sheetOpen = useSocialSheetStore(st => st.open)
@@ -490,7 +613,7 @@ function PaidRequest({ request, flow, onDone }: { request: PaymentRequest, flow:
             <Amount>{`−${f.usdt(request.amount)}`}</Amount>
             <span className="text-ds-text-secondary">
               {confirmed
-                ? t('social.pay.paidTo', { defaultValue: 'Sent to {{name}}', name: request.requesterName ?? `${request.address.slice(0, 6)}…${request.address.slice(-6)}` })
+                ? t('social.pay.paidTo', { defaultValue: 'Sent to {{name}}', name: request.requesterName ?? (request.address ? shortAddress(request.address, 6, 6) : t('social.pay.unknownRequester', 'Payment request')) })
                 : t('transaction.outcome.submitted.description', 'Waiting for the TRON network to confirm it. You can leave this screen.')}
             </span>
             <span className="text-ds-text-secondary">{f.date(flow.at, true)}</span>

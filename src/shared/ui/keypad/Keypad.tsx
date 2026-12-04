@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { mergeRefs, useDesktopAutoFocus } from '@/shared/lib/desktop-focus'
 import { hapticImpact, hapticNotify, isDesktopPlatform } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Delete } from 'lucide-react'
@@ -156,6 +157,8 @@ function KeypadImpl({
   }, [disabled, repeatBackspace, stopRepeat])
 
   const rootRef = useRef<HTMLDivElement>(null)
+  // Desktop, hidden pad: a focused anchor so typing lands here at once (no click).
+  const autoFocusRef = useDesktopAutoFocus<HTMLDivElement>(hidden && captureKeyboard && !disabled)
   useEffect(() => {
     if (!captureKeyboard || disabled)
       return
@@ -167,7 +170,7 @@ function KeypadImpl({
       if (isCoveredByDialog(rootRef.current))
         return
       // Enter / Space on a key focused by Tab would press it a second time.
-      if ((e.key === 'Enter' || e.key === ' ') && target && rootRef.current?.contains(target)) {
+      if ((e.key === 'Enter' || e.key === ' ') && target?.closest('button') && rootRef.current?.contains(target)) {
         e.preventDefault()
         return
       }
@@ -196,7 +199,7 @@ function KeypadImpl({
 
   // Desktop: no on-screen pad; an empty anchor keeps the dialog check working.
   if (hidden)
-    return <div ref={rootRef} hidden data-keypad-hidden />
+    return <div ref={mergeRefs(rootRef, autoFocusRef)} tabIndex={-1} aria-label={label ?? t('keypad.label', 'Number pad')} data-keypad-hidden className="sr-only outline-none" />
 
   const isPin = variant === 'pin'
   const base = cn(
