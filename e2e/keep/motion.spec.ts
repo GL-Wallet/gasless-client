@@ -1,0 +1,114 @@
+/**
+ * Keep-list guards (docs/design/KEEP-LIST.md): motion. Cheap DOM checks in mock mode.
+ */
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import path from 'node:path'
+import { expect, test } from '@playwright/test'
+import { enterPin, openScenario } from '../helpers'
+
+const USDT_ROW = /^Dollars, 1,250\.75 USDT/
+
+test.describe('M1: coin morph Home → asset page', () => {
+  // The morph is off under reduced motion (M11), so these run with motion on.
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } })
+
+  test('same transition name on both ends, navigation through startViewTransition or the layoutId fallback', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __vtCalls: number }
+      w.__vtCalls = 0
+      const doc = document as unknown as { startViewTransition?: (cb: () => unknown) => unknown }
+      const orig = doc.startViewTransition?.bind(document)
+      if (orig) {
+        doc.startViewTransition = (cb: () => unknown) => {
+          w.__vtCalls++
+          return orig(cb)
+        }
+      }
+    })
+    await openScenario(page, 'funded', 'light')
+    await enterPin(page)
+    const hasVT = await page.evaluate(() => 'startViewTransition' in document)
+    const homeCoin = page.locator('[data-coin="coin-usdt"]').first()
+    await expect(homeCoin).toBeVisible()
+    if (hasVT)
+      expect(await homeCoin.evaluate(el => getComputedStyle(el).getPropertyValue('view-transition-name'))).toBe('coin-usdt')
+    else
+      await expect(page.locator('[data-coin-layout="coin-usdt"]').first()).toBeAttached()
+
+    await page.getByRole('button', { name: USDT_ROW }).click()
+    await expect(page).toHaveURL(/\/transactions\/USDT/)
+    const heroCoin = page.locator('[data-coin="coin-usdt"]').first()
+    await expect(heroCoin).toBeVisible()
+    if (hasVT) {
+      expect(await heroCoin.evaluate(el => getComputedStyle(el).getPropertyValue('view-transition-name'))).toBe('coin-usdt')
+      expect(await page.evaluate(() => (window as unknown as { __vtCalls: number }).__vtCalls)).toBeGreaterThan(0)
+    }
+    else {
+      await expect(page.locator('[data-coin-layout="coin-usdt"]').first()).toBeAttached()
+    }
+  })
+
+  test('without the View Transitions API the layoutId fallback renders', async ({ page }) => {
+    await page.addInitScript(() => {
+      delete (Document.prototype as unknown as { startViewTransition?: unknown }).startViewTransition
+    })
+    await openScenario(page, 'funded', 'light')
+    await enterPin(page)
+    await expect(page.locator('[data-coin-layout="coin-usdt"]').first()).toBeAttached()
+    await page.getByRole('button', { name: USDT_ROW }).click()
+    await expect(page).toHaveURL(/\/transactions\/USDT/)
+    await expect(page.locator('[data-coin-layout="coin-usdt"]').first()).toBeAttached()
+  })
+})
+
+/**
+ * M2: screens move with navigateForward / navigateBack. Bare `navigate()` from
+ * wouter in src/pages and src/widgets is a ratchet: today's call sites (redirects,
+ * replace-navigation, tab switches) are listed; a new one fails this test.
+ */
+const BARE_NAVIGATE_BASELINE: Record<string, number> = {
+  // Redirects, replace-navigation and tab switches (tabs swap without a push transition).
+  'src/pages/(app)/(passcode)/PasscodeStartupPage.tsx': 1,
+  'src/pages/(app)/(settings)/AppSettingsPage.tsx': 1,
+  'src/pages/(wallet)/(backup)/BackupMnemonic.tsx': 1,
+  'src/pages/(wallet)/(backup)/BackupPrivateKey.tsx': 1,
+  'src/pages/(wallet)/(transaction)/TransactionListPage.tsx': 1,
+  'src/pages/(wallet)/(transaction)/TransactionResultPage.tsx': 5,
+  'src/pages/(wallet)/receive/ReceivePage.tsx': 2,
+  'src/pages/(wallet)/setup/(wallet-creation)/SeedPhraseConfirmationPage.tsx': 2,
+  'src/pages/(wallet)/setup/(wallet-creation)/SeedPhrasePage.tsx': 1,
+  'src/pages/(wallet)/setup/(wallet-creation)/WalletCustomizationPage.tsx': 1,
+  'src/pages/(wallet)/update/WalletUpdatePage.tsx': 1,
+  'src/pages/Batch/BatchBySlugPage.tsx': 1,
+  'src/widgets/send/ui/SendFlow.tsx': 1,
+  'src/widgets/tab-bar/TabBar.tsx': 1,
+  'src/widgets/wallet-home/ui/WalletHome.tsx': 2,
+}
+
+function walk(dir: string): string[] {
+  return readdirSync(dir).flatMap((f) => {
+    const p = path.join(dir, f)
+    return statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(p) ? [p] : []
+  })
+}
+
+test('M2: no new bare navigate() in screens', () => {
+  const counts: Record<string, number> = {}
+  for (const file of [...walk('src/pages'), ...walk('src/widgets')]) {
+    const src = readFileSync(file, 'utf8')
+    if (!/from 'wouter\/use-browser-location'|useLocation\(\)/.test(src))
+      continue
+    const n = (src.match(/(?<![\w.])navigate\(/g) ?? []).length
+    if (n)
+      counts[file] = n
+  }
+  const grown = Object.entries(counts).filter(([f, n]) => n > (BARE_NAVIGATE_BASELINE[f] ?? 0))
+  expect(grown, 'use navigateForward/navigateBack (shared/lib/motion) instead of navigate()').toEqual([])
+})
+
+test('M3: the Home balance rolls with NumberFlow', async ({ page }) => {
+  await openScenario(page, 'funded', 'light')
+  await enterPin(page)
+  await expect(page.getByText('1,250.75 USDT')).toBeVisible()
+  await expect(page.locator('number-flow-react').first()).toBeAttached()
+})
