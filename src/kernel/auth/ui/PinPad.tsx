@@ -1,6 +1,8 @@
+import type { KeypadExtraKey } from '@/shared/ui/keypad'
 import type { ReactNode } from 'react'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Keypad, PinDots } from '@/shared/ui/keypad'
-import { Caption, Subheadline, Title } from '@telegram-apps/telegram-ui'
+import { Caption, Subheadline } from '@telegram-apps/telegram-ui'
 import { m, useAnimationControls, useReducedMotion } from 'motion/react'
 import { useEffect } from 'react'
 
@@ -16,17 +18,21 @@ export interface PinPadProps {
   /** Shown in red under the dots after a wrong code (the dots turn red while it is full). */
   error?: string
   disabled?: boolean
-  /** Under the keypad: "Use Face ID" or "Forgot passcode?". */
+  /** Under the keypad: "Forgot passcode?". */
   footer?: ReactNode
+  /** The bottom-left key: the biometric glyph when Face ID / fingerprint is on. */
+  extraKey?: KeypadExtraKey
   backspaceLabel: string
 }
 
 /**
- * Passcode unlock screen (iOS lock screen, Walt ref-41): title, the app's one
- * set of passcode dots and its one keypad (the shared Keypad's `pin` variant,
- * the same keys as passcode setup), and one text action at the bottom.
+ * Passcode unlock screen (iOS lock screen, Walt ref-41): a lock sticker, the
+ * title and the dots centred in the space above the keypad; the keypad (the
+ * shared Keypad's `pin` variant, the same keys as passcode setup) anchored at
+ * the bottom, the biometric key in its bottom-left slot, and one accent text
+ * action under it, 24 pt above the safe area.
  */
-export function PinPad({ title, subtitle, length, value, onDigit, onBackspace, errorTick, error, disabled, footer, backspaceLabel }: PinPadProps) {
+export function PinPad({ title, subtitle, length, value, onDigit, onBackspace, errorTick, error, disabled, footer, extraKey, backspaceLabel }: PinPadProps) {
   const reduced = useReducedMotion()
   const controls = useAnimationControls()
 
@@ -38,29 +44,33 @@ export function PinPad({ title, subtitle, length, value, onDigit, onBackspace, e
   }, [controls, errorTick, reduced])
 
   return (
-    // Title, dots and keypad centred in the space above the footer; the footer
-    // sits 32 pt above the safe area (Walt ref-41: "Forgot passcode?" low on the screen).
-    <div className="flex w-full flex-1 flex-col items-center">
-      <div className="min-h-4 flex-1" />
-      <header className="flex flex-col items-center gap-1 px-6 text-center">
-        <Title level="2" weight="2" Component="h1" className="!text-title2 text-ds-text">{title}</Title>
-        {subtitle && <Subheadline level="2" className="tabular max-w-80 text-ds-text-secondary">{subtitle}</Subheadline>}
-      </header>
+    // Fills the screen (100dvh minus the safe areas): the top group is centred in
+    // the space above the keypad; the keypad sits at the bottom.
+    <div
+      className="flex w-full flex-1 flex-col items-center"
+      style={{ minHeight: 'calc(var(--tg-viewport-stable-height, 100dvh) - var(--ds-safe-top) - var(--ds-content-safe-top) - var(--ds-safe-bottom) - 36px)' }}
+    >
+      <div className="flex w-full flex-1 flex-col items-center justify-center py-4">
+        <Sticker name={STICKER_FOR.unlock} size={64} loop="once" />
+        <header className="mt-4 flex flex-col items-center gap-1 px-6 text-center">
+          <h1 className="text-[20px] font-semibold leading-[25px] tracking-[-0.01em] text-ds-text">{title}</h1>
+          {subtitle && <Subheadline level="2" className="tabular max-w-80 text-ds-text-secondary">{subtitle}</Subheadline>}
+        </header>
 
-      <m.div animate={controls} className="mt-6">
-        <PinDots length={length} filled={value.length} state={error && value.length === length ? 'error' : 'idle'} />
-      </m.div>
-      {/* Reserved line 16 pt under the dots: the wrong-code message, so nothing moves. */}
-      <div className="mt-3 flex h-5 items-center" role="alert" aria-live="assertive">
-        {error && <Caption level="1" className="text-ds-danger">{error}</Caption>}
+        <m.div animate={controls} className="mt-6">
+          <PinDots length={length} filled={value.length} state={error && value.length === length ? 'error' : 'idle'} />
+        </m.div>
+        {/* Reserved line under the dots: the wrong-code message, so nothing moves. */}
+        <div className="mt-3 flex h-5 items-center" role="alert" aria-live="assertive">
+          {error && <Caption level="1" className="text-ds-danger">{error}</Caption>}
+        </div>
       </div>
-
-      <div className="h-9 shrink-0" />
 
       <Keypad
         variant="pin"
         letters
         decimal={null}
+        extraKey={extraKey}
         captureKeyboard
         disabled={disabled}
         label={title}
@@ -68,8 +78,7 @@ export function PinPad({ title, subtitle, length, value, onDigit, onBackspace, e
         onKey={k => (k === 'backspace' ? onBackspace() : k === 'decimal' ? false : onDigit(k))}
       />
 
-      <div className="min-h-4 flex-1" />
-      <div className="flex min-h-11 items-center pb-5">{footer}</div>
+      <div className="flex min-h-11 items-center pb-2 pt-2">{footer}</div>
     </div>
   )
 }

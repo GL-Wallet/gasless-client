@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 export type PinDotsState = 'idle' | 'error'
 
 /**
- * Passcode progress (iOS passcode pattern): one 12 pt dot per digit, 18 pt
+ * Passcode progress (iOS passcode pattern): one 14 pt dot per digit, 20 pt
  * apart. Empty dots are 1 pt rings at 60% of the text colour; a typed digit
  * fills its dot with a 120 ms pop (0.6 to 1). On `error` the dots turn red
  * and the row shakes +-10 pt three times in 400 ms (transform only; still
@@ -42,7 +42,7 @@ export function PinDots({ length, filled, state = 'idle', errorKey, className }:
       ref={scope}
       role="img"
       aria-label={t('keypad.dots', { defaultValue: '{{filled}} of {{length}} digits entered', filled, length })}
-      className={cn('flex items-center justify-center gap-[18px]', className)}
+      className={cn('flex items-center justify-center gap-5', className)}
     >
       {Array.from({ length }, (_, i) => {
         const on = i < filled
@@ -50,7 +50,7 @@ export function PinDots({ length, filled, state = 'idle', errorKey, className }:
           <span
             key={i}
             className={cn(
-              'size-3 rounded-full border transition-[background-color,border-color] duration-[120ms] ease-out',
+              'size-3.5 rounded-full border transition-[background-color,border-color] duration-[120ms] ease-out',
               error
                 ? 'border-ds-destructive bg-ds-destructive'
                 : on
