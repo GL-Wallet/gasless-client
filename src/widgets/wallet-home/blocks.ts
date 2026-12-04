@@ -30,9 +30,14 @@ export function useFeeRange() {
   })
 }
 
-/** USDT transfers the TRX balance pays for, at the conservative (highest) fee. */
-export function fuelTransfers(trx: number, range: Pick<FeeRange, 'maxFee'>) {
-  const perTransfer = range.maxFee + BANDWIDTH_TRX
+/** TRX for one USDT transfer to an active wallet (one that already holds USDT): the server's minFee. */
+export function feePerTransfer(range: Pick<FeeRange, 'minFee'>) {
+  return range.minFee + BANDWIDTH_TRX
+}
+
+/** USDT transfers the TRX balance pays for, at the fee for an active recipient (owner, 2026-12-04). */
+export function fuelTransfers(trx: number, range: Pick<FeeRange, 'minFee'>) {
+  const perTransfer = feePerTransfer(range)
   return perTransfer > 0 ? Math.max(0, Math.floor(trx / perTransfer)) : 0
 }
 
@@ -43,6 +48,9 @@ export function fuelTransfers(trx: number, range: Pick<FeeRange, 'maxFee'>) {
  */
 export function monthSavingsTrx(items: TransactionItem[], address: string, range: FeeRange, now = new Date(), exchangeAddress?: string) {
   if (range.networkMinFee === undefined || range.networkMaxFee === undefined)
+    return undefined
+  // The server echoes its own fees as the network fees when it has no real comparison; never claim a saving then.
+  if (range.networkMinFee <= range.minFee && range.networkMaxFee <= range.maxFee)
     return undefined
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
   const sent = items.filter((tx) => {

@@ -7,9 +7,9 @@ const tx = (p: Partial<TransactionItem>) => ({ txid: 'x', token: 'USDT', amount:
 
 describe('home blocks', () => {
   it('counts transfers at the highest fee plus bandwidth', () => {
-    expect(fuelTransfers(42.5, { maxFee: 5.6 })).toBe(7) // 42.5 / 5.945
-    expect(fuelTransfers(5, { maxFee: 5.6 })).toBe(0)
-    expect(fuelTransfers(0, { maxFee: 5.6 })).toBe(0)
+    expect(fuelTransfers(42.5, { minFee: 2.8 })).toBe(13) // 42.5 / 3.145
+    expect(fuelTransfers(3, { minFee: 2.8 })).toBe(0)
+    expect(fuelTransfers(0, { minFee: 2.8 })).toBe(0)
   })
 
   it('saves (avg network fee − avg Gasless fee) per USDT transfer sent this month', () => {
