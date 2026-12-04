@@ -1,17 +1,18 @@
-import type { PinInputProps } from '@telegram-apps/telegram-ui'
 import type { Passcode } from '../model/types'
 import { useBiometry } from '@/shared/hooks/useBiometry'
 
 import { useEffectOnce } from '@/shared/hooks/useEffectOnce'
-import { hapticNotify } from '@/shared/lib/telegram'
+import { getTguiPlatform, hapticNotify } from '@/shared/lib/telegram'
+import { SheetHeader, SheetOverlay } from '@/shared/ui/sheet'
 
 import { isDesktop } from '@/shared/utils/isDesktop'
-import { PinInput } from '@telegram-apps/telegram-ui'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { Button, Modal, Text } from '@telegram-apps/telegram-ui'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PASSCODE_LENGTH } from '../constants'
 import { getHashedPasscode } from '../utils/getHashedPasscode'
 import { PasscodeInput } from './PasscodeInput'
+import { PinPad } from './PinPad'
 
 interface Props {
   /** Optional line under the title, e.g. what this passcode confirms. */
@@ -47,51 +48,87 @@ export function PasscodeRequired({
 
   useEffectOnce(requestBiometry)
 
+  // Wrong code: the dots shake while still full, then clear (input blocked meanwhile).
+  const [errorTick, setErrorTick] = useState(0)
+  const [checking, setChecking] = useState(false)
+  const [forgotOpen, setForgotOpen] = useState(false)
+
+  // Checked once per completed code: the callbacks are read from a ref, so a
+  // re-render (new onPasscodeSuccess identity) never checks or succeeds twice.
+  const latest = useRef({ passcodeHash, onPasscodeSuccess })
+  latest.current = { passcodeHash, onPasscodeSuccess }
   useEffect(() => {
     if (!enteredPasscode || enteredPasscode.length !== PASSCODE_LENGTH)
       return
 
-    if (getHashedPasscode(enteredPasscode) === passcodeHash) {
-      onPasscodeSuccess(enteredPasscode)
+    if (getHashedPasscode(enteredPasscode) === latest.current.passcodeHash) {
+      // All dots stay filled while the next screen takes over.
+      setChecking(true)
+      latest.current.onPasscodeSuccess(enteredPasscode)
+      // Normally the screen is gone by now; never leave the pad locked if it is not.
+      const timer = setTimeout(() => setChecking(false), 1500)
+      return () => clearTimeout(timer)
     }
     else {
       hapticNotify('error')
-      setEnteredPasscode(null)
+      setChecking(true)
+      setErrorTick(n => n + 1)
+      const timer = setTimeout(() => {
+        setEnteredPasscode(null)
+        setChecking(false)
+      }, 320)
+      return () => clearTimeout(timer)
     }
-  }, [enteredPasscode, passcodeHash, onPasscodeSuccess])
+  }, [enteredPasscode])
 
   const title = useMemo(() => t('auth.required.title'), [t])
 
   const MemoizedPasscodeInput = React.memo(PasscodeInput)
 
-  // Phones: TGUI PinInput (TGUI-FIRST), controlled, so a wrong code clears it.
+  // Phones: our iOS-lock-screen pad (TGUI PinInput showed no progress: entered
+  // digits did not fill, only an accent ring moved along the row).
   if (!isDesktop()) {
     return (
-      <PinInput
-        // TGUI 2.1 PinInput styles (hashed classes, pinned version): the flow's grey
-        // background, empty dots/cells at >= 3:1, the keypad right under the cells.
-        className={[
-          '!bg-[var(--tgui--secondary_bg_color)] !justify-center gap-10 [&>header]:!flex-none [&_header>*:first-child]:text-center',
-          '[&_.tgui-b9a1527d00258387]:!opacity-100 [&_.tgui-b9a1527d00258387]:!bg-transparent [&_.tgui-b9a1527d00258387]:!border-2 [&_.tgui-b9a1527d00258387]:!border-solid [&_.tgui-b9a1527d00258387]:!border-[var(--tgui--hint_color)]',
-          '[&_.tgui-b9a1527d00258387.tgui-1d6fb1351888c5e0]:!bg-[var(--tgui--text_color)] [&_.tgui-b9a1527d00258387.tgui-1d6fb1351888c5e0]:!border-[var(--tgui--text_color)]',
-          '[&_.tgui-bad1e0d3a612c110:not(.tgui-b9a1527d00258387)]:!border-[var(--tgui--hint_color)]',
-        ].join(' ')}
-        // The label renders inside a Headline; the reason goes under it as a smaller hint line.
-        label={(
-          <span className="flex flex-col items-center gap-1">
-            <span>{title}</span>
-            {subtitle && <span className="tabular text-subhead font-normal text-ds-text-secondary">{subtitle}</span>}
-          </span>
-        ) as unknown as string}
-        pinCount={PASSCODE_LENGTH}
-        value={enteredPasscode ? Array.from(enteredPasscode, Number) : []}
-        onChange={(digits) => {
-          setEnteredPasscode(digits.length ? digits.join('') : null)
-        }}
-        // BiometricType is not exported by TGUI; its FINGERPRINT value is 'fingerprint'.
-        biometricType={isBiometryEnabled ? ('fingerprint' as PinInputProps['biometricType']) : undefined}
-        onBiometricAuth={requestBiometry}
-      />
+      <>
+        <PinPad
+          title={title}
+          subtitle={subtitle}
+          length={PASSCODE_LENGTH}
+          value={enteredPasscode ?? ''}
+          errorTick={errorTick}
+          disabled={checking}
+          backspaceLabel={t('send.delete', 'Delete')}
+          onDigit={digit => setEnteredPasscode(prev => ((prev ?? '').length < PASSCODE_LENGTH ? (prev ?? '') + digit : prev))}
+          onBackspace={() => setEnteredPasscode(prev => (prev && prev.length > 1 ? prev.slice(0, -1) : null))}
+          footer={isBiometryEnabled
+            ? (
+                <Button mode="plain" size="m" onClick={requestBiometry}>
+                  {getTguiPlatform() === 'ios' ? t('auth.required.useFaceId', 'Use Face ID') : t('auth.required.useBiometry', 'Use fingerprint')}
+                </Button>
+              )
+            : (
+                <Button mode="plain" size="m" onClick={() => setForgotOpen(true)}>
+                  {t('auth.required.forgot', 'Forgot passcode?')}
+                </Button>
+              )}
+        />
+        <Modal
+          className="!bg-ds-bg"
+          open={forgotOpen}
+          onOpenChange={setForgotOpen}
+          overlayComponent={<SheetOverlay />}
+          header={<SheetHeader title={t('auth.required.forgotTitle', 'Forgot your passcode?')} closeLabel={t('send.close', 'Close')} />}
+        >
+          <div className="flex flex-col gap-5 px-6 pb-[calc(var(--ds-safe-bottom)+16px)] text-center">
+            <Text className="text-ds-text-secondary">
+              {t('auth.required.forgotText', 'A passcode can’t be recovered: it never leaves this device. Sign out, then restore the wallet with its 12-word recovery phrase and choose a new passcode.')}
+            </Text>
+            <Button mode="filled" size="l" stretched className="!rounded-full" onClick={() => setForgotOpen(false)}>
+              {t('auth.required.forgotOk', 'Got it')}
+            </Button>
+          </div>
+        </Modal>
+      </>
     )
   }
 

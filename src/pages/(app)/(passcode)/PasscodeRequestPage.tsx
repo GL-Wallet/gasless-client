@@ -12,7 +12,7 @@ export function PasscodeRequestPage() {
   const [reason] = useState(getPasscodeReason)
 
   return (
-    <div className="flex-1 flex flex-col justify-center items-center space-y-8">
+    <div className="flex flex-1 flex-col items-center">
       <PasscodeRequired
         subtitle={reason}
         isBiometryEnabled={isBiometryEnabled}
