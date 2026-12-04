@@ -57,7 +57,7 @@ export default defineConfig(({ mode }) => {
 
       // Dev only: signed initData for running outside Telegram. See docs/dev-setup.md.
       devAccessGuard(devEnv, { isBrowserMode, isTunnel }),
-      devInitData(devEnv, isBrowserMode),
+      devInitData(devEnv, isBrowserMode && !isLocalTg),
       devApiGuard(devEnv, isBrowserMode, process.env.VITE_API_BASE_URL),
 
       vitePluginCacheBuster(),

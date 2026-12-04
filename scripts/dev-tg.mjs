@@ -220,7 +220,7 @@ catch (error) {
   fail(`tunnel failed: ${error.message}`)
 }
 log(local ? `local: ${url} (Telegram Desktop / macOS / Web on this computer only)` : `tunnel: ${url}`)
-if (!await waitReachable(url))
+if (!local && !await waitReachable(url))
   log('tunnel not reachable yet (DNS can lag). Setting the menu button anyway.')
 
 // --- 4. Menu button -------------------------------------------------------------------------
