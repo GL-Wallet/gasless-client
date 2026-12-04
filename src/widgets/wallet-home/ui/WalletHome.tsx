@@ -10,7 +10,7 @@ import { isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { setBalanceHidden, useBalanceHidden } from '@/shared/lib/hide-balance'
-import { navigateForward } from '@/shared/lib/motion'
+import { listStagger, navigateForward } from '@/shared/lib/motion'
 import { hapticImpact, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { CARD_SECTION } from '@/shared/ui/card-section'
@@ -19,6 +19,7 @@ import { RoundAction, RoundActions } from '@/shared/ui/round-action'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Avatar, Cell, IconButton, List, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { ArrowDown, ArrowLeftRight, ArrowUp, Gift, Link2, LoaderCircle, Plus } from 'lucide-react'
+import { m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
@@ -171,6 +172,9 @@ function FeatureCard({ empty, onReceive }: { empty: boolean, onReceive: () => vo
  * Cards: one feature card first (the invite promo today; ui/own-wallet swaps in
  * "Connect your wallet" when that ships), then one card per asset.
  */
+/** Asset rows stagger in once per app session (first paint, M5). */
+let assetsStaggered = false
+
 function AssetList({ loading, onReceive }: { loading: boolean, onReceive: () => void }) {
   const wallet = useWallet()
   const prices = useUsdPrices()
@@ -179,7 +183,15 @@ function AssetList({ loading, onReceive }: { loading: boolean, onReceive: () => 
   const empty = !loading && wallet.balances.USDT === 0 && wallet.balances.TRX === 0
 
   return (
-    <div className="pb-6">
+    <m.div
+      className="pb-6"
+      initial={assetsStaggered || loading ? false : 'hidden'}
+      animate="show"
+      variants={listStagger.container}
+      onAnimationComplete={() => {
+        assetsStaggered = true
+      }}
+    >
       <List className="!p-0 [&>*:not(:last-child)]:!mb-2">
         <FeatureCard empty={empty} onReceive={onReceive} />
         {(Object.keys(TOKENS) as AVAILABLE_TOKENS[]).filter(token => !empty || token === AVAILABLE_TOKENS.USDT).map((token) => {
@@ -189,19 +201,20 @@ function AssetList({ loading, onReceive }: { loading: boolean, onReceive: () => 
           const usd = price !== undefined ? formatUsd(balance * price, i18n.language) : undefined
           const name = t(`home.asset.${token}`, HOME_NAME[token])
           return (
-            <RowCard
-              key={token}
-              label={loading || hidden ? name : [name, amount, usd].filter(Boolean).join(', ')}
-              icon={<CoinIcon token={token} size={48} />}
-              title={name}
-              subtitle={loading ? <Skeleton className="mt-1 h-4 w-20" /> : <span className="tabular"><HiddenAmount>{amount}</HiddenAmount></span>}
-              after={loading ? <Skeleton className="h-5 w-14" /> : <HiddenAmount>{usd ?? ''}</HiddenAmount>}
-              onClick={() => navigateForward(`${ROUTES.TRANSACTIONS}/${token}`)}
-            />
+            <m.div key={token} variants={listStagger.item}>
+              <RowCard
+                label={loading || hidden ? name : [name, amount, usd].filter(Boolean).join(', ')}
+                icon={<CoinIcon token={token} size={48} />}
+                title={name}
+                subtitle={loading ? <Skeleton className="mt-1 h-4 w-20" /> : <span className="tabular"><HiddenAmount>{amount}</HiddenAmount></span>}
+                after={loading ? <Skeleton className="h-5 w-14" /> : <HiddenAmount>{usd ?? ''}</HiddenAmount>}
+                onClick={() => navigateForward(`${ROUTES.TRANSACTIONS}/${token}`)}
+              />
+            </m.div>
           )
         })}
       </List>
-    </div>
+    </m.div>
   )
 }
 

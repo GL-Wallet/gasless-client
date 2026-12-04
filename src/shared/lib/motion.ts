@@ -38,8 +38,10 @@ export const SPRING = {
 } satisfies Record<string, Transition>
 
 /**
- * List stagger: rows fade up 8 px, 30 ms apart. Only for the result page
- * details; money lists (home, history, settings) render at once.
+ * List stagger (KEEP-LIST M5): rows fade up 8 px, 30 ms apart, on the first
+ * paint of the Home asset rows and history rows only (later visits render at
+ * once, so the coin morph back to Home lands on a visible row). Off under
+ * reduced motion (MotionConfig reducedMotion="user").
  */
 export const listStagger = {
   container: { hidden: {}, show: { transition: { staggerChildren: 0.03, delayChildren: 0.05 } } },

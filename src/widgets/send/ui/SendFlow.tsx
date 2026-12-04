@@ -128,7 +128,10 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
         : { text: t('send.continue', 'Continue'), onClick: openConfirm, enabled: !s.blocker }
   const isNative = useMainButton(main)
 
-  if (inFlight) {
+  // In-app wallet: signing happens behind the passcode screen, so a remount
+  // mid-send shows this. A connected wallet signs inside the SigningSheet on
+  // this screen: keep the sheet (progress, Cancel) mounted instead.
+  if (inFlight && !s.external) {
     return (
       <div className="flex flex-1 items-center justify-center">
         <Placeholder

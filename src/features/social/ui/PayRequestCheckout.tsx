@@ -1,11 +1,12 @@
 import type { PaymentRequest } from '../model/api'
 import type { PayFlow } from '../model/pay-request-flow'
 import { getTronscanLink } from '@/entities/transaction'
-import { useWallet } from '@/entities/wallet'
+import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { reportOutcome } from '@/features/wallet-actions/model/outcome'
 import { useObtainSigner } from '@/features/wallet-actions/model/useSigner'
 import { useTrc20Transfer } from '@/features/wallet-actions/transfer/model/useUsdtTransfer'
 import { api } from '@/kernel/api'
+import { isSignerError } from '@/kernel/signer'
 import { FLAGS } from '@/shared/config/flags'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
@@ -20,7 +21,8 @@ import { InlineStatus } from '@/shared/ui/status'
 import { useQuery } from '@tanstack/react-query'
 import { Avatar, Button, Cell, Headline, Modal, Placeholder, Section, Subheadline, Switch } from '@telegram-apps/telegram-ui'
 import { ArrowLeft, ExternalLink } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { TronWeb } from 'tronweb'
 import { navigate } from 'wouter/use-browser-location'
@@ -170,12 +172,43 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
   const blocked = expired || own || !validAddress || !validAmount || !!paid
   const canPay = !blocked && !!info.data && !lowUsdt && !lowTrx && flow.phase !== 'paying'
 
+  // Synchronous double-tap guard: a connected wallet's signer resolves without
+  // leaving this screen, so two quick taps must not start two payments.
+  const payingRef = useRef(false)
+  // A signer error before anything was sent: cancel is not a failure, and a
+  // connected wallet whose session ended goes to reconnect (as Send does).
+  const handleSignerError = (error: unknown) => {
+    setFlow(request.id, { phase: 'idle' })
+    if (isSignerError(error) && error.code === 'WALLET_CANCELLED') {
+      toast(t('ownWallet.cancelled', { defaultValue: 'Cancelled. Nothing was sent.' }))
+      return true
+    }
+    if (isSignerError(error) && error.code === 'WALLET_NOT_CONNECTED' && isExternalWallet(wallet)) {
+      toast.error(t('ownWallet.error.reconnect', { defaultValue: 'Reconnect your wallet to continue.' }))
+      closeSheet()
+      navigate(`${ROUTES.CONNECT_WALLET}?reconnect=${wallet.kind}&address=${wallet.address}`)
+      return true
+    }
+    return false
+  }
+
   const pay = async () => {
-    if (!canPay || !info.data)
+    if (!canPay || !info.data || payingRef.current)
       return
+    payingRef.current = true
+    try {
+      await payOnce(info.data)
+    }
+    finally {
+      payingRef.current = false
+    }
+  }
+
+  const payOnce = async (fee: NonNullable<typeof info.data>) => {
     // In-app wallet: passcode; a connected wallet signs in its own app (spec 007).
     const signer = await obtainSigner().catch((error: unknown) => {
-      reportOutcome({ kind: 'transfer', status: 'failed', token: AVAILABLE_TOKENS.USDT, error: getErrorInfo(error) })
+      if (!handleSignerError(error))
+        reportOutcome({ kind: 'transfer', status: 'failed', token: AVAILABLE_TOKENS.USDT, error: getErrorInfo(error) })
       return null
     })
     if (!signer)
@@ -192,11 +225,11 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
     }
     const outcome = await transferUsdt({
       recipientAddress: request.address,
-      depositAddress: info.data.address,
+      depositAddress: fee.address,
       transferAmount: request.amount,
-      transactionFee: info.data.fee,
+      transactionFee: fee.fee,
       signer,
-      optimization: info.data.optimization,
+      optimization: fee.optimization,
     })
     if (outcome.status === 'success') {
       if (FLAGS.receipts)
@@ -206,6 +239,8 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
       setFlow(request.id, { phase: 'sent', txid: outcome.txid, at: Date.now() })
       return
     }
+    if (outcome.status === 'rejected' && handleSignerError(outcome.error))
+      return
     if (outcome.status === 'indeterminate') {
       // It may already be sent: never offer the same request again.
       rememberPaidRequest(request.id, { txid: outcome.txid, at: Date.now(), status: 'maybe' })

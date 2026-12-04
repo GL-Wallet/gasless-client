@@ -86,6 +86,9 @@ const InAppBatchPage = inAppWalletOnly(BatchPage)
 const InAppBatchBySlugPage = inAppWalletOnly(BatchBySlugPage)
 const InAppPrepareBatchPage = inAppWalletOnly(PrepareBatchPage)
 const InAppCreateBatchPage = inAppWalletOnly(CreateBatchPage)
+// Checks fund a one-time key from the in-app key (follow-up: through the signer).
+const InAppChecksPage = withWallet(inAppWalletOnly(ChecksPage), ROUTES.WALLET_SETUP)
+const InAppCreateCheckPage = withWallet(inAppWalletOnly(CreateCheckPage), ROUTES.WALLET_SETUP)
 
 // Module level: a new component per render would remount the screen.
 const TgOnlyWalletImportPage = telegramOnly(WalletImportPage)
@@ -244,13 +247,13 @@ export function Routes() {
         {FLAGS.checks && (
           <Route
             path={ROUTES.CHECKS}
-            component={withWallet(ChecksPage, ROUTES.WALLET_SETUP)}
+            component={InAppChecksPage}
           />
         )}
         {FLAGS.checks && (
           <Route
             path={ROUTES.CHECKS_NEW}
-            component={withWallet(CreateCheckPage, ROUTES.WALLET_SETUP)}
+            component={InAppCreateCheckPage}
           />
         )}
         {FLAGS.sendToUsername && (

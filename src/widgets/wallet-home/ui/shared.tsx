@@ -9,6 +9,7 @@ import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
 import { isSentByWallet, Transaction } from '@/entities/transaction'
 import { useBalanceHidden } from '@/shared/lib/hide-balance'
+import { listStagger } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
@@ -19,6 +20,7 @@ import { truncateString } from '@/shared/utils/truncateString'
 import NumberFlow from '@number-flow/react'
 import { Avatar, Button, ButtonCell, Cell, Modal, Placeholder, Section, Text } from '@telegram-apps/telegram-ui'
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react'
+import { m } from 'motion/react'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatWalletDate, moneyDigits } from '../model'
@@ -77,6 +79,11 @@ export function AddressAvatar({ address, size = 40 }: { address: string, size?: 
 }
 
 /** One history row: avatar, short counterparty, date, signed amount. Tap opens the details. */
+const MotionCell = m.create(Cell)
+
+/** History rows stagger in once per app session (first paint, M5). */
+let historyStaggered = false
+
 export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: { tx: TransactionItem, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void, timeOnly?: boolean }) {
   const { t, i18n } = useTranslation()
   const sent = isSentByWallet(tx.from, address)
@@ -88,9 +95,10 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: {
     ? t('wallet.history.exchange', 'Exchange')
     : sent ? t('wallet.history.sent', 'Sent') : t('wallet.history.received', 'Received')
   return (
-    <Cell
+    <MotionCell
       Component="button"
       type="button"
+      variants={listStagger.item}
       className="w-full text-left"
       aria-label={`${hidden ? kind : `${kind} ${amount}`}, ${truncateString(counterparty, 8)}, ${formatWalletDate(tx.timestamp, t, i18n.language)}`}
       // Direction, not initials: letters cut from an address mean nothing (contact
@@ -117,7 +125,7 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: {
       }}
     >
       <span className="tabular">{isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : truncateString(counterparty, 8)}</span>
-    </Cell>
+    </MotionCell>
   )
 }
 
@@ -217,29 +225,37 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
     // The sheet runs to the screen bottom, behind the tab bar: it cancels the page's
     // bottom padding (MainLayout) and carries it inside instead, so no page-colour band shows.
     <div className="-mx-4 -mb-[calc(var(--ds-safe-bottom)+24px+var(--ds-tabbar-space,0px))] min-h-40 flex-1 rounded-t-[20px] bg-tg-section pb-[calc(var(--ds-safe-bottom)+40px+var(--ds-tabbar-space,0px))] pt-1">
-      {/* No stagger: money rows render at once (Telegram Wallet; skill motion.md). */}
-      {groups.length > 0
-        ? (
-            <>
-              {title !== null && <Section.Header className="[&_*]:!normal-case">{title ?? t('wallet.history.title', 'Transaction history')}</Section.Header>}
-              {toolbar}
-              {groups.map(g => (
-                <Section key={g.label} header={<Section.Header className="[&_*]:!normal-case">{g.label}</Section.Header>} className={sectionClass}>
-                  {g.rows.map(tx => <HistoryRow key={`${tx.txid}:${tx.from}:${tx.to}:${tx.amount}`} timeOnly tx={tx} address={walletAddress} exchangeAddress={exchangeAddress} onOpen={setOpen} />)}
-                </Section>
-              ))}
-            </>
-          )
-        : (
-            <Section
-              header={title === null ? undefined : <Section.Header className="[&_*]:!normal-case">{title ?? t('wallet.history.title', 'Transaction history')}</Section.Header>}
-              // Dividers start at the text column, after the 48 px avatar (Telegram Wallet).
-              className={sectionClass}
-            >
-              {/* No null children: TGUI Section draws a divider after each child, even an empty one. */}
-              {toolbar ? [<Fragment key="toolbar">{toolbar}</Fragment>, ...(Array.isArray(body) ? body : [<Fragment key="body">{body}</Fragment>])] : body}
-            </Section>
-          )}
+      <m.div
+        initial={historyStaggered || isLoading ? false : 'hidden'}
+        animate="show"
+        variants={listStagger.container}
+        onAnimationComplete={() => {
+          historyStaggered = true
+        }}
+      >
+        {groups.length > 0
+          ? (
+              <>
+                {title !== null && <Section.Header className="[&_*]:!normal-case">{title ?? t('wallet.history.title', 'Transaction history')}</Section.Header>}
+                {toolbar}
+                {groups.map(g => (
+                  <Section key={g.label} header={<Section.Header className="[&_*]:!normal-case">{g.label}</Section.Header>} className={sectionClass}>
+                    {g.rows.map(tx => <HistoryRow key={`${tx.txid}:${tx.from}:${tx.to}:${tx.amount}`} timeOnly tx={tx} address={walletAddress} exchangeAddress={exchangeAddress} onOpen={setOpen} />)}
+                  </Section>
+                ))}
+              </>
+            )
+          : (
+              <Section
+                header={title === null ? undefined : <Section.Header className="[&_*]:!normal-case">{title ?? t('wallet.history.title', 'Transaction history')}</Section.Header>}
+                // Dividers start at the text column, after the 48 px avatar (Telegram Wallet).
+                className={sectionClass}
+              >
+                {/* No null children: TGUI Section draws a divider after each child, even an empty one. */}
+                {toolbar ? [<Fragment key="toolbar">{toolbar}</Fragment>, ...(Array.isArray(body) ? body : [<Fragment key="body">{body}</Fragment>])] : body}
+              </Section>
+            )}
+      </m.div>
       {footer}
       <Modal
         className="!bg-ds-bg"

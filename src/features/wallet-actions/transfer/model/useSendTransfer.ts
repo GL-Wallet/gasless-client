@@ -424,7 +424,8 @@ export function useSendTransfer() {
         t('transfer.error.alert.description'),
         ' ',
         createElement('br'),
-        createElement('span', { className: 'text-md font-bold' }, `(~${prevFee} ${AVAILABLE_TOKENS.TRX})`),
+        // The standard fee may not be loaded (query failed): ask without a figure.
+        prevFee !== undefined ? createElement('span', { className: 'text-md font-bold' }, `(~${prevFee} ${AVAILABLE_TOKENS.TRX})`) : null,
         '?',
       ),
     })

@@ -62,7 +62,8 @@ export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (
             social && (
               <HubOption key="username" soon icon={<AtSign />} title={t('hub.send.username', 'A Telegram user (@username)')} subtitle={t('hub.send.usernameFacts', 'No address needed')} />
             ),
-            (social || FLAGS.checks) && (
+            // Checks are funded from the in-app key: not for a connected wallet (spec 007).
+            (social || FLAGS.checks) && !isExternalWallet(wallet) && (
               <HubOption key="check" soon={!FLAGS.checks} icon={<Ticket />} title={t('hub.send.check', 'Create a check (link)')} subtitle={t('hub.send.checkFacts', 'Anyone with the link can claim it')} onClick={() => go(ROUTES.CHECKS)} />
             ),
           ]}
