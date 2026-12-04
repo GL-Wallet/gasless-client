@@ -4,7 +4,7 @@
  * amount, the address step. Mobile never focuses an input (no keyboard jump).
  */
 import { expect, test } from '@playwright/test'
-import { MOCK_PIN, enterPin, openScenario } from './helpers'
+import { enterPin, MOCK_PIN, openScenario } from './helpers'
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'focus behaviour: one engine is enough')
 
