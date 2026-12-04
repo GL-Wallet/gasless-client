@@ -1,4 +1,5 @@
 export { getLastOutcome } from './model/outcome'
+export { useRelayResolution } from './model/relay-status'
 export type { OutcomeKind, OutcomeStatus, TransactionOutcome } from './model/outcome'
 export { cancelSigning, useSigningProgress } from './model/signing'
 export { useObtainSigner } from './model/useSigner'
