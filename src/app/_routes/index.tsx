@@ -11,7 +11,7 @@ import { PasscodeUpdatePage } from '@/pages/(app)/(passcode)/PasscodeUpdatePage'
 import { ReferralPage } from '@/pages/(app)/(referral)/ReferralPage'
 import { AddToHomePage } from '@/pages/(app)/(settings)/AddToHomePage'
 import { AppSettingsPage } from '@/pages/(app)/(settings)/AppSettingsPage'
-import { LanguagePage, NotificationsPage, SecurityPage, WalletSettingsPage } from '@/pages/(app)/(settings)/SettingsSubPages'
+import { CurrencyPage, LanguagePage, NotificationsPage, SecurityPage, WalletDetailPage, WalletSettingsPage } from '@/pages/(app)/(settings)/SettingsSubPages'
 import { HomePage } from '@/pages/(app)/HomePage'
 import { ChecksPage } from '@/pages/(social)/ChecksPage'
 import { ClaimCheckPage } from '@/pages/(social)/ClaimCheckPage'
@@ -100,16 +100,14 @@ const TgOnlySeedPhraseConfirmationPage = telegramOnly(SeedPhraseConfirmationPage
 const TgOnlyBackupMnemonic = telegramOnly(BackupMnemonic)
 const TgOnlyBackupPrivateKey = telegramOnly(BackupPrivateKey)
 
-const ReceivePage = lazy(() => import('@/pages/(wallet)/receive/ReceivePage').then(m => ({ default: m.ReceivePage })))
-const ReceiveWithWallet = withWallet(ReceivePage, ROUTES.WALLET_SETUP)
+const ReceiveEntry = lazy(() => import('@/pages/(wallet)/receive/ReceiveEntry').then(m => ({ default: m.ReceiveEntry })))
+const ReceiveWithWallet = withWallet(ReceiveEntry, ROUTES.WALLET_SETUP)
 // Module-level (stable identity): an inline `component={() => ...}` is a new component
 // on every render of Routes, which remounts the Receive screen and resets its state.
 // Walt ref-14: while the chunk loads, a skeleton in the page's final shape.
 function ReceiveRoute() {
   return <Suspense fallback={<ReceiveSkeleton />}><ReceiveWithWallet /></Suspense>
 }
-const ReceiveTokenPage = lazy(() => import('@/pages/(wallet)/receive/ReceiveTokenPage').then(m => ({ default: m.ReceiveTokenPage })))
-const ReceiveTokenWithWallet = withWallet(ReceiveTokenPage, ROUTES.WALLET_SETUP)
 
 const ActivityWithWallet = withWallet(ActivityPage, ROUTES.WALLET_SETUP)
 const SetupChecklistWithWallet = withWallet(SetupChecklistPage, ROUTES.WALLET_SETUP)
@@ -123,6 +121,7 @@ const ConnectWalletPage = lazy(() => import('@/pages/(wallet)/connect/ConnectWal
 const SettingsNotificationsRoute = withWallet(NotificationsPage, ROUTES.WALLET_SETUP)
 const SettingsSecurityRoute = withWallet(inAppWalletOnly(SecurityPage), ROUTES.WALLET_SETUP)
 const SettingsWalletRoute = withWallet(WalletSettingsPage, ROUTES.WALLET_SETUP)
+const SettingsWalletDetailRoute = withWallet(WalletDetailPage, ROUTES.WALLET_SETUP)
 
 export function Routes() {
   return (
@@ -151,7 +150,9 @@ export function Routes() {
         <Route path={ROUTES.SETTINGS_LANGUAGE} component={LanguagePage} />
         <Route path={ROUTES.SETTINGS_NOTIFICATIONS} component={SettingsNotificationsRoute} />
         <Route path={ROUTES.SETTINGS_SECURITY} component={SettingsSecurityRoute} />
+        <Route path={ROUTES.SETTINGS_CURRENCY} component={CurrencyPage} />
         <Route path={ROUTES.SETTINGS_WALLET} component={SettingsWalletRoute} />
+        <Route path={ROUTES.SETTINGS_WALLET_DETAIL} component={SettingsWalletDetailRoute} />
 
         {/* Wallet setup flow routes */}
         <Route path={ROUTES.WALLET_SETUP} component={WalletSetupPage} />
@@ -199,7 +200,6 @@ export function Routes() {
         <Route path={ROUTES.WALLET_EXCHANGE} component={WalletExchangePage} />
 
         {/* Receive */}
-        <Route path={ROUTES.RECEIVE_TOKEN} component={ReceiveTokenWithWallet} />
         <Route path={RECEIVE_PATH} component={ReceiveRoute} />
 
         {/* Transactions */}

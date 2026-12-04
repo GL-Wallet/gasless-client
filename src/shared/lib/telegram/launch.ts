@@ -19,6 +19,9 @@ export interface TelegramUser {
   id: number
   username?: string
   firstName?: string
+  lastName?: string
+  /** Telegram profile photo (https URL), when the user's privacy settings allow it. */
+  photoUrl?: string
   languageCode?: string
   /** The user already allowed the bot to message them (initData `allows_write_to_pm`). */
   allowsWriteToPm?: boolean
@@ -113,6 +116,8 @@ export function getTelegramUser(): TelegramUser | undefined {
       id: u.id,
       username: u.username,
       firstName: u.first_name,
+      lastName: u.last_name,
+      photoUrl: typeof u.photo_url === 'string' && u.photo_url.startsWith('https://') ? u.photo_url : undefined,
       languageCode: u.language_code,
       allowsWriteToPm: u.allows_write_to_pm === true,
     }

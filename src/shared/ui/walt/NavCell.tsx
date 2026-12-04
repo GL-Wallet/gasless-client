@@ -8,7 +8,7 @@ import { Icon16Chevron } from '@telegram-apps/telegram-ui/dist/icons/16/chevron'
  * 8 pt, then the small hint chevron. TGUI Navigation drops the chevron next to a value
  * on the base platform, so the chevron is drawn here on every platform (walt.css).
  */
-export function NavCell({ value, ...props }: Omit<CellProps, 'after'> & { value?: ReactNode }) {
+export function NavCell({ value, ...props }: Omit<CellProps, 'after' | 'value'> & { value?: ReactNode }) {
   const hasValue = value !== undefined && value !== null && value !== ''
   return (
     <Cell

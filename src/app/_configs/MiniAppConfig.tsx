@@ -17,11 +17,12 @@ const BackButtonVisibleConfig: Record<ROUTES, boolean> = {
   [ROUTES.SETTINGS_LANGUAGE]: true,
   [ROUTES.SETTINGS_NOTIFICATIONS]: true,
   [ROUTES.SETTINGS_SECURITY]: true,
+  [ROUTES.SETTINGS_CURRENCY]: true,
   [ROUTES.SETTINGS_WALLET]: true,
+  [ROUTES.SETTINGS_WALLET_DETAIL]: true,
   [ROUTES.ACTIVITY]: false,
   [ROUTES.WALLET_IMPORT]: true,
   [ROUTES.RECEIVE]: true,
-  [ROUTES.RECEIVE_TOKEN]: true,
   [ROUTES.WALLET_SETUP]: false,
   [ROUTES.WALLET_UPDATE]: true,
   [ROUTES.WALLET_CUSTOMIZATION]: true,
@@ -80,6 +81,8 @@ function isBackButtonVisible(pathname: string, search: string): boolean {
     return !!source && source !== 'post_create' && source !== 'post_import'
   }
   return BackButtonVisibleConfig[pathname as ROUTES]
+    // More sub-pages, including a wallet's own page (/settings/wallet/:id).
+    || pathname.startsWith('/settings/')
     || pathname
       .split('/')
       .some(path => BackButtonVisibleConfig[`/${path}` as ROUTES])
