@@ -2,12 +2,13 @@ import { useWallet, useWalletStore } from '@/entities/wallet'
 import { AddToHomePrompt, isFreshSetup, useAddToHomePrompt } from '@/features/add-to-home'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
-import { navigateForward } from '@/shared/lib/motion'
+import { EASE_IOS, navigateForward } from '@/shared/lib/motion'
 import { useMainButton } from '@/shared/lib/telegram'
 import { ProgressRing } from '@/shared/ui/progress-ring'
 import { StepActions } from '@/shared/ui/step-actions'
 import { StepStatusIcon } from '@/shared/ui/step-status-icon'
 import { Cell, Navigation, Section, Subheadline, Title } from '@telegram-apps/telegram-ui'
+import { m } from 'motion/react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearch } from 'wouter'
@@ -51,7 +52,7 @@ export function SetupChecklistPage() {
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-col items-center gap-5 px-2 pt-6 text-center">
-        <ProgressRing gauge value={doneCount / steps.length} from={previous} size={130} />
+        <ProgressRing gauge value={doneCount / steps.length} from={previous} size={110} />
         <Title level="1" weight="1" Component="h1" className="max-w-[16ch] text-balance text-ds-text">
           {allDone
             ? t('setup.checklist.titleDone', 'Your wallet is ready')
@@ -62,22 +63,29 @@ export function SetupChecklistPage() {
       {/* Walt: a sentence-case 15 pt hint header 8 pt over the card; separators
           start at the text (58 pt), not under the icons. The divider class is
           TGUI 2.1.13's Section divider. */}
-      <Subheadline level="1" Component="h2" className="mt-8 block px-4 pb-2 text-ds-text-secondary">
+      <Subheadline level="1" Component="h2" className="mt-12 block px-4 pb-2 text-ds-text-secondary">
         {t('setup.checklist.remaining', 'Remaining steps')}
       </Subheadline>
-      <Section className="[&_.tgui-a6d406c4dc060899]:!ml-[58px]">
-        {steps.map(step => (
-          <Cell
+      <Section className="relative z-[1] [&_.tgui-a6d406c4dc060899]:!ml-[72px]">
+        {steps.map((step, i) => (
+          <m.div
             key={step.key}
-            Component={step.done ? 'div' : 'button'}
-            // One fill for every row (done rows are divs, open ones buttons).
-            className="w-full !bg-transparent text-left"
-            before={<StepStatusIcon done={step.done} icon={step.icon} />}
-            after={step.done ? undefined : <Navigation />}
-            onClick={step.done ? undefined : step.onOpen}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.26, delay: 0.2 + i * 0.05, ease: EASE_IOS }}
           >
-            <span className={step.done ? 'text-ds-text-tertiary' : 'text-ds-text'}>{step.title}</span>
-          </Cell>
+            <Cell
+              Component={step.done ? 'div' : 'button'}
+              // One fill for every row (done rows are divs, open ones buttons).
+              className="min-h-[59px] w-full !bg-transparent text-left"
+              before={<StepStatusIcon size="l" done={step.done} icon={step.icon} />}
+              after={step.done ? undefined : <Navigation />}
+              onClick={step.done ? undefined : step.onOpen}
+            >
+              {/* Done: the hint colour, not opacity, so the green check keeps full colour. */}
+              <span className={step.done ? 'text-ds-text-secondary' : 'text-ds-text'}>{step.title}</span>
+            </Cell>
+          </m.div>
         ))}
       </Section>
 

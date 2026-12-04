@@ -1,13 +1,14 @@
 import { useWalletSetupActions } from '@/features/wallet-setup'
 import { isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
-import { navigateForward, withPageTransition } from '@/shared/lib/motion'
+import { EASE_IOS, navigateForward, withPageTransition } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { IconTile } from '@/shared/ui/icon-tile'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Caption, Cell, Navigation, Section, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { KeyRound, Link2, Lock, Plus } from 'lucide-react'
+import { m } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -54,7 +55,7 @@ export function WalletSetupPage() {
     ...(connectReady
       ? [{
           key: 'connect',
-          tone: 'accent' as const,
+          tone: 'indigo' as const,
           icon: <Link2 strokeWidth={2.2} />,
           title: t('onboarding.choose.connect', 'Connect wallet'),
           subtitle: t('onboarding.choose.connectSub', 'Use a wallet app you already have'),
@@ -65,8 +66,15 @@ export function WalletSetupPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      {/* Hero centred in the space above the cards; the cards sit low, in thumb reach. */}
-      <div className="flex min-h-6 flex-1 flex-col items-center justify-center px-2 pt-6 text-center">
+      {/* Hero and choices are one group, a little above the middle: no dead
+          band between the lead and the cards; the spare room goes above. */}
+      <div className="min-h-6 flex-[1.4]" />
+      <m.div
+        className="flex flex-none flex-col items-center px-2 text-center"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.32, ease: EASE_IOS }}
+      >
         <Sticker name={STICKER_FOR.createOrImport} size={112} />
         <Title level="1" weight="1" Component="h1" className="mt-5 max-w-[18ch] text-balance text-ds-text">
           {t('onboarding.choose.title', 'Your own TRON wallet')}
@@ -74,31 +82,38 @@ export function WalletSetupPage() {
         <Subheadline level="1" Component="p" className="mt-2 max-w-[32ch] text-balance text-ds-text-secondary">
           {t('onboarding.choose.lead3', 'Only you hold its keys.')}
         </Subheadline>
-      </div>
-
-      {/* Rows from an array: a `false` child would still get a separator under the last row. */}
-      <Section className="mt-6">
-        {rows.map(row => (
-          <Cell
+      </m.div>
+      {/* Rows from an array: a `false` child would still get a separator under the last row.
+          Walt list metrics: 40 pt tiles, 60 pt rows, 17/15 pt title and subtitle. */}
+      <Section className="mt-8 [&_.tgui-a6d406c4dc060899]:!ml-[72px]">
+        {rows.map((row, i) => (
+          <m.div
             key={row.key}
-            Component="button"
-            multiline
-            className="min-h-16 w-full text-left"
-            disabled={isBusy}
-            before={<IconTile tone={row.tone}>{row.icon}</IconTile>}
-            after={<Navigation />}
-            subtitle={row.subtitle}
-            onClick={choose(row.go)}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, delay: 0.08 + i * 0.05, ease: EASE_IOS }}
           >
-            {row.title}
-          </Cell>
+            <Cell
+              Component="button"
+              multiline
+              className="min-h-[60px] w-full text-left transition-transform duration-150 active:scale-[0.98]"
+              disabled={isBusy}
+              before={<IconTile size="l" tone={row.tone}>{row.icon}</IconTile>}
+              after={<Navigation />}
+              subtitle={row.subtitle}
+              onClick={choose(row.go)}
+            >
+              {row.title}
+            </Cell>
+          </m.div>
         ))}
       </Section>
-      {/* Bottom chrome like every other step: a quiet footnote 16 pt above the safe area. */}
-      <Caption level="1" Component="p" className="-mb-2 mt-6 flex items-center justify-center gap-1.5 text-ds-text-secondary">
-        <Lock aria-hidden className="size-3.5" strokeWidth={2.2} />
-        {t('onboarding.choose.footnote', 'Your keys never leave this device')}
+      {/* Walt's legal line: 13 pt hint with a 13 pt lock, 16 pt under the cards. */}
+      <Caption level="1" Component="p" className="mt-4 flex items-center justify-center gap-1.5 text-ds-text-secondary">
+        <Lock aria-hidden className="size-[13px]" strokeWidth={2.2} />
+        {t('onboarding.choose.footnote2', 'Your keys are encrypted on this device')}
       </Caption>
+      <div className="min-h-4 flex-1" />
     </div>
   )
 }

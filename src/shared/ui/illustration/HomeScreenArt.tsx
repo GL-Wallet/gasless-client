@@ -33,10 +33,12 @@ const DOCK: ReadonlyArray<{ key: string, icon: LucideIcon, from: string, to: str
 function AppIcon({ icon: Icon, from, to }: { icon: LucideIcon, from: string, to: string }) {
   return (
     <span
-      className="flex size-[50px] items-center justify-center rounded-[11px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]"
+      className="relative flex size-[50px] items-center justify-center overflow-hidden rounded-[11px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),inset_0_-1px_0_rgb(0_0_0/0.12),0_2px_6px_rgb(0_30_90/0.25)]"
       style={{ background: `linear-gradient(180deg, ${from}, ${to})` }}
     >
-      <Icon className="size-[26px]" strokeWidth={2} />
+      {/* Gloss: a soft light from the top, like iOS icon lighting. */}
+      <span className="absolute inset-x-0 top-0 h-1/2 bg-[linear-gradient(180deg,rgb(255_255_255/0.32),rgb(255_255_255/0))]" />
+      <Icon className="relative size-[26px] drop-shadow-[0_1px_1px_rgb(0_0_0/0.2)]" strokeWidth={2} />
     </span>
   )
 }
@@ -68,11 +70,11 @@ function GaslessIcon({ size }: { size: number }) {
 export function HomeScreenArt({ className }: { className?: string }) {
   const reduced = useReducedMotion()
   return (
-    // The top fades into the sky over 60 pt instead of a hard cut; the shadow stays.
+    // The top fades into the sky over 120 pt instead of a hard cut; the shadow stays.
     <div
       aria-hidden
       className={cn('relative h-full min-h-[400px] w-[300px]', className)}
-      style={{ maskImage: 'linear-gradient(180deg, transparent 0, #000 60px)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0, #000 60px)' }}
+      style={{ maskImage: 'linear-gradient(180deg, transparent 0, #000 120px)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0, #000 120px)' }}
     >
       <div className="absolute inset-x-0 bottom-0 h-[620px] rounded-[48px] bg-[#0d0f14] p-[9px] shadow-[0_36px_48px_-18px_rgb(0_40_120/0.45)]">
         <div className="relative size-full overflow-hidden rounded-[40px] bg-[linear-gradient(160deg,#9ad8ff_0%,#3d9cf0_45%,#2564d8_100%)]">
@@ -85,7 +87,7 @@ export function HomeScreenArt({ className }: { className?: string }) {
             ))}
           </div>
           {/* Dock: three generic apps and Gasless. */}
-          <div className="absolute inset-x-3 bottom-3 flex h-[74px] items-center justify-around rounded-[30px] bg-white/25 px-2 backdrop-blur-md">
+          <div className="absolute inset-x-3 bottom-3 flex h-[74px] items-center justify-around rounded-[30px] bg-white/25 px-2 shadow-[inset_0_0.5px_0_rgb(255_255_255/0.5)] backdrop-blur-[20px] backdrop-saturate-150">
             {DOCK.map(({ key, ...app }) => <AppIcon key={key} {...app} />)}
             <span className="relative">
               {!reduced && (
@@ -94,8 +96,10 @@ export function HomeScreenArt({ className }: { className?: string }) {
               <m.span
                 className="relative block rounded-[13px] shadow-[0_0_0_3px_rgb(255_255_255/0.9),0_8px_24px_rgb(0_60_160/0.45)]"
                 initial={reduced ? false : { y: -120, scale: 1 }}
-                animate={reduced ? undefined : { y: 0, scale: [1, 1.08, 1] }}
-                transition={{ delay: 0.4, y: { type: 'spring', stiffness: 420, damping: 22, delay: 0.4 }, scale: { delay: 0.65, duration: 0.3 } }}
+                // Drops in, lands with a 1.08 overshoot, then pulses 1 → 1.06
+                // twice (1.2 s each) so the eye finds it.
+                animate={reduced ? undefined : { y: 0, scale: [1, 1.08, 1, 1.06, 1, 1.06, 1] }}
+                transition={{ delay: 0.4, y: { type: 'spring', stiffness: 420, damping: 22, delay: 0.4 }, scale: { delay: 0.65, duration: 2.7, times: [0, 0.11, 0.22, 0.44, 0.66, 0.88, 1], ease: 'easeInOut' } }}
               >
                 <GaslessIcon size={50} />
               </m.span>
