@@ -125,6 +125,9 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
   const confirmAndSign = () => {
     if (pressing || !s.canSign)
       return
+    // A connected wallet opens its own app: no press hand-over delay before it.
+    if (s.external)
+      return void s.sign()
     setConfirming(true)
     clearTimeout(confirmTimer.current)
     confirmTimer.current = setTimeout(() => {
