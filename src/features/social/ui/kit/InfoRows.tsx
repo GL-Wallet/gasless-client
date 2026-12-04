@@ -1,25 +1,24 @@
 import type { ReactNode } from 'react'
-import { Cell, Section } from '@telegram-apps/telegram-ui'
+import { InsetSection } from '@/shared/ui/walt'
+import { Cell } from '@telegram-apps/telegram-ui'
 
 export interface InfoRow {
   key: string
   label: ReactNode
   value: ReactNode
+  /** Makes the row tappable (copy, open in explorer). */
+  onClick?: () => void
 }
 
-/** Walt info rows: secondary label left, value right, in one inset card. */
+/** Walt info card (ref-16): hint label left, value right in text colour, one inset card. */
 export function InfoRows({ rows, header, footer }: { rows: (InfoRow | false | null | undefined)[], header?: string, footer?: ReactNode }) {
   return (
-    <Section
-      className="[&>div]:!rounded-2xl"
-      header={header ? <Section.Header className="[&_*]:!normal-case">{header}</Section.Header> : undefined}
-      footer={footer ? <Section.Footer><span className="text-ds-text-secondary">{footer}</span></Section.Footer> : undefined}
-    >
+    <InsetSection header={header} footer={footer}>
       {rows.filter((r): r is InfoRow => !!r).map(r => (
-        <Cell key={r.key} after={<span className="tabular text-right text-ds-text">{r.value}</span>}>
+        <Cell key={r.key} onClick={r.onClick} after={<span className="tabular text-right text-ds-text">{r.value}</span>}>
           <span className="text-ds-text-secondary">{r.label}</span>
         </Cell>
       ))}
-    </Section>
+    </InsetSection>
   )
 }

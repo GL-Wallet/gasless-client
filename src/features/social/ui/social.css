@@ -16,20 +16,13 @@
   }
 }
 
-/* Accent text in social screens: Telegram's link blue is about 2.6-4:1 on a
-   light surface, under WCAG AA for 15-17 px labels, and less on a tinted
-   (bezeled) button. Mix it 40% towards the text colour: >= 4.5:1 on the page,
-   the surface and the tint, in light and dark. TGUI plain and bezeled buttons,
-   Android section headers and Cell hints read these variables. The native
-   MainButton keeps the Telegram colour. */
+/* Social screens use the same Telegram accent as every other screen (Walt 1:1);
+   only the hint colours are pinned to the design-system secondary text. */
 .social-ink {
-  --social-link: color-mix(in srgb, var(--ds-link) 60%, var(--ds-text));
-  --tgui--link_color: var(--social-link);
+  --social-link: var(--tgui--link_color);
   --tgui--hint_color: var(--ds-text-secondary);
   --tgui--subtitle_text_color: var(--ds-text-secondary);
   --tgui--section_header_text_color: var(--ds-text-secondary);
-  /* In-page filled buttons: white on Telegram's button blue can be 2.6:1. */
-  --tgui--button_color: color-mix(in srgb, var(--ds-accent) 70%, #000);
 }
 
 /* Steps (ui/kit/Steps.tsx): TGUI Timeline markers. The dot is the last child of
@@ -62,8 +55,8 @@
    Android), which reads as a broken card. */
 .social-field {
   overflow: hidden;
-  border-radius: 16px;
-  background: var(--ds-surface);
+  border-radius: var(--walt-radius, 12px);
+  background: var(--tgui--section_bg_color, var(--ds-surface));
 }
 .social-field > *,
 .social-field > * > * {
@@ -82,4 +75,11 @@
 .social-steps > li:not(:last-child) > div:first-child > div:first-child {
   top: 16px;
   height: calc(100% + 16px);
+}
+
+/* QR codes need a white quiet zone in both themes. */
+.social-qr {
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff;
 }
