@@ -75,9 +75,9 @@ export function recipientIssueMessage(issue: RecipientIssue, t: TFunction, input
   switch (issue) {
     case 'format':
       if (input.startsWith('T') && input.length < 34)
-        return { text: t('send.issue.tooShort', { defaultValue: 'Too short: {{count}} of 34 characters', count: input.length }), tone: 'danger' }
+        return { text: t('send.issue.notFull', 'This isn’t a full TRON address. Copy all of it.'), tone: 'danger' }
       if (input.startsWith('T') && input.length > 34)
-        return { text: t('send.issue.tooLong', { defaultValue: 'Too long: {{count}} of 34 characters', count: input.length }), tone: 'danger' }
+        return { text: t('send.issue.tooLongPlain', 'This is longer than a TRON address. Check for extra characters.'), tone: 'danger' }
       return { text: t('send.issue.format', 'A TRON address starts with T and has 34 characters.'), tone: 'danger' }
     case 'checksum':
       return { text: t('send.issue.checksum', 'This address has a typo. Copy it again from the source.'), tone: 'danger' }
