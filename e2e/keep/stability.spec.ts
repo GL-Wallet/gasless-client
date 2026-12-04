@@ -7,8 +7,8 @@
  * - outside the stack slide: it never moves more than 0.5 px;
  * - during the slide: never more than 2 px (sub-pixel sampling of the moving layer),
  *   which still catches a section rising 8-10 pt on top of the slide.
- * The once-per-session first stagger of history rows (M5) is outside this guard:
- * Activity is measured on its second visit.
+ * History rows have no first-paint stagger any more (M5 dropped): Activity is measured
+ * on its first visit, when its rows arrive from the network.
  */
 import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
@@ -98,11 +98,6 @@ test('M12b: pages open without the content jumping (realistic API latency)', asy
   await expect(page.locator('.hl-home')).toBeVisible()
   await page.waitForTimeout(2500)
 
-  // Activity: the first visit plays the once-per-session row stagger (M5); measure the second.
-  await tabBar(page).getByText('Activity', { exact: true }).click()
-  await page.waitForTimeout(1500)
-  await tabBar(page).getByText('Wallet', { exact: true }).click()
-  await page.waitForTimeout(1000)
   expectStable('Activity', await measureOpen(page, () => tabBar(page).getByText('Activity', { exact: true }).click()))
 
   expectStable('Rewards', await measureOpen(page, () => tabBar(page).getByText('Rewards', { exact: true }).click()))

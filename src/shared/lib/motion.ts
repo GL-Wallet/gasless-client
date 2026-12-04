@@ -41,15 +41,15 @@ export const SPRING = {
 } satisfies Record<string, Transition>
 
 /**
- * List stagger (KEEP-LIST M5): rows fade up 8 px, 30 ms apart, on the first
- * paint of the Home asset rows and history rows only (later visits render at
- * once, so the coin morph back to Home lands on a visible row).
+ * List stagger: items fade in 30 ms apart where a screen still opts in (checks,
+ * batch). No vertical rise (owner 2026-12-04: no jump > motion). The Home asset rows
+ * and history rows no longer stagger at all (KEEP-LIST M5: "reads as a jump").
  */
 export const listStagger = {
   container: { hidden: {}, show: { transition: { staggerChildren: 0.03, delayChildren: 0.05 } } },
   item: {
-    hidden: { opacity: 0, y: 8 },
-    show: { opacity: 1, y: 0, transition: { duration: DURATION.fast, ease: EASE_IOS } },
+    hidden: { opacity: 0 },
+    show: { opacity: 1, transition: { duration: DURATION.fast, ease: EASE_IOS } },
   },
 }
 

@@ -24,7 +24,7 @@ import NumberFlow from '@number-flow/react'
 import { Avatar, Button, ButtonCell, Caption, Cell, Placeholder, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Copy, ExternalLink, Repeat, Share } from 'lucide-react'
 import { m } from 'motion/react'
-import { Fragment, memo, useEffect, useState } from 'react'
+import { Fragment, memo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { classifyTx, formatUsd, formatWalletDate, moneyDigits, TOKENS, useUsdPrices } from '../model'
@@ -85,9 +85,6 @@ export function AddressAvatar({ address, size = 40 }: { address: string, size?: 
     />
   )
 }
-
-/** History rows stagger in once per app session (first paint, M5). */
-let historyStaggered = false
 
 const MotionCell = m.create(Cell)
 
@@ -285,21 +282,13 @@ export function useTxActions(tx: TransactionItem, address: string, exchangeAddre
   return { press, sheet }
 }
 
-/** Wraps history rows so they stagger in once per app session (M5). */
-export function HistoryStagger({ children, skip }: { children: ReactNode, skip?: boolean }) {
-  // One stagger per session, at the first paint of history rows; never a late one.
-  useEffect(() => {
-    historyStaggered = true
-  }, [])
+/**
+ * Wraps history rows. They render in place, never staggered in (owner 2026-12-04: the
+ * first-paint stagger "reads as a jump"; KEEP-LIST M5). `skip` is kept for callers.
+ */
+export function HistoryStagger({ children }: { children: ReactNode, skip?: boolean }) {
   return (
-    <m.div
-      initial={historyStaggered || skip ? false : 'hidden'}
-      animate="show"
-      variants={listStagger.container}
-      onAnimationComplete={() => {
-        historyStaggered = true
-      }}
-    >
+    <m.div initial={false} animate="show" variants={listStagger.container}>
       {children}
     </m.div>
   )
