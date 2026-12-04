@@ -3,7 +3,7 @@
     "notifications": {
       "prompt": {
         "title": "Get a message when USDT arrives",
-        "description": "The Gasless bot will tell you when money lands on your wallet and how each transfer ended.",
+        "description": "Turn this on to get a bot message each time USDT arrives at your wallet and when a transfer finishes. You'll enter your passcode to confirm.",
         "enable": "Turn on",
         "later": "Not now",
         "enabled": "Notifications are on. The bot will message you.",
@@ -15,7 +15,7 @@
     "notifications": {
       "prompt": {
         "title": "Сообщать о поступлении USDT",
-        "description": "Бот Gasless напишет, когда деньги придут на кошелёк, и чем закончился каждый перевод.",
+        "description": "Включите, и бот будет писать, когда на кошелёк приходят USDT и когда завершается перевод. Для подтверждения нужно ввести пароль.",
         "enable": "Включить",
         "later": "Не сейчас",
         "enabled": "Уведомления включены. Бот будет писать вам.",
@@ -27,7 +27,7 @@
     "notifications": {
       "prompt": {
         "title": "Повідомляти про надходження USDT",
-        "description": "Бот Gasless напише, коли гроші надійдуть на гаманець, і чим завершився кожен переказ.",
+        "description": "Увімкніть, і бот писатиме, коли на гаманець надходять USDT і коли завершується переказ. Для підтвердження потрібно ввести пароль.",
         "enable": "Увімкнути",
         "later": "Не зараз",
         "enabled": "Сповіщення увімкнено. Бот писатиме вам.",

@@ -6,14 +6,20 @@ import { cloudStorage } from '@/shared/lib/telegram'
 class CloudStorageService {
   cloudStorage = cloudStorage
 
+  /**
+   * Like get(), but a read or parse error is thrown instead of being reported as
+   * null, so callers can tell "nothing stored" (null) apart from "couldn't read".
+   */
+  async getStrict<P>(key: string): Promise<P | null> {
+    const rawData = await this.cloudStorage.getItem(key)
+    if (!rawData)
+      return null
+    return JSON.parse(rawData) as P
+  }
+
   async get<P>(key: string): Promise<P | null> {
     try {
-      const rawData = await this.cloudStorage.getItem(key)
-      if (!rawData)
-        return null
-
-      const data = JSON.parse(rawData)
-      return data as P
+      return await this.getStrict<P>(key)
     }
     catch (error) {
       console.error('Failed to retrieve from CloudStorage:', error)

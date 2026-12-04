@@ -11,7 +11,7 @@ import { getStartParam, getTelegramUser } from '@/shared/lib/telegram'
 import { Button } from '@/shared/ui/button'
 import { ErrorState } from '@/shared/ui/error-state'
 import { handleNewRelease } from '@/shared/utils/handleNewRelease'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /** Startup must finish within this time, or the user gets an error with Retry instead of an endless splash. */
@@ -66,6 +66,10 @@ export function Loaders(props: PropsWithChildren) {
   const userLoader = useUserStore(store => store.loadUser)
   const walletLoader = useWalletStore(store => store.loadWallets)
   const settingsLoader = useAppSettingsStore(store => store.loadSettings)
+  // The user load (which may create the user on the backend) is shared across retries:
+  // a Retry after a timeout reuses the pending or finished call instead of starting a
+  // second createUser. Cleared only when it fails, so the next Retry tries again.
+  const userLoadRef = useRef<Promise<unknown> | null>(null)
 
   useEffect(() => {
     if (!initData?.user) {
@@ -80,10 +84,19 @@ export function Loaders(props: PropsWithChildren) {
     // Retry sets status back to 'loading' before bumping `attempt`.
     let cancelled = false
 
+    if (!userLoadRef.current) {
+      const pending = userLoader(initData.user, initData?.startParam)
+      userLoadRef.current = pending
+      pending.catch(() => {
+        if (userLoadRef.current === pending)
+          userLoadRef.current = null
+      })
+    }
+
     // This is where your store loaders are located
     withTimeout(
       Promise.all([
-        userLoader(initData.user, initData?.startParam),
+        userLoadRef.current,
         walletLoader(),
         settingsLoader(),
         handleNewRelease(),

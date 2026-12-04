@@ -43,7 +43,12 @@ const CloudStorageDebugPage = import.meta.env.DEV
 // TODO(coordinator): replace the literal with ROUTES.RECEIVE once routes.ts has it.
 const RECEIVE_PATH = '/receive'
 const ReceivePage = lazy(() => import('@/pages/(wallet)/receive/ReceivePage').then(m => ({ default: m.ReceivePage })))
-const ReceiveRoute = withWallet(ReceivePage, ROUTES.WALLET_SETUP)
+const ReceiveWithWallet = withWallet(ReceivePage, ROUTES.WALLET_SETUP)
+// Module-level (stable identity): an inline `component={() => ...}` is a new component
+// on every render of Routes, which remounts the Receive screen and resets its state.
+function ReceiveRoute() {
+  return <ReceiveWithWallet />
+}
 
 export function Routes() {
   return (
@@ -109,7 +114,7 @@ export function Routes() {
         <Route path={ROUTES.WALLET_EXCHANGE} component={WalletExchangePage} />
 
         {/* Receive */}
-        <Route path={RECEIVE_PATH} component={() => <ReceiveRoute />} />
+        <Route path={RECEIVE_PATH} component={ReceiveRoute} />
 
         {/* Transactions */}
         <Route

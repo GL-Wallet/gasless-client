@@ -2,16 +2,16 @@
   "en": {
     "onBoarding": {
       "value": {
-        "title": "Send USDT from your own wallet without TRX",
-        "description": "A TRON wallet in Telegram that takes care of the network fee for you.",
+        "title": "Send USDT from your own wallet",
+        "description": "A TRON wallet right in Telegram.",
         "points": {
           "ownAddress": {
             "title": "Your own address",
             "description": "Transfers go out from your wallet address. No separate account, nothing to move."
           },
           "noTrx": {
-            "title": "No TRX to buy elsewhere",
-            "description": "Deposit only USDT. The fee, about $1 per transfer, is covered from it right in the app."
+            "title": "Fee about $1, paid in TRX",
+            "description": "Need TRX for it? Swap a little USDT for TRX right here."
           },
           "import": {
             "title": "Already have a TRON wallet?",
@@ -21,7 +21,7 @@
         "example": {
           "send": "You send",
           "fee": "Fee",
-          "feeValue": "about $1",
+          "feeValue": "about $1 in TRX",
           "from": "From",
           "fromValue": "your own address"
         },
@@ -88,7 +88,7 @@
         "title": "Receive USDT",
         "lead": "Send USDT to this address from an exchange or another wallet.",
         "network": "Send only USDT on the TRON network (TRC-20). Tokens sent from other networks can be lost.",
-        "feeNote": "Sending costs about $1. You don't need TRX from an exchange: if the fee needs some, you swap a little USDT for TRX right here.",
+        "feeNote": "Sending costs about $1 in TRX. Need TRX? Swap a little USDT for TRX right here.",
         "copy": "Copy address",
         "copied": "Address copied",
         "toWallet": "Go to wallet"
@@ -102,7 +102,7 @@
       },
       "empty": {
         "title": "Deposit USDT to start",
-        "description": "Send USDT (TRC-20) to your address from an exchange or another wallet. You don't need TRX to start.",
+        "description": "Send USDT (TRC-20) to your address from an exchange or another wallet. Receiving is free.",
         "button": "Receive USDT"
       },
       "trxNeeded": {
@@ -122,16 +122,16 @@
   "ru": {
     "onBoarding": {
       "value": {
-        "title": "Отправляйте USDT со своего кошелька без TRX",
-        "description": "TRON-кошелёк в Telegram, который сам берёт на себя сетевую комиссию.",
+        "title": "Отправляйте USDT со своего кошелька",
+        "description": "TRON-кошелёк прямо в Telegram.",
         "points": {
           "ownAddress": {
             "title": "Ваш собственный адрес",
             "description": "Переводы уходят с адреса вашего кошелька. Без отдельного счёта и без переноса средств."
           },
           "noTrx": {
-            "title": "Не нужно покупать TRX на стороне",
-            "description": "Пополняйте только USDT. Комиссия — около $1 за перевод — покрывается из них прямо в приложении."
+            "title": "Комиссия около $1 в TRX",
+            "description": "Нет TRX? Обменяйте немного USDT на TRX прямо здесь."
           },
           "import": {
             "title": "Уже есть TRON-кошелёк?",
@@ -141,7 +141,7 @@
         "example": {
           "send": "Вы отправляете",
           "fee": "Комиссия",
-          "feeValue": "около $1",
+          "feeValue": "около $1 в TRX",
           "from": "Откуда",
           "fromValue": "с вашего адреса"
         },
@@ -208,7 +208,7 @@
         "title": "Получить USDT",
         "lead": "Отправьте USDT на этот адрес с биржи или другого кошелька.",
         "network": "Отправляйте только USDT в сети TRON (TRC-20). Токены из других сетей могут потеряться.",
-        "feeNote": "Перевод стоит около $1. Покупать TRX на бирже не нужно: если для комиссии понадобится TRX, вы обменяете немного USDT прямо здесь.",
+        "feeNote": "Перевод стоит около $1 в TRX. Нет TRX? Обменяйте немного USDT прямо здесь.",
         "copy": "Скопировать адрес",
         "copied": "Адрес скопирован",
         "toWallet": "Перейти в кошелёк"
@@ -222,7 +222,7 @@
       },
       "empty": {
         "title": "Пополните USDT, чтобы начать",
-        "description": "Отправьте USDT (TRC-20) на свой адрес с биржи или другого кошелька. TRX для начала не нужен.",
+        "description": "Отправьте USDT (TRC-20) на свой адрес с биржи или другого кошелька. Получение бесплатное.",
         "button": "Получить USDT"
       },
       "trxNeeded": {
@@ -242,16 +242,16 @@
   "uk": {
     "onBoarding": {
       "value": {
-        "title": "Надсилайте USDT зі свого гаманця без TRX",
-        "description": "TRON-гаманець у Telegram, який сам бере на себе мережеву комісію.",
+        "title": "Надсилайте USDT зі свого гаманця",
+        "description": "TRON-гаманець просто в Telegram.",
         "points": {
           "ownAddress": {
             "title": "Ваша власна адреса",
             "description": "Перекази йдуть з адреси вашого гаманця. Без окремого рахунку й без перенесення коштів."
           },
           "noTrx": {
-            "title": "Не треба купувати TRX деінде",
-            "description": "Поповнюйте лише USDT. Комісія — близько $1 за переказ — покривається з них просто в застосунку."
+            "title": "Комісія близько $1 у TRX",
+            "description": "Немає TRX? Обміняйте трохи USDT на TRX просто тут."
           },
           "import": {
             "title": "Уже маєте TRON-гаманець?",
@@ -261,7 +261,7 @@
         "example": {
           "send": "Ви надсилаєте",
           "fee": "Комісія",
-          "feeValue": "близько $1",
+          "feeValue": "близько $1 у TRX",
           "from": "Звідки",
           "fromValue": "з вашої адреси"
         },
@@ -328,7 +328,7 @@
         "title": "Отримати USDT",
         "lead": "Надішліть USDT на цю адресу з біржі або іншого гаманця.",
         "network": "Надсилайте лише USDT у мережі TRON (TRC-20). Токени з інших мереж можуть загубитися.",
-        "feeNote": "Переказ коштує близько $1. Купувати TRX на біржі не потрібно: якщо для комісії знадобиться TRX, ви обміняєте трохи USDT просто тут.",
+        "feeNote": "Переказ коштує близько $1 у TRX. Немає TRX? Обміняйте трохи USDT просто тут.",
         "copy": "Скопіювати адресу",
         "copied": "Адресу скопійовано",
         "toWallet": "Перейти до гаманця"
@@ -342,7 +342,7 @@
       },
       "empty": {
         "title": "Поповніть USDT, щоб почати",
-        "description": "Надішліть USDT (TRC-20) на свою адресу з біржі або іншого гаманця. TRX для початку не потрібен.",
+        "description": "Надішліть USDT (TRC-20) на свою адресу з біржі або іншого гаманця. Отримання безкоштовне.",
         "button": "Отримати USDT"
       },
       "trxNeeded": {

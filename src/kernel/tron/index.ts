@@ -1,3 +1,5 @@
+export { isAccountActivated } from './model/queries'
 export { tronService } from './model/service'
+export { signMessageV2 } from './model/sign'
 export type { Balances, TransferFunction } from './model/types'
 export { decryptAndGetWallet } from './model/utils'
