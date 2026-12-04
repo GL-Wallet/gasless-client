@@ -91,18 +91,31 @@ export function trxHistory(scenario: Scenario, owner: string) {
   }))
 }
 
+const FRIEND_NAMES = ['alice_ton', 'bob_usdt', 'carol', 'anna_k', 'dmytro', 'eva_pay', 'felix', 'galyna', 'hiro', 'ivan_tron', 'julia', 'kate_m', 'leo', 'maria_s', 'nick', 'olga', 'pavlo', 'quinn', 'roman', 'sofia']
+
+/**
+ * 130 invited friends (Rewards "All friends"): the first three are the familiar
+ * alice/bob/carol, a few joined this month, about a third never sent (no reward),
+ * a handful have no username. Deterministic, newest first like the API.
+ */
 export function referrals(): UserData[] {
-  const names = ['alice_ton', 'bob_usdt', 'carol']
-  return names.map((userName, i) => ({
-    id: `mock-ref-${i + 1}`,
-    userId: String(100000 + i),
-    userName,
-    currentReward: [1.2, 0.4, 0][i],
-    totalReward: [6.2, 2.1, 0][i],
-    isPartner: false,
-    partnerRewardGrid: [],
-    createdAt: new Date(Date.now() - (i + 2) * 7 * DAY).toISOString(),
-  }))
+  return Array.from({ length: 130 }, (_, i) => {
+    const base = FRIEND_NAMES[i % FRIEND_NAMES.length]
+    const userName = i < 3 ? base : i % 17 === 5 ? '' : `${base}${Math.floor(i / FRIEND_NAMES.length) || ''}`
+    const active = i < 2 || (i >= 3 && i % 3 !== 0)
+    const total = i < 3 ? [6.2, 2.1, 0][i] : active ? Math.round((i * 37) % 90 + 3) / 10 : 0
+    return {
+      id: `mock-ref-${i + 1}`,
+      userId: String(100000 + i),
+      userName,
+      currentReward: i < 3 ? [1.2, 0.4, 0][i] : active ? Math.round(total * 10 * 0.15) / 10 : 0,
+      totalReward: total,
+      isPartner: false,
+      partnerRewardGrid: [],
+      // The first 3 joined weeks ago; then 4 this month, the rest spread over a year.
+      createdAt: new Date(Date.now() - (i < 3 ? (i + 2) * 7 : i < 7 ? (i - 3) * 0.5 : 20 + i * 2.7) * DAY).toISOString(),
+    }
+  })
 }
 
 /** Backend error envelope (spec 009 §3). */

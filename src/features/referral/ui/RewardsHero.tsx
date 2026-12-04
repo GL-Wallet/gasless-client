@@ -15,7 +15,9 @@ const TOP_INSET = '(var(--ds-safe-top) + var(--ds-content-safe-top) + 12px)'
 
 /** Invite link for this user: the bot's Mini App link with the user id as start param. */
 export function referralShareUrl(userId: string | undefined) {
-  return `${import.meta.env.VITE_APP_SHARE_LINK}?startapp=${userId}`
+  // Unset in mock/dev builds: the production bot link (.env.example), never "undefined?startapp=".
+  const base = (import.meta.env.VITE_APP_SHARE_LINK as string | undefined) || 'https://t.me/GaslessWalletBot/wallet'
+  return `${base}?startapp=${userId}`
 }
 
 /**

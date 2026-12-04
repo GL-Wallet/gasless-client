@@ -555,3 +555,28 @@ html.dark [vaul-drawer] {
 /* Send recipient: the one filled field (17/22 body, hint placeholder). */
 .send-to-field { font-size: 17px; line-height: 22px; }
 .send-to-field::placeholder { color: var(--tgui--hint_color); }
+
+/* Rewards, active referrer (owner 2026-12-04): the claim card in the hero's gradient
+   family (--rh-top / --rh-low of .walt-hero--referral), radius 20, white text. */
+.walt-claim-card {
+  --rh-top: #2f6bea;
+  --rh-low: #5b9bf8;
+  color: #fff;
+  background:
+    radial-gradient(180px 140px at 88% 18%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 70%),
+    linear-gradient(160deg, var(--rh-top) 0%, color-mix(in oklab, var(--rh-top) 45%, var(--rh-low)) 100%);
+}
+html.dark .walt-claim-card { --rh-low: #3f80f2; }
+.walt-claim-card__hint { color: rgb(255 255 255 / 0.8) !important; }
+.walt-claim-card__amount { color: #fff !important; }
+.walt-claim-card__unit { color: rgb(255 255 255 / 0.7); }
+.walt-claim-card .walt-pill--claim { height: 50px !important; }
+.walt-claim-card .walt-pill--white,
+.walt-claim-card .walt-pill--white:hover { background: #fff !important; color: #000 !important; }
+.walt-claim-card .walt-pill--white[disabled],
+.walt-claim-card .walt-pill--white[aria-disabled='true'] { background: rgb(255 255 255 / 0.22) !important; color: rgb(255 255 255 / 0.85) !important; opacity: 1; }
+.walt-pill--share * { font-size: 15px; }
+
+/* Offline status pill: slides up once, like a toast. */
+.ds-offline-pill { animation: ds-offline-in 320ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+@keyframes ds-offline-in { from { opacity: 0; transform: translateY(16px); } }

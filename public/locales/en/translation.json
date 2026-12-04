@@ -186,8 +186,8 @@
       "youMustEnterAtLeast": "You must enter at least {{value}} token to send.",
       "amountMustBePositive": "Amount must be a positive number.",
       "alert": {
-        "title": "Transaction Failed with Optimized Fee",
-        "description": "We couldn’t process your transaction with the optimized fee. Would you like to try again with the standard fee?"
+        "title": "Couldn’t send with the low fee",
+        "description": "Nothing was sent. Send it with the standard network fee instead"
       },
       "indeterminate": "Couldn't confirm the transaction status. It may already have been sent — check your history before trying again."
     },
@@ -607,7 +607,8 @@
       "submitted": "Transaction submitted",
       "failed": "Transaction failed",
       "button": "Back to Home",
-      "done": "Done"
+      "done": "Done",
+      "retryIn": "Try again in {{s}} s"
     },
     "outcome": {
       "failed": {
@@ -811,7 +812,8 @@
       "corrupt": "Your saved wallet data is damaged, so it cannot be opened. Nothing was deleted. Restore the wallet with your recovery phrase, or contact support with the ID below."
     },
     "close": "Close",
-    "copied": "Copied"
+    "copied": "Copied",
+    "clear": "Clear"
   },
   "home": {
     "action": {
@@ -1282,7 +1284,12 @@
       "failedShort": "No funds were taken from your wallet.",
       "to": "to {{name}}",
       "reference": "Reference",
-      "closeHint": "You can close this. The transfer is already on the network."
+      "closeHint": "You can close this. The transfer is already on the network.",
+      "topUpTitle": "How to fix it",
+      "topUpTrx": "Get TRX with USDT",
+      "topUpTrxText": "The network fee is paid in TRX",
+      "topUpReceive": "Receive {{token}}",
+      "topUpReceiveText": "From an exchange or another wallet"
     },
     "tokenPicker": {
       "label": "Token: {{token}}. Change",
@@ -2013,7 +2020,31 @@
       "noName": "Telegram user",
       "title": "Your friends",
       "toClaim": "to claim",
-      "earnedAll": "Earned {{amount}}"
+      "earnedAll": "Earned {{amount}}",
+      "earnedYou": "Earned you {{amount}}",
+      "titleCount": "Your friends · {{n}}",
+      "seeAll": "See all",
+      "allTitle": "All friends",
+      "joined": "Joined {{date}}",
+      "nudge": "Nudge",
+      "nudgeText": "@{{name}}, send your first USDT with Gasless: the network fee is lower than in most wallets.",
+      "sort": {
+        "top": "Top earners",
+        "recent": "Recent",
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "summary": "Summary",
+      "countJoined": "Joined",
+      "countSent": "Sent at least once",
+      "countEarned": "Earned total",
+      "search": "Search by @username",
+      "sortLabel": "Sort friends",
+      "noMatch": "No friends found",
+      "noMatchText": "Check the username and try again.",
+      "noneInFilter": "Nobody here yet",
+      "noneInFilterText": "Try another filter.",
+      "showAll": "Show all friends"
     },
     "lead": "Invite friends to Gasless. Each time they send USDT, {{percent}}% of the network fee comes back to you in TRX.",
     "linkCopied": "Invite link copied",
@@ -2042,13 +2073,25 @@
       "shareText": "A friend opens Gasless from it and creates a wallet",
       "title": "How it works",
       "earnRest": "in TRX, claim it from {{min}}",
-      "earnRestNoMin": "in TRX, claimed to this wallet"
+      "earnRestNoMin": "in TRX, claimed to this wallet",
+      "earnShort": "In TRX, claim it from {{min}} TRX"
     },
     "terms": "Referral program terms",
     "title": "Get {{percent}}% of your friends' fees",
     "claimAvailable": "Available to claim",
     "claimLeft": "{{left}} more to claim",
-    "claimNothing": "Nothing to claim yet"
+    "claimNothing": "Nothing to claim yet",
+    "claimFrom": "From {{min}} TRX",
+    "claimedNote": "{{amount}} TRX sent to this wallet",
+    "tiles": {
+      "invited": "Friends",
+      "earned": "Earned",
+      "earnedAtLeast": "Earned, at least",
+      "thisMonth": "New this month"
+    },
+    "inviteMore": "Invite more friends",
+    "shareShort": "Share",
+    "howRow": "How rewards work"
   },
   "errors": {
     "outcomeUnknown": "It may already be sent. Check your history before trying again.",
