@@ -1,7 +1,5 @@
-import type { TransactionItem } from '@/entities/transaction'
 import { axiosInstance } from '@/shared/lib/axios'
 import { useQuery } from '@tanstack/react-query'
-import { classifyTx } from './model'
 
 /** TRX a USDT transfer burns for bandwidth on top of the relay fee (same constant as Send). */
 export const BANDWIDTH_TRX = 0.345
@@ -42,21 +40,9 @@ export function fuelTransfers(trx: number, range: Pick<FeeRange, 'minFee'>) {
 }
 
 /**
- * TRX saved this calendar month: each USDT transfer this wallet sent (exchanges
- * excluded) at the average plain network fee minus the average Gasless fee.
- * Undefined when the backend gives no network fee range (nothing to compare with).
+ * Rewards are claimable: the server pays out only from its minimum (GET
+ * /referral/limit), so a smaller reward is not a call to action on Home.
  */
-export function monthSavingsTrx(items: TransactionItem[], address: string, range: FeeRange, now = new Date(), exchangeAddress?: string) {
-  if (range.networkMinFee === undefined || range.networkMaxFee === undefined)
-    return undefined
-  // The server echoes its own fees as the network fees when it has no real comparison; never claim a saving then.
-  if (range.networkMinFee <= range.minFee && range.networkMaxFee <= range.maxFee)
-    return undefined
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
-  const sent = items.filter((tx) => {
-    const c = classifyTx(tx, address, exchangeAddress)
-    return tx.token === 'USDT' && c.sent && !c.isExchange && tx.timestamp >= monthStart
-  }).length
-  const perTransfer = (range.networkMinFee + range.networkMaxFee) / 2 - (range.minFee + range.maxFee) / 2
-  return { transfers: sent, trx: Math.max(0, sent * perTransfer) }
+export function claimableReward(reward: number | undefined, minimum: number | undefined): number | undefined {
+  return reward !== undefined && minimum !== undefined && reward > 0 && reward >= minimum ? reward : undefined
 }
