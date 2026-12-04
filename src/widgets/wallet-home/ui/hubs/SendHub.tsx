@@ -1,3 +1,4 @@
+import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { sendPath, useQuickSend } from '@/features/wallet-actions/transfer'
 import { feeIsInTrx, isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
@@ -20,6 +21,7 @@ export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (
   // Recent recipients with contact names (address book, flag socialPayments).
   const { recipients, open: openQuickSend } = useQuickSend(5)
   const social = isFlagOn('socialPayments')
+  const wallet = useWallet()
   const go = (to: string) => {
     onOpenChange(false)
     navigateForward(to)
@@ -65,17 +67,20 @@ export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (
             ),
           ]}
         </HubSection>
-        <HubSection title={t('hub.send.many', 'Many people')}>
-          {[
-            <HubOption
-              key="batch"
-              icon={<Layers />}
-              title={t('hub.send.batch', 'Batch transfer / payroll')}
-              subtitle={t('hub.send.batchFacts', 'Up to 100 addresses in one go')}
-              onClick={() => go(ROUTES.PREPARE_BATCH)}
-            />,
-          ]}
-        </HubSection>
+        {/* Batch signs N+1 txs with the in-app key: not for a connected wallet (spec 007). */}
+        {!isExternalWallet(wallet) && (
+          <HubSection title={t('hub.send.many', 'Many people')}>
+            {[
+              <HubOption
+                key="batch"
+                icon={<Layers />}
+                title={t('hub.send.batch', 'Batch transfer / payroll')}
+                subtitle={t('hub.send.batchFacts', 'Up to 100 addresses in one go')}
+                onClick={() => go(ROUTES.PREPARE_BATCH)}
+              />,
+            ]}
+          </HubSection>
+        )}
       </div>
     </Modal>
   )

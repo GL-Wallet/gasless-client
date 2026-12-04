@@ -1,11 +1,12 @@
+import type { Signer } from '@/kernel/signer'
 import type { AppErrorInfo } from '@/shared/lib/api-error'
 import type { AmountIssue } from './amount'
 import type { SendDraft } from './send-draft'
 import type { TransferOutcome } from './useUsdtTransfer'
-import { useWallet, useWalletStore } from '@/entities/wallet'
+import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { useAddressBookStore } from '@/features/social/model/address-book'
 import { api } from '@/kernel/api'
-import { useAuth } from '@/kernel/auth'
+import { isSignerError } from '@/kernel/signer'
 import { isAccountActivated } from '@/kernel/tron'
 import { isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
@@ -17,10 +18,12 @@ import { holdClosingConfirmation } from '@/shared/lib/telegram'
 import { useAlert } from '@/shared/ui/alert/Alert'
 import { useQuery } from '@tanstack/react-query'
 import { createElement, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { TronWeb } from 'tronweb'
 import { navigate } from 'wouter/use-browser-location'
 import { reportOutcome } from '../../model/outcome'
+import { useObtainSigner } from '../../model/useSigner'
 import { checkAmount, formatAmountInput, maxUnits, numberToUnits, toSignerAmount, toUnits, unitsToAmount } from './amount'
 import { looksLikeTronAddress, parseUsername, shortAddress } from './recipient'
 import { useSendDraft } from './send-draft'
@@ -121,7 +124,7 @@ export function useSendTransfer() {
   const isUsdtToken = token === AVAILABLE_TOKENS.USDT
   const { transferUsdt } = useTrc20Transfer()
   const { transferTrx } = useTrxTransfer()
-  const { authenticate } = useAuth()
+  const obtainSigner = useObtainSigner()
   const { t, i18n } = useTranslation()
   const wallet = useWallet()
   const alert = useAlert()
@@ -269,6 +272,9 @@ export function useSendTransfer() {
   // --- Confirm and sign (sprint 1 logic) ---
   const [confirmValues, setConfirmValues] = useState<ConfirmValues>()
   const [isSigning, setIsSigning] = useState<boolean>(false)
+  // Connected wallet (spec 015): a signing error shown in the SigningSheet.
+  const [signError, setSignError] = useState<AppErrorInfo>()
+  const external = isExternalWallet(wallet)
   // Synchronous guard: two native MainButton taps can arrive before isSigning re-renders.
   const signingRef = useRef(false)
 
@@ -288,12 +294,28 @@ export function useSendTransfer() {
     return true
   }, [address, amountText, blocker, draft.label, draft.username, isUsdtToken, token, trxFee, usdtFee])
 
-  const closeConfirm = useCallback(() => setConfirmValues(undefined), [])
+  const closeConfirm = useCallback(() => {
+    setConfirmValues(undefined)
+    setSignError(undefined)
+  }, [])
+  const dismissSignError = useCallback(() => setSignError(undefined), [])
 
   // Maps a transfer attempt to what the user sees on the result screen.
   // `indeterminate` (may be on-chain) is never shown as "Failed".
   const showOutcome = useCallback(
     (outcome: TransferOutcome) => {
+      // The user pressed Cancel on the wallet's prompt: not an error, nothing
+      // was sent. Back to the review (spec 007).
+      if (outcome.status === 'rejected' && isSignerError(outcome.error) && outcome.error.code === 'WALLET_CANCELLED') {
+        toast(t('ownWallet.cancelled', { defaultValue: 'Cancelled. Nothing was sent.' }))
+        return
+      }
+      // Any other signing error of a connected wallet: shown in the SigningSheet
+      // with Try again; nothing was sent.
+      if (outcome.status === 'rejected' && isSignerError(outcome.error) && external) {
+        setSignError(getErrorInfo(outcome.error))
+        return
+      }
       if (confirmValues) {
         rememberSendSummary({
           amountText: confirmValues.amountText,
@@ -321,14 +343,14 @@ export function useSendTransfer() {
         error: getErrorInfo(outcome.error),
       })
     },
-    [confirmValues, social, token, touchContact],
+    [confirmValues, external, social, t, token, touchContact],
   )
 
   const handleProcessTransaction = useCallback(
     async (
       address: string,
       amount: number,
-      passcode: string,
+      signer: Signer,
       optimization?: boolean,
     ): Promise<TransferOutcome | undefined> => {
       // Only USDT goes through the relay and needs its deposit address and fee.
@@ -350,7 +372,9 @@ export function useSendTransfer() {
       try {
         switch (token) {
           case AVAILABLE_TOKENS.USDT:
-            navigate(ROUTES.TRANSACTION_IN_PROGRESS)
+            // A connected wallet signs inside the SigningSheet (spec 015).
+            if (!signer.external)
+              navigate(ROUTES.TRANSACTION_IN_PROGRESS)
 
             if (!transferInfo)
               return undefined
@@ -359,14 +383,14 @@ export function useSendTransfer() {
               depositAddress: transferInfo.address,
               transferAmount: amount,
               transactionFee: transferInfo.fee,
-              userPasscode: passcode,
+              signer,
               optimization: optimization ?? transferInfo.optimization,
             })
           case AVAILABLE_TOKENS.TRX: {
             return await transferTrx({
               recipientAddress: address,
               transferAmount: amount,
-              userPasscode: passcode,
+              signer,
             })
           }
           default:
@@ -386,7 +410,7 @@ export function useSendTransfer() {
   const processTransferResult = (
     address: string,
     amount: number,
-    passcode: string,
+    signer: Signer,
   ) => {
     alert.setState({
       title: t('transfer.error.alert.title'),
@@ -408,7 +432,7 @@ export function useSendTransfer() {
         const retry = await handleProcessTransaction(
           address,
           amount,
-          passcode,
+          signer,
           false,
         )
 
@@ -437,6 +461,7 @@ export function useSendTransfer() {
     }
     signingRef.current = true
     setIsSigning(true)
+    setSignError(undefined)
     const formValues = confirmValues
     try {
       if (formValues) {
@@ -448,9 +473,21 @@ export function useSendTransfer() {
           name: who,
         }))
       }
-      const passcode = await authenticate().finally(() => setPasscodeReason(undefined))
-      if (!passcode)
+      // In-app wallet: passcode, then the key signs locally (as before).
+      // Connected wallet: restore the connection; nothing to unlock.
+      let signer: Signer
+      try {
+        signer = await obtainSigner().finally(() => setPasscodeReason(undefined))
+      }
+      catch (error) {
+        if (isSignerError(error) && error.code === 'WALLET_NOT_CONNECTED' && isExternalWallet(wallet)) {
+          toast.error(t('ownWallet.error.reconnect', { defaultValue: 'Reconnect your wallet to continue.' }))
+          navigate(`${ROUTES.CONNECT_WALLET}?reconnect=${wallet.kind}&address=${wallet.address}`)
+          return
+        }
+        showOutcome({ status: 'rejected', error })
         return
+      }
       if (!formValues?.address || !formValues.amount)
         return
 
@@ -470,7 +507,7 @@ export function useSendTransfer() {
         const outcome = await handleProcessTransaction(
           formValues.address,
           formValues.amount,
-          passcode,
+          signer,
         )
 
         if (!outcome) {
@@ -481,12 +518,16 @@ export function useSendTransfer() {
         showOutcome(outcome)
 
         // status === 'rejected': the backend did not broadcast, so it is safe
-        // to offer a retry with the standard fee (USDT only).
-        if (outcome.status === 'rejected' && token === AVAILABLE_TOKENS.USDT) {
+        // to offer a retry with the standard fee (USDT only). Not when the
+        // wallet refused or failed to sign: the relay was never asked.
+        // Not for a connected wallet either: its relayed USDT tx stays valid
+        // for ~15 min, so a direct resend could pay the recipient twice if the
+        // 4xx came after the tx was forwarded (spec 007).
+        if (outcome.status === 'rejected' && token === AVAILABLE_TOKENS.USDT && !isSignerError(outcome.error) && !signer.external) {
           processTransferResult(
             formValues.address,
             formValues.amount,
-            passcode,
+            signer,
           )
         }
       }
@@ -532,6 +573,10 @@ export function useSendTransfer() {
     canSign,
     confirmValues,
     isSigning,
+    /** Connected wallet: sign in the SigningSheet (spec 015). */
+    external,
+    signError,
+    transferInfo,
     // actions
     setAmount,
     setMax,
@@ -539,6 +584,7 @@ export function useSendTransfer() {
     setRecipient,
     openConfirm,
     closeConfirm,
+    dismissSignError,
     sign,
   }
 }

@@ -25,22 +25,22 @@ export const theme = {
     // Every colour is a CSS variable (spec 005, src/app/_styles/tokens.css).
     // color-mix keeps Tailwind opacity modifiers (bg-card/40) working on full colours.
     colors: {
-      'border': c('--border'),
-      'input': c('--input'),
-      'ring': c('--ring'),
-      'background': c('--background'),
-      'foreground': c('--foreground'),
-      'primary': { DEFAULT: c('--primary'), foreground: c('--primary-foreground') },
-      'secondary': { DEFAULT: c('--secondary'), foreground: c('--secondary-foreground') },
-      'destructive': { DEFAULT: c('--destructive'), foreground: c('--destructive-foreground') },
-      'muted': { DEFAULT: c('--muted'), foreground: c('--muted-foreground') },
-      'accent': { DEFAULT: c('--accent'), foreground: c('--accent-foreground') },
-      'popover': { DEFAULT: c('--popover'), foreground: c('--popover-foreground') },
-      'card': { DEFAULT: c('--card'), foreground: c('--card-foreground') },
+      border: c('--border'),
+      input: c('--input'),
+      ring: c('--ring'),
+      background: c('--background'),
+      foreground: c('--foreground'),
+      primary: { DEFAULT: c('--primary'), foreground: c('--primary-foreground') },
+      secondary: { DEFAULT: c('--secondary'), foreground: c('--secondary-foreground') },
+      destructive: { DEFAULT: c('--destructive'), foreground: c('--destructive-foreground') },
+      muted: { DEFAULT: c('--muted'), foreground: c('--muted-foreground') },
+      accent: { DEFAULT: c('--accent'), foreground: c('--accent-foreground') },
+      popover: { DEFAULT: c('--popover'), foreground: c('--popover-foreground') },
+      card: { DEFAULT: c('--card'), foreground: c('--card-foreground') },
       // Telegram palette under its Telegram names. Mapped onto the --ds-* tokens
       // (tokens.css, :root), not onto TGUI's --tgui--* variables: those exist only
       // inside AppRoot, so portals to <body> (vaul drawers, toasts) lost them.
-      'tg': {
+      tg: {
         'text': c('--ds-text'),
         'hint': c('--ds-hint'),
         'subtitle': c('--ds-text-secondary'),
@@ -54,7 +54,7 @@ export const theme = {
         'secondary-bg': c('--ds-bg'),
         'bg': c('--ds-plain-bg'),
       },
-      'ds': {
+      ds: {
         'bg': c('--ds-bg'),
         'surface': c('--ds-surface'),
         'text': c('--ds-text'),
@@ -84,16 +84,16 @@ export const theme = {
     },
     // iOS-style type ramp: [size, { lineHeight, letterSpacing, fontWeight }].
     fontSize: {
-      'display': ['2.5rem', { lineHeight: '2.75rem', letterSpacing: '-0.02em', fontWeight: '700' }],
-      'title1': ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.01em', fontWeight: '700' }],
-      'title2': ['1.375rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em', fontWeight: '700' }],
-      'title3': ['1.25rem', { lineHeight: '1.5625rem', fontWeight: '600' }],
-      'headline': ['1.0625rem', { lineHeight: '1.375rem', fontWeight: '600' }],
-      'body': ['1.0625rem', { lineHeight: '1.375rem' }],
-      'callout': ['1rem', { lineHeight: '1.3125rem' }],
-      'subhead': ['0.9375rem', { lineHeight: '1.25rem' }],
-      'footnote': ['0.8125rem', { lineHeight: '1.125rem' }],
-      'caption': ['0.75rem', { lineHeight: '1rem' }],
+      display: ['2.5rem', { lineHeight: '2.75rem', letterSpacing: '-0.02em', fontWeight: '700' }],
+      title1: ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.01em', fontWeight: '700' }],
+      title2: ['1.375rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em', fontWeight: '700' }],
+      title3: ['1.25rem', { lineHeight: '1.5625rem', fontWeight: '600' }],
+      headline: ['1.0625rem', { lineHeight: '1.375rem', fontWeight: '600' }],
+      body: ['1.0625rem', { lineHeight: '1.375rem' }],
+      callout: ['1rem', { lineHeight: '1.3125rem' }],
+      subhead: ['0.9375rem', { lineHeight: '1.25rem' }],
+      footnote: ['0.8125rem', { lineHeight: '1.125rem' }],
+      caption: ['0.75rem', { lineHeight: '1rem' }],
     },
     borderRadius: {
       'sm': '0.5rem',

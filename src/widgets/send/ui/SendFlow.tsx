@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { SigningSheet, useSignButtonText, useSigningProgress } from '@/features/wallet-actions'
 import {
   formatAmountInput,
   normalizeLinkAmount,
@@ -78,6 +79,8 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
   const [confirmFor, setConfirmFor] = useState<'amount' | 'to'>()
   // The sheet belongs to the step it was opened on: Back closes it with the step.
   const confirmOpen = confirmFor === step
+  const signButtonText = useSignButtonText()
+  const signRequestOpen = useSigningProgress(p => !!p.request)
 
   // Leaving Send (Back to Home, a fix link) starts the next Send empty.
   // The check waits a tick: on unmount the router may not have committed the new path yet.
@@ -110,10 +113,12 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
       })
     : ''
 
-  const main = inFlight
+  // Connected wallet: the SigningSheet has its own Cancel / Try again while a
+  // request is open or an error shows, so the native button steps aside then.
+  const main = inFlight || (confirmOpen && s.external && (s.signError || signRequestOpen))
     ? null
     : confirmOpen && s.confirmValues
-      ? { text: confirmText, onClick: s.sign, enabled: s.canSign, loading: s.isSigning }
+      ? { text: s.external ? signButtonText : confirmText, onClick: s.sign, enabled: s.canSign, loading: s.isSigning }
       : step === 'amount'
         ? {
             text: t('send.continue', 'Continue'),
@@ -165,8 +170,30 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
         </Button>
       )}
 
+      {s.external && (
+        <SigningSheet
+          open={confirmOpen && !!s.confirmValues}
+          onOpenChange={(open) => {
+            if (!open)
+              closeConfirm()
+          }}
+          steps={s.confirmValues
+            ? s.confirmValues.token === 'USDT' && s.transferInfo?.optimization !== false && !!s.transferInfo?.fee && s.transferInfo.address
+              ? [
+                  { purpose: 'payment', amount: s.confirmValues.amount, token: 'USDT', to: s.confirmValues.address },
+                  { purpose: 'fee', amount: s.transferInfo.fee, token: 'TRX', to: s.transferInfo.address },
+                ]
+              : [{ purpose: s.confirmValues.token === 'USDT' ? 'payment' : 'trx', amount: s.confirmValues.amount, token: s.confirmValues.token, to: s.confirmValues.address }]
+            : []}
+          onSign={() => void s.sign()}
+          signing={s.isSigning}
+          error={s.signError}
+          onDismissError={s.dismissSignError}
+          nativeButton={isNative}
+        />
+      )}
       <SendConfirmSheet
-        open={confirmOpen && !!s.confirmValues}
+        open={!s.external && confirmOpen && !!s.confirmValues}
         onClose={closeConfirm}
         values={s.confirmValues}
         fee={s.fee}

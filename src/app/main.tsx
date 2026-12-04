@@ -5,6 +5,9 @@
 import '@/dev/telegram-env'
 import { Buffer } from 'buffer'
 import { axiosInstance } from '@/shared/lib/axios'
+import { installWebAuthHeader, installWebAuthMock, isWebAuthEnabled } from '@/kernel/web-auth'
+import { setRuntimeMode } from '@/shared/lib/runtime'
+import { getWallet } from '@/entities/wallet'
 import { getInitDataRaw, initTelegram } from '@/shared/lib/telegram'
 
 import * as Sentry from '@sentry/react'
@@ -48,6 +51,15 @@ const telegramReady = initTelegram()
 // silently, and an existing user would see wallet setup and could save nothing.
 // Block instead (1.x threw at load in this case).
 const blocked = !telegramReady && !!getInitDataRaw()
+
+// No Telegram launch params: the same app runs as a plain web app (spec 007):
+// connected wallets only, data in localStorage, optional wallet sign-in.
+setRuntimeMode(telegramReady ? 'telegram' : 'web')
+if (!telegramReady) {
+  installWebAuthHeader(axiosInstance, () => getWallet()?.address)
+  if (import.meta.env.DEV && isWebAuthEnabled() && import.meta.env.VITE_WEB_AUTH_MOCK === '1')
+    installWebAuthMock(axiosInstance)
+}
 
 // `npm run dev:mock` (spec 017): start the in-page mock API before the first request.
 // Both conditions are build-time constants: production builds drop the import.

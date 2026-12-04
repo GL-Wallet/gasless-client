@@ -182,3 +182,40 @@ body:has([vaul-drawer]) [data-tabbar] {
   background: var(--ds-surface);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
 }
+
+/* Plain web on a wide screen (spec 015): sheets stay in the app's column. */
+@media (min-width: 520px) {
+  html[data-runtime="web"] [vaul-drawer] {
+    left: 0;
+    right: 0;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+}
+
+/*
+ * AA contrast inside the own-wallet sheets (spec 015). Telegram's button and
+ * link colours are often lighter than 4.5:1 against white text or a light
+ * background (#2ea6ff: 2.6:1). Inside .ds-aa, filled buttons use the theme
+ * colour darkened in OKLab, and in light mode accent text does too. The hue
+ * stays Telegram's; only the lightness moves. Telegram's own BottomButton is
+ * drawn by the client and is not affected.
+ */
+.ds-aa {
+  --ds-aa-button: color-mix(in oklab, var(--tg-theme-button-color, var(--ds-fb-button)) 70%, black);
+  --tgui--button_color: var(--ds-aa-button);
+  /* TGUI hint text (iOS section headers, Timeline details) at 4.5:1. */
+  --tgui--hint_color: var(--ds-text-secondary);
+  --tgui--section_header_text_color: var(--ds-text-secondary);
+}
+/* A dark sheet over a dark page: a hairline so its edge shows. */
+html.dark [vaul-drawer].ds-aa {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+html:not(.dark) .ds-aa {
+  --ds-aa-link: color-mix(in oklab, var(--tg-theme-link-color, var(--ds-fb-link)) 68%, black);
+  --tgui--link_color: var(--ds-aa-link);
+  --tgui--accent_text_color: var(--ds-aa-link);
+  --ds-link: var(--ds-aa-link);
+  --ds-link-strong: var(--ds-aa-link);
+}

@@ -40,7 +40,9 @@ How we know it works: tests, manual steps, metric to watch.
 | 004 | [Telegram SDK upgrade and native Mini App UX](004-sdk-v3-native.md) | in progress | platform 4, 5, 6; DX |
 | 005 | [Design system: TGUI, Telegram Wallet look](005-design-system.md) | in progress | UX-REVIEW |
 | 006 | [Test in real Telegram during development](006-real-telegram-dev.md) | in progress | DX |
+| 007 | [Use Gasless with your own wallet](007-own-wallet.md) | prototype | own wallet, plain web |
 | 010 | [Wallet-grade layout, flows and feature IA](010-wallet-ux-redesign.md) | in progress | UX-REVIEW; Walt gap analysis |
 | 011 | [Visual direction: Telegram-native, Telegram animated stickers](011-visual-direction.md) | draft | owner requests 2026-12-04 |
 | 012 | [Onboarding UI redesign](012-ui-onboarding.md) | in progress | UI redesign |
+| 015 | [Own-wallet UI: connect, switcher, signing](015-ui-own-wallet-switcher.md) | built | own wallet, wallet switcher |
 | 017 | [Preview the UI without a backend or Telegram](017-dx-preview.md) | in review | DX |

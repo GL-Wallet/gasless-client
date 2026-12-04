@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { ROUTES } from '@/shared/constants/routes'
+import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticSelection, useBottomButtonsVisible } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Tabbar } from '@telegram-apps/telegram-ui'
@@ -90,7 +91,8 @@ export function TabBar() {
         style={{ bottom: 'calc(var(--ds-safe-bottom) + 8px)' }}
       >
         <ul className="flex w-full max-w-[420px] items-stretch justify-between rounded-[28px] bg-ds-surface/90 p-1 shadow-e2 backdrop-blur-md">
-          {TABS.map(({ path, icon: Icon, labelKey, label }) => {
+          {/* Rewards needs a Telegram user: not on the plain web (spec 007). */}
+          {TABS.filter(tab => isTelegramRuntime() || tab.path !== ROUTES.REFERRAL).map(({ path, icon: Icon, labelKey, label }) => {
             const active = path === pathname
             return (
               <li key={path} className="flex-1">

@@ -29,6 +29,19 @@ export type AnalyticsEvent =
   | 'notifications_enabled'
   | 'app_start_failed'
   | 'app_start_retry'
+  // Spec 007: own wallet. Props: wallet_type, entry, runtime, code. Never the address.
+  | 'wallet_connect_start'
+  | 'wallet_connected'
+  | 'wallet_connect_failed'
+  | 'wallet_disconnected'
+  | 'sign_requested'
+  | 'sign_refused'
+  // Spec 015: wallet switcher. Props: wallet_type, count. Never the address or name.
+  | 'wallet_switched'
+  | 'wallet_renamed'
+  | 'wallet_reordered'
+  | 'wallet_removed'
+  | 'wallet_remove_undone'
 
 const KEY = (import.meta.env.VITE_POSTHOG_KEY as string | undefined)?.trim()
 const HOST = (import.meta.env.VITE_POSTHOG_HOST as string | undefined)?.trim() || 'https://eu.i.posthog.com'

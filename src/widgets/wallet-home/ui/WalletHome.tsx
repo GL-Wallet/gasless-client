@@ -130,9 +130,6 @@ const HOME_NAME: Record<AVAILABLE_TOKENS, string> = { USDT: 'Dollars', TRX: 'TRO
  * One feature card above the assets (Walt's "TON Space · Start exploring TON").
  * Connect your wallet once that ships (flag ownWallet), else the invite promo.
  */
-/** ui/own-wallet registers this page; the card links here only with flag ownWallet on. */
-const CONNECT_WALLET_PATH = '/connect-wallet'
-
 function FeatureCard({ empty, onReceive }: { empty: boolean, onReceive: () => void }) {
   const { t } = useTranslation()
   const connect = isFlagOn('ownWallet')
@@ -164,7 +161,7 @@ function FeatureCard({ empty, onReceive }: { empty: boolean, onReceive: () => vo
           {connect ? t('home.feature.connect.subtitle', 'TronLink, OKX and more') : t('home.feature.invite.subtitle', 'Get 10% of their fees')}
         </span>
       )}
-      onClick={() => connect ? navigateForward(CONNECT_WALLET_PATH) : navigate(ROUTES.REFERRAL)}
+      onClick={() => connect ? navigateForward(ROUTES.CONNECT_WALLET) : navigate(ROUTES.REFERRAL)}
     />
   )
 }

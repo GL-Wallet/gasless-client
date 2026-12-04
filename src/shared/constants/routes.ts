@@ -6,6 +6,7 @@ export enum ROUTES {
   WALLET_UPDATE = '/wallet-update',
   WALLET_CUSTOMIZATION = '/wallet-customization',
   WALLET_CREATION_SUCCESS = '/wallet-creation-success',
+  CONNECT_WALLET = '/connect-wallet',
   SEED_PHRASE = '/seed-phrase',
   SEED_PHRASE_CONFIRMATION = '/seed-phrase-confirmation',
   PASSCODE_STARTUP = '/passcode-startup',

@@ -1,7 +1,7 @@
 import type { TransactionItem } from '@/entities/transaction'
 import type { ActivityFilter } from '@/widgets/wallet-home/model'
 import { isSentByWallet } from '@/entities/transaction'
-import { useWallet } from '@/entities/wallet'
+import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { batch } from '@/shared/api/batch'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
@@ -31,7 +31,7 @@ function matches(filter: ActivityFilter, tx: TransactionItem, address: string, e
   }
 }
 
-function FilterChips({ value, onChange }: { value: Filter, onChange: (f: Filter) => void }) {
+function FilterChips({ value, onChange, withBatch = true }: { value: Filter, onChange: (f: Filter) => void, withBatch?: boolean }) {
   const { t } = useTranslation()
   const labels: Record<Filter, string> = {
     all: t('activity.filter.all', 'All'),
@@ -42,7 +42,7 @@ function FilterChips({ value, onChange }: { value: Filter, onChange: (f: Filter)
   }
   return (
     <div role="tablist" aria-label={t('activity.filter.label', 'Filter')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-      {FILTERS.map(f => (
+      {FILTERS.filter(f => withBatch || f !== 'batch').map(f => (
         <button
           key={f}
           type="button"
@@ -159,8 +159,9 @@ export function ActivityPage() {
   return (
     <div className="flex min-h-full w-full flex-col gap-4">
       <h1 className="pt-2 text-title2 font-bold text-ds-text">{t('activity.title', 'Activity')}</h1>
-      <FilterChips value={filter} onChange={setFilter} />
-      {filter === 'batch'
+      {/* Batch signs N+1 txs with the in-app key: not for a connected wallet (spec 007). */}
+      <FilterChips value={filter} onChange={setFilter} withBatch={!isExternalWallet(wallet)} />
+      {filter === 'batch' && !isExternalWallet(wallet)
         ? <BatchActivity />
         : (
             <HistorySheet

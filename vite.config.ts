@@ -13,6 +13,36 @@ import tsconfigPaths from 'vite-tsconfig-paths'
 import { devAccessGuard, devApiGuard, devInitData, isTruthy } from './vite/dev-init-data'
 import { devCacheDir, devErrorOverlay, devTls, MOCK_DEFAULT_PORT, MOCK_MODE, mockApiFallback, noMockInBuild } from './vite/dev-preview'
 
+type ModuleInfoGetter = (id: string) => { isEntry: boolean, importers: readonly string[] } | null
+const reachable = new Map<string, boolean>()
+
+/** True when `id` is imported from an entry through static imports only. */
+function isStaticallyReachable(id: string, getModuleInfo: ModuleInfoGetter): boolean {
+  const cached = reachable.get(id)
+  if (cached !== undefined)
+    return cached
+  const seen = new Set<string>()
+  const visit = (current: string): boolean => {
+    if (reachable.get(current) === true)
+      return true
+    if (seen.has(current))
+      return false
+    seen.add(current)
+    const info = getModuleInfo(current)
+    if (!info)
+      return false
+    if (info.isEntry || info.importers.some(visit)) {
+      reachable.set(current, true)
+      return true
+    }
+    return false
+  }
+  const result = visit(id)
+  // A full walk that found no path is final; partial walks inside cycles are not cached.
+  reachable.set(id, result)
+  return result
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   process.env = { ...process.env, ...loadEnv(mode, process.cwd()) }
@@ -48,7 +78,7 @@ export default defineConfig(({ mode }) => {
       outDir: 'dist',
       rollupOptions: {
         output: {
-          manualChunks: (id) => {
+          manualChunks: (id, { getModuleInfo }) => {
             // posthog-js is imported dynamically only when VITE_POSTHOG_KEY is set: keep it out of vendor.
             // Chunk names avoid "analytics"/"tracking": blockers drop files by name. Both load
             // with import() and the app runs without them.
@@ -58,12 +88,10 @@ export default defineConfig(({ mode }) => {
             if (/node_modules\/@telegram-apps\/analytics\//.test(id)) {
               return 'tga'
             }
-            // Libraries loaded with import() only: undefined lets Rollup give them their
-            // own lazy chunk. Putting them in vendor would load them at startup.
-            if (/node_modules\/canvas-confetti\//.test(id)) {
-              return undefined
-            }
-            if (id.includes('node_modules')) {
+            // Only packages the app needs at startup go to vendor. Wallet
+            // adapters / WalletConnect (spec 007) are dynamically imported and
+            // must stay in their own lazy chunks.
+            if (id.includes('node_modules') && isStaticallyReachable(id, getModuleInfo)) {
               return 'vendor'
             }
           },
@@ -125,6 +153,10 @@ export default defineConfig(({ mode }) => {
         splitStrings: false,
         stringArrayThreshold: 1,
         identifierNamesGenerator: 'hexadecimal',
+        // String transforms turn `import('pkg')` into a non-literal, so Rollup
+        // cannot bundle the package and the browser fails on a bare import.
+        // Keep the dynamically imported wallet packages (spec 007) literal.
+        reservedStrings: ['^@tronweb3/'],
       }),
 
       ViteImageOptimizer({

@@ -1,13 +1,29 @@
 import type { CreateWallet, Wallet } from './types'
 import { cloudStorageService } from '@/kernel/cloud-storage'
 
+import { disconnectWallet, isExternalKind } from '@/kernel/signer'
 import { tronService } from '@/kernel/tron'
-import { produce } from 'immer'
+import { clearWebSession, getWebSession } from '@/kernel/web-auth'
 
+import { produce } from 'immer'
 import { create } from 'zustand'
-import { WALLET_STORAGE_KEY } from '../constants'
-import { walletStoreSchema } from './schema'
+import { CONNECTED_WALLETS_STORAGE_KEY, WALLET_NAME_MAX, WALLET_STORAGE_KEY } from '../constants'
+import { connectedContainerSchema, legacyContainerSchema, walletSchema } from './schema'
+import { isExternalWallet, isMnemonicWallet } from './types'
 import { getPrivateKey } from './utils'
+
+/**
+ * Outside Telegram nothing may hold a mnemonic (spec 007): storage there is
+ * the browser's localStorage. Applied on load and on every save.
+ */
+function storable(state: State): State {
+  if (cloudStorageService.isTelegram)
+    return state
+  const addresses = state.addresses.filter(w => isExternalWallet(w) && !w.encryptedMnemonic)
+  if (addresses.length === state.addresses.length)
+    return state
+  return { addresses, activeIndex: Math.min(state.activeIndex, Math.max(addresses.length - 1, 0)) }
+}
 
 interface State {
   activeIndex: number
@@ -20,6 +36,15 @@ interface Actions {
   addNewWallet: (data: CreateWallet) => Promise<void>
   updateWalletDetails: (data: Partial<Wallet>) => void
   removeWallet: (walletIndex: number) => Promise<void>
+  /** Renames the wallet at `index` (spec 015). Empty names are ignored. */
+  renameWallet: (index: number, name: string) => void
+  /** Moves a wallet in the list; the active wallet stays the same wallet (spec 015). */
+  moveWallet: (from: number, to: number) => void
+  /**
+   * Undo of removeWallet (spec 015): puts the same entry back at `index`.
+   * A connected wallet's session was already ended; the next send reconnects.
+   */
+  restoreWallet: (wallet: Wallet, index: number, makeActive: boolean) => void
   /** Resolves true only when balances of `address` were fetched and stored. */
   fetchWalletBalances: (address: string) => Promise<boolean>
   getNextWalletName: () => string
@@ -31,25 +56,61 @@ const initialState: State = {
   addresses: [],
 }
 
+// Persistence state, see the storage layout below the store.
+let persistReady = false
+let keptLegacy: unknown[] = []
+let keptConnected: unknown[] = []
+
 export const useWalletStore = create<State & Actions>((set, get) => ({
   ...initialState,
 
   async loadWallets() {
+    persistReady = false
+    let loaded: LoadedWallets
     try {
-      const rawData = await cloudStorageService.get(WALLET_STORAGE_KEY)
-      const data = walletStoreSchema.parse(rawData)
-      set(data)
+      loaded = await readStoredWallets()
     }
-    catch {
+    catch (error) {
+      // Could not read storage: show nothing and never write, so a transient
+      // CloudStorage error cannot overwrite the stored wallets with [].
+      console.error('Failed to load wallets; storage writes are disabled for this session', error)
       set(initialState)
+      return
     }
+    keptLegacy = loaded.keptLegacy
+    keptConnected = loaded.keptConnected
+    set(storable({ addresses: loaded.addresses, activeIndex: loaded.activeIndex }))
+    persistReady = true
   },
 
   async addNewWallet(data) {
+    const kind = data.kind ?? 'mnemonic'
+    if (kind === 'mnemonic') {
+      if (!data.encryptedMnemonic)
+        throw new Error('A mnemonic wallet needs an encrypted mnemonic')
+      if (!cloudStorageService.isTelegram)
+        throw new Error('Mnemonic wallets are available only inside Telegram')
+    }
+    else if (!isExternalKind(kind) || data.encryptedMnemonic) {
+      throw new Error('A connected wallet must not carry a mnemonic')
+    }
+
+    // Connecting the same external wallet again just selects it.
+    const existing = get().addresses.findIndex(w => w.address === data.address && w.kind === kind)
+    if (existing >= 0 && kind !== 'mnemonic') {
+      set(
+        produce((draft) => {
+          Object.assign(draft.addresses[existing], { wcWalletId: data.wcWalletId, peerName: data.peerName })
+          draft.activeIndex = existing
+        }),
+      )
+      return
+    }
+
     set(
       produce((draft) => {
         const name = data.name ?? get().getNextWalletName()
-        draft.addresses.push({ ...data, name, balances: { TRX: 0, USDT: 0 } })
+        draft.addresses.push({ ...data, kind, name, balances: { TRX: 0, USDT: 0 } })
         draft.activeIndex = draft.addresses.length - 1
       }),
     )
@@ -67,20 +128,86 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
   },
 
   async removeWallet(walletIndex: number) {
+    const removed = get().addresses[walletIndex]
+    // A connected wallet: also end its session (WalletConnect pairing).
+    if (isExternalWallet(removed)) {
+      const sameKindLeft = get().addresses.some((w, i) => i !== walletIndex && w.kind === removed.kind)
+      if (!sameKindLeft && isExternalKind(removed.kind))
+        void disconnectWallet(removed.kind)
+      // Its web sign-in must not outlive it (spec 007).
+      if (getWebSession()?.address === removed.address)
+        clearWebSession()
+    }
     set(
       produce((draft) => {
+        if (walletIndex < 0 || walletIndex >= draft.addresses.length)
+          return
         draft.addresses.splice(walletIndex, 1)
-        draft.activeIndex = Math.max(draft.activeIndex - 1, 0)
+        // Keep the same wallet active; removing the active one selects its neighbour.
+        if (walletIndex < draft.activeIndex)
+          draft.activeIndex -= 1
+        draft.activeIndex = Math.min(draft.activeIndex, Math.max(draft.addresses.length - 1, 0))
+      }),
+    )
+  },
+
+  renameWallet(index, name) {
+    const trimmed = name.trim().slice(0, WALLET_NAME_MAX)
+    if (!trimmed)
+      return
+    set(
+      produce((draft) => {
+        if (draft.addresses[index])
+          draft.addresses[index].name = trimmed
+      }),
+    )
+  },
+
+  moveWallet(from, to) {
+    const { addresses } = get()
+    if (from === to || from < 0 || to < 0 || from >= addresses.length || to >= addresses.length)
+      return
+    set(
+      produce((draft) => {
+        const active = draft.addresses[draft.activeIndex]
+        const [moved] = draft.addresses.splice(from, 1)
+        draft.addresses.splice(to, 0, moved)
+        draft.activeIndex = Math.max(draft.addresses.indexOf(active), 0)
+      }),
+    )
+  },
+
+  restoreWallet(wallet, index, makeActive) {
+    // Never twice: the same address and kind may have been added again meanwhile.
+    if (get().addresses.some(w => w.address === wallet.address && w.kind === wallet.kind))
+      return
+    set(
+      produce((draft) => {
+        const at = Math.min(Math.max(index, 0), draft.addresses.length)
+        const active = draft.addresses[draft.activeIndex]
+        draft.addresses.splice(at, 0, wallet)
+        draft.activeIndex = makeActive ? at : Math.max(draft.addresses.indexOf(active), 0)
       }),
     )
   },
 
   async fetchWalletBalances(address) {
-    const privateKey = getPrivateKey()
-    if (!privateKey)
+    // Look up the wallet that was asked for, not the active one: it may have changed meanwhile.
+    const target = get().addresses.find(w => w.address === address)
+    if (!target)
       return false
-
-    const balances = await tronService.fetchBalances(address, privateKey)
+    let balances
+    if (isMnemonicWallet(target)) {
+      // Unchanged for the in-app wallet: needs the unlocked key.
+      const privateKey = getPrivateKey()
+      if (!privateKey)
+        return false
+      balances = await tronService.fetchBalances(address, privateKey)
+    }
+    else {
+      // A connected wallet: balances are public, no key involved.
+      balances = await tronService.fetchBalances(address)
+    }
     if (!balances)
       return false
 
@@ -106,13 +233,106 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
   },
 
   resetStore() {
+    keptLegacy = []
+    keptConnected = []
     set(initialState)
   },
 }))
 
+/**
+ * Storage layout (spec 007):
+ * - WALLET_STORAGE_KEY keeps the pre-007 format: `{ activeIndex, addresses }`
+ *   with mnemonic wallets only (no `kind`), so an older app can still read it.
+ *   Its activeIndex points into that list.
+ * - CONNECTED_WALLETS_STORAGE_KEY: `{ active: {address, kind}, addresses }`
+ *   with connected wallets, plus which wallet (of either list) is active.
+ * Entries are parsed one by one; entries this version does not understand
+ * are kept as they were and written back untouched.
+ */
+
+interface LoadedWallets extends State {
+  keptLegacy: unknown[]
+  keptConnected: unknown[]
+}
+
+function parseEntries(raw: unknown[], accept: (w: Wallet) => boolean) {
+  const wallets: Wallet[] = []
+  const kept: unknown[] = []
+  for (const entry of raw) {
+    const parsed = walletSchema.safeParse(entry)
+    if (parsed.success && accept(parsed.data as Wallet))
+      wallets.push(parsed.data as Wallet)
+    else
+      kept.push(entry)
+  }
+  return { wallets, kept }
+}
+
+async function readStoredWallets(): Promise<LoadedWallets> {
+  const [{ value: legacyRaw }, { value: connectedRaw }] = await Promise.all([
+    cloudStorageService.read<unknown>(WALLET_STORAGE_KEY),
+    cloudStorageService.read<unknown>(CONNECTED_WALLETS_STORAGE_KEY),
+  ])
+  const legacyBox = legacyRaw == null ? { activeIndex: 0, addresses: [] } : legacyContainerSchema.parse(legacyRaw)
+  const connectedBox = connectedRaw == null ? { active: null, addresses: [] } : connectedContainerSchema.parse(connectedRaw)
+
+  // Pre-007 entries have no `kind` and parse as mnemonic wallets.
+  const legacy = parseEntries(legacyBox.addresses, w => isMnemonicWallet(w))
+  // Anything external that an earlier prototype build put in the legacy key moves over.
+  const connected = parseEntries(connectedBox.addresses, w => isExternalWallet(w) && !w.encryptedMnemonic)
+  const addresses = sortByOrder([...legacy.wallets, ...connected.wallets], connectedBox.order)
+
+  const active = connectedBox.active
+  let activeIndex = active
+    ? addresses.findIndex(w => w.address === active.address && w.kind === active.kind)
+    : -1
+  if (activeIndex < 0) {
+    // The legacy index points into the mnemonic-only list, not the sorted one.
+    const legacyActive = legacy.wallets[Math.min(Math.max(legacyBox.activeIndex, 0), Math.max(legacy.wallets.length - 1, 0))]
+    activeIndex = Math.max(legacyActive ? addresses.indexOf(legacyActive) : 0, 0)
+  }
+  return { addresses, activeIndex, keptLegacy: legacy.kept, keptConnected: connected.kept }
+}
+
 useWalletStore.subscribe(async (state) => {
-  await cloudStorageService.set(WALLET_STORAGE_KEY, state)
+  if (!persistReady)
+    return
+  const { activeIndex, addresses } = storable(state)
+  const active = addresses[activeIndex]
+  const mnemonic = addresses.filter(isMnemonicWallet)
+  const connected = addresses.filter(isExternalWallet)
+  const writes: Promise<void>[] = []
+  if (cloudStorageService.isTelegram) {
+    // Pre-007 shape: no `kind`, activeIndex into the mnemonic list.
+    const legacyActive = active && isMnemonicWallet(active) ? mnemonic.indexOf(active) : 0
+    writes.push(cloudStorageService.set(WALLET_STORAGE_KEY, {
+      activeIndex: Math.max(legacyActive, 0),
+      addresses: [...mnemonic.map(({ kind: _kind, ...rest }) => rest), ...keptLegacy],
+    }))
+  }
+  writes.push(cloudStorageService.set(CONNECTED_WALLETS_STORAGE_KEY, {
+    active: active ? { address: active.address, kind: active.kind } : null,
+    addresses: [...connected, ...keptConnected],
+    // The user's order across both lists (spec 015). Older builds ignore it.
+    order: addresses.map(orderKey),
+  }))
+  await Promise.all(writes)
 })
+
+function orderKey(wallet: Wallet) {
+  return `${wallet.kind}:${wallet.address}`
+}
+
+/** Applies the saved order; wallets it does not list keep their place at the end. */
+function sortByOrder(wallets: Wallet[], order: string[] | undefined): Wallet[] {
+  if (!order?.length)
+    return wallets
+  const rank = new Map(order.map((key, i) => [key, i]))
+  return wallets
+    .map((wallet, i) => ({ wallet, i, r: rank.get(orderKey(wallet)) ?? order.length + i }))
+    .sort((a, b) => a.r - b.r)
+    .map(x => x.wallet)
+}
 
 export function getWallet() {
   const { activeIndex, addresses } = useWalletStore.getState()

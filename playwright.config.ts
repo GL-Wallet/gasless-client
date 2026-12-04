@@ -11,7 +11,7 @@ const baseURL = `http://localhost:${port}`
 
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: ['ui-score/**'],
+  testIgnore: ['ui-score/**', 'own-wallet*.spec.ts'], // own-wallet specs: playwright.own-wallet.config.ts (dev:browser + fake TronLink)
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,

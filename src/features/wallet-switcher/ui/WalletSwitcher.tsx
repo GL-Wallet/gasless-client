@@ -1,0 +1,291 @@
+import type { Wallet } from '@/entities/wallet'
+import type { ReactNode } from 'react'
+import { useWalletStore } from '@/entities/wallet'
+import { ConnectWalletSheet } from '@/features/wallet-connect/ui/ConnectWalletSheet'
+import { ROUTES } from '@/shared/constants/routes'
+import { track } from '@/shared/lib/analytics'
+import { navigateForward } from '@/shared/lib/motion'
+import { isTelegramRuntime } from '@/shared/lib/runtime'
+import { hapticImpact, hapticSelection } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
+import { HiddenAmount } from '@/shared/ui/hidden-amount'
+import { ModalHeader, SHEET_OVERLAY } from '@/shared/ui/modal-header'
+import { Cell, Modal, Navigation, Section, Selectable, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
+import { ChevronDown, Link2, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { navigate } from 'wouter/use-browser-location'
+import { useLongPress } from '../model/useLongPress'
+import { useRemoveWallet } from '../model/useRemoveWallet'
+import { shortAddress, walletId } from '../model/walletId'
+import { RemoveWalletModal } from './RemoveWalletModal'
+import { WalletActionsModal } from './WalletActionsModal'
+import { WalletIdentity } from './WalletIdentity'
+
+function usd(value: number, locale: string) {
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)
+}
+
+/**
+ * One wallet (spec 015): logo or initial, name, short address, $ balance and
+ * a check on the active one. Tap selects; press and hold (or right click)
+ * opens Rename / Remove.
+ */
+function WalletRow({ wallet, active, onSelect, onActions }: { wallet: Wallet, active: boolean, onSelect: () => void, onActions: () => void }) {
+  const { t, i18n } = useTranslation()
+  const press = useLongPress(() => {
+    hapticImpact('medium')
+    onActions()
+  })
+  const { consumeLongPress, ...handlers } = press
+  return (
+    <Cell
+      Component="button"
+      type="button"
+      // 16 px sides on every platform: the name, balance and check fit at 360 px.
+      className="w-full select-none !px-4 text-left [-webkit-touch-callout:none]"
+      aria-current={active ? 'true' : undefined}
+      before={<WalletIdentity wallet={wallet} />}
+      subtitle={<span className="tabular text-ds-text-secondary">{shortAddress(wallet.address)}</span>}
+      after={(
+        <span className="flex items-center gap-1.5">
+          <Subheadline level="1" weight="2" className="tabular text-ds-text"><HiddenAmount>{usd(wallet.balances.USDT, i18n.language)}</HiddenAmount></Subheadline>
+          {/* TGUI's radio check, drawn only: the row itself is the button. */}
+          <span aria-hidden className="pointer-events-none flex size-6 items-center justify-center">
+            <Selectable name="active-wallet" checked={active} readOnly tabIndex={-1} />
+          </span>
+        </span>
+      )}
+      {...handlers}
+      onClick={() => {
+        if (!consumeLongPress())
+          onSelect()
+      }}
+      data-testid="wallet-row"
+    >
+      <span className="block truncate">{wallet.name}</span>
+      {active && <span className="sr-only">{t('ownWallet.switcher.current', ', current wallet')}</span>}
+    </Cell>
+  )
+}
+
+function AddIcon({ children }: { children: ReactNode }) {
+  return (
+    <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-ds-accent-tint text-ds-link [&_svg]:size-5">
+      {children}
+    </span>
+  )
+}
+
+export interface WalletSwitcherSheetProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /**
+   * Called with the chosen wallet's id (`kind:address`) when it is not the
+   * active one. Default: make it the active wallet in the store.
+   */
+  onSelect?: (id: string) => void
+}
+
+/**
+ * The "Wallets" sheet (spec 015, owner design):
+ * - every wallet as a TGUI Cell; tap switches and closes, press and hold
+ *   renames or removes (with confirmation and Undo);
+ * - "Add or import wallet" (Telegram) and "Connect a wallet".
+ */
+export function WalletSwitcherSheet({ open, onOpenChange, onSelect }: WalletSwitcherSheetProps) {
+  const { t } = useTranslation()
+  const addresses = useWalletStore(s => s.addresses)
+  const activeIndex = useWalletStore(s => s.activeIndex)
+  const [connectOpen, setConnectOpen] = useState(false)
+  const [actionsFor, setActionsFor] = useState<Wallet>()
+  const [toRemove, setToRemove] = useState<Wallet>()
+  const removeWallet = useRemoveWallet()
+  const telegram = isTelegramRuntime()
+
+  // Other wallets show their last known balance (from when they were active).
+  // No background refresh here: fetchBalances answers 0 on a network error,
+  // which would show a false $0.00 for a wallet that holds money.
+  const select = (index: number) => {
+    const wallet = addresses[index]
+    if (wallet && index !== activeIndex) {
+      hapticSelection()
+      if (onSelect)
+        onSelect(walletId(wallet))
+      else
+        useWalletStore.getState().setActiveWallet(index)
+      track('wallet_switched', { wallet_type: wallet.kind, count: addresses.length })
+    }
+    onOpenChange(false)
+  }
+
+  const confirmRemove = async (wallet: Wallet) => {
+    setToRemove(undefined)
+    setActionsFor(undefined)
+    const last = useWalletStore.getState().addresses.length === 1
+    await removeWallet(wallet)
+    if (last) {
+      // Nothing left: the setup screen. Undo is still offered there.
+      onOpenChange(false)
+      navigate(ROUTES.HOME)
+    }
+  }
+
+  return (
+    <Modal
+      className="ds-aa !bg-ds-bg"
+      overlayComponent={SHEET_OVERLAY}
+      open={open}
+      onOpenChange={onOpenChange}
+      header={<ModalHeader titleOnAndroid close>{t('wallet.manager.title', 'Wallets')}</ModalHeader>}
+    >
+      <div className="flex max-h-[80vh] flex-col gap-5 overflow-y-auto px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-1 [&>section]:!m-0" data-testid="wallet-switcher">
+        <Section
+          footer={addresses.length > 0 && (
+            <Section.Footer>
+              <span className="text-ds-text-secondary">{t('ownWallet.switcher.holdHint', 'Press and hold a wallet to rename or remove it.')}</span>
+            </Section.Footer>
+          )}
+        >
+          {addresses.map((wallet, index) => (
+            <WalletRow
+              key={walletId(wallet)}
+              wallet={wallet}
+              active={index === activeIndex}
+              onSelect={() => select(index)}
+              onActions={() => setActionsFor(wallet)}
+            />
+          ))}
+        </Section>
+
+        <Section>
+          {[
+            telegram && (
+              <Cell
+                key="add"
+                Component="button"
+                type="button"
+                className="w-full text-left"
+                before={<AddIcon><Plus /></AddIcon>}
+                after={<Navigation />}
+                onClick={() => {
+                  onOpenChange(false)
+                  navigateForward(ROUTES.WALLET_SETUP)
+                }}
+                data-testid="wallet-add-create"
+              >
+                {t('ownWallet.switcher.addOrImport', 'Add or import wallet')}
+              </Cell>
+            ),
+            <Cell
+              key="connect"
+              Component="button"
+              type="button"
+              className="w-full text-left"
+              before={<AddIcon><Link2 /></AddIcon>}
+              after={<Navigation />}
+              onClick={() => {
+                hapticImpact('light')
+                setConnectOpen(true)
+              }}
+              data-testid="wallet-add-connect"
+            >
+              {t('ownWallet.switcher.connectWallet', 'Connect a wallet')}
+            </Cell>,
+          ].filter(Boolean)}
+        </Section>
+      </div>
+      {/* Nested sheets live inside the parent so vaul stacks them. */}
+      <ConnectWalletSheet
+        open={connectOpen}
+        onOpenChange={setConnectOpen}
+        entry="switcher"
+        nested
+        onConnected={() => onOpenChange(false)}
+      />
+      <WalletActionsModal
+        wallet={actionsFor}
+        onClose={() => setActionsFor(undefined)}
+        onRemove={setToRemove}
+      />
+      <RemoveWalletModal
+        wallet={toRemove}
+        onClose={() => setToRemove(undefined)}
+        onConfirm={wallet => void confirmRemove(wallet)}
+      />
+    </Modal>
+  )
+}
+
+export interface WalletLabelPickerProps {
+  wallets: Wallet[]
+  /** The active wallet's id, `kind:address` (see `walletId`). */
+  activeId: string
+  /** Called with the chosen wallet's id; the caller makes it active. */
+  onSelect: (id: string) => void
+  /** Shown instead when there is only one wallet (Home's "Total balance"). */
+  children?: ReactNode
+  className?: string
+}
+
+/**
+ * The label above the balance (spec 015, owner design). With one wallet it is
+ * not a picker: `children` (e.g. "Total balance") shows as is. With two or
+ * more, the label is the active wallet's name and a chevron, in the same
+ * hint-colour Subheadline, with a 44 pt hit area; tap opens "Wallets".
+ */
+export function WalletLabelPicker({ wallets, activeId, onSelect, children, className }: WalletLabelPickerProps) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  if (wallets.length < 2)
+    return <>{children ?? null}</>
+  const active = wallets.find(w => walletId(w) === activeId) ?? wallets[0]
+  return (
+    <>
+      <Tappable
+        Component="button"
+        type="button"
+        onClick={() => {
+          hapticImpact('light')
+          setOpen(true)
+        }}
+        aria-haspopup="dialog"
+        aria-label={t('ownWallet.switcher.triggerA11y', { name: active.name, defaultValue: '{{name}}. Switch wallet' })}
+        className={cn(
+          // 44 pt tall, no pill: the text sits where "Total balance" was.
+          '-my-3 inline-flex min-h-11 max-w-full items-center gap-1 rounded-lg px-2 text-subhead text-ds-text-secondary outline-none transition-opacity active:opacity-60 focus-visible:ring-2 focus-visible:ring-ds-accent motion-reduce:transition-none',
+          className,
+        )}
+        data-testid="wallet-label-picker"
+      >
+        <span className="max-w-56 truncate">{active.name}</span>
+        <ChevronDown className="size-4 shrink-0" aria-hidden />
+      </Tappable>
+      <WalletSwitcherSheet open={open} onOpenChange={setOpen} onSelect={onSelect} />
+    </>
+  )
+}
+
+/**
+ * WalletLabelPicker bound to the wallet store, for pages that only need "the
+ * picker" (the send form header). Renders nothing with one wallet.
+ * WalletManagerDrawer is the old name for it.
+ */
+export function WalletSwitcher({ className, children }: { className?: string, children?: ReactNode }) {
+  const addresses = useWalletStore(s => s.addresses)
+  const active = useWalletStore(s => s.addresses[s.activeIndex])
+  return (
+    <WalletLabelPicker
+      wallets={addresses}
+      activeId={active ? walletId(active) : ''}
+      onSelect={(id) => {
+        const index = useWalletStore.getState().addresses.findIndex(w => walletId(w) === id)
+        if (index >= 0)
+          useWalletStore.getState().setActiveWallet(index)
+      }}
+      className={className}
+    >
+      {children}
+    </WalletLabelPicker>
+  )
+}

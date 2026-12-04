@@ -1,4 +1,7 @@
 import type { CSSProperties, PropsWithChildren } from 'react'
+import { isTelegramRuntime } from '@/shared/lib/runtime'
+import { cn } from '@/shared/lib/utils'
+import { useEffect } from 'react'
 
 // Device safe area + Telegram's own UI (fullscreen header) from viewport.bindCssVars()
 // (spec 004). Each var is 0px outside Telegram and on clients before Bot API 8.0.
@@ -20,11 +23,18 @@ const safeAreaPadding: CSSProperties = {
  * 16 px side insets like Telegram's own lists, safe areas in fullscreen.
  */
 export function MainLayout(props: PropsWithChildren) {
+  // Plain web (spec 015): a phone-width column centred on wide screens; sheets
+  // follow it (globals.css, html[data-runtime="web"]).
+  const web = !isTelegramRuntime()
+  useEffect(() => {
+    document.documentElement.dataset.runtime = web ? 'web' : 'telegram'
+  }, [web])
+
   return (
     <>
       <div className="fixed inset-0 -z-10 bg-ds-bg" />
 
-      <main className="relative flex min-h-svh min-w-svw text-ds-text" style={safeAreaPadding}>
+      <main className={cn('relative flex min-h-svh text-ds-text', web ? 'mx-auto w-full max-w-[480px]' : 'min-w-svw')} style={safeAreaPadding}>
         {props.children}
       </main>
     </>

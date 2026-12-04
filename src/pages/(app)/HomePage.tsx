@@ -1,4 +1,5 @@
 import { useWallet, useWalletStore } from '@/entities/wallet'
+import { WalletKindBadge } from '@/features/wallet-connect'
 import { useWalletSetupEntry } from '@/features/wallet-setup'
 import { feeIsInTrx } from '@/shared/config/flags'
 import { receivePath } from '@/shared/constants/routes'
@@ -65,6 +66,8 @@ export function HomePage() {
           refreshing={isFetching && hasCache}
           // Owner decision: no wallet pill above the balance; the label itself picks the wallet (2+ wallets).
           balanceLabel={<WalletLabel />}
+          // Spec 007: a connected wallet shows which app holds its keys (nothing for in-app wallets).
+          header={<div className="flex justify-center empty:hidden"><WalletKindBadge wallet={wallet} /></div>}
           notices={(
             <div className="flex flex-col gap-2 pb-2 empty:hidden [&>section]:!m-0">
               {feeIsInTrx() && needsTrx && minTrx !== undefined && <TrxNeededNotice minTrx={minTrx} />}

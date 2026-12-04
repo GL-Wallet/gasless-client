@@ -31,6 +31,7 @@ declare global {
 
 const MOCK_MARKER = 'gasless-tma-mocked'
 const MOCK_VERSION = '9.1'
+const FORCE_WEB_KEY = 'gasless-force-web'
 
 // --- Dev preview options (spec 017) ------------------------------------------
 // Read from the URL (?scenario=funded&theme=dark&platform=ios&lang=ru&vp=390x844&panel=0)
@@ -412,7 +413,25 @@ function inIframe(): boolean {
   }
 }
 
-if (import.meta.env.DEV && !isInsideTelegram() && inIframe()) {
+/**
+ * `?web=1` (kept for the tab in sessionStorage): no Telegram mock, so the app
+ * runs as the plain web app (spec 007), the same as production outside
+ * Telegram. `?web=0` switches back.
+ */
+function forceWeb(): boolean {
+  const param = new URLSearchParams(window.location.search).get('web')
+  if (param === '1')
+    sessionStorage.setItem(FORCE_WEB_KEY, '1')
+  else if (param === '0')
+    sessionStorage.removeItem(FORCE_WEB_KEY)
+  return sessionStorage.getItem(FORCE_WEB_KEY) === '1'
+}
+
+if (import.meta.env.DEV && forceWeb()) {
+  // eslint-disable-next-line no-console
+  console.info('[tma-mock] ?web=1: running as the plain web app (no Telegram mock).')
+}
+else if (import.meta.env.DEV && !isInsideTelegram() && inIframe()) {
   // Inside an iframe the SDK talks to window.parent; the dev setup supports
   // top-level tabs only (see docs/dev-setup.md).
   console.warn('[tma-mock] Running in an iframe outside Telegram is not supported. Open the dev URL in a top-level browser tab.')
