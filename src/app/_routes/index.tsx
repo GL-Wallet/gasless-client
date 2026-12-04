@@ -53,6 +53,11 @@ const CloudStorageDebugPage = import.meta.env.DEV
   ? lazy(() => import('@/pages/(app)/(settings)/CloudStorageDebugPage').then(m => ({ default: m.CloudStorageDebugPage })))
   : null
 
+// Dev only (spec 015): own-wallet screens in every state for the screenshot harness.
+const OwnWalletGalleryPage = import.meta.env.DEV
+  ? lazy(() => import('@/pages/(dev)/OwnWalletGalleryPage').then(m => ({ default: m.OwnWalletGalleryPage })))
+  : null
+
 // Receive screen (WS B). Lazy so it does not grow the startup bundle.
 // TODO(coordinator): replace the literal with ROUTES.RECEIVE once routes.ts has it.
 const RECEIVE_PATH = '/receive'
@@ -193,6 +198,8 @@ export function Routes() {
         {/* Backup */}
         <Route path={ROUTES.BACKUP_MNEMONIC} component={TgOnlyBackupMnemonic} />
         <Route path={ROUTES.BACKUP_PRIVATE_KEY} component={TgOnlyBackupPrivateKey} />
+
+        {OwnWalletGalleryPage && <Route path="/__own-wallet" component={OwnWalletGalleryPage} />}
 
         {/* Debug (dev builds only) */}
         {CloudStorageDebugPage && (

@@ -151,14 +151,19 @@ test('wallet refuses the fee: nothing is sent, the user sees why', async ({ page
   await connectAndFillSend(page, '5')
   await expect(page.getByRole('button', { name: /^send$/i })).toBeEnabled({ timeout: 20_000 })
   await page.getByRole('button', { name: /^send$/i }).click()
-  await page.getByRole('button', { name: /^sign$/i }).click()
+  await page.getByRole('button', { name: /^sign in tronlink$/i }).click()
 
   await expect(page.getByText(/request 1 of 2/i)).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByText(/confirm in your wallet/i)).toBeVisible()
+  await expect(page.getByText(/confirm in tronlink/i)).toBeVisible()
+  // Both requests are listed with progress (spec 015).
+  await expect(page.getByTestId('signing-sheet')).toHaveAttribute('data-phase', 'progress')
   await page.screenshot({ path: shot('06-signing-prompt') })
   releaseFirst()
 
+  // Shown in the sheet, in the ErrorState style; nothing was sent.
   await expect(page.getByText(/WALLET_REJECTED/)).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByText(/you declined in tronlink/i)).toBeVisible()
+  await expect(page.getByText(/nothing was sent/i).first()).toBeVisible()
   await page.screenshot({ path: shot('07-refused') })
   expect(ctx.transfers).toEqual([])
   expect(ctx.errors).toEqual([])
@@ -197,7 +202,7 @@ test('connect TronLink on the plain web and send USDT through the relay', async 
   await expect(notice).toContainText(/sign 2 transactions/i)
   await page.waitForTimeout(600) // drawer animation
   await page.getByRole('dialog').screenshot({ path: shot('04-confirm-two-signatures') })
-  await page.getByRole('button', { name: /^sign$/i }).click()
+  await page.getByRole('button', { name: /^sign in tronlink$/i }).click()
 
   await expect.poll(() => transfers.length, { timeout: 30_000 }).toBe(1)
   await page.screenshot({ path: shot('05-after-send') })
