@@ -23,6 +23,8 @@ export interface ScreenSpec {
   lang?: 'en' | 'ru' | 'uk'
   /** Walt reference frames the judges compare with (paths under docs/design/references/). */
   references?: string[]
+  /** Console errors this state logs on purpose (regex sources); not deducted. */
+  expectedConsoleErrors?: string[]
   open: (page: Page) => Promise<void>
 }
 
@@ -114,6 +116,7 @@ export const SCREENS: ScreenSpec[] = [
     screen: 'home',
     state: 'error',
     scenario: 'errors-network',
+    expectedConsoleErrors: ['Error fetching balances'],
     open: async page => unlock(page),
   },
   {

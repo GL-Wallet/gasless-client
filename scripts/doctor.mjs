@@ -14,8 +14,9 @@ import net from 'node:net'
 import { homedir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
+import { fileURLToPath } from 'node:url'
 
-const root = path.resolve(import.meta.dirname, '..')
+const root = fileURLToPath(new URL('..', import.meta.url))
 const fix = process.argv.includes('--fix')
 let failures = 0
 let warnings = 0
@@ -84,11 +85,11 @@ function mainWorktree() {
 
 // --- Node and install ----------------------------------------------------------
 section('Node and install')
-const major = Number(process.versions.node.split('.')[0])
-if (major >= 20)
+const [major, minor] = process.versions.node.split('.').map(Number)
+if (major > 20 || (major === 20 && minor >= 11))
   ok(`Node ${process.versions.node} (CI uses 20.x)`)
 else
-  bad(`Node ${process.versions.node}`, 'Use Node 20 or newer (nvm install 20)')
+  bad(`Node ${process.versions.node}`, 'Use Node 20.11 or newer (nvm install 20)')
 if (!existsSync(path.join(root, 'node_modules')))
   bad('node_modules missing', 'npm ci')
 else if (!existsSync(path.join(root, 'node_modules', 'msw')))
@@ -97,7 +98,8 @@ else if (statSync(path.join(root, 'package-lock.json')).mtimeMs > statSync(path.
   warn('package-lock.json is newer than node_modules', 'npm ci')
 else
   ok('node_modules installed')
-const pwCache = path.join(homedir(), 'Library', 'Caches', 'ms-playwright')
+const pwCache = process.env.PLAYWRIGHT_BROWSERS_PATH
+  || (process.platform === 'darwin' ? path.join(homedir(), 'Library', 'Caches', 'ms-playwright') : path.join(homedir(), '.cache', 'ms-playwright'))
 const pwBrowsers = existsSync(pwCache) ? readdirSync(pwCache) : []
 for (const browser of ['chromium', 'firefox']) {
   if (pwBrowsers.some(d => d.startsWith(`${browser}-`)))
@@ -184,14 +186,13 @@ for (const dir of caches) {
   const stale = existsSync(meta) && statSync(meta).mtimeMs < lockHash
   const idle = !busy.has(port)
   const age = Math.round((Date.now() - statSync(path.join(nm, dir)).mtimeMs) / 86_400_000)
-  if (stale || (idle && age > 14)) {
-    if (fix && idle) {
-      rmSync(path.join(nm, dir), { recursive: true, force: true })
-      ok(`removed ${dir} (${stale ? 'older than package-lock.json' : `${age} days old`})`)
-    }
-    else {
-      warn(`${dir} is stale (${stale ? 'older than package-lock.json' : `${age} days old`})`, idle ? 'npm run doctor -- --fix' : `stop the server on ${port} first`)
-    }
+  if (fix && idle) {
+    // Caches are disposable: --fix clears every cache no server is using (fixes a corrupted one too).
+    rmSync(path.join(nm, dir), { recursive: true, force: true })
+    ok(`removed ${dir} (no server on port ${port})`)
+  }
+  else if (stale || (idle && age > 14)) {
+    warn(`${dir} is stale (${stale ? 'older than package-lock.json' : `${age} days old`})`, idle ? 'npm run doctor -- --fix' : `stop the server on ${port} first`)
   }
 }
 if (!caches.length)
@@ -199,9 +200,9 @@ if (!caches.length)
 
 // --- White screen ---------------------------------------------------------------------------
 section('If the page is white')
-console.log(`  [info] Firefox: Enhanced Tracking Protection and ad blockers (uBlock, AdGuard) block dev files
-         whose URL contains "analytics" or "posthog". Turn them off for localhost (shield icon in the
-         address bar). The dev overlay names the file that failed. MetaMask/TronLink do not block.
+console.log(`  [info] Ad and tracker blockers (uBlock Origin, AdGuard, Firefox strict tracking protection) block
+         dev files whose URL contains "analytics" or "posthog". Allow localhost in the blocker (Firefox:
+         shield icon in the address bar). The dev overlay names the file that failed.
   [info] Two servers in one worktree: give each its own DEV_PORT (own deps cache).`)
 
 console.log(`\n${failures ? `${failures} problem(s)` : 'No problems'}${warnings ? `, ${warnings} warning(s)` : ''}.`)

@@ -55,13 +55,24 @@ function seed(scenario: Scenario, lang: string | undefined) {
     put('wallet-setup-status', { [wallet]: { origin: 'imported' } })
     put('settings-storage', { isBiometryEnabled: false, isNewest: false })
   }
+  // The dev option owns the stored language only while it is set: clearing it ("Auto")
+  // removes the language it wrote, so the app falls back to the browser language again.
+  const marker = `${STORAGE_PREFIX}__dev-lang`
+  let settings: Record<string, unknown> | undefined
+  try {
+    settings = JSON.parse(localStorage.getItem(`${STORAGE_PREFIX}settings-storage`) ?? 'null') ?? undefined
+  }
+  catch {}
   if (lang) {
-    let settings: Record<string, unknown> = {}
-    try {
-      settings = JSON.parse(localStorage.getItem(`${STORAGE_PREFIX}settings-storage`) ?? '{}') ?? {}
-    }
-    catch {}
     put('settings-storage', { isBiometryEnabled: false, isNewest: true, ...settings, language: lang })
+    localStorage.setItem(marker, lang)
+  }
+  else if (localStorage.getItem(marker)) {
+    if (settings && settings.language === localStorage.getItem(marker)) {
+      delete settings.language
+      put('settings-storage', settings)
+    }
+    localStorage.removeItem(marker)
   }
 }
 

@@ -24,17 +24,23 @@ language and a phone-sized viewport. The same works from the URL:
 | `reset=1` | wipe this scenario's wallet and settings |
 
 Every branch at once: `npm run preview:branches` starts a mock server for each `ui-*` / `feat-*`
-worktree and serves one page with links and status at http://localhost:5300. Pass worktrees or
-branch names to choose (`npm run preview:branches -- ui/send ui/social`). Ctrl+C stops all.
-A branch must contain this mock mode (merge `dx/preview`) to be started.
+worktree in the `gaslesswallet-wt/` folder and serves one page with links and status at
+http://localhost:5300 (use `localhost`, not `127.0.0.1`). Pass worktrees or branch names to choose
+(`npm run preview:branches -- ui/send ui/social`); `--install` runs `npm ci` where `node_modules`
+is missing. Ctrl+C stops all; a hub killed hard cleans up its old servers on the next start.
+A branch is started only once it contains this mock mode (merge `dx/preview` into it); until
+then the page lists it with that hint.
 
 **White page?** Run `npm run doctor`. The dev overlay names the cause. Usual ones:
-- Firefox Enhanced Tracking Protection or an ad blocker blocks dev files whose URL contains
-  `analytics` or `posthog`: turn it off for localhost (shield icon in the address bar).
+- An ad or tracker blocker (uBlock Origin, AdGuard, Firefox strict tracking protection) blocks
+  dev files whose URL contains `analytics` or `posthog`: allow localhost in the blocker, or turn
+  protection off for the site (shield icon in Firefox's address bar).
 - Two dev servers in one worktree shared `node_modules/.vite`: give each its own `DEV_PORT`
   (each port gets `node_modules/.vite-<port>`); `npm run doctor -- --fix` clears idle caches.
 
-Tests and screenshots: `npm run test:e2e` (Playwright smoke, Chromium + Firefox, light + dark),
+Tests and screenshots (once: `npx playwright install chromium firefox`):
+`npm run test:e2e` (Playwright smoke, Chromium + Firefox, light + dark; set `E2E_REUSE=1` to reuse
+a mock server already on `E2E_PORT`),
 `npm run ui:score` (all screens × variants with automatic UI checks, `docs/design/UI-SCORE.md`).
 How mock mode works: `docs/specs/017-dx-preview.md`.
 

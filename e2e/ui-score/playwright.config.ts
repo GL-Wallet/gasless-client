@@ -28,7 +28,8 @@ export default defineConfig({
     cwd: '../..',
     env: { DEV_PORT: String(port) },
     url: baseURL,
-    reuseExistingServer: true,
+    // Reuse only on purpose (E2E_REUSE=1): another worktree's server may hold the port.
+    reuseExistingServer: process.env.E2E_REUSE === '1',
     timeout: 60_000,
   },
 })

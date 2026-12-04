@@ -36,7 +36,7 @@ Browser previews showed white pages in Firefox. Causes found:
   test phrase and PIN `111111`. Each scenario has its own CloudStorage
   (`localStorage` prefix `tma-mock-cloud:mock:<scenario>:`); `?reset=1` wipes it.
 - Dev options in `src/dev/telegram-env.ts` (all dev modes): `?theme=`, `?platform=`, `?lang=`,
-  `?vp=` (phone frame: a transformed `<body>` contains fixed elements), `?panel=0`. Kept in
+  `?vp=` (phone frame: a transformed `<body>` contains fixed elements), `?panel=0`, `?latency=fixed`. Kept in
   sessionStorage because in-app navigation drops the query string.
 - Dev panel (`src/dev/mock/panel.ts`, lazy): plain DOM in a shadow root, outside `<body>`.
 - The fake MainButton exposes `data-active` and `aria-disabled`.

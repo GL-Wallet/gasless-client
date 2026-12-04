@@ -4,13 +4,15 @@
  * so mock mode never touches a real network.
  */
 import type { Scenario } from './scenarios'
+import { readDevOptions } from '@/dev/telegram-env'
 import { FULL_NODE } from '@/kernel/tron/config'
 import { delay, http, HttpResponse } from 'msw'
 import { utils as tronUtils, TronWeb } from 'tronweb'
 import { addresses, ENERGY_TO_EMPTY, ENERGY_TO_HOLDER, errorEnvelope, FEE, MOCK_USER_ID, randomTxid, referrals, trxHistory, usdtHistory } from './fixtures'
 
-/** Typical latency, so skeletons and spinners are visible. */
-const latency = () => delay(120 + Math.round(Math.random() * 180))
+/** Typical latency, so skeletons and spinners are visible. `?latency=fixed`: constant (ui:score). */
+const fixedLatency = readDevOptions().latency === 'fixed'
+const latency = () => delay(fixedLatency ? 150 : 120 + Math.round(Math.random() * 180))
 
 export function createHandlers(scenario: Scenario) {
   const { wallet, deposit, bank, contacts } = addresses()

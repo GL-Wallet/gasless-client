@@ -48,11 +48,15 @@ export interface DevOptions {
   viewport?: string
   /** False hides the dev panel (screenshots). */
   panel: boolean
+  /** `fixed`: constant mock latency (stable screenshots and CLS). */
+  latency?: 'fixed'
 }
 
-type OptionKey = 'scenario' | 'theme' | 'platform' | 'lang' | 'vp' | 'panel'
+type OptionKey = 'scenario' | 'theme' | 'platform' | 'lang' | 'vp' | 'panel' | 'latency'
 const OPTION_PREFIX = 'gasless-dev:'
 export const DEFAULT_SCENARIO = 'funded'
+/** Must match SCENARIOS in src/dev/mock/scenarios.ts (a typo must not get its own storage). */
+const SCENARIO_IDS = ['new-user', 'funded', 'empty', 'errors-network', 'outcome-unknown', 'low-trx'] as const
 
 function option(key: OptionKey, allowed?: readonly string[]): string | undefined {
   const fromUrl = new URLSearchParams(window.location.search).get(key)
@@ -69,13 +73,17 @@ function option(key: OptionKey, allowed?: readonly string[]): string | undefined
 
 export function readDevOptions(): DevOptions {
   const vp = option('vp')
+  const asked = new URLSearchParams(window.location.search).get('scenario')
+  if (asked && !(SCENARIO_IDS as readonly string[]).includes(asked))
+    console.warn(`[mock] Unknown scenario "${asked}", using "${DEFAULT_SCENARIO}". Known: ${SCENARIO_IDS.join(', ')}`)
   return {
-    scenario: option('scenario') ?? DEFAULT_SCENARIO,
+    scenario: option('scenario', SCENARIO_IDS) ?? DEFAULT_SCENARIO,
     theme: option('theme', ['light', 'dark']) as DevTheme | undefined,
     platform: option('platform', ['ios', 'android', 'tdesktop']) as DevPlatform | undefined,
     lang: option('lang', ['en', 'ru', 'uk']) as DevOptions['lang'],
     viewport: vp && /^\d{3,4}x\d{3,4}$/.test(vp) ? vp : undefined,
     panel: option('panel') !== '0',
+    latency: option('latency', ['fixed']) as 'fixed' | undefined,
   }
 }
 

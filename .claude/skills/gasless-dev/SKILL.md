@@ -40,7 +40,9 @@ await page.screenshot({ path: `${dir}/home-dark.png` })
 - Reuse `e2e/helpers.ts` (`openScenario`, `enterPin`, `clickMain`, `shot`). Navigate inside the app
   (clicks or `goInApp` from `e2e/ui-score/screens.ts`); a `page.goto` reloads and asks for the PIN again.
 - Use `reducedMotion: 'reduce'` for stable end states. Write screenshots to your scratchpad, not the repo.
-- Smoke tests: `E2E_PORT=<port> npm run test:e2e` (Chromium + Firefox, light + dark).
+- Smoke tests: `E2E_PORT=<port> npm run test:e2e` (Chromium + Firefox, light + dark). It starts its
+  own server and fails if the port is taken; `E2E_REUSE=1` reuses a mock server you started there.
+- `&latency=fixed` makes mock latency constant (stable screenshots; ui:score uses it).
 
 ## Preview many branches
 `npm run preview:branches` (or `-- ui/send ui/social --port=<base>`): one index page with every
@@ -55,7 +57,8 @@ for localhost), a shared deps cache (use `DEV_PORT`), a dependency re-optimisati
 Rubric: `docs/design/UI-SCORE.md` (target: every variant ≥ 90). Harness: `npm run ui:score`
 (`-- --quick` = light/dark × iOS × 390; `-- --screens=home,send`; `UI_SCORE_PORT=<port>`).
 It writes PNGs and `test-results/ui-score/<time>/manifest.json` with the automatic deductions.
-Add screens/states by appending to `SCREENS` in `e2e/ui-score/screens.ts`.
+Add screens/states by appending to `SCREENS` in `e2e/ui-score/screens.ts` (`expectedConsoleErrors`
+for errors a state logs on purpose, e.g. the network-down scenario). It exits 1 if any capture failed.
 
 ### The loop (at most 5 rounds)
 1. **Capture**: `npm run ui:score -- --screens=<the screens you changed>`.

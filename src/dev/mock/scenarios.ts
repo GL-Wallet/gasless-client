@@ -2,6 +2,7 @@
  * Mock-API scenarios (spec 017). Pick one with `?scenario=<id>` or the dev panel.
  * Each scenario keeps its own CloudStorage (see STORAGE_PREFIX in telegram-env.ts).
  */
+/** Keep in sync with SCENARIO_IDS in src/dev/telegram-env.ts. */
 export type ScenarioId = 'new-user' | 'funded' | 'empty' | 'errors-network' | 'outcome-unknown' | 'low-trx'
 
 export interface Scenario {

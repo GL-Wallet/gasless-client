@@ -11,16 +11,18 @@
  * node_modules/.vite-<port>), serves an index at http://localhost:<hub port> with each branch,
  * its last commit and up/down status, and stops everything on Ctrl+C.
  * A worktree without mock mode (src/dev/mock, i.e. dx/preview not merged yet) is listed but
- * not started. Nothing is written to the worktrees.
+ * not started. Nothing is written to the worktrees (except `npm ci` with --install).
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import http from 'node:http'
 import net from 'node:net'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
+import { fileURLToPath } from 'node:url'
 
-const here = path.resolve(import.meta.dirname, '..')
+const here = fileURLToPath(new URL('..', import.meta.url))
 const flags = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith('--')).map((a) => {
   const [k, v] = a.slice(2).split('=')
   return [k, v ?? '1']
@@ -83,58 +85,61 @@ if (!worktrees.length) {
 const children = []
 const entries = []
 let nextPort = HUB_PORT + 1
-for (const wt of worktrees) {
-  const entry = {
-    ...wt,
-    name: path.basename(wt.path),
-    commit: git(wt.path, 'log', '-1', '--format=%h %s (%cr)'),
-    port: undefined,
-    state: 'starting',
-    note: '',
-    logs: [],
-  }
-  entries.push(entry)
-  if (!existsSync(path.join(wt.path, 'src', 'dev', 'mock', 'index.ts'))) {
-    entry.state = 'no-mock'
-    entry.note = 'No mock mode in this branch yet: merge dx/preview into it.'
-    continue
-  }
-  if (!existsSync(path.join(wt.path, 'node_modules', '.bin', 'vite'))) {
-    if (!flags.install) {
-      entry.state = 'no-deps'
-      entry.note = `node_modules missing: run npm ci in ${wt.path} (or pass --install)`
+/** Spawns one mock server per worktree. Called once the hub port is bound. */
+async function startServers() {
+  for (const wt of worktrees) {
+    const entry = {
+      ...wt,
+      name: path.basename(wt.path),
+      commit: git(wt.path, 'log', '-1', '--format=%h %s (%cr)'),
+      port: undefined,
+      state: 'starting',
+      note: '',
+      logs: [],
+    }
+    entries.push(entry)
+    if (!existsSync(path.join(wt.path, 'src', 'dev', 'mock', 'index.ts'))) {
+      entry.state = 'no-mock'
+      entry.note = 'No mock mode in this branch yet: merge dx/preview into it.'
       continue
     }
-    log(`npm ci in ${entry.name} ...`)
-    if (spawnSync('npm', ['ci'], { cwd: wt.path, stdio: 'inherit' }).status !== 0) {
-      entry.state = 'no-deps'
-      entry.note = 'npm ci failed'
-      continue
+    if (!existsSync(path.join(wt.path, 'node_modules', '.bin', 'vite'))) {
+      if (!flags.install) {
+        entry.state = 'no-deps'
+        entry.note = `node_modules missing: run npm ci in ${wt.path} (or pass --install)`
+        continue
+      }
+      log(`npm ci in ${entry.name} ...`)
+      if (spawnSync('npm', ['ci'], { cwd: wt.path, stdio: 'inherit' }).status !== 0) {
+        entry.state = 'no-deps'
+        entry.note = 'npm ci failed'
+        continue
+      }
     }
-  }
-  while (!(await portFree(nextPort))) nextPort++
-  entry.port = nextPort++
-  const child = spawn(path.join(wt.path, 'node_modules', '.bin', 'vite'), ['--mode', 'mock'], {
-    cwd: wt.path,
-    env: { ...process.env, DEV_PORT: String(entry.port), FORCE_COLOR: '0' },
-    detached: true, // own process group: Ctrl+C stops vite and its workers
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
-  const keep = (chunk) => {
-    for (const line of String(chunk).split('\n').filter(Boolean)) {
-      entry.logs.push(line)
-      if (entry.logs.length > 80)
-        entry.logs.shift()
+    while (!(await portFree(nextPort))) nextPort++
+    entry.port = nextPort++
+    const child = spawn(path.join(wt.path, 'node_modules', '.bin', 'vite'), ['--mode', 'mock'], {
+      cwd: wt.path,
+      env: { ...process.env, DEV_PORT: String(entry.port), FORCE_COLOR: '0' },
+      detached: true, // own process group: Ctrl+C stops vite and its workers
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    const keep = (chunk) => {
+      for (const line of String(chunk).split('\n').filter(Boolean)) {
+        entry.logs.push(line)
+        if (entry.logs.length > 80)
+          entry.logs.shift()
+      }
     }
+    child.stdout.on('data', keep)
+    child.stderr.on('data', keep)
+    child.on('exit', (code) => {
+      entry.state = 'down'
+      entry.note = `vite exited (${code}). Last lines: ${entry.logs.slice(-3).join(' | ')}`
+    })
+    children.push(child)
+    log(`${entry.branch} -> http://localhost:${entry.port}/`)
   }
-  child.stdout.on('data', keep)
-  child.stderr.on('data', keep)
-  child.on('exit', (code) => {
-    entry.state = 'down'
-    entry.note = `vite exited (${code}). Last lines: ${entry.logs.slice(-3).join(' | ')}`
-  })
-  children.push(child)
-  log(`${entry.branch} -> http://localhost:${entry.port}/`)
 }
 
 async function refresh() {
@@ -149,6 +154,7 @@ async function refresh() {
 setInterval(refresh, 3000).unref()
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+// Same ids as src/dev/mock/scenarios.ts (the hub runs outside Vite, so it cannot import them).
 const SCENARIOS = ['funded', 'new-user', 'empty', 'low-trx', 'errors-network', 'outcome-unknown']
 
 function page() {
@@ -171,7 +177,7 @@ td,th{padding:10px 12px;border-bottom:1px solid #eee;text-align:left;vertical-al
 <h1>Branch previews (mock mode)</h1>
 <p>Each branch runs <code>vite --mode mock</code>: no backend, no Telegram. PIN <code>111111</code>. The orange DEV pill switches scenario, theme, platform, language and viewport. Ctrl+C in the terminal stops all.</p>
 <table><tr><th>Branch</th><th>Status</th><th>Last commit</th><th>Open</th></tr>${rows}</table>
-<p><small>White page in Firefox? Turn off Enhanced Tracking Protection / ad blockers for localhost. Then <code>npm run doctor</code>.</small></p>
+<p><small>White page? Allow localhost in ad/tracker blockers (uBlock, AdGuard, Firefox strict protection). Then <code>npm run doctor</code>.</small></p>
 <script>setInterval(async()=>{const s=await fetch('/status.json').then(r=>r.json()).catch(()=>null);if(!s)return;document.querySelectorAll('.s').forEach(el=>{const e=s[el.dataset.i];el.textContent=e.state;el.className='s '+e.state})},3000)</script>`
 }
 
@@ -196,17 +202,48 @@ const hub = http.createServer((req, res) => {
   res.setHeader('content-type', 'text/html; charset=utf-8')
   res.end(page())
 })
-hub.on('error', (error) => {
-  log(`Hub port ${HUB_PORT}: ${error.message}. Try --port=<another>.`)
-  shutdown(1)
+// Servers left over from a hub that was killed hard (kill -9, closed terminal): stop them first.
+const PIDFILE = path.join(tmpdir(), `gasless-preview-${HUB_PORT}.json`)
+function killGroups(pids, signal) {
+  for (const pid of pids) {
+    try {
+      process.kill(-pid, signal)
+    }
+    catch {}
+  }
+}
+if (existsSync(PIDFILE)) {
+  try {
+    const old = JSON.parse(readFileSync(PIDFILE, 'utf8'))
+    if (Array.isArray(old) && old.length) {
+      log(`Stopping ${old.length} server(s) left by a previous hub on this port ...`)
+      killGroups(old, 'SIGTERM')
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      killGroups(old, 'SIGKILL')
+    }
+  }
+  catch {}
+  rmSync(PIDFILE, { force: true })
+}
+
+// Bind the hub port first: a busy port should fail before any server or npm ci starts.
+await new Promise((resolve) => {
+  hub.once('error', (error) => {
+    log(`Hub port ${HUB_PORT}: ${error.message}. Try --port=<another>.`)
+    process.exit(1)
+  })
+  hub.listen(HUB_PORT, 'localhost', resolve)
 })
-hub.listen(HUB_PORT, 'localhost', () => log(`Open http://localhost:${HUB_PORT}/  (Ctrl+C stops everything)`))
+log(`Open http://localhost:${HUB_PORT}/  (use "localhost", not 127.0.0.1; Ctrl+C stops everything)`)
+await startServers()
+writeFileSync(PIDFILE, JSON.stringify(children.map(c => c.pid)))
 
 let stopping = false
 function shutdown(code = 0) {
   if (stopping)
     return
   stopping = true
+  process.exitCode = code
   log('Stopping ...')
   hub.close()
   for (const child of children) {
@@ -228,3 +265,12 @@ function shutdown(code = 0) {
 process.on('SIGINT', () => shutdown(0))
 process.on('SIGTERM', () => shutdown(0))
 process.on('SIGHUP', () => shutdown(0))
+process.on('uncaughtException', (error) => {
+  console.error(error)
+  shutdown(1)
+})
+// Last resort on any exit: no vite server outlives the hub.
+process.on('exit', () => {
+  killGroups(children.map(c => c.pid), 'SIGKILL')
+  rmSync(PIDFILE, { force: true })
+})

@@ -15,8 +15,9 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
+import { fileURLToPath } from 'node:url'
 
-const root = path.resolve(import.meta.dirname, '..')
+const root = fileURLToPath(new URL('..', import.meta.url))
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   const [k, v] = a.replace(/^--/, '').split('=')
   return [k, v ?? '1']
@@ -82,4 +83,4 @@ for (const [id, variant, points, rules] of rows)
   console.log(`${id.padEnd(22)} ${variant.padEnd(20)} ${points.padStart(4)}  ${rules}`)
 console.log(`\n[ui:score] ${rows.length} captures. Manifest: ${manifestPath}`)
 console.log('[ui:score] Next: two independent judge agents score it (gasless-dev skill, "UI score").')
-process.exit(screens.length ? 0 : 1)
+process.exit(run.status || !screens.length ? 1 : 0)

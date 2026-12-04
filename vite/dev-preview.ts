@@ -61,15 +61,19 @@ const OVERLAY_SCRIPT = `(() => {
   var HINTS = {
     module: [
       'A dev module failed to load. Usually one of:',
-      '1. Tracking protection or an ad blocker blocked a file whose name contains "analytics" or "posthog". Firefox: click the shield in the address bar and turn Enhanced Tracking Protection off for localhost. Disable uBlock/AdGuard for localhost.',
-      '2. Two dev servers shared one deps cache and re-optimised it. Restart with DEV_PORT set (each port gets node_modules/.vite-<port>), or run: npm run doctor -- --fix',
+      '1. An ad or tracker blocker (uBlock Origin, AdGuard, Firefox strict tracking protection) blocked a file whose URL contains "analytics" or "posthog". Allow localhost in the blocker, or click the shield in the Firefox address bar and turn protection off for this site.',
+      '2. Two dev servers shared one deps cache and re-optimised it. Stop the server, run: npm run doctor -- --fix (removes idle caches), then start it with DEV_PORT=<port> (own cache node_modules/.vite-<port>).',
       '3. The server restarted after new deps were found: just reload.'
     ],
     runtime: ['The app threw during start-up. The stack is below and in the browser console.'],
     blank: ['Nothing rendered after 10 s and no error was caught.', 'Check the console, then run: npm run doctor']
   };
+  var rootEl = function () { return document.getElementById('root'); };
+  var appRendered = function () { var r = rootEl(); return !!(r && r.childElementCount); };
   function show(kind, detail) {
-    if (shown || window.__GASLESS_DEV_OVERLAY_OFF__) return;
+    // Only for a page that never rendered: a failed ad script on a working app is not our business.
+    if (shown || window.__GASLESS_DEV_OVERLAY_OFF__ || (kind !== 'forced' && appRendered())) return;
+    if (kind === 'forced') kind = 'runtime';
     shown = true;
     var host = document.createElement('div');
     host.id = 'gasless-dev-overlay';
@@ -83,6 +87,12 @@ const OVERLAY_SCRIPT = `(() => {
     root.getElementById('r').onclick = function () { location.reload(); };
     root.getElementById('c').onclick = function () { host.remove(); };
     (document.body || document.documentElement).appendChild(host);
+    // The app rendered after all (e.g. a reload of a lazy dep): remove the overlay by itself.
+    var r = rootEl();
+    if (r && window.MutationObserver) {
+      var mo = new MutationObserver(function () { if (appRendered()) { host.remove(); mo.disconnect(); shown = false; } });
+      mo.observe(r, { childList: true });
+    }
   }
   window.__GASLESS_DEV_OVERLAY__ = show;
   window.addEventListener('error', function (e) {

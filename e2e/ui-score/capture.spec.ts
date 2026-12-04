@@ -120,7 +120,7 @@ function runScreen(screen: ScreenSpec, variant: Variant) {
       catch {} // Firefox/WebKit: no layout-shift entries
     })
 
-    const params = new URLSearchParams({ scenario: screen.scenario, theme: variant.theme, platform: variant.platform, panel: '0', reset: '1' })
+    const params = new URLSearchParams({ scenario: screen.scenario, theme: variant.theme, platform: variant.platform, panel: '0', reset: '1', latency: 'fixed' })
     if (screen.lang)
       params.set('lang', screen.lang)
     let flowError: string | undefined
@@ -144,7 +144,9 @@ function runScreen(screen: ScreenSpec, variant: Variant) {
     const measured = await measure(page)
     const axe = await new AxeBuilder({ page }).withRules(['color-contrast']).exclude(NOT_APP).analyze()
     const contrast = axe.violations.flatMap(v => v.nodes.map(n => ({ target: n.target.join(' '), summary: n.failureSummary?.split('\n').slice(1).join(' ').slice(0, 200) }))).slice(0, 20)
-    const result = { ...measured, consoleErrors, contrast, flowError }
+    const expected = (screen.expectedConsoleErrors ?? []).map(src => new RegExp(src))
+    const unexpected = consoleErrors.filter(text => !expected.some(re => re.test(text)))
+    const result = { ...measured, consoleErrors: unexpected, expectedConsoleErrors: consoleErrors.length - unexpected.length, contrast, flowError }
     const deducted = deductions(result)
     writeFileSync(path.join(dir, `${variant.id}.json`), JSON.stringify({
       id: screen.id,
