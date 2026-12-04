@@ -112,7 +112,7 @@ test('funded send: submitted, then confirmed on chain', async ({ page }) => {
 test('blocked analytics URLs: app renders, or the dev overlay explains', async ({ page }) => {
   await page.route(/analytics|posthog/i, route => route.abort('blockedbyclient'))
   // Not openScenario: when the module graph is blocked, the mock never starts.
-  await page.goto('/?scenario=funded&theme=light&panel=0&reset=1')
+  await page.goto('/?scenario=funded&theme=light&panel=0&reset=1&platform=ios')
   const staticAnalytics = /^import\s[^\n]*['"](?:@telegram-apps\/analytics|@\/shared\/lib\/analytics)['"]/m
   const blocking = ['src/app/main.tsx', 'src/app/App.tsx'].some(f => staticAnalytics.test(readFileSync(f, 'utf8')))
   if (blocking) {

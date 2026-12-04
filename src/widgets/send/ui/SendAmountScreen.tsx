@@ -1,14 +1,14 @@
 import type { SendTransfer } from '@/features/wallet-actions/transfer'
 import type { KeypadKey } from '@/shared/ui/keypad'
 import { applyKey, decimalSeparator, formatAmountInput } from '@/features/wallet-actions/transfer'
-import { useReducedMotion } from '@/shared/lib/motion'
+import { navigateBack, useReducedMotion } from '@/shared/lib/motion'
 import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { AmountChips } from '@/shared/ui/amount-chips'
-import { Keypad, KEYPAD_DOCK_STYLE, KEYPAD_SAFE_PADDING } from '@/shared/ui/keypad'
+import { Keypad, KEYPAD_DOCK_STYLE, KEYPAD_SAFE_PADDING, keypadHiddenByDefault } from '@/shared/ui/keypad'
 import { formatUsd } from '@/widgets/wallet-home'
 import NumberFlow from '@number-flow/react'
-import { Button, Cell, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { Button, Caption, Cell, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { CirclePlus } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
@@ -54,6 +54,8 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
   const [shake, setShake] = useState(0)
   // The keypad slides away before the asset sheet comes up (Walt: 150 ms), and back after.
   const [keypadAway, setKeypadAway] = useState(false)
+  // Telegram Desktop/macOS/Web: no on-screen pad, the physical keyboard types.
+  const padHidden = keypadHiddenByDefault()
 
   // Caret: steady while typing, blinking 600 ms after the last key (iOS).
   const [typing, setTyping] = useState(false)
@@ -209,6 +211,7 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
             </span>
           </m.output>
         </m.div>
+        {padHidden && <Caption level="1" data-type-hint className="-mt-1 mb-1 text-ds-text-secondary">{t('keypad.typeAmount', 'Type the amount')}</Caption>}
 
         {/* Line 1, always filled: the reason in red, else the conversion (rate at zero), cross-faded. */}
         <div className="relative flex h-[22px] items-center" role={danger ? 'alert' : undefined}>
@@ -318,7 +321,7 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
       <m.div
         // Full-bleed, into the layout's bottom padding and the safe area (iOS keyboard).
         data-keypad-dock
-        style={KEYPAD_DOCK_STYLE}
+        style={padHidden ? undefined : KEYPAD_DOCK_STYLE}
         initial={false}
         animate={keypadAway ? { y: '100%', opacity: 0 } : { y: 0, opacity: 1 }}
         transition={reduced ? { duration: 0 } : { duration: 0.15, ease: [0.32, 0.72, 0, 1] }}
@@ -327,6 +330,8 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
           onKey={onKey}
           decimal={decimalSeparator(lng)}
           captureKeyboard={!keypadAway}
+          onEnter={() => cta?.enabled && !cta.loading && cta.onClick()}
+          onEscape={() => navigateBack()}
           label={t('send.keypad', 'Amount keypad')}
           backspaceLabel={t('send.delete', 'Delete')}
           // The home indicator inset of the iOS keyboard (34 pt), or the real safe area when larger.
