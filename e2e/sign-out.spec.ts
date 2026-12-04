@@ -131,4 +131,12 @@ test('Back on the sign-out passcode page: nothing changed', async ({ page }) => 
   await page.waitForTimeout(500)
   expect(await vault()).toEqual(before)
   await expect(page.getByRole('button', { name: 'Create new wallet' })).toHaveCount(0)
+  // Reaching the passcode page again some other way and entering the passcode
+  // never finishes that abandoned sign-out (nor shows its title).
+  await go(page, '/passcode-request')
+  await expect(page.getByText('Confirm sign out')).toHaveCount(0)
+  await enterPin(page)
+  await page.waitForTimeout(1000)
+  expect(await vault()).toEqual(before)
+  await expect(page.getByRole('button', { name: 'Create new wallet' })).toHaveCount(0)
 })

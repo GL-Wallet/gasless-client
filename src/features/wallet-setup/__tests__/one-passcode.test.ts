@@ -484,6 +484,8 @@ describe('re-encryption never drops a blob another device changed', () => {
     const a = useWalletStore.getState().addresses[0]
     await useWalletStore.getState().rekeyWallets([planUnlockWithOldPasscode(a as never, P1, P2)!])
     expect(archiveOf(addressOf(PHRASE_B))).toContain(otherDevice)
+    // And the newer blob stays in the list (not rolled back to this session's).
+    expect(storedWallets().find(w => w.address === addressOf(PHRASE_B))!.encryptedMnemonic).toBe(otherDevice)
   })
 })
 

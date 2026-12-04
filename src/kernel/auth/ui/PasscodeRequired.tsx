@@ -108,7 +108,12 @@ export function PasscodeRequired({
       setChecking(true)
       latest.current.onPasscodeSuccess(result.token)
       // Normally the screen is gone by now; never leave the pad locked if it is not.
-      setTimeout(() => mounted.current && setChecking(false), 1500)
+      setTimeout(() => {
+        if (!mounted.current)
+          return
+        settled.current = false
+        setChecking(false)
+      }, 1500)
       return
     }
     if (outcome === 'reenroll')
@@ -183,7 +188,10 @@ export function PasscodeRequired({
   const title = useMemo(() => titleOverride || t('auth.required.title'), [t, titleOverride])
   const method = getTguiPlatform() === 'ios' ? t('auth.biometry.faceId', 'Face ID') : t('auth.biometry.fingerprint', 'Fingerprint')
   const bioText = bioNote && {
-    reenroll: t('auth.biometry.reenroll', '{{method}} needs to be set up again: enter your passcode once', { method }),
+    reenroll: onBiometryHeal
+      ? t('auth.biometry.reenroll', '{{method}} needs to be set up again: enter your passcode once', { method })
+      // Renewed only on the app unlock screen (not while another action waits).
+      : t('auth.biometry.reenrollLater', '{{method}} needs to be set up again. Enter your passcode; it’s renewed the next time you unlock the app.', { method }),
     failed: t('auth.biometry.failed', '{{method}} didn’t work. Enter your passcode.', { method }),
     unavailable: t('auth.biometry.unavailable', '{{method}} isn’t available right now. Enter your passcode.', { method }),
   }[bioNote]

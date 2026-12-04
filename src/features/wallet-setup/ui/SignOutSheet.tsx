@@ -137,21 +137,42 @@ export function SignOutSheet({ open, onOpenChange }: Props) {
         })
         // The transition may run its callback later: the promise settles only
         // from authenticate() itself (never resolved by an unrun callback).
+        let settled = false
+        let left = false
         const asked = new Promise<string>((resolve, reject) => {
           withPageTransition(() => {
             authenticate({ actionType: 'request' }).then(resolve, reject)
           })
         })
+        // Leaving the passcode page without a result (Back) ends this request:
+        // a passcode entered there later (history forward, another flow) never
+        // signs out. Checked after the event, so the success navigation that
+        // comes right before the result does not count.
+        const events = ['popstate', 'pushState', 'replaceState'] as const
+        const onNavigate = () => setTimeout(() => {
+          if (settled || left || window.location.pathname === ROUTES.PASSCODE_REQUEST)
+            return
+          left = true
+          // Its title must not show on another flow's passcode screen.
+          setPasscodeReason(undefined)
+          events.forEach(e => window.removeEventListener(e, onNavigate))
+        }, 0)
+        events.forEach(e => window.addEventListener(e, onNavigate))
         try {
           await asked
+          settled = true
         }
         catch {
           // Back / cancel on the passcode screen: nothing changed.
           return
         }
         finally {
+          settled = true
+          events.forEach(e => window.removeEventListener(e, onNavigate))
           setPasscodeReason(undefined)
         }
+        if (left)
+          return
       }
       await finish()
     }

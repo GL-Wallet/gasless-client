@@ -883,7 +883,9 @@
       "fingerprint": "Fingerprint",
       "reenroll": "{{method}} needs to be set up again: enter your passcode once",
       "failed": "{{method}} didn’t work. Enter your passcode.",
-      "unavailable": "{{method}} isn’t available right now. Enter your passcode."
+      "unavailable": "{{method}} isn’t available right now. Enter your passcode.",
+      "reenrollLater": "{{method}} needs to be set up again. Enter your passcode; it’s renewed the next time you unlock the app.",
+      "turnOnFailed": "Couldn’t turn on biometrics. Nothing was changed. Try again."
     }
   },
   "shared": {

@@ -182,6 +182,7 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
         // 1. Every blob being replaced goes to the wallet's archive first.
         await archiveBlobs(address, blobs)
       }
+      const newerStored = new Map<string, string>()
       // Wallets outside the plan: the list below is written from memory, so a
       // stored blob another device changed meanwhile is archived first too.
       for (const [address, storedBlobs] of stored.blobs) {
@@ -189,15 +190,24 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
           continue
         const inMemory = new Set(current.addresses.filter(w => isMnemonicWallet(w) && w.address === address).map(w => w.encryptedMnemonic!))
         const replaced = storedBlobs.filter(b => !inMemory.has(b))
-        if (replaced.length)
+        if (replaced.length) {
           await archiveBlobs(address, replaced)
+          // The stored one is newer (another device wrote it after this
+          // session read the list): it is kept in the list, not rolled back.
+          if (storedBlobs.length === 1)
+            newerStored.set(address, storedBlobs[0])
+        }
       }
       // 2. The list with the new blobs (one key: all in-app wallets at once).
       // The list as it is now (edits made while archiving included).
       const now = get()
-      const addresses = apply([...now.addresses, ...extra.filter(e => !now.addresses.some(w => w.address === e.address && w.kind === e.kind))])
+      const keepNewer = (list: Wallet[]) => list.map((w) => {
+        const blob = isMnemonicWallet(w) ? newerStored.get(w.address) : undefined
+        return blob ? { ...w, encryptedMnemonic: blob } : w
+      })
+      const addresses = keepNewer(apply([...now.addresses, ...extra.filter(e => !now.addresses.some(w => w.address === e.address && w.kind === e.kind))]))
       await cloudStorageService.backend.setItem(WALLET_STORAGE_KEY, JSON.stringify(legacyPayload({ activeIndex: now.activeIndex, addresses })))
-      set(state => ({ ...state, addresses: apply([...state.addresses, ...extra.filter(e => !state.addresses.some(w => w.address === e.address && w.kind === e.kind))]) }))
+      set(state => ({ ...state, addresses: keepNewer(apply([...state.addresses, ...extra.filter(e => !state.addresses.some(w => w.address === e.address && w.kind === e.kind))])) }))
     })
   },
 

@@ -122,7 +122,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
             : returnPathRef.current),
           { replace: true },
         )
-        authPromiseRef.current?.(enteredPasscode)
+        const resolve = authPromiseRef.current
+        // One result per request: a later passcode entry on a page reached some
+        // other way (history, the change-passcode page) never resolves it again.
+        authPromiseRef.current = undefined
+        authRejectRef.current = undefined
+        resolve?.(enteredPasscode)
       }
       catch (error) {
         console.error('Error saving passcode:', error)

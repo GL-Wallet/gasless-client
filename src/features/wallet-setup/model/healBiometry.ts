@@ -1,5 +1,5 @@
 import type { Rekey, Wallet } from '@/entities/wallet'
-import { isMnemonicWallet, listArchivedAddresses, planUnlockWithOldPasscode, readStoredOnlyWallets, readWalletArchive, tryDecrypt, useWalletStore } from '@/entities/wallet'
+import { deriveAddress, isMnemonicWallet, listArchivedAddresses, planUnlockWithOldPasscode, readStoredOnlyWallets, readWalletArchive, tryDecrypt, useWalletStore } from '@/entities/wallet'
 import { getHashedPasscode } from '@/kernel/auth'
 import { readPasscodeHashStrict } from '@/kernel/auth/utils/readStoredPasscode'
 import { authenticateBiometry, biometryTokenSaved, updateBiometryToken } from '@/shared/hooks/useBiometry'
@@ -57,8 +57,12 @@ export async function healBiometryToken(stale: string | null, passcode: string, 
         const archive = await deps.readArchive(address)
         const all = [...blobs, ...archive]
         // The current passcode opens a copy of this phrase: nothing depends on the old one.
-        if (all.some(b => tryDecrypt(b, passcode) !== null))
+        if (all.some((b) => {
+          const phrase = tryDecrypt(b, passcode)
+          return phrase !== null && deriveAddress(phrase) === address
+        })) {
           continue
+        }
         if (!all.some(b => tryDecrypt(b, stale) !== null))
           continue
         const wallet = inMemory.get(address)

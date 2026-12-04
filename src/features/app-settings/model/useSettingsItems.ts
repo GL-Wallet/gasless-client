@@ -2,6 +2,8 @@ import { useAppSettingsStore } from '@/entities/app-settings'
 import { replaceBiometryToken } from '@/features/wallet-setup/model/healBiometry'
 import { useAuthStore } from '@/kernel/auth/model/store'
 import { useBiometry } from '@/shared/hooks/useBiometry'
+import i18n from '@/shared/lib/i18n'
+import toast from 'react-hot-toast'
 
 export function useSettingsItems() {
   const { isEnabled, isAvailable: isBiometryAvailable, requestAccess } = useBiometry()
@@ -31,8 +33,10 @@ export function useSettingsItems() {
     const replaced = await replaceBiometryToken(passcode, checked ? passcode : null)
     // Off: the switch turns off even if the token stays (it unlocks nothing
     // without its hash matching, and Face ID is no longer offered).
-    if (checked && !replaced)
+    if (checked && !replaced) {
+      toast.error(i18n.t('auth.biometry.turnOnFailed', 'Couldn’t turn on biometrics. Nothing was changed. Try again.'))
       return
+    }
 
     updateSettings({ isBiometryEnabled: checked })
   }
