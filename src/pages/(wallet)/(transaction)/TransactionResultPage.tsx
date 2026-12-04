@@ -3,6 +3,8 @@ import type { OutcomeKind, OutcomeStatus } from '@/features/wallet-actions'
 import type { ReactNode } from 'react'
 import { fetchTransactionStatus, getTransactionLink, getTronscanLink } from '@/entities/transaction'
 import { NotificationsPromptCard } from '@/features/notifications'
+import { useSocialSheetStore } from '@/features/social/model/sheet'
+import { ShareReceiptButton } from '@/features/social/ui/ShareReceiptButton'
 import { getLastOutcome } from '@/features/wallet-actions'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
@@ -166,6 +168,8 @@ function SubmittedResult({ txid, kind, token, status, timedOut }: { txid: string
       <div className="mt-4">
         <ExplorerLinks txid={txid} />
       </div>
+      {/* Social payments (spec 016): receipt card, only for transfers sent in this session. */}
+      {confirmed && kind === 'transfer' && <ShareReceiptButton txid={txid} variant="plain" />}
     </div>
   )
 }
@@ -215,7 +219,9 @@ export function TransactionResultPage({ txid }: { txid: string }) {
     : status === 'failed' || chainFailed
       ? { text: t('transaction.outcome.failed.retryButton'), onClick: () => navigate(retryHref) }
       : { text: t('transaction.outcome.unknown.historyButton'), onClick: () => navigate(historyHref) }
-  const isNativeButton = useMainButton(primary)
+  // A social sheet (receipt) drives the MainButton while it is open.
+  const sheetOpen = useSocialSheetStore(st => st.open)
+  const isNativeButton = useMainButton(sheetOpen ? null : primary)
 
   return (
     <div className="flex w-full flex-1 flex-col">
