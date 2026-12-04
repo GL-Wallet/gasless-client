@@ -2009,7 +2009,8 @@
       "expiredHint": "Nothing was paid. Ask for a new link if you still want to pay.",
       "openAmountMin": "At least 0.01 USDT",
       "topUp": "Top up",
-      "exchangeTrx": "Exchange TRX"
+      "exchangeTrx": "Exchange TRX",
+      "totalFee": "+ about {{fee}}"
     },
     "receipt": {
       "back": "Back to the payment",

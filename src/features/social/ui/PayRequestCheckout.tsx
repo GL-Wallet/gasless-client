@@ -276,8 +276,20 @@ function Checkout({ request, flow, onDone, openAmount = false, onChangeAmount }:
   const dismissBanner = useIncomingRequestStore(s => s.dismiss)
   // Opened from a link, the checkout can be the first screen after the passcode (Home never
   // loaded the balances): fetch them here, so "Not enough USDT" is never judged on stale zeros.
+  // Until it settles, no low-balance verdict and no Pay (a stale number could say either).
+  const [balancesFresh, setBalancesFresh] = useState(false)
   useEffect(() => {
-    void fetchWalletBalances(wallet.address)
+    let live = true
+    setBalancesFresh(false)
+    void Promise.resolve(fetchWalletBalances(wallet.address))
+      .catch(() => undefined)
+      .finally(() => {
+        if (live)
+          setBalancesFresh(true)
+      })
+    return () => {
+      live = false
+    }
   }, [fetchWalletBalances, wallet.address])
   const closeSheet = useIncomingRequestStore(s => s.closeSheet)
 
@@ -300,10 +312,10 @@ function Checkout({ request, flow, onDone, openAmount = false, onChangeAmount }:
   // Display only: the ≈ $ value of the fee (same cache as Home and Send).
   const rate = useQuery({ queryKey: ['exchange-info'], queryFn: api.exchangeInfo, staleTime: 60_000, retry: 1 })
   const trxUsd = rate.data?.rate ? 1 / rate.data.rate : undefined
-  const lowUsdt = numberToUnits(wallet.balances.USDT) < (amountNumberToUnits(request.amount) ?? 0)
-  const lowTrx = !!info.data && numberToUnits(wallet.balances.TRX) < numberToUnits(info.data.fee) + numberToUnits(BANDWIDTH_COST)
+  const lowUsdt = balancesFresh && numberToUnits(wallet.balances.USDT) < (amountNumberToUnits(request.amount) ?? 0)
+  const lowTrx = balancesFresh && !!info.data && numberToUnits(wallet.balances.TRX) < numberToUnits(info.data.fee) + numberToUnits(BANDWIDTH_COST)
   const blocked = expired || own || !validAddress || !validAmount || !!paid
-  const canPay = !blocked && !!info.data && !lowUsdt && !lowTrx && flow.phase !== 'paying' && !isPaying(request.id)
+  const canPay = !blocked && balancesFresh && !!info.data && !lowUsdt && !lowTrx && flow.phase !== 'paying' && !isPaying(request.id)
 
   const sheet = usePayRequestSheet()
   const external = isExternalWallet(wallet)
@@ -467,12 +479,16 @@ function Checkout({ request, flow, onDone, openAmount = false, onChangeAmount }:
           </Cell>,
           <Cell
             key="total"
+            // Two lines (amount, then the fee) so "Total" never truncates on a 360 pt screen.
             after={(
-              <Headline weight="2" Component="span" className="tabular text-ds-text">
-                {feeTrx !== undefined
-                  ? t('social.pay.totalValue', { defaultValue: '{{amount}} + about {{fee}}', amount: f.usdt(request.amount), fee: f.trx(feeTrx) })
-                  : f.usdt(request.amount)}
-              </Headline>
+              <span className="flex flex-col items-end text-right" data-testid="pay-total">
+                <Headline weight="2" Component="span" className="tabular text-ds-text">{f.usdt(request.amount)}</Headline>
+                {feeTrx !== undefined && (
+                  <Caption level="1" className="tabular text-ds-text-secondary">
+                    {t('social.pay.totalFee', { defaultValue: '+ about {{fee}}', fee: f.trx(feeTrx) })}
+                  </Caption>
+                )}
+              </span>
             )}
           >
             <Headline weight="2" Component="span" className="text-ds-text">{t('social.pay.total', 'Total')}</Headline>

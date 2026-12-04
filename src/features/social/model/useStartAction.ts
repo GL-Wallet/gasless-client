@@ -5,6 +5,7 @@ import { useAuth } from '@/kernel/auth'
 import { FLAGS } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
+import { storageGet, storageSet } from '@/shared/lib/safe-storage'
 import { getLaunchId, getStartParam } from '@/shared/lib/telegram'
 import { useEffect } from 'react'
 import toast from 'react-hot-toast'
@@ -15,6 +16,17 @@ import { parseStartParam, startActionHandledKey } from './start-param'
 import { payRequestPath, startScreenPath, startTxPath } from './start-route'
 
 const HANDLED_KEY = 'gasless:start-action-handled'
+/** Fallback when sessionStorage is blocked: handled once per page load. */
+let handledInMemory: string | null = null
+
+function isHandled(key: string): boolean {
+  return handledInMemory === key || storageGet('session', HANDLED_KEY) === key
+}
+
+function markHandled(key: string) {
+  handledInMemory = key
+  storageSet('session', HANDLED_KEY, key)
+}
 
 /**
  * A payment request link still to be opened on this launch (`pay_<id>`, not handled yet).
@@ -30,7 +42,7 @@ export function pendingPayRequest(): string | null {
   const action = parseStartParam(raw)
   if (action?.type !== 'pay')
     return null
-  return sessionStorage.getItem(HANDLED_KEY) === startActionHandledKey(raw, getLaunchId()) ? null : action.requestId
+  return isHandled(startActionHandledKey(raw, getLaunchId())) ? null : action.requestId
 }
 
 /** Runs the launch action; true while Home should not paint (a pay link is about to open). */
@@ -50,12 +62,12 @@ export function useStartAction(): boolean {
     if (!raw)
       return
     const handled = startActionHandledKey(raw, getLaunchId())
-    if (sessionStorage.getItem(HANDLED_KEY) === handled)
+    if (isHandled(handled))
       return
     const action = parseStartParam(raw)
     if (!action || action.type === 'referral')
       return
-    sessionStorage.setItem(HANDLED_KEY, handled)
+    markHandled(handled)
 
     if (action.type === 'open') {
       const to = startScreenPath(action.screen, { paymentRequests: FLAGS.paymentRequests })
@@ -80,7 +92,10 @@ export function useStartAction(): boolean {
       // until the payer confirms with the passcode.
       if (findPaidRequest(action.requestId))
         toast(t('social.pay.maybePaid', 'This request may already be paid'))
-      navigateForward(payRequestPath(action.requestId))
+      // Out of the effect: navigateForward flushes synchronously, which React refuses inside
+      // a commit (after the PIN tap), and the push animation would capture a blank Home.
+      const to = payRequestPath(action.requestId)
+      queueMicrotask(() => navigateForward(to))
     }
   }, [t, ready])
 
