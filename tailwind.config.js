@@ -110,8 +110,8 @@ export const theme = {
       // Amount hero (Walt ref-08: ~46 pt bold digits, 34 pt ticker). Steps down for long numbers.
       'amount': ['3rem', { lineHeight: '3.5rem', letterSpacing: '-0.02em', fontWeight: '700' }],
       'amount-m': ['2.5rem', { lineHeight: '3.5rem', letterSpacing: '-0.02em', fontWeight: '700' }],
-      'amount-s': ['2rem', { lineHeight: '3.5rem', letterSpacing: '-0.01em', fontWeight: '700' }],
-      'amount-unit': ['2.125rem', { lineHeight: '3.5rem', letterSpacing: '-0.01em', fontWeight: '700' }],
+      'amount-s': ['2rem', { lineHeight: '3.5rem', letterSpacing: '-0.02em', fontWeight: '700' }],
+      'amount-unit': ['2.125rem', { lineHeight: '3.5rem', letterSpacing: '-0.02em', fontWeight: '700' }],
       // Review sheet hero (Walt display amount: 44 pt, unit at 0.7x).
       'amount-review': ['2.75rem', { lineHeight: '3.25rem', letterSpacing: '-0.02em', fontWeight: '700' }],
       'amount-review-unit': ['1.9375rem', { lineHeight: '3.25rem', letterSpacing: '-0.01em', fontWeight: '700' }],
@@ -142,6 +142,15 @@ export const theme = {
       'lg': 'var(--radius)',
       'xl': '1rem',
       '2xl': '1.25rem',
+      // Radius scale (GLASS-AND-LIFE B): screens use only these.
+      'badge': 'var(--r-xs)',
+      'icon': 'var(--r-sm)',
+      'tile': 'var(--r-md)',
+      'input': 'var(--r-input)',
+      'card': 'var(--r-lg)',
+      'hero': 'var(--r-xl)',
+      'sheet': 'var(--r-sheet)',
+      'pill': 'var(--r-pill)',
     },
     boxShadow: {
       e1: 'var(--ds-e1)',

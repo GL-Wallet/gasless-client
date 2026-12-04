@@ -4,12 +4,12 @@ import { PASSCODE_LENGTH } from '@/kernel/auth/constants'
 import { useBiometry } from '@/shared/hooks/useBiometry'
 import { hapticImpact, hapticNotify, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { StepHero } from '@/shared/ui/illustration'
 import { Keypad, PinDots } from '@/shared/ui/keypad'
-import { ModalHeader, ModalScrim } from '@/shared/ui/modal-header'
 import { InlineStatus } from '@/shared/ui/status'
 import { StepActions } from '@/shared/ui/step-actions'
-import { Button, Modal, Text } from '@telegram-apps/telegram-ui'
+import { Button, Text } from '@telegram-apps/telegram-ui'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -346,12 +346,11 @@ export function PasscodeSetupPage() {
         )}
       </AnimatePresence>
 
-      <Modal
+      <FloatingSheet
         className="!bg-ds-surface"
-        overlayComponent={<ModalScrim />}
         open={whyOpen}
         onOpenChange={setWhyOpen}
-        header={<ModalHeader>{t('onboarding.passcode.whyTitle', 'Why a passcode?')}</ModalHeader>}
+        title={t('onboarding.passcode.whyTitle', 'Why a passcode?')}
       >
         <div className="flex flex-col gap-4 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-1">
           <Text Component="p" weight="3" className="text-ds-text">
@@ -361,7 +360,7 @@ export function PasscodeSetupPage() {
             {t('onboarding.seed.gotIt', 'Got it')}
           </Button>
         </div>
-      </Modal>
+      </FloatingSheet>
     </div>
   )
 }

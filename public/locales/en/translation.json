@@ -1033,7 +1033,8 @@
       "terms": "By continuing, you agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>.",
       "title2": "Send USDT on TRON in Telegram for about $1",
       "haveWallet": "I already have a wallet",
-      "title3": "Send USDT in Telegram for about $1"
+      "title3": "Send USDT in Telegram for about $1",
+      "subtitle": "Send USDT for about $1. Your keys stay on your device."
     },
     "choose": {
       "title": "Your own TRON wallet",
@@ -1162,7 +1163,8 @@
       "title": "Review transfer",
       "to": "To",
       "total": "Total",
-      "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX"
+      "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX",
+      "showAddress": "Address {{address}}. Show and copy"
     },
     "contact": {
       "name": "Contact name",

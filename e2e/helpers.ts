@@ -33,9 +33,12 @@ export async function typePin(page: Page) {
   await page.keyboard.type(MOCK_PIN, { delay: 30 })
 }
 
-/** Telegram's MainButton, drawn by the dev Telegram mock as a fake bottom bar. */
+/**
+ * The screen's primary CTA: the in-page BottomActions pill (it replaced Telegram's
+ * MainButton), or the same pill inside an open FloatingSheet. The visible one.
+ */
 export function mainButton(page: Page) {
-  return page.locator('[data-tma-mock-button=main]')
+  return page.locator('[data-bottom-action=main]:visible').last()
 }
 
 /**

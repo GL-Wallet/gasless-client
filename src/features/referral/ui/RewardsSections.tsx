@@ -8,11 +8,12 @@ import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { getErrorInfo } from '@/shared/lib/api-error'
 import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
+import { FloatingSheet, SheetClose } from '@/shared/ui/floating-sheet'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { ModalCloseHeader, SHEET_OVERLAY, SheetTitle } from '@/shared/ui/modal-header'
+import { SheetTitle } from '@/shared/ui/modal-header'
 import { ActionPill, InsetSection, NavCell, NumberedCell, SettingsIcon } from '@/shared/ui/walt'
 import { formatToken } from '@/widgets/wallet-home'
-import { Avatar, ButtonCell, Caption, Cell, Modal, Placeholder, Skeleton, Spinner, Subheadline, Tappable, Text } from '@telegram-apps/telegram-ui'
+import { Avatar, ButtonCell, Caption, Cell, Placeholder, Skeleton, Spinner, Subheadline, Tappable, Text } from '@telegram-apps/telegram-ui'
 import { BadgeCheck, Coins, Gift, Percent, Ticket, Users, Wallet, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -113,8 +114,8 @@ export function RewardsFriends({ friends, isLoading, hasMore, error, onMore, onR
     return (
       <InsetSection header={title}>
         {[0, 1].map(i => (
-          <Cell key={i} before={<Skeleton visible className="overflow-hidden size-10 rounded-full" />} subtitle={<Skeleton visible className="overflow-hidden rounded-md mt-1 h-4 w-28" />} after={<Skeleton visible className="overflow-hidden rounded-md h-5 w-16" />}>
-            <Skeleton visible className="overflow-hidden rounded-md h-5 w-24" />
+          <Cell key={i} before={<Skeleton visible className="overflow-hidden size-10 rounded-full" />} subtitle={<Skeleton visible className="overflow-hidden rounded-icon mt-1 h-4 w-28" />} after={<Skeleton visible className="overflow-hidden rounded-icon h-5 w-16" />}>
+            <Skeleton visible className="overflow-hidden rounded-icon h-5 w-24" />
           </Cell>
         ))}
       </InsetSection>
@@ -245,18 +246,16 @@ export function RewardsFaq({ minClaim }: { minClaim: number | undefined }) {
         <Tappable
           Component="button"
           type="button"
-          className="mt-4 self-start rounded-md px-4 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
+          className="mt-4 self-start rounded-icon px-4 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
           onClick={() => openExternalLink(terms)}
         >
           <Subheadline level="1" className="text-ds-link-strong">{t('rewards.terms', 'Referral program terms')}</Subheadline>
         </Tappable>
       )}
-      <Modal
+      <FloatingSheet
         className="walt-sheet--plain !bg-ds-bg"
         open={open !== null}
         onOpenChange={o => !o && setOpen(null)}
-        overlayComponent={SHEET_OVERLAY}
-        header={<ModalCloseHeader />}
       >
         <div className="flex flex-col px-5 pb-[calc(var(--ds-safe-bottom)+16px)]">
           <span className="mt-6 flex justify-center"><Sticker name={item.sticker} size={104} /></span>
@@ -272,20 +271,20 @@ export function RewardsFaq({ minClaim }: { minClaim: number | undefined }) {
               </div>
             ))}
           </div>
-          <Modal.Close>
+          <SheetClose>
             <ActionPill className="walt-pill--card mt-6">{t('rewards.faq.gotIt', 'Got it')}</ActionPill>
-          </Modal.Close>
+          </SheetClose>
           {terms && (
             <Caption level="1" Component="span" className="mt-3 block text-center text-ds-text-secondary">
               {t('rewards.faq.termsLead', 'Rewards follow the')}
               {' '}
-              <Tappable Component="button" type="button" className="inline rounded-sm text-ds-link-strong outline-none focus-visible:ring-2 focus-visible:ring-ds-accent" onClick={() => openExternalLink(terms)}>
+              <Tappable Component="button" type="button" className="inline rounded-icon text-ds-link-strong outline-none focus-visible:ring-2 focus-visible:ring-ds-accent" onClick={() => openExternalLink(terms)}>
                 {t('rewards.faq.termsLink', 'Terms of Use')}
               </Tappable>
             </Caption>
           )}
         </div>
-      </Modal>
+      </FloatingSheet>
     </div>
   )
 }

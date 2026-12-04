@@ -4,7 +4,7 @@ import { useAuthStore } from '@/kernel/auth'
 
 import { ROUTES } from '@/shared/constants/routes'
 import { decrypt } from '@/shared/lib/crypto-js'
-import { Button } from '@/shared/ui/button'
+import { Button } from '@telegram-apps/telegram-ui'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
@@ -38,11 +38,7 @@ export function BackupMnemonic() {
       )}
 
       <div className="w-full space-y-2">
-        <Button
-          variant="outline"
-          className="w-full"
-          onClick={() => navigate(ROUTES.HOME)}
-        >
+        <Button mode="bezeled" size="l" stretched onClick={() => navigate(ROUTES.HOME)}>
           {t('setting.backup.button')}
         </Button>
       </div>

@@ -187,7 +187,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
               'flex min-h-12 min-w-0 flex-1 items-center gap-1 pl-4 pr-1.5 ring-inset transition-shadow duration-150',
               issueMessage ? 'ring-1 ring-ds-danger' : 'ring-0',
             )}
-            style={{ background: 'var(--tgui--section_bg_color)', borderRadius: 'var(--g-radius-md, 16px)' }}
+            style={{ background: 'var(--tgui--section_bg_color)', borderRadius: 'var(--g-radius-tile, 14px)' }}
           >
             <input
               data-testid="send-to-input"

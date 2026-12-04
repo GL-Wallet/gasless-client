@@ -141,7 +141,7 @@ function CheckForm() {
         <Tappable
           Component="button"
           type="button"
-          className="min-h-11 rounded-xl px-2 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
+          className="min-h-11 rounded-input px-2 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
           aria-label={t('social.checks.editAmount', 'Change the amount')}
           onClick={() => setStep('amount')}
         >
@@ -268,7 +268,7 @@ function CreatedCheck({ flow }: { flow: Extract<CheckFlow, { phase: 'created' }>
         initial={{ opacity: 0, scale: 0.94, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={SPRING.pop}
-        className="relative overflow-hidden rounded-3xl bg-ds-surface text-ds-text"
+        className="relative overflow-hidden rounded-hero bg-ds-surface text-ds-text"
       >
         <div className="flex flex-col items-center gap-1 bg-ds-accent-tint px-5 pb-5 pt-6 text-center">
           <Illustration name="check" size={64} className="!bg-ds-surface" />

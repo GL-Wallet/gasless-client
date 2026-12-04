@@ -32,9 +32,9 @@ const buttonVariants = cva(
         link: 'text-ds-link underline-offset-4 active:underline',
       },
       size: {
-        lg: 'h-[3.125rem] rounded-xl px-5 text-headline',
-        default: 'h-12 rounded-xl px-4 text-headline',
-        sm: 'h-9 rounded-lg px-3 text-subhead [&_svg]:size-4',
+        lg: 'h-[3.125rem] rounded-full px-5 text-headline',
+        default: 'h-12 rounded-full px-4 text-headline',
+        sm: 'h-9 rounded-full px-3 text-subhead [&_svg]:size-4',
         icon: 'size-10 rounded-full [&_svg]:size-5',
         inline: 'h-auto p-0 text-subhead',
       },

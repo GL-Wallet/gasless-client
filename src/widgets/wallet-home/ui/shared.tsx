@@ -1,8 +1,3 @@
-/**
- * Shared pieces of the Wallet-style screens (spec 005, skill gasless-ui):
- * the animated balance, address avatar, history rows, history sheet and the
- * transaction detail modal.
- */
 import type { TransactionItem } from '@/entities/transaction'
 import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import type { TFunction } from 'i18next'
@@ -13,12 +8,17 @@ import { useBalanceHidden } from '@/shared/lib/hide-balance'
 import { listStagger } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
+/**
+ * Shared pieces of the Wallet-style screens (spec 005, skill gasless-ui):
+ * the animated balance, address avatar, history rows, history sheet and the
+ * transaction detail modal.
+ */
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { ModalHeader, SHEET_OVERLAY } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import NumberFlow from '@number-flow/react'
-import { Avatar, Button, ButtonCell, Caption, Cell, Modal, Placeholder, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, ButtonCell, Caption, Cell, Placeholder, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react'
 import { m } from 'motion/react'
 import { Fragment, useState } from 'react'
@@ -36,7 +36,7 @@ export function BalanceHeadline({ value, loading, size = 'xl', dim, className }:
   const text = size === 'xl' ? 'walt-amount--hero' : size === 'm' ? 'walt-amount--m' : 'walt-amount--s'
   const digits = size === 'xl' || value === undefined ? 2 : moneyDigits(value)
   if (loading || value === undefined)
-    return <Skeleton className={cn('my-1 rounded-xl', size === 'xl' ? 'h-14 w-44' : 'h-10 w-36')} />
+    return <Skeleton className={cn('my-1 rounded-input', size === 'xl' ? 'h-14 w-44' : 'h-10 w-36')} />
   return (
     <span className={cn('walt-amount tabular inline-flex items-baseline tracking-tight', text, className, dim && 'walt-amount--dim')}>
       <span className="text-ds-text-secondary">$</span>
@@ -326,7 +326,7 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
   return (
     // The sheet runs to the screen bottom, behind the tab bar: it cancels the page's
     // bottom padding (MainLayout) and carries it inside instead, so no page-colour band shows.
-    <div className="-mx-4 -mb-[calc(var(--ds-safe-bottom)+24px+var(--ds-tabbar-space,0px))] min-h-40 flex-1 rounded-t-[20px] bg-tg-section pb-[calc(var(--ds-safe-bottom)+40px+var(--ds-tabbar-space,0px))] pt-1">
+    <div className="-mx-4 -mb-[calc(var(--ds-safe-bottom)+24px+var(--ds-tabbar-space,0px))] min-h-40 flex-1 rounded-t-card bg-tg-section pb-[calc(var(--ds-safe-bottom)+40px+var(--ds-tabbar-space,0px))] pt-1">
       <HistoryStagger skip={isLoading}>
         {groups.length > 0
           ? (
@@ -376,15 +376,14 @@ export function TxDetailSheet({ tx, onClose, walletAddress, exchangeAddress }: {
     detail = <TransactionDetail tx={shown} sent={sent} title={title} avatar={<TxAvatar tx={shown} address={walletAddress} exchangeAddress={exchangeAddress} size={72} />} />
   }
   return (
-    <Modal
+    <FloatingSheet
       className="walt-sheet !bg-ds-bg"
-      overlayComponent={SHEET_OVERLAY}
       open={!!tx}
       onOpenChange={o => !o && onClose()}
-      header={<ModalHeader>{t('transaction.details', 'Transaction details')}</ModalHeader>}
+      title={t('transaction.details', 'Transaction details')}
     >
       {detail}
-    </Modal>
+    </FloatingSheet>
   )
 }
 

@@ -23,6 +23,12 @@
           if (p.text_color) document.documentElement.style.color = p.text_color
         }
       } catch (e) {}
+      // Glass budget (GLASS-AND-LIFE A.3): Telegram's Android UA ends with the
+      // device performance class, e.g. "Telegram-Android/11.2 (...; LOW)".
+      try {
+        var perf = /Telegram-Android\/[^(]*\([^)]*;\s*(LOW|AVERAGE|HIGH)\)/i.exec(navigator.userAgent)
+        if (perf) document.documentElement.dataset.perf = perf[1].toLowerCase()
+      } catch (e) {}
     </script>
   </head>
   <body>

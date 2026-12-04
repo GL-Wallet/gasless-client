@@ -8,15 +8,16 @@ export function Toaster() {
   return (
     <BaseToaster
       position="bottom-center"
-      containerStyle={{ bottom: 'calc(var(--ds-safe-bottom) + 16px)', left: 12, right: 12 }}
+      containerStyle={{ bottom: 'calc(var(--ds-safe-bottom) + var(--ds-tabbar-space, 0px) + 16px)', left: 12, right: 12 }}
       toastOptions={{
         duration: 2500,
-        className: 'shadow-e2',
+        // Glass pill (glass.css .ds-toast), 16 above the tab bar when it shows.
+        className: 'ds-toast',
         style: {
-          background: 'var(--ds-surface)',
           color: 'var(--ds-text)',
           borderRadius: '999px',
-          padding: '10px 16px',
+          padding: '12px 18px',
+          minHeight: '48px',
           fontSize: '15px',
           lineHeight: '20px',
           maxWidth: '420px',

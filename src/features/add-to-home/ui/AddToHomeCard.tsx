@@ -19,7 +19,7 @@ export function AddToHomeCard({ className }: { className?: string }) {
   return (
     <section
       aria-labelledby="a2hs-card-title"
-      className={`relative flex items-center gap-3 overflow-hidden rounded-2xl py-4 pl-4 pr-2 text-ds-on-accent shadow-e1 ${className ?? ''}`}
+      className={`relative flex items-center gap-3 overflow-hidden rounded-card py-4 pl-4 pr-2 text-ds-on-accent shadow-e1 ${className ?? ''}`}
       style={{ background: HERO_BG }}
     >
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1">

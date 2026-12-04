@@ -4,6 +4,7 @@
 @import "@telegram-apps/telegram-ui/dist/styles.css";
 @import "./tokens.css";
 @import "./walt.css";
+@import "./glass.css";
 
 @tailwind base;
 @tailwind components;
@@ -17,8 +18,8 @@
   body {
     @apply bg-background text-foreground;
     @apply select-none;
-    /* System fonts only, like Telegram itself (no web font download). */
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Roboto", "Segoe UI", system-ui, sans-serif;
+    /* System fonts only, like Telegram itself (no web font download): --ds-font (glass.css). */
+    font-family: var(--ds-font);
     -webkit-font-smoothing: antialiased;
     font-optical-sizing: auto;
     font-weight: 400;
@@ -85,13 +86,6 @@ body:has([vaul-drawer]) [data-tabbar] {
   visibility: hidden;
 }
 
-/* Reduced transparency: the tab bar pill becomes a solid surface. */
-@media (prefers-reduced-transparency: reduce) {
-  [data-tabbar] ul {
-    background-color: var(--ds-surface);
-    backdrop-filter: none;
-  }
-}
 
 /* Page transitions (spec 005 motion, Telegram Wallet timing): View Transitions API.
    html[data-nav] / [data-nav-style] are set by navigateForward/navigateBack in

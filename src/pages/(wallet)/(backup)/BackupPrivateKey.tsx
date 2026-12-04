@@ -1,7 +1,6 @@
 import { getPrivateKey } from '@/entities/wallet'
 import { ROUTES } from '@/shared/constants/routes'
 
-import { Button } from '@/shared/ui/button'
 import { Caption, Headline, Tappable, Text, Button as TgButton } from '@telegram-apps/telegram-ui'
 import { Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
@@ -46,13 +45,9 @@ export function BackupPrivateKey() {
       </div>
 
       <div className="w-full space-y-2">
-        <Button
-          variant="outline"
-          className="w-full"
-          onClick={() => navigate(ROUTES.HOME)}
-        >
+        <TgButton mode="bezeled" size="l" stretched onClick={() => navigate(ROUTES.HOME)}>
           {t('setting.backup.button')}
-        </Button>
+        </TgButton>
       </div>
     </div>
   )

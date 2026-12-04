@@ -3,16 +3,17 @@ import type { ExchangeToken } from '../model/amount-input'
 import { useWallet } from '@/entities/wallet'
 import { api } from '@/kernel/api'
 import { getErrorInfo } from '@/shared/lib/api-error'
-import { hapticNotify, hapticSelection, useMainButton } from '@/shared/lib/telegram'
+import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { formatAmount } from '@/shared/ui/amount'
 import { ErrorState } from '@/shared/ui/error-state'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { Keypad } from '@/shared/ui/keypad'
-import { ModalCloseHeader, ModalHeader, SheetTitle } from '@/shared/ui/modal-header'
+import { SheetTitle } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { ActionPill, AmountDisplay, InsetSection, KeyValueCell, SwapAmountDisplay, SwapAmountOutput, SwapAsideAction, SwapDivider, SwapField } from '@/shared/ui/walt'
 import { useQuery } from '@tanstack/react-query'
-import { Avatar, Button, Caption, Modal, Tappable, Text, Title } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, Caption, Tappable, Text, Title } from '@telegram-apps/telegram-ui'
 import { Info } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -121,11 +122,8 @@ export function WalletExchangeForm() {
     }
   }
 
-  // Native MainButton only in the confirm sheet ("Exchange 20 USDT"); the form has its
-  // own pill above the keypad (like Send), so the keypad never hides behind it.
-  const isNativeButton = useMainButton(confirmOpen && !rateOpen
-    ? { text: t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from }), onClick: handleSign, loading: isSigning }
-    : null)
+  // The confirm sheet carries its own "Exchange 20 USDT" pill (FloatingSheet actions). The
+  // form's "Review order" pill sits right above the keypad, like the Send amount step.
 
   const onKey = (key: KeypadKey) => {
     const { value, rejected } = exchangeKey(amountText, key, direction.from)
@@ -286,11 +284,10 @@ export function WalletExchangeForm() {
         />
       </div>
 
-      <Modal
+      <FloatingSheet
         className="!bg-ds-bg"
         open={rateOpen}
         onOpenChange={setRateOpen}
-        header={<ModalCloseHeader />}
       >
         <div className="flex flex-col items-center px-4 pb-[calc(var(--ds-safe-bottom)+16px)] text-center">
           <TokenPair from={direction.from} to={direction.to} size={64} />
@@ -306,13 +303,14 @@ export function WalletExchangeForm() {
           </InsetSection>
           <ActionPill type="button" className="mt-6" onClick={() => setRateOpen(false)}>{t('exchange.rateSheet.ok', 'Got it')}</ActionPill>
         </div>
-      </Modal>
+      </FloatingSheet>
 
-      <Modal
+      <FloatingSheet
         className="!bg-ds-bg"
         open={confirmOpen}
         onOpenChange={open => !isSigning && setConfirmOpen(open)}
-        header={<ModalHeader>{t('exchange.confirm.title', 'Confirm exchange')}</ModalHeader>}
+        title={t('exchange.confirm.title', 'Confirm exchange')}
+        actions={{ primary: { label: t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from }), onClick: () => void handleSign(), loading: isSigning, haptic: 'medium' } }}
       >
         <div className="flex flex-col px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2">
           <div className="flex flex-col items-center gap-3 pb-6 text-center">
@@ -338,13 +336,8 @@ export function WalletExchangeForm() {
           <Caption level="1" Component="p" className="mt-3 px-4 text-ds-text-secondary">
             {t('exchange.confirm.note', 'The final TRX amount can differ slightly if the rate moves before the exchange settles.')}
           </Caption>
-          {!isNativeButton && (
-            <Button className="mt-4" mode="filled" size="l" stretched loading={isSigning} onClick={handleSign}>
-              {t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from })}
-            </Button>
-          )}
         </div>
-      </Modal>
+      </FloatingSheet>
     </div>
   )
 }

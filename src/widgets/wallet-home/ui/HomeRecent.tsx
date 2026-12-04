@@ -100,7 +100,7 @@ export function HomeRecent() {
   const rows = pinPending((recent.items ?? []).map(tx => ({ tx, pending: pendingIds.has(tx.txid) })))
 
   const seeAll = (
-    <Tappable Component="button" type="button" className="rounded-lg px-1 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent" onClick={() => navigateForward(ROUTES.ACTIVITY)}>
+    <Tappable Component="button" type="button" className="rounded-pill px-1 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent" onClick={() => navigateForward(ROUTES.ACTIVITY)}>
       <Subheadline className="text-ds-link">{t('wallet.history.seeAll', 'See all')}</Subheadline>
     </Tappable>
   )

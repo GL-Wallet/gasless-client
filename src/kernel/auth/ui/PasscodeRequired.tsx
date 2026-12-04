@@ -3,9 +3,9 @@ import { useBiometry } from '@/shared/hooks/useBiometry'
 
 import { useEffectOnce } from '@/shared/hooks/useEffectOnce'
 import { getTguiPlatform, hapticNotify } from '@/shared/lib/telegram'
-import { SheetHeader, SheetOverlay } from '@/shared/ui/sheet'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 
-import { Button, Modal, Placeholder, Tappable, Text } from '@telegram-apps/telegram-ui'
+import { Button, Placeholder, Tappable, Text } from '@telegram-apps/telegram-ui'
 import { Fingerprint, ScanFace } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -156,7 +156,7 @@ export function PasscodeRequired({
           </Tappable>
         )}
       />
-      <Modal
+      <FloatingSheet
         className="!bg-ds-bg"
         open={forgotOpen}
         onOpenChange={(open) => {
@@ -164,8 +164,8 @@ export function PasscodeRequired({
           if (!open)
             setConfirmSignOut(false)
         }}
-        overlayComponent={<SheetOverlay />}
-        header={<SheetHeader title={t('auth.required.forgotTitle', 'Forgot your passcode?')} closeLabel={t('send.close', 'Close')} />}
+        title={confirmSignOut ? t('setting.signOut.modal.title') : t('auth.required.forgotTitle', 'Forgot your passcode?')}
+        closeLabel={t('send.close', 'Close')}
       >
         <div className="flex flex-col gap-5 px-6 pb-[calc(var(--ds-safe-bottom)+16px)] text-center">
           {confirmSignOut
@@ -202,7 +202,7 @@ export function PasscodeRequired({
                 </>
               )}
         </div>
-      </Modal>
+      </FloatingSheet>
     </>
   )
 }

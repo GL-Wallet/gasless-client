@@ -1,8 +1,8 @@
 import { FLAGS, isFlagOn } from '@/shared/config/flags'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
-import { ModalHeader } from '@/shared/ui/modal-header'
-import { Cell, Modal, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
+import { Cell, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
 import { Building2, Info, QrCode, Receipt, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { HubOption, HubSection } from './HubOption'
@@ -21,7 +21,7 @@ export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange
   }
 
   return (
-    <Modal className="!bg-ds-bg" open={open} onOpenChange={onOpenChange} header={<ModalHeader>{null}</ModalHeader>}>
+    <FloatingSheet className="!bg-ds-bg" open={open} onOpenChange={onOpenChange}>
       <div className="flex flex-col gap-8 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] [&>*]:!m-0">
         {/* Walt ref-11: 28/34 bold centred title, 12 pt to one line of context, 32 pt to the first header. */}
         <div className="flex flex-col items-center gap-3 pt-6 text-center">
@@ -69,6 +69,6 @@ export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange
           </Cell>
         </Section>
       </div>
-    </Modal>
+    </FloatingSheet>
   )
 }
