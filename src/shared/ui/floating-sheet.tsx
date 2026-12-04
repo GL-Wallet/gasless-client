@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/utils'
 import { IconButton, Modal } from '@telegram-apps/telegram-ui'
 import { Drawer } from '@xelene/vaul-with-scroll-fix'
 import { X } from 'lucide-react'
-import { forwardRef, useEffect, useState } from 'react'
+import { forwardRef, useEffect, useLayoutEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PillActions, toPillAction } from './bottom-actions'
 
@@ -99,6 +99,37 @@ function markSheet(delta: 1 | -1) {
   }
 }
 
+/**
+ * Safety net for vaul's release (owner bug: "the tray gets stuck halfway"): vaul skips
+ * both the close and the reset when it cannot read a swipe amount on release, which
+ * leaves its last drag transform inline. A sheet that is open, not dragging and still
+ * offset after a release springs back to its open position.
+ */
+function unstickAfterRelease() {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const check = () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      for (const el of document.querySelectorAll<HTMLElement>('.ds-floating-sheet[vaul-drawer-visible="true"]:not(.vaul-dragging)')) {
+        const inline = el.style.transform
+        if (el.dataset.state === 'open' && el.style.transition === 'none' && inline && !/translate3d\(0(?:px)?, 0(?:px)?, 0(?:px)?\)/.test(inline)) {
+          el.style.transition = ''
+          el.style.transform = 'translate3d(0, 0, 0)'
+        }
+      }
+    }, 80)
+  }
+  document.addEventListener('pointerup', check, true)
+  document.addEventListener('pointercancel', check, true)
+  document.addEventListener('touchend', check, true)
+  return () => {
+    clearTimeout(timer)
+    document.removeEventListener('pointerup', check, true)
+    document.removeEventListener('pointercancel', check, true)
+    document.removeEventListener('touchend', check, true)
+  }
+}
+
 const FloatingSheetImpl = forwardRef<HTMLDivElement, FloatingSheetProps>(({
   title,
   titleHidden,
@@ -113,11 +144,16 @@ const FloatingSheetImpl = forwardRef<HTMLDivElement, FloatingSheetProps>(({
 }, ref) => {
   useSuppressBottomButtons(!!open)
   useDimChrome(!!open)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open)
       return
     markSheet(1)
     return () => markSheet(-1)
+  }, [open])
+  useEffect(() => {
+    if (!open)
+      return
+    return unstickAfterRelease()
   }, [open])
   const scope = useBottomButtonsStore()
   const scopedMain = useBottomSlot(scope, 'main')
