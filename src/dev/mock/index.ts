@@ -18,14 +18,14 @@ import { FetchInterceptor } from '@mswjs/interceptors/fetch'
 import { XMLHttpRequestInterceptor } from '@mswjs/interceptors/XMLHttpRequest'
 import { md5 } from 'js-md5'
 import { getResponse } from 'msw'
-import { addresses, MOCK_USER_ID } from './fixtures'
+import { addIncomingRow, addresses, MOCK_USER_ID } from './fixtures'
 import { createHandlers, mockToggles } from './handlers'
 import { getScenario, MOCK_MNEMONIC, MOCK_PIN } from './scenarios'
 
 declare global {
   interface Window {
     /** Mock-mode handle for tests and the console. */
-    __GASLESS_MOCK__?: { scenario: Scenario, pin: string, addresses: ReturnType<typeof addresses>, reset: () => void, simulateDeposit: (amount?: number) => void, toggles: typeof mockToggles }
+    __GASLESS_MOCK__?: { scenario: Scenario, pin: string, addresses: ReturnType<typeof addresses>, reset: () => void, simulateDeposit: (amount?: number) => string, toggles: typeof mockToggles }
   }
 }
 
@@ -128,5 +128,9 @@ export async function startMockApi() {
  */
 export function simulateDeposit(scenario: Scenario, amount = 50) {
   scenario.balances.USDT = Math.round((scenario.balances.USDT + amount) * 1e6) / 1e6
+  // The history row too, so Home's "money arrived" finds a new incoming tx id.
+  const txid = addIncomingRow(amount)
   window.dispatchEvent(new Event('gasless:deposit-hint'))
+  window.dispatchEvent(new Event('gasless:refresh'))
+  return txid
 }

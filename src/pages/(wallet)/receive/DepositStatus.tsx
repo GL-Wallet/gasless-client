@@ -3,6 +3,7 @@ import { celebrate } from '@/shared/lib/celebrate'
 import { SPRING } from '@/shared/lib/motion'
 import { storageGet, storageSet } from '@/shared/lib/safe-storage'
 import { useMainButton } from '@/shared/lib/telegram'
+import { CoinRain } from '@/shared/ui/coin-rain'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import NumberFlow from '@number-flow/react'
 import { Button, Cell, Text, Title } from '@telegram-apps/telegram-ui'
@@ -68,6 +69,8 @@ export function DepositCelebration({ amount, token, address, onDone }: { amount:
       data-testid="deposit-celebration"
     >
       <span aria-hidden className="rl-ambient" />
+      {/* The same coin rain as Home's "money arrived". */}
+      <CoinRain playKey={`${address}-${amount}`} />
       <m.span initial={{ scale: 0.3, rotate: -14 }} animate={{ scale: 1, rotate: 0 }} transition={{ ...SPRING.pop, delay: 0.05 }} className="inline-flex">
         <Sticker name={STICKER_FOR.depositReceived} size={140} loop="once" />
       </m.span>
