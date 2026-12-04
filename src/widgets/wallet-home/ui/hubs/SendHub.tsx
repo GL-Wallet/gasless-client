@@ -33,7 +33,7 @@ export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (
         {recipients.length > 0 && (
           <section aria-label={t('hub.send.recent', 'Recent')} className="flex flex-col gap-2">
             <Caption level="1" Component="h3" className="px-4 text-ds-text-secondary">{t('hub.send.recent', 'Recent')}</Caption>
-            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none]">
+            <div className="-mx-4 flex gap-4 overflow-x-auto px-4 [scrollbar-width:none]">
               {recipients.map(r => (
                 <RecipientChip
                   key={r.address}

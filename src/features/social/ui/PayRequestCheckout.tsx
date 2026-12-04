@@ -20,8 +20,8 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
 import { AmountDisplay, HeroBlock, InsetSection } from '@/shared/ui/walt'
 import { useQuery } from '@tanstack/react-query'
-import { Avatar, Button, Cell, Headline, Modal, Placeholder, Section, Switch } from '@telegram-apps/telegram-ui'
-import { ArrowLeft, ExternalLink } from 'lucide-react'
+import { Avatar, Button, Cell, Headline, Modal, Placeholder, Section, Subheadline, Switch } from '@telegram-apps/telegram-ui'
+import { ArrowLeft, ExternalLink, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -285,7 +285,7 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
     <div className="flex w-full flex-1 flex-col [&>*]:shrink-0" data-testid="pay-checkout">
       <HeroBlock
         className="!pb-5"
-        media={<PersonAvatar address={request.address} name={request.requesterName} size={72} />}
+        media={<PersonAvatar address={request.address} name={request.requesterName} size={88} />}
         title={request.requesterName
           ? t('social.pay.requests', { defaultValue: '{{name}} requests', name: request.requesterName })
           : t('social.pay.unknownRequester', 'Payment request')}
@@ -304,17 +304,21 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
         />
       </div>
 
-      <div className="mt-5">
-        <InlineStatus tone="warning" title={t('social.pay.fakeTitle', 'Requests can be faked')}>
-          {t('social.pay.fakeText', 'Pay only if you know who asked. Payments cannot be reversed.')}
-        </InlineStatus>
+      {/* Walt info banner: neutral card, a tinted warning tile, 15 pt text (ref-16 "Important to know"). */}
+      <div className="walt-card mt-6 flex items-start gap-3 px-4 py-3" role="note">
+        <span aria-hidden className="walt-tile walt-tile--orange mt-0.5"><TriangleAlert /></span>
+        <div className="min-w-0">
+          <Subheadline level="1" weight="2" Component="p" className="!text-ds-text">{t('social.pay.fakeTitle', 'Requests can be faked')}</Subheadline>
+          <Subheadline level="1" Component="p" className="!text-ds-text-secondary">{t('social.pay.fakeText', 'Pay only if you know who asked. Payments cannot be reversed.')}</Subheadline>
+        </div>
       </div>
 
-      <InsetSection className="mt-5">
+      <InsetSection className="mt-6">
         {[
           <Cell
             key="to"
             onClick={copyTo}
+            before={<PersonAvatar address={request.address} name={request.requesterName} />}
             subtitle={<span className="text-ds-text-secondary">{t('social.pay.tronNetwork', 'Tron (TRC20)')}</span>}
             after={<span className="tabular text-ds-text" data-testid="pay-to" title={request.address}>{shortAddress(request.address, 6, 6)}</span>}
           >
@@ -341,6 +345,11 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
           >
             <span className="text-ds-text-secondary">{t('social.pay.fee', 'Network fee')}</span>
           </Cell>,
+        ]}
+      </InsetSection>
+
+      <InsetSection className="mt-6">
+        {[
           <Cell
             key="total"
             after={(

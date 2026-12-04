@@ -110,7 +110,7 @@ export function FindByUsername() {
               footer={(
                 <Section.Footer>
                   <span className="text-ds-text-secondary">
-                    {t('social.findable.footer', 'Turning it on asks Telegram to let our bot message you. The bot uses it to confirm your username and to tell you when a friend sends.')}
+                    {t('social.findable.footer', 'Turning it on lets our bot message you, to confirm your username and tell you when a friend sends.')}
                   </span>
                 </Section.Footer>
               )}
@@ -119,7 +119,7 @@ export function FindByUsername() {
                 multiline
                 Component="label"
                 data-testid="findable-toggle"
-                before={<SettingsIcon><AtSign /></SettingsIcon>}
+                before={<span aria-hidden className="walt-glyph"><AtSign /></span>}
                 subtitle={asking
                   ? <span className="text-ds-text-secondary">{t('social.findable.asking', 'Waiting for Telegram permission…')}</span>
                   : declined && !findable
@@ -175,7 +175,7 @@ export function FindByUsername() {
         header={<Section.Header className="[&_*]:!normal-case">{t('social.findable.privacyTitle', 'Who sees what')}</Section.Header>}
       >
         {privacy.map(({ key, Icon, text }) => (
-          <Cell key={key} multiline before={<Icon className="size-5 shrink-0 text-ds-text-secondary" aria-hidden />}>
+          <Cell key={key} multiline before={<span aria-hidden className="walt-tile"><Icon /></span>}>
             {text}
           </Cell>
         ))}

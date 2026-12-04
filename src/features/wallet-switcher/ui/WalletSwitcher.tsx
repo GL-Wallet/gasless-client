@@ -71,8 +71,8 @@ function WalletRow({ wallet, active, onSelect, onActions }: { wallet: Wallet, ac
 
 function AddIcon({ children }: { children: ReactNode }) {
   return (
-    <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-ds-accent-tint text-ds-link [&_svg]:size-5">
-      {children}
+    <span aria-hidden className="flex size-10 items-center justify-center">
+      <span className="walt-tile walt-tile--round">{children}</span>
     </span>
   )
 }

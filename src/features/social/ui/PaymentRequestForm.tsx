@@ -7,7 +7,7 @@ import { getTelegramUser, hapticNotify, hapticSelection, shareWithFallback, useM
 import { ErrorState } from '@/shared/ui/error-state'
 import { ActionPill, ActionRound, AmountDisplay, HeroBlock } from '@/shared/ui/walt'
 import { useMutation } from '@tanstack/react-query'
-import { Button, Caption, Input, Subheadline } from '@telegram-apps/telegram-ui'
+import { Button, Input, Section, Subheadline } from '@telegram-apps/telegram-ui'
 import { Check, Copy, QrCode } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
@@ -98,7 +98,7 @@ function RequestAmount({ onCreated }: { onCreated: (r: CreatedPaymentRequest) =>
         hint={t('social.request.toWallet', { defaultValue: 'Paid to {{name}}', name: wallet.name })}
         presets={['5', '10', '25', '50'].map(v => ({ label: v, value: v }))}
       />
-      <div className="flex flex-col gap-2">
+      <Section footer={t('social.request.noteFooter', 'The payer sees the note. Do not add passwords or private details.')}>
         <div className="social-field">
           <Input
             data-testid="request-note"
@@ -110,8 +110,7 @@ function RequestAmount({ onCreated }: { onCreated: (r: CreatedPaymentRequest) =>
             after={note.length > NOTE_MAX - 30 ? <span className="tabular text-footnote text-ds-text-secondary">{NOTE_MAX - note.length}</span> : undefined}
           />
         </div>
-        <Caption level="1" Component="p" className="px-4 text-ds-text-secondary">{t('social.request.noteFooter', 'The payer sees the note. Do not add passwords or private details.')}</Caption>
-      </div>
+      </Section>
       {create.isError && (
         <ErrorState
           title={t('social.request.createFailed', 'Could not create the request')}
@@ -174,7 +173,7 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
     <div className="social-ink flex w-full flex-1 flex-col [&>*]:shrink-0" data-testid="request-created">
       <HeroBlock
         className="!pb-5"
-        media={<PersonAvatar address={wallet.address} name={me?.firstName} size={72} />}
+        media={<PersonAvatar address={wallet.address} name={me?.firstName} size={88} />}
         title={me?.firstName
           ? t('social.request.cardFrom', { defaultValue: '{{name}} requests', name: me.firstName })
           : t('social.request.cardTitle', 'Payment request')}
@@ -234,7 +233,7 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
             )}
       </m.section>
 
-      <div className="mt-5">
+      <div className="mt-6">
         <InfoRows
           footer={t('social.request.howItWorks', 'The link opens Gasless with your address and the amount filled in. The payer checks it and pays the network fee in TRX.')}
           rows={[
