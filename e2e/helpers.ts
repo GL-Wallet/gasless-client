@@ -1,0 +1,65 @@
+import type { Page } from '@playwright/test'
+import { mkdirSync } from 'node:fs'
+import path from 'node:path'
+import process from 'node:process'
+import { expect } from '@playwright/test'
+
+export const MOCK_PIN = '111111'
+export const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || path.resolve('test-results/screenshots')
+
+export type Theme = 'light' | 'dark'
+
+/** Opens a mock scenario with clean storage and the dev panel hidden. */
+export async function openScenario(page: Page, scenario: string, theme: Theme, extra: Record<string, string> = {}) {
+  const params = new URLSearchParams({ scenario, theme, panel: '0', reset: '1', ...extra })
+  await page.goto(`/?${params.toString()}`)
+}
+
+export async function enterPin(page: Page) {
+  // Desktop platforms render an input-otp field; iOS/Android render a number pad.
+  // Language-independent on purpose.
+  const otp = page.locator('input[data-input-otp]')
+  const pad = page.locator('.grid.grid-cols-3 > div')
+  await expect(otp.or(pad.first()).first()).toBeAttached()
+  if (await otp.count()) {
+    await expect(otp).toHaveValue('')
+    await otp.focus()
+    await page.keyboard.type(MOCK_PIN)
+    return
+  }
+  for (const digit of MOCK_PIN)
+    await pad.filter({ hasText: new RegExp(`^${digit}$`) }).click()
+}
+
+/** Telegram's MainButton, drawn by the dev Telegram mock as a fake bottom bar. */
+export function mainButton(page: Page) {
+  return page.locator('[data-tma-mock-button=main]')
+}
+
+/**
+ * Clicks the MainButton once it shows `text` and is active, until `done` holds.
+ * The app re-binds the button's handler in an effect after the label changes, so
+ * an early press can reach the previous handler; real users tap again, so do we.
+ */
+export async function clickMain(page: Page, text: string | RegExp, done: () => Promise<void>) {
+  await expect(mainButton(page)).toHaveText(text)
+  await expect(mainButton(page)).toHaveAttribute('data-active', 'true')
+  const matches = (label: string) => (typeof text === 'string' ? label.trim() === text : text.test(label))
+  await expect(async () => {
+    // Never press again once the step happened: the label may now be the next step's.
+    if (await done().then(() => true, () => false))
+      return
+    const button = mainButton(page)
+    const label = await button.textContent({ timeout: 500 }).catch(() => null)
+    if (label !== null && matches(label) && await button.getAttribute('data-active') === 'true')
+      await button.click({ timeout: 1000 })
+    await done()
+  }).toPass({ timeout: 15_000, intervals: [500, 1000, 1500] })
+}
+
+export async function shot(page: Page, name: string) {
+  mkdirSync(SCREENSHOT_DIR, { recursive: true })
+  // Let entry animations settle.
+  await page.waitForTimeout(400)
+  await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${name}.png`) })
+}
