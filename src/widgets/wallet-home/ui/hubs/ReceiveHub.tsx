@@ -1,9 +1,9 @@
-import { feeIsInTrx, FLAGS, isFlagOn } from '@/shared/config/flags'
+import { FLAGS, isFlagOn } from '@/shared/config/flags'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { ModalHeader } from '@/shared/ui/modal-header'
-import { Caption, Modal } from '@telegram-apps/telegram-ui'
-import { AlertTriangle, Building2, Receipt, Ticket } from 'lucide-react'
+import { Cell, Modal, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
+import { Building2, Info, QrCode, Receipt, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { HubOption, HubSection } from './HubOption'
 
@@ -21,47 +21,53 @@ export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange
   }
 
   return (
-    <Modal className="!bg-ds-bg" open={open} onOpenChange={onOpenChange} header={<ModalHeader>{t('hub.receive.title', 'Receive')}</ModalHeader>}>
-      <div className="flex flex-col gap-5 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] [&>section]:!m-0 [&>section:first-child_header]:!pt-1">
-        <HubSection title={t('hub.receive.crypto', 'Crypto on TRON')}>
+    <Modal className="!bg-ds-bg" open={open} onOpenChange={onOpenChange} header={<ModalHeader>{null}</ModalHeader>}>
+      <div className="flex flex-col gap-8 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] [&>*]:!m-0">
+        {/* Walt ref-11: 28/34 bold centred title, 12 pt to one line of context, 32 pt to the first header. */}
+        <div className="flex flex-col items-center gap-3 pt-6 text-center">
+          <Title level="1" weight="1" Component="h2" className="walt-title-28 text-ds-text">{t('hub.receive.title', 'Receive')}</Title>
+          <Text Component="p" className="text-ds-text-secondary">{t('hub.receive.subtitle', 'Ways to add money to your wallet')}</Text>
+        </div>
+        <HubSection separate title={t('hub.receive.crypto', 'Crypto')}>
           {[
             <HubOption
-              key="usdt"
-              icon={<img src="/icons/usdt.png" alt="" className="!size-10 rounded-full" />}
-              title={t('hub.receive.usdt', 'USDT on TRON')}
-              subtitle={t('hub.receive.factsShort', 'No fee · About 1 min')}
-              onClick={() => go(receivePath('home', { token: 'USDT' }))}
+              key="deposit"
+              icon={<QrCode />}
+              tone="gray"
+              title={t('hub.receive.cryptoDeposit', 'Crypto deposit')}
+              subtitle={t('hub.receive.cryptoDepositFacts', 'USDT or TRX · From a wallet')}
+              onClick={() => go(ROUTES.RECEIVE_TOKEN)}
             />,
-            <HubOption
-              key="trx"
-              icon={<img src="/icons/tron.png" alt="" className="!size-10 rounded-full" />}
-              title={t('hub.receive.trx', 'TRX')}
-              subtitle={feeIsInTrx() ? t('hub.receive.trxFactsShort', 'For network fees') : t('hub.receive.factsShort', 'No fee · About 1 min')}
-              onClick={() => go(receivePath('home', { token: 'TRX' }))}
-            />,
-          ]}
-        </HubSection>
-        <HubSection title={t('hub.receive.other', 'Other ways')}>
-          {[
             <HubOption
               key="exchange"
               icon={<Building2 />}
+              tone="blue"
               title={t('hub.receive.fromExchangeShort', 'From an exchange')}
-              subtitle={t('hub.receive.fromExchangeFactsShort', 'Withdraw USDT on the TRON network')}
+              subtitle={t('hub.receive.fromExchangeFactsShort', 'Withdraw USDT on TRON')}
               onClick={() => go(receivePath('home', { token: 'USDT', tips: 'exchange' }))}
             />,
-            (social || FLAGS.paymentRequests) && (
-              <HubOption key="request" soon={!FLAGS.paymentRequests} icon={<Receipt />} title={t('hub.receive.request', 'Request a specific amount')} subtitle={t('hub.receive.requestFacts', 'Send a link or QR with the amount')} onClick={() => go(ROUTES.PAYMENT_REQUEST)} />
-            ),
-            (social || FLAGS.checks) && (
-              <HubOption key="claim" soon={!FLAGS.checks} icon={<Ticket />} title={t('hub.receive.claim', 'Claim a check')} subtitle={t('hub.receive.claimFacts', 'Open a check link someone sent you')} onClick={() => go(ROUTES.CLAIM_CHECK)} />
-            ),
           ]}
         </HubSection>
-        <Caption level="1" Component="p" className="flex items-start gap-2 px-4 text-ds-text">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-ds-warning" aria-hidden />
-          {t('hub.receive.noteV2', 'Only USDT and TRX on TRON. Funds sent on other networks are lost.')}
-        </Caption>
+        {(social || FLAGS.paymentRequests || FLAGS.checks) && (
+          <HubSection separate title={t('hub.receive.friends', 'From friends')}>
+            {[
+              (social || FLAGS.paymentRequests) && (
+                <HubOption key="request" tone="purple" soon={!FLAGS.paymentRequests} icon={<Receipt />} title={t('hub.receive.request', 'Request a specific amount')} subtitle={t('hub.receive.requestFacts', 'Send a link or QR with the amount')} onClick={() => go(ROUTES.PAYMENT_REQUEST)} />
+              ),
+              (social || FLAGS.checks) && (
+                <HubOption key="claim" tone="orange" soon={!FLAGS.checks} icon={<Ticket />} title={t('hub.receive.claim', 'Claim a check')} subtitle={t('hub.receive.claimFacts', 'Open a check link someone sent you')} onClick={() => go(ROUTES.CLAIM_CHECK)} />
+              ),
+            ]}
+          </HubSection>
+        )}
+        {/* Walt's footer info row: one line with a leading icon, in its own card. */}
+        <Section>
+          <Cell className="!min-h-11" before={<Info className="size-5 text-ds-text-secondary" aria-hidden />}>
+            <Subheadline level="1" Component="span" className="text-ds-text">
+              {t('hub.receive.noteV3', 'Only USDT and TRX on TRON')}
+            </Subheadline>
+          </Cell>
+        </Section>
       </div>
     </Modal>
   )
