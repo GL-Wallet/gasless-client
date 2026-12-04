@@ -28,6 +28,8 @@ interface Actions {
   markCreated: (address: string) => void
   markImported: (address: string) => void
   markBackupDone: (address: string) => void
+  /** Sign-out: forget every entry (storage was wiped) and read again next time. */
+  reset: () => void
 }
 
 let loading: Promise<void> | null = null
@@ -57,6 +59,11 @@ export const useWalletSetupStatus = create<State & Actions>((set, get) => ({
         },
       )
     return loading
+  },
+
+  reset() {
+    loading = null
+    set({ loaded: false, entries: {} })
   },
 
   markCreated(address) {

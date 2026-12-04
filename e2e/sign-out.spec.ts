@@ -36,6 +36,11 @@ test('sign out with a backed-up wallet → welcome; then restore it from the arc
   await sheet.getByTestId('sign-out-continue').click()
   // The passcode first: no Sign out button until it is right.
   await expect(sheet.getByTestId('sign-out-confirm')).toHaveCount(0)
+  // A wrong code: still no Sign out.
+  await typeIn(sheet, '999999')
+  await expect(sheet.getByText('Wrong passcode. Try again.')).toBeVisible()
+  await expect(sheet.getByTestId('sign-out-confirm')).toHaveCount(0)
+  await page.waitForTimeout(800)
   await typeIn(sheet, MOCK_PIN)
   await expect(sheet.getByTestId('sign-out-confirm')).toBeEnabled()
   await sheet.getByTestId('sign-out-confirm').click()

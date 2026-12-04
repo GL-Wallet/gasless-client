@@ -81,7 +81,7 @@ export function RestoreArchivedSheet({ open, onOpenChange, addresses }: Props) {
     try {
       const result = await restoreArchivedWallet(address, entered)
       if (result === 'failed') {
-        fail(t('wallet.vault.generic', 'Something went wrong. Nothing was saved.'))
+        fail(t('onboarding.restore.failed', 'Couldn’t finish restoring. Try again with the same passcode.'))
         return
       }
       // The phrase was never confirmed in this app: Home keeps reminding to back it up.
@@ -98,7 +98,7 @@ export function RestoreArchivedSheet({ open, onOpenChange, addresses }: Props) {
     catch (e) {
       fail(e instanceof VaultError && e.code === 'WRONG_PASSCODE'
         ? t('wallet.vault.locked.wrong', 'This passcode doesn’t open this wallet. Try another one.')
-        : t('wallet.vault.locked.saveFailed', 'Couldn’t save. Nothing was changed. Try again.'))
+        : t('onboarding.restore.failed', 'Couldn’t finish restoring. Try again with the same passcode.'))
     }
   }
 

@@ -3,7 +3,7 @@ export { withWalletAuth } from './hocs/withWalletAuth'
 export { useLockedWallets } from './hooks/useLockedWallets'
 export { useWallet } from './hooks/useWallet'
 
-export { archiveAllWalletBlobs, getWallet, isCorruptDataError, listArchivedAddresses, readWalletArchive, useWalletStore, walletArchiveKey, WalletDataCorruptError } from './model/store'
+export { archiveAllWalletBlobs, getWallet, isCorruptDataError, listArchivedAddresses, readStoredOnlyWallets, readWalletArchive, useWalletStore, walletArchiveKey, WalletDataCorruptError } from './model/store'
 export type { ExternalWallet, MnemonicWallet, TransactionStatus, Wallet, WalletKind } from './model/types'
 export { isExternalWallet, isMnemonicWallet } from './model/types'
 export { getPrivateKey, getPrivateKeyFromPasscode } from './model/utils'
