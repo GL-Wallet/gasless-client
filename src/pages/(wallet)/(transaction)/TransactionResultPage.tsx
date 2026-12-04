@@ -4,8 +4,10 @@ import type { ReactNode } from 'react'
 import { fetchTransactionStatus, getTransactionLink, getTronscanLink } from '@/entities/transaction'
 import { NotificationsPromptCard } from '@/features/notifications'
 import { getLastOutcome } from '@/features/wallet-actions'
+import { getSendSummary, shortAddress } from '@/features/wallet-actions/transfer'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { celebrate } from '@/shared/lib/celebrate'
 import { SPRING } from '@/shared/lib/motion'
 import { hapticNotify, maybePromptAddToHomeScreen, shareURL, useMainButton } from '@/shared/lib/telegram'
@@ -13,7 +15,7 @@ import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
 import { useQuery } from '@tanstack/react-query'
 import { Button, Spinner } from '@telegram-apps/telegram-ui'
-import { Check, ExternalLink, Share } from 'lucide-react'
+import { Check, CheckCheck, Copy, ExternalLink, Share, TriangleAlert, X } from 'lucide-react'
 import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -73,16 +75,23 @@ function useOnChainStatus(txid: string | undefined) {
   return { status, timedOut: timedOut && status === 'pending' }
 }
 
-function StatusIcon({ tone, children }: { tone: 'neutral' | 'success', children: ReactNode }) {
+const ICON_TONES = {
+  neutral: 'bg-ds-fill-strong text-ds-text-secondary',
+  success: 'bg-ds-success-bg text-ds-success',
+  danger: 'bg-ds-danger-bg text-ds-danger',
+  warning: 'bg-ds-warning-bg text-ds-warning',
+} as const
+
+function StatusIcon({ tone, children }: { tone: keyof typeof ICON_TONES, children: ReactNode }) {
   return (
     <m.span
-      initial={tone === 'success' ? { scale: 0.6, opacity: 0 } : false}
+      initial={tone === 'neutral' ? false : { scale: 0.6, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={SPRING.pop}
       aria-hidden
       className={cn(
         'flex size-24 items-center justify-center rounded-full',
-        tone === 'success' ? 'bg-ds-success-bg text-ds-success' : 'bg-ds-fill-strong text-ds-text-secondary',
+        ICON_TONES[tone],
       )}
     >
       {children}
@@ -115,6 +124,82 @@ function ExplorerLinks({ txid }: { txid: string }) {
       >
         {t('transaction.link', 'Share')}
       </Button>
+    </div>
+  )
+}
+
+/** "25.5 USDT" and "to Alice · TXYZ…AeBf" for the Send that led here (display only). */
+function SendSummaryLine({ token }: { token: string }) {
+  const { t, i18n } = useTranslation()
+  const summary = getSendSummary(token)
+  if (!summary)
+    return null
+  const amount = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(Number(summary.amountText))
+  const to = summary.label
+    ? `${summary.label} · ${shortAddress(summary.address)}`
+    : shortAddress(summary.address)
+  return (
+    <div className="mt-3 flex flex-col items-center">
+      <p className="tabular text-headline text-ds-text">{`${amount} ${summary.token}`}</p>
+      <p className="tabular text-subhead text-ds-text-secondary">
+        {t('send.identity.to', { defaultValue: 'to {{address}}', address: to })}
+      </p>
+    </div>
+  )
+}
+
+/** Error id for support, small and copyable (replaces the boxed ErrorState on the hero layout). */
+function SupportId({ id }: { id?: string }) {
+  const { t } = useTranslation()
+  const { copy, isCopied } = useCopyToClipboard()
+  if (!id)
+    return null
+  return (
+    <div className="flex items-center justify-center gap-1 text-footnote text-ds-text-secondary">
+      <span className="select-all break-all font-mono">{`${t('shared.error.id')}: ${id}`}</span>
+      <button
+        type="button"
+        aria-label={t('shared.copyToClipbard')}
+        className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-ds-fill"
+        onClick={() => copy(id)}
+      >
+        {isCopied ? <CheckCheck className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+      </button>
+    </div>
+  )
+}
+
+/** Failed / outcome unknown: the same hero layout as Sent, in danger or warning tone. */
+function ProblemResult({ tone, title, description, detail, token, kind, txid, supportId }: {
+  tone: 'danger' | 'warning'
+  title: string
+  description: string
+  /** The server's own message, small, for support. */
+  detail?: string
+  token: string
+  kind: OutcomeKind
+  txid?: string
+  supportId?: string
+}) {
+  return (
+    <div role={tone === 'danger' ? 'alert' : 'status'} className="flex w-full flex-col items-center text-center">
+      <StatusIcon tone={tone}>
+        {tone === 'danger'
+          ? <X className="size-12" strokeWidth={2.6} />
+          : <TriangleAlert className="size-11" strokeWidth={2.2} />}
+      </StatusIcon>
+      <h1 className="mt-6 text-title2 text-ds-text">{title}</h1>
+      {kind === 'transfer' && <SendSummaryLine token={token} />}
+      <p className="mt-3 max-w-80 text-subhead text-ds-text-secondary">{description}</p>
+      {detail && <p className="mt-2 max-w-80 break-words text-footnote text-ds-text-secondary">{detail}</p>}
+      {txid && (
+        <div className="mt-4">
+          <ExplorerLinks txid={txid} />
+        </div>
+      )}
+      <div className="mt-2">
+        <SupportId id={supportId} />
+      </div>
     </div>
   )
 }
@@ -156,7 +241,8 @@ function SubmittedResult({ txid, kind, token, status, timedOut }: { txid: string
           ? t(`transaction.outcome.confirmed.${kind}.title`)
           : t(`transaction.outcome.submitted.${kind}.title`)}
       </h1>
-      <p className="mt-2 max-w-80 text-subhead text-ds-text-secondary">
+      {kind === 'transfer' && <SendSummaryLine token={token} />}
+      <p className="mt-3 max-w-80 text-subhead text-ds-text-secondary">
         {confirmed
           ? t(`transaction.outcome.confirmed.${kind}.description`, { token })
           : timedOut
@@ -235,36 +321,28 @@ export function TransactionResultPage({ txid }: { txid: string }) {
         )}
 
         {status === 'failed' && (
-          <ErrorState
-            className="w-full"
+          <ProblemResult
+            tone="danger"
             title={t(`transaction.outcome.failed.${kind}.title`)}
             description={t('transaction.outcome.failed.description')}
-            error={error}
+            detail={error?.serverMessage}
+            token={token}
+            kind={kind}
+            supportId={error ? `${error.code} · ${error.operationId}` : undefined}
           />
         )}
 
         {status === 'unknown' && (
-          <ErrorState
-            className="w-full"
+          <ProblemResult
             tone="warning"
             title={t(`transaction.outcome.unknown.${kind}.title`)}
             description={t(`transaction.outcome.unknown.${kind}.description`)}
-            error={error}
-          >
-            {hasTxid && (
-              <div className="space-y-1 text-subhead">
-                <p className="text-ds-text-secondary">{t('transaction.outcome.unknown.txLabel')}</p>
-                <a
-                  href={getTronscanLink(txid)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-mono text-xs break-all text-ds-link-strong underline"
-                >
-                  {txid}
-                </a>
-              </div>
-            )}
-          </ErrorState>
+            token={token}
+            kind={kind}
+            txid={hasTxid ? txid : undefined}
+            detail={error?.serverMessage}
+            supportId={error ? `${error.code} · ${error.operationId}` : undefined}
+          />
         )}
       </div>
 
