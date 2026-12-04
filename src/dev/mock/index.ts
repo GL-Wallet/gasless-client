@@ -25,7 +25,7 @@ import { getScenario, MOCK_MNEMONIC, MOCK_PIN } from './scenarios'
 declare global {
   interface Window {
     /** Mock-mode handle for tests and the console. */
-    __GASLESS_MOCK__?: { scenario: Scenario, pin: string, addresses: ReturnType<typeof addresses>, reset: () => void }
+    __GASLESS_MOCK__?: { scenario: Scenario, pin: string, addresses: ReturnType<typeof addresses>, reset: () => void, simulateDeposit: (amount?: number) => void }
   }
 }
 
@@ -111,10 +111,21 @@ export async function startMockApi() {
       resetScenarioStorage()
       window.location.reload()
     },
+    simulateDeposit: amount => simulateDeposit(scenario, amount),
   }
   // eslint-disable-next-line no-console
   console.info(`[mock] Mock API on. Scenario "${scenario.id}". PIN ${MOCK_PIN}. Switch with ?scenario=<id> or the DEV panel.`)
 
   if (options.panel)
     void import('./panel').then(m => m.mountDevPanel(options, scenario))
+}
+
+/**
+ * Dev panel "Simulate incoming 50 USDT": the mock chain now reports that much
+ * more USDT for the wallet, and a hint tells an open Receive page to check at
+ * once (it would also see it at its next 15 s poll).
+ */
+export function simulateDeposit(scenario: Scenario, amount = 50) {
+  scenario.balances.USDT = Math.round((scenario.balances.USDT + amount) * 1e6) / 1e6
+  window.dispatchEvent(new Event('gasless:deposit-hint'))
 }

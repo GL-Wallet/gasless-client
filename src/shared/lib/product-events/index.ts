@@ -19,6 +19,7 @@ export type AnalyticsEvent =
   | 'seed_backup_confirmed'
   | 'setup_checklist_viewed'
   | 'receive_viewed'
+  | 'receive_method_chosen'
   | 'deposit_detected'
   | 'transfer_started'
   | 'transfer_succeeded'
