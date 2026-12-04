@@ -1,28 +1,42 @@
 import type { TransactionItem } from '@/entities/transaction'
+import type { ContactIdentity } from '@/shared/lib/contacts'
 import type { ActivityFilter } from '@/widgets/wallet-home/model'
+import type { ReactNode } from 'react'
 import { isSentByWallet } from '@/entities/transaction'
 import { useWallet } from '@/entities/wallet'
+import { BatchRow, BatchRowSkeleton } from '@/features/Batch'
 import { batch } from '@/shared/api/batch'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
-import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import { getErrorInfo } from '@/shared/lib/api-error'
+import { shortAddress, useContactResolver } from '@/shared/lib/contacts'
 import { navigateForward } from '@/shared/lib/motion'
-import { hapticSelection } from '@/shared/lib/telegram'
+import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { Skeleton } from '@/shared/ui/skeleton'
+import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
+import { FilterChips } from '@/shared/ui/filter-chips'
+import { HiddenAmount } from '@/shared/ui/hidden-amount'
+import { Illustration } from '@/shared/ui/illustration'
+import { ModalHeader } from '@/shared/ui/modal-header'
 import { TabBar } from '@/widgets/tab-bar'
-import { HistorySheet } from '@/widgets/wallet-home'
+import { AddressAvatar } from '@/widgets/wallet-home'
 import { useActivity, useExchangeAddress } from '@/widgets/wallet-home/model'
-import { Button, ButtonCell, Cell, Navigation, Placeholder, Section, Spinner } from '@telegram-apps/telegram-ui'
-import { Layers } from 'lucide-react'
-import { useState } from 'react'
+import { Avatar, Button, ButtonCell, Cell, LargeTitle, Modal, Placeholder, Section, Skeleton, Spinner, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { ArrowLeftRight } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { TransactionDetail } from './TransactionDetail'
 
 type Filter = ActivityFilter | 'batch'
-const FILTERS: Filter[] = ['all', 'sent', 'received', 'exchange', 'batch']
+
+function classify(tx: TransactionItem, address: string, exchangeAddress?: string) {
+  const sent = isSentByWallet(tx.from, address)
+  const counterparty = sent ? tx.to : tx.from
+  const isExchange = !!exchangeAddress && counterparty === exchangeAddress
+  return { sent, counterparty, isExchange }
+}
 
 function matches(filter: ActivityFilter, tx: TransactionItem, address: string, exchangeAddress?: string) {
-  const sent = isSentByWallet(tx.from, address)
-  const isExchange = !!exchangeAddress && (sent ? tx.to : tx.from) === exchangeAddress
+  const { sent, isExchange } = classify(tx, address, exchangeAddress)
   switch (filter) {
     case 'all': return true
     case 'exchange': return isExchange
@@ -31,162 +45,311 @@ function matches(filter: ActivityFilter, tx: TransactionItem, address: string, e
   }
 }
 
-function FilterChips({ value, onChange }: { value: Filter, onChange: (f: Filter) => void }) {
-  const { t } = useTranslation()
-  const labels: Record<Filter, string> = {
-    all: t('activity.filter.all', 'All'),
-    sent: t('activity.filter.sent', 'Sent'),
-    received: t('activity.filter.received', 'Received'),
-    exchange: t('activity.filter.exchange', 'Exchange'),
-    batch: t('activity.filter.batch', 'Batch'),
+function dayKey(ts: number) {
+  const d = new Date(ts)
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+}
+
+/** "Today", "Yesterday", "Monday, December 1" (year only when not this year). */
+function useDayLabel() {
+  const { t, i18n } = useTranslation()
+  return (key: number) => {
+    const today = dayKey(Date.now())
+    const diff = Math.round((today - key) / 86_400_000)
+    if (diff === 0)
+      return t('activity.day.today', 'Today')
+    if (diff === 1)
+      return t('wallet.date.yesterday', 'Yesterday')
+    const d = new Date(key)
+    const label = d.toLocaleDateString(i18n.language, {
+      weekday: diff < 7 ? 'long' : undefined,
+      month: 'long',
+      day: 'numeric',
+      ...(d.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }),
+    })
+    return label.charAt(0).toUpperCase() + label.slice(1)
   }
+}
+
+function groupByDay(items: TransactionItem[]) {
+  const groups: { key: number, items: TransactionItem[] }[] = []
+  for (const tx of items) {
+    const key = dayKey(tx.timestamp)
+    const last = groups[groups.length - 1]
+    if (last?.key === key)
+      last.items.push(tx)
+    else groups.push({ key, items: [tx] })
+  }
+  return groups
+}
+
+function RowAvatar({ address, contact, isExchange }: { address: string, contact?: ContactIdentity, isExchange: boolean }) {
+  if (isExchange) {
+    return (
+      <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ds-tile-teal text-white">
+        <ArrowLeftRight className="size-5" />
+      </span>
+    )
+  }
+  if (contact?.avatarUrl)
+    return <Avatar size={40} src={contact.avatarUrl} alt="" />
+  return <AddressAvatar address={address} />
+}
+
+/**
+ * One activity row (dribbble reference, frame 11.5 s): avatar or identicon,
+ * the contact name when the address book knows the address (then "Sent to:
+ * TXYZ…AeBf" under it), otherwise the short address and the kind. Signed
+ * amount and time on the right. The day is the section header.
+ */
+function ActivityRow({ tx, address, exchangeAddress, onOpen }: { tx: TransactionItem, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void }) {
+  const { t, i18n } = useTranslation()
+  const resolve = useContactResolver()
+  const { sent, counterparty, isExchange } = classify(tx, address, exchangeAddress)
+  const contact = isExchange ? undefined : resolve(counterparty)
+  const short = shortAddress(counterparty)
+  const amount = `${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(tx.amount)} ${tx.token}`
+  const time = new Date(tx.timestamp).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' })
+  const kind = isExchange
+    ? t('wallet.history.exchange', 'Exchange')
+    : sent ? t('wallet.history.sent', 'Sent') : t('wallet.history.received', 'Received')
+
+  const title = isExchange
+    ? t('wallet.history.exchange', 'Exchange')
+    : contact?.name ?? short
+  const subtitle = isExchange
+    ? t('wallet.history.exchangeService', 'Gasless exchange')
+    : contact
+      ? (sent ? t('activity.row.sentTo', { defaultValue: 'Sent to: {{address}}', address: short }) : t('activity.row.from', { defaultValue: 'From: {{address}}', address: short }))
+      : kind
+
   return (
-    <div role="tablist" aria-label={t('activity.filter.label', 'Filter')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-      {FILTERS.map(f => (
-        <button
-          key={f}
-          type="button"
-          role="tab"
-          aria-selected={value === f}
-          onClick={() => {
-            if (f !== value)
-              hapticSelection()
-            onChange(f)
-          }}
-          className={cn(
-            'min-h-11 shrink-0 rounded-full px-4 text-[15px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ds-accent',
-            value === f ? 'bg-ds-accent text-ds-on-accent' : 'bg-ds-surface text-ds-text',
-          )}
-        >
-          {labels[f]}
-        </button>
-      ))}
+    <Cell
+      Component="button"
+      type="button"
+      className="w-full text-left"
+      aria-label={`${kind} ${amount}, ${contact ? `${contact.name}, ` : ''}${short}, ${time}`}
+      before={<RowAvatar address={counterparty} contact={contact} isExchange={isExchange} />}
+      subtitle={<span className="tabular text-ds-text-secondary">{subtitle}</span>}
+      after={(
+        <span className="flex flex-col items-end">
+          <Text className={cn('tabular whitespace-nowrap text-ds-text', !sent && 'text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
+          <Subheadline level="1" className="tabular text-ds-text-secondary">{time}</Subheadline>
+        </span>
+      )}
+      onClick={() => {
+        hapticImpact('light')
+        onOpen(tx)
+      }}
+    >
+      <span className={cn('block truncate', !contact && !isExchange && 'tabular')}>{title}</span>
+    </Cell>
+  )
+}
+
+function DaySection({ title, children }: { title: ReactNode, children: ReactNode }) {
+  return (
+    <Section header={<Section.Header className="[&_*]:!normal-case">{title}</Section.Header>}>
+      {children}
+    </Section>
+  )
+}
+
+function ActivitySkeleton() {
+  return (
+    <div aria-busy className="flex flex-col gap-2">
+      <Skeleton visible className="overflow-hidden rounded-md ml-4 mt-1 h-4 w-20" />
+      <div className="overflow-hidden rounded-xl bg-tg-section">
+        {Array.from({ length: 5 }, (_, i) => (
+          <Cell
+            key={i}
+            before={<Skeleton visible className="overflow-hidden size-10 rounded-full" />}
+            subtitle={<Skeleton visible className="overflow-hidden rounded-md mt-1 h-4 w-20" />}
+            after={(
+              <span className="flex flex-col items-end gap-1.5">
+                <Skeleton visible className="overflow-hidden rounded-md h-5 w-20" />
+                <Skeleton visible className="overflow-hidden rounded-md h-4 w-12" />
+              </span>
+            )}
+          >
+            <Skeleton visible className="overflow-hidden rounded-md h-5 w-28" />
+          </Cell>
+        ))}
+      </div>
     </div>
   )
+}
+
+function EmptyCard({ children }: { children: ReactNode }) {
+  return <div className="rounded-xl bg-tg-section py-2">{children}</div>
 }
 
 function BatchActivity() {
   const { t } = useTranslation()
-  const { data, isLoading, isError, refetch } = batch.getBatches.useQuery({ refetchInterval: 30_000 })
-  const statusClass: Record<string, string> = {
-    SUCCESS: 'text-ds-success',
-    FAILED: 'text-ds-danger',
-    PARTIALLY_COMPLETED: 'text-ds-warning',
-  }
-  const statusKey: Record<string, string> = {
-    IDLE: 'idle',
-    PENDING: 'pending',
-    PARTIALLY_COMPLETED: 'partially',
-    SUCCESS: 'success',
-    FAILED: 'failed',
-  }
+  const { data, isLoading, isError, error, refetch } = batch.getBatches.useQuery({ refetchInterval: 30_000 })
+  const open = (id: string) => navigateForward(`${ROUTES.BATCH}/${id}`)
+  const newBatch = () => navigateForward(ROUTES.PREPARE_BATCH)
 
-  let body
   if (isLoading) {
-    body = Array.from({ length: 3 }, (_, i) => (
-      <Cell key={i} before={<Skeleton className="size-10 rounded-full" />} subtitle={<Skeleton className="mt-1 h-4 w-24" />}>
-        <Skeleton className="h-5 w-32" />
-      </Cell>
-    ))
+    return <Section>{[0, 1, 2].map(i => <BatchRowSkeleton key={i} />)}</Section>
   }
-  else if (isError && !data) {
-    body = (
-      <Placeholder
-        header={t('batch.stepError.listTitle')}
-        action={<Button mode="bezeled" size="m" className="min-h-11" onClick={() => refetch()}>{t('shared.error.retry', 'Try again')}</Button>}
+  if (isError && !data) {
+    return (
+      <ErrorPlaceholder
+        title={t('batch.stepError.listTitle', 'Couldn\'t load your batch transfers')}
+        description={t('activity.errorText', 'Your funds are safe. Check your connection and try again.')}
+        error={getErrorInfo(error)}
+        onRetry={() => refetch()}
       />
     )
   }
-  else if (!data?.length) {
-    body = (
-      <Placeholder
-        header={t('activity.batch.emptyTitle', 'No batch transfers yet')}
-        description={<span className="text-ds-text-secondary">{t('activity.batch.emptyText', 'Pay many addresses in one go.')}</span>}
-        action={<Button mode="bezeled" size="m" className="min-h-11" onClick={() => navigateForward(ROUTES.PREPARE_BATCH)}>{t('activity.batch.new', 'New batch transfer')}</Button>}
-      />
+  if (!data?.length) {
+    return (
+      <EmptyCard>
+        <Placeholder
+          header={t('activity.batch.emptyTitle', 'No batch transfers yet')}
+          description={<span className="text-ds-text-secondary">{t('activity.batch.emptyText', 'Pay many addresses in one go.')}</span>}
+          action={<Button mode="bezeled" size="m" className="!min-h-11" onClick={newBatch}>{t('activity.batch.new', 'New batch transfer')}</Button>}
+        >
+          <Illustration name="payroll-empty" size={64} />
+        </Placeholder>
+      </EmptyCard>
     )
   }
-  else {
-    body = data.map(b => (
-      <Cell
-        key={b.id}
-        Component="button"
-        type="button"
-        className="w-full text-left"
-        before={(
-          <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-ds-accent-tint text-ds-link">
-            <Layers className="size-5" />
-          </span>
-        )}
-        subtitle={<span className={statusClass[b.status] ?? 'text-ds-text-secondary'}>{t(`batch.list.item.status.${statusKey[b.status] ?? 'idle'}`)}</span>}
-        after={<Navigation />}
-        onClick={() => navigateForward(`${ROUTES.BATCH}/${b.id}`)}
-      >
-        {t('activity.batch.row', { defaultValue: 'Batch · {{count}} transfers', count: b.txs.length })}
-      </Cell>
-    ))
-  }
-
   return (
-    <div className="-mx-4 min-h-40 flex-1 rounded-t-[20px] bg-tg-section pt-1">
-      <Section className="[&>div]:!bg-transparent [&>div]:!shadow-none">
-        {body}
-      </Section>
-      {!!data?.length && (
-        <ButtonCell className="justify-center" onClick={() => navigateForward(ROUTES.PREPARE_BATCH)}>
-          {t('activity.batch.new', 'New batch transfer')}
-        </ButtonCell>
-      )}
-    </div>
+    <Section>
+      {[
+        ...data.map(b => <BatchRow key={b.id} batch={b} onOpen={open} />),
+        <ButtonCell key="new" className="justify-center" onClick={newBatch}>{t('activity.batch.new', 'New batch transfer')}</ButtonCell>,
+      ]}
+    </Section>
   )
 }
 
+function ShownDetail({ tx, address, exchangeAddress }: { tx: TransactionItem, address: string, exchangeAddress?: string }) {
+  const { t } = useTranslation()
+  const resolve = useContactResolver()
+  const { sent, counterparty, isExchange } = classify(tx, address, exchangeAddress)
+  const contact = isExchange ? undefined : resolve(counterparty)
+  const title = isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : contact?.name ?? shortAddress(counterparty)
+  return <TransactionDetail tx={tx} sent={sent} title={title} avatar={<RowAvatar address={counterparty} contact={contact} isExchange={isExchange} />} />
+}
+
 /**
- * Activity tab. Job: "what happened with my money?" One list for USDT and TRX,
- * newest first, filters (all, sent, received, exchange, batch), every row opens
- * the transaction details. Asset pages keep their per-token history.
+ * Activity tab (spec 014). Job: "what happened with my money?" USDT and TRX in
+ * one list, newest first, grouped by day, with filters. Every row opens the
+ * transaction details (status, addresses, Tronscan). "Show more" pages both
+ * streams (useActivity). The Batch filter lists batch transfers.
  */
 export function ActivityPage() {
   const wallet = useWallet()
   const { t } = useTranslation()
+  const dayLabel = useDayLabel()
   const [filter, setFilter] = useState<Filter>('all')
+  const [open, setOpen] = useState<TransactionItem | null>(null)
+  const [shown, setShown] = useState<TransactionItem | null>(null)
   const exchangeAddress = useExchangeAddress()
   const activity = useActivity(wallet.address)
-  const items = filter === 'batch'
-    ? undefined
-    : activity.items?.filter(tx => matches(filter, tx, wallet.address, exchangeAddress))
+  const items = useMemo(
+    () => filter === 'batch' ? undefined : activity.items?.filter(tx => matches(filter, tx, wallet.address, exchangeAddress)),
+    [filter, activity.items, wallet.address, exchangeAddress],
+  )
+  const groups = useMemo(() => groupByDay(items ?? []), [items])
+
+  const onOpen = (tx: TransactionItem) => {
+    setShown(tx)
+    setOpen(tx)
+  }
+
+  const showMore = activity.hasNextPage && (
+    <Section>
+      <ButtonCell className="justify-center" disabled={activity.isFetchingNextPage} onClick={activity.fetchNextPage}>
+        {activity.isFetchingNextPage ? <Spinner size="s" /> : t('activity.showMore', 'Show older')}
+      </ButtonCell>
+    </Section>
+  )
+
+  let body: ReactNode
+  if (filter === 'batch') {
+    body = <BatchActivity />
+  }
+  else if (activity.isLoading) {
+    body = <ActivitySkeleton />
+  }
+  else if (activity.isError && !activity.items?.length) {
+    body = (
+      <ErrorPlaceholder
+        title={t('wallet.history.errorTitle', 'History is unavailable')}
+        description={t('activity.errorText', 'Your funds are safe. Check your connection and try again.')}
+        onRetry={activity.refetch}
+      />
+    )
+  }
+  else if (!activity.items?.length) {
+    body = (
+      <EmptyCard>
+        <Placeholder
+          header={t('wallet.history.emptyTitle', 'No transactions yet')}
+          description={<span className="text-ds-text-secondary">{t('activity.emptyText', 'Your sends and deposits will show up here.')}</span>}
+          action={<Button mode="bezeled" size="m" className="!min-h-11" onClick={() => navigateForward(receivePath('home'))}>{t('home.empty.button', 'Receive USDT')}</Button>}
+        >
+          <Illustration name="activity-empty" size={64} />
+        </Placeholder>
+      </EmptyCard>
+    )
+  }
+  else if (!groups.length) {
+    body = (
+      <>
+        <EmptyCard>
+          <Placeholder
+            header={t('activity.filteredEmptyTitle', 'Nothing here yet')}
+            description={<span className="text-ds-text-secondary">{activity.hasNextPage ? t('activity.filteredEmptyMore', 'No matches in recent activity. Load older transactions to look further.') : t('activity.filteredEmptyText', 'No transactions of this kind yet.')}</span>}
+          >
+            <Illustration name="activity-filtered-empty" size={64} />
+          </Placeholder>
+        </EmptyCard>
+        {showMore}
+      </>
+    )
+  }
+  else {
+    body = (
+      <>
+        {groups.map(g => (
+          <DaySection key={g.key} title={dayLabel(g.key)}>
+            {g.items.map(tx => <ActivityRow key={tx.txid} tx={tx} address={wallet.address} exchangeAddress={exchangeAddress} onOpen={onOpen} />)}
+          </DaySection>
+        ))}
+        {showMore}
+      </>
+    )
+  }
 
   return (
-    <div className="flex min-h-full w-full flex-col gap-4">
-      <h1 className="pt-2 text-title2 font-bold text-ds-text">{t('activity.title', 'Activity')}</h1>
-      <FilterChips value={filter} onChange={setFilter} />
-      {filter === 'batch'
-        ? <BatchActivity />
-        : (
-            <HistorySheet
-              walletAddress={wallet.address}
-              token={AVAILABLE_TOKENS.USDT}
-              title={null}
-              items={items}
-              isLoading={activity.isLoading}
-              isError={activity.isError}
-              onRetry={activity.refetch}
-              exchangeAddress={exchangeAddress}
-              emptyText={filter === 'all'
-                ? t('activity.emptyText', 'Your sends and deposits will show up here.')
-                : t('activity.emptyFiltered', 'Nothing here yet. Older transactions load with "Show more".')}
-              emptyAction={filter === 'all'
-                ? <Button mode="bezeled" size="m" className="min-h-11" onClick={() => navigateForward(receivePath('home'))}>{t('home.empty.button', 'Receive USDT')}</Button>
-                : undefined}
-              footer={activity.hasNextPage
-                ? (
-                    <ButtonCell className="justify-center" disabled={activity.isFetchingNextPage} onClick={activity.fetchNextPage}>
-                      {activity.isFetchingNextPage ? <Spinner size="s" /> : t('wallet.history.showMore', 'Show more')}
-                    </ButtonCell>
-                  )
-                : null}
-            />
-          )}
+    <div className="flex w-full flex-col gap-4 [&_section]:!m-0">
+      <LargeTitle weight="1" Component="h1" className="pt-2 text-ds-text">{t('activity.title', 'Activity')}</LargeTitle>
+      <FilterChips
+        label={t('activity.filter.label', 'Filter')}
+        value={filter}
+        onChange={setFilter}
+        items={[
+          { value: 'all', label: t('activity.filter.all', 'All') },
+          { value: 'sent', label: t('activity.filter.sent', 'Sent') },
+          { value: 'received', label: t('activity.filter.received', 'Received') },
+          { value: 'exchange', label: t('activity.filter.exchange', 'Exchange') },
+          { value: 'batch', label: t('activity.filter.batch', 'Batch') },
+        ]}
+      />
+      <div className="flex flex-col gap-5">{body}</div>
+      <Modal
+        className="!bg-ds-bg"
+        open={!!open}
+        onOpenChange={o => !o && setOpen(null)}
+        header={<ModalHeader>{t('transaction.details', 'Transaction details')}</ModalHeader>}
+      >
+        {shown && <ShownDetail tx={shown} address={wallet.address} exchangeAddress={exchangeAddress} />}
+      </Modal>
       <TabBar />
     </div>
   )
