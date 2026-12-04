@@ -1,0 +1,36 @@
+# Keep list: good solutions that must never be lost (owner, 2026-12-04)
+
+The owner said: "in some variants you have cool animation when I open the token page, but now nothing; it feels like you monkey-patch everything and lose good solutions without reason."
+
+Rule: a rebuild or merge may restyle a screen, but it must KEEP every item below working. Removing one needs a written reason in the PR plus owner approval. Each item has an e2e guard (`e2e/keep/*.spec.ts`) that fails when it disappears.
+
+## Motion
+| # | Solution | Where it came from | Guard |
+|---|---|---|---|
+| M1 | **Token icon morph Home → asset page**: `view-transition-name: coin-<token>` on the Home row avatar and the asset-detail hero icon, and navigation through `navigateForward()` (`startViewTransition`). Fallback when the API is missing: a motion `layoutId` shared element, so it still animates in Firefox and older WebViews. | proto/design-system 764eddc, shared/lib/motion.ts | e2e: both elements carry the same transition name; navigation calls startViewTransition (or the layoutId fallback renders) |
+| M2 | Page transitions: forward slide or crossfade (160–250 ms, EASE_IOS), back reversed; `navigateForward` / `navigateBack` used for EVERY route change in the app (no bare `navigate()` in screens) | motion.ts | lint/grep guard: no `useNavigate()` calls in src/pages or src/widgets except through motion helpers |
+| M3 | Balance and amounts roll with NumberFlow (Home balance, asset amount, send amount) | proto/design-system | e2e: the number-flow element exists on Home |
+| M4 | Sheets open with the TGUI Modal spring; the hubs (Send/Receive) slide up | feat/tgui | visual |
+| M5 | List stagger on first paint of the history and asset rows (listStagger), disabled under reduced motion | motion.ts | visual |
+| M6 | Success check pop (spring scale 0.6 → 1) on the result, only after on-chain confirmation | sprint1, result page | e2e on the outcome scenario |
+| M7 | Skeleton → content crossfade, no layout jump (CLS < 0.1) | feat/tgui | ui:score CLS deduction |
+| M8 | Seed: blurred until "Tap to reveal" (Spoiler), never in the DOM before reveal | onboarding | unit plus e2e |
+| M9 | Haptics: impact on keypad taps and primary buttons, notification on success/error | tma wrappers | unit |
+| M10 | Stickers play once, rest, replay; still frame under reduced motion | proto/visual | unit |
+| M11 | Reduced-motion respected everywhere (`prefersReducedMotion()`) | motion.ts | e2e with reducedMotion: 'reduce' |
+
+## UX and logic
+| # | Solution | Guard |
+|---|---|---|
+| U1 | "Updating" label over the cached balance (no blank number after the first launch) | e2e |
+| U2 | Outcome unknown → "may already be sent, check history" (never "Failed") | e2e scenario outcome-unknown |
+| U3 | Fee shown before Confirm; TRX MAX keeps the fee reserve | unit |
+| U4 | Amount paste "1,000" is refused, not read as 1; Sign re-checks the live balance | unit (ui/send d8a5fe2) |
+| U5 | Analytics are lazy: the app renders when blockers block analytics | e2e (dx smoke) |
+| U6 | MainButton relabel guard of 400 ms (no ignored Sign tap) | unit |
+| U7 | Wallet picker = the balance label with 2+ wallets, no pill | e2e |
+| U8 | Address copy toast, QR toggle on Receive | e2e |
+
+## Process
+- Before any rebuild, read this file. After it, run `npm run test:e2e` (including `e2e/keep`) and record a flow video. The judge compares the motion with the previous video.
+- When someone finds a new good solution, ADD it here in the same PR.
