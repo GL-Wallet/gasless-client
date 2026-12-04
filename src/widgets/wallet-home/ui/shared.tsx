@@ -183,7 +183,7 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
       {/* No stagger: money rows render at once (Telegram Wallet; skill motion.md). */}
       <Section
         header={title === null ? undefined : <Section.Header className="[&_*]:!normal-case">{title ?? t('wallet.history.title', 'Transaction history')}</Section.Header>}
-        className="[&>div]:!bg-transparent [&>div]:!shadow-none"
+        className="[&>div]:!bg-transparent [&>div]:!shadow-none [&>div>div]:!bg-transparent [&>div>div]:!shadow-none"
       >
         {toolbar}
         {body}

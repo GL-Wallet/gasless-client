@@ -33,6 +33,36 @@
       "state": {
         "errorDescriptionGeneral": "You can't exchange until they load. Check your connection and try again."
       }
+    },
+    "wallet": {
+      "button": {
+        "scan": "Scan"
+      },
+      "kind": {
+        "gasless": "Gasless",
+        "watch": "Watch"
+      }
+    },
+    "home": {
+      "scan": {
+        "hint": "Scan a TRON address or a payment QR",
+        "unavailable": "Scanning is not available here. Open the app in Telegram on your phone.",
+        "payLinkSoon": "Payment links open here soon. For now, send to the address in the request.",
+        "unknown": "This QR code has no TRON address."
+      },
+      "quickSend": {
+        "title": "Quick send",
+        "new": "Send to someone new",
+        "empty": "People you send to show up here."
+      },
+      "assets": {
+        "title": "Assets"
+      },
+      "scheduled": {
+        "title": "Scheduled payments",
+        "add": "Set a payment reminder",
+        "hint": "We remind you on the day; you confirm the payment."
+      }
     }
   },
   "ru": {
@@ -69,6 +99,36 @@
       "state": {
         "errorDescriptionGeneral": "Обмен недоступен, пока они не загрузятся. Проверьте соединение и попробуйте снова."
       }
+    },
+    "wallet": {
+      "button": {
+        "scan": "Сканировать"
+      },
+      "kind": {
+        "gasless": "Gasless",
+        "watch": "Просмотр"
+      }
+    },
+    "home": {
+      "scan": {
+        "hint": "Отсканируйте адрес TRON или QR для оплаты",
+        "unavailable": "Сканирование здесь недоступно. Откройте приложение в Telegram на телефоне.",
+        "payLinkSoon": "Скоро ссылки на оплату будут открываться здесь. Пока отправьте на адрес из запроса.",
+        "unknown": "В этом QR-коде нет адреса TRON."
+      },
+      "quickSend": {
+        "title": "Быстрый перевод",
+        "new": "Отправить новому получателю",
+        "empty": "Здесь появятся те, кому вы отправляете."
+      },
+      "assets": {
+        "title": "Активы"
+      },
+      "scheduled": {
+        "title": "Запланированные платежи",
+        "add": "Создать напоминание о платеже",
+        "hint": "Мы напомним в нужный день, а вы подтвердите платёж."
+      }
     }
   },
   "uk": {
@@ -104,6 +164,36 @@
       },
       "state": {
         "errorDescriptionGeneral": "Обмін недоступний, доки вони не завантажаться. Перевірте зʼєднання та спробуйте ще раз."
+      }
+    },
+    "wallet": {
+      "button": {
+        "scan": "Сканувати"
+      },
+      "kind": {
+        "gasless": "Gasless",
+        "watch": "Перегляд"
+      }
+    },
+    "home": {
+      "scan": {
+        "hint": "Відскануйте адресу TRON або QR для оплати",
+        "unavailable": "Сканування тут недоступне. Відкрийте застосунок у Telegram на телефоні.",
+        "payLinkSoon": "Незабаром посилання на оплату відкриватимуться тут. Поки надішліть на адресу із запиту.",
+        "unknown": "У цьому QR-коді немає адреси TRON."
+      },
+      "quickSend": {
+        "title": "Швидкий переказ",
+        "new": "Надіслати новому отримувачу",
+        "empty": "Тут зʼявляться ті, кому ви надсилаєте."
+      },
+      "assets": {
+        "title": "Активи"
+      },
+      "scheduled": {
+        "title": "Заплановані платежі",
+        "add": "Створити нагадування про платіж",
+        "hint": "Ми нагадаємо в потрібний день, а ви підтвердите платіж."
       }
     }
   }

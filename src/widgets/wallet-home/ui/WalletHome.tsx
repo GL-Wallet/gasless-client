@@ -9,21 +9,15 @@ import { useWallet } from '@/entities/wallet'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { setBalanceHidden, useBalanceHidden } from '@/shared/lib/hide-balance'
-import { navigateForward, SPRING } from '@/shared/lib/motion'
-import { hapticImpact, hapticSelection } from '@/shared/lib/telegram'
+import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
-import { RoundAction } from '@/shared/ui/round-action'
-import { Skeleton } from '@/shared/ui/skeleton'
-import { Avatar, Cell, Text } from '@telegram-apps/telegram-ui'
-import { ArrowDown, ArrowLeftRight, ArrowUp, Eye, EyeOff, LoaderCircle } from 'lucide-react'
-import { m } from 'motion/react'
-import { useState } from 'react'
+import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
-import { coinTransitionName, formatToken, formatUsd, TOKENS, useExchangeAddress, useRecentActivity, useUsdPrices } from '../model'
-import { ReceiveHub } from './hubs/ReceiveHub'
-import { SendHub } from './hubs/SendHub'
+import { useQuickSendRecipients } from '../lib/quick-send'
+import { useExchangeAddress, useRecentActivity, useUsdPrices } from '../model'
+import { ActionTiles, AssetGrid, HomeHero, QuickSend, ScheduledPayments, WalletTypeChip } from './HomeSections'
 import { BalanceHeadline, HistoryFooterButton, HistorySheet } from './shared'
 
 function TotalBalance({ loading, refreshing }: { loading: boolean, refreshing: boolean }) {
@@ -77,60 +71,6 @@ function TotalBalance({ loading, refreshing }: { loading: boolean, refreshing: b
   )
 }
 
-/** Send and Receive open method hubs (Walt); Exchange is one flow. */
-function HomeActions() {
-  const { t } = useTranslation()
-  const [hub, setHub] = useState<'send' | 'receive' | null>(null)
-
-  return (
-    <div className="flex justify-center gap-4 pb-6">
-      <RoundAction icon={<ArrowUp />} label={t('wallet.button.send', 'Send')} onClick={() => setHub('send')} />
-      <RoundAction icon={<ArrowDown />} label={t('wallet.button.receive', 'Receive')} onClick={() => setHub('receive')} />
-      <RoundAction icon={<ArrowLeftRight />} label={t('wallet.button.exchange', 'Exchange')} onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)} />
-      <SendHub open={hub === 'send'} onOpenChange={o => setHub(o ? 'send' : null)} />
-      <ReceiveHub open={hub === 'receive'} onOpenChange={o => setHub(o ? 'receive' : null)} />
-    </div>
-  )
-}
-
-function AssetCards({ loading }: { loading: boolean }) {
-  const wallet = useWallet()
-  const prices = useUsdPrices()
-  const { i18n } = useTranslation()
-
-  return (
-    <ul className="flex flex-col gap-2.5 pb-6">
-      {(Object.keys(TOKENS) as AVAILABLE_TOKENS[]).map((token) => {
-        const balance = wallet.balances[token]
-        const price = prices[token]
-        const amount = formatToken(balance, token, i18n.language)
-        const usd = price !== undefined ? formatUsd(balance * price, i18n.language) : undefined
-        return (
-          <m.li key={token} whileTap={{ scale: 0.98 }} transition={SPRING.press} className="overflow-hidden rounded-2xl bg-tg-section">
-            <Cell
-              Component="button"
-              type="button"
-              className="w-full text-left"
-              aria-label={loading ? TOKENS[token].name : [TOKENS[token].name, amount, usd].filter(Boolean).join(', ')}
-              before={<Avatar size={48} src={TOKENS[token].icon} alt="" style={coinTransitionName(token)} />}
-              subtitle={loading ? <Skeleton className="mt-1 h-4 w-20" /> : <span className="tabular text-ds-text-secondary"><HiddenAmount>{amount}</HiddenAmount></span>}
-              after={loading
-                ? <Skeleton className="h-5 w-14" />
-                : <Text className="tabular"><HiddenAmount>{usd ?? ''}</HiddenAmount></Text>}
-              onClick={() => {
-                hapticImpact('light')
-                navigateForward(`${ROUTES.TRANSACTIONS}/${token}`)
-              }}
-            >
-              {TOKENS[token].name}
-            </Cell>
-          </m.li>
-        )
-      })}
-    </ul>
-  )
-}
-
 function RecentHistory({ emptyAction }: { emptyAction?: ReactNode }) {
   const wallet = useWallet()
   const { t } = useTranslation()
@@ -162,9 +102,10 @@ function RecentHistory({ emptyAction }: { emptyAction?: ReactNode }) {
 
 /**
  * Wallet tab. Job: "how much do I have, and what can I do with it?"
- * Balance (tap to hide; cached value with "Updating…" on later launches),
- * four actions, notices that need the user (TRX for fees, setup), asset
- * cards, recent activity with its empty state inside the card.
+ * Hero balance (tap to hide; cached value with "Updating…" on later launches),
+ * wallet-type chip, action tiles (Receive, Send, Exchange, Scan), notices that
+ * need the user (TRX for fees, setup), Quick send, asset grid, recent activity
+ * with its empty state inside the card.
  */
 export function WalletHome({ loading, refreshing = false, header, notices, emptyAction, className }: {
   loading: boolean
@@ -175,13 +116,20 @@ export function WalletHome({ loading, refreshing = false, header, notices, empty
   emptyAction?: ReactNode
   className?: string
 }) {
+  const wallet = useWallet()
+  const quickSend = useQuickSendRecipients(wallet.address)
   return (
     <div className={cn('flex min-h-full w-full flex-col', className)}>
       {header}
-      <TotalBalance loading={loading} refreshing={refreshing} />
-      <HomeActions />
+      <HomeHero>
+        <TotalBalance loading={loading} refreshing={refreshing} />
+      </HomeHero>
+      <WalletTypeChip />
+      <ActionTiles />
       {notices}
-      <AssetCards loading={loading} />
+      <QuickSend {...quickSend} />
+      <AssetGrid loading={loading} />
+      <ScheduledPayments />
       <RecentHistory emptyAction={emptyAction} />
     </div>
   )

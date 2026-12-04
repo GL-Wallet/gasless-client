@@ -1,5 +1,3 @@
-import type { TransactionItem } from '@/entities/transaction'
-import { isSentByWallet } from '@/entities/transaction'
 import { useWallet } from '@/entities/wallet'
 import { feeIsInTrx, isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
@@ -9,18 +7,9 @@ import { ModalHeader } from '@/shared/ui/modal-header'
 import { Modal } from '@telegram-apps/telegram-ui'
 import { AtSign, Layers, ScanLine, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useExchangeAddress, useRecentActivity } from '../../model'
+import { useQuickSendRecipients } from '../../lib/quick-send'
 import { AddressAvatar } from '../shared'
 import { HubOption, HubSection } from './HubOption'
-
-function recentRecipients(items: TransactionItem[] | undefined, me: string, exchange?: string): string[] {
-  const seen = new Set<string>()
-  for (const tx of items ?? []) {
-    if (isSentByWallet(tx.from, me) && tx.to !== exchange)
-      seen.add(tx.to)
-  }
-  return [...seen].slice(0, 5)
-}
 
 /**
  * Send hub (Walt pattern). Job: "pay someone". Recent recipients first (one tap
@@ -30,9 +19,7 @@ function recentRecipients(items: TransactionItem[] | undefined, me: string, exch
 export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation()
   const wallet = useWallet()
-  const exchange = useExchangeAddress()
-  const recent = useRecentActivity(wallet.address, 20)
-  const recipients = recentRecipients(recent.items, wallet.address, exchange)
+  const recipients = useQuickSendRecipients(wallet.address).recipients.slice(0, 5).map(r => r.address)
   const social = isFlagOn('socialPayments')
   const go = (to: string) => {
     onOpenChange(false)

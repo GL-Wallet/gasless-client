@@ -84,7 +84,7 @@ body:has([vaul-drawer]) [data-tabbar] {
 /* Reduced transparency: the tab bar pill becomes a solid surface. */
 @media (prefers-reduced-transparency: reduce) {
   [data-tabbar] ul {
-    background-color: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color));
+    background-color: var(--ds-surface);
     backdrop-filter: none;
   }
 }
