@@ -6,7 +6,7 @@ import { navigateBack } from '@/shared/lib/motion'
 import { backButton, setBottomButtonColors, setChromeColors, settingsButton } from '@/shared/lib/telegram'
 import { useTheme } from '@/shared/ui/theme-provider'
 import { useEffect } from 'react'
-import { navigate, usePathname } from 'wouter/use-browser-location'
+import { navigate, usePathname, useSearch } from 'wouter/use-browser-location'
 
 // Startup setup (main button hidden, settings button shown, vertical swipes
 // off, expand, ready) moved to initTelegram() in src/shared/lib/telegram/init.ts.
@@ -56,7 +56,13 @@ function safeCall(fn: () => void) {
   }
 }
 
-function isBackButtonVisible(pathname: string): boolean {
+function isBackButtonVisible(pathname: string, search: string): boolean {
+  // The post-setup Receive route doubles as the Receive page: from Home or an
+  // asset it is a normal push and needs Back; right after setup it does not.
+  if (pathname === ROUTES.WALLET_CREATION_SUCCESS) {
+    const source = new URLSearchParams(search).get('source')
+    return !!source && source !== 'post_create' && source !== 'post_import'
+  }
   return BackButtonVisibleConfig[pathname as ROUTES]
     || pathname
       .split('/')
@@ -65,6 +71,7 @@ function isBackButtonVisible(pathname: string): boolean {
 
 export function MiniAppConfig(props: PropsWithChildren) {
   const pathname = usePathname()
+  const search = useSearch()
   const { theme } = useTheme()
   const { passcode } = useAuth()
 
@@ -89,14 +96,14 @@ export function MiniAppConfig(props: PropsWithChildren) {
       }
     }
 
-    safeCall(() => (isBackButtonVisible(pathname) ? backButton.show() : backButton.hide()))
+    safeCall(() => (isBackButtonVisible(pathname, search) ? backButton.show() : backButton.hide()))
 
     let off: VoidFunction | undefined
     safeCall(() => {
       off = backButton.onClick(handleClick)
     })
     return () => off?.()
-  }, [pathname])
+  }, [pathname, search])
 
   useEffect(() => {
     const handleClick = () => {
