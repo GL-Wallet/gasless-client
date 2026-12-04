@@ -8,7 +8,7 @@ import type { Transition } from 'motion/react'
 import type { StackKind } from './page-stack'
 import { flushSync } from 'react-dom'
 import { navigate } from 'wouter/use-browser-location'
-import { finishStackTransition, stackTransition } from './page-stack'
+import { finishStackTransition, forgetPage, isNavigationLocked, rememberPage, stackTransition } from './page-stack'
 
 /** iOS-like curve: fast start, long soft landing. */
 export const EASE_IOS = [0.32, 0.72, 0, 1] as const
@@ -114,6 +114,11 @@ function transition(kind: StackKind, update: () => void | Promise<void>, morph =
     return
   }
   finishStackTransition()
+  // Keep the edge swipe's page copies in step with the stack.
+  if (kind === 'pop')
+    forgetPage()
+  else
+    rememberPage()
   document.documentElement.dataset.nav = kind === 'pop' ? 'back' : 'forward'
   document.documentElement.dataset.navStyle = 'slide'
   const vt = doc.startViewTransition(update)
@@ -182,6 +187,9 @@ export function navigateBack(fallback?: () => void) {
  * (a `path` in history.state), else one step back. False when there is nowhere to go.
  */
 export function goBack(): boolean {
+  // A pop or an edge swipe is under way: a second Back would step history twice.
+  if (isNavigationLocked())
+    return true
   const path = (window.history.state as { path?: string } | null)?.path
   if (path) {
     navigateBack(() => navigate(path))

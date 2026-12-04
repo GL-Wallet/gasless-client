@@ -23,6 +23,28 @@ export type StackKind = 'push' | 'pop' | 'fade'
 let running: (() => void) | null = null
 
 /**
+ * True from a pop's history.back() until the router rendered the popstate, and while an
+ * edge swipe is in progress. A second navigation in that window would snapshot the old
+ * page again and step history once too often: Back is ignored, other navigations wait.
+ */
+let pendingUpdate = false
+let swipeActive = false
+let queued: Array<() => void> = []
+
+/** A Back now would land one page too far (a pop or a swipe is under way). */
+export function isNavigationLocked() {
+  return pendingUpdate || swipeActive
+}
+
+function settlePending() {
+  pendingUpdate = false
+  const next = queued
+  queued = []
+  for (const run of next)
+    run()
+}
+
+/**
  * Copies of the pages under the current one (the push's leaving pages), newest last,
  * for the edge swipe: the finger uncovers the previous page as it was. Capped.
  */
@@ -44,6 +66,18 @@ export function finishStackTransition() {
   running?.()
 }
 
+/** Keeps a copy of the current page for the edge swipe (the View Transition push). */
+export function rememberPage() {
+  const ghost = snapshot()
+  if (ghost)
+    keepUnder(ghost)
+}
+
+/** The page underneath was reached another way (the View Transition pop). */
+export function forgetPage() {
+  under.pop()
+}
+
 /**
  * A static copy of the page as it is on screen: #root's content shifted by its scroll
  * offset. Inner horizontal/vertical scroll positions are copied too (carousels).
@@ -62,25 +96,46 @@ function snapshot(): HTMLElement | null {
   const scrolled: Array<[Element, number, number]> = []
   for (const child of Array.from(root.children)) {
     const copy = child.cloneNode(true) as Element
-    // Pair originals and copies (same tree shape) for scroll offsets.
+    // Pair originals and copies (same tree shape) for scroll offsets and canvas pixels.
     const a = [child, ...child.querySelectorAll('*')]
     const b = [copy, ...copy.querySelectorAll('*')]
     for (let i = 0; i < a.length; i++) {
       if (a[i].scrollLeft || a[i].scrollTop)
         scrolled.push([b[i], a[i].scrollLeft, a[i].scrollTop])
+      if (a[i] instanceof HTMLCanvasElement)
+        copyCanvas(a[i] as HTMLCanvasElement, b[i] as HTMLCanvasElement)
     }
     inner.appendChild(copy)
   }
   // No duplicate ids (labels, anchors), no view-transition names, no revoked blob frames.
-  for (const el of inner.querySelectorAll('[id]'))
-    el.removeAttribute('id')
+  // SVG ids stay: gradients and masks reference them with url(#id); the page's own come
+  // first in the document, the copy's take over once the page has gone.
+  for (const el of inner.querySelectorAll('[id]')) {
+    if (!el.closest('svg'))
+      el.removeAttribute('id')
+  }
+  // The copy is no tab bar: selectors and the sheet rule ([data-tabbar]) mean the live one.
+  for (const el of inner.querySelectorAll('[data-tabbar]'))
+    el.removeAttribute('data-tabbar')
   for (const el of inner.querySelectorAll<HTMLElement>('[style*="view-transition-name"]'))
     el.style.removeProperty('view-transition-name')
-  for (const img of inner.querySelectorAll('img[src^="blob:"]'))
-    img.remove()
+  for (const img of inner.querySelectorAll<HTMLImageElement>('img[src^="blob:"]')) {
+    // Keep the box (no layout shift in the copy), drop the frame that may be revoked.
+    img.style.visibility = 'hidden'
+    img.removeAttribute('src')
+  }
   ghost.appendChild(inner)
   ghost.__scrolled = scrolled
   return ghost
+}
+
+function copyCanvas(from: HTMLCanvasElement, to: HTMLCanvasElement) {
+  if (!from.width || !from.height)
+    return
+  try {
+    to.getContext('2d')?.drawImage(from, 0, 0)
+  }
+  catch {}
 }
 
 declare global {
@@ -137,6 +192,10 @@ function play(animations: Animation[], cleanup: () => void) {
  * a stack transition. Falls back to a plain update without the DOM or WAAPI.
  */
 export function stackTransition(kind: StackKind, update: () => void | Promise<void>) {
+  if (isNavigationLocked()) {
+    queued.push(() => stackTransition(kind, update))
+    return
+  }
   finishStackTransition()
   const stage = stageEl()
   const ghost = stage && typeof stage.animate === 'function' ? snapshot() : null
@@ -196,10 +255,19 @@ export function stackTransition(kind: StackKind, update: () => void | Promise<vo
     ghost.remove()
     throw error
   }
-  if (result instanceof Promise)
-    void result.then(start, () => ghost.remove())
-  else
+  if (result instanceof Promise) {
+    pendingUpdate = true
+    void result.then(() => {
+      start()
+      settlePending()
+    }, () => {
+      ghost.remove()
+      settlePending()
+    })
+  }
+  else {
     start()
+  }
 }
 
 export interface SwipeBack {
@@ -220,10 +288,13 @@ export interface SwipeBack {
  * and dim as a pop. Null when the stage is missing.
  */
 export function beginSwipeBack(): SwipeBack | null {
+  if (isNavigationLocked())
+    return null
   finishStackTransition()
   const stage = stageEl()
   if (!stage || typeof stage.animate !== 'function')
     return null
+  swipeActive = true
   const below = under.at(-1) ?? overlay('nav-ghost')
   mount(below, false)
   const dim = overlay('nav-dim')
@@ -247,6 +318,8 @@ export function beginSwipeBack(): SwipeBack | null {
     below.style.transform = ''
     dim.remove()
     below.remove()
+    swipeActive = false
+    settlePending()
   }
   const settle = (to: number, then: () => void) => {
     const from = frame(p)
@@ -283,7 +356,11 @@ export function beginSwipeBack(): SwipeBack | null {
             under.pop()
           cleanup()
         }
-        if (!navigate(done))
+        // The swipe's own Back may pass the lock.
+        swipeActive = false
+        const went = navigate(done)
+        swipeActive = !finished
+        if (!went)
           done()
         // Never leave the page off screen if the route does not answer.
         setTimeout(done, 800)

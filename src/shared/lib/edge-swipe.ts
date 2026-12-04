@@ -22,6 +22,11 @@ export interface EdgeSwipeOptions {
   onCommit?: () => void
 }
 
+/** A dialog (Radix AlertDialog and the like) is open: the page behind must stay. */
+function modalOpen() {
+  return !!document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')
+}
+
 export function installEdgeSwipeBack({ enabled, onBack, onCommit }: EdgeSwipeOptions): () => void {
   let start: { x: number, y: number } | null = null
   let swipe: ReturnType<typeof beginSwipeBack> = null
@@ -37,7 +42,7 @@ export function installEdgeSwipeBack({ enabled, onBack, onCommit }: EdgeSwipeOpt
     if (swipe || e.touches.length !== 1)
       return
     const t = e.touches[0]
-    if (t.clientX > EDGE || document.documentElement.dataset.sheet || !enabled())
+    if (t.clientX > EDGE || document.documentElement.dataset.sheet || modalOpen() || !enabled())
       return
     start = { x: t.clientX, y: t.clientY }
     samples = [{ x: t.clientX, t: e.timeStamp }]
@@ -56,6 +61,11 @@ export function installEdgeSwipeBack({ enabled, onBack, onCommit }: EdgeSwipeOpt
       }
       if (dx < SLOP)
         return
+      // The browser already scrolls this touch: never slide and scroll at once.
+      if (!e.cancelable) {
+        reset()
+        return
+      }
       swipe = beginSwipeBack()
       if (!swipe) {
         reset()
@@ -94,12 +104,27 @@ export function installEdgeSwipeBack({ enabled, onBack, onCommit }: EdgeSwipeOpt
     }
   }
 
+  // Telegram minimised mid-drag: no touchend comes, so spring back now.
+  const abandon = () => {
+    const current = swipe
+    reset()
+    current?.cancel()
+  }
+  const onHidden = () => {
+    if (document.visibilityState === 'hidden')
+      abandon()
+  }
+
   const opts: AddEventListenerOptions = { capture: true, passive: true }
   document.addEventListener('touchstart', onStart, opts)
   document.addEventListener('touchmove', onMove, { capture: true, passive: false })
   document.addEventListener('touchend', onEnd, opts)
   document.addEventListener('touchcancel', onEnd, opts)
+  document.addEventListener('visibilitychange', onHidden)
+  window.addEventListener('blur', abandon)
   return () => {
+    document.removeEventListener('visibilitychange', onHidden)
+    window.removeEventListener('blur', abandon)
     document.removeEventListener('touchstart', onStart, opts)
     document.removeEventListener('touchmove', onMove, { capture: true })
     document.removeEventListener('touchend', onEnd, opts)

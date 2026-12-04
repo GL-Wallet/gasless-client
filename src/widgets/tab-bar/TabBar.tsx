@@ -7,7 +7,7 @@ import { hapticSelection, useBottomButtonsVisible } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Tabbar } from '@telegram-apps/telegram-ui'
 import { Gift, LayoutGrid, ListOrdered, Wallet } from 'lucide-react'
-import { useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'wouter'
@@ -83,6 +83,15 @@ export function TabBar() {
   const [pending, setPending] = useState<{ tab: string, from: string } | null>(null)
   const routeTab = tabForPath(pathname)
   const activeTab = pending && pending.from === pathname ? pending.tab : routeTab
+  // The queued tab switch (one frame, so the highlight paints first); cancelled on unmount.
+  const queuedSwitch = useRef<{ raf: number, timeout?: number } | null>(null)
+  useEffect(() => () => {
+    const q = queuedSwitch.current
+    if (q) {
+      cancelAnimationFrame(q.raf)
+      window.clearTimeout(q.timeout)
+    }
+  }, [])
   const bottomButtons = useBottomButtonsVisible()
   const visible = !bottomButtons
 
@@ -113,6 +122,9 @@ export function TabBar() {
 
   const onSelect = (path: string) => {
     const el = scroller()
+    // A switch is already on its way: one tap, one navigation.
+    if (queuedSwitch.current)
+      return
     if (path === routeTab) {
       el?.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
       return
@@ -121,8 +133,16 @@ export function TabBar() {
     hapticSelection()
     setPending({ tab: path, from: pathname })
     // Tabs crossfade (150 ms), never slide: the stack push is for pages within a tab.
-    // eslint-disable-next-line react-dom/no-flush-sync
-    requestAnimationFrame(() => setTimeout(() => stackTransition('fade', () => flushSync(() => navigate(path))), 0))
+
+    const q: { raf: number, timeout?: number } = { raf: 0 }
+    q.raf = requestAnimationFrame(() => {
+      q.timeout = window.setTimeout(() => {
+        queuedSwitch.current = null
+        // eslint-disable-next-line react-dom/no-flush-sync
+        stackTransition('fade', () => flushSync(() => navigate(path)))
+      }, 0)
+    })
+    queuedSwitch.current = q
   }
 
   return (
