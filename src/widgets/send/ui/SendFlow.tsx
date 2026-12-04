@@ -11,13 +11,16 @@ import { navigateBack, navigateForward } from '@/shared/lib/motion'
 import { hapticNotify, useMainButton } from '@/shared/lib/telegram'
 import { ResultHero } from '@/shared/ui/result-hero'
 import { Button } from '@telegram-apps/telegram-ui'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearch } from 'wouter'
 import { navigate } from 'wouter/use-browser-location'
 import { SendAmountScreen } from './SendAmountScreen'
 import { SendConfirmSheet } from './SendConfirmSheet'
 import { SendRecipientScreen } from './SendRecipientScreen'
+
+/** How long the confirm button shows its spinner before the passcode screen takes over. */
+const CONFIRM_PRESS_MS = 320
 
 const FIT_VIEWPORT = 'calc(var(--tg-viewport-stable-height, 100svh) - var(--ds-safe-top) - var(--ds-content-safe-top) - var(--ds-safe-bottom) - 36px)'
 
@@ -96,9 +99,38 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
     else
       hapticNotify('error')
   }
+  // Confirm shows the press first (spinner inside the button, Walt ref-24),
+  // then hands over to the passcode screen. Only the hand-over is delayed;
+  // signing itself is unchanged and still guarded by s.sign.
+  const [confirming, setConfirming] = useState(false)
+  const confirmTimer = useRef<ReturnType<typeof setTimeout>>()
+  const latestSend = useRef(s)
+  latestSend.current = s
+  const latestOpen = useRef(confirmOpen)
+  latestOpen.current = confirmOpen
+  useEffect(() => () => clearTimeout(confirmTimer.current), [])
   const closeConfirm = () => {
+    // Closing during the press cancels the hand-over: nothing is signed.
+    clearTimeout(confirmTimer.current)
+    setConfirming(false)
     setConfirmFor(undefined)
     s.closeConfirm()
+  }
+
+  // A closed sheet never keeps a stale spinner.
+  const pressing = confirming && confirmOpen
+  const confirmAndSign = () => {
+    if (pressing || !s.canSign)
+      return
+    setConfirming(true)
+    clearTimeout(confirmTimer.current)
+    confirmTimer.current = setTimeout(() => {
+      // Still on the review sheet (Back also closes it): only then sign.
+      if (!latestOpen.current)
+        return setConfirming(false)
+      void latestSend.current.sign()
+      setConfirming(false)
+    }, CONFIRM_PRESS_MS)
   }
 
   const recipientReady = !s.recipientIssue
@@ -122,7 +154,7 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
   const main = inFlight
     ? null
     : confirmOpen && s.confirmValues
-      ? { text: confirmText, onClick: s.sign, enabled: s.canSign, loading: s.isSigning }
+      ? { text: confirmText, onClick: confirmAndSign, enabled: s.canSign, loading: s.isSigning || pressing }
       : step === 'amount'
         ? null
         : { text: t('send.continue', 'Continue'), onClick: openConfirm, enabled: !s.blocker }
@@ -145,13 +177,12 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
 
   // The reason Continue is off, when no other line on screen says it.
   const quietReason = step === 'to'
-    ? s.recipientIssue === 'empty'
-      ? t('send.reason.recipient', 'Paste, scan or pick who gets it')
-      : s.recipientIssue === 'username'
-        ? t('send.reason.username', 'Tap Use to send to this username')
-        : !s.recipientIssue && s.feeIssue === 'loading'
-            ? t('send.reason.fee', 'Loading the fee…')
-            : undefined
+    // An empty field needs no line: the Paste pill and the Paste / Scan rows say it.
+    ? s.recipientIssue === 'username'
+      ? t('send.reason.username', 'Tap Use to send to this username')
+      : !s.recipientIssue && s.feeIssue === 'loading'
+          ? t('send.reason.fee', 'Loading the fee…')
+          : undefined
     : undefined
 
   return (
@@ -183,7 +214,7 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
         externalSignatures={externalSignatures}
         fallbackButton={isNative
           ? undefined
-          : { text: confirmText, onClick: s.sign, loading: s.isSigning, disabled: !s.canSign }}
+          : { text: confirmText, onClick: confirmAndSign, loading: s.isSigning || pressing, disabled: !s.canSign }}
       />
     </div>
   )
