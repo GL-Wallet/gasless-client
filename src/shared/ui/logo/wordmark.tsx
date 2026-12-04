@@ -1,19 +1,32 @@
 import { cn } from '@/shared/lib/utils'
-import { Title } from '@telegram-apps/telegram-ui'
 
 /**
- * Gasless wordmark for the welcome hero (Walt puts its wordmark, 20 pt tall,
- * over the title): a bolt mark and the name in TGUI Title 3, in the current
- * text colour at 85%.
+ * Gasless lockup: the bolt mark and the name in one SVG (Walt keeps its
+ * wordmark as one 20 pt tall piece, 6-8 pt over the title). Drawn in the
+ * current text colour. `size` is the height in px.
  */
-export function Wordmark({ className }: { className?: string }) {
+export function Wordmark({ size = 24, title, className }: { size?: number, title?: string, className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-1.5 opacity-85', className)}>
-      <svg viewBox="0 0 20 20" aria-hidden className="size-5 shrink-0">
-        <circle cx="10" cy="10" r="10" fill="currentColor" opacity="0.28" />
-        <path d="M11.2 3.5 5.6 11h3.6l-.9 5.5 5.9-7.8H10.5l.7-5.2Z" fill="currentColor" />
-      </svg>
-      <Title level="3" weight="1" Component="span" className="tracking-[-0.01em]">Gasless</Title>
-    </span>
+    <svg
+      viewBox="0 0 112 28"
+      role={title ? 'img' : undefined}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+      className={cn('block shrink-0', className)}
+      style={{ height: size, width: (size * 112) / 28 }}
+    >
+      <circle cx="14" cy="14" r="14" fill="currentColor" opacity="0.24" />
+      <path d="M15.7 4.9 7.8 15.4h5l-1.2 7.7 8.2-10.9h-5.1l1-7.3Z" fill="currentColor" />
+      <text
+        x="34"
+        y="21"
+        fill="currentColor"
+        textLength="76"
+        lengthAdjust="spacingAndGlyphs"
+        style={{ font: '700 21px/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, "Helvetica Neue", sans-serif', letterSpacing: '-0.02em' }}
+      >
+        Gasless
+      </text>
+    </svg>
   )
 }
