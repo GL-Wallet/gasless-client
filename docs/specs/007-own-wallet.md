@@ -1,5 +1,9 @@
 # 007: Use Gasless with your own wallet (TronLink, WalletConnect, DApp browsers)
 Status: prototype on branch `proto/own-wallet` (based on `feat/tgui`). Not pushed.
+Update (015): merged into `ui/own-wallet` (b47275f). The UI in §6 is replaced by spec
+015 (TGUI connect sheet, wallet switcher, signing sheet). The signer, the tamper
+checks (§3–5), storage (§7) and the plain web (§8) are unchanged. See "Changes after
+the merge" at the end.
 Repos: gaslesswallet (client). The backend changes are listed below and are NOT done.
 Decision (owner): ignore Telegram's TON-only wallet rule (Mini App policy §7). External
 TRON wallets work inside the Mini App and in a plain web build, from one codebase.
@@ -323,3 +327,30 @@ For every wallet, also check:
 - The direct USDT send for the in-app wallet now rounds the amount instead of
   flooring it (a 1-sun difference at most).
 - `tronweb` is pinned to 6.0.3 (exact). The adapters bring 6.2.2 as types only.
+
+## Changes after the merge (spec 015)
+- **UI.** §6 now lives in spec 015:
+  - the connect sheet and page (`ConnectMethods`);
+  - the switcher with rename, reorder and remove + Undo;
+  - `SigningSheet` instead of the confirm drawer for a connected wallet.
+- **Locale strings.** These keys moved to `docs/specs/i18n/ui-own-wallet.json`
+  (en/ru/uk):
+  - all `ownWallet.*` keys.
+  The coordinator merges them into `public/locales`. Unused prototype keys were dropped:
+  `badge.connected`, `connect.never`, `sign.title_*`, `prompt.title` and others.
+- **Active wallet after remove.** `removeWallet` used to move the active index down by
+  one, even when the removed wallet was below the active one. It now keeps the same
+  wallet active. When the active wallet itself is removed, its neighbour is selected.
+- **Guards.**
+  - `removeWallet` ignores an index outside the list.
+  - `restoreWallet` (Undo) never adds a kind + address that is already in the list.
+  - `moveWallet` keeps the active wallet by identity.
+- **Order** is saved as `order` in `wallet-storage-connected`. The legacy key format
+  is unchanged.
+- **Undo caveat.** Undoing the removal of a connected wallet restores the list entry,
+  not the session: removing it already called `disconnectWallet`. The next send shows
+  the reconnect flow. For WalletConnect, that means a new pairing.
+- **Send with a connected wallet.**
+  - Cancel on the prompt keeps the user on the form, with a toast.
+  - Other `WALLET_*` errors show in the sheet with Try again.
+  - The relay call and the outcome handling are unchanged.

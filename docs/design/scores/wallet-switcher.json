@@ -1,0 +1,903 @@
+{
+  "screen": "wallet-switcher",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "two independent Opus judges; the lower total counts",
+  "rounds": [
+    {
+      "round": 1,
+      "shots": "/private/tmp/claude-501/s/527726672971/scratchpad/ui-own-wallet/r1",
+      "variants": {
+        "android-dark-360": {
+          "total": 49,
+          "judge_a": 55,
+          "judge_b": 49,
+          "scores": {
+            "clarity": 11,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 5,
+            "states": 7,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "switcher: source chips clipped ('Ga', 'Trust V', 'Tronl'); names/addresses truncated 'TronLink 5...', 'Trust s...', 'TQx7...8cB;'",
+              "points": -10
+            },
+            {
+              "reason": "switcher-edit: remove (minus) buttons ~22 pt and drag handles ~16 pt, under 40 pt",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "switcher: the wallet-type chip next to the address is clipped in every variant ('Gasless' -> 'Ga', 'Trust Wallet' -> 'Trust V', 'TronLink' -> 'Tronl'); move the source label to the avatar badge or a second line and give amounts a fixed right column (reserve the checkmark slot on every row so $1,284.50 / $250.00 / $18,420.75 align).",
+            "home-connected: the same TronLink 5pqH wallet shows $250.00 in the switcher but $0 on Home, and Home shows 'Finish setting up / Receive your first USDT' for an external wallet; fix the data mismatch and hide the in-app onboarding card for connected wallets. The 'Connected · TronLink' chip text is 3.2:1 in light (#2585CC on #DBE9F8): darken it.",
+            "switcher-edit: the red remove buttons are ~22 pt circles with no visible padding and the drag handles are ~16 pt; give both a 44x44 hit area, and on switcher-remove give the confirm sheet the wallet avatar/name row so the user sees exactly what is being disconnected (Android also wraps 'Disconnect / TronLink 5pqH?' into a narrow column)."
+          ]
+        },
+        "android-dark-390": {
+          "total": 52,
+          "judge_a": 58,
+          "judge_b": 52,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 9,
+            "spacing": 6,
+            "states": 7,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "switcher: source chips clipped ('Ga', 'Trust V', 'Tronl')",
+              "points": -10
+            },
+            {
+              "reason": "switcher-edit: remove (minus) buttons ~22 pt and drag handles ~16 pt, under 40 pt",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "switcher: the wallet-type chip next to the address is clipped in every variant ('Gasless' -> 'Ga', 'Trust Wallet' -> 'Trust V', 'TronLink' -> 'Tronl'); move the source label to the avatar badge or a second line and give amounts a fixed right column (reserve the checkmark slot on every row so $1,284.50 / $250.00 / $18,420.75 align).",
+            "home-connected: the same TronLink 5pqH wallet shows $250.00 in the switcher but $0 on Home, and Home shows 'Finish setting up / Receive your first USDT' for an external wallet; fix the data mismatch and hide the in-app onboarding card for connected wallets. The 'Connected · TronLink' chip text is 3.2:1 in light (#2585CC on #DBE9F8): darken it.",
+            "switcher-edit: the red remove buttons are ~22 pt circles with no visible padding and the drag handles are ~16 pt; give both a 44x44 hit area, and on switcher-remove give the confirm sheet the wallet avatar/name row so the user sees exactly what is being disconnected (Android also wraps 'Disconnect / TronLink 5pqH?' into a narrow column)."
+          ]
+        },
+        "android-light-360": {
+          "total": 39,
+          "judge_a": 44,
+          "judge_b": 39,
+          "scores": {
+            "clarity": 11,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 5,
+            "states": 7,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "switcher: source chips clipped ('Ga', 'Trust V', 'Tronl'); names/addresses truncated 'TronLink 5...', 'Trust s...', 'TQx7...8cB;'",
+              "points": -10
+            },
+            {
+              "reason": "switcher-edit: remove (minus) buttons ~22 pt and drag handles ~16 pt, under 40 pt",
+              "points": -10
+            },
+            {
+              "reason": "'Connected · TronLink' chip 3.2:1 (light) and accent-blue 'Edit'/'Done' text #2EA6FF on #F2F2F7 = 2.35:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "switcher: the wallet-type chip next to the address is clipped in every variant ('Gasless' -> 'Ga', 'Trust Wallet' -> 'Trust V', 'TronLink' -> 'Tronl'); move the source label to the avatar badge or a second line and give amounts a fixed right column (reserve the checkmark slot on every row so $1,284.50 / $250.00 / $18,420.75 align).",
+            "home-connected: the same TronLink 5pqH wallet shows $250.00 in the switcher but $0 on Home, and Home shows 'Finish setting up / Receive your first USDT' for an external wallet; fix the data mismatch and hide the in-app onboarding card for connected wallets. The 'Connected · TronLink' chip text is 3.2:1 in light (#2585CC on #DBE9F8): darken it.",
+            "switcher-edit: the red remove buttons are ~22 pt circles with no visible padding and the drag handles are ~16 pt; give both a 44x44 hit area, and on switcher-remove give the confirm sheet the wallet avatar/name row so the user sees exactly what is being disconnected (Android also wraps 'Disconnect / TronLink 5pqH?' into a narrow column)."
+          ]
+        },
+        "android-light-390": {
+          "total": 42,
+          "judge_a": 47,
+          "judge_b": 42,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 9,
+            "spacing": 6,
+            "states": 7,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "switcher: source chips clipped ('Ga', 'Trust V', 'Tronl')",
+              "points": -10
+            },
+            {
+              "reason": "switcher-edit: remove (minus) buttons ~22 pt and drag handles ~16 pt, under 40 pt",
+              "points": -10
+            },
+            {
+              "reason": "'Connected · TronLink' chip 3.2:1 (light) and accent-blue 'Edit'/'Done' text #2EA6FF on #F2F2F7 = 2.35:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "switcher: the wallet-type chip next to the address is clipped in every variant ('Gasless' -> 'Ga', 'Trust Wallet' -> 'Trust V', 'TronLink' -> 'Tronl'); move the source label to the avatar badge or a second line and give amounts a fixed right column (reserve the checkmark slot on every row so $1,284.50 / $250.00 / $18,420.75 align).",
+            "home-connected: the same TronLink 5pqH wallet shows $250.00 in the switcher but $0 on Home, and Home shows 'Finish setting up / Receive your first USDT' for an external wallet; fix the data mismatch and hide the in-app onboarding card for connected wallets. The 'Connected · TronLink' chip text is 3.2:1 in light (#2585CC on #DBE9F8): darken it.",
+            "switcher-edit: the red remove buttons are ~22 pt circles with no visible padding and the drag handles are ~16 pt; give both a 44x44 hit area, and on switcher-remove give the confirm sheet the wallet avatar/name row so the user sees exactly what is being disconnected (Android also wraps 'Disconnect / TronLink 5pqH?' into a narrow column)."
+          ]
+        },
+        "ios-dark-360": {
+          "total": 51,
+          "judge_a": 57,
+          "judge_b": 51,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 6,
+            "states": 7,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "switcher: source chips clipped ('Ga', 'Trust V', 'Tronl')",
+              "points": -10
+            },
+            {
+              "reason": "switcher-edit: remove (minus) buttons ~22 pt and drag handles ~16 pt, under 40 pt",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "switcher: the wallet-type chip next to the address is clipped in every variant ('Gasless' -> 'Ga', 'Trust Wallet' -> 'Trust V', 'TronLink' -> 'Tronl'); move the source label to the avatar badge or a second line and give amounts a fixed right column (reserve the checkmark slot on every row so $1,284.50 / $250.00 / $18,420.75 align).",
+            "home-connected: the same TronLink 5pqH wallet shows $250.00 in the switcher but $0 on Home, and Home shows 'Finish setting up / Receive your first USDT' for an external wallet; fix the data mismatch and hide the in-app onboarding card for connected wallets. The 'Connected · TronLink' chip text is 3.2:1 in light (#2585CC on #DBE9F8): darken it.",
+            "switcher-edit: the red remove buttons are ~22 pt circles with no visible padding and the drag handles are ~16 pt; give both a 44x44 hit area, and on switcher-remove give the confirm sheet the wallet avatar/name row so the user sees exactly what is being disconnected (Android also wraps 'Disconnect / TronLink 5pqH?' into a narrow column)."
+          ]
+        },
+        "ios-dark-390": {
+          "total": 53,
+          "judge_a": 59,
+          "judge_b": 53,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 9,
+            "spacing": 7,
+            "states": 7,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "switcher: source chips clipped ('Ga', 'Trust V', 'Tronl')",
+              "points": -10
+            },
+            {
+              "reason": "switcher-edit: remove (minus) buttons ~22 pt and drag handles ~16 pt, under 40 pt",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "switcher: the wallet-type chip next to the address is clipped in every variant ('Gasless' -> 'Ga', 'Trust Wallet' -> 'Trust V', 'TronLink' -> 'Tronl'); move the source label to the avatar badge or a second line and give amounts a fixed right column (reserve the checkmark slot on every row so $1,284.50 / $250.00 / $18,420.75 align).",
+            "home-connected: the same TronLink 5pqH wallet shows $250.00 in the switcher but $0 on Home, and Home shows 'Finish setting up / Receive your first USDT' for an external wallet; fix the data mismatch and hide the in-app onboarding card for connected wallets. The 'Connected · TronLink' chip text is 3.2:1 in light (#2585CC on #DBE9F8): darken it.",
+            "switcher-edit: the red remove buttons are ~22 pt circles with no visible padding and the drag handles are ~16 pt; give both a 44x44 hit area, and on switcher-remove give the confirm sheet the wallet avatar/name row so the user sees exactly what is being disconnected (Android also wraps 'Disconnect / TronLink 5pqH?' into a narrow column)."
+          ]
+        },
+        "ios-light-360": {
+          "total": 41,
+          "judge_a": 46,
+          "judge_b": 41,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 6,
+            "states": 7,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "switcher: source chips clipped ('Ga', 'Trust V', 'Tronl')",
+              "points": -10
+            },
+            {
+              "reason": "switcher-edit: remove (minus) buttons ~22 pt and drag handles ~16 pt, under 40 pt",
+              "points": -10
+            },
+            {
+              "reason": "'Connected · TronLink' chip 3.2:1 (light) and accent-blue 'Edit'/'Done' text #2EA6FF on #F2F2F7 = 2.35:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "switcher: the wallet-type chip next to the address is clipped in every variant ('Gasless' -> 'Ga', 'Trust Wallet' -> 'Trust V', 'TronLink' -> 'Tronl'); move the source label to the avatar badge or a second line and give amounts a fixed right column (reserve the checkmark slot on every row so $1,284.50 / $250.00 / $18,420.75 align).",
+            "home-connected: the same TronLink 5pqH wallet shows $250.00 in the switcher but $0 on Home, and Home shows 'Finish setting up / Receive your first USDT' for an external wallet; fix the data mismatch and hide the in-app onboarding card for connected wallets. The 'Connected · TronLink' chip text is 3.2:1 in light (#2585CC on #DBE9F8): darken it.",
+            "switcher-edit: the red remove buttons are ~22 pt circles with no visible padding and the drag handles are ~16 pt; give both a 44x44 hit area, and on switcher-remove give the confirm sheet the wallet avatar/name row so the user sees exactly what is being disconnected (Android also wraps 'Disconnect / TronLink 5pqH?' into a narrow column)."
+          ]
+        },
+        "ios-light-390": {
+          "total": 43,
+          "judge_a": 48,
+          "judge_b": 43,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 9,
+            "spacing": 7,
+            "states": 7,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "switcher: source chips clipped ('Ga', 'Trust V', 'Tronl')",
+              "points": -10
+            },
+            {
+              "reason": "switcher-edit: remove (minus) buttons ~22 pt and drag handles ~16 pt, under 40 pt",
+              "points": -10
+            },
+            {
+              "reason": "'Connected · TronLink' chip 3.2:1 (light) and accent-blue 'Edit'/'Done' text #2EA6FF on #F2F2F7 = 2.35:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "switcher: the wallet-type chip next to the address is clipped in every variant ('Gasless' -> 'Ga', 'Trust Wallet' -> 'Trust V', 'TronLink' -> 'Tronl'); move the source label to the avatar badge or a second line and give amounts a fixed right column (reserve the checkmark slot on every row so $1,284.50 / $250.00 / $18,420.75 align).",
+            "home-connected: the same TronLink 5pqH wallet shows $250.00 in the switcher but $0 on Home, and Home shows 'Finish setting up / Receive your first USDT' for an external wallet; fix the data mismatch and hide the in-app onboarding card for connected wallets. The 'Connected · TronLink' chip text is 3.2:1 in light (#2585CC on #DBE9F8): darken it.",
+            "switcher-edit: the red remove buttons are ~22 pt circles with no visible padding and the drag handles are ~16 pt; give both a 44x44 hit area, and on switcher-remove give the confirm sheet the wallet avatar/name row so the user sees exactly what is being disconnected (Android also wraps 'Disconnect / TronLink 5pqH?' into a narrow column)."
+          ]
+        }
+      }
+    },
+    {
+      "round": 2,
+      "shots": "ui-own-wallet/r2",
+      "variants": {
+        "android-dark-360": {
+          "total": 74,
+          "judge_a": 74,
+          "judge_b": 80,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Clipped text: on home-connected the empty state 'No transactions yet' is hidden behind the floating tab bar and the cut-off word 'here.' shows below it",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "home-connected (light, iOS and Android): the Send/Receive/Exchange labels are accent #2585cc on #f2f2f7 = 3.55:1, and on Android light the 'Recent activity' Section header is #2ea6ff on white = 2.62:1; use the TGUI text colour for action labels (Walt uses neutral labels) and a darker link token for headers. iOS light Section header 'Add a wallet' is 4.17:1, so fix that token too.",
+            "home-connected (360): the empty-state title 'No transactions yet' sits under the floating tab bar and the word 'here.' peeks out below it; add bottom padding equal to tab bar height + safe area so the empty state is fully visible above the bar, or shrink the empty state on short screens.",
+            "switcher list rows: the three-line layout (provider caption, name, address) squeezes the name so 'Trust savings' wraps onto 2 lines at 360, and the balance floats mid-row; use Cell with title=name, subtitle='TronLink · TJr9…9KqZ', after=balance right-aligned, and the check as a separate after-slot. Also make the link badge on the avatar bigger (about 16px with a 2px ring), and drop the redundant 'Connected · TronLink' chip on Home or merge it into the trigger subtitle."
+          ]
+        },
+        "android-dark-390": {
+          "total": 82,
+          "judge_a": 85,
+          "judge_b": 82,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 9,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher (360): 'Trust savings' wraps to two lines and 'Import with recovery phrase' wraps because the balance column reserves fixed width; let the title column take the free space (ellipsis on name, balance in Cell 'after'), and move the provider label ('TronLink', 'Trust Wallet') from the eyebrow above the name into the subtitle with the address ('TronLink · TNa4…HgJt') so rows are standard 2-line TGUI Cells.",
+            "switcher-remove: the confirm is a second bottom sheet stacked over the edit sheet (two grabbers, the parent sheet peeks above, no icon/close); use the native Telegram popup (showConfirm/showPopup with a destructive button) or a TGUI Modal with a wallet avatar header, and change 'Nothing moves.' to 'Your funds stay in TronLink. You can connect it again later.'",
+            "switcher-edit: the always-visible grey filled rename fields make every row look like a form; show the name as text with a pencil/tap affordance and only become an Input on tap, and shorten the 3-sentence footer to one line ('Drag to reorder. Tap a name to rename.') with the recovery-phrase warning moved into the remove confirm for in-app wallets."
+          ]
+        },
+        "android-light-360": {
+          "total": 63,
+          "judge_a": 63,
+          "judge_b": 80,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 6,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: Home action labels (Send/Receive/Exchange) #2585cc on #f2f2f7 = 3.55:1; 'Recent activity' header #2ea6ff on white = 2.62:1",
+              "points": -10
+            },
+            {
+              "reason": "Clipped text: on home-connected the empty state 'No transactions yet' is hidden behind the floating tab bar and the cut-off word 'here.' shows below it",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "home-connected (light, iOS and Android): the Send/Receive/Exchange labels are accent #2585cc on #f2f2f7 = 3.55:1, and on Android light the 'Recent activity' Section header is #2ea6ff on white = 2.62:1; use the TGUI text colour for action labels (Walt uses neutral labels) and a darker link token for headers. iOS light Section header 'Add a wallet' is 4.17:1, so fix that token too.",
+            "home-connected (360): the empty-state title 'No transactions yet' sits under the floating tab bar and the word 'here.' peeks out below it; add bottom padding equal to tab bar height + safe area so the empty state is fully visible above the bar, or shrink the empty state on short screens.",
+            "switcher list rows: the three-line layout (provider caption, name, address) squeezes the name so 'Trust savings' wraps onto 2 lines at 360, and the balance floats mid-row; use Cell with title=name, subtitle='TronLink · TJr9…9KqZ', after=balance right-aligned, and the check as a separate after-slot. Also make the link badge on the avatar bigger (about 16px with a 2px ring), and drop the redundant 'Connected · TronLink' chip on Home or merge it into the trigger subtitle."
+          ]
+        },
+        "android-light-390": {
+          "total": 74,
+          "judge_a": 74,
+          "judge_b": 82,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 6,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: Home action labels (Send/Receive/Exchange) #2585cc on #f2f2f7 = 3.55:1; 'Recent activity' header #2ea6ff on white = 2.62:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "home-connected (light, iOS and Android): the Send/Receive/Exchange labels are accent #2585cc on #f2f2f7 = 3.55:1, and on Android light the 'Recent activity' Section header is #2ea6ff on white = 2.62:1; use the TGUI text colour for action labels (Walt uses neutral labels) and a darker link token for headers. iOS light Section header 'Add a wallet' is 4.17:1, so fix that token too.",
+            "home-connected (360): the empty-state title 'No transactions yet' sits under the floating tab bar and the word 'here.' peeks out below it; add bottom padding equal to tab bar height + safe area so the empty state is fully visible above the bar, or shrink the empty state on short screens.",
+            "switcher list rows: the three-line layout (provider caption, name, address) squeezes the name so 'Trust savings' wraps onto 2 lines at 360, and the balance floats mid-row; use Cell with title=name, subtitle='TronLink · TJr9…9KqZ', after=balance right-aligned, and the check as a separate after-slot. Also make the link badge on the avatar bigger (about 16px with a 2px ring), and drop the redundant 'Connected · TronLink' chip on Home or merge it into the trigger subtitle."
+          ]
+        },
+        "ios-dark-360": {
+          "total": 74,
+          "judge_a": 74,
+          "judge_b": 80,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Clipped text: on home-connected the empty state 'No transactions yet' is hidden behind the floating tab bar and the cut-off word 'here.' shows below it",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "home-connected (light, iOS and Android): the Send/Receive/Exchange labels are accent #2585cc on #f2f2f7 = 3.55:1, and on Android light the 'Recent activity' Section header is #2ea6ff on white = 2.62:1; use the TGUI text colour for action labels (Walt uses neutral labels) and a darker link token for headers. iOS light Section header 'Add a wallet' is 4.17:1, so fix that token too.",
+            "home-connected (360): the empty-state title 'No transactions yet' sits under the floating tab bar and the word 'here.' peeks out below it; add bottom padding equal to tab bar height + safe area so the empty state is fully visible above the bar, or shrink the empty state on short screens.",
+            "switcher list rows: the three-line layout (provider caption, name, address) squeezes the name so 'Trust savings' wraps onto 2 lines at 360, and the balance floats mid-row; use Cell with title=name, subtitle='TronLink · TJr9…9KqZ', after=balance right-aligned, and the check as a separate after-slot. Also make the link badge on the avatar bigger (about 16px with a 2px ring), and drop the redundant 'Connected · TronLink' chip on Home or merge it into the trigger subtitle."
+          ]
+        },
+        "ios-dark-390": {
+          "total": 82,
+          "judge_a": 85,
+          "judge_b": 82,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 9,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher (360): 'Trust savings' wraps to two lines and 'Import with recovery phrase' wraps because the balance column reserves fixed width; let the title column take the free space (ellipsis on name, balance in Cell 'after'), and move the provider label ('TronLink', 'Trust Wallet') from the eyebrow above the name into the subtitle with the address ('TronLink · TNa4…HgJt') so rows are standard 2-line TGUI Cells.",
+            "switcher-remove: the confirm is a second bottom sheet stacked over the edit sheet (two grabbers, the parent sheet peeks above, no icon/close); use the native Telegram popup (showConfirm/showPopup with a destructive button) or a TGUI Modal with a wallet avatar header, and change 'Nothing moves.' to 'Your funds stay in TronLink. You can connect it again later.'",
+            "switcher-edit: the always-visible grey filled rename fields make every row look like a form; show the name as text with a pencil/tap affordance and only become an Input on tap, and shorten the 3-sentence footer to one line ('Drag to reorder. Tap a name to rename.') with the recovery-phrase warning moved into the remove confirm for in-app wallets."
+          ]
+        },
+        "ios-light-360": {
+          "total": 63,
+          "judge_a": 63,
+          "judge_b": 80,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 6,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: Home action labels (Send/Receive/Exchange) #2585cc on #f2f2f7 = 3.55:1; iOS Section header 'Add a wallet' #707579 on #f2f2f7 = 4.17:1",
+              "points": -10
+            },
+            {
+              "reason": "Clipped text: on home-connected the empty state 'No transactions yet' is hidden behind the floating tab bar and the cut-off word 'here.' shows below it",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "home-connected (light, iOS and Android): the Send/Receive/Exchange labels are accent #2585cc on #f2f2f7 = 3.55:1, and on Android light the 'Recent activity' Section header is #2ea6ff on white = 2.62:1; use the TGUI text colour for action labels (Walt uses neutral labels) and a darker link token for headers. iOS light Section header 'Add a wallet' is 4.17:1, so fix that token too.",
+            "home-connected (360): the empty-state title 'No transactions yet' sits under the floating tab bar and the word 'here.' peeks out below it; add bottom padding equal to tab bar height + safe area so the empty state is fully visible above the bar, or shrink the empty state on short screens.",
+            "switcher list rows: the three-line layout (provider caption, name, address) squeezes the name so 'Trust savings' wraps onto 2 lines at 360, and the balance floats mid-row; use Cell with title=name, subtitle='TronLink · TJr9…9KqZ', after=balance right-aligned, and the check as a separate after-slot. Also make the link badge on the avatar bigger (about 16px with a 2px ring), and drop the redundant 'Connected · TronLink' chip on Home or merge it into the trigger subtitle."
+          ]
+        },
+        "ios-light-390": {
+          "total": 74,
+          "judge_a": 74,
+          "judge_b": 82,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 6,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: Home action labels (Send/Receive/Exchange) #2585cc on #f2f2f7 = 3.55:1; iOS Section header 'Add a wallet' #707579 on #f2f2f7 = 4.17:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "home-connected (light, iOS and Android): the Send/Receive/Exchange labels are accent #2585cc on #f2f2f7 = 3.55:1, and on Android light the 'Recent activity' Section header is #2ea6ff on white = 2.62:1; use the TGUI text colour for action labels (Walt uses neutral labels) and a darker link token for headers. iOS light Section header 'Add a wallet' is 4.17:1, so fix that token too.",
+            "home-connected (360): the empty-state title 'No transactions yet' sits under the floating tab bar and the word 'here.' peeks out below it; add bottom padding equal to tab bar height + safe area so the empty state is fully visible above the bar, or shrink the empty state on short screens.",
+            "switcher list rows: the three-line layout (provider caption, name, address) squeezes the name so 'Trust savings' wraps onto 2 lines at 360, and the balance floats mid-row; use Cell with title=name, subtitle='TronLink · TJr9…9KqZ', after=balance right-aligned, and the check as a separate after-slot. Also make the link badge on the avatar bigger (about 16px with a 2px ring), and drop the redundant 'Connected · TronLink' chip on Home or merge it into the trigger subtitle."
+          ]
+        }
+      }
+    },
+    {
+      "round": 3,
+      "shots": "ui-own-wallet/r3",
+      "variants": {
+        "android-dark-360": {
+          "total": 83,
+          "judge_a": 83,
+          "judge_b": 83,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 6,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher: balances in non-active rows end about 30 px left of the active row's amount because only the active row has the checkmark slot. Reserve the checkmark width on every row (or move the check into 'before' on the avatar) so all amounts share one right edge. At 360 px the subtitle 'Gasless · …8cBz' wraps to 2-3 lines; drop the wallet-type word or let the amount column shrink.",
+            "home-connected: the link glyph on the avatar overlaps the 'T' letter in the trigger, and the badge 'Connected · TronLink' repeats both the link icon and the name already shown in the trigger ('TronLink 5pqH'). Move the avatar badge to the bottom-right edge, outside the letter, and shorten the pill to 'Connected' (or show it only when the wallet name does not include the app name).",
+            "switcher-remove: copy 'Nothing moves.' is odd and the sheet title sits tight under the handle. Use 'Your funds stay in TronLink. You can connect it again later.' and add 8-12 px above the title. switcher-edit: the rename field's grey fill is cut off before the drag handle; extend it, or use a TGUI Input with a clear button."
+          ]
+        },
+        "android-dark-390": {
+          "total": 85,
+          "judge_a": 85,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher: balances in non-active rows end about 30 px left of the active row's amount because only the active row has the checkmark slot. Reserve the checkmark width on every row (or move the check into 'before' on the avatar) so all amounts share one right edge. At 360 px the subtitle 'Gasless · …8cBz' wraps to 2-3 lines; drop the wallet-type word or let the amount column shrink.",
+            "home-connected: the link glyph on the avatar overlaps the 'T' letter in the trigger, and the badge 'Connected · TronLink' repeats both the link icon and the name already shown in the trigger ('TronLink 5pqH'). Move the avatar badge to the bottom-right edge, outside the letter, and shorten the pill to 'Connected' (or show it only when the wallet name does not include the app name).",
+            "switcher-remove: copy 'Nothing moves.' is odd and the sheet title sits tight under the handle. Use 'Your funds stay in TronLink. You can connect it again later.' and add 8-12 px above the title. switcher-edit: the rename field's grey fill is cut off before the drag handle; extend it, or use a TGUI Input with a clear button."
+          ]
+        },
+        "android-light-360": {
+          "total": 83,
+          "judge_a": 83,
+          "judge_b": 83,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 6,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher: balances in non-active rows end about 30 px left of the active row's amount because only the active row has the checkmark slot. Reserve the checkmark width on every row (or move the check into 'before' on the avatar) so all amounts share one right edge. At 360 px the subtitle 'Gasless · …8cBz' wraps to 2-3 lines; drop the wallet-type word or let the amount column shrink.",
+            "home-connected: the link glyph on the avatar overlaps the 'T' letter in the trigger, and the badge 'Connected · TronLink' repeats both the link icon and the name already shown in the trigger ('TronLink 5pqH'). Move the avatar badge to the bottom-right edge, outside the letter, and shorten the pill to 'Connected' (or show it only when the wallet name does not include the app name).",
+            "switcher-remove: copy 'Nothing moves.' is odd and the sheet title sits tight under the handle. Use 'Your funds stay in TronLink. You can connect it again later.' and add 8-12 px above the title. switcher-edit: the rename field's grey fill is cut off before the drag handle; extend it, or use a TGUI Input with a clear button."
+          ]
+        },
+        "android-light-390": {
+          "total": 85,
+          "judge_a": 85,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher: balances in non-active rows end about 30 px left of the active row's amount because only the active row has the checkmark slot. Reserve the checkmark width on every row (or move the check into 'before' on the avatar) so all amounts share one right edge. At 360 px the subtitle 'Gasless · …8cBz' wraps to 2-3 lines; drop the wallet-type word or let the amount column shrink.",
+            "home-connected: the link glyph on the avatar overlaps the 'T' letter in the trigger, and the badge 'Connected · TronLink' repeats both the link icon and the name already shown in the trigger ('TronLink 5pqH'). Move the avatar badge to the bottom-right edge, outside the letter, and shorten the pill to 'Connected' (or show it only when the wallet name does not include the app name).",
+            "switcher-remove: copy 'Nothing moves.' is odd and the sheet title sits tight under the handle. Use 'Your funds stay in TronLink. You can connect it again later.' and add 8-12 px above the title. switcher-edit: the rename field's grey fill is cut off before the drag handle; extend it, or use a TGUI Input with a clear button."
+          ]
+        },
+        "ios-dark-360": {
+          "total": 83,
+          "judge_a": 84,
+          "judge_b": 83,
+          "scores": {
+            "clarity": 14,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 9,
+            "spacing": 6,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher: right-align the balance column: reserve the checkmark slot on every row (or move the check to the avatar) so $1,284.50, $250.00 and $18.4K end on the same edge; and format all balances the same way ($18,400.00 or all compact).",
+            "switcher at 360: keep 'Gasless · …8cBz' / 'TronLink · …HgJt' on one line (drop the provider word or use a nowrap address chip); today the separator dangles at the end of line 1 and the address wraps alone on line 2.",
+            "switcher-remove: give the nested confirm sheet ~12 px more top padding under the grabber (title sits almost on it) and a close affordance, or use Telegram's native showConfirm popup per TGUI-FIRST rule 4 for this destructive confirmation."
+          ]
+        },
+        "ios-dark-390": {
+          "total": 85,
+          "judge_a": 85,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher: balances in non-active rows end about 30 px left of the active row's amount because only the active row has the checkmark slot. Reserve the checkmark width on every row (or move the check into 'before' on the avatar) so all amounts share one right edge. At 360 px the subtitle 'Gasless · …8cBz' wraps to 2-3 lines; drop the wallet-type word or let the amount column shrink.",
+            "home-connected: the link glyph on the avatar overlaps the 'T' letter in the trigger, and the badge 'Connected · TronLink' repeats both the link icon and the name already shown in the trigger ('TronLink 5pqH'). Move the avatar badge to the bottom-right edge, outside the letter, and shorten the pill to 'Connected' (or show it only when the wallet name does not include the app name).",
+            "switcher-remove: copy 'Nothing moves.' is odd and the sheet title sits tight under the handle. Use 'Your funds stay in TronLink. You can connect it again later.' and add 8-12 px above the title. switcher-edit: the rename field's grey fill is cut off before the drag handle; extend it, or use a TGUI Input with a clear button."
+          ]
+        },
+        "ios-light-360": {
+          "total": 83,
+          "judge_a": 84,
+          "judge_b": 83,
+          "scores": {
+            "clarity": 14,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 9,
+            "spacing": 6,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher: right-align the balance column: reserve the checkmark slot on every row (or move the check to the avatar) so $1,284.50, $250.00 and $18.4K end on the same edge; and format all balances the same way ($18,400.00 or all compact).",
+            "switcher at 360: keep 'Gasless · …8cBz' / 'TronLink · …HgJt' on one line (drop the provider word or use a nowrap address chip); today the separator dangles at the end of line 1 and the address wraps alone on line 2.",
+            "switcher-remove: give the nested confirm sheet ~12 px more top padding under the grabber (title sits almost on it) and a close affordance, or use Telegram's native showConfirm popup per TGUI-FIRST rule 4 for this destructive confirmation."
+          ]
+        },
+        "ios-light-390": {
+          "total": 85,
+          "judge_a": 85,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher: balances in non-active rows end about 30 px left of the active row's amount because only the active row has the checkmark slot. Reserve the checkmark width on every row (or move the check into 'before' on the avatar) so all amounts share one right edge. At 360 px the subtitle 'Gasless · …8cBz' wraps to 2-3 lines; drop the wallet-type word or let the amount column shrink.",
+            "home-connected: the link glyph on the avatar overlaps the 'T' letter in the trigger, and the badge 'Connected · TronLink' repeats both the link icon and the name already shown in the trigger ('TronLink 5pqH'). Move the avatar badge to the bottom-right edge, outside the letter, and shorten the pill to 'Connected' (or show it only when the wallet name does not include the app name).",
+            "switcher-remove: copy 'Nothing moves.' is odd and the sheet title sits tight under the handle. Use 'Your funds stay in TronLink. You can connect it again later.' and add 8-12 px above the title. switcher-edit: the rename field's grey fill is cut off before the drag handle; extend it, or use a TGUI Input with a clear button."
+          ]
+        }
+      }
+    },
+    {
+      "round": 4,
+      "shots": "ui-own-wallet/r4",
+      "variants": {
+        "android-dark-360": {
+          "total": 82,
+          "judge_a": 82,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 9,
+            "spacing": 6,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher (android-360 most visible): 'Trust savings' wraps to two lines because the balance column plus the empty checkmark slot is reserved on every row; let the name ellipsize on one line (or move the checkmark into the avatar/'after' slot only on the selected row) and right-align all balances to the same edge as the selected row's check.",
+            "switcher-edit: remove the duplicated close affordance (Done and X side by side) - in edit mode keep only Done; and make the row dividers TGUI hairlines that start at the text column and stop before the drag handle (now they are heavy 2px lines that run under the handles). Move the long footnote about in-app wallets and recovery phrases into the remove confirm for in-app wallets, where it matters, and keep the edit footer to 'Drag to reorder, tap a name to rename.'",
+            "home-connected: the trigger already shows 'TronLink 5pqH' with a link sub-badge, then the pill repeats 'Connected · TronLink' with a second link icon. Shorten the badge to 'Connected' (or 'Connected wallet') with one icon, or drop the avatar sub-badge, so the same fact is not stated twice in 40px. Also on switcher-remove (iOS) centre the body text under the centred title or left-align the title, the mix looks off."
+          ]
+        },
+        "android-dark-390": {
+          "total": 85,
+          "judge_a": 85,
+          "judge_b": 87,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher (android-360 most visible): 'Trust savings' wraps to two lines because the balance column plus the empty checkmark slot is reserved on every row; let the name ellipsize on one line (or move the checkmark into the avatar/'after' slot only on the selected row) and right-align all balances to the same edge as the selected row's check.",
+            "switcher-edit: remove the duplicated close affordance (Done and X side by side) - in edit mode keep only Done; and make the row dividers TGUI hairlines that start at the text column and stop before the drag handle (now they are heavy 2px lines that run under the handles). Move the long footnote about in-app wallets and recovery phrases into the remove confirm for in-app wallets, where it matters, and keep the edit footer to 'Drag to reorder, tap a name to rename.'",
+            "home-connected: the trigger already shows 'TronLink 5pqH' with a link sub-badge, then the pill repeats 'Connected · TronLink' with a second link icon. Shorten the badge to 'Connected' (or 'Connected wallet') with one icon, or drop the avatar sub-badge, so the same fact is not stated twice in 40px. Also on switcher-remove (iOS) centre the body text under the centred title or left-align the title, the mix looks off."
+          ]
+        },
+        "android-light-360": {
+          "total": 82,
+          "judge_a": 82,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 9,
+            "spacing": 6,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher (android-360 most visible): 'Trust savings' wraps to two lines because the balance column plus the empty checkmark slot is reserved on every row; let the name ellipsize on one line (or move the checkmark into the avatar/'after' slot only on the selected row) and right-align all balances to the same edge as the selected row's check.",
+            "switcher-edit: remove the duplicated close affordance (Done and X side by side) - in edit mode keep only Done; and make the row dividers TGUI hairlines that start at the text column and stop before the drag handle (now they are heavy 2px lines that run under the handles). Move the long footnote about in-app wallets and recovery phrases into the remove confirm for in-app wallets, where it matters, and keep the edit footer to 'Drag to reorder, tap a name to rename.'",
+            "home-connected: the trigger already shows 'TronLink 5pqH' with a link sub-badge, then the pill repeats 'Connected · TronLink' with a second link icon. Shorten the badge to 'Connected' (or 'Connected wallet') with one icon, or drop the avatar sub-badge, so the same fact is not stated twice in 40px. Also on switcher-remove (iOS) centre the body text under the centred title or left-align the title, the mix looks off."
+          ]
+        },
+        "android-light-390": {
+          "total": 85,
+          "judge_a": 85,
+          "judge_b": 87,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher (android-360 most visible): 'Trust savings' wraps to two lines because the balance column plus the empty checkmark slot is reserved on every row; let the name ellipsize on one line (or move the checkmark into the avatar/'after' slot only on the selected row) and right-align all balances to the same edge as the selected row's check.",
+            "switcher-edit: remove the duplicated close affordance (Done and X side by side) - in edit mode keep only Done; and make the row dividers TGUI hairlines that start at the text column and stop before the drag handle (now they are heavy 2px lines that run under the handles). Move the long footnote about in-app wallets and recovery phrases into the remove confirm for in-app wallets, where it matters, and keep the edit footer to 'Drag to reorder, tap a name to rename.'",
+            "home-connected: the trigger already shows 'TronLink 5pqH' with a link sub-badge, then the pill repeats 'Connected · TronLink' with a second link icon. Shorten the badge to 'Connected' (or 'Connected wallet') with one icon, or drop the avatar sub-badge, so the same fact is not stated twice in 40px. Also on switcher-remove (iOS) centre the body text under the centred title or left-align the title, the mix looks off."
+          ]
+        },
+        "ios-dark-360": {
+          "total": 84,
+          "judge_a": 84,
+          "judge_b": 86,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher (android-360 most visible): 'Trust savings' wraps to two lines because the balance column plus the empty checkmark slot is reserved on every row; let the name ellipsize on one line (or move the checkmark into the avatar/'after' slot only on the selected row) and right-align all balances to the same edge as the selected row's check.",
+            "switcher-edit: remove the duplicated close affordance (Done and X side by side) - in edit mode keep only Done; and make the row dividers TGUI hairlines that start at the text column and stop before the drag handle (now they are heavy 2px lines that run under the handles). Move the long footnote about in-app wallets and recovery phrases into the remove confirm for in-app wallets, where it matters, and keep the edit footer to 'Drag to reorder, tap a name to rename.'",
+            "home-connected: the trigger already shows 'TronLink 5pqH' with a link sub-badge, then the pill repeats 'Connected · TronLink' with a second link icon. Shorten the badge to 'Connected' (or 'Connected wallet') with one icon, or drop the avatar sub-badge, so the same fact is not stated twice in 40px. Also on switcher-remove (iOS) centre the body text under the centred title or left-align the title, the mix looks off."
+          ]
+        },
+        "ios-dark-390": {
+          "total": 85,
+          "judge_a": 85,
+          "judge_b": 87,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "switcher (android-360 most visible): 'Trust savings' wraps to two lines because the balance column plus the empty checkmark slot is reserved on every row; let the name ellipsize on one line (or move the checkmark into the avatar/'after' slot only on the selected row) and right-align all balances to the same edge as the selected row's check.",
+            "switcher-edit: remove the duplicated close affordance (Done and X side by side) - in edit mode keep only Done; and make the row dividers TGUI hairlines that start at the text column and stop before the drag handle (now they are heavy 2px lines that run under the handles). Move the long footnote about in-app wallets and recovery phrases into the remove confirm for in-app wallets, where it matters, and keep the edit footer to 'Drag to reorder, tap a name to rename.'",
+            "home-connected: the trigger already shows 'TronLink 5pqH' with a link sub-badge, then the pill repeats 'Connected · TronLink' with a second link icon. Shorten the badge to 'Connected' (or 'Connected wallet') with one icon, or drop the avatar sub-badge, so the same fact is not stated twice in 40px. Also on switcher-remove (iOS) centre the body text under the centred title or left-align the title, the mix looks off."
+          ]
+        },
+        "ios-light-360": {
+          "total": 75,
+          "judge_a": 84,
+          "judge_b": 75,
+          "scores": {
+            "clarity": 14,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 6,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: iOS-light grey Section headers ('Any wallet app', 'Open Gasless in a wallet app', 'Add a wallet') measure #707579 on #F2F2F7 = 4.17:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "switcher, iOS light: 'Add a wallet' Section header is 4.17:1 on #F2F2F7; use a darker hint colour (>=4.5:1).",
+            "home-connected: the badge 'Connected · TronLink' repeats the wallet name already in the trigger ('TronLink 5pqH') and uses the accent colour on a non-interactive label (TGUI-FIRST rule 3); make it a neutral Caption 'Connected wallet' or merge it into the trigger subtitle, and move the avatar link sub-badge so it does not cover the 'T' initial.",
+            "switcher at 360 px (esp. Android): 'Trust savings' wraps to two lines while 'TronLink 5pqH' does not, and 'Import with recovery phrase' wraps; let the name column take the free space (balance as Cell 'after' with no fixed width) and shorten to 'Import recovery phrase'."
+          ]
+        },
+        "ios-light-390": {
+          "total": 76,
+          "judge_a": 85,
+          "judge_b": 76,
+          "scores": {
+            "clarity": 14,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 9,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 6,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: iOS-light grey Section headers ('Any wallet app', 'Open Gasless in a wallet app', 'Add a wallet') measure #707579 on #F2F2F7 = 4.17:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "switcher, iOS light: 'Add a wallet' Section header is 4.17:1 on #F2F2F7; use a darker hint colour (>=4.5:1).",
+            "home-connected: the badge 'Connected · TronLink' repeats the wallet name already in the trigger ('TronLink 5pqH') and uses the accent colour on a non-interactive label (TGUI-FIRST rule 3); make it a neutral Caption 'Connected wallet' or merge it into the trigger subtitle, and move the avatar link sub-badge so it does not cover the 'T' initial.",
+            "switcher at 360 px (esp. Android): 'Trust savings' wraps to two lines while 'TronLink 5pqH' does not, and 'Import with recovery phrase' wraps; let the name column take the free space (balance as Cell 'after' with no fixed width) and shorten to 'Import recovery phrase'."
+          ]
+        }
+      }
+    }
+  ]
+}

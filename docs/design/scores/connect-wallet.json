@@ -1,0 +1,843 @@
+{
+  "screen": "connect-wallet",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "two independent Opus judges; the lower total counts",
+  "rounds": [
+    {
+      "round": 1,
+      "shots": "/private/tmp/claude-501/s/527726672971/scratchpad/ui-own-wallet/r1",
+      "variants": {
+        "android-dark-360": {
+          "total": 53,
+          "judge_a": 54,
+          "judge_b": 53,
+          "scores": {
+            "clarity": 10,
+            "walt_fidelity": 9,
+            "telegram_native": 8,
+            "hierarchy_typography": 6,
+            "spacing": 6,
+            "states": 6,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "connect-sheet/connect-page/connect-qr: wallet-row subtitles truncated with ellipsis",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "connect-sheet / connect-page / connect-qr: wallet rows truncate the subtitle ('Connect and sign inside the Tro...'); drop the redundant subtitle (the title already says 'Open in TronLink') or let it wrap to 2 lines, and replace the generic phone glyph with each wallet's real logo so rows are scannable.",
+            "connect-qr: the pairing state shows two near-identical lists ('Any wallet app' + 'Open Gasless in a wallet app') with no waiting indicator; show a single 'Waiting for approval' header with a spinner/skeleton and the WalletConnect wallet list, and move 'Open Gasless in a wallet app' behind a secondary link.",
+            "Android 360: the sheet header 'Connect a wallet' wraps into a narrow column ('Connect a / wallet') although there is room; give the title the full sheet width minus the close affordance."
+          ]
+        },
+        "android-dark-390": {
+          "total": 56,
+          "judge_a": 58,
+          "judge_b": 56,
+          "scores": {
+            "clarity": 10,
+            "walt_fidelity": 9,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 7,
+            "states": 6,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "connect-sheet/connect-page/connect-qr: wallet-row subtitles truncated with ellipsis",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "connect-sheet / connect-page / connect-qr: wallet rows truncate the subtitle ('Connect and sign inside the Tro...'); drop the redundant subtitle (the title already says 'Open in TronLink') or let it wrap to 2 lines, and replace the generic phone glyph with each wallet's real logo so rows are scannable.",
+            "connect-qr: the pairing state shows two near-identical lists ('Any wallet app' + 'Open Gasless in a wallet app') with no waiting indicator; show a single 'Waiting for approval' header with a spinner/skeleton and the WalletConnect wallet list, and move 'Open Gasless in a wallet app' behind a secondary link.",
+            "web-desktop (1280 px): the page stretches edge to edge instead of a centered ~480 px column, and it only offers mobile deep links; constrain width, and offer TronLink extension / WalletConnect QR on desktop."
+          ]
+        },
+        "android-light-360": {
+          "total": 43,
+          "judge_a": 43,
+          "judge_b": 43,
+          "scores": {
+            "clarity": 10,
+            "walt_fidelity": 10,
+            "telegram_native": 8,
+            "hierarchy_typography": 6,
+            "spacing": 5,
+            "states": 6,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "Clipped text: wallet row subtitles truncated with ellipsis ('Connect and sign inside the Tro...') in connect-sheet, connect-qr, connect-page",
+              "points": -10
+            },
+            {
+              "reason": "Light theme contrast < 4.5:1: blue link text 'Copy link for the wallet's browser' / 'Copy connection link' (#2585CC on white ~3.9:1) and 'Open Gasless in a wallet app' section header (~4.2:1)",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "connect-sheet/connect-page/connect-qr: replace the identical blue phone glyph with each wallet's real logo (TronLink, TokenPocket, OKX, Bitget, Trust, SafePal) and drop the repeated, truncated subtitle 'Connect and sign inside the X app' (one shared footnote instead), so rows are single-line and never ellipsized",
+            "connect-qr: restructure into one hub: put a 'Waiting for approval' status (pulsing wallet logo or skeleton) at top, the 'Any wallet app' list below, and move Cancel to the sheet bottom as a secondary button; hide the duplicate 'Open Gasless in a wallet app' section while pairing is in progress",
+            "Light theme + 360: darken link/accent text to >= 4.5:1 (e.g. #1C6FB5 on white), keep 'Copy link for the wallet's browser' on one line left-aligned (shorten to 'Copy link'), and on Android 360 stop the sheet title 'Connect a wallet' wrapping (give the header full width); add a close (X) button in the sheet header like Walt ref-09"
+          ]
+        },
+        "android-light-390": {
+          "total": 46,
+          "judge_a": 47,
+          "judge_b": 46,
+          "scores": {
+            "clarity": 10,
+            "walt_fidelity": 9,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 7,
+            "states": 6,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "connect-sheet/connect-page/connect-qr: wallet-row subtitles truncated with ellipsis",
+              "points": -10
+            },
+            {
+              "reason": "Accent-blue text #2EA6FF on white/#F2F2F7 ('Copy link for the wallet's browser', section header) = 2.35-2.6:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "connect-sheet / connect-page / connect-qr: wallet rows truncate the subtitle ('Connect and sign inside the Tro...'); drop the redundant subtitle (the title already says 'Open in TronLink') or let it wrap to 2 lines, and replace the generic phone glyph with each wallet's real logo so rows are scannable.",
+            "connect-qr: the pairing state shows two near-identical lists ('Any wallet app' + 'Open Gasless in a wallet app') with no waiting indicator; show a single 'Waiting for approval' header with a spinner/skeleton and the WalletConnect wallet list, and move 'Open Gasless in a wallet app' behind a secondary link.",
+            "Light theme: accent-blue text ('Copy link for the wallet's browser', 'Open Gasless in a wallet app' header on Android) is #2EA6FF on white/#F2F2F7 = 2.35-2.6:1; use the darker link tint (e.g. #1A7FCC or theme link_color darkened) for text, and left-align the wrapped 'Copy link...' label at 360 instead of centering it."
+          ]
+        },
+        "ios-dark-360": {
+          "total": 54,
+          "judge_a": 56,
+          "judge_b": 54,
+          "scores": {
+            "clarity": 10,
+            "walt_fidelity": 9,
+            "telegram_native": 8,
+            "hierarchy_typography": 7,
+            "spacing": 6,
+            "states": 6,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "connect-sheet/connect-page/connect-qr: wallet-row subtitles truncated with ellipsis",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "connect-sheet / connect-page / connect-qr: wallet rows truncate the subtitle ('Connect and sign inside the Tro...'); drop the redundant subtitle (the title already says 'Open in TronLink') or let it wrap to 2 lines, and replace the generic phone glyph with each wallet's real logo so rows are scannable.",
+            "connect-qr: the pairing state shows two near-identical lists ('Any wallet app' + 'Open Gasless in a wallet app') with no waiting indicator; show a single 'Waiting for approval' header with a spinner/skeleton and the WalletConnect wallet list, and move 'Open Gasless in a wallet app' behind a secondary link.",
+            "connect-sheet/connect-page 360: 'Copy link for the wallet's browser' wraps to 2 centered lines while every other row is left-aligned; shorten to 'Copy link' and keep it left-aligned with the row text."
+          ]
+        },
+        "ios-dark-390": {
+          "total": 56,
+          "judge_a": 58,
+          "judge_b": 56,
+          "scores": {
+            "clarity": 10,
+            "walt_fidelity": 9,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 7,
+            "states": 6,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "connect-sheet/connect-page/connect-qr: wallet-row subtitles truncated with ellipsis",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "connect-sheet / connect-page / connect-qr: wallet rows truncate the subtitle ('Connect and sign inside the Tro...'); drop the redundant subtitle (the title already says 'Open in TronLink') or let it wrap to 2 lines, and replace the generic phone glyph with each wallet's real logo so rows are scannable.",
+            "connect-qr: the pairing state shows two near-identical lists ('Any wallet app' + 'Open Gasless in a wallet app') with no waiting indicator; show a single 'Waiting for approval' header with a spinner/skeleton and the WalletConnect wallet list, and move 'Open Gasless in a wallet app' behind a secondary link.",
+            "web-desktop (1280 px): the page stretches edge to edge instead of a centered ~480 px column, and it only offers mobile deep links; constrain width, and offer TronLink extension / WalletConnect QR on desktop."
+          ]
+        },
+        "ios-light-360": {
+          "total": 44,
+          "judge_a": 45,
+          "judge_b": 44,
+          "scores": {
+            "clarity": 10,
+            "walt_fidelity": 9,
+            "telegram_native": 8,
+            "hierarchy_typography": 7,
+            "spacing": 6,
+            "states": 6,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "connect-sheet/connect-page/connect-qr: wallet-row subtitles truncated with ellipsis",
+              "points": -10
+            },
+            {
+              "reason": "Accent-blue text #2EA6FF on white/#F2F2F7 ('Copy link for the wallet's browser', section header) = 2.35-2.6:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "connect-sheet / connect-page / connect-qr: wallet rows truncate the subtitle ('Connect and sign inside the Tro...'); drop the redundant subtitle (the title already says 'Open in TronLink') or let it wrap to 2 lines, and replace the generic phone glyph with each wallet's real logo so rows are scannable.",
+            "connect-qr: the pairing state shows two near-identical lists ('Any wallet app' + 'Open Gasless in a wallet app') with no waiting indicator; show a single 'Waiting for approval' header with a spinner/skeleton and the WalletConnect wallet list, and move 'Open Gasless in a wallet app' behind a secondary link.",
+            "Light theme: accent-blue text ('Copy link for the wallet's browser', 'Open Gasless in a wallet app' header on Android) is #2EA6FF on white/#F2F2F7 = 2.35-2.6:1; use the darker link tint (e.g. #1A7FCC or theme link_color darkened) for text, and left-align the wrapped 'Copy link...' label at 360 instead of centering it."
+          ]
+        },
+        "ios-light-390": {
+          "total": 46,
+          "judge_a": 47,
+          "judge_b": 46,
+          "scores": {
+            "clarity": 10,
+            "walt_fidelity": 9,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 7,
+            "states": 6,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "connect-sheet/connect-page/connect-qr: wallet-row subtitles truncated with ellipsis",
+              "points": -10
+            },
+            {
+              "reason": "Accent-blue text #2EA6FF on white/#F2F2F7 ('Copy link for the wallet's browser', section header) = 2.35-2.6:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "connect-sheet / connect-page / connect-qr: wallet rows truncate the subtitle ('Connect and sign inside the Tro...'); drop the redundant subtitle (the title already says 'Open in TronLink') or let it wrap to 2 lines, and replace the generic phone glyph with each wallet's real logo so rows are scannable.",
+            "connect-qr: the pairing state shows two near-identical lists ('Any wallet app' + 'Open Gasless in a wallet app') with no waiting indicator; show a single 'Waiting for approval' header with a spinner/skeleton and the WalletConnect wallet list, and move 'Open Gasless in a wallet app' behind a secondary link.",
+            "Light theme: accent-blue text ('Copy link for the wallet's browser', 'Open Gasless in a wallet app' header on Android) is #2EA6FF on white/#F2F2F7 = 2.35-2.6:1; use the darker link tint (e.g. #1A7FCC or theme link_color darkened) for text, and left-align the wrapped 'Copy link...' label at 360 instead of centering it."
+          ]
+        }
+      }
+    },
+    {
+      "round": 2,
+      "shots": "ui-own-wallet/r2",
+      "variants": {
+        "android-dark-360": {
+          "total": 79,
+          "judge_a": 79,
+          "judge_b": 80,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet / connect-page (iOS light): Section headers 'Any wallet app' and 'Open Gasless in a wallet app' render #707579 on #f2f2f7 = 4.17:1; darken the header token (e.g. TGUI hint #6d6d72 or the subtitle colour used in the footer, which measures 4.76:1) so it clears 4.5:1.",
+            "connect-sheet + connect-page: the four 'Open in X' cells repeat the same subtitle 'Connect and sign inside the X app' and use letter avatars (Trust Wallet circle is raw #0000ff); use real wallet logos (or brand-tinted IconContainers), drop the repeated subtitle to one Section footer, and make WalletConnect the single obvious primary (Walt method-hub style: one recommended row on top, the rest under 'Other ways').",
+            "connect-qr (iOS): the waiting spinner is a tiny grey iOS activity indicator at ~2.5:1 on white and nearly invisible; use a TGUI Spinner/CircularProgress in the accent colour inside a tinted IconContainer, like Android already does. Also remove the ~40px dead gap between the iOS sheet header and the first section."
+          ]
+        },
+        "android-dark-390": {
+          "total": 80,
+          "judge_a": 80,
+          "judge_b": 81,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet / connect-page (iOS light): Section headers 'Any wallet app' and 'Open Gasless in a wallet app' render #707579 on #f2f2f7 = 4.17:1; darken the header token (e.g. TGUI hint #6d6d72 or the subtitle colour used in the footer, which measures 4.76:1) so it clears 4.5:1.",
+            "connect-sheet + connect-page: the four 'Open in X' cells repeat the same subtitle 'Connect and sign inside the X app' and use letter avatars (Trust Wallet circle is raw #0000ff); use real wallet logos (or brand-tinted IconContainers), drop the repeated subtitle to one Section footer, and make WalletConnect the single obvious primary (Walt method-hub style: one recommended row on top, the rest under 'Other ways').",
+            "connect-qr (iOS): the waiting spinner is a tiny grey iOS activity indicator at ~2.5:1 on white and nearly invisible; use a TGUI Spinner/CircularProgress in the accent colour inside a tinted IconContainer, like Android already does. Also remove the ~40px dead gap between the iOS sheet header and the first section."
+          ]
+        },
+        "android-light-360": {
+          "total": 79,
+          "judge_a": 79,
+          "judge_b": 80,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet / connect-page (iOS light): Section headers 'Any wallet app' and 'Open Gasless in a wallet app' render #707579 on #f2f2f7 = 4.17:1; darken the header token (e.g. TGUI hint #6d6d72 or the subtitle colour used in the footer, which measures 4.76:1) so it clears 4.5:1.",
+            "connect-sheet + connect-page: the four 'Open in X' cells repeat the same subtitle 'Connect and sign inside the X app' and use letter avatars (Trust Wallet circle is raw #0000ff); use real wallet logos (or brand-tinted IconContainers), drop the repeated subtitle to one Section footer, and make WalletConnect the single obvious primary (Walt method-hub style: one recommended row on top, the rest under 'Other ways').",
+            "connect-qr (iOS): the waiting spinner is a tiny grey iOS activity indicator at ~2.5:1 on white and nearly invisible; use a TGUI Spinner/CircularProgress in the accent colour inside a tinted IconContainer, like Android already does. Also remove the ~40px dead gap between the iOS sheet header and the first section."
+          ]
+        },
+        "android-light-390": {
+          "total": 80,
+          "judge_a": 80,
+          "judge_b": 81,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet / connect-page (iOS light): Section headers 'Any wallet app' and 'Open Gasless in a wallet app' render #707579 on #f2f2f7 = 4.17:1; darken the header token (e.g. TGUI hint #6d6d72 or the subtitle colour used in the footer, which measures 4.76:1) so it clears 4.5:1.",
+            "connect-sheet + connect-page: the four 'Open in X' cells repeat the same subtitle 'Connect and sign inside the X app' and use letter avatars (Trust Wallet circle is raw #0000ff); use real wallet logos (or brand-tinted IconContainers), drop the repeated subtitle to one Section footer, and make WalletConnect the single obvious primary (Walt method-hub style: one recommended row on top, the rest under 'Other ways').",
+            "connect-qr (iOS): the waiting spinner is a tiny grey iOS activity indicator at ~2.5:1 on white and nearly invisible; use a TGUI Spinner/CircularProgress in the accent colour inside a tinted IconContainer, like Android already does. Also remove the ~40px dead gap between the iOS sheet header and the first section."
+          ]
+        },
+        "ios-dark-360": {
+          "total": 79,
+          "judge_a": 79,
+          "judge_b": 79,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet / connect-page (iOS light): Section headers 'Any wallet app' and 'Open Gasless in a wallet app' render #707579 on #f2f2f7 = 4.17:1; darken the header token (e.g. TGUI hint #6d6d72 or the subtitle colour used in the footer, which measures 4.76:1) so it clears 4.5:1.",
+            "connect-sheet + connect-page: the four 'Open in X' cells repeat the same subtitle 'Connect and sign inside the X app' and use letter avatars (Trust Wallet circle is raw #0000ff); use real wallet logos (or brand-tinted IconContainers), drop the repeated subtitle to one Section footer, and make WalletConnect the single obvious primary (Walt method-hub style: one recommended row on top, the rest under 'Other ways').",
+            "connect-qr (iOS): the waiting spinner is a tiny grey iOS activity indicator at ~2.5:1 on white and nearly invisible; use a TGUI Spinner/CircularProgress in the accent colour inside a tinted IconContainer, like Android already does. Also remove the ~40px dead gap between the iOS sheet header and the first section."
+          ]
+        },
+        "ios-dark-390": {
+          "total": 80,
+          "judge_a": 80,
+          "judge_b": 80,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet / connect-page (iOS light): Section headers 'Any wallet app' and 'Open Gasless in a wallet app' render #707579 on #f2f2f7 = 4.17:1; darken the header token (e.g. TGUI hint #6d6d72 or the subtitle colour used in the footer, which measures 4.76:1) so it clears 4.5:1.",
+            "connect-sheet + connect-page: the four 'Open in X' cells repeat the same subtitle 'Connect and sign inside the X app' and use letter avatars (Trust Wallet circle is raw #0000ff); use real wallet logos (or brand-tinted IconContainers), drop the repeated subtitle to one Section footer, and make WalletConnect the single obvious primary (Walt method-hub style: one recommended row on top, the rest under 'Other ways').",
+            "connect-qr (iOS): the waiting spinner is a tiny grey iOS activity indicator at ~2.5:1 on white and nearly invisible; use a TGUI Spinner/CircularProgress in the accent colour inside a tinted IconContainer, like Android already does. Also remove the ~40px dead gap between the iOS sheet header and the first section."
+          ]
+        },
+        "ios-light-360": {
+          "total": 68,
+          "judge_a": 68,
+          "judge_b": 79,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 6,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: iOS Section header text (#707579 on #f2f2f7) = 4.17:1 in connect-sheet, connect-qr and connect-page",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "connect-sheet / connect-page (iOS light): Section headers 'Any wallet app' and 'Open Gasless in a wallet app' render #707579 on #f2f2f7 = 4.17:1; darken the header token (e.g. TGUI hint #6d6d72 or the subtitle colour used in the footer, which measures 4.76:1) so it clears 4.5:1.",
+            "connect-sheet + connect-page: the four 'Open in X' cells repeat the same subtitle 'Connect and sign inside the X app' and use letter avatars (Trust Wallet circle is raw #0000ff); use real wallet logos (or brand-tinted IconContainers), drop the repeated subtitle to one Section footer, and make WalletConnect the single obvious primary (Walt method-hub style: one recommended row on top, the rest under 'Other ways').",
+            "connect-qr (iOS): the waiting spinner is a tiny grey iOS activity indicator at ~2.5:1 on white and nearly invisible; use a TGUI Spinner/CircularProgress in the accent colour inside a tinted IconContainer, like Android already does. Also remove the ~40px dead gap between the iOS sheet header and the first section."
+          ]
+        },
+        "ios-light-390": {
+          "total": 69,
+          "judge_a": 69,
+          "judge_b": 80,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 6,
+            "delight": 4,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: iOS Section header text (#707579 on #f2f2f7) = 4.17:1 in connect-sheet, connect-qr and connect-page",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "connect-sheet / connect-page (iOS light): Section headers 'Any wallet app' and 'Open Gasless in a wallet app' render #707579 on #f2f2f7 = 4.17:1; darken the header token (e.g. TGUI hint #6d6d72 or the subtitle colour used in the footer, which measures 4.76:1) so it clears 4.5:1.",
+            "connect-sheet + connect-page: the four 'Open in X' cells repeat the same subtitle 'Connect and sign inside the X app' and use letter avatars (Trust Wallet circle is raw #0000ff); use real wallet logos (or brand-tinted IconContainers), drop the repeated subtitle to one Section footer, and make WalletConnect the single obvious primary (Walt method-hub style: one recommended row on top, the rest under 'Other ways').",
+            "connect-qr (iOS): the waiting spinner is a tiny grey iOS activity indicator at ~2.5:1 on white and nearly invisible; use a TGUI Spinner/CircularProgress in the accent colour inside a tinted IconContainer, like Android already does. Also remove the ~40px dead gap between the iOS sheet header and the first section."
+          ]
+        }
+      }
+    },
+    {
+      "round": 3,
+      "shots": "ui-own-wallet/r3",
+      "variants": {
+        "android-dark-360": {
+          "total": 84,
+          "judge_a": 84,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 8,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet / connect-page: two equal-weight paths (WalletConnect cell vs 4 'Open in X' cells) give no single primary action. Make WalletConnect the hero (a larger cell or a MainButton 'Connect with WalletConnect') and fold the 'Open Gasless in a wallet app' list into a secondary section or disclosure.",
+            "connect-qr: the wallet rows use letter avatars ('T' Trust Wallet, 'S' SafePal) while connect-sheet uses real TronLink/TokenPocket/OKX/Bitget logos. Use real wallet logos (from the WalletConnect registry) for Trust and SafePal. On iOS light the 'Waiting for approval' spinner petals are very faint on white (under 3:1); tint the spinner with the accent or put it in an IconContainer.",
+            "connect-sheet / connect-qr (iOS): the empty band of about 70 px between the 'Connect a wallet' header and the 'Any wallet app' section header leaves the list floating. Cut it to 16-24 px. At 360 px Android, the recovery-phrase reassurance line is pushed below the fold under Cancel; move it into the section footer so it shows without scrolling."
+          ]
+        },
+        "android-dark-390": {
+          "total": 85,
+          "judge_a": 85,
+          "judge_b": 86,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 8,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet / connect-page: two equal-weight paths (WalletConnect cell vs 4 'Open in X' cells) give no single primary action. Make WalletConnect the hero (a larger cell or a MainButton 'Connect with WalletConnect') and fold the 'Open Gasless in a wallet app' list into a secondary section or disclosure.",
+            "connect-qr: the wallet rows use letter avatars ('T' Trust Wallet, 'S' SafePal) while connect-sheet uses real TronLink/TokenPocket/OKX/Bitget logos. Use real wallet logos (from the WalletConnect registry) for Trust and SafePal. On iOS light the 'Waiting for approval' spinner petals are very faint on white (under 3:1); tint the spinner with the accent or put it in an IconContainer.",
+            "connect-sheet / connect-qr (iOS): the empty band of about 70 px between the 'Connect a wallet' header and the 'Any wallet app' section header leaves the list floating. Cut it to 16-24 px. At 360 px Android, the recovery-phrase reassurance line is pushed below the fold under Cancel; move it into the section footer so it shows without scrolling."
+          ]
+        },
+        "android-light-360": {
+          "total": 84,
+          "judge_a": 84,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 8,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet / connect-page: two equal-weight paths (WalletConnect cell vs 4 'Open in X' cells) give no single primary action. Make WalletConnect the hero (a larger cell or a MainButton 'Connect with WalletConnect') and fold the 'Open Gasless in a wallet app' list into a secondary section or disclosure.",
+            "connect-qr: the wallet rows use letter avatars ('T' Trust Wallet, 'S' SafePal) while connect-sheet uses real TronLink/TokenPocket/OKX/Bitget logos. Use real wallet logos (from the WalletConnect registry) for Trust and SafePal. On iOS light the 'Waiting for approval' spinner petals are very faint on white (under 3:1); tint the spinner with the accent or put it in an IconContainer.",
+            "connect-sheet / connect-qr (iOS): the empty band of about 70 px between the 'Connect a wallet' header and the 'Any wallet app' section header leaves the list floating. Cut it to 16-24 px. At 360 px Android, the recovery-phrase reassurance line is pushed below the fold under Cancel; move it into the section footer so it shows without scrolling."
+          ]
+        },
+        "android-light-390": {
+          "total": 85,
+          "judge_a": 85,
+          "judge_b": 86,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 8,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet / connect-page: two equal-weight paths (WalletConnect cell vs 4 'Open in X' cells) give no single primary action. Make WalletConnect the hero (a larger cell or a MainButton 'Connect with WalletConnect') and fold the 'Open Gasless in a wallet app' list into a secondary section or disclosure.",
+            "connect-qr: the wallet rows use letter avatars ('T' Trust Wallet, 'S' SafePal) while connect-sheet uses real TronLink/TokenPocket/OKX/Bitget logos. Use real wallet logos (from the WalletConnect registry) for Trust and SafePal. On iOS light the 'Waiting for approval' spinner petals are very faint on white (under 3:1); tint the spinner with the accent or put it in an IconContainer.",
+            "connect-sheet / connect-qr (iOS): the empty band of about 70 px between the 'Connect a wallet' header and the 'Any wallet app' section header leaves the list floating. Cut it to 16-24 px. At 360 px Android, the recovery-phrase reassurance line is pushed below the fold under Cancel; move it into the section footer so it shows without scrolling."
+          ]
+        },
+        "ios-dark-360": {
+          "total": 83,
+          "judge_a": 83,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet / connect-page: two equal-weight paths (WalletConnect cell vs 4 'Open in X' cells) give no single primary action. Make WalletConnect the hero (a larger cell or a MainButton 'Connect with WalletConnect') and fold the 'Open Gasless in a wallet app' list into a secondary section or disclosure.",
+            "connect-qr: the wallet rows use letter avatars ('T' Trust Wallet, 'S' SafePal) while connect-sheet uses real TronLink/TokenPocket/OKX/Bitget logos. Use real wallet logos (from the WalletConnect registry) for Trust and SafePal. On iOS light the 'Waiting for approval' spinner petals are very faint on white (under 3:1); tint the spinner with the accent or put it in an IconContainer.",
+            "connect-sheet / connect-qr (iOS): the empty band of about 70 px between the 'Connect a wallet' header and the 'Any wallet app' section header leaves the list floating. Cut it to 16-24 px. At 360 px Android, the recovery-phrase reassurance line is pushed below the fold under Cancel; move it into the section footer so it shows without scrolling."
+          ]
+        },
+        "ios-dark-390": {
+          "total": 84,
+          "judge_a": 84,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet / connect-page: two equal-weight paths (WalletConnect cell vs 4 'Open in X' cells) give no single primary action. Make WalletConnect the hero (a larger cell or a MainButton 'Connect with WalletConnect') and fold the 'Open Gasless in a wallet app' list into a secondary section or disclosure.",
+            "connect-qr: the wallet rows use letter avatars ('T' Trust Wallet, 'S' SafePal) while connect-sheet uses real TronLink/TokenPocket/OKX/Bitget logos. Use real wallet logos (from the WalletConnect registry) for Trust and SafePal. On iOS light the 'Waiting for approval' spinner petals are very faint on white (under 3:1); tint the spinner with the accent or put it in an IconContainer.",
+            "connect-sheet / connect-qr (iOS): the empty band of about 70 px between the 'Connect a wallet' header and the 'Any wallet app' section header leaves the list floating. Cut it to 16-24 px. At 360 px Android, the recovery-phrase reassurance line is pushed below the fold under Cancel; move it into the section footer so it shows without scrolling."
+          ]
+        },
+        "ios-light-360": {
+          "total": 82,
+          "judge_a": 82,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 6,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet / connect-page: two equal-weight paths (WalletConnect cell vs 4 'Open in X' cells) give no single primary action. Make WalletConnect the hero (a larger cell or a MainButton 'Connect with WalletConnect') and fold the 'Open Gasless in a wallet app' list into a secondary section or disclosure.",
+            "connect-qr: the wallet rows use letter avatars ('T' Trust Wallet, 'S' SafePal) while connect-sheet uses real TronLink/TokenPocket/OKX/Bitget logos. Use real wallet logos (from the WalletConnect registry) for Trust and SafePal. On iOS light the 'Waiting for approval' spinner petals are very faint on white (under 3:1); tint the spinner with the accent or put it in an IconContainer.",
+            "connect-sheet / connect-qr (iOS): the empty band of about 70 px between the 'Connect a wallet' header and the 'Any wallet app' section header leaves the list floating. Cut it to 16-24 px. At 360 px Android, the recovery-phrase reassurance line is pushed below the fold under Cancel; move it into the section footer so it shows without scrolling."
+          ]
+        },
+        "ios-light-390": {
+          "total": 83,
+          "judge_a": 83,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 12,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 6,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet / connect-page: two equal-weight paths (WalletConnect cell vs 4 'Open in X' cells) give no single primary action. Make WalletConnect the hero (a larger cell or a MainButton 'Connect with WalletConnect') and fold the 'Open Gasless in a wallet app' list into a secondary section or disclosure.",
+            "connect-qr: the wallet rows use letter avatars ('T' Trust Wallet, 'S' SafePal) while connect-sheet uses real TronLink/TokenPocket/OKX/Bitget logos. Use real wallet logos (from the WalletConnect registry) for Trust and SafePal. On iOS light the 'Waiting for approval' spinner petals are very faint on white (under 3:1); tint the spinner with the accent or put it in an IconContainer.",
+            "connect-sheet / connect-qr (iOS): the empty band of about 70 px between the 'Connect a wallet' header and the 'Any wallet app' section header leaves the list floating. Cut it to 16-24 px. At 360 px Android, the recovery-phrase reassurance line is pushed below the fold under Cancel; move it into the section footer so it shows without scrolling."
+          ]
+        }
+      }
+    },
+    {
+      "round": 4,
+      "shots": "ui-own-wallet/r4",
+      "variants": {
+        "android-dark-360": {
+          "total": 84,
+          "judge_a": 85,
+          "judge_b": 84,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet/connect-page: WalletConnect subtitle 'Trust Wallet, SafePal, Bitget and more' wraps to 3 lines on Android and at 360 px; shorten to 'Trust Wallet, SafePal and more' so the cell stays two lines.",
+            "connect-sheet/connect-page: rewrite the footer 'Gasless opens inside the wallet app. A wallet you connect there works only in that app.' into one plain line (e.g. 'The wallet you connect in TronLink stays in TronLink') and drop it from the always-visible area; on 360 px it pushes the recovery-phrase line below the fold.",
+            "connect-qr: give the waiting state some feedback beyond a spinner cell (a Walt-style illustration or wallet-logo stack above 'Waiting for approval', plus the chosen wallet highlighted), and make WalletConnect the visually primary path in connect-sheet (larger hero cell or Walt method-hub header) so the one obvious action is clear in 3 s."
+          ]
+        },
+        "android-dark-390": {
+          "total": 85,
+          "judge_a": 86,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 9,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet/connect-page: WalletConnect subtitle 'Trust Wallet, SafePal, Bitget and more' wraps to 3 lines on Android and at 360 px; shorten to 'Trust Wallet, SafePal and more' so the cell stays two lines.",
+            "connect-sheet/connect-page: rewrite the footer 'Gasless opens inside the wallet app. A wallet you connect there works only in that app.' into one plain line (e.g. 'The wallet you connect in TronLink stays in TronLink') and drop it from the always-visible area; on 360 px it pushes the recovery-phrase line below the fold.",
+            "connect-qr: give the waiting state some feedback beyond a spinner cell (a Walt-style illustration or wallet-logo stack above 'Waiting for approval', plus the chosen wallet highlighted), and make WalletConnect the visually primary path in connect-sheet (larger hero cell or Walt method-hub header) so the one obvious action is clear in 3 s."
+          ]
+        },
+        "android-light-360": {
+          "total": 84,
+          "judge_a": 85,
+          "judge_b": 84,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet/connect-page: WalletConnect subtitle 'Trust Wallet, SafePal, Bitget and more' wraps to 3 lines on Android and at 360 px; shorten to 'Trust Wallet, SafePal and more' so the cell stays two lines.",
+            "connect-sheet/connect-page: rewrite the footer 'Gasless opens inside the wallet app. A wallet you connect there works only in that app.' into one plain line (e.g. 'The wallet you connect in TronLink stays in TronLink') and drop it from the always-visible area; on 360 px it pushes the recovery-phrase line below the fold.",
+            "connect-qr: give the waiting state some feedback beyond a spinner cell (a Walt-style illustration or wallet-logo stack above 'Waiting for approval', plus the chosen wallet highlighted), and make WalletConnect the visually primary path in connect-sheet (larger hero cell or Walt method-hub header) so the one obvious action is clear in 3 s."
+          ]
+        },
+        "android-light-390": {
+          "total": 85,
+          "judge_a": 86,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 9,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet/connect-page: WalletConnect subtitle 'Trust Wallet, SafePal, Bitget and more' wraps to 3 lines on Android and at 360 px; shorten to 'Trust Wallet, SafePal and more' so the cell stays two lines.",
+            "connect-sheet/connect-page: rewrite the footer 'Gasless opens inside the wallet app. A wallet you connect there works only in that app.' into one plain line (e.g. 'The wallet you connect in TronLink stays in TronLink') and drop it from the always-visible area; on 360 px it pushes the recovery-phrase line below the fold.",
+            "connect-qr: give the waiting state some feedback beyond a spinner cell (a Walt-style illustration or wallet-logo stack above 'Waiting for approval', plus the chosen wallet highlighted), and make WalletConnect the visually primary path in connect-sheet (larger hero cell or Walt method-hub header) so the one obvious action is clear in 3 s."
+          ]
+        },
+        "ios-dark-360": {
+          "total": 84,
+          "judge_a": 86,
+          "judge_b": 84,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet/connect-page: WalletConnect subtitle 'Trust Wallet, SafePal, Bitget and more' wraps to 3 lines on Android and at 360 px; shorten to 'Trust Wallet, SafePal and more' so the cell stays two lines.",
+            "connect-sheet/connect-page: rewrite the footer 'Gasless opens inside the wallet app. A wallet you connect there works only in that app.' into one plain line (e.g. 'The wallet you connect in TronLink stays in TronLink') and drop it from the always-visible area; on 360 px it pushes the recovery-phrase line below the fold.",
+            "connect-qr: give the waiting state some feedback beyond a spinner cell (a Walt-style illustration or wallet-logo stack above 'Waiting for approval', plus the chosen wallet highlighted), and make WalletConnect the visually primary path in connect-sheet (larger hero cell or Walt method-hub header) so the one obvious action is clear in 3 s."
+          ]
+        },
+        "ios-dark-390": {
+          "total": 85,
+          "judge_a": 87,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 9,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "connect-sheet/connect-page: WalletConnect subtitle 'Trust Wallet, SafePal, Bitget and more' wraps to 3 lines on Android and at 360 px; shorten to 'Trust Wallet, SafePal and more' so the cell stays two lines.",
+            "connect-sheet/connect-page: rewrite the footer 'Gasless opens inside the wallet app. A wallet you connect there works only in that app.' into one plain line (e.g. 'The wallet you connect in TronLink stays in TronLink') and drop it from the always-visible area; on 360 px it pushes the recovery-phrase line below the fold.",
+            "connect-qr: give the waiting state some feedback beyond a spinner cell (a Walt-style illustration or wallet-logo stack above 'Waiting for approval', plus the chosen wallet highlighted), and make WalletConnect the visually primary path in connect-sheet (larger hero cell or Walt method-hub header) so the one obvious action is clear in 3 s."
+          ]
+        },
+        "ios-light-360": {
+          "total": 73,
+          "judge_a": 86,
+          "judge_b": 73,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 6,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: iOS-light grey Section headers ('Any wallet app', 'Open Gasless in a wallet app', 'Add a wallet') measure #707579 on #F2F2F7 = 4.17:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "All states, iOS light: darken the Section header colour (Any wallet app / Open Gasless in a wallet app) to the TGUI section_header_text_color or at least #6D6D72 on #F2F2F7 so it reaches 4.5:1 (now 4.17:1).",
+            "connect-sheet/connect-page: rewrite the footer 'Gasless opens inside the wallet app. A wallet you connect there works only in that app.' into one plain line (e.g. 'The wallet you connect in TronLink stays in TronLink') and drop it from the always-visible area; on 360 px it pushes the recovery-phrase line below the fold.",
+            "connect-qr: give the waiting state some feedback beyond a spinner cell (a Walt-style illustration or wallet-logo stack above 'Waiting for approval', plus the chosen wallet highlighted), and make WalletConnect the visually primary path in connect-sheet (larger hero cell or Walt method-hub header) so the one obvious action is clear in 3 s."
+          ]
+        },
+        "ios-light-390": {
+          "total": 74,
+          "judge_a": 87,
+          "judge_b": 74,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 13,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 9,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 6,
+            "delight": 5,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: iOS-light grey Section headers ('Any wallet app', 'Open Gasless in a wallet app', 'Add a wallet') measure #707579 on #F2F2F7 = 4.17:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "All states, iOS light: darken the Section header colour (Any wallet app / Open Gasless in a wallet app) to the TGUI section_header_text_color or at least #6D6D72 on #F2F2F7 so it reaches 4.5:1 (now 4.17:1).",
+            "connect-sheet/connect-page: rewrite the footer 'Gasless opens inside the wallet app. A wallet you connect there works only in that app.' into one plain line (e.g. 'The wallet you connect in TronLink stays in TronLink') and drop it from the always-visible area; on 360 px it pushes the recovery-phrase line below the fold.",
+            "connect-qr: give the waiting state some feedback beyond a spinner cell (a Walt-style illustration or wallet-logo stack above 'Waiting for approval', plus the chosen wallet highlighted), and make WalletConnect the visually primary path in connect-sheet (larger hero cell or Walt method-hub header) so the one obvious action is clear in 3 s."
+          ]
+        }
+      }
+    }
+  ]
+}

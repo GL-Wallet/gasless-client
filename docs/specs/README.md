@@ -40,3 +40,4 @@ How we know it works: tests, manual steps, metric to watch.
 | 004 | [Telegram SDK upgrade and native Mini App UX](004-sdk-v3-native.md) | in progress | platform 4, 5, 6; DX |
 | 006 | [Test in real Telegram during development](006-real-telegram-dev.md) | in progress | DX |
 | 007 | [Use Gasless with your own wallet](007-own-wallet.md) | prototype | own wallet, plain web |
+| 015 | [Own-wallet UI: connect, switcher, signing](015-ui-own-wallet-switcher.md) | built | own wallet, wallet switcher |

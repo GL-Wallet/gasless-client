@@ -1,0 +1,915 @@
+{
+  "screen": "signing-sheet",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "two independent Opus judges; the lower total counts",
+  "rounds": [
+    {
+      "round": 1,
+      "shots": "/private/tmp/claude-501/s/527726672971/scratchpad/ui-own-wallet/r1",
+      "variants": {
+        "android-dark-360": {
+          "total": 42,
+          "judge_a": 53,
+          "judge_b": 42,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 6,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "White label on #2EA6FF primary button ('Sign in TronLink', 'Try again') = 2.6:1",
+              "points": -10
+            },
+            {
+              "reason": "sign-error-*: copy-ID icon ~18 pt with no visible padding, under 40 pt",
+              "points": -10
+            },
+            {
+              "reason": "sign-error-*: Error ID breaks mid-token ('op-7Q2' / 'K', 'op-7' / 'Q2K')",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "All signing states: primary button label (white on #2EA6FF, 'Sign in TronLink' / 'Try again') is 2.6:1; darken the button fill to ~#1C7ED6 or use bold 17 pt with a darker fill so the label reaches 4.5:1. In light, the grey 'Error ID' line on the pink card is 3.8:1.",
+            "sign-review: make the payment amount the hero (large '120 USDT to TRc1...z2Ab', then 'plus 4.2 TRX fee') instead of two equal-weight numbered cells; rename 'Network fee' to 'Gasless fee' since it is paid to the Gasless fee address, use sentence case 'Confirm transaction' and stop the Android title wrapping into 'Confirm / Transaction' (give the header full width), and add a visible Cancel/close on the review sheet. Also fix mock data: Home shows $0 while the sheet sends 120 USDT.",
+            "sign-error-*: move 'Error ID: WALLET_REJECTED · op-7Q2K' out of the headline card into a small 'Details' row (it breaks mid-token 'op-7Q2 / K' at 360), give the copy icon a 44 pt hit area, and add a state illustration like Walt's result screens; sign-sending: replace the lone spinner in a mostly empty sheet with the signed-items list showing checkmarks and a 'Sending to TRON…' row."
+          ]
+        },
+        "android-dark-390": {
+          "total": 53,
+          "judge_a": 64,
+          "judge_b": 53,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 7,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "White label on #2EA6FF primary button ('Sign in TronLink', 'Try again') = 2.6:1",
+              "points": -10
+            },
+            {
+              "reason": "sign-error-*: copy-ID icon ~18 pt with no visible padding, under 40 pt",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "All signing states: primary button label (white on #2EA6FF, 'Sign in TronLink' / 'Try again') is 2.6:1; darken the button fill to ~#1C7ED6 or use bold 17 pt with a darker fill so the label reaches 4.5:1. In light, the grey 'Error ID' line on the pink card is 3.8:1.",
+            "sign-review: make the payment amount the hero (large '120 USDT to TRc1...z2Ab', then 'plus 4.2 TRX fee') instead of two equal-weight numbered cells; rename 'Network fee' to 'Gasless fee' since it is paid to the Gasless fee address, use sentence case 'Confirm transaction' and stop the Android title wrapping into 'Confirm / Transaction' (give the header full width), and add a visible Cancel/close on the review sheet. Also fix mock data: Home shows $0 while the sheet sends 120 USDT.",
+            "sign-error-*: move 'Error ID: WALLET_REJECTED · op-7Q2K' out of the headline card into a small 'Details' row (it breaks mid-token 'op-7Q2 / K' at 360), give the copy icon a 44 pt hit area, and add a state illustration like Walt's result screens; sign-sending: replace the lone spinner in a mostly empty sheet with the signed-items list showing checkmarks and a 'Sending to TRON…' row."
+          ]
+        },
+        "android-light-360": {
+          "total": 42,
+          "judge_a": 52,
+          "judge_b": 42,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 6,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "White label on #2EA6FF primary button ('Sign in TronLink', 'Try again') = 2.6:1; grey Error ID on pink card 3.8:1",
+              "points": -10
+            },
+            {
+              "reason": "sign-error-*: copy-ID icon ~18 pt with no visible padding, under 40 pt",
+              "points": -10
+            },
+            {
+              "reason": "sign-error-*: Error ID breaks mid-token ('op-7Q2' / 'K', 'op-7' / 'Q2K')",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "All signing states: primary button label (white on #2EA6FF, 'Sign in TronLink' / 'Try again') is 2.6:1; darken the button fill to ~#1C7ED6 or use bold 17 pt with a darker fill so the label reaches 4.5:1. In light, the grey 'Error ID' line on the pink card is 3.8:1.",
+            "sign-review: make the payment amount the hero (large '120 USDT to TRc1...z2Ab', then 'plus 4.2 TRX fee') instead of two equal-weight numbered cells; rename 'Network fee' to 'Gasless fee' since it is paid to the Gasless fee address, use sentence case 'Confirm transaction' and stop the Android title wrapping into 'Confirm / Transaction' (give the header full width), and add a visible Cancel/close on the review sheet. Also fix mock data: Home shows $0 while the sheet sends 120 USDT.",
+            "sign-error-*: move 'Error ID: WALLET_REJECTED · op-7Q2K' out of the headline card into a small 'Details' row (it breaks mid-token 'op-7Q2 / K' at 360), give the copy icon a 44 pt hit area, and add a state illustration like Walt's result screens; sign-sending: replace the lone spinner in a mostly empty sheet with the signed-items list showing checkmarks and a 'Sending to TRON…' row."
+          ]
+        },
+        "android-light-390": {
+          "total": 53,
+          "judge_a": 63,
+          "judge_b": 53,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 7,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "White label on #2EA6FF primary button ('Sign in TronLink', 'Try again') = 2.6:1; grey Error ID on pink card 3.8:1",
+              "points": -10
+            },
+            {
+              "reason": "sign-error-*: copy-ID icon ~18 pt with no visible padding, under 40 pt",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "All signing states: primary button label (white on #2EA6FF, 'Sign in TronLink' / 'Try again') is 2.6:1; darken the button fill to ~#1C7ED6 or use bold 17 pt with a darker fill so the label reaches 4.5:1. In light, the grey 'Error ID' line on the pink card is 3.8:1.",
+            "sign-review: make the payment amount the hero (large '120 USDT to TRc1...z2Ab', then 'plus 4.2 TRX fee') instead of two equal-weight numbered cells; rename 'Network fee' to 'Gasless fee' since it is paid to the Gasless fee address, use sentence case 'Confirm transaction' and stop the Android title wrapping into 'Confirm / Transaction' (give the header full width), and add a visible Cancel/close on the review sheet. Also fix mock data: Home shows $0 while the sheet sends 120 USDT.",
+            "sign-error-*: move 'Error ID: WALLET_REJECTED · op-7Q2K' out of the headline card into a small 'Details' row (it breaks mid-token 'op-7Q2 / K' at 360), give the copy icon a 44 pt hit area, and add a state illustration like Walt's result screens; sign-sending: replace the lone spinner in a mostly empty sheet with the signed-items list showing checkmarks and a 'Sending to TRON…' row."
+          ]
+        },
+        "ios-dark-360": {
+          "total": 44,
+          "judge_a": 54,
+          "judge_b": 44,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 9,
+            "spacing": 7,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "White label on #2EA6FF primary button ('Sign in TronLink', 'Try again') = 2.6:1",
+              "points": -10
+            },
+            {
+              "reason": "sign-error-*: copy-ID icon ~18 pt with no visible padding, under 40 pt",
+              "points": -10
+            },
+            {
+              "reason": "sign-error-*: Error ID breaks mid-token ('op-7Q2' / 'K', 'op-7' / 'Q2K')",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "All signing states: primary button label (white on #2EA6FF, 'Sign in TronLink' / 'Try again') is 2.6:1; darken the button fill to ~#1C7ED6 or use bold 17 pt with a darker fill so the label reaches 4.5:1. In light, the grey 'Error ID' line on the pink card is 3.8:1.",
+            "sign-review: make the payment amount the hero (large '120 USDT to TRc1...z2Ab', then 'plus 4.2 TRX fee') instead of two equal-weight numbered cells; rename 'Network fee' to 'Gasless fee' since it is paid to the Gasless fee address, use sentence case 'Confirm transaction', and add a visible Cancel/close on the review sheet. Also fix mock data: Home shows $0 while the sheet sends 120 USDT.",
+            "sign-error-*: move 'Error ID: WALLET_REJECTED · op-7Q2K' out of the headline card into a small 'Details' row (it breaks mid-token 'op-7Q2 / K' at 360), give the copy icon a 44 pt hit area, and add a state illustration like Walt's result screens; sign-sending: replace the lone spinner in a mostly empty sheet with the signed-items list showing checkmarks and a 'Sending to TRON…' row."
+          ]
+        },
+        "ios-dark-390": {
+          "total": 55,
+          "judge_a": 65,
+          "judge_b": 55,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 9,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "White label on #2EA6FF primary button ('Sign in TronLink', 'Try again') = 2.6:1",
+              "points": -10
+            },
+            {
+              "reason": "sign-error-*: copy-ID icon ~18 pt with no visible padding, under 40 pt",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "All signing states: primary button label (white on #2EA6FF, 'Sign in TronLink' / 'Try again') is 2.6:1; darken the button fill to ~#1C7ED6 or use bold 17 pt with a darker fill so the label reaches 4.5:1. In light, the grey 'Error ID' line on the pink card is 3.8:1.",
+            "sign-review: make the payment amount the hero (large '120 USDT to TRc1...z2Ab', then 'plus 4.2 TRX fee') instead of two equal-weight numbered cells; rename 'Network fee' to 'Gasless fee' since it is paid to the Gasless fee address, use sentence case 'Confirm transaction', and add a visible Cancel/close on the review sheet. Also fix mock data: Home shows $0 while the sheet sends 120 USDT.",
+            "sign-error-*: move 'Error ID: WALLET_REJECTED · op-7Q2K' out of the headline card into a small 'Details' row (it breaks mid-token 'op-7Q2 / K' at 360), give the copy icon a 44 pt hit area, and add a state illustration like Walt's result screens; sign-sending: replace the lone spinner in a mostly empty sheet with the signed-items list showing checkmarks and a 'Sending to TRON…' row."
+          ]
+        },
+        "ios-light-360": {
+          "total": 44,
+          "judge_a": 53,
+          "judge_b": 44,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 9,
+            "spacing": 7,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "White label on #2EA6FF primary button ('Sign in TronLink', 'Try again') = 2.6:1; grey Error ID on pink card 3.8:1",
+              "points": -10
+            },
+            {
+              "reason": "sign-error-*: copy-ID icon ~18 pt with no visible padding, under 40 pt",
+              "points": -10
+            },
+            {
+              "reason": "sign-error-*: Error ID breaks mid-token ('op-7Q2' / 'K', 'op-7' / 'Q2K')",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "All signing states: primary button label (white on #2EA6FF, 'Sign in TronLink' / 'Try again') is 2.6:1; darken the button fill to ~#1C7ED6 or use bold 17 pt with a darker fill so the label reaches 4.5:1. In light, the grey 'Error ID' line on the pink card is 3.8:1.",
+            "sign-review: make the payment amount the hero (large '120 USDT to TRc1...z2Ab', then 'plus 4.2 TRX fee') instead of two equal-weight numbered cells; rename 'Network fee' to 'Gasless fee' since it is paid to the Gasless fee address, use sentence case 'Confirm transaction', and add a visible Cancel/close on the review sheet. Also fix mock data: Home shows $0 while the sheet sends 120 USDT.",
+            "sign-error-*: move 'Error ID: WALLET_REJECTED · op-7Q2K' out of the headline card into a small 'Details' row (it breaks mid-token 'op-7Q2 / K' at 360), give the copy icon a 44 pt hit area, and add a state illustration like Walt's result screens; sign-sending: replace the lone spinner in a mostly empty sheet with the signed-items list showing checkmarks and a 'Sending to TRON…' row."
+          ]
+        },
+        "ios-light-390": {
+          "total": 55,
+          "judge_a": 64,
+          "judge_b": 55,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 11,
+            "telegram_native": 8,
+            "hierarchy_typography": 9,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 5,
+            "delight": 3,
+            "trust": 4
+          },
+          "deductions": [
+            {
+              "reason": "White label on #2EA6FF primary button ('Sign in TronLink', 'Try again') = 2.6:1; grey Error ID on pink card 3.8:1",
+              "points": -10
+            },
+            {
+              "reason": "sign-error-*: copy-ID icon ~18 pt with no visible padding, under 40 pt",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "All signing states: primary button label (white on #2EA6FF, 'Sign in TronLink' / 'Try again') is 2.6:1; darken the button fill to ~#1C7ED6 or use bold 17 pt with a darker fill so the label reaches 4.5:1. In light, the grey 'Error ID' line on the pink card is 3.8:1.",
+            "sign-review: make the payment amount the hero (large '120 USDT to TRc1...z2Ab', then 'plus 4.2 TRX fee') instead of two equal-weight numbered cells; rename 'Network fee' to 'Gasless fee' since it is paid to the Gasless fee address, use sentence case 'Confirm transaction', and add a visible Cancel/close on the review sheet. Also fix mock data: Home shows $0 while the sheet sends 120 USDT.",
+            "sign-error-*: move 'Error ID: WALLET_REJECTED · op-7Q2K' out of the headline card into a small 'Details' row (it breaks mid-token 'op-7Q2 / K' at 360), give the copy icon a 44 pt hit area, and add a state illustration like Walt's result screens; sign-sending: replace the lone spinner in a mostly empty sheet with the signed-items list showing checkmarks and a 'Sending to TRON…' row."
+          ]
+        }
+      }
+    },
+    {
+      "round": 2,
+      "shots": "ui-own-wallet/r2",
+      "variants": {
+        "android-dark-360": {
+          "total": 65,
+          "judge_a": 70,
+          "judge_b": 65,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 6,
+            "states": 9,
+            "copy": 6,
+            "accessibility": 4,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: timeline secondary text #8E8E93 on card = 4.04:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "sign-review / sign-progress / sign-sending: timeline secondary lines ('To TRc1…z2Ab', 'To TFee…t3Dd', 'Paid in TRX, covers the network cost') render in #8E8E93 = 3.26:1 on white (4.04:1 on dark); recipient addresses are trust-critical, use the theme subtitle colour (#6B6B6E-class, >=4.5:1) and in the error states darken the 'Error ID' mono line (3.83:1 on the pink card in light).",
+            "sign-review / sign-progress-1: the pending timeline dot and line are #F6F6FA on white (1.08:1, invisible); give pending steps an outlined dot at >=3:1, cut the ~48 pt empty left inset and the large top/bottom padding of the timeline card so the Sign button is above the fold at 360 px, and make 'Request 2 of 2' progress show the 2nd segment as in-progress rather than both fully filled.",
+            "sign-error-* (360): the Error ID wraps mid-token ('op-' / '7Q2K'); keep the ID on one line (nowrap + smaller code, or put the copy icon on its own row). Also add a summary of what was not sent (120 USDT to TRc1…z2Ab) and a small illustration/icon header on error and sending states (Walt modal pattern), and retitle the sending sheet from 'Signing' to 'Sending'."
+          ]
+        },
+        "android-dark-390": {
+          "total": 67,
+          "judge_a": 71,
+          "judge_b": 67,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 9,
+            "spacing": 7,
+            "states": 9,
+            "copy": 6,
+            "accessibility": 4,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: timeline secondary text #8E8E93 on card = 4.04:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "sign-review / sign-progress / sign-sending: timeline secondary lines ('To TRc1…z2Ab', 'To TFee…t3Dd', 'Paid in TRX, covers the network cost') render in #8E8E93 = 3.26:1 on white (4.04:1 on dark); recipient addresses are trust-critical, use the theme subtitle colour (#6B6B6E-class, >=4.5:1) and in the error states darken the 'Error ID' mono line (3.83:1 on the pink card in light).",
+            "sign-review / sign-progress-1: the pending timeline dot and line are #F6F6FA on white (1.08:1, invisible); give pending steps an outlined dot at >=3:1, cut the ~48 pt empty left inset and the large top/bottom padding of the timeline card so the Sign button is above the fold at 360 px, and make 'Request 2 of 2' progress show the 2nd segment as in-progress rather than both fully filled.",
+            "sign-error-* (360): the Error ID wraps mid-token ('op-' / '7Q2K'); keep the ID on one line (nowrap + smaller code, or put the copy icon on its own row). Also add a summary of what was not sent (120 USDT to TRc1…z2Ab) and a small illustration/icon header on error and sending states (Walt modal pattern), and retitle the sending sheet from 'Signing' to 'Sending'."
+          ]
+        },
+        "android-light-360": {
+          "total": 65,
+          "judge_a": 69,
+          "judge_b": 65,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 6,
+            "states": 9,
+            "copy": 6,
+            "accessibility": 4,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: timeline secondary text #8E8E93 on card = 3.26:1, Error ID line on pink error card 3.83:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "sign-review / sign-progress / sign-sending: timeline secondary lines ('To TRc1…z2Ab', 'To TFee…t3Dd', 'Paid in TRX, covers the network cost') render in #8E8E93 = 3.26:1 on white (4.04:1 on dark); recipient addresses are trust-critical, use the theme subtitle colour (#6B6B6E-class, >=4.5:1) and in the error states darken the 'Error ID' mono line (3.83:1 on the pink card in light).",
+            "sign-review / sign-progress-1: the pending timeline dot and line are #F6F6FA on white (1.08:1, invisible); give pending steps an outlined dot at >=3:1, cut the ~48 pt empty left inset and the large top/bottom padding of the timeline card so the Sign button is above the fold at 360 px, and make 'Request 2 of 2' progress show the 2nd segment as in-progress rather than both fully filled.",
+            "sign-error-* (360): the Error ID wraps mid-token ('op-' / '7Q2K'); keep the ID on one line (nowrap + smaller code, or put the copy icon on its own row). Also add a summary of what was not sent (120 USDT to TRc1…z2Ab) and a small illustration/icon header on error and sending states (Walt modal pattern), and retitle the sending sheet from 'Signing' to 'Sending'."
+          ]
+        },
+        "android-light-390": {
+          "total": 67,
+          "judge_a": 70,
+          "judge_b": 67,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 9,
+            "spacing": 7,
+            "states": 9,
+            "copy": 6,
+            "accessibility": 4,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: timeline secondary text #8E8E93 on card = 3.26:1, Error ID line on pink error card 3.83:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "sign-review / sign-progress / sign-sending: timeline secondary lines ('To TRc1…z2Ab', 'To TFee…t3Dd', 'Paid in TRX, covers the network cost') render in #8E8E93 = 3.26:1 on white (4.04:1 on dark); recipient addresses are trust-critical, use the theme subtitle colour (#6B6B6E-class, >=4.5:1) and in the error states darken the 'Error ID' mono line (3.83:1 on the pink card in light).",
+            "sign-review / sign-progress-1: the pending timeline dot and line are #F6F6FA on white (1.08:1, invisible); give pending steps an outlined dot at >=3:1, cut the ~48 pt empty left inset and the large top/bottom padding of the timeline card so the Sign button is above the fold at 360 px, and make 'Request 2 of 2' progress show the 2nd segment as in-progress rather than both fully filled.",
+            "sign-error-* (360): the Error ID wraps mid-token ('op-' / '7Q2K'); keep the ID on one line (nowrap + smaller code, or put the copy icon on its own row). Also add a summary of what was not sent (120 USDT to TRc1…z2Ab) and a small illustration/icon header on error and sending states (Walt modal pattern), and retitle the sending sheet from 'Signing' to 'Sending'."
+          ]
+        },
+        "ios-dark-360": {
+          "total": 65,
+          "judge_a": 69,
+          "judge_b": 65,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 6,
+            "states": 9,
+            "copy": 6,
+            "accessibility": 4,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: timeline secondary text #8E8E93 on card = 4.04:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "sign-review / sign-progress / sign-sending: timeline secondary lines ('To TRc1…z2Ab', 'To TFee…t3Dd', 'Paid in TRX, covers the network cost') render in #8E8E93 = 3.26:1 on white (4.04:1 on dark); recipient addresses are trust-critical, use the theme subtitle colour (#6B6B6E-class, >=4.5:1) and in the error states darken the 'Error ID' mono line (3.83:1 on the pink card in light).",
+            "sign-review / sign-progress-1: the pending timeline dot and line are #F6F6FA on white (1.08:1, invisible); give pending steps an outlined dot at >=3:1, cut the ~48 pt empty left inset and the large top/bottom padding of the timeline card so the Sign button is above the fold at 360 px, and make 'Request 2 of 2' progress show the 2nd segment as in-progress rather than both fully filled.",
+            "sign-error-* (360): the Error ID wraps mid-token ('op-' / '7Q2K'); keep the ID on one line (nowrap + smaller code, or put the copy icon on its own row). Also add a summary of what was not sent (120 USDT to TRc1…z2Ab) and a small illustration/icon header on error and sending states (Walt modal pattern), and retitle the sending sheet from 'Signing' to 'Sending'."
+          ]
+        },
+        "ios-dark-390": {
+          "total": 67,
+          "judge_a": 70,
+          "judge_b": 67,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 9,
+            "spacing": 7,
+            "states": 9,
+            "copy": 6,
+            "accessibility": 4,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: timeline secondary text #8E8E93 on card = 4.04:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "sign-review / sign-progress / sign-sending: timeline secondary lines ('To TRc1…z2Ab', 'To TFee…t3Dd', 'Paid in TRX, covers the network cost') render in #8E8E93 = 3.26:1 on white (4.04:1 on dark); recipient addresses are trust-critical, use the theme subtitle colour (#6B6B6E-class, >=4.5:1) and in the error states darken the 'Error ID' mono line (3.83:1 on the pink card in light).",
+            "sign-review / sign-progress-1: the pending timeline dot and line are #F6F6FA on white (1.08:1, invisible); give pending steps an outlined dot at >=3:1, cut the ~48 pt empty left inset and the large top/bottom padding of the timeline card so the Sign button is above the fold at 360 px, and make 'Request 2 of 2' progress show the 2nd segment as in-progress rather than both fully filled.",
+            "sign-error-* (360): the Error ID wraps mid-token ('op-' / '7Q2K'); keep the ID on one line (nowrap + smaller code, or put the copy icon on its own row). Also add a summary of what was not sent (120 USDT to TRc1…z2Ab) and a small illustration/icon header on error and sending states (Walt modal pattern), and retitle the sending sheet from 'Signing' to 'Sending'."
+          ]
+        },
+        "ios-light-360": {
+          "total": 65,
+          "judge_a": 69,
+          "judge_b": 65,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 8,
+            "spacing": 6,
+            "states": 9,
+            "copy": 6,
+            "accessibility": 4,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: timeline secondary text #8E8E93 on card = 3.26:1, Error ID line on pink error card 3.83:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "sign-review / sign-progress / sign-sending: timeline secondary lines ('To TRc1…z2Ab', 'To TFee…t3Dd', 'Paid in TRX, covers the network cost') render in #8E8E93 = 3.26:1 on white (4.04:1 on dark); recipient addresses are trust-critical, use the theme subtitle colour (#6B6B6E-class, >=4.5:1) and in the error states darken the 'Error ID' mono line (3.83:1 on the pink card in light).",
+            "sign-review / sign-progress-1: the pending timeline dot and line are #F6F6FA on white (1.08:1, invisible); give pending steps an outlined dot at >=3:1, cut the ~48 pt empty left inset and the large top/bottom padding of the timeline card so the Sign button is above the fold at 360 px, and make 'Request 2 of 2' progress show the 2nd segment as in-progress rather than both fully filled.",
+            "sign-error-* (360): the Error ID wraps mid-token ('op-' / '7Q2K'); keep the ID on one line (nowrap + smaller code, or put the copy icon on its own row). Also add a summary of what was not sent (120 USDT to TRc1…z2Ab) and a small illustration/icon header on error and sending states (Walt modal pattern), and retitle the sending sheet from 'Signing' to 'Sending'."
+          ]
+        },
+        "ios-light-390": {
+          "total": 67,
+          "judge_a": 70,
+          "judge_b": 67,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 9,
+            "spacing": 7,
+            "states": 9,
+            "copy": 6,
+            "accessibility": 4,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "Text contrast under 4.5:1: timeline secondary text #8E8E93 on card = 3.26:1, Error ID line on pink error card 3.83:1",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "sign-review / sign-progress / sign-sending: timeline secondary lines ('To TRc1…z2Ab', 'To TFee…t3Dd', 'Paid in TRX, covers the network cost') render in #8E8E93 = 3.26:1 on white (4.04:1 on dark); recipient addresses are trust-critical, use the theme subtitle colour (#6B6B6E-class, >=4.5:1) and in the error states darken the 'Error ID' mono line (3.83:1 on the pink card in light).",
+            "sign-review / sign-progress-1: the pending timeline dot and line are #F6F6FA on white (1.08:1, invisible); give pending steps an outlined dot at >=3:1, cut the ~48 pt empty left inset and the large top/bottom padding of the timeline card so the Sign button is above the fold at 360 px, and make 'Request 2 of 2' progress show the 2nd segment as in-progress rather than both fully filled.",
+            "sign-error-* (360): the Error ID wraps mid-token ('op-' / '7Q2K'); keep the ID on one line (nowrap + smaller code, or put the copy icon on its own row). Also add a summary of what was not sent (120 USDT to TRc1…z2Ab) and a small illustration/icon header on error and sending states (Walt modal pattern), and retitle the sending sheet from 'Signing' to 'Sending'."
+          ]
+        }
+      }
+    },
+    {
+      "round": 3,
+      "shots": "ui-own-wallet/r3",
+      "variants": {
+        "android-dark-360": {
+          "total": 81,
+          "judge_a": 81,
+          "judge_b": 84,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 8,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "sign-error-rejected / -altered / -timeout (light): the monospace 'Error ID: WALLET_… · op-7Q2K' line is grey #6B6B6E on the pink card #EAD6DD, about 3.8:1, below 4.5:1. Use the theme's primary text colour at 0.7 opacity or put the ID on a neutral surface. Also show a plain label ('Reference op-7Q2K') rather than the raw WALLET_REJECTED code.",
+            "sign-error-*: the amount '120 USDT' stays as a black hero and the failure sits in a custom pink card, so at a glance it reads like a ready payment. Use a TGUI Placeholder with an error sticker or icon and the title 'Not sent', and drop the amount to a secondary line (dimmed or struck through), as in Walt's result pattern. Swap the custom pink box for a TGUI Banner.",
+            "sign-review: four blocks of small grey text compete with the Timeline (the 'You will sign 2 transactions' note, the reject warning, the safety line and the summary line '· + 4.2 TRX fee'). Turn the summary into a Walt confirm Section (Recipient, Network, Fee, Total cells), keep one short note above 'Sign in TronLink', and move the 15-minute validity into the Timeline item. On sign-progress the dark-theme current-step dash is nearly indistinguishable from the pending one; raise its contrast."
+          ]
+        },
+        "android-dark-390": {
+          "total": 82,
+          "judge_a": 82,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 8,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "sign-error-rejected / -altered / -timeout (light): the monospace 'Error ID: WALLET_… · op-7Q2K' line is grey #6B6B6E on the pink card #EAD6DD, about 3.8:1, below 4.5:1. Use the theme's primary text colour at 0.7 opacity or put the ID on a neutral surface. Also show a plain label ('Reference op-7Q2K') rather than the raw WALLET_REJECTED code.",
+            "sign-error-*: the amount '120 USDT' stays as a black hero and the failure sits in a custom pink card, so at a glance it reads like a ready payment. Use a TGUI Placeholder with an error sticker or icon and the title 'Not sent', and drop the amount to a secondary line (dimmed or struck through), as in Walt's result pattern. Swap the custom pink box for a TGUI Banner.",
+            "sign-review: four blocks of small grey text compete with the Timeline (the 'You will sign 2 transactions' note, the reject warning, the safety line and the summary line '· + 4.2 TRX fee'). Turn the summary into a Walt confirm Section (Recipient, Network, Fee, Total cells), keep one short note above 'Sign in TronLink', and move the 15-minute validity into the Timeline item. On sign-progress the dark-theme current-step dash is nearly indistinguishable from the pending one; raise its contrast."
+          ]
+        },
+        "android-light-360": {
+          "total": 70,
+          "judge_a": 70,
+          "judge_b": 72,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "sign-error-* light: Error ID text #6B6B6E on pink #EAD6DD measured ~3.8:1 (<4.5:1)",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "sign-error-rejected / -altered / -timeout (light): the monospace 'Error ID: WALLET_… · op-7Q2K' line is grey #6B6B6E on the pink card #EAD6DD, about 3.8:1, below 4.5:1. Use the theme's primary text colour at 0.7 opacity or put the ID on a neutral surface. Also show a plain label ('Reference op-7Q2K') rather than the raw WALLET_REJECTED code.",
+            "sign-error-*: the amount '120 USDT' stays as a black hero and the failure sits in a custom pink card, so at a glance it reads like a ready payment. Use a TGUI Placeholder with an error sticker or icon and the title 'Not sent', and drop the amount to a secondary line (dimmed or struck through), as in Walt's result pattern. Swap the custom pink box for a TGUI Banner.",
+            "sign-review: four blocks of small grey text compete with the Timeline (the 'You will sign 2 transactions' note, the reject warning, the safety line and the summary line '· + 4.2 TRX fee'). Turn the summary into a Walt confirm Section (Recipient, Network, Fee, Total cells), keep one short note above 'Sign in TronLink', and move the 15-minute validity into the Timeline item. On sign-progress the dark-theme current-step dash is nearly indistinguishable from the pending one; raise its contrast."
+          ]
+        },
+        "android-light-390": {
+          "total": 71,
+          "judge_a": 71,
+          "judge_b": 73,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "sign-error-* light: Error ID text #6B6B6E on pink #EAD6DD measured ~3.8:1 (<4.5:1)",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "sign-error-rejected / -altered / -timeout (light): the monospace 'Error ID: WALLET_… · op-7Q2K' line is grey #6B6B6E on the pink card #EAD6DD, about 3.8:1, below 4.5:1. Use the theme's primary text colour at 0.7 opacity or put the ID on a neutral surface. Also show a plain label ('Reference op-7Q2K') rather than the raw WALLET_REJECTED code.",
+            "sign-error-*: the amount '120 USDT' stays as a black hero and the failure sits in a custom pink card, so at a glance it reads like a ready payment. Use a TGUI Placeholder with an error sticker or icon and the title 'Not sent', and drop the amount to a secondary line (dimmed or struck through), as in Walt's result pattern. Swap the custom pink box for a TGUI Banner.",
+            "sign-review: four blocks of small grey text compete with the Timeline (the 'You will sign 2 transactions' note, the reject warning, the safety line and the summary line '· + 4.2 TRX fee'). Turn the summary into a Walt confirm Section (Recipient, Network, Fee, Total cells), keep one short note above 'Sign in TronLink', and move the 15-minute validity into the Timeline item. On sign-progress the dark-theme current-step dash is nearly indistinguishable from the pending one; raise its contrast."
+          ]
+        },
+        "ios-dark-360": {
+          "total": 80,
+          "judge_a": 80,
+          "judge_b": 84,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "sign-error-rejected / -altered / -timeout (light): the monospace 'Error ID: WALLET_… · op-7Q2K' line is grey #6B6B6E on the pink card #EAD6DD, about 3.8:1, below 4.5:1. Use the theme's primary text colour at 0.7 opacity or put the ID on a neutral surface. Also show a plain label ('Reference op-7Q2K') rather than the raw WALLET_REJECTED code.",
+            "sign-error-*: the amount '120 USDT' stays as a black hero and the failure sits in a custom pink card, so at a glance it reads like a ready payment. Use a TGUI Placeholder with an error sticker or icon and the title 'Not sent', and drop the amount to a secondary line (dimmed or struck through), as in Walt's result pattern. Swap the custom pink box for a TGUI Banner.",
+            "sign-review: four blocks of small grey text compete with the Timeline (the 'You will sign 2 transactions' note, the reject warning, the safety line and the summary line '· + 4.2 TRX fee'). Turn the summary into a Walt confirm Section (Recipient, Network, Fee, Total cells), keep one short note above 'Sign in TronLink', and move the 15-minute validity into the Timeline item. On sign-progress the dark-theme current-step dash is nearly indistinguishable from the pending one; raise its contrast."
+          ]
+        },
+        "ios-dark-390": {
+          "total": 81,
+          "judge_a": 81,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 7,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "sign-error-rejected / -altered / -timeout (light): the monospace 'Error ID: WALLET_… · op-7Q2K' line is grey #6B6B6E on the pink card #EAD6DD, about 3.8:1, below 4.5:1. Use the theme's primary text colour at 0.7 opacity or put the ID on a neutral surface. Also show a plain label ('Reference op-7Q2K') rather than the raw WALLET_REJECTED code.",
+            "sign-error-*: the amount '120 USDT' stays as a black hero and the failure sits in a custom pink card, so at a glance it reads like a ready payment. Use a TGUI Placeholder with an error sticker or icon and the title 'Not sent', and drop the amount to a secondary line (dimmed or struck through), as in Walt's result pattern. Swap the custom pink box for a TGUI Banner.",
+            "sign-review: four blocks of small grey text compete with the Timeline (the 'You will sign 2 transactions' note, the reject warning, the safety line and the summary line '· + 4.2 TRX fee'). Turn the summary into a Walt confirm Section (Recipient, Network, Fee, Total cells), keep one short note above 'Sign in TronLink', and move the 15-minute validity into the Timeline item. On sign-progress the dark-theme current-step dash is nearly indistinguishable from the pending one; raise its contrast."
+          ]
+        },
+        "ios-light-360": {
+          "total": 69,
+          "judge_a": 69,
+          "judge_b": 72,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 10,
+            "spacing": 7,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 6,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "sign-error-* light: Error ID text #6B6B6E on pink #EAD6DD measured ~3.8:1 (<4.5:1)",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "sign-error-rejected / -altered / -timeout (light): the monospace 'Error ID: WALLET_… · op-7Q2K' line is grey #6B6B6E on the pink card #EAD6DD, about 3.8:1, below 4.5:1. Use the theme's primary text colour at 0.7 opacity or put the ID on a neutral surface. Also show a plain label ('Reference op-7Q2K') rather than the raw WALLET_REJECTED code.",
+            "sign-error-*: the amount '120 USDT' stays as a black hero and the failure sits in a custom pink card, so at a glance it reads like a ready payment. Use a TGUI Placeholder with an error sticker or icon and the title 'Not sent', and drop the amount to a secondary line (dimmed or struck through), as in Walt's result pattern. Swap the custom pink box for a TGUI Banner.",
+            "sign-review: four blocks of small grey text compete with the Timeline (the 'You will sign 2 transactions' note, the reject warning, the safety line and the summary line '· + 4.2 TRX fee'). Turn the summary into a Walt confirm Section (Recipient, Network, Fee, Total cells), keep one short note above 'Sign in TronLink', and move the 15-minute validity into the Timeline item. On sign-progress the dark-theme current-step dash is nearly indistinguishable from the pending one; raise its contrast."
+          ]
+        },
+        "ios-light-390": {
+          "total": 70,
+          "judge_a": 70,
+          "judge_b": 73,
+          "scores": {
+            "clarity": 13,
+            "walt_fidelity": 12,
+            "telegram_native": 8,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 6,
+            "accessibility": 6,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [
+            {
+              "reason": "sign-error-* light: Error ID text #6B6B6E on pink #EAD6DD measured ~3.8:1 (<4.5:1)",
+              "points": -10
+            }
+          ],
+          "top_fixes": [
+            "sign-error-rejected / -altered / -timeout (light): the monospace 'Error ID: WALLET_… · op-7Q2K' line is grey #6B6B6E on the pink card #EAD6DD, about 3.8:1, below 4.5:1. Use the theme's primary text colour at 0.7 opacity or put the ID on a neutral surface. Also show a plain label ('Reference op-7Q2K') rather than the raw WALLET_REJECTED code.",
+            "sign-error-*: the amount '120 USDT' stays as a black hero and the failure sits in a custom pink card, so at a glance it reads like a ready payment. Use a TGUI Placeholder with an error sticker or icon and the title 'Not sent', and drop the amount to a secondary line (dimmed or struck through), as in Walt's result pattern. Swap the custom pink box for a TGUI Banner.",
+            "sign-review: four blocks of small grey text compete with the Timeline (the 'You will sign 2 transactions' note, the reject warning, the safety line and the summary line '· + 4.2 TRX fee'). Turn the summary into a Walt confirm Section (Recipient, Network, Fee, Total cells), keep one short note above 'Sign in TronLink', and move the 15-minute validity into the Timeline item. On sign-progress the dark-theme current-step dash is nearly indistinguishable from the pending one; raise its contrast."
+          ]
+        }
+      }
+    },
+    {
+      "round": 4,
+      "shots": "ui-own-wallet/r4",
+      "variants": {
+        "android-dark-360": {
+          "total": 85,
+          "judge_a": 86,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 14,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 8,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "sign-error-rejected / sign-error-altered at 360 px: the Error ID line breaks and leaves '· op-7Q2K' orphaned on a second line; put the error code and op id on separate lines or truncate the code so the copy row never wraps mid-token.",
+            "sign-sending: a lone spinner plus caption is the whole feedback; use a Walt-style result Placeholder with a sticker/animated illustration and a Timeline step 'Sending to network' (signed -> broadcast -> confirmed) instead, and add an illustration/sticker to the three error states.",
+            "sign-review: the shield note is 5 lines (7 at 360 px) and sits between the summary and the CTA; cut to one line ('Reject any request whose amount or address differs') and move the 15-minute validity / never-asks details behind an info row, so the 'Sign in TronLink' action and the 120 USDT hero dominate."
+          ]
+        },
+        "android-dark-390": {
+          "total": 86,
+          "judge_a": 87,
+          "judge_b": 86,
+          "scores": {
+            "clarity": 14,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 9,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 8,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "sign-error-rejected / sign-error-altered at 360 px: the Error ID line breaks and leaves '· op-7Q2K' orphaned on a second line; put the error code and op id on separate lines or truncate the code so the copy row never wraps mid-token.",
+            "sign-sending: a lone spinner plus caption is the whole feedback; use a Walt-style result Placeholder with a sticker/animated illustration and a Timeline step 'Sending to network' (signed -> broadcast -> confirmed) instead, and add an illustration/sticker to the three error states.",
+            "sign-review: the shield note is 5 lines (7 at 360 px) and sits between the summary and the CTA; cut to one line ('Reject any request whose amount or address differs') and move the 15-minute validity / never-asks details behind an info row, so the 'Sign in TronLink' action and the 120 USDT hero dominate."
+          ]
+        },
+        "android-light-360": {
+          "total": 85,
+          "judge_a": 86,
+          "judge_b": 85,
+          "scores": {
+            "clarity": 14,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 8,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "sign-error-rejected / sign-error-altered at 360 px: the Error ID line breaks and leaves '· op-7Q2K' orphaned on a second line; put the error code and op id on separate lines or truncate the code so the copy row never wraps mid-token.",
+            "sign-sending: a lone spinner plus caption is the whole feedback; use a Walt-style result Placeholder with a sticker/animated illustration and a Timeline step 'Sending to network' (signed -> broadcast -> confirmed) instead, and add an illustration/sticker to the three error states.",
+            "sign-review: the shield note is 5 lines (7 at 360 px) and sits between the summary and the CTA; cut to one line ('Reject any request whose amount or address differs') and move the 15-minute validity / never-asks details behind an info row, so the 'Sign in TronLink' action and the 120 USDT hero dominate."
+          ]
+        },
+        "android-light-390": {
+          "total": 86,
+          "judge_a": 87,
+          "judge_b": 86,
+          "scores": {
+            "clarity": 14,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 9,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 8,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "sign-error-rejected / sign-error-altered at 360 px: the Error ID line breaks and leaves '· op-7Q2K' orphaned on a second line; put the error code and op id on separate lines or truncate the code so the copy row never wraps mid-token.",
+            "sign-sending: a lone spinner plus caption is the whole feedback; use a Walt-style result Placeholder with a sticker/animated illustration and a Timeline step 'Sending to network' (signed -> broadcast -> confirmed) instead, and add an illustration/sticker to the three error states.",
+            "sign-review: the shield note is 5 lines (7 at 360 px) and sits between the summary and the CTA; cut to one line ('Reject any request whose amount or address differs') and move the 15-minute validity / never-asks details behind an info row, so the 'Sign in TronLink' action and the 120 USDT hero dominate."
+          ]
+        },
+        "ios-dark-360": {
+          "total": 84,
+          "judge_a": 85,
+          "judge_b": 84,
+          "scores": {
+            "clarity": 14,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 9,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 8,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "sign-error-rejected / sign-error-altered at 360 px: the Error ID line breaks and leaves '· op-7Q2K' orphaned on a second line; put the error code and op id on separate lines or truncate the code so the copy row never wraps mid-token.",
+            "sign-sending: a lone spinner plus caption is the whole feedback; use a Walt-style result Placeholder with a sticker/animated illustration and a Timeline step 'Sending to network' (signed -> broadcast -> confirmed) instead, and add an illustration/sticker to the three error states.",
+            "sign-review: the shield note is 5 lines (7 at 360 px) and sits between the summary and the CTA; cut to one line ('Reject any request whose amount or address differs') and move the 15-minute validity / never-asks details behind an info row, so the 'Sign in TronLink' action and the 120 USDT hero dominate."
+          ]
+        },
+        "ios-dark-390": {
+          "total": 86,
+          "judge_a": 87,
+          "judge_b": 86,
+          "scores": {
+            "clarity": 14,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 9,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 8,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "sign-error-rejected / sign-error-altered at 360 px: the Error ID line breaks and leaves '· op-7Q2K' orphaned on a second line; put the error code and op id on separate lines or truncate the code so the copy row never wraps mid-token.",
+            "sign-sending: a lone spinner plus caption is the whole feedback; use a Walt-style result Placeholder with a sticker/animated illustration and a Timeline step 'Sending to network' (signed -> broadcast -> confirmed) instead, and add an illustration/sticker to the three error states.",
+            "sign-review: the shield note is 5 lines (7 at 360 px) and sits between the summary and the CTA; cut to one line ('Reject any request whose amount or address differs') and move the 15-minute validity / never-asks details behind an info row, so the 'Sign in TronLink' action and the 120 USDT hero dominate."
+          ]
+        },
+        "ios-light-360": {
+          "total": 84,
+          "judge_a": 85,
+          "judge_b": 84,
+          "scores": {
+            "clarity": 14,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 9,
+            "spacing": 8,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 8,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "sign-error-rejected / sign-error-altered at 360 px: the Error ID line breaks and leaves '· op-7Q2K' orphaned on a second line; put the error code and op id on separate lines or truncate the code so the copy row never wraps mid-token.",
+            "sign-sending: a lone spinner plus caption is the whole feedback; use a Walt-style result Placeholder with a sticker/animated illustration and a Timeline step 'Sending to network' (signed -> broadcast -> confirmed) instead, and add an illustration/sticker to the three error states.",
+            "sign-review: the shield note is 5 lines (7 at 360 px) and sits between the summary and the CTA; cut to one line ('Reject any request whose amount or address differs') and move the 15-minute validity / never-asks details behind an info row, so the 'Sign in TronLink' action and the 120 USDT hero dominate."
+          ]
+        },
+        "ios-light-390": {
+          "total": 86,
+          "judge_a": 87,
+          "judge_b": 86,
+          "scores": {
+            "clarity": 14,
+            "walt_fidelity": 12,
+            "telegram_native": 9,
+            "hierarchy_typography": 10,
+            "spacing": 9,
+            "states": 8,
+            "copy": 7,
+            "accessibility": 8,
+            "delight": 4,
+            "trust": 5
+          },
+          "deductions": [],
+          "top_fixes": [
+            "sign-error-rejected / sign-error-altered at 360 px: the Error ID line breaks and leaves '· op-7Q2K' orphaned on a second line; put the error code and op id on separate lines or truncate the code so the copy row never wraps mid-token.",
+            "sign-sending: a lone spinner plus caption is the whole feedback; use a Walt-style result Placeholder with a sticker/animated illustration and a Timeline step 'Sending to network' (signed -> broadcast -> confirmed) instead, and add an illustration/sticker to the three error states.",
+            "sign-review: the shield note is 5 lines (7 at 360 px) and sits between the summary and the CTA; cut to one line ('Reject any request whose amount or address differs') and move the 15-minute validity / never-asks details behind an info row, so the 'Sign in TronLink' action and the 120 USDT hero dominate."
+          ]
+        }
+      }
+    }
+  ]
+}
