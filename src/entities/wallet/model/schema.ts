@@ -20,6 +20,12 @@ export const walletSchema = z.object({
   balances: balancesSchema,
   kind: walletKindSchema.default('mnemonic'),
   encryptedMnemonic: z.string().optional(),
+  /**
+   * Blobs this wallet's phrase was encrypted as before a passcode change or a
+   * recovery re-encrypted it. Never dropped: an encrypted phrase is only ever
+   * added, so no write can lose the last copy that opens.
+   */
+  previousEncryptedMnemonics: z.array(z.string()).optional(),
   /** WalletConnect: which wallet app holds the session (to reopen it for signing). */
   wcWalletId: z.enum(['trust', 'safepal', 'bitget', 'other']).optional(),
   /** WalletConnect: the peer's own name, as it introduced itself. */

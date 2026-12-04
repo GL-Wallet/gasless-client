@@ -5,6 +5,7 @@ import { track } from '@/shared/lib/analytics'
 import { useState } from 'react'
 import { navigate } from 'wouter/use-browser-location'
 
+import { obtainAppPasscode } from './app-passcode'
 import { useWalletSetupStatus } from './setupStatus'
 import { useCreateWallet } from './useCreateWallet'
 
@@ -47,10 +48,9 @@ export function useWalletSetupActions() {
       // the wallet exists), not on "/" (which would bounce through the
       // no-wallet redirect) or a screen that flashes by. If creating fails
       // (create shows its own toast), go back to the setup screen to retry.
-      const passcode = await authenticate({
-        actionType: 'setup',
-        redirectTo: ROUTES.SEED_PHRASE,
-      })
+      // ONE app passcode: setup only for the first wallet; otherwise the
+      // unlocked session passcode or the unlock screen (verified in create).
+      const passcode = await obtainAppPasscode(authenticate, ROUTES.SEED_PHRASE)
       let created = false
       try {
         created = await create({ passcode })
@@ -70,10 +70,7 @@ export function useWalletSetupActions() {
       return
     setIsBusy(true)
     try {
-      await authenticate({
-        actionType: 'setup',
-        redirectTo: ROUTES.WALLET_IMPORT,
-      })
+      await obtainAppPasscode(authenticate, ROUTES.WALLET_IMPORT)
     }
     finally {
       setIsBusy(false)

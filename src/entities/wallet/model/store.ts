@@ -1,10 +1,11 @@
 import type { CreateWallet, Wallet } from './types'
-import { cloudStorageService } from '@/kernel/cloud-storage'
+import type { Rekey } from './vault'
 
+import { cloudStorageService } from '@/kernel/cloud-storage'
 import { disconnectWallet, isExternalKind } from '@/kernel/signer'
 import { tronService } from '@/kernel/tron'
-import { clearWebSession, getWebSession } from '@/kernel/web-auth'
 
+import { clearWebSession, getWebSession } from '@/kernel/web-auth'
 import { produce } from 'immer'
 import { create } from 'zustand'
 import { CONNECTED_WALLETS_STORAGE_KEY, WALLET_NAME_MAX, WALLET_STORAGE_KEY } from '../constants'
@@ -34,6 +35,13 @@ interface Actions {
   loadWallets: () => Promise<void>
   setActiveWallet: (index: number) => void
   addNewWallet: (data: CreateWallet) => Promise<void>
+  /**
+   * Replaces the encrypted phrase of the listed in-app wallets (passcode
+   * change, recovery). The wallet list is written to storage first and the
+   * write is awaited; a failed write throws and nothing changes in the app.
+   * The replaced blobs stay in `previousEncryptedMnemonics` (see Rekey).
+   */
+  rekeyWallets: (updates: Rekey[]) => Promise<void>
   updateWalletDetails: (data: Partial<Wallet>) => void
   removeWallet: (walletIndex: number) => Promise<void>
   /** Renames the wallet at `index` (spec 015). Empty names are ignored. */
@@ -116,6 +124,25 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
         draft.activeIndex = draft.addresses.length - 1
       }),
     )
+  },
+
+  async rekeyWallets(updates) {
+    if (!updates.length)
+      return
+    if (!persistReady)
+      throw new Error('Wallet storage was not read; refusing to write')
+    const byAddress = new Map(updates.map(u => [u.address, u]))
+    const current = get()
+    const addresses = current.addresses.map((w) => {
+      const u = isMnemonicWallet(w) ? byAddress.get(w.address) : undefined
+      return u ? { ...w, encryptedMnemonic: u.encryptedMnemonic, previousEncryptedMnemonics: u.previousEncryptedMnemonics } : w
+    })
+    if (addresses.filter((w, i) => w !== current.addresses[i]).length !== byAddress.size)
+      throw new Error('Some wallets to re-encrypt are not in the list')
+    const next = { activeIndex: current.activeIndex, addresses }
+    // Strict: a storage error throws here, before the app state changes.
+    await cloudStorageService.backend.setItem(WALLET_STORAGE_KEY, JSON.stringify(legacyPayload(next)))
+    set(next)
   },
 
   updateWalletDetails(data) {
@@ -332,17 +359,10 @@ useWalletStore.subscribe(async (state) => {
     return
   const { activeIndex, addresses } = storable(state)
   const active = addresses[activeIndex]
-  const mnemonic = addresses.filter(isMnemonicWallet)
   const connected = addresses.filter(isExternalWallet)
   const writes: Promise<void>[] = []
-  if (cloudStorageService.isTelegram) {
-    // Pre-007 shape: no `kind`, activeIndex into the mnemonic list.
-    const legacyActive = active && isMnemonicWallet(active) ? mnemonic.indexOf(active) : 0
-    writes.push(cloudStorageService.set(WALLET_STORAGE_KEY, {
-      activeIndex: Math.max(legacyActive, 0),
-      addresses: [...mnemonic.map(({ kind: _kind, ...rest }) => rest), ...keptLegacy],
-    }))
-  }
+  if (cloudStorageService.isTelegram)
+    writes.push(cloudStorageService.set(WALLET_STORAGE_KEY, legacyPayload({ activeIndex, addresses })))
   writes.push(cloudStorageService.set(CONNECTED_WALLETS_STORAGE_KEY, {
     active: active ? { address: active.address, kind: active.kind } : null,
     addresses: [...connected, ...keptConnected],
@@ -351,6 +371,17 @@ useWalletStore.subscribe(async (state) => {
   }))
   await Promise.all(writes)
 })
+
+/** Pre-007 shape of WALLET_STORAGE_KEY: no `kind`, activeIndex into the mnemonic list. */
+function legacyPayload({ activeIndex, addresses }: State) {
+  const active = addresses[activeIndex]
+  const mnemonic = addresses.filter(isMnemonicWallet)
+  const legacyActive = active && isMnemonicWallet(active) ? mnemonic.indexOf(active) : 0
+  return {
+    activeIndex: Math.max(legacyActive, 0),
+    addresses: [...mnemonic.map(({ kind: _kind, ...rest }) => rest), ...keptLegacy],
+  }
+}
 
 function orderKey(wallet: Wallet) {
   return `${wallet.kind}:${wallet.address}`

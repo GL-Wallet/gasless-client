@@ -1,8 +1,11 @@
 export { withWallet } from './hocs/withWallet'
 export { withWalletAuth } from './hocs/withWalletAuth'
+export { useLockedWallets } from './hooks/useLockedWallets'
 export { useWallet } from './hooks/useWallet'
-export { getWallet, isCorruptDataError, useWalletStore, WalletDataCorruptError } from './model/store'
 
+export { getWallet, isCorruptDataError, useWalletStore, WalletDataCorruptError } from './model/store'
 export type { ExternalWallet, MnemonicWallet, TransactionStatus, Wallet, WalletKind } from './model/types'
 export { isExternalWallet, isMnemonicWallet } from './model/types'
 export { getPrivateKey, getPrivateKeyFromPasscode } from './model/utils'
+export type { Rekey, VaultErrorCode } from './model/vault'
+export { assertAppPasscode, encryptVerified, lockedWalletAddresses, planPasscodeChange, planRestoreWithPhrase, planUnlockWithOldPasscode, tryDecrypt, VaultError } from './model/vault'

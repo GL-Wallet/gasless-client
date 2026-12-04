@@ -164,6 +164,31 @@
     "switcher": {
       "title": "Wallets",
       "active": "Active"
+    },
+    "vault": {
+      "wrongPasscode": "That isn’t this app’s passcode. Nothing was saved.",
+      "noHash": "Couldn’t check your passcode. Nothing was saved. Try again.",
+      "walletsLocked": "Your wallets are locked with a previous passcode. Unlock them in More ▸ Wallets first. Nothing was saved.",
+      "roundTrip": "Couldn’t encrypt the wallet safely. Nothing was saved. Try again.",
+      "wrongWallet": "This recovery phrase is for a different wallet. Nothing was changed.",
+      "generic": "Something went wrong. Nothing was saved.",
+      "restored": "Wallet unlocked with your current passcode.",
+      "alreadyHere": "This wallet is already in the app.",
+      "locked": {
+        "header": "Locked with a previous passcode",
+        "short": "Locked · old passcode",
+        "footer": "This wallet was saved with an older passcode. It is safe and nothing was removed. Unlock it with that passcode, or restore it with its 12 words.",
+        "unlockOld": "Unlock with old passcode",
+        "restorePhrase": "Restore with recovery phrase",
+        "enterOld": "Enter the old passcode",
+        "enterOldLead": "The passcode this wallet was locked with before.",
+        "wrong": "This passcode doesn’t open this wallet. Try another one.",
+        "appLocked": "Unlock the app first.",
+        "saveFailed": "Couldn’t save. Nothing was changed. Try again.",
+        "notice_one": "A wallet is locked with a previous passcode. It’s safe: open More ▸ Wallets to unlock it.",
+        "notice_other": "{{count}} wallets are locked with a previous passcode. They’re safe: open More ▸ Wallets to unlock them.",
+        "cantRemove": "Unlock this wallet first: it can’t be removed while it’s locked."
+      }
     }
   },
   "transfer": {

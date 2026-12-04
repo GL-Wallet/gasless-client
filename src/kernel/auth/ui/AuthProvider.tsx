@@ -11,6 +11,7 @@ import { useCallback, useMemo, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { navigate } from 'wouter/use-browser-location'
 import { authContext } from '../model/auth-context'
+import { passcodeAction, successWritesHash } from '../model/policy'
 import { useAuthStore } from '../model/store'
 import { readStoredPasscode } from '../utils/readStoredPasscode'
 import { saveHashedPasscodeToStorage } from '../utils/savePasscodeHash'
@@ -47,7 +48,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const authenticate = useCallback(
     ({ actionType = 'request', redirectTo }: AuthParams = {}) => {
       const read = useAuthStore.getState().passcodeRead
-      const targetPath = `/passcode-${read === 'none' ? 'setup' : actionType}`
+      // One app passcode: setup only when none exists (see passcodeAction).
+      const targetPath = `/passcode-${passcodeAction(read, actionType)}`
 
       returnPathRef.current = location.pathname
       authConfigRef.current = { redirectTo }
@@ -73,7 +75,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     async (enteredPasscode: string) => {
       // Setup writes a new hash. Never over an existing one (the phrase is
       // encrypted under it): read again, strictly, right before writing.
-      if (location.pathname === '/passcode-setup') {
+      const writesHash = successWritesHash(location.pathname)
+      if (writesHash) {
         const existing = await readStoredPasscode()
         if (existing.state !== 'none') {
           setAuthStore(existing.state === 'found'
@@ -84,7 +87,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
           return
         }
       }
-      await saveHashedPasscodeToStorage(enteredPasscode)
+      if (writesHash)
+        await saveHashedPasscodeToStorage(enteredPasscode)
 
       try {
         setAuthStore({

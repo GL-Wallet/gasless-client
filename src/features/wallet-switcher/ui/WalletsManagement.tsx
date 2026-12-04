@@ -1,5 +1,5 @@
 import type { Wallet } from '@/entities/wallet'
-import { isExternalWallet, useWalletStore } from '@/entities/wallet'
+import { isExternalWallet, useLockedWallets, useWalletStore } from '@/entities/wallet'
 import { walletKindLabel } from '@/features/wallet-connect/model/wallets'
 import { ConnectWalletSheet } from '@/features/wallet-connect/ui/ConnectWalletSheet'
 import { useWalletSetupActions } from '@/features/wallet-setup'
@@ -37,6 +37,7 @@ export function WalletsManagement() {
   const activeIndex = useWalletStore(s => s.activeIndex)
   const { isBusy, handleCreate, handleImport } = useWalletSetupActions()
   const [connectOpen, setConnectOpen] = useState(false)
+  const locked = useLockedWallets()
   const telegram = isTelegramRuntime()
   const connectReady = isFlagOn('ownWallet') || !telegram
   const total = addresses.reduce((sum, w) => sum + (w.balances?.USDT ?? 0), 0)
@@ -117,9 +118,11 @@ export function WalletsManagement() {
               before={<WalletIdentity wallet={wallet} />}
               subtitle={(
                 <span className="tabular">
-                  {active
-                    ? <span className="text-ds-link">{t('more.wallets.active', 'Active')}</span>
-                    : isExternalWallet(wallet) ? walletKindLabel(wallet) : t('more.wallets.inApp', 'In-app')}
+                  {locked.includes(wallet.address) && !isExternalWallet(wallet)
+                    ? <span className="text-ds-destructive" data-testid="wallets-row-locked">{t('wallet.vault.locked.short', 'Locked · old passcode')}</span>
+                    : active
+                      ? <span className="text-ds-link">{t('more.wallets.active', 'Active')}</span>
+                      : isExternalWallet(wallet) ? walletKindLabel(wallet) : t('more.wallets.inApp', 'In-app')}
                   {' · '}
                   {shortAddress(wallet.address)}
                 </span>

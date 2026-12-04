@@ -1,5 +1,6 @@
 import type { Wallet } from '@/entities/wallet'
-import { isExternalWallet, useWalletStore } from '@/entities/wallet'
+import { isExternalWallet, isMnemonicWallet, lockedWalletAddresses, useWalletStore } from '@/entities/wallet'
+import { getPasscode } from '@/kernel/auth'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { hapticImpact } from '@/shared/lib/telegram'
@@ -26,6 +27,12 @@ export function useRemoveWallet() {
     const index = store.addresses.findIndex(w => w.address === wallet.address && w.kind === wallet.kind)
     if (index < 0)
       return
+    // A wallet locked with a previous passcode can't be backed up yet: never
+    // removed until it is unlocked (its blob may be the only copy).
+    if (isMnemonicWallet(wallet) && lockedWalletAddresses([wallet], getPasscode()).length) {
+      toast.error(t('wallet.vault.locked.cantRemove', 'Unlock this wallet first: it can’t be removed while it’s locked.'))
+      return
+    }
     const wasActive = index === store.activeIndex
     const external = isExternalWallet(wallet)
     hapticImpact('heavy')
