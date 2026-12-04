@@ -1,40 +1,24 @@
-import type { LucideIcon } from 'lucide-react'
-import { cn } from '@/shared/lib/utils'
-import { AtSign, HandCoins, Receipt, ShieldCheck, Ticket, TicketCheck } from 'lucide-react'
+import type { StickerName } from '@/shared/ui/illustrations'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 
-/**
- * Illustration slot (spec 016). Artwork is not drawn yet: each slot shows a
- * quiet glyph on the accent tint, and `data-illustration` names the asset the
- * designer will deliver (Lottie or SVG, light and dark). Same box size as the
- * final art, so nothing reflows when it lands.
- */
+/** Social slots (spec 016) and the sticker each one shows (spec 011, approved set). */
+const SLOT: Record<IllustrationName, StickerName> = {
+  'request': STICKER_FOR.requestCreate,
+  'request-incoming': STICKER_FOR.requestReceived,
+  'receipt': STICKER_FOR.requestPaid,
+  'check': STICKER_FOR.checkCreate,
+  'check-claim': STICKER_FOR.checkClaimed,
+  'username': STICKER_FOR.inviteFriends,
+}
+
 export type IllustrationName =
-  | 'request' // payment request: a hand holding a coin
+  | 'request' // payment request
   | 'request-incoming' // someone asks you to pay
   | 'receipt' // receipt card
-  | 'check' // a check / gift ticket
+  | 'check' // a check / gift link
   | 'check-claim' // opening a check
   | 'username' // @ handle card
 
-const GLYPH: Record<IllustrationName, LucideIcon> = {
-  'request': HandCoins,
-  'request-incoming': HandCoins,
-  'receipt': Receipt,
-  'check': Ticket,
-  'check-claim': TicketCheck,
-  'username': AtSign,
-}
-
 export function Illustration({ name, size = 96, className }: { name: IllustrationName, size?: 64 | 80 | 96, className?: string }) {
-  const Glyph = GLYPH[name] ?? ShieldCheck
-  return (
-    <span
-      aria-hidden
-      data-illustration={name}
-      style={{ width: size, height: size }}
-      className={cn('relative inline-flex shrink-0 items-center justify-center rounded-[30%] bg-ds-accent-tint text-ds-link', className)}
-    >
-      <Glyph strokeWidth={1.6} style={{ width: size * 0.46, height: size * 0.46 }} />
-    </span>
-  )
+  return <Sticker name={SLOT[name]} size={size} className={className} />
 }

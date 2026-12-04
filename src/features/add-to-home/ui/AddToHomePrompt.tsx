@@ -1,4 +1,4 @@
-import { Illustration } from '@/shared/ui/illustration'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { ModalHeader, ModalScrim } from '@/shared/ui/modal-header'
 import { Button, Modal, Placeholder, Title } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
@@ -29,7 +29,7 @@ export function AddToHomePrompt({ open, onOpenChange, onAdd }: {
           header={<Title level="2" weight="1" Component="span">{t('addToHome.title', 'Open Gasless in one tap')}</Title>}
           description={t('addToHome.text', 'Open your wallet straight from your home screen, no chat needed.')}
         >
-          <Illustration name="add-to-home" size={120} />
+          <Sticker name={STICKER_FOR.addToHome} size={120} />
         </Placeholder>
         <div className="flex w-full flex-col gap-2">
           <Button mode="filled" size="l" stretched className="!flex-none" onClick={onAdd}>

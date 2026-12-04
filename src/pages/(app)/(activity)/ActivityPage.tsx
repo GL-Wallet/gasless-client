@@ -15,7 +15,7 @@ import { cn } from '@/shared/lib/utils'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
 import { FilterChips } from '@/shared/ui/filter-chips'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
-import { Illustration } from '@/shared/ui/illustration'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { ModalHeader } from '@/shared/ui/modal-header'
 import { TabBar } from '@/widgets/tab-bar'
 import { AddressAvatar } from '@/widgets/wallet-home'
@@ -211,7 +211,7 @@ function BatchActivity() {
           description={<span className="text-ds-text-secondary">{t('activity.batch.emptyText', 'Pay many addresses in one go.')}</span>}
           action={<Button mode="bezeled" size="m" className="!min-h-11" onClick={newBatch}>{t('activity.batch.new', 'New batch transfer')}</Button>}
         >
-          <Illustration name="payroll-empty" size={64} />
+          <Sticker name={STICKER_FOR.payrollIntro} size={64} />
         </Placeholder>
       </EmptyCard>
     )
@@ -293,7 +293,7 @@ export function ActivityPage() {
           description={<span className="text-ds-text-secondary">{t('activity.emptyText', 'Your sends and deposits will show up here.')}</span>}
           action={<Button mode="bezeled" size="m" className="!min-h-11" onClick={() => navigateForward(receivePath('home'))}>{t('home.empty.button', 'Receive USDT')}</Button>}
         >
-          <Illustration name="activity-empty" size={64} />
+          <Sticker name={STICKER_FOR.activityEmpty} size={64} />
         </Placeholder>
       </EmptyCard>
     )
@@ -306,7 +306,7 @@ export function ActivityPage() {
             header={t('activity.filteredEmptyTitle', 'Nothing here yet')}
             description={<span className="text-ds-text-secondary">{activity.hasNextPage ? t('activity.filteredEmptyMore', 'No matches in recent activity. Load older transactions to look further.') : t('activity.filteredEmptyText', 'No transactions of this kind yet.')}</span>}
           >
-            <Illustration name="activity-filtered-empty" size={64} />
+            <Sticker name={STICKER_FOR.activityEmpty} size={64} />
           </Placeholder>
         </EmptyCard>
         {showMore}

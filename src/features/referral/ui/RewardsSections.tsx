@@ -8,7 +8,7 @@ import { getErrorInfo } from '@/shared/lib/api-error'
 import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
 import { IconTile } from '@/shared/ui/icon-tile'
-import { Illustration } from '@/shared/ui/illustration'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { ModalHeader } from '@/shared/ui/modal-header'
 import { formatToken } from '@/widgets/wallet-home'
 import { Avatar, ButtonCell, Caption, Cell, Modal, Navigation, Placeholder, Section, Skeleton, Spinner, Text, Timeline } from '@telegram-apps/telegram-ui'
@@ -133,7 +133,7 @@ export function RewardsFriends({ friends, isLoading, hasMore, error, onMore, onR
           header={t('rewards.friends.emptyTitle', 'No friends yet')}
           description={<span className="text-ds-text-secondary">{t('rewards.friends.emptyText', 'Friends who join from your link show up here.')}</span>}
         >
-          <Illustration name="rewards-friends" size={64} />
+          <Sticker name={STICKER_FOR.inviteFriends} size={64} />
         </Placeholder>
       </Section>
     )

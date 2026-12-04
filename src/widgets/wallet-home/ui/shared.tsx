@@ -12,12 +12,13 @@ import { useBalanceHidden } from '@/shared/lib/hide-balance'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { ModalHeader } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { truncateString } from '@/shared/utils/truncateString'
 import NumberFlow from '@number-flow/react'
 import { Avatar, Button, ButtonCell, Cell, Modal, Placeholder, Section, Text } from '@telegram-apps/telegram-ui'
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, History } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatWalletDate, moneyDigits } from '../model'
@@ -192,9 +193,7 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
         description={<span className="text-ds-text-secondary">{emptyText ?? t('wallet.history.emptyText', { defaultValue: 'Receive {{token}} to get started.', token })}</span>}
         action={emptyAction}
       >
-        <span className="flex size-14 items-center justify-center rounded-full bg-ds-accent-tint text-ds-link">
-          <History className="size-7" aria-hidden />
-        </span>
+        <Sticker name={STICKER_FOR.activityEmpty} size={64} />
       </Placeholder>
     )
   }

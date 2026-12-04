@@ -1,7 +1,7 @@
 import type { BatchTypesDto } from '@/shared/api/batch'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
-import { Illustration } from '@/shared/ui/illustration'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Placeholder, Section } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 import { BatchRow, BatchRowSkeleton } from './BatchRow'
@@ -25,7 +25,7 @@ export function BatchList({ data }: { data: BatchTypesDto.BatchDto[] | undefined
           header={t('activity.batch.emptyTitle', 'No batch transfers yet')}
           description={<span className="text-ds-text-secondary">{t('payroll.emptyText', 'Paste a list of addresses and amounts, check the fee, sign once.')}</span>}
         >
-          <Illustration name="payroll-empty" size={64} />
+          <Sticker name={STICKER_FOR.payrollIntro} size={64} />
         </Placeholder>
       </div>
     )

@@ -1,6 +1,6 @@
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { hapticNotify, shareURL } from '@/shared/lib/telegram'
-import { Illustration } from '@/shared/ui/illustration'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Button, IconButton, Text, Title } from '@telegram-apps/telegram-ui'
 import { Check, Copy, Forward } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -44,7 +44,7 @@ export function RewardsHero({ userId }: { userId: string | undefined }) {
       className="-mx-4 flex flex-col items-center gap-3 bg-gradient-to-b from-ds-accent-tint to-transparent px-6 pb-2 text-center"
       style={{ marginTop: `calc(-1 * ${TOP_INSET})`, paddingTop: `calc(${TOP_INSET} + 8px)` }}
     >
-      <Illustration name="rewards-gift" size={96} />
+      <Sticker name={STICKER_FOR.rewardEarned} size={96} />
       <Title id="rewards-title" level="1" weight="1" Component="h1" className="mt-1 text-balance text-ds-text">
         {t('rewards.title', { defaultValue: 'Get {{percent}}% of your friends\' fees', percent: REFERRAL_PERCENT })}
       </Title>

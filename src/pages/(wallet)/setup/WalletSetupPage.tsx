@@ -55,7 +55,7 @@ export function WalletSetupPage() {
       {/* Hero and the other ways in sit together in the middle, as one choice. */}
       <div className="flex-1" />
       <StepHero
-        art="wallet"
+        art="createOrImport"
         title={t('onboarding.choose.title', 'Your own TRON wallet')}
         lead={t('onboarding.choose.lead', 'Create a new TRON address. Only you hold its keys.')}
       />

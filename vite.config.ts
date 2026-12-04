@@ -1,5 +1,5 @@
 /* eslint-disable node/prefer-global/process */
-import { readFileSync, rmSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { vitePluginCacheBuster } from '@piplup/vite-plugin-cache-buster'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
@@ -111,16 +111,6 @@ export default defineConfig(({ mode }) => {
       // Allows using the compilerOptions.paths property in tsconfig.json.
       // https://www.npmjs.com/package/vite-tsconfig-paths
       tsconfigPaths(),
-      // Stickers (public/stickers/tg/, Telegram artwork) are used only by the dev
-      // gallery until the owner approves the set and screens are wired: keep them
-      // out of production builds. Remove this plugin when a screen uses a sticker.
-      {
-        name: 'drop-unwired-stickers',
-        apply: 'build',
-        closeBundle() {
-          rmSync(path.resolve(__dirname, 'dist/stickers'), { recursive: true, force: true })
-        },
-      },
       // Allows using self-signed certificates to run the dev server using HTTPS.
       // https://www.npmjs.com/package/@vitejs/plugin-basic-ssl
       ...(useBasicSsl ? [basicSsl()] : []),

@@ -4,7 +4,7 @@ import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { DURATION, EASE_IOS, navigateForward, SPRING } from '@/shared/lib/motion'
 import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
-import { Illustration } from '@/shared/ui/illustration'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { useTheme } from '@/shared/ui/theme-provider'
 import { m, useReducedMotion } from 'motion/react'
 import { useEffect } from 'react'
@@ -81,7 +81,7 @@ export function OnboardingPage() {
 
       {/* The art owns the upper ~55% of the screen; the words sit under it. */}
       <div className="flex h-[50svh] flex-none items-end justify-center pb-4">
-        <Illustration name="welcome-coins" size={160} />
+        <Sticker name={STICKER_FOR.welcome} size={160} />
       </div>
 
       <div className="flex flex-1 flex-col items-center justify-center gap-3 pb-6 pt-2 text-center">

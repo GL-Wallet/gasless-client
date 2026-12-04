@@ -1,4 +1,4 @@
-import { Illustration } from '@/shared/ui/illustration'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAddToHome } from '../model/useAddToHome'
@@ -33,7 +33,7 @@ export function AddToHomeCard({ className }: { className?: string }) {
           {t('addToHome.addShort', 'Add')}
         </button>
       </div>
-      <Illustration name="add-to-home" size={72} className="mr-3 mt-10 self-center" />
+      <Sticker name={STICKER_FOR.addToHome} size={72} className="mr-3 mt-10 self-center" />
       <button
         type="button"
         onClick={hide}

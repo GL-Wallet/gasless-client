@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
-import type { IllustrationName } from './Illustration'
 import { cn } from '@/shared/lib/utils'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Placeholder, Title } from '@telegram-apps/telegram-ui'
-import { Illustration } from './Illustration'
 
 /** Edge of the art box on onboarding steps: one size, one top offset, so steps line up. */
 export const STEP_ART_SIZE = 120
@@ -14,7 +13,8 @@ export const STEP_ART_SIZE = 120
  * changes the art and the words.
  */
 export function StepHero({ art, playKey, title, lead, center = false, compact = false, className }: {
-  art: IllustrationName
+  /** The moment's sticker (STICKER_FOR key, spec 011). */
+  art: keyof typeof STICKER_FOR
   playKey?: number
   /** Title text (or a node that renders text): set as TGUI Title level 1, the page heading. */
   title: ReactNode
@@ -34,13 +34,13 @@ export function StepHero({ art, playKey, title, lead, center = false, compact = 
       className={cn(
         '!gap-5 !px-2 !pb-0 [&_dd]:mx-auto [&_dd]:max-w-[32ch] [&_dl]:m-0 [&_dt]:text-balance',
         center ? 'flex-1 !py-0' : '!pt-[clamp(0.5rem,4svh,2.5rem)]',
-        compact && '[@media(max-height:800px)]:!gap-3 [@media(max-height:800px)]:[&_img]:!size-[72px] [@media(max-height:800px)]:[&_[data-illustration]>div]:!size-[72px]',
+        compact && '[@media(max-height:800px)]:!gap-3 [@media(max-height:800px)]:[&_img]:!size-[72px] [@media(max-height:800px)]:[&_[aria-hidden]:has(>img)]:!size-[72px]',
         className,
       )}
       header={<Title level="1" weight="1" Component="h1" className="text-ds-text">{title}</Title>}
       description={lead}
     >
-      <Illustration name={art} size={STEP_ART_SIZE} playKey={playKey} />
+      <Sticker name={STICKER_FOR[art]} size={STEP_ART_SIZE} playKey={playKey} />
     </Placeholder>
   )
 }

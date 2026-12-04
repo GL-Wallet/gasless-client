@@ -235,7 +235,7 @@ export function PasscodeSetupPage() {
           <m.div key="intro" {...fade} className="flex flex-1 flex-col text-center">
             <StepHero
               center
-              art="passcode"
+              art="passcodeIntro"
               title={t('onboarding.passcode.intro.title', 'Protect your wallet with a passcode')}
               lead={t('onboarding.passcode.intro.lead', 'You’ll enter it to open Gasless and to approve every transfer.')}
             />
@@ -251,7 +251,7 @@ export function PasscodeSetupPage() {
         {isPin && (
           <m.div key="pin" {...fade} className="flex flex-1 flex-col">
             <StepHero
-              art="covers-eyes"
+              art="passcode"
               playKey={mismatchCount}
               title={(
                 <AnimatePresence mode="wait" initial={false}>
@@ -294,7 +294,7 @@ export function PasscodeSetupPage() {
             <div className="flex flex-1 flex-col items-center">
               <StepHero
                 center
-                art={bioKind === 'finger' ? 'biometry-finger' : 'biometry-face'}
+                art="faceId"
                 title={bioTitle}
                 lead={t('onboarding.biometry.lead', 'Open the wallet and approve transfers without typing the passcode.')}
               />

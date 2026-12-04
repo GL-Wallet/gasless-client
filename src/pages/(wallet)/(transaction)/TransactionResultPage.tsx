@@ -15,11 +15,11 @@ import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { celebrate } from '@/shared/lib/celebrate'
 import { SPRING } from '@/shared/lib/motion'
 import { hapticNotify, maybePromptAddToHomeScreen, shareURL, useMainButton, useSecondaryButton } from '@/shared/lib/telegram'
-import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Caption, Headline, IconButton, LargeTitle, Placeholder, Section, Snackbar, Spinner, Timeline } from '@telegram-apps/telegram-ui'
-import { Check, CheckCheck, Copy, ExternalLink, Share, TriangleAlert, X } from 'lucide-react'
+import { Button, Caption, Headline, IconButton, LargeTitle, Placeholder, Section, Snackbar, Timeline } from '@telegram-apps/telegram-ui'
+import { CheckCheck, Copy, ExternalLink, Share } from 'lucide-react'
 import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -79,24 +79,15 @@ function useOnChainStatus(txid: string | undefined) {
   return { status, timedOut: timedOut && status === 'pending' }
 }
 
-const ICON_TONES = {
-  neutral: 'bg-ds-fill-strong text-ds-text-secondary',
-  success: 'bg-ds-success-bg text-ds-success',
-  danger: 'bg-ds-danger-bg text-ds-danger',
-  warning: 'bg-ds-warning-bg text-ds-warning',
-} as const
-
-function StatusIcon({ tone, children }: { tone: keyof typeof ICON_TONES, children: ReactNode }) {
+/** The result sticker pops in with the spring the status icon had (keep-list: check pop); "sending" just fades. */
+function StickerPop({ pop = true, children }: { pop?: boolean, children: ReactNode }) {
   return (
     <m.span
-      initial={tone === 'neutral' ? false : { scale: 0.6, opacity: 0 }}
+      initial={pop ? { scale: 0.6, opacity: 0 } : false}
       animate={{ scale: 1, opacity: 1 }}
       transition={SPRING.pop}
       aria-hidden
-      className={cn(
-        'flex size-24 items-center justify-center rounded-full',
-        ICON_TONES[tone],
-      )}
+      className="flex items-center justify-center"
     >
       {children}
     </m.span>
@@ -262,13 +253,7 @@ function ProblemResult({ tone, title, description, detail, token, kind, txid, su
         kind={kind}
         token={token}
         description={description}
-        sticker={(
-          <StatusIcon tone={tone}>
-            {tone === 'danger'
-              ? <X className="size-12" strokeWidth={2.6} />
-              : <TriangleAlert className="size-11" strokeWidth={2.2} />}
-          </StatusIcon>
-        )}
+        sticker={<StickerPop key={tone}><Sticker name={tone === 'danger' ? STICKER_FOR.sendFailed : STICKER_FOR.outcomeUnknown} /></StickerPop>}
       />
       {detail && <Caption className="max-w-80 break-words text-ds-text-secondary">{detail}</Caption>}
       {kind === 'transfer' && <SendTimeline stage={tone === 'warning' ? 'unknown' : 'failed'} />}
@@ -320,9 +305,10 @@ function SubmittedResult({ txid, kind, token, status, timedOut }: { txid: string
           : timedOut
             ? t('transaction.outcome.submitted.slow')
             : t('transaction.outcome.submitted.description')}
+        // Approved sticker set (spec 011): the "sent" sticker only once the chain confirms.
         sticker={confirmed
-          ? <StatusIcon key="ok" tone="success"><Check className="size-12" strokeWidth={2.6} /></StatusIcon>
-          : <StatusIcon key="wait" tone="neutral"><Spinner size="l" /></StatusIcon>}
+          ? <StickerPop key="ok"><Sticker name={STICKER_FOR.sent} loop="once" /></StickerPop>
+          : <StickerPop key="wait" pop={false}><Sticker name={STICKER_FOR.sending} /></StickerPop>}
       />
       {kind === 'transfer' && <SendTimeline stage={confirmed ? 'confirmed' : 'pending'} />}
       <ExplorerLinks txid={txid} />

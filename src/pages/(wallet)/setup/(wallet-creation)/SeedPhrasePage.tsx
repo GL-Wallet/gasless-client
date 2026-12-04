@@ -81,7 +81,7 @@ export function SeedPhrasePage() {
   return (
     <div className="flex flex-1 flex-col gap-4">
       <StepHero
-        art="seed-backup"
+        art="seedIntro"
         compact
         className="!pt-2"
         title={t('wallet.setup.seedPhrase.heading')}

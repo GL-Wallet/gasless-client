@@ -54,7 +54,7 @@ export function SeedPhraseConfirmationPage() {
         compact={!done}
         center={done}
         className={done ? undefined : '!pt-2'}
-        art={done ? 'seed-done' : 'seed-check'}
+        art={done ? 'seedCheckSuccess' : 'seedReveal'}
         playKey={done ? 1 : 0}
         title={done ? t('onboarding.seed.doneTitle', 'Phrase backed up') : t('wallet.setup.confirmSeedPhrase.heading')}
         lead={done ? t('onboarding.seed.doneLead', 'Keep the paper somewhere safe and private.') : t('wallet.setup.confirmSeedPhrase.lead')}
