@@ -378,5 +378,70 @@
     "en": "If it’s lost, no one can restore it, us included.",
     "ru": "Если она потеряется, её никто не восстановит, даже мы.",
     "uk": "Якщо вона загубиться, її ніхто не відновить, навіть ми."
+  },
+  "onboarding.choose.lead2": {
+    "en": "Only you hold its keys. Choose how to start.",
+    "ru": "Ключи будут только у вас. Выберите, как начать.",
+    "uk": "Ключі будуть лише у вас. Оберіть, як почати."
+  },
+  "onboarding.choose.createSub": {
+    "en": "New address, new 12-word phrase",
+    "ru": "Новый адрес и новая фраза из 12 слов",
+    "uk": "Нова адреса і нова фраза з 12 слів"
+  },
+  "onboarding.choose.importSub": {
+    "en": "Restore it with your 12 words",
+    "ru": "Восстановите по своим 12 словам",
+    "uk": "Відновіть за своїми 12 словами"
+  },
+  "onboarding.choose.connectSub": {
+    "en": "Use a wallet app you already have",
+    "ru": "Подключите кошелёк, который у вас уже есть",
+    "uk": "Підключіть гаманець, який у вас уже є"
+  },
+  "onboarding.passcode.startOver": {
+    "en": "Start over",
+    "ru": "Начать заново",
+    "uk": "Почати знову"
+  },
+  "onboarding.passcode.why": {
+    "en": "Why a passcode?",
+    "ru": "Зачем код-пароль?",
+    "uk": "Навіщо код-пароль?"
+  },
+  "onboarding.passcode.whyTitle": {
+    "en": "Why a passcode?",
+    "ru": "Зачем код-пароль?",
+    "uk": "Навіщо код-пароль?"
+  },
+  "onboarding.passcode.whyText": {
+    "en": "The passcode encrypts your recovery phrase. Even if someone opens your Telegram, they can’t see the phrase or send money without it.",
+    "ru": "Код-пароль шифрует вашу фразу восстановления. Даже открыв ваш Telegram, без него никто не увидит фразу и не отправит деньги.",
+    "uk": "Код-пароль шифрує вашу фразу відновлення. Навіть відкривши ваш Telegram, без нього ніхто не побачить фразу й не надішле гроші."
+  },
+  "onboarding.seed.revealFirst": {
+    "en": "Reveal the words first",
+    "ru": "Сначала откройте слова",
+    "uk": "Спершу відкрийте слова"
+  },
+  "shared.close": {
+    "en": "Close",
+    "ru": "Закрыть",
+    "uk": "Закрити"
+  },
+  "setup.checklist.title2": {
+    "en": "Finish setup to keep your wallet safe",
+    "ru": "Завершите настройку, чтобы кошелёк был в безопасности",
+    "uk": "Завершіть налаштування, щоб гаманець був у безпеці"
+  },
+  "setup.checklist.remaining": {
+    "en": "Remaining steps",
+    "ru": "Оставшиеся шаги",
+    "uk": "Залишилися кроки"
+  },
+  "onboarding.import.preview": {
+    "en": "Your 12 words in order",
+    "ru": "Ваши 12 слов по порядку",
+    "uk": "Ваші 12 слів по порядку"
   }
 }

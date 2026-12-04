@@ -175,7 +175,7 @@ export function SeedPhraseConfirmation({
                 disabled={isUsed || isDone}
                 onClick={() => handlePick(optionIdx)}
                 className={cn(
-                  'h-12 w-full !rounded-xl !bg-ds-surface !px-1 border-[1.5px] outline-none transition-[opacity,border-color] duration-200 focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40 active:opacity-70',
+                  'h-12 w-full !rounded-xl !bg-ds-surface !px-1 !shadow-none border-[1.5px] outline-none transition-[opacity,border-color] duration-200 focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40 active:opacity-70',
                   // BIP-39 words run to 8 letters: never ellipsize them.
                   '[&>*]:!overflow-visible [&>*]:!text-callout [&>*]:!text-ds-text',
                   isWrong ? '!bg-ds-danger-bg border-ds-destructive' : 'border-transparent',

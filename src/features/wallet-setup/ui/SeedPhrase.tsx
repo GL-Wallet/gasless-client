@@ -114,7 +114,7 @@ export function SeedPhrase({
             : (
                 <m.div key="hidden" {...fade} className="relative col-start-1 row-start-1">
                   {/* Same card, no words in it: Telegram's spoiler dots drift over it. */}
-                  <div aria-hidden className="relative grid grid-flow-col grid-cols-2 overflow-hidden rounded-xl bg-ds-surface text-ds-text" style={gridStyle}>
+                  <div aria-hidden className="relative grid grid-flow-col grid-cols-2 overflow-hidden rounded-xl bg-ds-surface text-ds-hint dark:text-ds-text" style={gridStyle}>
                     {Array.from({ length: count }, (_, i) => <span key={i} className={wordRowClass(i, rows)} />)}
                     <ParticleField />
                   </div>
