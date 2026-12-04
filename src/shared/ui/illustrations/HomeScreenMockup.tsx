@@ -1,5 +1,6 @@
 import { cn } from '@/shared/lib/utils'
 import { GaslessMark } from './GaslessMark'
+import { useOffscreenPause } from './useOffscreenPause'
 import './illustrations.css'
 
 interface HomeScreenMockupProps {
@@ -13,11 +14,12 @@ interface HomeScreenMockupProps {
  * Decorative: the screen's text explains the action.
  */
 export function HomeScreenMockup({ className }: HomeScreenMockupProps) {
+  const pauseRef = useOffscreenPause<HTMLDivElement>()
   const tile = 'rounded-[22%] bg-white/25'
   return (
-    <div aria-hidden className={cn('relative mx-auto aspect-[9/14] w-[72%] max-w-[280px]', className)}>
+    <div ref={pauseRef} aria-hidden className={cn('relative mx-auto aspect-[9/14] w-[72%] max-w-[280px]', className)}>
       {/* Bezel */}
-      <div className="absolute inset-0 rounded-[18%/12%] bg-[#0b0d12] p-[3.5%] shadow-[0_24px_60px_rgb(0_0_0/0.35)]">
+      <div className="absolute inset-0 rounded-[18%/12%] bg-[#0b0d12] p-[3.5%] shadow-[0_0_0_2px_var(--gl-bezel-ring,rgb(255_255_255/0.25)),0_24px_60px_rgb(0_0_0/0.35)]">
         {/* Wallpaper from the identity colours */}
         <div
           className="relative size-full overflow-hidden rounded-[15%/10%]"
@@ -33,7 +35,7 @@ export function HomeScreenMockup({ className }: HomeScreenMockupProps) {
             {[0, 1, 2].map(i => <div key={i} className={cn('aspect-square', tile)} />)}
             <div className="relative aspect-square">
               <span className="ill-pulse absolute inset-0 rounded-[22%] bg-white" />
-              <GaslessMark size={64} className="relative size-full drop-shadow-[0_4px_8px_rgb(0_0_0/0.3)]" />
+              <GaslessMark size={64} decorative className="relative size-full drop-shadow-[0_4px_8px_rgb(0_0_0/0.3)]" />
             </div>
           </div>
         </div>

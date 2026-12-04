@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react'
 import { cn } from '@/shared/lib/utils'
 import { useId } from 'react'
+import { useOffscreenPause } from './useOffscreenPause'
 import './illustrations.css'
 
-type Glyph = 'usdt' | 'trx' | 'spark'
+type Glyph = 'mark' | 'spark'
 
 interface Coin {
   glyph: Glyph
@@ -16,13 +17,14 @@ interface Coin {
   delay: number
 }
 
-// Composition: a big USDT coin centre-left, TRX upper-right, spark coin small,
-// one USDT coin cropped by the edge for depth (as in a hero shot).
+// Composition: one hero coin right of centre, a smaller one top-left, a spark
+// coin low, one cropped by the right edge for depth. Our own glyphs only (the
+// Gasless G and the spark), never the Tether or TRON marks.
 const COINS: Coin[] = [
-  { glyph: 'usdt', left: 14, top: 14, size: 46, tilt: -14, duration: 6.5, delay: 0 },
-  { glyph: 'trx', left: 62, top: 4, size: 32, tilt: 18, duration: 7.5, delay: -2 },
-  { glyph: 'spark', left: 66, top: 52, size: 26, tilt: -8, duration: 5.5, delay: -1 },
-  { glyph: 'usdt', left: -10, top: 60, size: 34, tilt: 24, duration: 8, delay: -3 },
+  { glyph: 'mark', left: 34, top: 18, size: 50, tilt: -12, duration: 6.5, delay: 0 },
+  { glyph: 'spark', left: 4, top: 4, size: 30, tilt: 16, duration: 7.5, delay: -2 },
+  { glyph: 'spark', left: 10, top: 62, size: 24, tilt: -10, duration: 5.5, delay: -1 },
+  { glyph: 'mark', left: 80, top: 58, size: 34, tilt: 24, duration: 8, delay: -3 },
 ]
 
 const SPARKLES = [
@@ -37,16 +39,17 @@ interface WelcomeCoinsProps {
 }
 
 /**
- * Welcome hero: USDT and TRX coins floating in 3D with sparkles. Drawn in code,
- * our own art: the glyphs are generic (a Tugrik-style T for USDT, a faceted T for
- * TRX), not the Tether or TRON logos. Colours: --coin-face/--coin-edge/--coin-glyph,
+ * Welcome hero: Gasless coins floating in 3D with sparkles. Drawn in code, our
+ * own art: the glyphs are the Gasless G and spark, never the Tether or TRON marks
+ * (docs/design/ASSETS.md). Colours: --coin-face/--coin-edge/--coin-glyph,
  * set per identity, with brand fallbacks. CSS 3D (perspective + rotateY sway),
  * transform only, stopped under prefers-reduced-motion. ~2 KB, no runtime.
  * Fills its box (give it a size, e.g. aspect-square w-full). Decorative.
  */
 export function WelcomeCoins({ className }: WelcomeCoinsProps) {
+  const pauseRef = useOffscreenPause<HTMLDivElement>()
   return (
-    <div aria-hidden className={cn('relative', className)} style={{ perspective: 700 }}>
+    <div ref={pauseRef} aria-hidden className={cn('relative', className)} style={{ perspective: 700 }}>
       {COINS.map((c, i) => (
         <div
           key={i}
@@ -83,33 +86,42 @@ export function WelcomeCoins({ className }: WelcomeCoinsProps) {
 function CoinSvg({ glyph }: { glyph: Glyph }) {
   const id = useId().replace(/:/g, '')
   const face = `face-${id}`
-  const face2 = 'var(--coin-face, var(--gl-brand, var(--ds-accent)))'
+  const faceColour = 'var(--coin-face, var(--gl-brand, var(--ds-accent)))'
   const edge = 'var(--coin-edge, color-mix(in srgb, var(--gl-brand, var(--ds-accent)) 70%, #000))'
   const ink = 'var(--coin-glyph, var(--gl-ink, #0e110d))'
+  // A coin seen slightly from above: an elliptical face over a ridged rim band.
   return (
     <svg viewBox="0 0 100 100" className="size-full overflow-visible">
       <defs>
-        <radialGradient id={face} cx="35%" cy="30%" r="80%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
-          <stop offset="35%" style={{ stopColor: face2 }} />
-          <stop offset="100%" style={{ stopColor: face2 }} />
+        <radialGradient id={face} cx="35%" cy="28%" r="85%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
+          <stop offset="30%" style={{ stopColor: faceColour }} />
+          <stop offset="100%" style={{ stopColor: faceColour }} />
         </radialGradient>
       </defs>
-      {/* Edge (thickness), then the face slightly up-left: reads as a 3D coin. */}
-      <circle cx="53" cy="54" r="44" fill={edge} />
-      <circle cx="49" cy="49" r="44" fill={`url(#${face})`} />
-      <circle cx="49" cy="49" r="35" fill="none" stroke={ink} strokeOpacity="0.18" strokeWidth="3" strokeDasharray="4 5" />
-      {glyph === 'usdt' && (
-        <path d="M30 31 H68 M49 31 V71 M36 45 C44 49 54 49 62 45" fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-      )}
-      {glyph === 'trx' && (
-        <path d="M27 32 L71 40 L52 72 Z M27 32 L52 52 L71 40 M52 52 L52 72" fill="none" stroke={ink} strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" />
-      )}
-      {glyph === 'spark' && (
-        <path d="M54 22 L36 54 H50 L44 78 L64 44 H50 Z" fill={ink} />
-      )}
-      {/* Glint */}
-      <path d="M22 36 A30 30 0 0 1 40 18" fill="none" stroke="#ffffff" strokeOpacity="0.8" strokeWidth="4" strokeLinecap="round" />
+      {/* Rim band (thickness) with ridges */}
+      <path d="M6 48 V58 A44 38 0 0 0 94 58 V48 Z" fill={edge} />
+      <ellipse cx="50" cy="58" rx="44" ry="38" fill={edge} />
+      <g stroke="#000000" strokeOpacity="0.18" strokeWidth="2">
+        {[12, 20, 28, 36, 44, 52, 60, 68, 76, 84].map((x) => {
+          const k = Math.sqrt(Math.max(0, 1 - ((x - 50) / 44) ** 2))
+          return <line key={x} x1={x} y1={48 + 38 * k} x2={x} y2={58 + 38 * k} />
+        })}
+      </g>
+      {/* Face */}
+      <ellipse cx="50" cy="48" rx="44" ry="38" fill={`url(#${face})`} />
+      <ellipse cx="50" cy="48" rx="35" ry="30" fill="none" stroke={ink} strokeOpacity="0.2" strokeWidth="2.5" />
+      <g transform="translate(50 48) scale(1 0.86)">
+        {glyph === 'mark' && (
+          <g fill="none" stroke={ink} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" transform="translate(-50 -46)">
+            <path d="M66 35 A19 19 0 1 0 69 54 H53" />
+            <path d="M60 27 L69 26 L68 35" strokeWidth="5.5" />
+          </g>
+        )}
+        {glyph === 'spark' && <path d="M4 -26 L-14 4 H0 L-6 28 L14 -6 H0 Z" fill={ink} />}
+      </g>
+      {/* Edge glint */}
+      <path d="M16 36 A40 34 0 0 1 40 14" fill="none" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="3.5" strokeLinecap="round" />
     </svg>
   )
 }

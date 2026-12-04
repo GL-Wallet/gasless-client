@@ -1,7 +1,9 @@
 /*
  * Loops shared by the Gasless illustrations (src/shared/ui/illustrations).
- * Transform and opacity only (compositor), and all of them stop under
- * prefers-reduced-motion. One-shot moves use motion/react instead.
+ * Transform/opacity, except .ill-dash (stroke-dashoffset). Loops on SVG children
+ * repaint their (small, <= 160 px) SVG each frame, so every loop pauses off screen
+ * (.ill-paused, useOffscreenPause) and stops under prefers-reduced-motion.
+ * One-shot moves use motion/react instead.
  */
 @keyframes ill-float {
   0%, 100% { transform: translateY(0); }
@@ -27,6 +29,10 @@
   0%, 100% { transform: rotateY(-22deg); }
   50% { transform: rotateY(22deg); }
 }
+@keyframes ill-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
 @keyframes ill-pulse {
   0% { transform: scale(1); opacity: 0.55; }
   100% { transform: scale(1.5); opacity: 0; }
@@ -39,9 +45,15 @@
 .ill-sway { animation: ill-sway 6s ease-in-out infinite; }
 .ill-spin3d { animation: ill-spin3d 5s ease-in-out infinite; }
 .ill-pulse { animation: ill-pulse 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.ill-blink { animation: ill-blink 4s linear infinite; transform-box: fill-box; transform-origin: center; }
+
+.ill-paused,
+.ill-paused * {
+  animation-play-state: paused !important;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .ill-float, .ill-rise, .ill-dash, .ill-twinkle, .ill-sway, .ill-spin3d, .ill-pulse {
+  .ill-float, .ill-rise, .ill-dash, .ill-twinkle, .ill-sway, .ill-spin3d, .ill-pulse, .ill-blink {
     animation: none;
   }
   /* Twinkles rest visible instead of at their invisible first frame. */

@@ -13,8 +13,8 @@ interface BiometryScanProps {
 const EASE = [0.65, 0, 0.35, 1] as const
 
 /**
- * Biometry opt-in icon: brackets close in, a scan line sweeps twice, then the
- * glyph turns into a check. Our own art, drawn in code, brand-token colours.
+ * Biometry opt-in icon: brackets close in, a scan line sweeps twice, then a
+ * check badge pops on the face (or fingerprint). Our own art, drawn in code, brand-token colours.
  * Under reduced motion it shows the finished state at once. Decorative.
  */
 export function BiometryScan({ kind = 'face', size = 120, playKey = 0, className }: BiometryScanProps) {
@@ -52,7 +52,8 @@ export function BiometryScan({ kind = 'face', size = 120, playKey = 0, className
       {corner('M92 70 V82 A10 10 0 0 1 82 92 H70', 6, 6)}
       {corner('M30 92 H18 A10 10 0 0 1 8 82 V70', -6, 6)}
 
-      <m.g initial={false} animate={{ opacity: done ? 0 : 1, scale: done ? 0.8 : 1 }} style={{ transformOrigin: '50px 50px' }} transition={{ duration: 0.25 }}>
+      {/* The glyph stays: it ends as "face + check", not a generic check. */}
+      <g>
         {kind === 'face'
           ? (
               <g fill="none" stroke={brand} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
@@ -69,7 +70,7 @@ export function BiometryScan({ kind = 'face', size = 120, playKey = 0, className
                 <path d="M32 54 V58 A20 20 0 0 1 30 66" />
               </g>
             )}
-      </m.g>
+      </g>
 
       {!reduced && !done && (
         <m.rect
@@ -85,17 +86,16 @@ export function BiometryScan({ kind = 'face', size = 120, playKey = 0, className
         />
       )}
 
-      <m.path
-        d="M30 52 L44 66 L72 36"
-        fill="none"
-        stroke={brand}
-        strokeWidth="7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      {/* Check badge, bottom-right */}
+      <m.g
         initial={false}
-        animate={{ pathLength: done ? 1 : 0, opacity: done ? 1 : 0 }}
-        transition={{ duration: reduced ? 0 : 0.4, ease: EASE }}
-      />
+        animate={{ scale: done ? 1 : 0, opacity: done ? 1 : 0 }}
+        transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 20 }}
+        style={{ transformOrigin: '80px 80px' }}
+      >
+        <circle cx="80" cy="80" r="15" fill={brand} stroke="var(--ds-surface)" strokeWidth="4" />
+        <path d="M73 80 L78 85 L88 74" fill="none" stroke="var(--gl-primary-fg, #ffffff)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      </m.g>
     </svg>
   )
 }

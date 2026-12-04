@@ -84,6 +84,11 @@ export default defineConfig(({ mode }) => {
       }),
 
       obfuscator({
+        // Explicit (these are the plugin defaults): .tsx is not transformed, which is why
+        // dynamic import() calls live in .tsx files (Sticker, App). A .ts dynamic import is
+        // mangled into a bare import() that fails at runtime (spec 005 gotcha 13, spec 011).
+        include: ['**/*.js', '**/*.ts'],
+        exclude: ['node_modules/**'],
         compact: true,
         transformObjectKeys: true,
         unicodeEscapeSequence: true,

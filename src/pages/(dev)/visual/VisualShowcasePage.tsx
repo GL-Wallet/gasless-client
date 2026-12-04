@@ -11,9 +11,8 @@
  * (no backend, no wallet), so production builds drop it. Every amount, address
  * and passcode here is a static sample: no money or wallet logic is imported.
  */
-import type { ComponentType, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { FluidProvider } from '@/shared/fluid/lib/fluid-provider'
-import { untitleduiIcons } from '@/shared/fluid/lib/icons-untitledui'
 import { Badge } from '@/shared/fluid/ui/badge'
 import { InputCopy } from '@/shared/fluid/ui/input-copy'
 import { Switch as FluidSwitch } from '@/shared/fluid/ui/switch'
@@ -33,10 +32,10 @@ import {
 import { ThemeProvider, useTheme } from '@/shared/ui/theme-provider'
 import NumberFlow from '@number-flow/react'
 import { AppRoot, Avatar, Cell, Section } from '@telegram-apps/telegram-ui'
-import { ArrowDown, ArrowUp, Delete, Link01, SwitchHorizontal01 } from '@untitledui/icons'
 import confetti from 'canvas-confetti'
+import { ArrowDown, ArrowLeftRight, ArrowUp, Delete, Link } from 'lucide-react'
 import { domAnimation, LazyMotion, m, MotionConfig, useReducedMotion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import '@/shared/fluid/fluid.css'
 import './directions.css'
 
@@ -73,18 +72,11 @@ function readDirection(): Direction {
   return new URLSearchParams(window.location.search).get('d') === 'weightless' ? 'weightless' : 'volt'
 }
 
-/** Untitled UI icons take width/height; our buttons pass size. */
-
-function uui(Icon: ComponentType<any>) {
-  return function UntitledIcon({ size = 22, className }: { size?: number, className?: string }) {
-    return <Icon width={size} height={size} strokeWidth={2} className={className} aria-hidden />
-  }
-}
-const SendIcon = uui(ArrowUp)
-const ReceiveIcon = uui(ArrowDown)
-const SwapIcon = uui(SwitchHorizontal01)
-const LinkIcon = uui(Link01)
-const DeleteIcon = uui(Delete)
+const SendIcon = ArrowUp
+const ReceiveIcon = ArrowDown
+const SwapIcon = ArrowLeftRight
+const LinkIcon = Link
+const DeleteIcon = Delete
 
 export function VisualShowcasePage() {
   return (
@@ -113,7 +105,7 @@ function Root() {
 
   return (
     <AppRoot appearance={theme} platform={getTguiPlatform()} className="flex min-w-0 flex-1 flex-col">
-      <FluidProvider shape="pill" size="default" icons={untitleduiIcons}>
+      <FluidProvider shape="pill" size="default">
         <div className={cn('ff-tma relative mx-auto flex w-full max-w-[440px] flex-col gap-6 pb-10', `gl-${direction}`)}>
           {!volt && (
             <div aria-hidden className="pointer-events-none absolute inset-x-[-20%] top-[-40px] h-[420px] overflow-hidden">
@@ -124,7 +116,7 @@ function Root() {
           <header className="relative flex flex-col gap-3 px-1 pt-2">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <GaslessMark size={32} />
+                <GaslessMark size={32} decorative />
                 <h1 className="gl-display text-[26px] leading-[32px]">Gasless</h1>
               </div>
               <span className="text-[13px] leading-[18px] text-ds-text-secondary">
@@ -163,7 +155,7 @@ function Root() {
             <Celebration direction={direction} />
             <StateCard
               label="Connect wallet"
-              art={volt ? <StickerPlate><Sticker name="electric-plug" /></StickerPlate> : <StateArt scene="connect" />}
+              art={volt ? <Mascot mood="wave" size={132} /> : <StateArt scene="connect" />}
               title="Connect a TRON wallet"
               body="Pay from TronLink or another TRON wallet. You approve every payment in that wallet."
               actions={(
@@ -182,10 +174,22 @@ function Root() {
             />
           </Group>
 
+          <Group label="Sticker slot (Lottie)">
+            <StateCard
+              label="Placeholder until the Zip TGS set exists"
+              art={<StickerPlate><Sticker name="party-popper" plays={2} /></StickerPlate>}
+              title="Sticker"
+              body="Lazy lottie-web player for .tgs/Lottie stickers. Shown with a Noto Animated Emoji (CC BY 4.0); the final set is Zip in the same flat line style."
+              actions={null}
+            />
+          </Group>
+
           <p className="px-1 text-[13px] leading-[18px] text-ds-text-secondary">
-            Zip, coins, vault, biometry, phone and orb art: drawn in code for Gasless. Stickers: Noto Animated Emoji
-            by Google, CC BY 4.0. Fonts: Unbounded, Inter (OFL 1.1). UI: Fluid Functionalism, Telegram UI, Untitled UI
-            icons (MIT).
+            Zip, coins, vault, biometry, phone and orb art: drawn in code for Gasless. Sticker: Noto Animated Emoji
+            by Google, unmodified,
+            {' '}
+            <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+            . Fonts: Unbounded, Inter (OFL 1.1). UI: Fluid Functionalism, Telegram UI (MIT), Lucide icons (ISC).
           </p>
         </div>
       </FluidProvider>
@@ -197,9 +201,10 @@ function Root() {
 /* Building blocks of the showcase */
 
 function Group({ label, children }: { label: string, children: ReactNode }) {
+  const id = useId()
   return (
-    <section aria-label={label} className="relative flex flex-col gap-4">
-      <h2 className="gl-display px-1 text-[20px] leading-[26px]">{label}</h2>
+    <section aria-labelledby={id} data-shot={label.toLowerCase().replace(/\W+/g, '-')} className="relative flex flex-col gap-4">
+      <h2 id={id} className="gl-display px-1 text-[20px] leading-[26px]">{label}</h2>
       {children}
     </section>
   )
@@ -230,7 +235,7 @@ function BrandButton({ direction, quiet, hero, children, onClick }: {
       style={colours}
       className={cn(
         'flex h-[52px] w-full items-center justify-center rounded-full px-6 text-[17px] font-semibold leading-[22px]',
-        direction === 'volt' && 'gl-display text-[15px] uppercase tracking-[0.02em]',
+        direction === 'volt' && 'gl-display text-[16px] tracking-normal',
       )}
     >
       {children}
@@ -240,14 +245,16 @@ function BrandButton({ direction, quiet, hero, children, onClick }: {
 
 /** A phone-sized frame for one onboarding step. */
 function Frame({ label, hero, children }: { label: string, hero?: boolean, children: ReactNode }) {
+  const id = useId()
   return (
     <div
-      aria-label={label}
+      aria-labelledby={id}
+      data-frame={label.slice(0, 1)}
       role="group"
       className={cn('relative flex min-h-[600px] flex-col overflow-hidden rounded-[32px] px-6 pb-6 pt-8', !hero && 'bg-ds-surface')}
       style={hero ? { background: 'var(--gl-hero-bg)', color: 'var(--gl-hero-fg)' } : undefined}
     >
-      <span className="absolute left-5 top-3 text-[13px] leading-[18px] opacity-80">{label}</span>
+      <span id={id} className="absolute left-5 top-3 text-[13px] leading-[18px]">{label}</span>
       {children}
     </div>
   )
@@ -257,17 +264,21 @@ function WelcomeFrame({ direction }: { direction: Direction }) {
   return (
     <Frame label="1 · Welcome" hero>
       <WelcomeCoins className="-mx-6 mt-2 aspect-[1/0.95]" />
-      <div className="mt-auto flex flex-col items-center gap-3 text-center">
+      <div className="mt-auto flex flex-col items-start gap-3">
         <div className="flex items-center gap-2 text-[17px] font-semibold">
           <GaslessMark variant="glyph" size={22} />
           <span className="gl-display">gasless</span>
         </div>
-        <p className="gl-display text-[30px] leading-[36px]">Send USDT. No TRX for gas.</p>
+        <p className="gl-display text-[32px] leading-[38px]">
+          Send USDT.
+          <br />
+          No TRX for gas.
+        </p>
         <p className="text-[15px] leading-5">A wallet inside Telegram that pays network fees in USDT.</p>
       </div>
       <div className="mt-6 flex flex-col gap-3">
         <BrandButton direction={direction} hero>Get started</BrandButton>
-        <p className="text-center text-[13px] leading-[18px]">
+        <p className="text-[13px] leading-[18px]">
           By continuing you agree to the
           {' '}
           <a href="#terms" className="underline underline-offset-2">Terms</a>
@@ -312,7 +323,8 @@ function PasscodeKeypadFrame() {
         <Mascot mood={digits === 0 ? 'idle' : digits === 4 ? 'happy' : 'hide'} size={112} />
         <h3 className="gl-display text-[24px] leading-[30px]">Set a passcode</h3>
         <p className="text-[15px] leading-5 text-ds-text-secondary">Enter 4 digits</p>
-        <div className="mt-2 flex gap-4" aria-label={`${digits} of 4 digits entered`} role="status">
+        <div className="mt-2 flex gap-4">
+          <span role="status" className="sr-only">{`${digits} of 4 digits entered`}</span>
           {[0, 1, 2, 3].map(i => (
             <m.span
               key={i}
@@ -338,7 +350,7 @@ function PasscodeKeypadFrame() {
                 onClick={() => press(k)}
                 className="flex h-[52px] items-center justify-center rounded-2xl bg-ds-fill text-[24px] font-medium active:bg-ds-fill-strong"
               >
-                {k === 'del' ? <DeleteIcon size={24} /> : <span className="gl-num">{k}</span>}
+                {k === 'del' ? <DeleteIcon size={24} aria-hidden /> : <span className="gl-num">{k}</span>}
               </button>
             ))}
       </div>
@@ -396,14 +408,6 @@ function HomeHero({ direction }: { direction: Direction }) {
         className="relative overflow-hidden p-6"
         style={{ background: 'var(--gl-card-bg)', color: 'var(--gl-card-fg)', borderRadius: 'var(--gl-card-radius)' }}
       >
-        {direction === 'volt' && (
-          // Volt motif: a "charge" meter, the opposite of a gas gauge.
-          <div aria-hidden className="absolute right-6 top-7 flex gap-1">
-            {[0, 1, 2, 3].map(i => (
-              <span key={i} className="h-4 w-1.5 rounded-full" style={{ background: 'var(--gl-card-num)', opacity: 0.35 + i * 0.2 }} />
-            ))}
-          </div>
-        )}
         <p className="text-[15px] font-medium leading-5">Balance</p>
         <div className="gl-num mt-2 flex items-baseline gap-2" style={{ color: 'var(--gl-card-num)' }}>
           <NumberFlow
@@ -413,7 +417,7 @@ function HomeHero({ direction }: { direction: Direction }) {
           />
           <span className="text-[17px] font-semibold leading-[22px] tracking-normal">USDT</span>
         </div>
-        <p className="mt-3 text-[15px] leading-5">Fees in USDT, never TRX</p>
+        <p className="mt-3 text-[15px] leading-5">Fees paid in USDT</p>
       </div>
 
       <div className="grid grid-cols-4 gap-2">
@@ -430,7 +434,7 @@ function HomeHero({ direction }: { direction: Direction }) {
               className={cn('flex size-14 items-center justify-center', direction === 'volt' ? 'rounded-[20px]' : 'rounded-full')}
               style={{ background: 'var(--gl-action-bg)', color: 'var(--gl-action-fg)' }}
             >
-              <Icon size={24} />
+              <Icon size={24} aria-hidden />
             </span>
             <span className="text-[13px] font-medium leading-[18px] text-ds-text">{label}</span>
           </m.button>
@@ -560,7 +564,7 @@ function Celebration({ direction }: { direction: Direction }) {
     <Section header="Transfer confirmed" className="overflow-hidden rounded-xl">
       <div className="flex flex-col items-center gap-3 bg-ds-surface px-5 pb-5 pt-6 text-center">
         {direction === 'volt'
-          ? <StickerPlate><Sticker name="party-popper" playKey={run} /></StickerPlate>
+          ? <Mascot key={run} mood="happy" size={132} />
           : <StateArt scene="success" playKey={run} size={140} />}
         <Badge color="green" variant="dot">Confirmed</Badge>
         <div className="gl-num text-[40px] leading-[48px]">
@@ -568,7 +572,7 @@ function Celebration({ direction }: { direction: Direction }) {
         </div>
         <p className="text-[15px] leading-5 text-ds-text-secondary">Sent to TQ5N…HfZo · fee 1.20 USDT, no TRX</p>
         <div className="mt-2 grid w-full grid-cols-2 gap-2">
-          <BrandButton direction={direction} quiet onClick={() => setRun(r => r + 1)}>Replay</BrandButton>
+          <BrandButton direction={direction} quiet onClick={() => setRun(r => r + 1)}>Play again</BrandButton>
           <BrandButton direction={direction}>Done</BrandButton>
         </div>
       </div>

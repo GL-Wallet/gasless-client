@@ -1,5 +1,6 @@
 import { m } from 'motion/react'
 import { useId } from 'react'
+import { useOffscreenPause } from './useOffscreenPause'
 import './illustrations.css'
 
 export type StateScene = 'empty' | 'success' | 'connect' | 'error'
@@ -19,17 +20,18 @@ interface StateArtProps {
  * Decorative: the screen's text carries the meaning.
  */
 export function StateArt({ scene, size = 128, playKey = 0 }: StateArtProps) {
+  const pauseRef = useOffscreenPause<SVGSVGElement>()
   const id = useId().replace(/:/g, '')
   const orb = `orb-${id}`
   const muted = `muted-${id}`
   const shine = `shine-${id}`
 
   return (
-    <svg aria-hidden width={size} height={size} viewBox="0 0 128 128" className="shrink-0 overflow-visible">
+    <svg ref={pauseRef} aria-hidden width={size} height={size} viewBox="0 0 128 128" className="shrink-0 overflow-visible">
       <defs>
         <radialGradient id={orb} cx="36%" cy="30%" r="75%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-          <stop offset="22%" style={{ stopColor: 'var(--gl-glow, #ff7ac6)' }} stopOpacity="0.9" />
+          <stop offset="18%" stopColor="#ffffff" stopOpacity="0.35" />
           <stop offset="58%" style={{ stopColor: 'var(--gl-brand, var(--ds-accent))' }} />
           <stop offset="100%" style={{ stopColor: 'var(--gl-brand-2, var(--ds-link))' }} />
         </radialGradient>
@@ -52,9 +54,8 @@ export function StateArt({ scene, size = 128, playKey = 0 }: StateArtProps) {
           <g className="ill-float">
             <circle cx="64" cy="62" r="38" fill={`url(#${orb})`} />
             <ellipse cx="52" cy="44" rx="16" ry="9" fill={`url(#${shine})`} />
-            {/* A coin waiting inside: a ring, no currency logo. */}
-            <circle cx="64" cy="66" r="13" fill="none" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="3" />
-            <circle cx="64" cy="66" r="6" fill="#ffffff" fillOpacity="0.85" />
+            {/* Receive arrow: money comes in here. */}
+            <path d="M64 50 V76 M53 66 L64 77 L75 66" fill="none" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
           </g>
           {[{ x: 98, r: 4, d: '0s' }, { x: 30, r: 3, d: '1.1s' }, { x: 88, r: 2.5, d: '2.2s' }].map(b => (
             <circle key={b.x} cx={b.x} cy="40" r={b.r} fill="var(--gl-brand, var(--ds-accent))" fillOpacity="0.5" className="ill-rise" style={{ animationDelay: b.d }} />
