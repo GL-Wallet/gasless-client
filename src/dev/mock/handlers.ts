@@ -8,10 +8,12 @@ import { readDevOptions } from '@/dev/telegram-env'
 import { FULL_NODE } from '@/kernel/tron/config'
 import { delay, http, HttpResponse } from 'msw'
 import { utils as tronUtils, TronWeb } from 'tronweb'
+import { MOCK_ERRORS } from './errors'
 import { addresses, ENERGY_TO_EMPTY, ENERGY_TO_HOLDER, errorEnvelope, FEE, MOCK_USER_ID, randomTxid, referrals, trxHistory, usdtHistory } from './fixtures'
 
 /** Typical latency, so skeletons and spinners are visible. `?latency=fixed`: constant (ui:score). */
-const fixedLatency = readDevOptions().latency === 'fixed'
+const devOptions = readDevOptions()
+const fixedLatency = devOptions.latency === 'fixed'
 const latency = () => delay(fixedLatency ? 150 : 120 + Math.round(Math.random() * 180))
 
 export function createHandlers(scenario: Scenario) {
@@ -27,6 +29,59 @@ export function createHandlers(scenario: Scenario) {
     }),
     { status: 409 },
   )
+
+  // `?fail=<CODE>`: the first money POST of this page load answers that backend
+  // error (src/dev/mock/errors.ts); later ones succeed, so "Try again" works.
+  let failUsed = false
+  const injectedFailure = (txid: string) => {
+    const code = devOptions.fail
+    if (!code || failUsed)
+      return undefined
+    failUsed = true
+    if (code === 'PENDING_202') {
+      return HttpResponse.json({
+        status: 'PENDING',
+        code: 'OUTCOME_UNKNOWN',
+        message: 'The transfer is being confirmed.',
+        txid,
+        usdtTxHash: txid,
+        feeTxHash: randomTxid(),
+        statusUrl: `/api/transfer/status/${txid}`,
+        operationId: crypto.randomUUID(),
+      }, { status: 202 })
+    }
+    const mock = MOCK_ERRORS[code]
+    if (!mock) {
+      console.warn(`[mock] Unknown ?fail=${code}. Known: PENDING_202, ${Object.keys(MOCK_ERRORS).join(', ')}`)
+      return undefined
+    }
+    return HttpResponse.json(
+      errorEnvelope(mock.status, code, `Mock ${code}`, {
+        outcome: mock.outcome,
+        retryable: mock.retryable ?? false,
+        ...(mock.details && { details: mock.details(txid) }),
+      }),
+      { status: mock.status, headers: mock.headers },
+    )
+  }
+
+  const transfer = async ({ request }: { request: Request }) => {
+    const body = await request.json() as { signedUsdtTransaction?: { txID?: string }, signedTrxTransaction?: { txID?: string } }
+    const txid = body.signedUsdtTransaction?.txID ?? randomTxid()
+    const failure = injectedFailure(txid)
+    if (failure)
+      return failure
+    if (scenario.outcomeUnknown)
+      return outcomeUnknown()
+    return HttpResponse.json({
+      message: 'Transfer submitted',
+      transactionId: txid,
+      usdtTxHash: txid,
+      feeTxHash: body.signedTrxTransaction?.txID ?? randomTxid(),
+      txid,
+      operationId: crypto.randomUUID(),
+    }, { status: 201 })
+  }
 
   const api = [
     // Network-down scenario: every backend call fails like a lost connection.
@@ -50,35 +105,31 @@ export function createHandlers(scenario: Scenario) {
       quoteExpiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
       feeSource: 'live',
     })),
-    http.post('*/api/transfer/:userId', async ({ request }) => {
-      if (scenario.outcomeUnknown)
-        return outcomeUnknown()
-      const body = await request.json() as { signedUsdtTransaction?: { txID?: string }, signedTrxTransaction?: { txID?: string } }
-      const txid = body.signedUsdtTransaction?.txID ?? randomTxid()
+    http.post('*/api/transfer', transfer),
+    http.post('*/api/transfer/:userId', transfer),
+    http.get('*/api/transfer/status/:txid', ({ params }) => {
+      // `?relay=SUCCESS|FAILED|NOT_SENT` settles an unknown outcome.
+      const state = devOptions.relay ?? (scenario.outcomeUnknown ? 'PENDING' : 'SUCCESS')
       return HttpResponse.json({
-        message: 'Transfer submitted',
-        transactionId: txid,
-        usdtTxHash: txid,
-        feeTxHash: body.signedTrxTransaction?.txID ?? randomTxid(),
-        txid,
-        operationId: crypto.randomUUID(),
-      }, { status: 201 })
+        txid: params.txid,
+        kind: 'TRANSFER',
+        state,
+        final: state !== 'PENDING',
+        chainReadable: true,
+        chainResult: state === 'SUCCESS' ? 'SUCCESS' : state === 'FAILED' ? 'REVERT' : undefined,
+        payout: { state: state === 'SUCCESS' ? 'PAID' : 'PENDING', txid: state === 'SUCCESS' ? randomTxid() : undefined },
+        checkedAt: new Date().toISOString(),
+      })
     }),
-    http.get('*/api/transfer/status/:txid', ({ params }) => HttpResponse.json({
-      txid: params.txid,
-      kind: 'TRANSFER',
-      state: scenario.outcomeUnknown ? 'PENDING' : 'SUCCESS',
-      final: !scenario.outcomeUnknown,
-      chainReadable: true,
-      chainResult: scenario.outcomeUnknown ? undefined : 'SUCCESS',
-      checkedAt: new Date().toISOString(),
-    })),
 
     http.get('*/api/exchange/info', () => HttpResponse.json({ rate: 3.62, minAmount: 5, fee: 1, balance: 25_000, optimization: true })),
     http.post('*/api/exchange', async ({ request }) => {
+      const body = await request.json() as { txID?: string }
+      const failure = injectedFailure(body?.txID ?? randomTxid())
+      if (failure)
+        return failure
       if (scenario.outcomeUnknown)
         return outcomeUnknown()
-      const body = await request.json() as { txID?: string }
       return HttpResponse.json({ txid: randomTxid(), usdtTxid: body?.txID ?? randomTxid(), operationId: crypto.randomUUID() }, { status: 201 })
     }),
 
@@ -112,7 +163,7 @@ export function createHandlers(scenario: Scenario) {
     ])),
     http.get('*/api/batch/retryable/:id', ({ params }) => HttpResponse.json({ id: params.id, status: 'FAILED', txs: [{ id: 'mock-btx2-2', address: contacts[2], amount: 5, status: 'FAILED' }] })),
     http.get('*/api/batch/:id', ({ params }) => HttpResponse.json({ id: params.id, status: 'PENDING', txs: contacts.map((address, i) => ({ id: `mock-btx-${i}`, address, amount: 10, status: i ? 'PENDING' : 'SUCCESS' })) })),
-    http.post('*/api/batch', () => (scenario.outcomeUnknown ? outcomeUnknown() : HttpResponse.json({ success: true, batchId: 'mock-batch-3', operationId: crypto.randomUUID() }, { status: 201 }))),
+    http.post('*/api/batch', () => injectedFailure(randomTxid()) ?? (scenario.outcomeUnknown ? outcomeUnknown() : HttpResponse.json({ success: true, batchId: 'mock-batch-3', operationId: crypto.randomUUID() }, { status: 201 }))),
     http.post('*/api/batch/:id', ({ params }) => HttpResponse.json({ success: true, batchId: params.id, status: 'PENDING', retried: 1, rechecked: 0, operationId: crypto.randomUUID(), message: 'Retry started' })),
 
     // Anything else under /api: say so loudly instead of a silent 404.
