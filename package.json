@@ -21,7 +21,7 @@
     "preview": "vite preview --port 5173",
     "test": "vitest run",
     "test:node": "node --test \"src/**/*.node-test.ts\"",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test && playwright test -c playwright.own-wallet.config.ts",
     "ui:score": "node scripts/ui-score.mjs",
     "test:e2e:own-wallet": "playwright test -c playwright.own-wallet.config.ts"
   },
