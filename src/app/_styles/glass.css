@@ -226,9 +226,10 @@ html:has(.ds-floating-sheet[data-state="open"]) [data-ambient] { filter: hue-rot
   100% { transform: translate3d(3%, 1.5%, 0) scale(1.02); }
 }
 /* Title: 42 regular, tight leading. Subtitle: 17, white 75%. Terms: 13, white 70%. */
-.gl-welcome-title { font-size: 42px !important; line-height: 46px !important; font-weight: 400 !important; letter-spacing: -0.02em; color: #fff; }
+.gl-welcome-title { font-size: 40px !important; line-height: 44px !important; letter-spacing: -0.025em !important; font-weight: 400 !important; letter-spacing: -0.02em; color: #fff; }
 .gl-welcome-sub { font-size: 17px !important; line-height: 22px !important; color: rgb(255 255 255 / 0.75) !important; }
 /* Hero actions: full width (inset 24), 56 pt pills, 12 apart. */
+.gl-hero-actions { padding-inline: 8px; }
 .gl-hero-actions .gl-pill { height: 56px !important; min-height: 56px; border-radius: var(--r-pill) !important; }
 .gl-hero-actions .gl-pill--white { background: #fff !important; color: #000 !important; }
 .gl-hero-actions .gl-pill--white span { font-size: 17px; font-weight: 600; }

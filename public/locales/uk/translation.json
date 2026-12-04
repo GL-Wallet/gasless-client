@@ -1133,7 +1133,8 @@
       "title": "Перевірте переказ",
       "to": "Кому",
       "total": "Разом",
-      "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX"
+      "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX",
+      "showAddress": "Адреса {{address}}. Показати й скопіювати"
     },
     "contact": {
       "name": "Ім'я контакту",

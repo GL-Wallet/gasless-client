@@ -77,8 +77,8 @@ export function OnboardingPage() {
       <WelcomeMesh />
 
       <div className="flex-[1.4]" />
-      <div className="flex flex-none flex-col items-center gap-3 px-2 text-center">
-        <Title level="1" weight="3" Component="h1" className="gl-welcome-title max-w-[12ch] text-balance">
+      <div className="flex flex-none flex-col items-center gap-3 px-0 text-center">
+        <Title level="1" weight="3" Component="h1" className="gl-welcome-title text-balance">
           {t('onboarding.welcome.title3', 'Send USDT in Telegram for about $1')}
         </Title>
         <Text Component="p" className="gl-welcome-sub max-w-[30ch] text-balance">

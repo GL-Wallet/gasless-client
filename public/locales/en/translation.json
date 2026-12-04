@@ -1129,7 +1129,8 @@
       "title": "Review transfer",
       "to": "To",
       "total": "Total",
-      "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX"
+      "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX",
+      "showAddress": "Address {{address}}. Show and copy"
     },
     "contact": {
       "name": "Contact name",
