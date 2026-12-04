@@ -46,7 +46,7 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
   'outcome-unknown': { ...base, id: 'outcome-unknown', label: 'Send: outcome unknown', outcomeUnknown: true },
   'low-trx': { ...base, id: 'low-trx', label: 'Low TRX', balances: { USDT: 300, TRX: 0.4 } },
   // TRX for 2 transfers (2.8 + 0.345 each): Home's fee fuel card in its low state.
-  'low-fuel': { ...base, id: 'low-fuel', label: 'Low fee fuel', balances: { USDT: 300, TRX: 7 }, referrals: false },
+  'low-fuel': { ...base, id: 'low-fuel', label: 'Low fee fuel', balances: { USDT: 300, TRX: 8 }, referrals: false },
 }
 
 export function getScenario(id: string): Scenario {
