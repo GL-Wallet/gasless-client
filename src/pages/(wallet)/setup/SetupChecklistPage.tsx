@@ -88,11 +88,11 @@ export function SetupChecklistPage() {
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-col items-center gap-6 px-2 pt-[clamp(8px,4svh,32px)] text-center">
-        <ProgressRing value={doneCount / steps.length} size={104} />
+        <ProgressRing value={doneCount / steps.length} size={96} />
         <Title level="1" weight="1" Component="h1" className="max-w-[18ch] text-balance text-ds-text">
           {allDone
             ? t('setup.checklist.titleDone', 'Your wallet is ready')
-            : t('setup.checklist.title', 'Your wallet is ready. Finish setup to keep it safe')}
+            : t('setup.checklist.title', 'Finish setup to keep your wallet safe')}
         </Title>
       </div>
 
