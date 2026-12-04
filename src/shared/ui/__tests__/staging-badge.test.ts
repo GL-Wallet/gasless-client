@@ -8,9 +8,9 @@ describe('staging badge', () => {
   afterEach(() => vi.unstubAllEnvs())
 
   it('renders the VITE_STAGING_BADGE text when set', () => {
-    vi.stubEnv('VITE_STAGING_BADGE', 'STAGING · mainnet · limits 20 USDT')
+    vi.stubEnv('VITE_STAGING_BADGE', 'β')
     const html = renderToStaticMarkup(createElement(StagingBadge))
-    expect(html).toContain('STAGING · mainnet · limits 20 USDT')
+    expect(html).toContain('β')
     expect(html).toContain('pointer-events-none')
     expect(isStagingBuild()).toBe(true)
   })
