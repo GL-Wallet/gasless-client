@@ -13,6 +13,7 @@ import { m } from 'motion/react'
 import { useEffect } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
+import { useSplashHandedOver } from './after-boot-splash'
 import { WelcomeHero } from './WelcomeHero'
 
 const TERMS_URL = import.meta.env.VITE_TERMS_URL as string | undefined
@@ -30,6 +31,7 @@ const PRIVACY_URL = import.meta.env.VITE_PRIVACY_URL as string | undefined
 export function OnboardingPage() {
   const { t } = useTranslation()
   const wallet = useWallet()
+  const play = useSplashHandedOver()
   const updateAppSettings = useAppSettingsStore(store => store.updateSettings)
   const { isBusy, handleCreate, handleImport } = useWalletSetupActions()
   // Outside Telegram only connected wallets exist (spec 007): connect is the way in.
@@ -53,59 +55,85 @@ export function OnboardingPage() {
   }
 
   const link = (url: string | undefined) => url
-    ? <Caption level="1" weight="2" Component="button" className="text-ds-link underline" onClick={() => openExternalLink(url)} />
-    : <Caption level="1" weight="2" Component="span" />
+    ? <Caption level="1" weight="3" Component="button" className="text-ds-accent" onClick={() => openExternalLink(url)} />
+    : <Caption level="1" weight="3" Component="span" className="text-ds-accent" />
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex flex-none flex-col items-center pt-6">
-        <WelcomeHero />
+      {/* One block (logo, stack, copy) centred in the space above the actions. */}
+      <div className="flex flex-1 flex-col items-center justify-center py-4">
+        <WelcomeHero play={play} />
+        <div className="mt-7 flex flex-col items-center gap-2 text-center">
+          <Rise play={play} i={0}>
+            <Title level="1" weight="1" Component="h1" className="gl-welcome-title">
+              {t('onboarding.welcome.title3', 'Send USDT for about $1')}
+            </Title>
+          </Rise>
+          <Rise play={play} i={1}>
+            <Text Component="p" className="gl-welcome-sub">
+              {t('onboarding.welcome.subtitle2', 'Several times cheaper than a regular TRON transfer. Right in Telegram.')}
+            </Text>
+          </Rise>
+          <Rise play={play} i={2}>
+            <Caption level="1" Component="span" className="mt-1 flex items-center gap-1.5 text-ds-hint">
+              <span aria-hidden>🔐</span>
+              {t('onboarding.welcome.trust', 'Your keys stay yours')}
+            </Caption>
+          </Rise>
+        </div>
       </div>
-      {/* Equal spacers: the copy sits optically centred between the cards and the actions. */}
-      <div className="min-h-6 flex-1" />
-      <m.div
-        className="flex flex-none flex-col items-center gap-2 text-center"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: EASE_IOS, delay: 0.9 }}
-      >
-        <Title level="1" weight="1" Component="h1" className="gl-welcome-title">
-          {t('onboarding.welcome.title3', 'Send USDT for about $1')}
-        </Title>
-        <Text Component="p" className="gl-welcome-sub">
-          {t('onboarding.welcome.subtitle', 'Several times cheaper than a regular TRON transfer. Right in Telegram. Your keys, your money.')}
-        </Text>
-      </m.div>
-      <div className="min-h-6 flex-1" />
 
-      {wallet
-        ? (
-            <StepActions
-              wide
-              primary={{ label: t('onboarding.welcome.continue', 'Continue'), onClick: () => start(() => navigate(ROUTES.HOME)) }}
-            />
-          )
-        : (
-            <StepActions
-              wide
-              primary={telegram
-                ? { label: t('onboarding.choose.create', 'Create new wallet'), loading: isBusy, onClick: () => start(() => void handleCreate()) }
-                : { label: t('ownWallet.entry.connectPrimary', { defaultValue: 'Connect your wallet' }), onClick: () => start(connect) }}
-              secondary={telegram
-                ? { label: t('onboarding.welcome.haveWallet', 'I already have a wallet'), disabled: isBusy, onClick: () => start(() => void handleImport()) }
-                : undefined}
-              link={telegram && isFlagOn('ownWallet')
-                ? { label: t('onboarding.choose.connect', 'Connect wallet'), disabled: isBusy, onClick: () => start(connect) }
-                : undefined}
-              hint={(
-                <Trans
-                  i18nKey="onboarding.welcome.terms"
-                  defaults="By continuing, you agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>."
-                  components={{ terms: link(TERMS_URL), privacy: link(PRIVACY_URL) }}
-                />
-              )}
-            />
-          )}
+      <m.div
+        className="flex flex-none flex-col"
+        initial={{ opacity: 0, y: 24 }}
+        animate={play ? { opacity: 1, y: 0 } : undefined}
+        transition={{ duration: 0.45, ease: EASE_IOS, delay: 0.66 }}
+      >
+        {wallet
+          ? (
+              <StepActions
+                wide
+                className="gl-welcome-actions -mb-3"
+                primary={{ label: t('onboarding.welcome.continue', 'Continue'), onClick: () => start(() => navigate(ROUTES.HOME)) }}
+              />
+            )
+          : (
+              <StepActions
+                wide
+                className="gl-welcome-actions -mb-3"
+                primary={telegram
+                  ? { label: t('onboarding.choose.create', 'Create new wallet'), loading: isBusy, onClick: () => start(() => void handleCreate()) }
+                  : { label: t('ownWallet.entry.connectPrimary', { defaultValue: 'Connect your wallet' }), onClick: () => start(connect) }}
+                secondary={telegram
+                  ? { label: t('onboarding.welcome.haveWallet', 'I already have a wallet'), disabled: isBusy, onClick: () => start(() => void handleImport()) }
+                  : undefined}
+                link={telegram && isFlagOn('ownWallet')
+                  ? { label: t('onboarding.choose.connect', 'Connect wallet'), disabled: isBusy, onClick: () => start(connect) }
+                  : undefined}
+                hint={(
+                  <Trans
+                    i18nKey="onboarding.welcome.terms"
+                    defaults="By continuing, you agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>."
+                    components={{ terms: link(TERMS_URL), privacy: link(PRIVACY_URL) }}
+                  />
+                )}
+              />
+            )}
+      </m.div>
     </div>
+  )
+}
+
+/** Title, subtitle, trust row: fade up 40 ms apart after the stack has risen. */
+function Rise({ play, i, children }: { play: boolean, i: number, children: React.ReactNode }) {
+  return (
+    <m.div
+      className="flex flex-col items-center"
+      initial={{ opacity: 0, y: 10 }}
+      animate={play ? { opacity: 1, y: 0 } : undefined}
+      transition={{ duration: 0.4, ease: EASE_IOS, delay: 0.42 + i * 0.04 }}
+    >
+      {children}
+    </m.div>
   )
 }
