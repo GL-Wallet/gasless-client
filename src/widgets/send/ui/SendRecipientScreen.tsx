@@ -193,6 +193,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
       {/* ONE filled field (Paste inside, a glass Scan circle next to it) and one reserved status line. */}
       <AddressField
         data-testid="send-to-input"
+        desktopAutoFocus
         statusId="send-to-status"
         placeholder={social ? t('send.toPlaceholderSocial', 'Address or @username') : t('send.toPlaceholder', 'TRON address')}
         aria-label={t('send.to', 'To')}
