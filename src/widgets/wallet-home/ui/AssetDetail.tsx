@@ -20,7 +20,6 @@ import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { ActionPill, ActionRound, InsetSection } from '@/shared/ui/walt'
 import { Button, Cell, Link, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { ArrowLeftRight, ExternalLink } from 'lucide-react'
-import { m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ASSET_HISTORY_ROWS, formatUnitPrice, formatUsd, HOME_NAME, useExchangeAddress, useRecentHistory, useUsdPrices } from '../model'
@@ -29,17 +28,14 @@ import { FlowAmount, HistoryEmpty, HistoryRow, HistorySkeleton, HistoryStagger, 
 import { CopyCell, InfoCell } from './TxDetail'
 
 const MINI_ROWS = ASSET_HISTORY_ROWS
-const EASE = [0.22, 1, 0.36, 1] as const
 
-/** The head's parts rise in one after another while the coin morphs in (M1 + enter stagger). */
-function Rise({ i, children, className }: { i: number, children: ReactNode, className?: string }) {
-  return (
-    // Opacity only (owner bug "the header jumps for a second"): the page already slides
-    // in with the stack push and the coin morphs; an extra 8 pt rise read as a jump.
-    <m.div className={className} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.32, ease: EASE, delay: 0.06 + i * 0.05 }}>
-      {children}
-    </m.div>
-  )
+/**
+ * The head's parts. Static (owner bug, iPhone: "the header blinks on the token page"):
+ * the page already slides in with the push and the coin morphs (M1); a fade-in of the
+ * name, amount and dollar line on every open read as a blink. Cached data shows as is.
+ */
+function Rise({ children, className }: { children: ReactNode, className?: string }) {
+  return <div className={className}>{children}</div>
 }
 
 function MiniHistory({ token }: { token: AVAILABLE_TOKENS }) {
@@ -76,7 +72,8 @@ function MiniHistory({ token }: { token: AVAILABLE_TOKENS }) {
   }
   else {
     body = (
-      <HistoryStagger>
+      // No stagger here: the page opens on cached rows (Home prefetches them), shown as is.
+      <HistoryStagger skip>
         {items.map(tx => <HistoryRow key={`${tx.txid}:${tx.from}:${tx.to}:${tx.amount}`} live tx={tx} address={wallet.address} exchangeAddress={exchangeAddress} onOpen={setOpen} />)}
       </HistoryStagger>
     )
@@ -154,13 +151,13 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
     <div className="flex min-h-full w-full flex-col gap-6 [&_section]:!m-0">
       <div className="flex flex-col items-start px-1 pt-2" data-testid="asset-hero">
         <CoinIcon token={token} size={56} />
-        <Rise i={0} className="mt-3 flex items-center gap-2">
+        <Rise className="mt-3 flex items-center gap-2">
           <Title level="3" weight="2" Component="h1" className="text-ds-text">{name}</Title>
           <Subheadline level="1" weight="2" className="rounded-pill bg-ds-fill px-2 py-0.5 text-ds-text-secondary">
             {token === AVAILABLE_TOKENS.USDT ? t('wallet.asset.chip', { defaultValue: '{{token}} · TRC-20', token }) : t('wallet.asset.chipNative', { defaultValue: '{{token}} · TRON', token })}
           </Subheadline>
         </Rise>
-        <Rise i={1}>
+        <Rise>
           <HiddenAmount className="rounded-input">
             <span className="walt-amount walt-amount--m tabular inline-flex items-baseline gap-2">
               <FlowAmount value={balance} />
@@ -168,7 +165,7 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
             </span>
           </HiddenAmount>
         </Rise>
-        <Rise i={2}>
+        <Rise>
           <Subheadline level="1" className="tabular text-ds-text-secondary">
             {price !== undefined
               ? <HiddenAmount>{`≈ ${formatUsd(balance * price, i18n.language)}`}</HiddenAmount>

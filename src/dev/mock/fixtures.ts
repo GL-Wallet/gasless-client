@@ -56,6 +56,12 @@ export function addIncomingRow(amount = 50) {
   return txid
 }
 
+/**
+ * One clock for the history fixtures per page load: a refetch returns the same
+ * timestamps (like the chain), so rows never swap places between fetches.
+ */
+const HISTORY_NOW = Date.now()
+
 /** TronGrid `/v1/accounts/:a/transactions/trc20` items, newest first. */
 export function usdtHistory(scenario: Scenario, owner: string) {
   const injected = incoming.map(r => ({
@@ -70,7 +76,7 @@ export function usdtHistory(scenario: Scenario, owner: string) {
   if (!scenario.history)
     return injected
   const { contacts } = addresses()
-  const now = Date.now()
+  const now = HISTORY_NOW
   const rows: Array<[number, 'in' | 'out', string, number]> = [
     [12 * MIN, 'out', contacts[0], 25],
     [3 * HOUR, 'in', contacts[1], 500],
@@ -98,7 +104,7 @@ export function trxHistory(scenario: Scenario, owner: string) {
   if (!scenario.history)
     return []
   const { contacts, deposit } = addresses()
-  const now = Date.now()
+  const now = HISTORY_NOW
   const rows: Array<[number, string, string, number]> = [
     [12 * MIN, owner, deposit, 2.8],
     [4 * HOUR, contacts[1], owner, 50],
