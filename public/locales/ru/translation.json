@@ -849,7 +849,8 @@
       "row_one": "Пакет · {{count}} перевод",
       "row_few": "Пакет · {{count}} перевода",
       "row_many": "Пакет · {{count}} переводов",
-      "row_other": "Пакет · {{count}} перевода"
+      "row_other": "Пакет · {{count}} перевода",
+      "title": "Пакетные переводы"
     },
     "day": {
       "today": "Сегодня"
@@ -879,7 +880,8 @@
       "sentTo": "Отправлено: {{name}}",
       "from": "Получено от {{name}}",
       "networkValue": "TRON ({{standard}})"
-    }
+    },
+    "showAll": "Показать все"
   },
   "hub": {
     "soon": "Скоро",
