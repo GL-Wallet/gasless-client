@@ -113,17 +113,21 @@
     "date": {
       "today": "Today at {{time}}",
       "yesterday": "Yesterday",
-      "dayAt": "{{date}} at {{time}}"
+      "dayAt": "{{date}} at {{time}}",
+      "todayTitle": "Today"
     },
     "balance": {
       "total": "Total balance",
       "trxUnpriced": "TRX value not included",
       "updating": "Updating…",
       "hideLabel": "Total balance. Tap to hide.",
-      "hiddenLabel": "Balance hidden. Tap to show."
+      "hiddenLabel": "Balance hidden. Tap to show.",
+      "totalTitle": "Total Balance",
+      "add": "Add money"
     },
     "asset": {
-      "balance": "{{name}} balance"
+      "balance": "{{name}} balance",
+      "network": "{{token}} · TRON network"
     },
     "history": {
       "title": "Transaction history",
@@ -138,6 +142,10 @@
       "recent": "Recent activity",
       "exchange": "Exchange",
       "exchangeService": "Gasless exchange"
+    },
+    "switcher": {
+      "title": "Wallets",
+      "active": "Active"
     }
   },
   "transfer": {
@@ -448,13 +456,17 @@
     "button": {
       "buy": "Get TRX",
       "sign": "Sign",
-      "reject": "Reject"
+      "reject": "Reject",
+      "continue": "Continue",
+      "confirm": "Exchange {{amount}} {{token}}",
+      "cancel": "Cancel"
     },
     "error": {
       "notEnoughBalance": "Not enough balance.",
       "insufficientBalance": "Insufficient {{token}} balance.",
       "youMustEnterAtLeast": "You must enter at least {{value}} token to send.",
-      "amountMustBePositive": "Amount must be a positive number."
+      "amountMustBePositive": "Amount must be a positive number.",
+      "minimum": "The minimum is {{value}} {{token}}."
     },
     "state": {
       "rate": "Rate",
@@ -464,8 +476,29 @@
       "errorDescription": "You can't get TRX until they load. Check your connection and try again.",
       "retry": "Retry",
       "disabledLoading": "Loading the rate and fee…",
-      "disabledError": "The rate and fee couldn't be loaded. Tap Retry above."
-    }
+      "disabledError": "The rate and fee couldn't be loaded. Tap Retry above.",
+      "errorDescriptionGeneral": "You can't exchange until they load. Check your connection and try again."
+    },
+    "titleGeneral": "Exchange",
+    "youPay": "You pay",
+    "youGet": "You get",
+    "balanceValue": "Balance {{amount}}",
+    "max": "Max",
+    "swap": "Swap direction",
+    "quote": {
+      "fee": "Service fee",
+      "network": "Network fee",
+      "networkValue": "Included in the service fee",
+      "networkIncluded": "Included"
+    },
+    "confirm": {
+      "title": "Confirm exchange",
+      "toWallet": "To this wallet",
+      "note": "The final TRX amount can differ slightly if the rate moves before the exchange settles.",
+      "network": "Network",
+      "total": "You pay"
+    },
+    "minHint": "Minimum {{amount}} {{token}}"
   },
   "receive": {
     "title": "Wallet Address",
@@ -493,7 +526,8 @@
       "titleToken": "Your {{token}} address",
       "warning": "Send only <b>{{token}}</b> on the <b>TRON network (TRC-20)</b>. Other tokens or networks will be lost.",
       "showQr": "Show QR code",
-      "hideQr": "Hide QR code"
+      "hideQr": "Hide QR code",
+      "warningShort": "Send only <b>{{token}}</b> on <b>TRON (TRC‑20)</b>. Anything else is lost."
     },
     "facts": {
       "network": "Network",
@@ -627,7 +661,8 @@
       "claimErrorTitle": "Couldn't claim the reward",
       "claimSuccess": "Reward claimed",
       "retry": "Retry"
-    }
+    },
+    "shareText": "Join Gasless Wallet - a decentralized wallet on Tron that reduces gas fees by up to 50%"
   },
   "setting": {
     "editWalletName": "Edit wallet name",
@@ -693,61 +728,6 @@
       "title": "Enter current passcode"
     }
   },
-  "onBoarding": {
-    "story": {
-      "first": {
-        "title": "Welcome to Gasless Wallet!",
-        "description": "💼 Your decentralized wallet on Tron. Convenient, secure, and cost-effective transactions in your."
-      },
-      "second": {
-        "title": "Gas Optimization",
-        "description": "⚡️ Save up to 50% on fees! With our innovations, you can make transactions with minimal gas costs."
-      },
-      "third": {
-        "title": "Buy TRX without gas",
-        "description": "💸 Top up your TRX balance even if you have no TRX! Purchase TRX with USDT, even when you have no TRX in your account."
-      },
-      "fourth": {
-        "title": "Earn with the referral program",
-        "description": "🤝 Get 10% from your friends' transaction fees! Invite friends to Gasless Wallet and earn on their transactions."
-      },
-      "fifth": {
-        "title": "Fast and Easy",
-        "description": "🚀 Make transactions in just a few clicks! A simple and intuitive interface for maximum convenience.",
-        "button": "Continue"
-      }
-    },
-    "value": {
-      "title": "Send USDT from your own wallet",
-      "description": "A TRON wallet right in Telegram.",
-      "points": {
-        "ownAddress": {
-          "title": "Your own address",
-          "description": "Transfers go out from your wallet address. No separate account, nothing to move."
-        },
-        "noTrx": {
-          "title": "Fee about $1, paid in TRX",
-          "description": "Need TRX for it? Swap a little USDT for TRX right here."
-        },
-        "import": {
-          "title": "Already have a TRON wallet?",
-          "description": "Import it with your 12-word recovery phrase and keep your address."
-        }
-      },
-      "example": {
-        "send": "You send",
-        "fee": "Fee",
-        "feeValue": "about $1 in TRX",
-        "from": "From",
-        "fromValue": "your own address"
-      },
-      "button": {
-        "create": "Create a wallet",
-        "import": "I already have a wallet",
-        "continue": "Continue"
-      }
-    }
-  },
   "shared": {
     "copyToClipbard": "Copy to clipboard",
     "lang": {
@@ -766,7 +746,8 @@
       "outcomeUnknown": "The request may have gone through. Check your history before trying again.",
       "id": "Error ID",
       "contactSupport": "Contact support",
-      "retry": "Try again"
+      "retry": "Try again",
+      "supportId": "Support ID: {{id}}"
     },
     "startup": {
       "title": "Could not start the app",
@@ -774,7 +755,8 @@
       "failed": "Something went wrong while loading your data. Try again.",
       "noInitData": "Open the wallet from the Telegram bot. If it is already open, close it and open it again.",
       "retry": "Try again"
-    }
+    },
+    "close": "Close"
   },
   "home": {
     "action": {
@@ -808,6 +790,24 @@
       },
       "stepsLeft_one": "{{count}} step left",
       "stepsLeft_other": "{{count}} steps left"
+    },
+    "asset": {
+      "USDT": "Dollars",
+      "TRX": "TRON"
+    },
+    "feature": {
+      "invite": {
+        "title": "Invite friends",
+        "subtitle": "Get 10% of their fees"
+      },
+      "connect": {
+        "title": "Connect your wallet",
+        "subtitle": "TronLink, OKX and more"
+      },
+      "receive": {
+        "title": "Receive your first USDT",
+        "subtitle": "Your TRON address is ready"
+      }
     }
   },
   "notifications": {
@@ -845,6 +845,35 @@
       "new": "New batch transfer",
       "row_one": "Batch · {{count}} transfer",
       "row_other": "Batch · {{count}} transfers"
+    },
+    "day": {
+      "today": "Today"
+    },
+    "errorText": "Your funds are safe. Check your connection and try again.",
+    "filteredEmptyMore": "No matches in recent activity. Load older transactions to look further.",
+    "filteredEmptyText": "No transactions of this kind yet.",
+    "filteredEmptyTitle": "Nothing here yet",
+    "row": {
+      "from": "From: {{address}}",
+      "sentTo": "Sent to: {{address}}"
+    },
+    "showMore": "Show older",
+    "detail": {
+      "confirmed": "Confirmed on TRON",
+      "failed": "Failed on TRON",
+      "unknown": "Status unavailable",
+      "waiting": "Waiting for confirmation",
+      "confirmedText": "Final. It can't be reversed.",
+      "failedText": "The network rejected it. Funds stayed in the wallet, except the fee.",
+      "unknownText": "Open the explorer to check it.",
+      "waitingText": "Usually under a minute.",
+      "broadcast": "Sent to the network",
+      "details": "Details",
+      "network": "Network",
+      "hash": "Transaction hash",
+      "sentTo": "Sent to {{name}}",
+      "from": "Received from {{name}}",
+      "networkValue": "TRON ({{standard}})"
     }
   },
   "hub": {
@@ -863,7 +892,12 @@
       "requestFacts": "Send a link or QR with the amount",
       "claim": "Claim a check",
       "claimFacts": "Open a check link someone sent you",
-      "note": "Only USDT and TRX on the TRON network. Other networks are lost."
+      "note": "Only USDT and TRX on the TRON network. Other networks are lost.",
+      "factsShort": "No fee · About 1 min",
+      "fromExchangeShort": "From an exchange",
+      "fromExchangeFactsShort": "Withdraw USDT on the TRON network",
+      "noteV2": "Only USDT and TRX on TRON. Funds sent on other networks are lost.",
+      "trxFactsShort": "For network fees"
     },
     "send": {
       "title": "Send",
@@ -878,7 +912,912 @@
       "checkFacts": "Anyone with the link can claim it",
       "many": "Many people",
       "batch": "Batch transfer / payroll",
-      "batchFacts": "Up to 100 addresses in one go"
+      "batchFacts": "Up to 100 addresses in one go",
+      "addressFactsV2": "Paste or scan · Fee paid in USDT",
+      "addressFactsShort": "Paste or scan · ~$1 fee",
+      "batchShort": "Send to many",
+      "batchFactsShort": "Up to 100 addresses at once"
     }
+  },
+  "passcode": {
+    "pad": {
+      "biometry": "Use biometrics",
+      "delete": "Delete digit",
+      "progress": "{{count}} of {{total}} digits entered"
+    }
+  },
+  "onboarding": {
+    "welcome": {
+      "title": "Send USDT on TRON in Telegram",
+      "lead": "Fee about $1, no hidden costs. Only you hold the keys.",
+      "start": "Get started",
+      "continue": "Continue",
+      "terms": "By continuing, you agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>."
+    },
+    "choose": {
+      "title": "Your own TRON wallet",
+      "lead": "Create a new TRON address. Only you hold its keys.",
+      "existing": "Already have a wallet?",
+      "import": "Import a wallet",
+      "importFacts": "12-word recovery phrase",
+      "connect": "Connect wallet",
+      "connectFacts": "Keep your keys in your own wallet",
+      "create": "Create new wallet"
+    },
+    "passcode": {
+      "intro": {
+        "title": "Protect your wallet with a passcode",
+        "lead": "You’ll enter it to open Gasless and to approve every transfer.",
+        "hint": "Forgot it? You can restore the wallet with its recovery phrase.",
+        "button": "Set passcode"
+      },
+      "create": {
+        "title": "Create a passcode",
+        "lead": "Enter {{count}} digits."
+      },
+      "confirm": {
+        "title": "Repeat the passcode",
+        "lead": "Enter the same {{count}} digits again."
+      },
+      "mismatch": "Passcodes didn’t match. Try again."
+    },
+    "biometry": {
+      "title": {
+        "face": "Turn on Face ID",
+        "finger": "Turn on fingerprint",
+        "other": "Turn on biometrics"
+      },
+      "lead": "Open the wallet and approve transfers without typing the passcode.",
+      "later": "Maybe later",
+      "denied": "Telegram couldn’t turn it on. Allow biometrics for Telegram in your phone’s settings, or continue with the passcode.",
+      "reason": "Unlock your Gasless wallet"
+    },
+    "seed": {
+      "words": "Recovery phrase, {{count}} words",
+      "later": "Back up later",
+      "laterTitle": "Back up later?",
+      "laterText": "If you lose this phone or your Telegram account before you back up, the money in this wallet is gone. We’ll remind you on Home.",
+      "backUpNow": "Back up now",
+      "laterConfirm": "Remind me later",
+      "showAgain": "Show the words again",
+      "check": "Words to check",
+      "continue": "Continue",
+      "wrong": "Not word #{{number}}. Check your note.",
+      "copyOff": "Copying is off for safety",
+      "doneTitle": "Phrase backed up",
+      "doneLead": "Keep the paper somewhere safe and private.",
+      "gotIt": "Got it",
+      "hint": "Paper only. Never share it.",
+      "lead": "The only way to restore your wallet.",
+      "tapToReveal": "Tap to reveal",
+      "why": "Why?",
+      "whyTitle": "Keep your phrase safe",
+      "tip": {
+        "paper": "Write it on paper, in this order.",
+        "noShare": "Never share it. Whoever has it owns the funds.",
+        "noRecovery": "If it’s lost, no one can restore it, us included."
+      }
+    },
+    "import": {
+      "lead": "Your 12-word recovery phrase brings the same address and funds here.",
+      "placeholder": "Enter or paste 12 words",
+      "count": "{{count}} of 12 words",
+      "paste": "Paste",
+      "pasteFailed": "Couldn’t read the clipboard. Press and hold the field, then tap Paste.",
+      "scan": "Scan QR code",
+      "suggestions": "Suggestions",
+      "unknownWord": "Word #{{number}} “{{word}}” isn’t a recovery phrase word. Check the spelling.",
+      "tooMany": "Use exactly 12 words. This has {{count}}.",
+      "tooFew": "Use exactly 12 words. This has {{count}}.",
+      "checksum": "These 12 words don’t make a valid phrase. Check the spelling and the order.",
+      "button": "Import wallet",
+      "hint": "Type your phrase only here. Never share it with anyone.",
+      "ready": "Phrase looks valid."
+    }
+  },
+  "addToHome": {
+    "title": "Open Gasless in one tap",
+    "text": "Open your wallet straight from your home screen, no chat needed.",
+    "add": "Add to Home Screen",
+    "notNow": "Not now",
+    "cardText": "Add it to your home screen.",
+    "hide": "Hide",
+    "addShort": "Add"
+  },
+  "keypad": {
+    "label": "Number pad",
+    "backspace": "Delete",
+    "decimal": "Decimal separator",
+    "dots": "{{filled}} of {{length}} digits entered"
+  },
+  "send": {
+    "amount": "Amount",
+    "amountLabel": "Amount: {{amount}} {{token}}",
+    "available": "Available",
+    "change": "Change",
+    "changeRecipient": "Change recipient",
+    "clear": "Clear",
+    "confirm": {
+      "button": "Confirm and send {{amount}} {{token}}",
+      "network": "Network",
+      "networkValue": "TRON (TRC-20)",
+      "signCount": "You will sign {{count}} transactions",
+      "signCountHint": "Your wallet asks twice: first the fee, then the payment.",
+      "title": "Review transfer",
+      "to": "To",
+      "total": "Total",
+      "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX"
+    },
+    "contact": {
+      "name": "Contact name",
+      "placeholder": "Name, e.g. Mom",
+      "rename": "Rename contact",
+      "save": "Save as contact",
+      "saveButton": "Save"
+    },
+    "contacts": "Contacts",
+    "continue": "Continue",
+    "delete": "Delete",
+    "fee": {
+      "bandwidth": "Often free: TRON gives every wallet a small daily allowance.",
+      "higher": "More than {{base}} TRX: this address has never held USDT, so the network charges about double.",
+      "label": "Network fee",
+      "newAccount": "New address: includes 1 TRX to activate it.",
+      "range": "{{min}}–{{max}} TRX",
+      "rangeHint": "More if the recipient has never held USDT.",
+      "standard": "Standard network fee",
+      "trx": "{{fee}} TRX",
+      "unavailableShort": "Fee not loaded.",
+      "upTo": "up to {{fee}} TRX",
+      "saving": "Saves {{saved}} TRX vs a regular transfer"
+    },
+    "feeOptions": {
+      "credit": "Fee credit",
+      "payIn": "Pay fee in",
+      "soon": "Paying the fee in USDT is coming soon."
+    },
+    "fix": {
+      "getTrx": "Get TRX",
+      "receive": "Receive {{token}}",
+      "sendMax": "Send {{amount}} TRX"
+    },
+    "identity": {
+      "sendTo": "Send to {{name}}",
+      "to": "to {{address}}",
+      "tron": "TRON address",
+      "newRecipient": "New recipient",
+      "sentBefore": "You sent here before",
+      "tronAddress": "TRON address"
+    },
+    "issue": {
+      "checksum": "This address has a typo. Copy it again from the source.",
+      "enterAmount": "Enter an amount",
+      "format": "A TRON address starts with T and has 34 characters.",
+      "keepTrx": "Leave {{fee}} TRX for the network fee",
+      "noTrxForFee": "Need {{fee}} TRX for the fee (you have {{have}} TRX)",
+      "notEnough": "Not enough {{token}}",
+      "own": "This is your own address.",
+      "tooShort": "Too short: {{count}} of 34 characters",
+      "tooLong": "Too long: {{count}} of 34 characters"
+    },
+    "keypad": "Amount keypad",
+    "max": "Max",
+    "newAddress": "This address is new on TRON. 1 TRX of the fee activates it.",
+    "paste": "Paste",
+    "pasteBlocked": "Long-press the field and choose Paste.",
+    "pending": {
+      "description": "Waiting for the TRON network. Don’t close the app.",
+      "title": "Sending…"
+    },
+    "reason": {
+      "fee": "Loading the fee…",
+      "recipient": "Paste, scan or pick who gets it",
+      "username": "Tap Use to send to this username"
+    },
+    "recent": "Recent",
+    "recipient": "Recipient",
+    "scan": {
+      "amountTitle": "The QR code asks for {{amount}} {{token}}",
+      "hint": "Scan a TRON address",
+      "label": "Scan QR code",
+      "payLink": "This is a payment request. Open it with Scan on Home.",
+      "unavailable": "The scanner is not available here. Paste the address instead.",
+      "useAmount": "Use this amount"
+    },
+    "to": "To",
+    "toPlaceholder": "TRON address",
+    "toPlaceholderSocial": "Address or @username",
+    "token": "Token",
+    "username": {
+      "error": "Couldn’t look up @{{username}}",
+      "errorHint": "Check your connection and try again.",
+      "invite": "Invite @{{username}}",
+      "inviteFailed": "Could not create the invite. Try again.",
+      "inviteText": "I want to send you USDT. Open Gasless and turn on “Find me by username”.",
+      "invited": "We will tell you when @{{username}} can receive",
+      "looking": "Looking up @{{username}}…",
+      "notFound": "@{{username}} can’t receive by username",
+      "notFoundHint": "They may not use Gasless yet, or have not turned on “Find me by username”.",
+      "rateLimited": "Too many lookups. Try again in a few minutes.",
+      "use": "Use"
+    },
+    "passcodeReason": "Send {{amount}} {{token}} to {{name}}",
+    "result": {
+      "failedDescription": "No funds were taken from your wallet. Check the amount and fee, then try again.",
+      "sendingTo": "Sending to {{name}}",
+      "sentTo": "Sent to {{name}}",
+      "unknownTo": "To {{name}}",
+      "failedTo": "To {{name}}"
+    },
+    "tokenPicker": {
+      "label": "Token: {{token}}. Change",
+      "title": "Choose a token",
+      "USDT": "Tether · TRC-20",
+      "TRX": "TRON"
+    },
+    "timeline": {
+      "signed": "Signed with your passcode",
+      "broadcast": "Sent to the TRON network",
+      "unknown": "We could not confirm this step",
+      "confirmed": "Confirmed on TRON",
+      "waiting": "Usually within a minute",
+      "refused": "Refused before sending, so nothing went out"
+    },
+    "copied": "Copied",
+    "lastSent": "Last sent {{when}}"
+  },
+  "ownWallet": {
+    "badge": {
+      "connectedTo": "Connected · {{wallet}}",
+      "hint": "Connected wallet: keys stay in the wallet app",
+      "inApp": "In-app wallet: keys are in Gasless, locked by your passcode"
+    },
+    "cancelled": "Cancelled. Nothing was sent.",
+    "close": "Close",
+    "connect": {
+      "appHint": "The wallet opens Gasless in its own browser, where you connect and sign.",
+      "approveIn": "Approve in {{wallet}}…",
+      "copyLink": "Copy connection link",
+      "copyPageLink": "Copy page link",
+      "description": "Send USDT from the wallet you already use. Your keys stay in your wallet: Gasless only asks it to sign.",
+      "detected": "Found on this device",
+      "error": {
+        "WALLET_ERROR": "Could not connect the wallet.",
+        "WALLET_NOT_CONNECTED": "The wallet did not connect. Unlock it and try again.",
+        "WALLET_REJECTED": "You declined the connection in your wallet.",
+        "WALLET_TIMEOUT": "The wallet did not answer in time.",
+        "WALLET_UNSUPPORTED": "This connection method is not available."
+      },
+      "errorTitle": "{{wallet}} did not connect",
+      "extension": "Ready · browser extension",
+      "getWallet": "Get {{wallet}}",
+      "getWalletHint": "Install, then come back here",
+      "inAppBrowser": "Ready · this app's browser",
+      "install": "No browser wallet yet?",
+      "neverPhrase": "Gasless never asks for your recovery phrase.",
+      "openInApp": "Open Gasless in a wallet app",
+      "openWallet": "Open in {{wallet}}",
+      "otherAccount": "The wallet is on another account. Switch it to {{address}} and try again.",
+      "preparing": "Preparing…",
+      "reconnectButton": "Reconnect {{wallet}}",
+      "reconnectTitle": "Reconnect {{wallet}}",
+      "sheetTitle": "Connect a wallet",
+      "signInFailed": "Connected, but sign-in failed. Sending still works.",
+      "telegramHint": "Gasless opens inside the wallet app. A wallet you connect there works only in that app.",
+      "title": "Connect your wallet",
+      "tryAgain": "Try again",
+      "waiting": "Waiting for approval",
+      "waitingPick": "Pick your wallet app and approve there",
+      "waitingScan": "Scan the code, then approve in the wallet",
+      "wcDesktop": "Scan a QR code with your phone wallet",
+      "wcHeader": "Any wallet app",
+      "wcMobile": "Trust Wallet, SafePal, Bitget and more",
+      "wcReturn": "Approve in the wallet, then come back to this page.",
+      "wcReturnTelegram": "Approve in the wallet, then come back to Telegram. This screen continues by itself.",
+      "wcScan": "Open Trust Wallet, SafePal or another wallet on your phone and scan this code."
+    },
+    "disconnect": {
+      "button": "Disconnect {{name}}",
+      "confirmButton": "Disconnect",
+      "confirmText": "Nothing moves. Your funds stay in your wallet app, and you can connect it again later.",
+      "confirmTextIn": "Nothing moves. Your funds stay in {{wallet}}, and you can connect it again later.",
+      "confirmTitle": "Disconnect {{name}}?",
+      "footer": "Gasless forgets this address. Your funds stay in {{wallet}}; connect it again at any time."
+    },
+    "entry": {
+      "connect": "Connect your wallet (TronLink, WalletConnect)",
+      "connectPrimary": "Connect your wallet"
+    },
+    "error": {
+      "altered": {
+        "description": "What your wallet signed is not what Gasless showed you, so Gasless did not send it. Nothing was sent. Try again; if it happens again, contact support.",
+        "title": "{{wallet}} changed the transaction"
+      },
+      "expiring": {
+        "description": "The transaction was about to expire, so Gasless did not send it. Nothing was sent. Sign again.",
+        "title": "Signing took too long"
+      },
+      "generic": {
+        "description": "Nothing was sent. Try again.",
+        "title": "{{wallet}} could not sign"
+      },
+      "notConnected": {
+        "description": "Unlock {{wallet}} or connect it again. Nothing was sent.",
+        "title": "{{wallet}} is not connected"
+      },
+      "reconnect": "Reconnect your wallet to continue.",
+      "rejected": {
+        "description": "Nothing was sent. To send, approve both requests in your wallet.",
+        "title": "You declined in {{wallet}}"
+      },
+      "timeout": {
+        "description": "No reply for 5 minutes. Nothing was sent. Open {{wallet}} and try again.",
+        "title": "{{wallet}} did not answer"
+      },
+      "wrongSigner": {
+        "description": "Switch {{wallet}} to the account of this wallet and try again. Nothing was sent.",
+        "title": "Signed with another account"
+      }
+    },
+    "prompt": {
+      "cancel": "Cancel",
+      "check": "Check the amount and address in your wallet before you approve.",
+      "openWalletApp": "Open {{wallet}}",
+      "step": "Request {{step}} of {{total}}",
+      "titleIn": "Confirm in {{wallet}}",
+      "wc": "Open your wallet app to see the request, then come back here.",
+      "wcTelegram": "Open your wallet app to see the request. After signing, come back to Telegram.",
+      "yourWallet": "your wallet"
+    },
+    "sign": {
+      "button": "Sign in {{wallet}}",
+      "close": "Close",
+      "heroFee": "{{amount}} {{token}} fee",
+      "heroTo": "to {{address}} on TRON",
+      "howMany": "{{wallet}} asks for each one. Nothing is sent until you have signed them all.",
+      "howOne": "{{wallet}} asks you to approve it. Nothing is sent before that.",
+      "never": "Gasless never asks for your recovery phrase, token approvals or account permission changes.",
+      "notSent": "Not sent",
+      "purpose": {
+        "exchange": {
+          "hint": "Your USDT goes to Gasless; you get TRX back.",
+          "title": "Exchange"
+        },
+        "fee": {
+          "hint": "Paid in TRX, covers the network cost",
+          "title": "Gasless fee"
+        },
+        "payment": {
+          "title": "Payment"
+        },
+        "trx": {
+          "hint": "A plain TRX transfer to the recipient.",
+          "title": "TRX transfer"
+        }
+      },
+      "rejectHint": "Reject a request if its amount or address differs from this list. Each one is valid for about 15 minutes.",
+      "reviewTitle": "Review and sign",
+      "sendingHint": "Both signed. Gasless is passing them to the network.",
+      "sendingTitle": "Sending",
+      "signed": "Signed",
+      "signing": "Signing",
+      "to": "To {{address}}",
+      "waiting": "Waiting for your approval…"
+    },
+    "switcher": {
+      "addHeader": "Add a wallet",
+      "backupFirst": "Back up first",
+      "backupPending": "You have not saved this wallet's recovery phrase yet.",
+      "connect": {
+        "description": "TronLink, Trust Wallet and others. Keys stay in your wallet",
+        "title": "Connect wallet"
+      },
+      "connectFacts": "TronLink, Trust Wallet and others · keys stay there",
+      "create": "Create new wallet",
+      "createFacts": "A new wallet with its own recovery phrase",
+      "current": ", current wallet",
+      "disconnectA11y": "Disconnect {{name}}",
+      "disconnected": "{{name}} disconnected",
+      "done": "Done",
+      "edit": "Edit",
+      "editHint": "Drag to reorder, tap a name to rename. Removing a wallet takes it off this list only: an in-app wallet comes back only with its recovery phrase.",
+      "import": "Import with recovery phrase",
+      "importFacts": "12 or 24 words from another wallet",
+      "nameLabel": "Wallet name",
+      "removeA11y": "Remove {{name}}",
+      "removeAnyway": "Remove anyway",
+      "removed": "{{name}} removed",
+      "reorderA11y": "Move {{name}}. Use the arrow keys.",
+      "triggerA11y": "{{name}}. Switch wallet",
+      "undo": "Undo"
+    },
+    "web": {
+      "connectPoint": {
+        "description": "Connect TronLink or a WalletConnect wallet. You approve each transfer there; Gasless never sees your recovery phrase.",
+        "title": "Keys stay in your wallet"
+      },
+      "description": "Send USDT from TronLink, Trust Wallet and other TRON wallets. Gasless takes care of the network fee."
+    }
+  },
+  "social": {
+    "addressBook": {
+      "edit": "Edit",
+      "labelLabel": "Contact name",
+      "labelPlaceholder": "Name, e.g. Mom",
+      "recent": "Recent",
+      "save": "Save as contact",
+      "savedAs": "Saved as {{name}}",
+      "savedToast": "Contact saved",
+      "selected": "Selected"
+    },
+    "checks": {
+      "accept": "I understand that anyone with the link can take this money",
+      "activationTimeout": "The check address was not activated in time. No USDT was sent. If TRX arrived later, reclaim it from “Your checks”.",
+      "alreadyEmpty": "This check is already empty. It was claimed.",
+      "amountHint": "Anyone you send the link to can claim it into their own Gasless wallet.",
+      "amountLabel": "Check amount",
+      "available": "Available {{amount}}",
+      "cardHint": "Claim it into any Gasless wallet",
+      "cardLabel": "Gasless check",
+      "copied": "Check link copied",
+      "copiedHint": "Paste it in a private chat with one person.",
+      "copy": "Copy link",
+      "create": "Create check",
+      "createFor": "Create check for {{amount}}",
+      "createdAt": "Created",
+      "createdTitle": "Check created",
+      "creating": "Creating the check…",
+      "detailTitle": "Check",
+      "editAmount": "Change the amount",
+      "emptyText": "Checks you create appear here with their status.",
+      "emptyTitle": "No checks yet",
+      "failed": "The check was not created",
+      "failedNothing": "No money left your wallet.",
+      "failedReclaim": "Your check key is saved. Open “Your checks” and tap Reclaim to get back any TRX or USDT it holds.",
+      "feeFailed": "Could not load the network fee",
+      "fees": "Network fees",
+      "feesFooter": "Paid now in TRX, including your friend’s claim. Unused TRX comes back with Reclaim.",
+      "feesValue": "about {{trx}}",
+      "fundRejected": "The USDT transfer was refused. The check holds only TRX; you can take it back with Reclaim in “Your checks”.",
+      "haveLink": "Claim a check",
+      "haveLinkFacts": "Paste or scan the link you got",
+      "holds": "Holds now",
+      "keyError": "Could not unlock this check. It was created with another passcode.",
+      "keyVerifyFailed": "Could not save the check key in Telegram. No money moved.",
+      "lead": "Send USDT as a link. Your friend claims it into their own Gasless wallet.",
+      "linkIsMoney": "Send it to one person in a private chat. Whoever claims it first gets it.",
+      "linkIsMoneyTitle": "This link is the money",
+      "listFailed": "Could not load your checks",
+      "lowTrx": "Not enough TRX for the fees",
+      "lowTrxText": "You need about {{need}}.",
+      "max": "Max",
+      "maybeSent": "Processing. It may already be done, so do not retry. Look again in a minute.",
+      "mine": "Your checks",
+      "needTrx": "You need about {{total}} TRX for network fees",
+      "new": "New check",
+      "newTitle": "New check",
+      "pending": "Do not share the link yet. Open “Your checks” in a minute to see if the check holds the USDT.",
+      "pendingTitle": "The USDT may still be on its way",
+      "progressLead": "About a minute. Keep the app open.",
+      "progressNote": "The key is saved before any money moves, so an interrupted check can always be reclaimed.",
+      "progressTitle": "Creating your check",
+      "qrLabel": "QR code of the check link",
+      "raceNote": "If your friend claims it while you reclaim, whoever is first gets it.",
+      "reclaim": "Reclaim to my wallet",
+      "reclaimFailed": "Reclaim failed. Nothing was sent. Try again.",
+      "reclaimed": "{{amount}} is back in your wallet",
+      "reclaimedTrx": "{{trx}} is back in your wallet",
+      "reshare": "Send the link again",
+      "reviewTitle": "Check for",
+      "share": "Send privately",
+      "shareText": "Here is {{amount}} for you. Open the link to claim it in Gasless. Do not forward it.",
+      "statusClaimed": "Claimed",
+      "statusCreating": "Creating…",
+      "statusFunding": "Funding · look again in a few minutes",
+      "statusNotFunded": "Not funded",
+      "statusReclaimed": "Reclaimed",
+      "statusTrxOnly": "Not finished · TRX to reclaim",
+      "statusUnclaimed": "Waiting to be claimed",
+      "statusUnknown": "Status unavailable",
+      "stepActivate": "Add TRX for the network fees",
+      "stepFund": "Move {{amount}} into the check",
+      "stepNow": "In progress",
+      "stepSave": "Save the check key in Telegram",
+      "title": "Checks",
+      "toList": "Go to your checks",
+      "tooLow": "A check is at least 1 USDT",
+      "tooMuch": "You have {{amount}}",
+      "underfunded": "The check cannot pay its own fee ({{need}} needed).",
+      "viewOnChain": "View the check on Tronscan",
+      "warn1": "Whoever opens it first takes the USDT.",
+      "warn1Title": "The link is the money",
+      "warn2": "Never in groups or channels.",
+      "warn2Title": "Send it privately",
+      "warn3": "Reclaim it in “Your checks” until it is claimed.",
+      "warn3Title": "You can take it back",
+      "warn4": "A link that asks you to “verify” a wallet is a scam.",
+      "warn4Title": "We never ask you to verify",
+      "warnTitle": "Before you create it",
+      "yourTrx": "Your TRX"
+    },
+    "claim": {
+      "button": "Claim",
+      "buttonAmount": "Claim {{amount}}",
+      "chainFailed": "The network rejected the claim",
+      "chainFailedHint": "The USDT is still in the check. Open the check link again to retry.",
+      "claiming": "Claiming…",
+      "clear": "Remove the link",
+      "done": "Claimed",
+      "doneText": "The USDT is in your wallet.",
+      "empty": "This check is empty. Someone claimed it, or the sender took it back.",
+      "emptyTitle": "Already claimed",
+      "failed": "Nothing was moved. Try again.",
+      "failedTitle": "The claim did not go through",
+      "holds": "This check holds",
+      "inputLabel": "Check link",
+      "invalid": "This is not a Gasless check link. Copy the whole link again.",
+      "lead": "Paste the check link you got. The USDT goes to this wallet; the check pays its own fee.",
+      "linkOk": "Check link added",
+      "linkOkHint": "Only this screen sees it",
+      "loadError": "Could not load the check",
+      "own": "You created this check. Claiming it takes the USDT back to this wallet.",
+      "paste": "Paste",
+      "placeholder": "Check link",
+      "safety": "Claiming never needs your recovery phrase or passcode. Anyone who asks for them is a scammer.",
+      "scan": "Scan QR code",
+      "scanText": "Scan the check QR code",
+      "stepChecked": "Check link verified",
+      "title": "Claim a check",
+      "to": "Goes to {{name}}",
+      "underfunded": "Ask the sender to reclaim it and send a new one.",
+      "underfundedTitle": "The check cannot pay its fee",
+      "unknown": "Do not claim again. Check your history in a minute.",
+      "unknownTitle": "Your claim may already be on its way"
+    },
+    "common": {
+      "close": "Close",
+      "continue": "Continue",
+      "done": "Done",
+      "retry": "Try again",
+      "save": "Save"
+    },
+    "findable": {
+      "declined": "Without permission to message you, the bot cannot confirm your username. Try again and tap Allow.",
+      "declinedTitle": "Still off",
+      "elsewhere": "Payments to your username go to {{address}}.",
+      "elsewhereTitle": "Linked to another wallet",
+      "failed": "Could not change the setting",
+      "failedHint": "Check your connection and try again.",
+      "footer": "Turning it on asks Telegram to let our bot message you. The bot uses it to confirm your username and to tell you when a friend sends.",
+      "lead": "Friends who know your @username can send you USDT without asking for your address.",
+      "loadFailed": "Could not load this setting",
+      "noUsername": "Set one in Telegram Settings → Username, then come back.",
+      "noUsernameTitle": "You have no Telegram username",
+      "off": "Off",
+      "offSnack": "Lookups by your @username are off",
+      "on": "On",
+      "onSnack": "Friends can now find you as @{{username}}",
+      "openSettings": "Open Telegram settings",
+      "privacyOff": "Turn it off any time. Lookups stop right away.",
+      "privacySee": "Anyone who knows your @username can see this wallet address and its public TRON history.",
+      "privacyTitle": "Who sees what",
+      "privacyWallet": "Only this wallet is linked. Other wallets in Gasless stay private.",
+      "switch": "Find me by username",
+      "title": "Find me by username",
+      "useThis": "Link this wallet instead"
+    },
+    "invites": {
+      "cta": "Turn it on",
+      "many": "{{name}} and {{count}} more tried to pay you by @username",
+      "one": "{{name}} tried to pay you by @username",
+      "someone": "A friend tried to pay you by @username",
+      "text": "Turn on “Find me by username” so they can pay you without your address."
+    },
+    "pay": {
+      "alreadyPaid": "You already paid this request",
+      "alreadyPaidText": "Look in your history before paying again. Ask for a new request if needed.",
+      "badAddress": "This request has an invalid address. Do not pay it.",
+      "badAmount": "This request has an invalid amount. Do not pay it.",
+      "balance": "Balance {{amount}}",
+      "bannerDismiss": "Dismiss",
+      "bannerFrom": "{{name}} requests",
+      "bannerLabel": "Payment request",
+      "bannerPay": "Pay",
+      "bannerTitle": "Payment request",
+      "chainFailed": "Your USDT stayed in your wallet. You can pay the request again.",
+      "changed": "The request changed or expired. Nothing was sent.",
+      "created": "Requested {{date}}",
+      "cta": "Pay {{amount}}",
+      "expired": "This request has expired",
+      "fakeText": "Pay only if you know who asked. Payments cannot be reversed.",
+      "fakeTitle": "Requests can be faked",
+      "fee": "Network fee",
+      "feeFailed": "Could not load the network fee",
+      "feeValue": "about {{fee}}",
+      "getTrx": "Get TRX",
+      "history": "Open history",
+      "loadFailed": "Could not open this request",
+      "loadFailedHint": "The link may be wrong or the request was removed. Ask for a new link.",
+      "lowTrx": "Not enough TRX for the fee",
+      "lowTrxText": "The fee is about {{fee}}. You have {{have}}.",
+      "lowUsdt": "Not enough USDT",
+      "lowUsdtText": "You need {{amount}}.",
+      "maybePaid": "This request may already be paid",
+      "own": "This is your own request. Share it with the person who pays you.",
+      "paid": "Paid",
+      "paidTo": "Sent to {{name}}",
+      "payFrom": "Pay from",
+      "receive": "Receive USDT",
+      "remind": "Remind me monthly",
+      "remindFooter": "The bot reminds you; you confirm each payment yourself.",
+      "sending": "Sending…",
+      "sheetTitle": "Payment request",
+      "sheetTitleSent": "Payment",
+      "stepConfirmed": "Confirmed on chain",
+      "stepConfirming": "Waiting for confirmation",
+      "stepSent": "Sent to the TRON network",
+      "stepSigned": "Signed with your passcode",
+      "toNetwork": "To · TRON network",
+      "total": "Total",
+      "totalValue": "{{amount}} + about {{fee}}",
+      "unknownRequester": "Payment request",
+      "validUntil": "Valid until {{date}}",
+      "viaGasless": "Request via Gasless"
+    },
+    "receipt": {
+      "back": "Back to the payment",
+      "fallbackText": "Sent {{amount}} {{token}} to {{to}} with Gasless",
+      "from": "From",
+      "network": "Network",
+      "sent": "Sent with Gasless",
+      "share": "Share receipt",
+      "shareToChat": "Share to chat",
+      "title": "Receipt",
+      "to": "To",
+      "txid": "Transaction",
+      "unverified": "Not verified yet. The link opens the transaction on Tronscan.",
+      "verified": "Amount and addresses checked on the TRON blockchain"
+    },
+    "request": {
+      "addressCopied": "Address copied",
+      "amountLabel": "Amount to request",
+      "another": "New request",
+      "banner": "Payment request · requests can be faked",
+      "bannerFrom": "Payment request from {{name}} · requests can be faked",
+      "bannerHint": "Check the address and amount before you send.",
+      "cardFrom": "{{name}} requests",
+      "cardLabel": "Payment request",
+      "cardTitle": "Payment request",
+      "copied": "Link copied",
+      "copiedHint": "Paste it in any chat. It opens Gasless with the amount filled in.",
+      "copy": "Copy link",
+      "copyAddress": "Copy address",
+      "create": "Create request",
+      "createAmount": "Request {{amount}}",
+      "createFailed": "Could not create the request",
+      "createFailedHint": "Nothing was shared. Check your connection and try again.",
+      "hideQr": "Hide QR code",
+      "howItWorks": "The link opens Gasless with your address and the amount filled in. The payer checks it and pays the network fee in TRX.",
+      "noLink": "Links are not available right now. Share your address instead.",
+      "notFound": "Payment request not found. Ask for a new link.",
+      "noteFooter": "The payer sees the note. Do not add passwords or private details.",
+      "noteLabel": "Note",
+      "notePlaceholder": "What is it for? (optional)",
+      "qrLabel": "QR code of the payment link",
+      "share": "Share to chat",
+      "shareText": "Please send me {{amount}} with Gasless",
+      "showQr": "Show QR code",
+      "title": "Request USDT",
+      "toAddress": "To {{address}} · TRON",
+      "toWallet": "Paid to {{name}}",
+      "tooBig": "Up to 1,000,000 USDT per request",
+      "validUntil": "Valid until {{date}}"
+    },
+    "settings": {
+      "section": "Payments"
+    },
+    "username": {
+      "error": "Could not look up @{{username}}.",
+      "invite": "Invite @{{username}}",
+      "inviteFailed": "Could not create the invite",
+      "inviteText": "I want to send you USDT on Gasless. Create a wallet, no TRX needed.",
+      "inviteUnavailable": "Invites are not available right now",
+      "invited": "We will tell you when @{{username}} joins",
+      "looking": "Looking up @{{username}}…",
+      "notFound": "@{{username}} can’t receive by username yet.",
+      "notFoundHint": "They may not use Gasless, or they have not turned on “Find me by username”. Invite them; we will notify you when they can receive.",
+      "placeholder": "Address or @username",
+      "rateLimited": "Too many lookups. Try again in a few minutes.",
+      "sendingTo": "Sending to @{{username}}",
+      "use": "Use"
+    }
+  },
+  "more": {
+    "about": {
+      "privacy": "Privacy policy",
+      "terms": "Terms of use",
+      "version": "Gasless {{version}}",
+      "stickers": "Stickers: Telegram animated emoji"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "value": "Same as Telegram"
+    },
+    "currency": "Currency",
+    "notifications": {
+      "footer": "The bot sends these messages in your Telegram chat with Gasless.",
+      "incoming": "Transfers",
+      "incomingText": "A message when USDT arrives and when a transfer finishes",
+      "title": "Notifications",
+      "unsupported": "Open Gasless in the Telegram app to turn them on."
+    },
+    "paymentLinks": "Payment links",
+    "payroll": "Payroll and batch transfers",
+    "section": {
+      "business": "Business",
+      "preferences": "Preferences",
+      "security": "Security",
+      "support": "Support",
+      "wallet": "Wallet"
+    },
+    "security": {
+      "biometryFooter": "Unlock Gasless with Face ID or your fingerprint instead of the passcode.",
+      "biometryUnavailable": "Biometrics isn't available in this Telegram app or on this device.",
+      "changePasscode": "Change passcode",
+      "passcodeFooter": "The passcode protects this wallet on this device. If you forget it, restore the wallet with its recovery phrase.",
+      "title": "Passcode & biometrics"
+    },
+    "support": {
+      "contact": "Contact support",
+      "faq": "FAQ",
+      "news": "News channel"
+    },
+    "username": "Find me by username",
+    "value": {
+      "off": "Off",
+      "on": "On"
+    },
+    "wallets": {
+      "create": "Create a new wallet",
+      "import": "Import a wallet",
+      "rename": "Rename {{name}}",
+      "title": "Wallets"
+    }
+  },
+  "payroll": {
+    "create": {
+      "check": "Check",
+      "continueCount_one": "Review {{count}} transfer",
+      "continueCount_other": "Review {{count}} transfers",
+      "example": "See the format",
+      "field": "Recipients and amounts",
+      "invalid": "Lines to fix",
+      "needMore": "Add at least {{min}} valid lines to continue.",
+      "range": "From {{min}} to {{max}} transfers",
+      "title": "New batch transfer",
+      "tooMany": "Split the list: at most {{max}} transfers per batch.",
+      "usdtOnly": "USDT on TRON only",
+      "usdtOnlyText": "One line per transfer: a TRON address, a space, the USDT amount.",
+      "valid": "Ready to send"
+    },
+    "detail": {
+      "counts": "{{sent}} sent · {{waiting}} waiting · {{failed}} failed",
+      "empty": "No transfers here.",
+      "retry": "Retry failed transfers",
+      "title": "Batch transfer"
+    },
+    "done": {
+      "view": "View batch transfers"
+    },
+    "emptyText": "Paste a list of addresses and amounts, check the fee, sign once.",
+    "example": {
+      "lead": "One transfer per line: the TRON address, a space, then the USDT amount.",
+      "rule1": "Addresses start with T",
+      "rule2": "Amounts are positive; a comma or a dot works as the decimal mark"
+    },
+    "lead": "Pay many TRON addresses in one go: one review, one signature.",
+    "progress": "Preparing transfers",
+    "retry": {
+      "title": "Retry failed transfers"
+    },
+    "review": {
+      "lead": "You send",
+      "recipients": "Recipients · {{count}}",
+      "send": "Send {{amount}}",
+      "showAll": "Show all {{count}}",
+      "title": "Review batch",
+      "to_one": "to {{count}} address",
+      "to_other": "to {{count}} addresses"
+    },
+    "row_one": "{{count}} transfer",
+    "row_other": "{{count}} transfers",
+    "sign": {
+      "button": "Sign and send",
+      "cancel": "Cancel",
+      "text_one": "You send {{amount}} to {{count}} address. Signed transfers can't be cancelled.",
+      "text_other": "You send {{amount}} to {{count}} addresses. Signed transfers can't be cancelled.",
+      "title": "Sign the batch?"
+    },
+    "status": {
+      "idle": "Waiting to send",
+      "partially": "Partly sent",
+      "pending": "Sending…"
+    },
+    "summary": {
+      "about": "about {{value}}",
+      "balance": "Your USDT balance",
+      "extra": "Fee reserve",
+      "fee": "Network fee",
+      "policy": "The fee is paid in TRX. We reserve the most it can cost and refund what isn't used when the batch finishes.",
+      "total": "Total to send",
+      "totalFee": "Total fee",
+      "notEnough": "Not enough USDT for this batch"
+    },
+    "title": "Payroll",
+    "tx": {
+      "failed": "Failed",
+      "sent": "Sent",
+      "waiting": "Waiting"
+    },
+    "steps": {
+      "recipients": "Recipients",
+      "review": "Review and sign",
+      "sending": "Sending",
+      "caption": "Step {{step}} of 3 · {{label}}"
+    }
+  },
+  "rewards": {
+    "claimShort": "Claim",
+    "claimReady": "{{amount}} ready to claim",
+    "claimReadyText": "We send it to this wallet on the TRON network.",
+    "claimHint": "You can claim from {{min}}. We send it to this wallet.",
+    "copyLink": "Copy invite link",
+    "faq": {
+      "claim": "How do I get my reward?",
+      "claimAnswer": "When you have at least {{min}} to claim, tap Claim. We send the TRX to this wallet on the TRON network.",
+      "claimAnswerNoMin": "Tap Claim on this screen. We send the TRX to this wallet on the TRON network.",
+      "friend": "What does my friend get?",
+      "friendAnswer": "The same Gasless wallet as everyone. Your link only tells us who invited them. Their fees stay the same.",
+      "title": "Questions",
+      "what": "What do I get?",
+      "whatAnswer": "{{percent}}% of the network fee on every transfer your friends send from Gasless, batch transfers included. Rewards are counted in TRX."
+    },
+    "friends": {
+      "allTime": "All time: {{amount}}",
+      "emptyText": "Friends who join from your link show up here.",
+      "emptyTitle": "No friends yet",
+      "noName": "Telegram user",
+      "title": "Friends",
+      "toClaim": "to claim"
+    },
+    "lead": "Invite friends to Gasless. Each time they send USDT, {{percent}}% of the network fee comes back to you in TRX.",
+    "linkCopied": "Invite link copied",
+    "more": {
+      "credits": "Fee credits",
+      "creditsText": "Prepay network fees in USDT",
+      "promo": "Promo code",
+      "promoText": "Redeem a code from a partner",
+      "title": "More rewards"
+    },
+    "share": "Share link",
+    "stats": {
+      "earned": "Earned",
+      "invited": "Invited",
+      "label": "Your rewards",
+      "toClaim": "To claim",
+      "unavailable": "Unavailable"
+    },
+    "steps": {
+      "earn": "You get {{percent}}% of that fee",
+      "earnText": "In TRX. Claim it to this wallet from {{min}}",
+      "earnTextNoMin": "In TRX, claimed to this wallet",
+      "send": "Your friend sends USDT",
+      "sendText": "Each transfer pays a fee in TRX",
+      "share": "Share your link",
+      "shareText": "A friend opens Gasless from it and creates a wallet",
+      "title": "How it works"
+    },
+    "terms": "Referral program terms",
+    "title": "Get {{percent}}% of your friends' fees"
   }
 }
