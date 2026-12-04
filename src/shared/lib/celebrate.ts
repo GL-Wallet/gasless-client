@@ -1,26 +1,35 @@
 /**
- * "Sent" success moment (spec 005 motion): success haptic plus one short
- * confetti burst. canvas-confetti is 4.3 KB gz, so it is imported statically:
- * the production obfuscator (vite.config.ts) breaks dynamic import() resolution,
- * see spec 005 gotchas. Skipped under prefers-reduced-motion.
+ * Success moment (spec 005 motion): success haptic plus one short confetti burst.
+ * Only for a transaction confirmed on chain, never for "submitted".
+ *
+ * canvas-confetti is loaded lazily, after first paint, in its own chunk
+ * (vite.config.ts manualChunks keeps it out of vendor). The obfuscator is set up
+ * so dynamic import() specifiers survive (splitStrings off, see vite.config.ts).
+ * Skipped under prefers-reduced-motion.
  */
-import confetti from 'canvas-confetti'
 import { prefersReducedMotion } from './motion'
 import { hapticNotify } from './telegram'
 
-export function celebrate() {
+export async function celebrate() {
   hapticNotify('success')
   if (prefersReducedMotion())
     return
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--tg-theme-button-color').trim() || '#2ea6ff'
-  confetti({
-    particleCount: 70,
-    spread: 70,
-    startVelocity: 38,
-    gravity: 1.1,
-    ticks: 160,
-    origin: { y: 0.35 },
-    colors: [accent, '#34c759', '#ffd60a', '#ffffff'],
-    disableForReducedMotion: true,
-  })
+  try {
+    const { default: confetti } = await import('canvas-confetti')
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--ds-accent').trim()
+    confetti({
+      particleCount: 70,
+      spread: 70,
+      startVelocity: 38,
+      gravity: 1.1,
+      ticks: 160,
+      origin: { y: 0.35 },
+      // Accent first; the rest are neutral confetti colours (decorative, no text on them).
+      colors: accent ? [accent, '#34c759', '#ffd60a', '#ffffff'] : ['#34c759', '#ffd60a', '#ffffff'],
+      disableForReducedMotion: true,
+    })
+  }
+  catch {
+    // Chunk failed to load (offline): the haptic already marked the moment.
+  }
 }

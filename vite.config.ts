@@ -42,6 +42,11 @@ export default defineConfig(({ mode }) => {
             if (/node_modules\/(?:posthog-js|@posthog)\//.test(id)) {
               return 'analytics'
             }
+            // Libraries loaded with import() only: undefined lets Rollup give them their
+            // own lazy chunk. Putting them in vendor would load them at startup.
+            if (/node_modules\/canvas-confetti\//.test(id)) {
+              return undefined
+            }
             if (id.includes('node_modules')) {
               return 'vendor'
             }
@@ -84,7 +89,10 @@ export default defineConfig(({ mode }) => {
         unicodeEscapeSequence: true,
         numbersToExpressions: true,
         shuffleStringArray: true,
-        splitStrings: true,
+        // Off: split string literals become concatenations, and a dynamic
+        // import('pkg') with a non-literal specifier is no longer resolved by
+        // Rollup, so the lazy chunk 404s at runtime (spec 005).
+        splitStrings: false,
         stringArrayThreshold: 1,
         identifierNamesGenerator: 'hexadecimal',
       }),
