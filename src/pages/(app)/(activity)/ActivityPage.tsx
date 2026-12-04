@@ -172,6 +172,7 @@ export function ActivityPage() {
               isError={activity.isError}
               onRetry={activity.refetch}
               exchangeAddress={exchangeAddress}
+              groupByDay
               emptyText={filter === 'all'
                 ? t('activity.emptyText', 'Your sends and deposits will show up here.')
                 : t('activity.emptyFiltered', 'Nothing here yet. Older transactions load with "Show more".')}

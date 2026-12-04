@@ -43,8 +43,12 @@ Job: "how much do I have, and what do I do next?"
 Target: `docs/design/references/walt/home-target-owner.png` (owner decision, 2026-12-04). It
 replaces the earlier Dribbble-based hero/tiles/scan/quick-send/grid layout, which is removed.
 Built TGUI-first (`docs/design/TGUI-FIRST.md`).
-- Wallet switcher chip at the top (the sheet is owned by ui/own-wallet).
-- "Total Balance" (Subheadline), the big balance: grey "$", heavy digits, tap to hide (TGUI
+- No wallet pill above the balance (owner decision, 2026-12-04). The label above the balance
+  is the switcher: one wallet shows "Total Balance"; two or more show the active wallet's name
+  with a chevron, and a tap opens the Wallets sheet. Slot: `WalletHome`'s `balanceLabel`.
+  ui/own-wallet replaces the interim `widgets/home/WalletLabel` sheet with `WalletLabelPicker`
+  {wallets, activeId, onSelect}.
+- The label (Subheadline), the big balance: grey "$", heavy digits, tap to hide (TGUI
   Spoiler, `ui.hideBalance`, also hides card and history amounts). A small accent "+" next to it
   opens the Receive hub. No card or hero box. First launch: skeleton; later: stored balance and
   "Updating…".
@@ -57,10 +61,15 @@ Built TGUI-first (`docs/design/TGUI-FIRST.md`).
   card first, then **Dollars** (USDT) and **TRON** with the amount and the $ value. Feature card
   is data-driven: "Connect your wallet · TronLink, OKX and more" when flag `ownWallet` is on
   (links to `/connect-wallet`, which ui/own-wallet registers), else "Invite friends · Get 10% of
-  their fees" (Rewards).
+  their fees" (Rewards). An empty wallet (0 USDT, 0 TRX) shows "Receive your first USDT" instead,
+  hides the TRX card and hides the empty history sheet.
 - "Transaction history" sheet: 5 rows, 48 px Avatar (exchange rows: exchange icon), date,
   green "+X USDT / Received" or neutral "−X USDT / Sent", "See all" opens Activity. Contact names
-  replace the short address once the address book from ui/send lands.
+  replace the short address once the address book from ui/send lands. Avatars show the
+  direction (received, sent, exchange), not letters from the address. The sheet runs to the
+  screen bottom behind the tab bar; its bottom padding is the tab bar height plus the safe area,
+  so the last row and "See all" stay above the tab bar. Asset detail and Activity group rows
+  under day headers (Today, Yesterday, December 2) with times in rows.
 
 ### Activity tab — slice 1, built
 Job: "what happened with my money?"
@@ -185,7 +194,18 @@ Screenshots: `/private/tmp/claude-501/s/527726672971/scratchpad/tgui-foundation/
   `src/shared/lib/product-events` (renamed so no module URL contains "analytics"); build chunks
   `ph` and `tga`. `src/app/_providers/AnalyticsBridge.tsx` renamed to `EventsBridge.tsx`.
 - `package.json`: script `test:node`. `scripts/check-analytics-blocked.mjs` (new).
-- `src/app/_styles/globals.css`: tab bar solid under reduced transparency uses `--ds-surface`.
+- `src/app/_styles/globals.css`: tab bar solid under reduced transparency uses `--ds-surface`;
+  appended TGUI overrides: Android Section rounding and hint-colour header, Android Cell spacing
+  (16 px gap and padding), modal scrim `rgb(0 0 0 / 0.4)`, SegmentedControl selected pill on
+  `--ds-surface`.
+- `src/widgets/tab-bar/TabBar.tsx`: bottom fade (`data-tabbar`), one pill per active tab (TGUI's
+  inner pill cleared).
+- `src/kernel/auth/ui/PasscodePad.tsx`: markup only, requested by the coordinator (ui:score):
+  keys are `<button type="button">` with labels for delete and biometrics, and the dots have a
+  progress label. Passcode logic is unchanged. `e2e/helpers.ts` selects `> button`.
+- `src/shared/lib/telegram/bottom-buttons.ts`: relabel guard 700 ms -> 400 ms (a Sign tap right
+  after the confirm sheet opened was ignored).
+- `src/app/main.tsx`: `@/shared/lib/analytics` loads with a dynamic import after first render.
 - `src/features/wallet-actions/transfer/ui/TrxPurchaseLink.tsx`: preset link, hidden with v2 fees.
 - i18n: new keys only in `docs/specs/i18n/tgui-foundation.json`.
 

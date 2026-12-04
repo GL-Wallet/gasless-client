@@ -175,3 +175,10 @@ body:has([vaul-drawer]) [data-tabbar] {
   padding: 0 16px;
   --tgui--cell--middle--padding: 12px 0;
 }
+
+/* SegmentedControl: the selected pill uses the section surface, which reads on
+   the fill track in both themes (TGUI's active token is near the track in dark). */
+.tgui-31f461ccfea23ec3 {
+  background: var(--ds-surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}

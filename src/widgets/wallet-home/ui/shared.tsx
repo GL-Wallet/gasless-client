@@ -5,6 +5,7 @@
  */
 import type { TransactionItem } from '@/entities/transaction'
 import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
 import { isSentByWallet, Transaction } from '@/entities/transaction'
 import { useBalanceHidden } from '@/shared/lib/hide-balance'
@@ -16,7 +17,7 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { truncateString } from '@/shared/utils/truncateString'
 import NumberFlow from '@number-flow/react'
 import { Avatar, Button, ButtonCell, Cell, Modal, Placeholder, Section, Text } from '@telegram-apps/telegram-ui'
-import { ArrowLeftRight, History } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, History } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatWalletDate, moneyDigits } from '../model'
@@ -75,7 +76,7 @@ export function AddressAvatar({ address, size = 40 }: { address: string, size?: 
 }
 
 /** One history row: avatar, short counterparty, date, signed amount. Tap opens the details. */
-export function HistoryRow({ tx, address, exchangeAddress, onOpen }: { tx: TransactionItem, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void }) {
+export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: { tx: TransactionItem, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void, timeOnly?: boolean }) {
   const { t, i18n } = useTranslation()
   const sent = isSentByWallet(tx.from, address)
   const counterparty = sent ? tx.to : tx.from
@@ -91,14 +92,18 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen }: { tx: Trans
       type="button"
       className="w-full text-left"
       aria-label={`${hidden ? kind : `${kind} ${amount}`}, ${truncateString(counterparty, 8)}, ${formatWalletDate(tx.timestamp, t, i18n.language)}`}
-      before={isExchange
-        ? (
-            <Avatar size={48} aria-hidden className="shrink-0 !bg-ds-accent !text-ds-on-accent">
-              <ArrowLeftRight className="size-6" />
-            </Avatar>
-          )
-        : <AddressAvatar address={counterparty} size={48} />}
-      subtitle={<span className="text-ds-text-secondary">{formatWalletDate(tx.timestamp, t, i18n.language)}</span>}
+      // Direction, not initials: letters cut from an address mean nothing (contact
+      // avatars replace this once the address book lands).
+      before={(
+        <Avatar
+          size={48}
+          aria-hidden
+          className={cn('shrink-0', isExchange ? '!bg-ds-accent !text-ds-on-accent' : sent ? '!bg-ds-fill !text-ds-text' : '!bg-ds-success/15 !text-ds-success')}
+        >
+          {isExchange ? <ArrowLeftRight className="size-6" /> : sent ? <ArrowUpRight className="size-6" /> : <ArrowDownLeft className="size-6" />}
+        </Avatar>
+      )}
+      subtitle={<span className="text-ds-text-secondary">{timeOnly ? new Date(tx.timestamp).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' }) : formatWalletDate(tx.timestamp, t, i18n.language)}</span>}
       after={(
         <span className="flex shrink-0 flex-col items-end whitespace-nowrap">
           <Text className={cn('tabular', !sent && '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
@@ -142,6 +147,20 @@ export interface HistorySheetProps {
   exchangeAddress?: string
   /** Rendered above the rows (filters). */
   toolbar?: ReactNode
+  /** Group rows under day headers (Today, Yesterday, Dec 2), times in rows (Walt history). */
+  groupByDay?: boolean
+}
+
+function dayLabel(ts: number, t: TFunction, locale: string) {
+  const d = new Date(ts)
+  const now = new Date()
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const diff = Math.round((day(now) - day(d)) / 86_400_000)
+  if (diff === 0)
+    return t('wallet.date.todayTitle', 'Today')
+  if (diff === 1)
+    return t('wallet.date.yesterday', 'Yesterday')
+  return d.toLocaleDateString(locale, { month: 'long', day: 'numeric', ...(d.getFullYear() !== now.getFullYear() && { year: 'numeric' }) })
 }
 
 /**
@@ -149,8 +168,8 @@ export interface HistorySheetProps {
  * Telegram Wallet. Skeleton rows while loading, Placeholder for empty and error.
  * Rows open the transaction details in a TGUI Modal.
  */
-export function HistorySheet({ walletAddress, token, items, isLoading, isError, onRetry, emptyAction, footer, title, emptyText, exchangeAddress, toolbar }: HistorySheetProps) {
-  const { t } = useTranslation()
+export function HistorySheet({ walletAddress, token, items, isLoading, isError, onRetry, emptyAction, footer, title, emptyText, exchangeAddress, toolbar, groupByDay }: HistorySheetProps) {
+  const { t, i18n } = useTranslation()
   const [open, setOpen] = useState<TransactionItem | null>(null)
 
   let body: ReactNode
@@ -182,18 +201,46 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
   else {
     body = items.map(tx => <HistoryRow key={`${tx.txid}:${tx.from}:${tx.to}:${tx.amount}`} tx={tx} address={walletAddress} exchangeAddress={exchangeAddress} onOpen={setOpen} />)
   }
+  const groups: { label: string, rows: TransactionItem[] }[] = []
+  if (groupByDay && !isLoading && items?.length && Array.isArray(body)) {
+    for (const tx of items) {
+      const label = dayLabel(tx.timestamp, t, i18n.language)
+      const last = groups.at(-1)
+      if (last?.label === label)
+        last.rows.push(tx)
+      else
+        groups.push({ label, rows: [tx] })
+    }
+  }
+  const sectionClass = '[&>div]:!bg-transparent [&>div]:!shadow-none [&>div>div]:!bg-transparent [&>div>div]:!shadow-none [&_hr]:ml-[80px]'
 
   return (
-    <div className="-mx-4 min-h-40 flex-1 rounded-t-[20px] bg-tg-section pb-[calc(var(--ds-safe-bottom)+16px)] pt-1">
+    // The sheet runs to the screen bottom, behind the tab bar: it cancels the page's
+    // bottom padding (MainLayout) and carries it inside instead, so no page-colour band shows.
+    <div className="-mx-4 -mb-[calc(var(--ds-safe-bottom)+24px+var(--ds-tabbar-space,0px))] min-h-40 flex-1 rounded-t-[20px] bg-tg-section pb-[calc(var(--ds-safe-bottom)+40px+var(--ds-tabbar-space,0px))] pt-1">
       {/* No stagger: money rows render at once (Telegram Wallet; skill motion.md). */}
-      <Section
-        header={title === null ? undefined : <Section.Header className="[&_*]:!normal-case">{title ?? t('wallet.history.title', 'Transaction history')}</Section.Header>}
-        // Dividers start at the text column, after the 48 px avatar (Telegram Wallet).
-        className="[&>div]:!bg-transparent [&>div]:!shadow-none [&>div>div]:!bg-transparent [&>div>div]:!shadow-none [&_hr]:ml-[80px]"
-      >
-        {/* No null children: TGUI Section draws a divider after each child, even an empty one. */}
-        {toolbar ? [<Fragment key="toolbar">{toolbar}</Fragment>, ...(Array.isArray(body) ? body : [<Fragment key="body">{body}</Fragment>])] : body}
-      </Section>
+      {groups.length > 0
+        ? (
+            <>
+              {title !== null && <Section.Header className="[&_*]:!normal-case">{title ?? t('wallet.history.title', 'Transaction history')}</Section.Header>}
+              {toolbar}
+              {groups.map(g => (
+                <Section key={g.label} header={<Section.Header className="[&_*]:!normal-case">{g.label}</Section.Header>} className={sectionClass}>
+                  {g.rows.map(tx => <HistoryRow key={`${tx.txid}:${tx.from}:${tx.to}:${tx.amount}`} timeOnly tx={tx} address={walletAddress} exchangeAddress={exchangeAddress} onOpen={setOpen} />)}
+                </Section>
+              ))}
+            </>
+          )
+        : (
+            <Section
+              header={title === null ? undefined : <Section.Header className="[&_*]:!normal-case">{title ?? t('wallet.history.title', 'Transaction history')}</Section.Header>}
+              // Dividers start at the text column, after the 48 px avatar (Telegram Wallet).
+              className={sectionClass}
+            >
+              {/* No null children: TGUI Section draws a divider after each child, even an empty one. */}
+              {toolbar ? [<Fragment key="toolbar">{toolbar}</Fragment>, ...(Array.isArray(body) ? body : [<Fragment key="body">{body}</Fragment>])] : body}
+            </Section>
+          )}
       {footer}
       <Modal
         className="!bg-ds-bg"

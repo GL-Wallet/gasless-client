@@ -1,5 +1,5 @@
 import { useWallet, useWalletStore } from '@/entities/wallet'
-import { useWalletSetupEntry, WalletManagerDrawer } from '@/features/wallet-setup'
+import { useWalletSetupEntry } from '@/features/wallet-setup'
 import { feeIsInTrx } from '@/shared/config/flags'
 import { receivePath } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
@@ -8,15 +8,14 @@ import {
   TrxNeededNotice,
   useDepositDetection,
   useHomeBalanceState,
+  WalletLabel,
 } from '@/widgets/home'
 import { TabBar } from '@/widgets/tab-bar'
 import { WalletHome } from '@/widgets/wallet-home'
 import { Button } from '@telegram-apps/telegram-ui'
-import { memo, useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import PullToRefresh from 'react-simple-pull-to-refresh'
-
-const MemoizedWalletManagerDrawer = memo(WalletManagerDrawer)
 
 /** Home, Telegram Wallet style (spec 005), on the sprint1 balance logic. */
 export function HomePage() {
@@ -64,11 +63,8 @@ export function HomePage() {
           className="px-4"
           loading={isFirstLoad}
           refreshing={isFetching && hasCache}
-          header={(
-            <header className="flex w-full justify-center">
-              <MemoizedWalletManagerDrawer />
-            </header>
-          )}
+          // Owner decision: no wallet pill above the balance; the label itself picks the wallet (2+ wallets).
+          balanceLabel={<WalletLabel />}
           notices={(
             <div className="flex flex-col gap-2 pb-2 empty:hidden [&>section]:!m-0">
               {feeIsInTrx() && needsTrx && minTrx !== undefined && <TrxNeededNotice minTrx={minTrx} />}

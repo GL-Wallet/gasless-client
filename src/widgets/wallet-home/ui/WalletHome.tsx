@@ -28,7 +28,7 @@ import { ReceiveHub } from './hubs/ReceiveHub'
 import { SendHub } from './hubs/SendHub'
 import { BalanceHeadline, HistoryFooterButton, HistorySheet } from './shared'
 
-function TotalBalance({ loading, refreshing, onReceive }: { loading: boolean, refreshing: boolean, onReceive: () => void }) {
+function TotalBalance({ loading, refreshing, onReceive, label }: { loading: boolean, refreshing: boolean, onReceive: () => void, label?: ReactNode }) {
   const wallet = useWallet()
   const { t } = useTranslation()
   const prices = useUsdPrices()
@@ -38,16 +38,15 @@ function TotalBalance({ loading, refreshing, onReceive }: { loading: boolean, re
 
   return (
     <div className="flex flex-col items-center pb-6 pt-6 text-center">
-      <Subheadline aria-live="polite" className="flex h-5 items-center gap-1.5 text-ds-text">
-        {refreshing
-          ? (
-              <>
-                <LoaderCircle className="size-3.5 text-ds-text-secondary motion-safe:animate-spin" aria-hidden />
-                <span className="text-ds-text-secondary">{t('wallet.balance.updating', 'Updating…')}</span>
-              </>
-            )
-          : t('wallet.balance.totalTitle', 'Total Balance')}
-      </Subheadline>
+      {refreshing
+        ? (
+            <Subheadline aria-live="polite" className="flex h-5 items-center gap-1.5 text-ds-text">
+              <LoaderCircle className="size-3.5 text-ds-text-secondary motion-safe:animate-spin" aria-hidden />
+              <span className="text-ds-text-secondary">{t('wallet.balance.updating', 'Updating…')}</span>
+            </Subheadline>
+          )
+        // Slot (owner decision): "Total Balance" with one wallet; the wallet picker label with two or more.
+        : <div aria-live="polite" className="flex h-5 items-center">{label ?? <Subheadline className="text-ds-text">{t('wallet.balance.totalTitle', 'Total Balance')}</Subheadline>}</div>}
       <div className="mt-1 flex items-center gap-2">
         {/* Tap the number to hide it (Walt). */}
         <button
@@ -135,9 +134,24 @@ const HOME_NAME: Record<AVAILABLE_TOKENS, string> = { USDT: 'Dollars', TRX: 'TRO
 /** ui/own-wallet registers this page; the card links here only with flag ownWallet on. */
 const CONNECT_WALLET_PATH = '/connect-wallet'
 
-function FeatureCard() {
+function FeatureCard({ empty, onReceive }: { empty: boolean, onReceive: () => void }) {
   const { t } = useTranslation()
   const connect = isFlagOn('ownWallet')
+  // A new, empty wallet has one job: get the first USDT in.
+  if (empty) {
+    return (
+      <RowCard
+        icon={(
+          <Avatar size={48} className="!bg-ds-accent !text-ds-on-accent">
+            <ArrowDown className="size-6" aria-hidden />
+          </Avatar>
+        )}
+        title={t('home.feature.receive.title', 'Receive your first USDT')}
+        subtitle={<span className="text-ds-link-strong">{t('home.feature.receive.subtitle', 'Your TRON address is ready')}</span>}
+        onClick={onReceive}
+      />
+    )
+  }
   return (
     <RowCard
       icon={(
@@ -160,17 +174,18 @@ function FeatureCard() {
  * Cards: one feature card first (the invite promo today; ui/own-wallet swaps in
  * "Connect your wallet" when that ships), then one card per asset.
  */
-function AssetList({ loading }: { loading: boolean }) {
+function AssetList({ loading, onReceive }: { loading: boolean, onReceive: () => void }) {
   const wallet = useWallet()
   const prices = useUsdPrices()
   const hidden = useBalanceHidden()
   const { t, i18n } = useTranslation()
+  const empty = !loading && wallet.balances.USDT === 0 && wallet.balances.TRX === 0
 
   return (
     <div className="pb-6">
       <List className="!p-0 [&>*:not(:last-child)]:!mb-2">
-        <FeatureCard />
-        {(Object.keys(TOKENS) as AVAILABLE_TOKENS[]).map((token) => {
+        <FeatureCard empty={empty} onReceive={onReceive} />
+        {(Object.keys(TOKENS) as AVAILABLE_TOKENS[]).filter(token => !empty || token === AVAILABLE_TOKENS.USDT).map((token) => {
           const balance = wallet.balances[token]
           const price = prices[token]
           const amount = formatToken(balance, token, i18n.language)
@@ -201,6 +216,11 @@ function RecentHistory({ emptyAction }: { emptyAction?: ReactNode }) {
   const items = recent.items?.slice(0, 5)
   const exchangeAddress = useExchangeAddress()
 
+  // No history yet: the "Receive your first USDT" card is the call to action; an empty
+  // sheet under the tab bar adds nothing.
+  if (!recent.isLoading && !recent.isError && items?.length === 0)
+    return null
+
   return (
     <HistorySheet
       walletAddress={wallet.address}
@@ -230,10 +250,12 @@ function RecentHistory({ emptyAction }: { emptyAction?: ReactNode }) {
  * launches), Send · Exchange · Receive, notices only when they need the user
  * (TRX for fees, setup), feature card and asset cards, transaction history.
  */
-export function WalletHome({ loading, refreshing = false, header, notices, emptyAction, className }: {
+export function WalletHome({ loading, refreshing = false, header, balanceLabel, notices, emptyAction, className }: {
   loading: boolean
   refreshing?: boolean
   header?: ReactNode
+  /** Replaces "Total Balance" above the balance (wallet picker label with 2+ wallets). */
+  balanceLabel?: ReactNode
   notices?: ReactNode
   /** Empty-history action (Receive USDT for a new wallet). */
   emptyAction?: ReactNode
@@ -247,7 +269,7 @@ export function WalletHome({ loading, refreshing = false, header, notices, empty
   return (
     <div className={cn('flex min-h-full w-full flex-col', className)}>
       {header}
-      <TotalBalance loading={loading} refreshing={refreshing} onReceive={() => setHub('receive')} />
+      <TotalBalance loading={loading} refreshing={refreshing} onReceive={() => setHub('receive')} label={balanceLabel} />
       <div className="pb-6">
         <RoundActions>
           <RoundAction size="l" icon={<ArrowUp />} label={t('wallet.button.send', 'Send')} onClick={() => setHub('send')} />
@@ -256,7 +278,7 @@ export function WalletHome({ loading, refreshing = false, header, notices, empty
         </RoundActions>
       </div>
       {notices}
-      <AssetList loading={loading} />
+      <AssetList loading={loading} onReceive={() => setHub('receive')} />
       <RecentHistory emptyAction={emptyAction} />
       <SendHub open={hub === 'send'} onOpenChange={o => setHub(o ? 'send' : null)} recipients={recipients} />
       <ReceiveHub open={hub === 'receive'} onOpenChange={o => setHub(o ? 'receive' : null)} />

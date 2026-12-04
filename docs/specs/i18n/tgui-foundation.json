@@ -11,7 +11,8 @@
         "factsShort": "No fee · About 1 min",
         "fromExchangeShort": "From an exchange",
         "fromExchangeFactsShort": "Withdraw USDT on the TRON network",
-        "noteV2": "Only USDT and TRX on TRON. Funds sent on other networks are lost."
+        "noteV2": "Only USDT and TRX on TRON. Funds sent on other networks are lost.",
+        "trxFactsShort": "For network fees"
       }
     },
     "exchange": {
@@ -39,11 +40,13 @@
         "title": "Confirm exchange",
         "toWallet": "To this wallet",
         "note": "The final TRX amount can differ slightly if the rate moves before the exchange settles.",
-        "network": "Network"
+        "network": "Network",
+        "total": "You pay"
       },
       "state": {
         "errorDescriptionGeneral": "You can't exchange until they load. Check your connection and try again."
-      }
+      },
+      "minHint": "Minimum {{amount}} {{token}}"
     },
     "wallet": {
       "button": {},
@@ -53,6 +56,13 @@
       },
       "asset": {
         "network": "{{token}} · TRON network"
+      },
+      "date": {
+        "todayTitle": "Today"
+      },
+      "switcher": {
+        "title": "Wallets",
+        "active": "Active"
       }
     },
     "home": {
@@ -68,11 +78,27 @@
         "connect": {
           "title": "Connect your wallet",
           "subtitle": "TronLink, OKX and more"
+        },
+        "receive": {
+          "title": "Receive your first USDT",
+          "subtitle": "Your TRON address is ready"
         }
       }
     },
     "shared": {
       "close": "Close"
+    },
+    "receive": {
+      "page": {
+        "warningShort": "Send only <b>{{token}}</b> on <b>TRON (TRC‑20)</b>. Anything else is lost."
+      }
+    },
+    "passcode": {
+      "pad": {
+        "biometry": "Use biometrics",
+        "delete": "Delete digit",
+        "progress": "{{count}} of {{total}} digits entered"
+      }
     }
   },
   "ru": {
@@ -87,7 +113,8 @@
         "factsShort": "Без комиссии · Около 1 мин",
         "fromExchangeShort": "С биржи",
         "fromExchangeFactsShort": "Выведите USDT в сети TRON",
-        "noteV2": "Только USDT и TRX в сети TRON. Средства из других сетей будут потеряны."
+        "noteV2": "Только USDT и TRX в сети TRON. Средства из других сетей будут потеряны.",
+        "trxFactsShort": "Для комиссий сети"
       }
     },
     "exchange": {
@@ -115,11 +142,13 @@
         "title": "Подтвердите обмен",
         "toWallet": "В этот кошелёк",
         "note": "Итоговая сумма TRX может немного отличаться, если курс изменится до завершения обмена.",
-        "network": "Сеть"
+        "network": "Сеть",
+        "total": "Вы платите"
       },
       "state": {
         "errorDescriptionGeneral": "Обмен недоступен, пока они не загрузятся. Проверьте соединение и попробуйте снова."
-      }
+      },
+      "minHint": "Минимум {{amount}} {{token}}"
     },
     "wallet": {
       "button": {},
@@ -129,6 +158,13 @@
       },
       "asset": {
         "network": "{{token}} · сеть TRON"
+      },
+      "date": {
+        "todayTitle": "Сегодня"
+      },
+      "switcher": {
+        "title": "Кошельки",
+        "active": "Активный"
       }
     },
     "home": {
@@ -144,11 +180,27 @@
         "connect": {
           "title": "Подключите свой кошелёк",
           "subtitle": "TronLink, OKX и другие"
+        },
+        "receive": {
+          "title": "Получите первые USDT",
+          "subtitle": "Ваш адрес TRON готов"
         }
       }
     },
     "shared": {
       "close": "Закрыть"
+    },
+    "receive": {
+      "page": {
+        "warningShort": "Отправляйте только <b>{{token}}</b> в сети <b>TRON (TRC‑20)</b>. Остальное будет потеряно."
+      }
+    },
+    "passcode": {
+      "pad": {
+        "biometry": "Войти по биометрии",
+        "delete": "Удалить цифру",
+        "progress": "Введено цифр: {{count}} из {{total}}"
+      }
     }
   },
   "uk": {
@@ -163,7 +215,8 @@
         "factsShort": "Без комісії · Близько 1 хв",
         "fromExchangeShort": "З біржі",
         "fromExchangeFactsShort": "Виведіть USDT у мережі TRON",
-        "noteV2": "Лише USDT і TRX у мережі TRON. Кошти з інших мереж буде втрачено."
+        "noteV2": "Лише USDT і TRX у мережі TRON. Кошти з інших мереж буде втрачено.",
+        "trxFactsShort": "Для комісій мережі"
       }
     },
     "exchange": {
@@ -191,11 +244,13 @@
         "title": "Підтвердьте обмін",
         "toWallet": "У цей гаманець",
         "note": "Підсумкова сума TRX може трохи відрізнятися, якщо курс зміниться до завершення обміну.",
-        "network": "Мережа"
+        "network": "Мережа",
+        "total": "Ви платите"
       },
       "state": {
         "errorDescriptionGeneral": "Обмін недоступний, доки вони не завантажаться. Перевірте зʼєднання та спробуйте ще раз."
-      }
+      },
+      "minHint": "Мінімум {{amount}} {{token}}"
     },
     "wallet": {
       "button": {},
@@ -205,6 +260,13 @@
       },
       "asset": {
         "network": "{{token}} · мережа TRON"
+      },
+      "date": {
+        "todayTitle": "Сьогодні"
+      },
+      "switcher": {
+        "title": "Гаманці",
+        "active": "Активний"
       }
     },
     "home": {
@@ -220,11 +282,27 @@
         "connect": {
           "title": "Підключіть свій гаманець",
           "subtitle": "TronLink, OKX та інші"
+        },
+        "receive": {
+          "title": "Отримайте перші USDT",
+          "subtitle": "Ваша адреса TRON готова"
         }
       }
     },
     "shared": {
       "close": "Закрити"
+    },
+    "receive": {
+      "page": {
+        "warningShort": "Надсилайте лише <b>{{token}}</b> у мережі <b>TRON (TRC‑20)</b>. Решта буде втрачена."
+      }
+    },
+    "passcode": {
+      "pad": {
+        "biometry": "Увійти за біометрією",
+        "delete": "Видалити цифру",
+        "progress": "Введено цифр: {{count}} з {{total}}"
+      }
     }
   }
 }

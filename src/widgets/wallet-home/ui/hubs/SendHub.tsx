@@ -64,10 +64,6 @@ export function SendHub({ open, onOpenChange, recipients: all }: { open: boolean
             social && (
               <HubOption key="check" soon icon={<Ticket />} title={t('hub.send.check', 'Create a check (link)')} subtitle={t('hub.send.checkFacts', 'Anyone with the link can claim it')} />
             ),
-          ]}
-        </HubSection>
-        <HubSection title={t('hub.send.many', 'Many people')}>
-          {[
             <HubOption
               key="batch"
               icon={<Layers />}

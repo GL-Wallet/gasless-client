@@ -129,8 +129,8 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
         </Title>
         <Subheadline level="1" Component="p" className="max-w-80 text-ds-text">
           <Trans
-            i18nKey="receive.page.warning"
-            defaults="Send only <b>{{token}}</b> on the <b>TRON network (TRC-20)</b>. Other tokens or networks will be lost."
+            i18nKey="receive.page.warningShort"
+            defaults="Send only <b>{{token}}</b> on <b>TRON (TRC‑20)</b>. Anything else is lost."
             values={{ token }}
             components={{ b: <strong className="font-semibold" /> }}
           />

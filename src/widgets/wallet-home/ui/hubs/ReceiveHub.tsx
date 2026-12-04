@@ -22,7 +22,7 @@ export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange
 
   return (
     <Modal className="!bg-ds-bg" open={open} onOpenChange={onOpenChange} header={<ModalHeader>{t('hub.receive.title', 'Receive')}</ModalHeader>}>
-      <div className="flex flex-col gap-5 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2 [&>section]:!m-0">
+      <div className="flex flex-col gap-5 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] [&>section]:!m-0 [&>section:first-child_header]:!pt-1">
         <HubSection title={t('hub.receive.crypto', 'Crypto on TRON')}>
           {[
             <HubOption
@@ -36,7 +36,7 @@ export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange
               key="trx"
               icon={<img src="/icons/tron.png" alt="" className="!size-10 rounded-full" />}
               title={t('hub.receive.trx', 'TRX')}
-              subtitle={feeIsInTrx() ? t('hub.receive.trxFacts', 'Pays the network fee when you send USDT') : t('hub.receive.factsShort', 'No fee · About 1 min')}
+              subtitle={feeIsInTrx() ? t('hub.receive.trxFactsShort', 'For network fees') : t('hub.receive.factsShort', 'No fee · About 1 min')}
               onClick={() => go(receivePath('home', { token: 'TRX' }))}
             />,
           ]}
