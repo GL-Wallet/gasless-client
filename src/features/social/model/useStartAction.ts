@@ -11,6 +11,7 @@ import { socialApi } from './api'
 import { useIncomingRequestStore } from './incoming-request'
 import { findPaidRequest } from './paid-requests'
 import { parseStartParam } from './start-param'
+import { startScreenPath, startTxPath } from './start-route'
 
 const HANDLED_KEY = 'gasless:start-action-handled'
 
@@ -25,6 +26,18 @@ export function useStartAction() {
     if (!action || action.type === 'referral')
       return
     sessionStorage.setItem(HANDLED_KEY, raw)
+
+    if (action.type === 'open') {
+      const to = startScreenPath(action.screen, { paymentRequests: FLAGS.paymentRequests })
+      if (to)
+        navigate(to)
+      return
+    }
+
+    if (action.type === 'tx') {
+      navigate(startTxPath(action.txid))
+      return
+    }
 
     if (action.type === 'claim' && FLAGS.checks) {
       navigate(ROUTES.CLAIM_CHECK)
