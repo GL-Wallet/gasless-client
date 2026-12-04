@@ -1,7 +1,8 @@
 /**
  * Motion spec (spec 005, skill .claude/skills/gasless-ui/motion.md).
  * Transform and opacity only, so it stays at 60 fps on low-end Android WebViews.
- * Everything here respects prefers-reduced-motion.
+ * Motion is always on: the OS reduce-motion setting is ignored (owner decision
+ * 2026-12-04, KEEP-LIST M11).
  */
 import type { Transition } from 'motion/react'
 import { flushSync } from 'react-dom'
@@ -40,8 +41,7 @@ export const SPRING = {
 /**
  * List stagger (KEEP-LIST M5): rows fade up 8 px, 30 ms apart, on the first
  * paint of the Home asset rows and history rows only (later visits render at
- * once, so the coin morph back to Home lands on a visible row). Off under
- * reduced motion (MotionConfig reducedMotion="user").
+ * once, so the coin morph back to Home lands on a visible row).
  */
 export const listStagger = {
   container: { hidden: {}, show: { transition: { staggerChildren: 0.03, delayChildren: 0.05 } } },
@@ -51,8 +51,18 @@ export const listStagger = {
   },
 }
 
+/**
+ * Always false: animations are always on, the OS reduce-motion setting is ignored
+ * (owner decision 2026-12-04, KEEP-LIST M11). Kept as the one switch every
+ * animation reads, so the policy can change in one place.
+ */
 export function prefersReducedMotion(): boolean {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+  return false
+}
+
+/** Hook form of prefersReducedMotion(), in place of motion's useReducedMotion (which reads the OS). */
+export function useReducedMotion(): boolean {
+  return prefersReducedMotion()
 }
 
 type Direction = 'forward' | 'back'

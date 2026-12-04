@@ -9,7 +9,7 @@ import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { IconButton, Tappable } from '@telegram-apps/telegram-ui'
 import { ChevronRight, X } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 type PromoId = 'invite' | 'connect' | 'notifications' | 'backup'
@@ -27,6 +27,8 @@ const STORE = 'home.promo.dismissed'
 /** The backup slide is never gone for good: it returns a week after a dismiss (spec C). */
 const BACKUP_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000
 const AUTO_MS = 5000
+/** Auto-advance waits this long after the user touched, wheeled or swiped. */
+const PAUSE_MS = 6000
 
 function readDismissed(): Partial<Record<PromoId, number>> {
   try {
@@ -57,6 +59,9 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
   const [index, setIndex] = useState(0)
   const track = useRef<HTMLDivElement>(null)
   const pausedUntil = useRef(0)
+  const pageScrolledAt = useRef(0)
+  /** A finger, the mouse or keyboard focus is on the carousel. */
+  const held = useRef(false)
 
   const all: (Promo | false)[] = [
     isFlagOn('ownWallet')
@@ -69,19 +74,42 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
   const count = slides.length
   const active = Math.min(index, Math.max(0, count - 1))
 
-  // Auto-advance (spec C): 5 s, paused for 5 s after any touch, off under reduced motion.
+  /** Slide pitch: one card plus the 8 px gap. */
+  const pitch = (el: HTMLElement) => el.clientWidth + 8
+  const pause = () => {
+    pausedUntil.current = Date.now() + PAUSE_MS
+  }
+
+  // Auto-advance (spec C): every 5 s, smooth scrollTo on the native snap track.
+  // Held while a finger, the mouse or focus is on the carousel, for 6 s after any
+  // user interaction, and while the page itself scrolls. Off under reduced motion.
   useEffect(() => {
     if (count < 2 || prefersReducedMotion())
       return
+    const onPageScroll = (e: Event) => {
+      if (e.target !== track.current)
+        pageScrolledAt.current = Date.now()
+    }
+    document.addEventListener('scroll', onPageScroll, { capture: true, passive: true })
     const id = window.setInterval(() => {
       const el = track.current
-      if (!el || document.hidden || Date.now() < pausedUntil.current)
+      if (!el || document.hidden || held.current || Date.now() < pausedUntil.current || Date.now() - pageScrolledAt.current < 1000)
         return
-      const next = (Math.round(el.scrollLeft / (el.clientWidth + 8)) + 1) % count
-      el.scrollTo({ left: next * (el.clientWidth + 8), behavior: 'smooth' })
+      const next = (Math.round(el.scrollLeft / pitch(el)) + 1) % count
+      el.scrollTo({ left: next * pitch(el), behavior: 'smooth' })
     }, AUTO_MS)
-    return () => window.clearInterval(id)
+    return () => {
+      window.clearInterval(id)
+      document.removeEventListener('scroll', onPageScroll, { capture: true })
+    }
   }, [count])
+
+  // A dismissed slide leaves the track: land on the same index without a jump.
+  useLayoutEffect(() => {
+    const el = track.current
+    if (el)
+      el.scrollLeft = active * pitch(el)
+  }, [count]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const dismiss = (id: PromoId) => {
     hapticSelection()
@@ -108,14 +136,41 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
           <div
             ref={track}
             className="hl-carousel"
+            data-testid="promo-track"
+            // Native scroll-snap only: no JS drag, no preventDefault, so a vertical
+            // swipe that starts here still scrolls the page.
             onPointerDown={() => {
-              pausedUntil.current = Date.now() + AUTO_MS
+              held.current = true
+              pause()
             }}
+            onPointerUp={() => {
+              held.current = false
+              pause()
+            }}
+            onPointerCancel={() => {
+              held.current = false
+              pause()
+            }}
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'mouse')
+                held.current = true
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType === 'mouse')
+                held.current = false
+            }}
+            onFocus={() => {
+              held.current = true
+            }}
+            onBlur={() => {
+              held.current = false
+            }}
+            onWheel={pause}
+            onTouchStart={pause}
             onScroll={(e) => {
               const el = e.currentTarget
-              const i = Math.round(el.scrollLeft / (el.clientWidth + 8))
-              if (i !== active)
-                setIndex(i)
+              const i = Math.max(0, Math.min(count - 1, Math.round(el.scrollLeft / pitch(el))))
+              setIndex(prev => (prev === i ? prev : i))
             }}
           >
             {slides.map((p, i) => (
@@ -153,7 +208,7 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
             ))}
           </div>
           {count > 1 && (
-            <span className="hl-dots" aria-hidden>
+            <span className="hl-dots" aria-hidden data-testid="promo-dots" data-active={active}>
               {slides.map((p, i) => <span key={p.id} className={cn('hl-dot', i === active && 'hl-dot--on')} />)}
             </span>
           )}

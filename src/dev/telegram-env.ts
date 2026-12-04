@@ -18,6 +18,7 @@
  *
  * See docs/dev-setup.md.
  */
+import { TELEGRAM_IOS_PALETTE } from '@/shared/lib/appearance'
 import { emitEvent, mockTelegramEnv } from '@tma.js/sdk-react'
 
 declare global {
@@ -489,12 +490,8 @@ else if (import.meta.env.DEV && !isInsideTelegram()) {
     ? devOptions.theme === 'dark'
     : window.matchMedia?.('(prefers-color-scheme: dark)').matches
   applyViewportFrame(devOptions.viewport)
-  const themeParams: Record<string, string> = dark
-    // Telegram iOS theme params (section, separator, destructive and subtitle too).
-    // Telegram iOS dark (owner, tg-wallet-home-dark): page near-black, cards one step lighter.
-    ? { bg_color: '#000000', text_color: '#ffffff', hint_color: '#8d8e93', button_color: '#3e88f7', button_text_color: '#ffffff', secondary_bg_color: '#000000', section_bg_color: '#1c1c1d', section_separator_color: '#3d3d40', section_header_text_color: '#8d8e93', subtitle_text_color: '#98989e', destructive_text_color: '#eb5545', accent_text_color: '#3e88f7', link_color: '#3e88f7', header_bg_color: '#000000', bottom_bar_bg_color: '#000000' }
-    // Telegram iOS light: grey page, white cards.
-    : { bg_color: '#ffffff', text_color: '#000000', hint_color: '#8e8e93', button_color: '#007aff', button_text_color: '#ffffff', secondary_bg_color: '#efeff4', section_bg_color: '#ffffff', section_separator_color: '#c8c7cc', section_header_text_color: '#6d6d72', subtitle_text_color: '#8e8e93', destructive_text_color: '#ff3b30', accent_text_color: '#007aff', link_color: '#007aff', header_bg_color: '#efeff4', bottom_bar_bg_color: '#efeff4' }
+  // Telegram iOS theme params (shared with the Appearance setting, shared/lib/appearance.ts).
+  const themeParams: Record<string, string> = { ...TELEGRAM_IOS_PALETTE[dark ? 'dark' : 'light'] }
 
   mockTelegramEnv({
     launchParams: {

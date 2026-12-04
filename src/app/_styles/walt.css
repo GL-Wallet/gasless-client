@@ -203,7 +203,6 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
   50% { -webkit-mask-position: 6px -4px, -5px 6px; mask-position: 6px -4px, -5px 6px; }
   100% { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; }
 }
-@media (prefers-reduced-motion: reduce) { .walt-spoiler::before { animation: none; } }
 
 /* Compact key / value rows (KeyValueCell): 40 pt, hint label 15, value 17 tabular. */
 .tgui-b8dfba0b5c3d054c.walt-cell--compact { min-height: 40px; --tgui--cell--middle--padding: 8px 0; }
@@ -242,10 +241,36 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 
 /* Rewards tab (pattern 1, ref-26/27). Hero rhythm: art, 24, title, 8, subtitle, 32,
    CTA row (44 white pill + 44 glass circle, 12 apart), 24 of band that fades out. */
+/* Owner 2026-12-04 (Sendy welcome as the bar): a deep accent at the top (also
+   Telegram's header colour while on Rewards, REWARDS_HERO_TOP in RewardsHero.tsx)
+   brightening downwards, then an eased (smoothstep, 12 stops, oklab) fade into
+   exactly the page colour over the last 120 px: no mask, no dark band. A soft
+   light behind the sticker. */
 .walt-hero--referral {
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent);
-  mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent);
+  --rh-top: #2f6bea;
+  --rh-low: #5b9bf8;
+  padding-bottom: 104px;
+  margin-bottom: -24px;
+  background:
+    radial-gradient(240px 200px at 50% calc(var(--ds-safe-top, 0px) + var(--ds-content-safe-top, 0px) + 96px), rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 70%),
+    linear-gradient(180deg,
+    var(--rh-top) 0,
+    color-mix(in oklab, var(--rh-top) 50%, var(--rh-low)) calc(55% - 60px),
+    color-mix(in oklab, var(--rh-low) 100%, var(--ds-bg)) calc(100% - 120px),
+    color-mix(in oklab, var(--rh-low) 98%, var(--ds-bg)) calc(100% - 110px),
+    color-mix(in oklab, var(--rh-low) 92.6%, var(--ds-bg)) calc(100% - 100px),
+    color-mix(in oklab, var(--rh-low) 84.4%, var(--ds-bg)) calc(100% - 90px),
+    color-mix(in oklab, var(--rh-low) 74.1%, var(--ds-bg)) calc(100% - 80px),
+    color-mix(in oklab, var(--rh-low) 62.4%, var(--ds-bg)) calc(100% - 70px),
+    color-mix(in oklab, var(--rh-low) 50%, var(--ds-bg)) calc(100% - 60px),
+    color-mix(in oklab, var(--rh-low) 37.6%, var(--ds-bg)) calc(100% - 50px),
+    color-mix(in oklab, var(--rh-low) 25.9%, var(--ds-bg)) calc(100% - 40px),
+    color-mix(in oklab, var(--rh-low) 15.6%, var(--ds-bg)) calc(100% - 30px),
+    color-mix(in oklab, var(--rh-low) 7.4%, var(--ds-bg)) calc(100% - 20px),
+    color-mix(in oklab, var(--rh-low) 2%, var(--ds-bg)) calc(100% - 10px),
+    var(--ds-bg) 100%);
 }
+html.dark .walt-hero--referral { --rh-low: #3f80f2; }
 .walt-hero--referral .walt-hero__media { margin-bottom: 24px; }
 .walt-hero--referral .walt-hero__title { line-height: 32px !important; max-width: 300px; }
 .walt-hero--referral .walt-hero__sub {
@@ -366,6 +391,8 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 /* Direction-glyph avatar: a fill that weighs like a 40 pt photo, 18 pt glyph in the label colour. */
 .walt-tx-glyph { background: rgb(255 255 255 / 0.12); color: var(--tgui--text_color); }
 html:not(.dark) .walt-tx-glyph { background: #efeff4; }
+/* In a (grey) sheet the big glyph sits on the sheet colour: one step darker. */
+html:not(.dark) .ds-floating-sheet .walt-tx-glyph { background: color-mix(in srgb, #000 7%, var(--ds-sheet-bg)); }
 .walt-tx-glyph > svg { width: 18px; height: 18px; }
 .walt-tx-glyph--l > svg { width: 30px; height: 30px; }
 /* History rows: Walt's 15/13 right column (amount over status, 2 pt apart). */
@@ -390,7 +417,6 @@ html:not(.dark) .walt-ghost { background: #e5e5ea; }
 }
 html:not(.dark) .walt-shimmer .walt-ghost::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent); }
 @keyframes walt-sweep { to { transform: translateX(100%); } }
-@media (prefers-reduced-motion: reduce) { .walt-shimmer .walt-ghost::after { animation: none; display: none; } }
 /* Empty state: ghost rows faintly behind the sticker (ref-35). */
 .walt-empty-ghosts { opacity: 0.8; }
 html:not(.dark) .walt-empty-ghosts { opacity: 0.3; }
@@ -412,8 +438,12 @@ html:not(.dark) .walt-empty-ghosts { opacity: 0.3; }
 .walt-history-sheet header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) { padding: 12px var(--walt-inset) 8px; }
 .walt-history-sheet header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde6 { font-size: 13px; line-height: 18px; }
 /* Activity filters: Walt segmented control, 32 tall, radius 9, 13 medium, 12 side padding. */
-.walt-segmented { height: 32px !important; padding: 2px; border-radius: 9px; }
-.walt-segmented button { min-height: 28px !important; border-radius: 7px !important; padding: 0 12px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important; }
+/* Concentric (owner 2026-12-04): track radius 20 with a 3 pt inset, thumb and
+   segments radius 17 (= 20 - 3), centred in the track. */
+.walt-segmented { height: 36px !important; padding: 3px !important; border-radius: 20px !important; }
+.walt-segmented > * { border-radius: 17px !important; }
+.walt-segmented .tgui-31f461ccfea23ec3 { border-radius: 17px !important; }
+.walt-segmented button { min-height: 30px !important; border-radius: 17px !important; padding: 0 12px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important; }
 .walt-segmented button * { font-size: inherit !important; font-weight: inherit !important; }
 
 /* Exchange (pattern 9, ref-23..25): two flat halves on the page background, a hairline

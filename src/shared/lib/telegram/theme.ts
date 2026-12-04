@@ -1,3 +1,4 @@
+import type { TelegramPalette } from '@/shared/lib/appearance'
 import { mainButton, miniApp, secondaryButton, themeParams, useSignal } from '@tma.js/sdk-react'
 import { getPlatform } from './launch'
 import { safe } from './safe'
@@ -14,15 +15,32 @@ export function useTelegramColorScheme(): 'dark' | 'light' | undefined {
   return isDark ? 'dark' : 'light'
 }
 
+let chromePalette: TelegramPalette | null = null
+let lastChromeKey: 'secondary_bg_color' | 'bg_color' = 'secondary_bg_color'
+let headerOverride: `#${string}` | null = null
+
+/**
+ * The Appearance override (Light/Dark) for the Telegram chrome, or null to follow
+ * Telegram's theme keys. Repaints the chrome with the last page key at once.
+ */
+export function setChromePalette(palette: TelegramPalette | null) {
+  chromePalette = palette
+  setChromeColors(lastChromeKey)
+}
+
 /**
  * Paints Telegram's header, background and bottom bar with the page background
  * (secondary_bg, spec 005; bg_color on the setup flow's plain pages). A theme key, not an RGB value: the client keeps it in
  * sync when the user switches the Telegram theme.
  */
 export function setChromeColors(key: 'secondary_bg_color' | 'bg_color' = 'secondary_bg_color') {
-  safe('setHeaderColor', () => miniApp.setHeaderColor(key))
-  safe('setBgColor', () => miniApp.setBgColor(key))
-  safe('setBottomBarColor', () => miniApp.setBottomBarColor(key))
+  lastChromeKey = key
+  // Appearance Light/Dark: Telegram's theme keys would paint Telegram's colours, so use the palette's.
+  const color = chromePalette ? chromePalette[key] : key
+  const header = headerOverride ?? color
+  safe('setHeaderColor', () => miniApp.setHeaderColor(header))
+  safe('setBgColor', () => miniApp.setBgColor(color))
+  safe('setBottomBarColor', () => miniApp.setBottomBarColor(color))
 }
 
 /**
@@ -62,6 +80,16 @@ export function setChromeColor({ header, background }: { header: `#${string}`, b
   safe('setHeaderColor', () => miniApp.setHeaderColor(header))
   safe('setBgColor', () => miniApp.setBgColor(background))
   safe('setBottomBarColor', () => miniApp.setBottomBarColor(background))
+}
+
+/**
+ * Paints Telegram's header with an explicit colour while a full-bleed hero runs
+ * up under it (it survives later setChromeColors calls). Null restores the
+ * page colour.
+ */
+export function setHeaderColor(color: `#${string}` | null) {
+  headerOverride = color
+  setChromeColors(lastChromeKey)
 }
 
 /** Telegram's button (accent) colour as #RRGGBB, when the theme sends one. */

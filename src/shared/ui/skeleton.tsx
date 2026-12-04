@@ -2,8 +2,8 @@ import { cn } from '@/shared/lib/utils'
 
 /**
  * Loading placeholder in the final shape. Static bars, like Telegram Wallet; a
- * calm opacity pulse starts only after 600 ms of waiting. Static under
- * prefers-reduced-motion. Use it in place of "-" or a bare token.
+ * calm opacity pulse starts only after 600 ms of waiting.
+ * Use it in place of "-" or a bare token.
  */
 function Skeleton({
   className,

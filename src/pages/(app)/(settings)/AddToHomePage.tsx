@@ -1,12 +1,12 @@
 import { useAddToHome } from '@/features/add-to-home'
 import { ROUTES } from '@/shared/constants/routes'
-import { navigateBack } from '@/shared/lib/motion'
+import { navigateBack, useReducedMotion } from '@/shared/lib/motion'
 import { setChromeColor, setChromeColors } from '@/shared/lib/telegram'
 import { HeroBackdrop, HomeScreenArt } from '@/shared/ui/illustration'
 import { StepActions } from '@/shared/ui/step-actions'
 import { useTheme } from '@/shared/ui/theme-provider'
 import { Text, Title } from '@telegram-apps/telegram-ui'
-import { m, useReducedMotion } from 'motion/react'
+import { m } from 'motion/react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
@@ -57,18 +57,18 @@ export function AddToHomePage() {
       <HeroBackdrop glowTop="30%" glowSize={280} />
       <m.div
         {...rise(0)} // Runs up under the top edge, so the phone is cut by the screen like in Walt.
-        className="-mt-12 flex min-h-0 flex-1 justify-center"
+        className="-mt-6 flex min-h-0 flex-1 justify-center"
       >
         <HomeScreenArt />
       </m.div>
       {/* 64 pt under the art, the copy 16 pt over the capsule (Walt: text at ~77% of the height). */}
-      <m.div {...rise(0.12)} className="mt-16 flex flex-none flex-col gap-2 px-2">
+      <m.div {...rise(0.12)} className="mt-12 flex flex-none flex-col gap-2 px-2">
         <Title level="1" weight="1" Component="h1">{t('addToHome.title', 'Open Gasless in one tap')}</Title>
         <Text weight="3" className="text-ds-on-hero/90">{t('addToHome.text', 'Open your wallet straight from your home screen, no chat needed.')}</Text>
       </m.div>
       <StepActions
         tone="white"
-        className="!pt-4"
+        className="!pt-6"
         // Walt: a white capsule with the label in the accent blue.
         primary={{ label: <span className="text-ds-accent">{t('addToHome.add', 'Add to Home Screen')}</span>, onClick: () => add() }}
         link={{ label: t('addToHome.notNow', 'Not now'), onClick: leave }}

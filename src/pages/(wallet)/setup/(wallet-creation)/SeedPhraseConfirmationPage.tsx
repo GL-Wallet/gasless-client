@@ -12,7 +12,7 @@ import { useMainButton } from '@/shared/lib/telegram'
 import { StepHero } from '@/shared/ui/illustration'
 import { ProgressRing } from '@/shared/ui/progress-ring'
 import { StepActions } from '@/shared/ui/step-actions'
-import { Button, Caption } from '@telegram-apps/telegram-ui'
+import { Button, Subheadline } from '@telegram-apps/telegram-ui'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -63,8 +63,9 @@ export function SeedPhraseConfirmationPage() {
       markBackupDone(wallet.address)
     track('seed_backup_confirmed')
     setDone(true)
-    // The success moment: success haptic and one short confetti burst.
-    void celebrate()
+    // The success moment: success haptic, then one short burst from above the
+    // art once the sticker has landed (it never covers the check), gone by 1.6 s.
+    void celebrate({ delayMs: 260, ticks: 100, originY: 0.18 })
   }
 
   const goOn = () => withPageTransition(() => navigate(fromHome ? ROUTES.HOME : `${ROUTES.SETUP_CHECKLIST}?step=backup`))
@@ -80,17 +81,25 @@ export function SeedPhraseConfirmationPage() {
                     confetti bursts; the progress line points to what is next. */}
                 <StepHero
                   center
-                  className="!pb-[8svh] !px-6 !pt-0"
+                  className="!pb-[10svh] !px-6 !pt-0"
                   art="seedCheckSuccess"
-                  artSize={104}
+                  artSize={120}
                   title={t('onboarding.seed.doneTitle', 'Phrase backed up')}
                   lead={(
                     <>
                       {t('onboarding.seed.doneLead', 'Keep the paper somewhere safe and private.')}
-                      <Caption level="1" Component="span" className="mt-4 flex items-center justify-center gap-2 text-ds-text-secondary">
-                        <ProgressRing value={doneCount / steps.length} size={20} bare />
-                        {t('onboarding.seed.progress', { defaultValue: '{{done}} of {{total}} setup steps done', done: doneCount, total: steps.length })}
-                      </Caption>
+                      {/* What is next, readable: a 24 pt ring and a 15 pt line in one quiet pill. */}
+                      <m.span
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.35, duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+                        className="mx-auto mt-6 flex w-fit items-center gap-2.5 rounded-pill bg-ds-surface py-2 pl-2 pr-4"
+                      >
+                        <ProgressRing value={doneCount / steps.length} size={24} bare />
+                        <Subheadline level="1" Component="span" className="tabular text-ds-text">
+                          {t('onboarding.seed.progress', { defaultValue: '{{done}} of {{total}} setup steps done', done: doneCount, total: steps.length })}
+                        </Subheadline>
+                      </m.span>
                     </>
                   )}
                 />
@@ -99,17 +108,18 @@ export function SeedPhraseConfirmationPage() {
             )
           : (
               <m.div key="check" {...swap} className="col-start-1 row-start-1 flex min-h-0 flex-col">
-                {/* A 72 pt sticker and the title at the top; slots, prompt and
-                    words sit together in the thumb zone below. */}
+                {/* Hero and slots sit together, centred in the space above the
+                    word grid; the grid stays in the thumb zone at the bottom. */}
+                <div className="min-h-2 flex-1" />
                 <StepHero
                   art="seedReveal"
                   artSize={72}
-                  className="!pt-6"
+                  className="!pt-0 [&>div:first-child]:!mb-4"
                   title={t('wallet.setup.confirmSeedPhrase.heading')}
                   lead={t('wallet.setup.confirmSeedPhrase.lead')}
                 />
                 {seedPhrase && (
-                  <SeedPhraseConfirmation className="mt-6" seedPhrase={seedPhrase} onDone={handleDone} />
+                  <SeedPhraseConfirmation className="mt-8" seedPhrase={seedPhrase} onDone={handleDone} />
                 )}
                 <Button mode="plain" size="l" stretched className="gl-pill -mb-2 mt-2" onClick={() => navigateBack()}>
                   {t('onboarding.seed.showAgain', 'Show the words again')}

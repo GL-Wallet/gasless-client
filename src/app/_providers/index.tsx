@@ -1,6 +1,9 @@
-import type { PropsWithChildren } from 'react'
+import type { AppearanceStore } from '@/shared/ui/theme-provider'
 
+import type { PropsWithChildren } from 'react'
 import { AuthProvider } from '@/kernel/auth'
+import { cloudStorageService } from '@/kernel/cloud-storage'
+import { APPEARANCE_CLOUD_KEY } from '@/shared/lib/appearance'
 import { ControlledDialogEmitter } from '@/shared/lib/dialog-promise'
 import { supportsViewTransitions } from '@/shared/lib/motion'
 import { queryClient } from '@/shared/lib/react-query'
@@ -20,13 +23,19 @@ const motionFeatures = supportsViewTransitions()
   ? domAnimation
   : () => import('motion/react').then(m => m.domMax)
 
+// The Appearance choice in CloudStorage (Telegram) or localStorage (plain web).
+const appearanceStore: AppearanceStore = {
+  load: () => cloudStorageService.get<string>(APPEARANCE_CLOUD_KEY),
+  save: choice => cloudStorageService.set(APPEARANCE_CLOUD_KEY, choice),
+}
+
 // The 1.x <SDKProvider> is gone: the SDK is initialized in main.tsx (initTelegram).
 export function Providers(props: PropsWithChildren) {
   return (
-    <ThemeProvider>
-      {/* Motion (spec 005): honour the OS reduced-motion setting everywhere;
+    <ThemeProvider store={appearanceStore}>
+      {/* Motion (spec 005): always on, the OS reduce-motion setting is ignored (KEEP-LIST M11);
           `m` components load only the DOM animation features. */}
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion="never">
         <LazyMotion features={motionFeatures}>
           <TelegramUIRoot>
             <QueryClientProvider client={queryClient}>

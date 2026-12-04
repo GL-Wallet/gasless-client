@@ -73,3 +73,19 @@ test('U9: the exchange amount takes digits only; typed or pasted letters never s
   await page.getByRole('group', { name: 'Amount keypad' }).getByRole('button', { name: '0', exact: true }).click()
   await expect(amount).toHaveText('12.50')
 })
+
+test('Appearance: Light overrides a dark Telegram theme and survives a reload', async ({ page }) => {
+  await openScenario(page, 'funded', 'dark')
+  await enterPin(page)
+  await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+  await page.locator('[data-tabbar]').getByText('More').click()
+  await page.getByRole('button', { name: /Appearance/ }).click()
+  await page.locator('[data-appearance=light]').click()
+  await expect(page.locator('html')).toHaveClass(/\blight\b/)
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--tg-theme-secondary-bg-color').trim())).toBe('#efeff4')
+  // Same Telegram theme (dark), no reset: the stored choice wins.
+  await page.goto('/?scenario=funded&theme=dark&panel=0')
+  await expect(page.locator('html')).toHaveClass(/\blight\b/)
+  await enterPin(page)
+  await expect(page.locator('html')).toHaveClass(/\blight\b/)
+})

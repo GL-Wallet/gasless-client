@@ -23,7 +23,7 @@
   /* A. Glass (light). */
   --glass-blur: 24px;
   --glass-sat: 180%;
-  --glass-tint: rgb(255 255 255 / 0.62);
+  --glass-tint: rgb(255 255 255 / 0.72);
   --glass-tint-thin: rgb(255 255 255 / 0.45);
   --glass-rim: inset 0 0 0 0.5px rgb(0 0 0 / 0.06), inset 0 0.5px 0 rgb(255 255 255 / 0.7);
   --glass-shadow: 0 6px 20px rgb(0 0 0 / 0.1), 0 1px 2px rgb(0 0 0 / 0.06);
@@ -32,7 +32,7 @@
   --glass-text-muted: color-mix(in srgb, var(--tgui--text_color, var(--ds-text)) 70%, transparent);
 }
 .dark {
-  --glass-tint: rgb(30 30 32 / 0.58);
+  --glass-tint: rgb(30 30 32 / 0.72);
   --glass-tint-thin: rgb(255 255 255 / 0.08);
   --glass-rim: inset 0 0 0 0.5px rgb(255 255 255 / 0.12), inset 0 0.5px 0 rgb(255 255 255 / 0.18);
   --glass-shadow: 0 8px 24px rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.3);
@@ -69,20 +69,18 @@ html[data-perf="average"] { --glass-blur: 16px; }
   box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.28);
 }
 
-/* Fallbacks: no backdrop-filter, reduced transparency / more contrast, low-end Android. */
+/* Fallbacks (owner 2026-12-04: the OS reduce-transparency / contrast settings are
+   NOT honoured, KEEP-LIST M11). Only two remain, both solid but keeping the shape
+   (radius comes from the element) and the soft hairline rim, never a 1 px ring:
+   - browsers without backdrop-filter;
+   - Telegram Android performance class LOW (html[data-perf="low"], set in
+     index.html, from the Telegram Android UA): no blur, to avoid jank. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .glass--thin { background: var(--glass-solid); }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass, .glass--thin {
-    background: var(--glass-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--tgui--text_color, var(--ds-text)) 20%, transparent);
-  }
+  .glass, .glass--thin, .hl-glass-thin { background: var(--glass-solid); }
 }
 html[data-perf="low"] .glass,
-html[data-perf="low"] .glass--thin {
+html[data-perf="low"] .glass--thin,
+html[data-perf="low"] .hl-glass-thin {
   background: var(--glass-solid);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -111,16 +109,39 @@ html[data-perf="low"] .glass--thin {
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   box-shadow: var(--glass-rim), var(--glass-shadow) !important;
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .ds-toast { background: var(--glass-solid) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .ds-toast { background: var(--glass-solid) !important; }
 }
+html[data-perf="low"] .ds-toast { background: var(--glass-solid) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* ---- Tab bar (floating glass capsule) ---- */
 /* Concentric: capsule 30 - gap 4 = 26. Active: accent 14% tint; idle: text at 70%
    (hint colour is not allowed on glass below 15 pt). */
+/* The capsule's own radius is set here, not only by the `rounded-pill` utility: a
+   Tailwind dev server started before the token existed generated no such class
+   and left the bar square. 60 tall, radius 30. */
+[data-tabbar] [role="list"] {
+  border-radius: 30px;
+  /* Denser than the generic glass (owner 2026-12-04): text scrolling under the bar
+     must turn into a soft blur, never legible letters colliding with the labels. */
+  --glass-blur: 32px;
+  --glass-sat: 190%;
+  background: color-mix(in srgb, var(--tgui--section_bg_color, var(--ds-surface)) 78%, transparent);
+}
+html[data-perf="average"] [data-tabbar] [role="list"] { --glass-blur: 20px; }
+html[data-perf="low"] [data-tabbar] [role="list"] { background: var(--glass-solid); }
+/* Content dissolves before it reaches the bar: the page colour fades in over the
+   24 pt above the capsule and stays solid down to the screen edge. */
+[data-tabbar]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -24px;
+  bottom: calc(-1 * (var(--ds-safe-bottom, 0px) + 8px));
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ds-bg) 0%, transparent) 0, var(--ds-bg) 24px);
+}
 [data-tabbar] [role="listitem"] > * { border-radius: 26px !important; }
 .ds-tab-active { background: color-mix(in srgb, var(--tgui--link_color, var(--ds-accent)) 14%, transparent) !important; }
 .ds-tab-idle { color: var(--glass-text-muted) !important; }
@@ -140,6 +161,28 @@ html[data-perf="low"] .glass--thin {
   /* Spring entry: stiffness 300, damping 30 (sampled into linear()). */
   transition: transform 0.5s linear(0, 0.053, 0.172, 0.315, 0.457, 0.585, 0.693, 0.781, 0.849, 0.899, 0.936, 0.962, 0.979, 0.991, 0.998, 1.002, 1.004, 1.004, 1.004, 1.004, 1.003, 1.003, 1.002, 1.002, 1) !important;
 }
+/* Layering inside a sheet (owner 2026-12-04): the sheet is one step off the page
+   (light: the grey page colour, dark: #1C1C1D) and every TGUI Section in it is an
+   inset grouped card one step lighter (light: white, dark: #2C2C2E), radius 24 =
+   concentric with the sheet (40 - 16). Redefining the tokens here makes
+   bg-ds-bg / section_bg / inputs / the actions bar follow inside the sheet. */
+.ds-floating-sheet {
+  --ds-sheet-bg: var(--tg-theme-secondary-bg-color, #efeff4);
+  --ds-sheet-card: var(--tg-theme-section-bg-color, #ffffff);
+  --ds-bg: var(--ds-sheet-bg);
+  --ds-surface: var(--ds-sheet-card);
+  --tgui--bg_color: var(--ds-sheet-bg);
+  --tgui--secondary_bg_color: var(--ds-sheet-bg);
+  --tgui--section_bg_color: var(--ds-sheet-card);
+  --walt-radius: 24px;
+  background: var(--ds-sheet-bg) !important;
+}
+html.dark .ds-floating-sheet {
+  --ds-sheet-bg: var(--tg-theme-section-bg-color, #1c1c1d);
+  --ds-sheet-card: #2c2c2e;
+}
+/* Section footer in a sheet: 8 under the card, 16 in, 13 pt hint. */
+.ds-floating-sheet .tgui-dbb364e8ced00cc8:not(.tgui-8ebba379083b615a) { padding: 8px var(--walt-inset) 0; }
 /* Content inside the sheet already sits above the safe area. */
 .ds-floating-sheet > * { --ds-safe-bottom: 0px; }
 /* vaul extends the sheet's fill 200% below it for edge sheets: not for a floating one. */
@@ -159,10 +202,11 @@ html.dark .ds-floating-sheet { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1), v
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 64px;
-  padding: 18px 64px 6px;
+  /* Title row: 16 on top; the 44 close circle is centred on the title (16 + 25/2). */
+  padding: 16px 64px 8px;
 }
 .ds-floating-sheet__header--bare { min-height: 56px; padding-block: 0; }
+.ds-floating-sheet__header:not(.ds-floating-sheet__header--bare) .ds-floating-sheet__actions { top: 6.5px; }
 /* 36 x 5 grabber, 8 from the top, hint at 30%. */
 .ds-floating-sheet__grabber {
   position: absolute;
@@ -204,10 +248,6 @@ html.dark .ds-floating-sheet { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1), v
 }
 [data-ambient] { transition: filter 0.5s ease; }
 html:has(.ds-floating-sheet[data-state="open"]) [data-ambient] { filter: hue-rotate(34deg) saturate(1.1); }
-@media (prefers-reduced-motion: reduce) {
-  .ds-floating-sheet { transition-duration: 0.2s !important; transition-timing-function: ease-out !important; }
-  [data-ambient] { transition: none; }
-}
 
 /* ---- Welcome mesh (H) ---- */
 :root {
@@ -231,7 +271,7 @@ html:has(.ds-floating-sheet[data-state="open"]) [data-ambient] { filter: hue-rot
     radial-gradient(150% 92% at 50% 100%, var(--gl-mesh-blue) 0 48%, var(--gl-mesh-mid) 60%, var(--gl-mesh-cyan) 70%, var(--gl-mesh-top) 84%);
   will-change: transform;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media all { /* motion always on (owner 2026-12-04, KEEP-LIST M11) */
   .gl-mesh__layer { animation: gl-mesh-drift 26s ease-in-out infinite alternate; }
 }
 @keyframes gl-mesh-drift {

@@ -1,7 +1,7 @@
 /* Social payments (spec 016). Imported by the components that use it. */
 
 /* Request banner -> checkout card: shared-element morph (about 400 ms, spring-like, no overshoot). */
-@media (prefers-reduced-motion: no-preference) {
+@media all { /* motion always on (owner 2026-12-04, KEEP-LIST M11) */
   ::view-transition-group(pay-request) {
     animation-duration: 420ms;
     animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
@@ -45,9 +45,6 @@
 @keyframes social-step-pulse {
   0%, 100% { box-shadow: inset 0 0 0 3px var(--tgui--link_color), 0 0 0 0 color-mix(in srgb, var(--tgui--link_color) 35%, transparent); }
   50% { box-shadow: inset 0 0 0 3px var(--tgui--link_color), 0 0 0 5px color-mix(in srgb, var(--tgui--link_color) 0%, transparent); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .social-steps > li[data-state='current'] > div:first-child > div:last-child { animation: none; }
 }
 
 /* A TGUI Input as one rounded field on the surface colour. Inside a Section,

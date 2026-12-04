@@ -1,4 +1,5 @@
 import type { StickerName } from './sticker-registry'
+import { prefersReducedMotion } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
 import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
@@ -9,8 +10,6 @@ export const STICKER_SIZE = { default: 120, hero: 160 } as const
 
 /** Pause between gentle loops (the poster rests), so the sticker never fidgets. */
 const REST_MS = 2500
-
-const REDUCED = '(prefers-reduced-motion: reduce)'
 
 interface StickerProps {
   name: StickerName
@@ -56,7 +55,7 @@ function getBlob(src: string) {
  * - Each play gets a fresh object URL (restarts the animation); the still returns
  *   `ms` after the animation is decoded, so no frames are cut off.
  * - Off screen or hidden: back to the still, nothing decodes in the background.
- * - prefers-reduced-motion (live): the still only.
+ * - Always animates: the OS reduce-motion setting is ignored (KEEP-LIST M11).
  * - Decorative (aria-hidden): the screen's text carries the meaning.
  */
 export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', playKey = 0, className }: StickerProps) {
@@ -81,9 +80,8 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
     let done = false // 'once' has played
     let url: string | null = null
     let timer: ReturnType<typeof setTimeout> | undefined
-    const reducedQuery = window.matchMedia(REDUCED)
 
-    const canPlay = () => inView && document.visibilityState === 'visible' && !reducedQuery.matches && !done
+    const canPlay = () => inView && document.visibilityState === 'visible' && !prefersReducedMotion() && !done
 
     function hide() {
       if (url) {
@@ -161,12 +159,10 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
     })
     observer.observe(box)
     document.addEventListener('visibilitychange', sync)
-    reducedQuery.addEventListener('change', sync)
     return () => {
       cancelled = true
       observer.disconnect()
       document.removeEventListener('visibilitychange', sync)
-      reducedQuery.removeEventListener('change', sync)
       clearTimeout(timer)
       onFrameLoadRef.current = () => {}
       onFrameErrorRef.current = () => {}

@@ -1,3 +1,4 @@
+export { FaceIdGlyph } from './FaceIdGlyph'
 export { HeroBackdrop } from './HeroBackdrop'
 export { HomeScreenArt } from './HomeScreenArt'
 export { MonkeyArt } from './MonkeyArt'

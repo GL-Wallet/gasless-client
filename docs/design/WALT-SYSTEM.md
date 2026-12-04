@@ -45,6 +45,34 @@ The measurements come from `references/walt/frames/ref-*.png` (iPhone, dark, 390
 4. **Method hub** (ref-11): a big bold centred title, grouped sections "Cash" / "Crypto", each a card with rows of a 40 pt coloured circle icon, title 17, subtitle 15 hint, chevron. A footer info row with an icon.
 5. **Asset detail** (ref-32): a 56 pt icon, name plus a chip, a big value 34 bold, change in red/green, chart, a period segmented control, an info link row, a "Your portfolio" card, and a sticky bottom bar of 2 accent pill buttons plus a ⋯ circle.
 6. **Home** (`home-target-owner.png`): the balance block, 3 circle actions, asset cards, a history sheet; asset rows use the 44 pt avatar and the subtitle "250.5 USDT · $1.00".
+   - **Top, pixel-matched to `references/walt/tg-wallet-home-dark.png`** (2026-12-04, ui/home-pixel). Measured by script (pixel runs on the PNG; screen = 780 px for 390 pt, so 2 px per pt; y is from the bottom of Telegram's header, taken as ref y = 252 px, i.e. the top of our web view). Ours: mock balance $250, dark, 390×844 @2x, after the glass merge (page #000). Tolerances: position ±1 pt, cap-height ±0.5 pt, run width ±2 %, stem ±1 px.
+
+     | Element | Reference | Ours | Δ | CSS (home-life.css) |
+     |---|---|---|---|---|
+     | "Total Balance" cap-height | 9.5 pt | 9.5 | 0 | 13 px / 400, line-height 16 |
+     | "Total Balance" baseline y | 41.5 | 42.0 | +0.5 | `--hl-top-pad: 16.5px` |
+     | "Total Balance" run width | 75.0 | 75.0 | 0 | letter-spacing −0.4 px |
+     | "Total Balance" stem | 3 px | 3 px | 0 | weight 400 |
+     | "$" height / width | 39.5 / 24.0 | 39.0 / 24.5 | −0.5 / +0.5 | 0.96 em, hint grey |
+     | Digits height (cap) | 34.5 | 34.5 | 0 | 47.5 px / 700 |
+     | Digits baseline y | 93.0 | 93.5 | +0.5 | `--hl-label-gap: −5px` |
+     | Digits run width ("250") | 83.5 | 84.5 | +1.0 (1.2 %) | letter-spacing −0.02 em, proportional nums |
+     | "$250" run width | 113.0 | 113.0 | 0 | — |
+     | "0" stroke | 15 px | 15 px | 0 | weight 700 |
+     | Label → digits gap | 17.5 | 17.5 | 0 | — |
+     | Action circle diameter | 28 | 28 | 0 | `.hl-action-icon` 28 |
+     | Action circle centre y | 156.5 | 156.0 | −0.5 | `--hl-actions-gap: 15px` |
+     | Action centres x | 81 / 195 / 309 | 81 / 195 / 309 | 0 | space-around, 8 px side padding |
+     | Glyph box (Send arrow) | 12 × 14 | 14 × 14 | +2 / 0 | lucide 20 px, stroke 2.4 (ref glyph is dark; owner asked white) |
+     | "Send" cap-height | 9.0 | 9.0 | 0 | 12.5 px / 400 |
+     | "Send" baseline y | 190.5 | 190.0 | −0.5 | gap 8 px under the circle |
+     | Circle → label gap | 11.0 | 11.0 | 0 | — |
+     | "Send" / "Exchange" run width | 27.5 / 53.5 | 28.0 / 53.5 | +0.5 / 0 | letter-spacing −0.2 px |
+     | Label stem | 2 px | 2 px | 0 | — |
+     | First card top y | 215.0 | 215.0 | 0 | `--hl-card-gap: 5px` |
+     | Card side inset / radius | 16 / ≈20 | 16 / 20 | 0 | `--g-radius-card` |
+
+     Fonts (computed in ours): the system stack (`-apple-system` → SF Pro on Apple), balance 47.5/700/−0.95 px, labels 13 and 12.5/400. The reference's "+" next to the balance is left out by owner decision.
 7. **Transfer / amount** (ref-08, ref-10):
    - a centred huge amount (56–64 bold) with the currency in hint colour next to it, the fiat line under it;
    - an asset chip "USDT ▾" opens the Select asset sheet (ref-09: a search plus a list of cells);

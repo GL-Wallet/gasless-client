@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { ROUTES } from '@/shared/constants/routes'
+import { prefersReducedMotion } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticSelection, useBottomButtonsVisible } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
@@ -60,7 +61,9 @@ export function TabBar() {
 
   useLayoutEffect(() => {
     const root = document.documentElement
-    root.style.setProperty('--ds-tabbar-space', visible ? '76px' : '0px')
+    // MainLayout pads the page by safe area + 24 + this: 60 (bar) + 8 (its lift) + 16
+    // of air = safe area + 84, so the last row clears the floating bar.
+    root.style.setProperty('--ds-tabbar-space', visible ? '60px' : '0px')
     return () => {
       root.style.setProperty('--ds-tabbar-space', '0px')
     }
@@ -72,7 +75,7 @@ export function TabBar() {
   const onSelect = (path: string) => {
     const el = scroller()
     if (path === pathname) {
-      el?.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      el?.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
       return
     }
     scrollByTab.set(pathname, el?.scrollTop ?? 0)
@@ -87,13 +90,14 @@ export function TabBar() {
       className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4"
       style={{ bottom: 'calc(var(--ds-safe-bottom) + 8px)' }}
     >
-      {/* A floating glass capsule (GLASS-AND-LIFE A): 60 tall, radius 30, 4 pt inner gap. */}
-      <div role="list" className="glass pointer-events-auto flex h-[60px] w-full max-w-[420px] items-stretch justify-between rounded-pill p-1">
+      {/* A floating glass capsule (GLASS-AND-LIFE A): 60 tall, radius 30. Each cell pads 4,
+          so the active pill (52 tall, radius 26, cell width - 8) sits 4 in from the rim. */}
+      <div role="list" className="glass pointer-events-auto flex h-[60px] w-full max-w-[420px] items-stretch justify-between rounded-pill py-1">
         {/* Rewards needs a Telegram user: not on the plain web (spec 007). */}
         {TABS.filter(tab => isTelegramRuntime() || tab.path !== ROUTES.REFERRAL).map(({ path, icon: Icon, labelKey, label }) => {
           const active = path === pathname
           return (
-            <div role="listitem" key={path} className="flex-1">
+            <div role="listitem" key={path} className="flex-1 px-1">
               {/* TGUI Tabbar.Item (icon + Caption, link colour when selected) inside the floating Walt pill. */}
               <Tabbar.Item
                 selected={active}

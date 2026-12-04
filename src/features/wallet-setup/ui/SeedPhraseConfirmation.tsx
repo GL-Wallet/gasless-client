@@ -1,9 +1,10 @@
 import type { PropsWithClassname } from '@/shared/types/react'
+import { useReducedMotion } from '@/shared/lib/motion'
 import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { shuffle } from '@/shared/utils/shuffle'
 import { Caption, Chip, Subheadline, Text } from '@telegram-apps/telegram-ui'
-import { AnimatePresence, m, useAnimate, useReducedMotion } from 'motion/react'
+import { AnimatePresence, m, useAnimate } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -71,7 +72,7 @@ export function SeedPhraseConfirmation({
   const [, animate] = useAnimate()
   const shake = (el: Element | null | undefined) => {
     if (el && !reduced)
-      void animate(el, { x: [0, -8, 8, -6, 6, -3, 0] }, { duration: 0.3, ease: 'easeOut' })
+      void animate(el, { x: [0, -8, 8, -8, 8, -4, 0] }, { duration: 0.4, ease: 'easeOut' })
   }
 
   const step = filled.length
@@ -116,7 +117,7 @@ export function SeedPhraseConfirmation({
 
   return (
     <div className={cn('flex w-full flex-1 flex-col', className)}>
-      <div role="list" className="mt-8 grid grid-cols-3 gap-2" aria-label={t('onboarding.seed.check', 'Words to check')}>
+      <div role="list" className="grid grid-cols-3 gap-2" aria-label={t('onboarding.seed.check', 'Words to check')}>
         {positions.map((position, idx) => {
           const word = filled[idx]
           const current = idx === step
@@ -166,7 +167,8 @@ export function SeedPhraseConfirmation({
       </Subheadline>
 
       {/* Thumb zone: the grid sits at the bottom, like a keypad. */}
-      <div className="mt-auto grid grid-cols-3 gap-2 pt-6">
+      <div className="min-h-6 flex-1" />
+      <div className="grid grid-cols-3 gap-2">
         {options.map(({ word, idx }, optionIdx) => {
           const isUsed = positions.slice(0, step).includes(idx)
           const isWrong = wrongOption === optionIdx
@@ -184,11 +186,13 @@ export function SeedPhraseConfirmation({
                 disabled={isUsed || isDone}
                 onClick={() => handlePick(optionIdx)}
                 className={cn(
-                  'h-11 w-full !rounded-input !bg-ds-surface !px-1 !shadow-none border outline-none transition-[opacity,border-color,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ds-accent active:opacity-70',
+                  'h-11 w-full !rounded-pill !bg-ds-surface !px-1 !shadow-none border outline-none transition-[opacity,border-color,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ds-accent active:opacity-70',
                   // A used word leaves a dashed ghost where it was (it flew to its slot).
-                  isUsed && '!border-dashed !border-ds-text-secondary !bg-transparent opacity-35 [&>*]:!text-transparent',
-                  // BIP-39 words run to 8 letters: never ellipsize them.
-                  '[&>*]:!overflow-visible [&>*]:!text-callout [&>*]:!text-ds-text',
+                  isUsed && '!border-dashed !border-ds-text-secondary !bg-transparent opacity-35',
+                  // BIP-39 words run to 8 letters: never ellipsize them. A used
+                  // word's label goes (it flew to its slot): an empty ghost.
+                  '[&>*]:!overflow-visible [&>*]:!text-callout',
+                  isUsed ? '[&>*]:!text-transparent' : '[&>*]:!text-ds-text',
                   // Light: a hairline lifts the chip off the white page (Walt's light pattern).
                   isWrong ? '!bg-ds-danger-bg !border-ds-destructive' : 'border-ds-separator dark:border-transparent',
                 )}

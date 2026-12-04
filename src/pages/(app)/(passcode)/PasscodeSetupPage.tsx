@@ -1,15 +1,13 @@
 import { useAppSettingsStore } from '@/entities/app-settings'
-import { useAuth } from '@/kernel/auth'
+import { PinPad, useAuth } from '@/kernel/auth'
 import { PASSCODE_LENGTH } from '@/kernel/auth/constants'
 import { useBiometry } from '@/shared/hooks/useBiometry'
 import { hapticImpact, hapticNotify, useMainButton } from '@/shared/lib/telegram'
-import { cn } from '@/shared/lib/utils'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
-import { StepHero } from '@/shared/ui/illustration'
-import { Keypad, PinDots } from '@/shared/ui/keypad'
+import { FaceIdGlyph, StepHero } from '@/shared/ui/illustration'
 import { InlineStatus } from '@/shared/ui/status'
 import { StepActions } from '@/shared/ui/step-actions'
-import { Button, Text } from '@telegram-apps/telegram-ui'
+import { Button, Subheadline, Tappable, Text } from '@telegram-apps/telegram-ui'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -30,12 +28,6 @@ const fade = {
   initial: { opacity: 0 },
   animate: { opacity: 1, transition: { duration: 0.15, ease: [0, 0, 0.2, 1] } },
   exit: { opacity: 0, transition: { duration: 0.09, ease: [0.4, 0, 1, 1] } },
-} as const
-/** Title swap inside the keypad step: out 120 ms, then in, no overlap. */
-const titleSwap = {
-  initial: { opacity: 0, y: 4 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.16, ease: [0, 0, 0.2, 1] } },
-  exit: { opacity: 0, y: -4, transition: { duration: 0.12, ease: [0.4, 0, 1, 1] } },
 } as const
 const cellStack = 'col-start-1 row-start-1 flex min-h-0 flex-col'
 
@@ -265,61 +257,32 @@ export function PasscodeSetupPage() {
 
         {isPin && (
           <m.div key="pin" {...fade} className={cellStack}>
-            {/* Content centred in the space above the docked keypad. */}
-            <div className="min-h-4 flex-1" />
-            <StepHero
-              enter={false}
-              art={mismatch ? 'passcodeWrong' : 'passcode'}
+            {/* The unlock screen's layout (Walt ref-41): sticker, title and dots
+                centred above the keypad, the keypad at the bottom, one accent
+                link under it. Create → repeat slides the title and dots. */}
+            <PinPad
+              sticker={mismatch ? 'passcodeWrong' : 'passcode'}
               playKey={mismatchCount}
-              className="!pt-0"
-              title={(
-                <AnimatePresence initial={false} mode="wait">
-                  <m.span key={pinTitle} {...titleSwap} className="block">{pinTitle}</m.span>
-                </AnimatePresence>
-              )}
-              lead={(
-                // One line tall in both states, so nothing under it moves; the
-                // error crossfades in the same slot in the destructive colour.
-                <span role={showsError ? 'alert' : undefined} aria-live="polite" className="grid min-h-5 place-items-center">
-                  <AnimatePresence initial={false} mode="popLayout">
-                    <m.span
-                      key={pinLead}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1, transition: { duration: 0.15 } }}
-                      exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                      className={cn('col-start-1 row-start-1', showsError && 'text-ds-destructive')}
-                    >
-                      {pinLead}
-                    </m.span>
-                  </AnimatePresence>
-                </span>
-              )}
-            />
-            <PinDots
-              className="mt-10 self-center"
+              stepKey={step}
+              title={pinTitle}
+              subtitle={pinLead}
+              subtitleError={showsError}
+              dotsError={mismatch}
               length={PASSCODE_LENGTH}
-              filled={digits.length}
-              state={mismatch ? 'error' : 'idle'}
-              errorKey={mismatchCount}
-            />
-            {/* 40 pt under the dots, 24 pt over the keys. Only on confirm it starts over. */}
-            <Button
-              mode="plain"
-              size="s"
-              className="mb-6 mt-10 self-center"
-              onClick={step === 'confirm' ? startOver : () => setWhyOpen(true)}
-            >
-              {step === 'confirm'
-                ? t('onboarding.passcode.startOver', 'Start over')
-                : t('onboarding.passcode.why', 'Why a passcode?')}
-            </Button>
-            <Keypad
-              variant="pin"
-              letters
-              label={pinTitle}
-              decimal={null}
-              captureKeyboard
-              onKey={k => (k === 'backspace' ? onBackspace() : k === 'decimal' ? false : onDigit(k))}
+              value={digits}
+              errorTick={mismatchCount}
+              backspaceLabel={t('send.delete', 'Delete')}
+              onDigit={onDigit}
+              onBackspace={onBackspace}
+              footer={(
+                <Tappable Component="button" type="button" onClick={step === 'confirm' ? startOver : () => setWhyOpen(true)} className="min-h-11 rounded-full px-4 text-ds-link">
+                  <Subheadline level="1" weight="2" Component="span">
+                    {step === 'confirm'
+                      ? t('onboarding.passcode.startOver', 'Start over')
+                      : t('onboarding.passcode.why', 'Why a passcode?')}
+                  </Subheadline>
+                </Tappable>
+              )}
             />
           </m.div>
         )}
@@ -329,7 +292,9 @@ export function PasscodeSetupPage() {
             <StepHero
               center
               className="!pt-[clamp(0px,16svh,140px)]"
-              art="faceId"
+              art={bioKind === 'face' ? undefined : 'faceId'}
+              artNode={bioKind === 'face' ? <FaceIdGlyph size={96} /> : undefined}
+              artSize={bioKind === 'face' ? 96 : undefined}
               title={bioTitle}
               lead={t('onboarding.biometry.lead2', 'Open the wallet and approve transfers without the passcode.')}
             />

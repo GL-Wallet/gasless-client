@@ -1,9 +1,11 @@
 import type { KeypadExtraKey } from '@/shared/ui/keypad'
 import type { ReactNode } from 'react'
+import { useReducedMotion } from '@/shared/lib/motion'
+import { cn } from '@/shared/lib/utils'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Keypad, PinDots } from '@/shared/ui/keypad'
 import { Caption, Subheadline } from '@telegram-apps/telegram-ui'
-import { m, useAnimationControls, useReducedMotion } from 'motion/react'
+import { AnimatePresence, m, useAnimationControls } from 'motion/react'
 import { useEffect } from 'react'
 
 export interface PinPadProps {
@@ -23,6 +25,19 @@ export interface PinPadProps {
   /** The bottom-left key: the biometric glyph when Face ID / fingerprint is on. */
   extraKey?: KeypadExtraKey
   backspaceLabel: string
+  /** The moment's sticker (STICKER_FOR key). Default: the unlock lock. */
+  sticker?: keyof typeof STICKER_FOR
+  /** A new value replays the sticker from its first frame. */
+  playKey?: number
+  /** Show the subtitle in the destructive colour (setup: the mismatch line takes the subtitle slot). */
+  subtitleError?: boolean
+  /** Paint every dot red (setup mismatch) without an error line under them. */
+  dotsError?: boolean
+  /**
+   * Changes when the flow moves to its next entry (create, then repeat): the
+   * title and dots slide in 24 pt from the right and fade (220 ms).
+   */
+  stepKey?: string
 }
 
 /**
@@ -32,7 +47,7 @@ export interface PinPadProps {
  * the bottom, the biometric key in its bottom-left slot, and one accent text
  * action under it, 24 pt above the safe area.
  */
-export function PinPad({ title, subtitle, length, value, onDigit, onBackspace, errorTick, error, disabled, footer, extraKey, backspaceLabel }: PinPadProps) {
+export function PinPad({ title, subtitle, length, value, onDigit, onBackspace, errorTick, error, disabled, footer, extraKey, backspaceLabel, sticker = 'unlock', playKey, subtitleError, dotsError, stepKey }: PinPadProps) {
   const reduced = useReducedMotion()
   const controls = useAnimationControls()
 
@@ -50,16 +65,30 @@ export function PinPad({ title, subtitle, length, value, onDigit, onBackspace, e
       className="flex w-full flex-1 flex-col items-center"
       style={{ minHeight: 'calc(var(--tg-viewport-stable-height, 100dvh) - var(--ds-safe-top) - var(--ds-content-safe-top) - var(--ds-safe-bottom) - 36px)' }}
     >
-      <div className="flex w-full flex-1 flex-col items-center justify-center py-4">
-        <Sticker name={STICKER_FOR.unlock} size={64} loop="once" />
-        <header className="mt-4 flex flex-col items-center gap-1 px-6 text-center">
-          <h1 className="text-[20px] font-semibold leading-[25px] tracking-[-0.01em] text-ds-text">{title}</h1>
-          {subtitle && <Subheadline level="2" className="tabular max-w-80 text-ds-text-secondary">{subtitle}</Subheadline>}
-        </header>
+      <div className="relative flex w-full flex-1 flex-col items-center justify-center py-4">
+        <Sticker name={STICKER_FOR[sticker]} size={64} loop="once" playKey={playKey} />
+        <AnimatePresence initial={false} mode="popLayout">
+          <m.div
+            key={stepKey ?? 'pin'}
+            className="flex flex-col items-center"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0, transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, x: -24, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }}
+          >
+            <header className="mt-4 flex flex-col items-center gap-1 px-6 text-center">
+              <h1 className="text-[20px] font-semibold leading-[25px] tracking-[-0.01em] text-ds-text">{title}</h1>
+              {subtitle && (
+                <Subheadline level="2" role={subtitleError ? 'alert' : undefined} className={cn('tabular max-w-80 transition-colors duration-150', subtitleError ? 'text-ds-destructive' : 'text-ds-text-secondary')}>
+                  {subtitle}
+                </Subheadline>
+              )}
+            </header>
 
-        <m.div animate={controls} className="mt-6">
-          <PinDots length={length} filled={value.length} state={error && value.length === length ? 'error' : 'idle'} />
-        </m.div>
+            <m.div animate={controls} className="mt-6">
+              <PinDots length={length} filled={value.length} state={dotsError || (error && value.length === length) ? 'error' : 'idle'} />
+            </m.div>
+          </m.div>
+        </AnimatePresence>
         {/* Reserved line under the dots: the wrong-code message, so nothing moves. */}
         <div className="mt-3 flex h-5 items-center" role="alert" aria-live="assertive">
           {error && <Caption level="1" className="text-ds-danger">{error}</Caption>}

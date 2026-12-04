@@ -1,10 +1,13 @@
 import type { PropsWithClassname } from '@/shared/types/react'
 import type { KeyboardEvent } from 'react'
+import { EASE_IOS } from '@/shared/lib/motion'
 import { hapticNotify, hapticSelection, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { StepActions } from '@/shared/ui/step-actions'
-import { Button, Caption, Chip, IconButton, Subheadline, VisuallyHidden } from '@telegram-apps/telegram-ui'
-import { CircleCheck, ClipboardPaste, Lock, ScanLine } from 'lucide-react'
+import { SettingsIcon } from '@/shared/ui/walt'
+import { Button, Caption, Cell, Chip, IconButton, Section, Subheadline, VisuallyHidden } from '@telegram-apps/telegram-ui'
+import { CircleCheck, ClipboardPaste, KeyRound, Lock, ScanLine, ShieldCheck } from 'lucide-react'
+import { m } from 'motion/react'
 import { useEffect, useId, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -47,20 +50,24 @@ export function WalletImportForm(props: PropsWithClassname<{
   // While typing: words that start with the current word. On an unknown
   // finished word: close matches to swap it for (same first letters).
   const fixing = !(focused && typingWord) && unknownAt >= 0
-  // A QuickType-like row of up to five words.
+  // A QuickType-like row of up to four words.
   const suggestions = focused && typingWord
-    ? suggestSeedWords(typingWord, 5)
+    ? suggestSeedWords(typingWord, 4)
     : fixing
-      ? closestSeedWords(finished[unknownAt], 5)
+      ? closestSeedWords(finished[unknownAt], 4)
       : []
   const serverError = form.formState.errors.seedPhrase?.message
   const canSubmit = count === PHRASE_LENGTH && words.every(isSeedWord)
-  // All 12 words and a valid checksum.
-  const looksValid = canSubmit && !(focused && typingWord) && isValidSeedPhrase(words.join(' '))
+  // All 12 words and a valid checksum (true even while the last word still
+  // has the caret: a complete, valid phrase can say so at once).
+  const looksValid = canSubmit && isValidSeedPhrase(words.join(' '))
+  // The success haptic waits for the last word to be finished (a valid prefix
+  // like "act" on the way to "action" must not buzz).
+  const settledValid = looksValid && !(focused && typingWord)
   useEffect(() => {
-    if (looksValid)
+    if (settledValid)
       hapticNotify('success')
-  }, [looksValid])
+  }, [settledValid])
 
   const setText = (text: string) => {
     form.setValue('seedPhrase', normalizeSeedText(text))
@@ -143,13 +150,15 @@ export function WalletImportForm(props: PropsWithClassname<{
   else if (touched && count > 0 && count < PHRASE_LENGTH && !focused) {
     status = { error: true, text: t('onboarding.import.tooFew', { defaultValue: 'Use exactly 12 words. This has {{count}}.', count }) }
   }
-  else if (checksumError || (canSubmit && !typingWord && !isValidSeedPhrase(words.join(' ')))) {
+  // A bad checksum is reported once the last word is finished (a trailing
+  // space, focus gone, or a paste), never while it is still being typed.
+  else if (checksumError || (canSubmit && !looksValid && !(focused && typingWord))) {
     status = { error: true, text: t('onboarding.import.checksum', 'These 12 words don’t make a valid phrase. Check the spelling and the order.') }
   }
   else if (serverError) {
     status = { error: true, text: serverError }
   }
-  else if (canSubmit) {
+  else if (looksValid) {
     status = { error: false, ok: true, text: t('onboarding.import.ready', 'Phrase looks valid.') }
   }
   else {
@@ -222,7 +231,7 @@ export function WalletImportForm(props: PropsWithClassname<{
         </div>
       </div>
 
-      {/* QuickType-like row: up to five 36 pt chips, 8 pt apart, scrolling sideways. */}
+      {/* QuickType-like row: up to four 36 pt chips, 8 pt apart, scrolling sideways. */}
       {suggestions.length > 0 && (
         <div role="listbox" aria-label={t('onboarding.import.suggestions', 'Suggestions')} className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
           {suggestions.map(word => (
@@ -259,6 +268,21 @@ export function WalletImportForm(props: PropsWithClassname<{
               {status.text}
             </Caption>
           )}
+
+      {/* Nothing typed yet: what this takes and where it goes, instead of an
+          empty band. It steps aside as soon as words come in. */}
+      {count === 0 && !focused && (
+        <m.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, delay: 0.1, ease: EASE_IOS }}>
+          <Section className="[&>section]:!mx-0 [&_.tgui-a6d406c4dc060899]:!ml-[62px]">
+            <Cell multiline before={<SettingsIcon color="green"><KeyRound /></SettingsIcon>} subtitle={t('onboarding.import.anyPhraseSub', 'From TronLink, Trust Wallet, TokenPocket and others.')}>
+              {t('onboarding.import.anyPhrase', 'Any 12-word TRON phrase')}
+            </Cell>
+            <Cell multiline before={<SettingsIcon color="blue"><ShieldCheck /></SettingsIcon>} subtitle={t('onboarding.import.staysSub', 'Encrypted with your passcode before it’s saved.')}>
+              {t('onboarding.import.stays', 'Only you can unlock it')}
+            </Cell>
+          </Section>
+        </m.div>
+      )}
 
       <StepActions
         className="-mx-0"
