@@ -8,20 +8,17 @@ import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useContactResolver } from '@/shared/lib/contacts'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact, hapticSelection } from '@/shared/lib/telegram'
-import { cn } from '@/shared/lib/utils'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
 import { SearchField } from '@/shared/ui/form'
-import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { InsetSection, NavCell, SettingsIcon } from '@/shared/ui/walt'
 import { TabBar } from '@/widgets/tab-bar'
 import { classifyTx, HistoryEmpty, HistoryRow, HistorySkeleton, HistoryStagger, TxDetailSheet } from '@/widgets/wallet-home'
-import { useActivity, useExchangeAddress, useUsdPrices } from '@/widgets/wallet-home/model'
-import NumberFlow from '@number-flow/react'
-import { Button, Caption, Cell, Chip, IconButton, LargeTitle, SegmentedControl, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { useActivity, useExchangeAddress } from '@/widgets/wallet-home/model'
+import { Button, Cell, Chip, IconButton, LargeTitle, SegmentedControl, Subheadline } from '@telegram-apps/telegram-ui'
 import { Layers, Search, X } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearch } from 'wouter'
 
@@ -92,9 +89,8 @@ function scroller() {
 }
 
 /**
- * One day: the header outside the card, sticky under the filter bar (each header
- * pushes the previous one up, because it sticks inside its own section). One inset
- * card of rows (WALT-SYSTEM 12). Dividers start at the text column.
+ * One day: the header outside the card (it scrolls with it, owner 2026-12-04),
+ * one inset card of rows (WALT-SYSTEM 12). Dividers start at the text column.
  */
 function DaySection({ title, children }: { title: ReactNode, children: ReactNode }) {
   return (
@@ -117,102 +113,6 @@ function ActivitySkeleton() {
       </InsetSection>
     </div>
   )
-}
-
-/**
- * GLASS-AND-LIFE C: "Received in December +$1,550" (green) and "Sent −$255",
- * rolling with NumberFlow. Exchanges are left out (money changing form, not
- * coming or going). Counted over the loaded rows: while older rows of this month
- * are still unloaded, the totals carry a "+".
- */
-function MonthSummary({ items, address, exchangeAddress, partial }: { items: TransactionItem[], address: string, exchangeAddress?: string, partial: boolean }) {
-  const { t, i18n } = useTranslation()
-  const prices = useUsdPrices()
-  const now = new Date()
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
-  let inUsd = 0
-  let outUsd = 0
-  let known = true
-  for (const tx of items) {
-    if (tx.timestamp < monthStart)
-      continue
-    const { sent, isExchange } = classifyTx(tx, address, exchangeAddress)
-    if (isExchange)
-      continue
-    const price = prices[tx.token as AVAILABLE_TOKENS]
-    if (price === undefined) {
-      known = false
-      continue
-    }
-    if (sent)
-      outUsd += tx.amount * price
-    else inUsd += tx.amount * price
-  }
-  const month = now.toLocaleDateString(i18n.language, { month: 'long' })
-  const tile = (label: string, value: number, sign: '+' | '−', tone: string, testId: string) => (
-    <div className="flex h-16 flex-1 flex-col justify-center rounded-card bg-tg-section px-4" data-testid={testId}>
-      <Caption level="1" className="truncate text-ds-text-secondary">{label}</Caption>
-      <Text weight="2" className={cn('tabular', tone)}>
-        <HiddenAmount>
-          {/* A missing price is never shown as $0. */}
-          {!known
-            ? '—'
-            : (
-                <NumberFlow
-                  value={value}
-                  locales={i18n.language}
-                  prefix={`${sign}$`}
-                  suffix={partial ? '+' : undefined}
-                  format={{ maximumFractionDigits: value >= 1000 ? 0 : 2, minimumFractionDigits: 0 }}
-                />
-              )}
-        </HiddenAmount>
-      </Text>
-    </div>
-  )
-  return (
-    <div className="flex gap-2">
-      {tile(t('activity.summary.received', { defaultValue: 'Received in {{month}}', month }), inUsd, '+', 'text-ds-success', 'month-in')}
-      {tile(t('activity.summary.sent', { defaultValue: 'Sent in {{month}}', month }), outUsd, '−', 'text-ds-text', 'month-out')}
-    </div>
-  )
-}
-
-/**
- * The filter bar sticks to the top of the scroller with a glass strip behind it;
- * once stuck, the large "Activity" title collapses into it (a 17 pt title in the
- * strip's top band, which costs no layout: the band overlaps the gap above).
- * Its height feeds --act-bar-h, so the sticky day headers sit right under it.
- */
-function useStickyBar() {
-  const ref = useRef<HTMLDivElement>(null)
-  const [stuck, setStuck] = useState(false)
-  useLayoutEffect(() => {
-    const el = ref.current
-    const root = scroller()
-    if (!el || !root)
-      return
-    let frame = 0
-    const check = () => {
-      frame = 0
-      const top = Number.parseFloat(getComputedStyle(el).top) || 0
-      setStuck(el.getBoundingClientRect().top - root.getBoundingClientRect().top <= top + 0.5 && root.scrollTop > 0)
-    }
-    const onScroll = () => {
-      frame ||= requestAnimationFrame(check)
-    }
-    const size = new ResizeObserver(() => document.documentElement.style.setProperty('--act-bar-h', `${el.offsetHeight}px`))
-    size.observe(el)
-    check()
-    root.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      root.removeEventListener('scroll', onScroll)
-      size.disconnect()
-      cancelAnimationFrame(frame)
-      document.documentElement.style.removeProperty('--act-bar-h')
-    }
-  }, [])
-  return { ref, stuck }
 }
 
 /**
@@ -244,8 +144,8 @@ function useLoadMoreSentinel({ enabled, onLoad, deps }: { enabled: boolean, onLo
 
 /**
  * Activity tab (spec 014, WALT-SYSTEM 12). Job: "what happened with my money?"
- * USDT and TRX in one list, newest first: the month's in/out summary, a search,
- * the sticky filter bar, sticky day headers, rows that open the detail sheet,
+ * USDT and TRX in one list, newest first: a search, the filters (they scroll
+ * with the list, owner 2026-12-04: nothing sticks), day headers, rows that open the detail sheet,
  * and infinite scroll (skeleton rows while a page loads, "That's all" at the end).
  * `?token=USDT` (from the asset page) narrows the list to one asset.
  */
@@ -271,16 +171,11 @@ export function ActivityPage() {
     [filter, activity.items, wallet.address, exchangeAddress, token, q, resolve],
   )
   const groups = useMemo(() => groupByDay(items ?? []), [items])
-  const bar = useStickyBar()
 
   // Auto-load only while the list shows rows: a filter or search with no match asks first,
   // so one typed letter never downloads the whole history.
   const canLoad = !!activity.hasNextPage && !activity.isFetchingNextPage && !activity.isFetchNextPageError && !activity.isLoading && groups.length > 0
   const sentinel = useLoadMoreSentinel({ enabled: canLoad, onLoad: activity.fetchNextPage, deps: [activity.items?.length, filter, token, q] })
-
-  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime()
-  const oldest = activity.items?.at(-1)?.timestamp
-  const partialMonth = !!activity.hasNextPage && (oldest === undefined || oldest >= monthStart)
 
   // Four segments, like Walt; batch transfers open from the Sent filter.
   const filters: { value: ActivityFilter, label: string }[] = [
@@ -421,15 +316,8 @@ export function ActivityPage() {
         )}
       </div>
 
-      {hasList && (
-        <m.div className="pt-3" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-          <MonthSummary items={activity.items!} address={wallet.address} exchangeAddress={exchangeAddress} partial={partialMonth} />
-        </m.div>
-      )}
-
-      {/* The sticky filter bar (owner: "stick the categories when I scroll the list"). */}
-      <div ref={bar.ref} className={cn('act-bar', bar.stuck && 'act-bar--stuck')} data-stuck={bar.stuck || undefined} data-testid="activity-bar">
-        <Text weight="2" aria-hidden className="act-bar__title">{title}</Text>
+      {/* The filters scroll with the list (owner 2026-12-04: no sticky bar, no collapsing title). */}
+      <div className="act-bar" data-testid="activity-bar">
         <AnimatePresence initial={false}>
           {searchOpen && (
             <m.div
