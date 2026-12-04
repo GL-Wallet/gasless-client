@@ -11,7 +11,7 @@ import { cn } from '@/shared/lib/utils'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { InlineStatus } from '@/shared/ui/status'
 import { formatUsd } from '@/widgets/wallet-home'
-import { Button, Caption, Cell, Section, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
+import { Button, Caption, Cell, Section, Subheadline, Tappable, Title } from '@telegram-apps/telegram-ui'
 import { AtSign, ChevronRight, CircleCheck, CircleX, Pencil, ScanLine, Ticket } from 'lucide-react'
 import { m, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
@@ -157,9 +157,9 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
     <div className="flex flex-1 flex-col gap-6 pb-4 [&>section]:!m-0">
       {/* Centred title, and what is being sent as a chip (tap goes back to the amount). */}
       <header className="flex flex-col items-center gap-2 px-4 pt-1 text-center">
-        <h1 className="text-[20px] font-semibold leading-[25px] tracking-[-0.01em] text-ds-text">
+        <Title level="3" weight="2" Component="h1" className="text-ds-text">
           {t('send.titleToken', { defaultValue: 'Send {{token}}', token: s.token })}
-        </h1>
+        </Title>
         <Tappable
           Component="button"
           type="button"
@@ -168,10 +168,10 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
           className="flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1"
           style={{ background: 'var(--tgui--section_bg_color)' }}
         >
-          <span className="tabular text-[15px] font-semibold leading-5 text-ds-text">
+          <Subheadline level="1" weight="2" className="tabular text-ds-text">
             {`${formatAmountInput(s.amountText, lng)} ${s.token}`}
-          </span>
-          {usd && <span className="tabular text-[15px] leading-5 text-ds-text-secondary">{`≈ ${usd}`}</span>}
+          </Subheadline>
+          {usd && <Subheadline level="1" className="tabular text-ds-text-secondary">{`≈ ${usd}`}</Subheadline>}
           <Pencil className="size-3.5 text-ds-link" strokeWidth={2.4} aria-hidden />
         </Tappable>
       </header>
@@ -189,6 +189,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
             )}
             style={{ background: 'var(--tgui--section_bg_color)', borderRadius: 'var(--g-radius-tile, 14px)' }}
           >
+            {/* kit-exception: the one filled pill field (Walt); TGUI Input is a boxed field inside a card. */}
             <input
               data-testid="send-to-input"
               placeholder={social ? t('send.toPlaceholderSocial', 'Address or @username') : t('send.toPlaceholder', 'TRON address')}
@@ -201,7 +202,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
               aria-label={t('send.to', 'To')}
               aria-invalid={!!issueMessage}
               aria-describedby="send-to-status"
-              className="tabular h-12 min-w-0 flex-1 bg-transparent text-[17px] leading-[22px] text-ds-text caret-[var(--tgui--button_color)] outline-none placeholder:text-[var(--tgui--hint_color)]"
+              className="send-to-field tabular h-12 min-w-0 flex-1 bg-transparent text-ds-text caret-[var(--tgui--button_color)] outline-none"
               onChange={e => s.setRecipient(e.target.value.replace(/\s/g, ''))}
               onBlur={(e) => {
                 setTouched(true)
@@ -230,10 +231,10 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
                     Component="button"
                     type="button"
                     onClick={paste}
-                    className="flex h-8 shrink-0 items-center rounded-full px-3 text-[15px] font-semibold text-ds-link"
+                    className="flex h-8 shrink-0 items-center rounded-full px-3 text-ds-link"
                     style={{ background: 'color-mix(in srgb, var(--tgui--link_color) 14%, transparent)' }}
                   >
-                    {t('send.paste', 'Paste')}
+                    <Subheadline level="1" weight="2" className="text-ds-link">{t('send.paste', 'Paste')}</Subheadline>
                   </Tappable>
                 )}
           </m.div>

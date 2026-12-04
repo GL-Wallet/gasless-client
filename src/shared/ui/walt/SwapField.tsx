@@ -155,8 +155,11 @@ export function SwapAmountDisplay({ text, roll, placeholder = '0', label }: {
 export function SwapAmountOutput({ value, numeric, muted, approx }: { value: string, numeric?: number, muted?: boolean, approx?: boolean }) {
   const fit = useFitStep(value)
   const reduced = useReducedMotion()
+  // A rolling NumberFlow cannot be measured mid-roll: size it by the length of its text.
+  const len = value.length + (approx ? 1 : 0)
+  const stepClass = numeric !== undefined ? STEPS[len <= 6 ? 0 : len <= 8 ? 1 : 2] : fit.className
   return (
-    <output ref={fit.ref as Ref<HTMLOutputElement>} className={cn('walt-swap__amount block truncate', fit.className, muted && 'walt-swap__amount--muted')}>
+    <output ref={numeric === undefined ? fit.ref as Ref<HTMLOutputElement> : undefined} className={cn('walt-swap__amount block truncate', stepClass, muted && 'walt-swap__amount--muted')}>
       {approx && <span className="walt-swap__approx">≈</span>}
       {numeric !== undefined
         ? <NumberFlow value={numeric} format={{ maximumFractionDigits: 2, useGrouping: true }} animated={!reduced} className="tabular" />

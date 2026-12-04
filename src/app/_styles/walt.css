@@ -524,3 +524,7 @@ html.dark [vaul-drawer] {
 
 /* 32 pt preset pills (Walt amount entry), 8 pt apart. */
 .walt-chip { height: 32px !important; min-height: 32px !important; padding: 0 14px !important; border-radius: 9999px !important; }
+
+/* Send recipient: the one filled field (17/22 body, hint placeholder). */
+.send-to-field { font-size: 17px; line-height: 22px; }
+.send-to-field::placeholder { color: var(--tgui--hint_color); }
