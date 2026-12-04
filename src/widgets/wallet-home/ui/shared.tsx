@@ -7,7 +7,8 @@ import type { TransactionItem } from '@/entities/transaction'
 import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
-import { isSentByWallet, Transaction } from '@/entities/transaction'
+import { TransactionDetail } from '@/entities/transaction'
+import { shortAddress, useContactResolver } from '@/shared/lib/contacts'
 import { useBalanceHidden } from '@/shared/lib/hide-balance'
 import { listStagger } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
@@ -16,14 +17,13 @@ import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { ModalHeader } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { truncateString } from '@/shared/utils/truncateString'
 import NumberFlow from '@number-flow/react'
-import { Avatar, Button, ButtonCell, Cell, Modal, Placeholder, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, ButtonCell, Caption, Cell, Modal, Placeholder, Section, Text } from '@telegram-apps/telegram-ui'
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react'
 import { m } from 'motion/react'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatWalletDate, moneyDigits } from '../model'
+import { classifyTx, formatWalletDate, moneyDigits, TOKENS, useUsdPrices } from '../model'
 
 /**
  * Wallet-style money headline: hint-coloured "$", bold digits that roll when the
@@ -78,45 +78,90 @@ export function AddressAvatar({ address, size = 40 }: { address: string, size?: 
   )
 }
 
-/** One history row: avatar, short counterparty, date, signed amount. Tap opens the details. */
-const MotionCell = m.create(Cell)
-
 /** History rows stagger in once per app session (first paint, M5). */
 let historyStaggered = false
 
+const MotionCell = m.create(Cell)
+
+/**
+ * The 40 pt history avatar (WALT-SYSTEM 12): the contact photo or initials when the
+ * address book knows the counterparty, otherwise a direction glyph (received on a
+ * green tint, sent on a neutral tint, exchange on an accent tint), with a 16 pt
+ * token badge at the bottom right. `size` 64 is the detail-sheet hero.
+ */
+export function TxAvatar({ tx, address, exchangeAddress, size = 40, badge = true }: { tx: TransactionItem, address: string, exchangeAddress?: string, size?: 40 | 64, badge?: boolean }) {
+  const resolve = useContactResolver()
+  const { sent, counterparty, isExchange } = classifyTx(tx, address, exchangeAddress)
+  const contact = isExchange ? undefined : resolve(counterparty)
+  const glyph = size === 64 ? 'size-8' : 'size-5'
+  let face: ReactNode
+  if (contact?.avatarUrl) {
+    face = <Avatar size={size === 64 ? 96 : 40} src={contact.avatarUrl} alt="" className="!size-full" />
+  }
+  else if (contact) {
+    face = <Avatar size={size === 64 ? 96 : 40} acronym={contact.name.slice(0, 2).toUpperCase()} className="!size-full !bg-ds-fill !text-ds-text" />
+  }
+  else {
+    face = (
+      <span className={cn('flex size-full items-center justify-center rounded-full', isExchange ? 'bg-ds-accent-tint text-ds-accent' : sent ? 'bg-ds-fill text-ds-text' : 'bg-ds-success-bg text-ds-success')}>
+        {isExchange ? <ArrowLeftRight className={glyph} /> : sent ? <ArrowUpRight className={glyph} /> : <ArrowDownLeft className={glyph} />}
+      </span>
+    )
+  }
+  return (
+    <span aria-hidden className={cn('relative block shrink-0', size === 64 ? 'size-16' : 'size-10')}>
+      {face}
+      {badge && (
+        <img
+          src={TOKENS[tx.token].icon}
+          alt=""
+          className={cn('absolute -bottom-0.5 -right-0.5 rounded-full ring-2 ring-tg-section', size === 64 ? 'size-6' : 'size-4')}
+        />
+      )}
+    </span>
+  )
+}
+
+/**
+ * One history row (WALT-SYSTEM 12), the same on Home, the asset page and the
+ * Activity tab: avatar; the contact name or the short address, and "Received ·
+ * 14:02" under it; the signed amount (green when received) with its dollar
+ * value under it. Tap opens the details.
+ */
 export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: { tx: TransactionItem, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void, timeOnly?: boolean }) {
   const { t, i18n } = useTranslation()
-  const sent = isSentByWallet(tx.from, address)
-  const counterparty = sent ? tx.to : tx.from
-  const isExchange = !!exchangeAddress && counterparty === exchangeAddress
+  const resolve = useContactResolver()
+  const prices = useUsdPrices()
+  const { sent, counterparty, isExchange } = classifyTx(tx, address, exchangeAddress)
+  const contact = isExchange ? undefined : resolve(counterparty)
   const hidden = useBalanceHidden()
   const amount = `${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(tx.amount)} ${tx.token}`
+  const price = prices[tx.token]
+  const usd = price === undefined ? undefined : new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'USD' }).format(tx.amount * price)
   const kind = isExchange
     ? t('wallet.history.exchange', 'Exchange')
     : sent ? t('wallet.history.sent', 'Sent') : t('wallet.history.received', 'Received')
+  const other = tx.token === 'USDT' ? 'TRX' : 'USDT'
+  const time = new Date(tx.timestamp).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' })
+  // Ungrouped (Home): the time today, otherwise the day, so "Received · Yesterday" fits one line.
+  const when = timeOnly || new Date(tx.timestamp).toDateString() === new Date().toDateString()
+    ? time
+    : dayLabel(tx.timestamp, t, i18n.language)
+  const detail = isExchange ? (sent ? `${tx.token} → ${other}` : `${other} → ${tx.token}`) : when
+  const short = shortAddress(counterparty)
   return (
     <MotionCell
       Component="button"
       type="button"
       variants={listStagger.item}
       className="w-full text-left"
-      aria-label={`${hidden ? kind : `${kind} ${amount}`}, ${truncateString(counterparty, 8)}, ${formatWalletDate(tx.timestamp, t, i18n.language)}`}
-      // Direction, not initials: letters cut from an address mean nothing (contact
-      // avatars replace this once the address book lands).
-      before={(
-        <Avatar
-          size={40}
-          aria-hidden
-          className={cn('shrink-0', isExchange ? '!bg-ds-accent !text-ds-on-accent' : sent ? '!bg-ds-fill !text-ds-text' : '!bg-ds-success/15 !text-ds-success')}
-        >
-          {isExchange ? <ArrowLeftRight className="size-5" /> : sent ? <ArrowUpRight className="size-5" /> : <ArrowDownLeft className="size-5" />}
-        </Avatar>
-      )}
-      subtitle={<span className="text-ds-text-secondary">{timeOnly ? new Date(tx.timestamp).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' }) : formatWalletDate(tx.timestamp, t, i18n.language)}</span>}
+      aria-label={`${hidden ? kind : `${kind} ${amount}`}, ${contact ? `${contact.name}, ` : ''}${short}, ${formatWalletDate(tx.timestamp, t, i18n.language)}`}
+      before={<TxAvatar tx={tx} address={address} exchangeAddress={exchangeAddress} />}
+      subtitle={<span className="tabular">{`${kind} · ${detail}`}</span>}
       after={(
         <span className="flex shrink-0 flex-col items-end whitespace-nowrap">
-          <Text className={cn('tabular', !sent && '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
-          <Subheadline className={sent ? '!text-ds-text-secondary' : '!text-ds-success'}>{kind}</Subheadline>
+          <Text weight="2" className={cn('tabular', sent ? '!text-ds-text' : '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
+          {usd && <Caption level="1" className="tabular !text-ds-text-secondary"><HiddenAmount>{usd}</HiddenAmount></Caption>}
         </span>
       )}
       onClick={() => {
@@ -124,17 +169,64 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: {
         onOpen(tx)
       }}
     >
-      <span className="tabular">{isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : truncateString(counterparty, 8)}</span>
+      <span className={cn('block truncate', !contact && !isExchange && 'tabular')}>
+        {isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : contact?.name ?? short}
+      </span>
     </MotionCell>
   )
 }
 
-function HistorySkeleton({ rows = 3 }: { rows?: number }) {
+/** Wraps history rows so they stagger in once per app session (M5). */
+export function HistoryStagger({ children, skip }: { children: ReactNode, skip?: boolean }) {
+  return (
+    <m.div
+      initial={historyStaggered || skip ? false : 'hidden'}
+      animate="show"
+      variants={listStagger.container}
+      onAnimationComplete={() => {
+        historyStaggered = true
+      }}
+    >
+      {children}
+    </m.div>
+  )
+}
+
+/** Skeleton rows in the final row shape (Walt ref-34). */
+export function HistorySkeleton({ rows = 3 }: { rows?: number }) {
   return Array.from({ length: rows }, (_, i) => (
-    <Cell key={i} before={<Skeleton className="size-10 rounded-full" />} subtitle={<Skeleton className="mt-1 h-4 w-28" />} after={<Skeleton className="h-5 w-20" />}>
-      <Skeleton className="h-5 w-24" />
+    <Cell
+      key={i}
+      before={<Skeleton className="size-10 rounded-full" />}
+      subtitle={<Skeleton className="mt-1.5 h-3.5 w-28" />}
+      after={(
+        <span className="flex flex-col items-end gap-1.5">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-3 w-12" />
+        </span>
+      )}
+    >
+      <Skeleton className="h-4 w-24" />
     </Cell>
   ))
+}
+
+/**
+ * Empty history (Walt ref-35): a centred sticker, "No transactions yet", the hint,
+ * and an optional action (Receive USDT). Sits inside the history card.
+ */
+export function HistoryEmpty({ title, text, action }: { title?: ReactNode, text: ReactNode, action?: ReactNode }) {
+  const { t } = useTranslation()
+  return (
+    <Placeholder
+      className="!py-8"
+      header={title ?? t('wallet.history.emptyTitle', 'No transactions yet')}
+      description={<span className="text-ds-text-secondary">{text}</span>}
+      action={action}
+    >
+      <Sticker name={STICKER_FOR.activityEmpty} size={112} />
+    </Placeholder>
+  )
 }
 
 export interface HistorySheetProps {
@@ -195,15 +287,7 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
     )
   }
   else if (!items?.length) {
-    body = (
-      <Placeholder
-        header={t('wallet.history.emptyTitle', 'No transactions yet')}
-        description={<span className="text-ds-text-secondary">{emptyText ?? t('wallet.history.emptyText', { defaultValue: 'Receive {{token}} to get started.', token })}</span>}
-        action={emptyAction}
-      >
-        <Sticker name={STICKER_FOR.activityEmpty} size={64} />
-      </Placeholder>
-    )
+    body = <HistoryEmpty text={emptyText ?? t('wallet.history.emptyText', { defaultValue: 'Receive {{token}} to get started.', token })} action={emptyAction} />
   }
   else {
     body = items.map(tx => <HistoryRow key={`${tx.txid}:${tx.from}:${tx.to}:${tx.amount}`} tx={tx} address={walletAddress} exchangeAddress={exchangeAddress} onOpen={setOpen} />)
@@ -219,20 +303,13 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
         groups.push({ label, rows: [tx] })
     }
   }
-  const sectionClass = '[&>div]:!bg-transparent [&>div]:!shadow-none [&>div>div]:!bg-transparent [&>div>div]:!shadow-none [&_hr]:ml-[80px]'
+  const sectionClass = '[&>div]:!bg-transparent [&>div]:!shadow-none [&>div>div]:!bg-transparent [&>div>div]:!shadow-none [&_hr]:ml-[72px]'
 
   return (
     // The sheet runs to the screen bottom, behind the tab bar: it cancels the page's
     // bottom padding (MainLayout) and carries it inside instead, so no page-colour band shows.
     <div className="-mx-4 -mb-[calc(var(--ds-safe-bottom)+24px+var(--ds-tabbar-space,0px))] min-h-40 flex-1 rounded-t-[20px] bg-tg-section pb-[calc(var(--ds-safe-bottom)+40px+var(--ds-tabbar-space,0px))] pt-1">
-      <m.div
-        initial={historyStaggered || isLoading ? false : 'hidden'}
-        animate="show"
-        variants={listStagger.container}
-        onAnimationComplete={() => {
-          historyStaggered = true
-        }}
-      >
+      <HistoryStagger skip={isLoading}>
         {groups.length > 0
           ? (
               <>
@@ -248,24 +325,47 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
           : (
               <Section
                 header={title === null ? undefined : <Section.Header className="[&_*]:!normal-case">{title ?? t('wallet.history.title', 'Transaction history')}</Section.Header>}
-                // Dividers start at the text column, after the 48 px avatar (Telegram Wallet).
+                // Dividers start at the text column, after the 40 pt avatar (Telegram Wallet).
                 className={sectionClass}
               >
                 {/* No null children: TGUI Section draws a divider after each child, even an empty one. */}
                 {toolbar ? [<Fragment key="toolbar">{toolbar}</Fragment>, ...(Array.isArray(body) ? body : [<Fragment key="body">{body}</Fragment>])] : body}
               </Section>
             )}
-      </m.div>
+      </HistoryStagger>
       {footer}
-      <Modal
-        className="!bg-ds-bg"
-        open={!!open}
-        onOpenChange={o => !o && setOpen(null)}
-        header={<ModalHeader>{t('transaction.details', 'Transaction details')}</ModalHeader>}
-      >
-        {open && <Transaction transaction={open} walletAddress={walletAddress} />}
-      </Modal>
+      <TxDetailSheet tx={open} onClose={() => setOpen(null)} walletAddress={walletAddress} exchangeAddress={exchangeAddress} />
     </div>
+  )
+}
+
+/**
+ * The transaction detail sheet every history row opens (WALT-SYSTEM 12): the
+ * amount hero, the on-chain status timeline, the details and the explorer link.
+ */
+export function TxDetailSheet({ tx, onClose, walletAddress, exchangeAddress }: { tx: TransactionItem | null, onClose: () => void, walletAddress: string, exchangeAddress?: string }) {
+  const { t } = useTranslation()
+  const resolve = useContactResolver()
+  // Keeps the last row while the sheet animates out.
+  const [shown, setShown] = useState(tx)
+  if (tx && tx !== shown)
+    setShown(tx)
+  let detail: ReactNode = null
+  if (shown) {
+    const { sent, counterparty, isExchange } = classifyTx(shown, walletAddress, exchangeAddress)
+    const contact = isExchange ? undefined : resolve(counterparty)
+    const title = isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : contact?.name ?? shortAddress(counterparty)
+    detail = <TransactionDetail tx={shown} sent={sent} title={title} avatar={<TxAvatar tx={shown} address={walletAddress} exchangeAddress={exchangeAddress} size={64} />} />
+  }
+  return (
+    <Modal
+      className="!bg-ds-bg"
+      open={!!tx}
+      onOpenChange={o => !o && onClose()}
+      header={<ModalHeader>{t('transaction.details', 'Transaction details')}</ModalHeader>}
+    >
+      {detail}
+    </Modal>
   )
 }
 

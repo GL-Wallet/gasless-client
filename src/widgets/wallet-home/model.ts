@@ -4,7 +4,7 @@
  */
 import type { TransactionItem, TransactionPage } from '@/entities/transaction'
 import type { TFunction } from 'i18next'
-import { fetchTransactionPage } from '@/entities/transaction'
+import { fetchTransactionPage, isSentByWallet } from '@/entities/transaction'
 import { api } from '@/kernel/api'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
@@ -171,4 +171,12 @@ export function useRecentActivity(walletAddress: string, limit: number) {
       void trx.refetch()
     },
   }
+}
+
+/** Who a history row is with, and what kind it is (Exchange, Sent, Received). */
+export function classifyTx(tx: TransactionItem, address: string, exchangeAddress?: string) {
+  const sent = isSentByWallet(tx.from, address)
+  const counterparty = sent ? tx.to : tx.from
+  const isExchange = !!exchangeAddress && counterparty === exchangeAddress
+  return { sent, counterparty, isExchange }
 }
