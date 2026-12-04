@@ -480,9 +480,21 @@ html:not(.dark) .walt-empty-ghosts { opacity: 0.3; }
 }
 
 /* Sheet backdrop (ref-07, ref-19): Walt dims the page under every sheet with a 40%
-   black scrim. TGUI's overlay is an inline wash of the theme background, which reads
-   as no backdrop at all, so override it for every Modal. */
-[vaul-overlay] { background: rgb(0 0 0 / 0.4) !important; }
+   black scrim (50%, judge round). TGUI's overlay is an inline wash of the theme background,
+   which reads as no backdrop at all, so override it for every Modal. */
+[vaul-overlay] { background: rgb(0 0 0 / 0.5) !important; }
+
+/* Sheet surface lifted above the page (iOS elevated grouped background): in dark the
+   sheet is #2C2C2E over a #1C1C1E page, with rows one step lighter; light keeps the
+   grouped grey. The 12 pt top corners stay TGUI's. */
+html.dark [vaul-drawer] {
+  --tgui--bg_color: #2c2c2e;
+  --tgui--secondary_bg_color: #2c2c2e;
+  --ds-bg: #2c2c2e;
+  --ds-surface: #3a3a3c;
+  --tgui--section_bg_color: #3a3a3c;
+  background-color: #2c2c2e !important;
+}
 
 /* 28 pt tinted icon tile (info and warning lists): a 16% tint of --tile with the glyph
    in --tile. Default tint is the link colour. */

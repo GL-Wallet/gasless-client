@@ -53,14 +53,9 @@ function buttonColors(which: 'mainButton' | 'secondaryButton', enabled: boolean,
   const surface = surfaceColor()
   if (which === 'secondaryButton')
     return { bgColor: surface, textColor: (themeParams.linkColor() ?? themeParams.buttonColor()) as Hex | undefined }
-  if (!enabled) {
-    const accent = themeParams.buttonColor() as Hex | undefined
-    const label = (themeParams.buttonTextColor() ?? '#ffffff') as Hex
-    const under = (themeParams.bottomBarBgColor() ?? themeParams.secondaryBgColor() ?? themeParams.bgColor()) as Hex | undefined
-    if (!accent || !under)
-      return { bgColor: surface, textColor: themeParams.hintColor() as Hex | undefined }
-    return { bgColor: mix(accent, under, 0.6), textColor: mix(label, under, 0.45) }
-  }
+  // Disabled is a neutral grey fill with a hint label, never a dimmed accent (owner, Walt).
+  if (!enabled)
+    return { bgColor: surface, textColor: themeParams.hintColor() as Hex | undefined }
   const bg = themeParams.buttonColor() as Hex | undefined
   const text = themeParams.buttonTextColor() as Hex | undefined
   // Pressed and working: the label dims to 60 % next to the spinner, so it reads as "busy".

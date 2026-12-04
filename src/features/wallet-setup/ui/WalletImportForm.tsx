@@ -171,7 +171,7 @@ export function WalletImportForm(props: PropsWithClassname<{
       }}
       className={cn('flex grow flex-col gap-3', props.className)}
     >
-      <div className={cn('overflow-hidden rounded-2xl border-[1.5px] bg-ds-surface', status.error ? 'border-ds-destructive' : 'border-transparent focus-within:border-ds-accent')}>
+      <div className={cn('overflow-hidden rounded-xl border bg-ds-surface transition-colors duration-150', status.error ? 'border-ds-destructive' : 'border-transparent focus-within:border-[color-mix(in_srgb,var(--ds-accent)_60%,transparent)]')}>
         <VisuallyHidden Component="label" htmlFor={`${statusId}-field`}>{t('wallet.setup.import.fieldLabel')}</VisuallyHidden>
         {/* kit-exception: TGUI Textarea can't host the word counter, Paste and Scan inside its own frame */}
         <textarea
@@ -202,7 +202,7 @@ export function WalletImportForm(props: PropsWithClassname<{
           {...{ enterkeyhint: 'done' }}
           data-1p-ignore
           data-lpignore="true"
-          className="block min-h-40 w-full resize-none bg-transparent px-4 pt-4 text-body leading-7 text-ds-text caret-ds-accent outline-none placeholder:text-ds-text-secondary"
+          className="block min-h-40 w-full resize-none bg-transparent px-4 pt-4 text-[17px] leading-[26px] text-ds-text caret-ds-accent outline-none placeholder:text-ds-text-secondary"
         />
         {/* Counter, Paste and Scan on one 36 pt line, 8 pt apart, centred on each other. */}
         <div className="flex h-12 items-center justify-between gap-2 px-3 pb-3 pl-4">
@@ -236,7 +236,7 @@ export function WalletImportForm(props: PropsWithClassname<{
               // Keep the keyboard up: don't move focus off the field.
               onPointerDown={e => e.preventDefault()}
               onClick={() => pickSuggestion(word)}
-              className="!h-9 shrink-0 !rounded-full !bg-ds-surface !px-4 !shadow-none outline-none active:opacity-70 focus-visible:ring-2 focus-visible:ring-ds-accent [&>*]:!text-ds-text"
+              className="!h-9 shrink-0 !rounded-xl !bg-ds-surface !px-4 !shadow-none outline-none active:opacity-70 focus-visible:ring-2 focus-visible:ring-ds-accent [&>*]:!text-ds-text"
             >
               {word}
             </Chip>

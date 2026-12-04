@@ -94,7 +94,7 @@
   --ds-pin-key: color-mix(in srgb, var(--ds-text) 14%, var(--ds-bg));
   --ds-pin-key-pressed: color-mix(in srgb, var(--ds-text) 30%, var(--ds-bg));
   /* Sheet scrim: dims the page behind a modal (Walt: #252527 -> ~#181818). */
-  --ds-scrim: rgb(0 0 0 / 0.4);
+  --ds-scrim: rgb(0 0 0 / 0.5);
   --ds-fill-solid-amount: 9%;
 }
 
