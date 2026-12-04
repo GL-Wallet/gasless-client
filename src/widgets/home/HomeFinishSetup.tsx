@@ -69,16 +69,17 @@ export function HomeFinishSetup({
         Component="button"
         type="button"
         multiline
-        className="w-full text-left"
-        before={<ProgressRing value={progress} size={40} />}
+        // Walt ref-04 "Unlock 15% APY": 64 pt row, 32 pt ring, 17 title over a 15 hint line.
+        className="walt-row-64 w-full text-left"
+        before={<ProgressRing value={progress} size={32} />}
         subtitle={(
-          <>
+          <span className="text-ds-text-secondary">
             {next.title}
             <span className="sr-only">
               {'. '}
               {t('home.finishSetup.stepsLeft', { count: open.length, defaultValue_one: '{{count}} step left', defaultValue_other: '{{count}} steps left' })}
             </span>
-          </>
+          </span>
         )}
         after={<Navigation />}
         onClick={() => {

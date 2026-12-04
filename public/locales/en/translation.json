@@ -119,15 +119,18 @@
     "balance": {
       "total": "Total balance",
       "trxUnpriced": "TRX value not included",
-      "updating": "Updating…",
+      "updating": "Updating",
       "hideLabel": "Total balance. Tap to hide.",
       "hiddenLabel": "Balance hidden. Tap to show.",
       "totalTitle": "Total Balance",
-      "add": "Add money"
+      "add": "Add money",
+      "show": "Show balance",
+      "hide": "Hide balance"
     },
     "asset": {
       "balance": "{{name}} balance",
-      "network": "{{token}} · TRON network"
+      "network": "{{token}} · TRON network",
+      "yourBalance": "Your balance"
     },
     "history": {
       "title": "Transaction history",
@@ -814,6 +817,10 @@
         "title": "Receive your first USDT",
         "subtitle": "Your TRON address is ready"
       }
+    },
+    "crypto": {
+      "title": "Crypto",
+      "total": "Total: {{value}}"
     }
   },
   "notifications": {

@@ -72,12 +72,13 @@ export function HomePage() {
           balanceLabel={<WalletLabel />}
           // Spec 007: a connected wallet shows which app holds its keys (nothing for in-app wallets).
           header={<div className="flex justify-center empty:hidden"><WalletKindBadge wallet={wallet} /></div>}
+          // Walt ref-04: the setup card leads, 24 pt under the balance, 12 pt above the actions.
+          setup={<HomeFinishSetup className="!mb-3" backupPending={entry?.backup === 'pending'} hasFunds={!isEmpty || isFirstLoad} />}
           notices={(
-            <div className="flex flex-col gap-2 pb-2 empty:hidden [&>section]:!m-0">
+            <div className="flex flex-col gap-3 pb-3 empty:hidden [&>section]:!m-0">
               {feeIsInTrx() && needsTrx && minTrx !== undefined && <TrxNeededNotice minTrx={minTrx} />}
               <IncomingRequestBanner />
               <IncomingInvitesBanner />
-              <HomeFinishSetup backupPending={entry?.backup === 'pending'} hasFunds={!isEmpty || isFirstLoad} />
             </div>
           )}
           emptyAction={isEmpty && !isFirstLoad
