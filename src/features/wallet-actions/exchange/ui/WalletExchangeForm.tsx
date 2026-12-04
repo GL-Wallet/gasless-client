@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 import { useSearch } from 'wouter'
 import { z } from 'zod'
 
+import { numberToUnits } from '../../transfer/model/amount'
 import { useExchange } from '../model/useExchange'
 
 /**
@@ -87,12 +88,13 @@ export function WalletExchangeForm() {
   const handleContinue = (values: FormFields) => {
     if (!info)
       return
-    if (values.amount > balance) {
+    // Integer base units: 0.1 + 0.2 style float drift must not pass or block an amount.
+    if (numberToUnits(values.amount) > numberToUnits(balance)) {
       form.setError('amount', { type: 'manual', message: t('exchange.error.insufficientBalance', { token: direction.from }) })
       hapticNotify('error')
       return
     }
-    if (values.amount < info.minAmount) {
+    if (numberToUnits(values.amount) < numberToUnits(info.minAmount)) {
       form.setError('amount', { type: 'manual', message: t('exchange.error.minimum', { defaultValue: 'The minimum is {{value}} {{token}}.', value: info.minAmount, token: direction.from }) })
       hapticNotify('error')
       return
@@ -106,7 +108,7 @@ export function WalletExchangeForm() {
 
   const handleSign = async () => {
     const value = confirmed
-    if (signingRef.current || !info || value === null || !Number.isFinite(value) || value < info.minAmount || value > balance)
+    if (signingRef.current || !info || value === null || !Number.isFinite(value) || numberToUnits(value) < numberToUnits(info.minAmount) || numberToUnits(value) > numberToUnits(balance))
       return
     signingRef.current = true
     setIsSigning(true)
