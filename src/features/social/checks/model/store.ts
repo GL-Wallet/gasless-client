@@ -11,8 +11,14 @@ export interface StoredCheck {
   encKey: string
   amount: number
   createdAt: number
-  status: 'creating' | 'funded' | 'fund_failed'
+  status: 'creating' | 'funded' | 'fund_failed' | 'reclaimed'
   fundTxid?: string
+  /**
+   * The USDT funding outcome was unknown ("may already be sent"). Until this time
+   * a check with no USDT shows "Funding", not "Claimed", and the TRX-only reclaim
+   * is blocked: sweeping the fee reserve early would strand USDT that lands later.
+   */
+  fundPendingUntil?: number
 }
 
 /**

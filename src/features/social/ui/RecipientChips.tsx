@@ -1,20 +1,29 @@
 import { fetchTransactionList } from '@/entities/transaction/model/queries'
 import { useWallet } from '@/entities/wallet'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import { hapticSelection } from '@/shared/lib/telegram'
 import { useQuery } from '@tanstack/react-query'
-import { BookUser } from 'lucide-react'
+import { Cell, Section } from '@telegram-apps/telegram-ui'
+import { Check } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { mergeRecipients, useAddressBookStore } from '../model/address-book'
 import { shortAddress } from '../model/format'
+import { PersonAvatar } from './kit/PersonAvatar'
 
 interface Props {
   selected?: string
   onPick: (address: string, username?: string) => void
+  /** Rows to show (most recent first). */
+  limit?: number
 }
 
-/** "Recent" chips above the Send address field (VITE_FF_ADDRESS_BOOK). */
-export function RecipientChips({ selected, onPick }: Props) {
+/**
+ * Address book on Send (VITE_FF_ADDRESS_BOOK, spec 016): a TGUI Section of
+ * Cells with an Avatar, saved contacts and recent recipients merged. Props
+ * are unchanged, so the Send recipient step keeps working with it.
+ */
+export function RecipientChips({ selected, onPick, limit = 5 }: Props) {
   const { t } = useTranslation()
   const wallet = useWallet()
   const { entries, loaded, load } = useAddressBookStore()
@@ -33,42 +42,36 @@ export function RecipientChips({ selected, onPick }: Props) {
   })
 
   const recipients = useMemo(
-    () => mergeRecipients(entries, history, wallet.address),
-    [entries, history, wallet.address],
+    () => mergeRecipients(entries, history, wallet.address).slice(0, limit),
+    [entries, history, wallet.address, limit],
   )
 
   if (!recipients.length)
     return null
 
   return (
-    <div className="space-y-2" data-testid="recent-recipients">
-      <div className="flex items-center gap-1 text-xs text-muted-foreground">
-        <BookUser className="size-3.5" />
-        <span>{t('social.addressBook.recent', 'Recent')}</span>
-      </div>
-      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-        {recipients.map(r => (
-          <button
+    <Section
+      className="[&>div]:!rounded-2xl"
+      header={<Section.Header className="[&_*]:!normal-case">{t('social.addressBook.recent', 'Recent')}</Section.Header>}
+      data-testid="recent-recipients"
+    >
+      {recipients.map((r) => {
+        const name = r.label || (r.username ? `@${r.username}` : null)
+        return (
+          <Cell
             key={r.address}
-            type="button"
-            onClick={() => onPick(r.address, r.username)}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-left text-xs transition-colors ${
-              selected === r.address
-                ? 'border-primary bg-primary/10'
-                : 'border-input bg-secondary/40 hover:bg-secondary'
-            }`}
+            before={<PersonAvatar address={r.address} name={r.label || r.username} size={40} />}
+            subtitle={name ? <span className="tabular font-mono text-ds-text-secondary">{shortAddress(r.address, 6, 6)}</span> : undefined}
+            after={selected === r.address ? <Check className="size-5 text-ds-link" aria-label={t('social.addressBook.selected', 'Selected')} /> : undefined}
+            onClick={() => {
+              hapticSelection()
+              onPick(r.address, r.username)
+            }}
           >
-            <span className="block font-medium leading-tight">
-              {r.label || (r.username ? `@${r.username}` : shortAddress(r.address, 8, 6))}
-            </span>
-            {(r.label || r.username) && (
-              <span className="block text-[10px] text-muted-foreground leading-tight">
-                {shortAddress(r.address, 8, 6)}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-    </div>
+            {name ?? <span className="tabular font-mono">{shortAddress(r.address, 6, 6)}</span>}
+          </Cell>
+        )
+      })}
+    </Section>
   )
 }

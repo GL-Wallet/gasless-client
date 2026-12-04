@@ -8,6 +8,8 @@ export interface PaymentRequest {
   requesterName: string | null
   expired: boolean
   createdAt: string
+  /** Not sent by the proto backend yet (spec 016 backend note); shown when present. */
+  expiresAt?: string
 }
 
 export interface CreatedPaymentRequest {

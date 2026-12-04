@@ -1,23 +1,59 @@
-import { ShieldAlert } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Cell, Section } from '@telegram-apps/telegram-ui'
+import { Link2, MessagesSquare, RotateCcw, ShieldAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-export function CheckWarnings() {
+/** The four things a sender must know before a check exists (spec 003 §5). `children`: the consent row, in the same card. */
+export function CheckWarnings({ children }: { children?: ReactNode }) {
   const { t } = useTranslation()
-  const items = [
-    t('social.checks.warn1', 'The link IS the money. Anyone who opens it first can take the USDT. Send it only in a private chat to the right person.'),
-    t('social.checks.warn2', 'Telegram stores chat messages on its servers. Do not post the link in groups or channels.'),
-    t('social.checks.warn3', 'If nobody claims it, take it back any time in “Your checks”. Until then the person you sent it to can still claim it.'),
-    t('social.checks.warn4', 'Gasless never asks you to open a check to “verify” a wallet. Links that do are scams.'),
+  const items: { key: string, Icon: LucideIcon, title: string, text: string }[] = [
+    {
+      key: 'money',
+      Icon: Link2,
+      title: t('social.checks.warn1Title', 'The link is the money'),
+      text: t('social.checks.warn1', 'Whoever opens it first takes the USDT.'),
+    },
+    {
+      key: 'private',
+      Icon: MessagesSquare,
+      title: t('social.checks.warn2Title', 'Send it privately'),
+      text: t('social.checks.warn2', 'Never in groups or channels.'),
+    },
+    {
+      key: 'reclaim',
+      Icon: RotateCcw,
+      title: t('social.checks.warn3Title', 'You can take it back'),
+      text: t('social.checks.warn3', 'Reclaim it in “Your checks” until it is claimed.'),
+    },
+    {
+      key: 'scam',
+      Icon: ShieldAlert,
+      title: t('social.checks.warn4Title', 'We never ask you to verify'),
+      text: t('social.checks.warn4', 'A link that asks you to “verify” a wallet is a scam.'),
+    },
   ]
   return (
-    <div className="rounded-lg border border-amber-500/60 bg-amber-500/10 p-3 space-y-2" data-testid="check-warnings">
-      <div className="flex items-center gap-2 font-medium text-amber-600 dark:text-amber-400">
-        <ShieldAlert className="size-5" />
-        {t('social.checks.warnTitle', 'Read before you create a check')}
-      </div>
-      <ul className="list-disc pl-5 space-y-1 text-xs">
-        {items.map(text => <li key={text}>{text}</li>)}
-      </ul>
-    </div>
+    <Section
+      className="[&>div]:!rounded-2xl"
+      header={<Section.Header className="[&_*]:!normal-case">{t('social.checks.warnTitle', 'Before you create it')}</Section.Header>}
+      data-testid="check-warnings"
+    >
+      {items.map(({ key, Icon, title, text }) => (
+        <Cell
+          key={key}
+          multiline
+          before={(
+            <span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-ds-warning-bg text-ds-warning">
+              <Icon className="size-[18px]" />
+            </span>
+          )}
+          subtitle={<span className="text-ds-text-secondary">{text}</span>}
+        >
+          {title}
+        </Cell>
+      ))}
+      {children}
+    </Section>
   )
 }

@@ -1,9 +1,12 @@
+import type { CheckStep } from './flow'
+import type { StoredCheck } from './store'
 import { getPrivateKeyFromPasscode, useWallet } from '@/entities/wallet'
 import { useTrc20Transfer } from '@/features/wallet-actions/transfer/model/useUsdtTransfer'
 import { api } from '@/kernel/api'
 import { useAuth } from '@/kernel/auth'
 import { tronService } from '@/kernel/tron'
 import { ROUTES } from '@/shared/constants/routes'
+import { holdClosingConfirmation } from '@/shared/lib/telegram'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toUsdtUnits } from '../../model/format'
@@ -11,7 +14,10 @@ import { getCheckChainState } from './chain'
 import { buildCheckLink, generateCheckKey } from './check-key'
 import { checkCostTrx } from './cost'
 import { useCheckFlowStore } from './flow'
-import { encryptCheckKey, saveCheck, updateCheck } from './store'
+import { decryptCheckKey, encryptCheckKey, saveCheck, updateCheck } from './store'
+
+/** How long an unknown funding outcome blocks the TRX-only reclaim (see StoredCheck). */
+const FUND_PENDING_MS = 30 * 60_000
 
 /** TronWeb can return a txid for a refused broadcast: wait until the account exists. */
 async function waitForActivation(address: string, timeoutMs = 45_000) {
@@ -34,13 +40,16 @@ export function useCreateCheck() {
 
   return useCallback(async (rawAmount: number) => {
     const amount = toUsdtUnits(rawAmount)
-    const passcode = await authenticate({ redirectTo: ROUTES.CHECKS })
+    const passcode = await authenticate({ redirectTo: ROUTES.CHECKS_NEW })
     if (!passcode)
       return
 
     let checkAddress: string | undefined
+    let step: CheckStep = 'save'
+    // Money moves from here on: ask before Telegram closes the app.
+    const release = holdClosingConfirmation()
     try {
-      setFlow({ phase: 'working', step: t('social.checks.stepPrepare', 'Preparing the check…') })
+      setFlow({ phase: 'working', step, amount })
       const key = generateCheckKey()
       checkAddress = key.address
       const info = await api.transferInfo(key.address)
@@ -51,21 +60,29 @@ export function useCreateCheck() {
         throw new Error(t('transfer.error.notEnoughBalance'))
 
       // Persist the key BEFORE moving money, so funds are never orphaned.
-      await saveCheck({
+      const stored: StoredCheck = {
         address: key.address,
         encKey: encryptCheckKey(key.privateKey, passcode),
         amount,
         createdAt: Date.now(),
         status: 'creating',
+      }
+      await saveCheck(stored).catch(() => {
+        throw new Error(t('social.checks.keyVerifyFailed', 'Could not save the check key in Telegram. No money moved.'))
       })
+      // The read-back matched; also prove the stored copy decrypts to this key.
+      if (decryptCheckKey(stored, passcode).toLowerCase() !== key.privateKey.toLowerCase())
+        throw new Error(t('social.checks.keyVerifyFailed', 'Could not save the check key in Telegram. No money moved.'))
 
-      setFlow({ phase: 'working', step: t('social.checks.stepActivate', 'Step 1/2: activating the check address…') })
+      step = 'activate'
+      setFlow({ phase: 'working', step, amount })
       const walletKey = getPrivateKeyFromPasscode(wallet.encryptedMnemonic, passcode)
       await tronService.sendTrx(key.address, reserve, walletKey)
       if (!await waitForActivation(key.address))
         throw new Error(t('social.checks.activationTimeout', 'The check address was not activated in time. No USDT was sent. If TRX arrived later, reclaim it from “Your checks”.'))
 
-      setFlow({ phase: 'working', step: t('social.checks.stepFund', 'Step 2/2: moving {{amount}} USDT into the check…', { amount }) })
+      step = 'fund'
+      setFlow({ phase: 'working', step, amount })
       const outcome = await transferUsdt({
         recipientAddress: key.address,
         depositAddress: info.address,
@@ -81,6 +98,7 @@ export function useCreateCheck() {
       await updateCheck(key.address, {
         status: 'funded',
         fundTxid: outcome.status === 'success' ? outcome.txid : undefined,
+        fundPendingUntil: outcome.status === 'indeterminate' ? Date.now() + FUND_PENDING_MS : undefined,
       })
       setFlow({
         phase: 'created',
@@ -97,7 +115,11 @@ export function useCreateCheck() {
         phase: 'error',
         address: checkAddress,
         message: error instanceof Error ? error.message : String(error),
+        step,
       })
+    }
+    finally {
+      release()
     }
   }, [authenticate, setFlow, t, transferUsdt, wallet.balances.TRX, wallet.balances.USDT, wallet.encryptedMnemonic])
 }

@@ -1,6 +1,5 @@
 // Runs the startapp action once per launch, after the wallet is unlocked
 // (called from HomePage, which sits behind withAuth).
-import { useAuth } from '@/kernel/auth'
 import { FLAGS } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { getStartParam } from '@/shared/lib/telegram'
@@ -9,20 +8,16 @@ import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
 import { socialApi } from './api'
+import { useIncomingRequestStore } from './incoming-request'
+import { findPaidRequest } from './paid-requests'
 import { parseStartParam } from './start-param'
-import { useTransferDraftStore } from './transfer-draft'
 
 const HANDLED_KEY = 'gasless:start-action-handled'
 
 export function useStartAction() {
   const { t } = useTranslation()
-  // withAuth renders Home before the startup passcode is entered: wait for it,
-  // or navigating away would skip the passcode screen.
-  const { authenticated } = useAuth()
 
   useEffect(() => {
-    if (!authenticated)
-      return
     const raw = getStartParam()
     if (!raw || sessionStorage.getItem(HANDLED_KEY) === raw)
       return
@@ -37,26 +32,15 @@ export function useStartAction() {
     }
 
     if (action.type === 'pay' && FLAGS.paymentRequests) {
+      // Home shows the request as a banner; nothing is prefilled or paid
+      // until the user opens the checkout and confirms with the passcode.
+      if (findPaidRequest(action.requestId)) {
+        toast(t('social.pay.maybePaid', 'This request may already be paid'))
+        return
+      }
       socialApi.getRequest(action.requestId)
-        .then((request) => {
-          if (request.expired) {
-            toast.error(t('social.request.expired', 'This payment request has expired'))
-            return
-          }
-          useTransferDraftStore.getState().setDraft({
-            createdAt: Date.now(),
-            address: request.address,
-            amount: request.amount,
-            context: {
-              kind: 'request',
-              requestId: request.id,
-              requesterName: request.requesterName,
-              note: request.note,
-            },
-          })
-          navigate(ROUTES.WALLET_TRANSFER)
-        })
-        .catch(() => toast.error(t('social.request.notFound', 'Payment request not found')))
+        .then(request => useIncomingRequestStore.getState().show(request))
+        .catch(() => toast.error(t('social.request.notFound', 'Payment request not found. Ask for a new link.')))
     }
-  }, [authenticated, t])
+  }, [t])
 }
