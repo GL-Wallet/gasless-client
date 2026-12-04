@@ -13,12 +13,15 @@ export function useExchange() {
   const wallet = useWallet()
 
   const exchange = async (amount: number) => {
-    // Telegram asks "close anyway?" until the exchange settles.
-    const releaseClosing = holdClosingConfirmation()
+    // Taken after the passcode: leaving the passcode screen with Back never
+    // resolves authenticate(), and a hold taken before it would never be released.
+    let releaseClosing: (() => void) | undefined
     try {
       const passcode = await authenticate({
         redirectTo: ROUTES.TRANSACTION_IN_PROGRESS,
       })
+      // Telegram asks "close anyway?" until the exchange settles.
+      releaseClosing = holdClosingConfirmation()
 
       const { privateKey } = decryptAndGetWallet(
         wallet.encryptedMnemonic,
@@ -39,7 +42,7 @@ export function useExchange() {
       navigate(urlJoin(ROUTES.TRANSACTION_RESULT, 'no-txid'))
     }
     finally {
-      releaseClosing()
+      releaseClosing?.()
     }
   }
 

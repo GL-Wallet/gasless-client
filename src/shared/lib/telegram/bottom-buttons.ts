@@ -18,6 +18,13 @@ export interface BottomButtonParams {
 type AnyBottomButton = typeof mainButton | typeof secondaryButton
 
 /**
+ * Taps this soon after the button changed its label are ignored. "Send" and
+ * "Sign" are the same native button in the same place: without this, a quick
+ * double tap on Send would sign before the user saw the confirm drawer.
+ */
+const RELABEL_COOLDOWN_MS = 700
+
+/**
  * Drives one native bottom button (MainButton or SecondaryButton) from a screen.
  *
  * Returns true when the native button is in use. Screens hide their in-page
@@ -31,6 +38,7 @@ function useBottomButton(button: AnyBottomButton, label: string, params: BottomB
   const isMounted = useSignal(button.isMounted)
   const latest = useRef(params)
   latest.current = params
+  const relabeledAt = useRef(0)
 
   useEffect(() => {
     if (!isMounted)
@@ -38,6 +46,8 @@ function useBottomButton(button: AnyBottomButton, label: string, params: BottomB
     const listener = () => {
       const p = latest.current
       if (!p || p.loading || p.enabled === false || p.visible === false)
+        return
+      if (Date.now() - relabeledAt.current < RELABEL_COOLDOWN_MS)
         return
       hapticImpact('light')
       p.onClick()
@@ -53,6 +63,10 @@ function useBottomButton(button: AnyBottomButton, label: string, params: BottomB
   const enabled = params?.enabled !== false
   const loading = !!params?.loading
   const shine = !!params?.shine
+
+  useEffect(() => {
+    relabeledAt.current = Date.now()
+  }, [text])
 
   useEffect(() => {
     if (!isMounted)

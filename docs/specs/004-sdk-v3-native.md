@@ -88,7 +88,7 @@ to the backend is always the original string.
 - **Closing confirmation**: `holdClosingConfirmation()` is reference-counted and
   module-scoped. Held from dispatch to settle of a transfer (inside the in-flight
   guard of `handleProcessTransaction`, so the standard-fee retry is covered) and
-  for the whole exchange call. Survives the route changes of the send flow.
+  for an exchange from passcode success to settle. Survives the route changes of the send flow.
 - **SecureStorage**: capability detection only (`detectSecureStorage()`): version
   check plus a probe read, since Desktop/Web report 9.x but answer UNSUPPORTED.
   Logged in dev. No key is moved.
@@ -101,11 +101,21 @@ is brute-forceable offline by anyone who reads the blob. Biometry stores the
 
 Proposal for a later spec:
 1. On devices where `detectSecureStorage()` is `supported` (iOS/Android, 9.0+),
-   generate a random 256-bit device key, store it in SecureStorage
-   (`gasless_dk_v1`). Wrap the wallet key with AES-GCM using
-   `HKDF(deviceKey, PBKDF2(passcode, salt, ≥600k))`.
-2. Keep a passcode-only wrapped copy in CloudStorage for recovery on new devices
-   (stronger KDF than today), marked with a version field so old blobs stay readable.
+   generate a random 256-bit device key and store it in SecureStorage
+   (`gasless_dk_v1`). Wrap the wallet key with AES-GCM under
+   `HKDF-SHA256(ikm = deviceKey || PBKDF2(passcode, salt, ≥600k), salt = random 16 B
+   stored with the blob, info = "gasless/wallet-key/v1")`. The device-bound blob
+   never leaves the device (DeviceStorage or SecureStorage, not CloudStorage).
+2. Recovery on a new device must not be a PIN-wrapped copy in CloudStorage: a
+   6-digit PIN has 10^6 values, so even PBKDF2 at 600k iterations falls to an
+   offline GPU search in minutes to hours for anyone who can read CloudStorage
+   (Telegram, or an attacker in the account). That is today's exposure, and a
+   stronger KDF does not fix it. Options: (a) recovery only from the user's
+   mnemonic backup (no key in CloudStorage at all); (b) wrap the CloudStorage copy
+   with a high-entropy secret, such as a server-held share released only after
+   rate-limited PIN checks. If a PIN-wrapped cloud copy is kept for compatibility,
+   the spec must state that recovery stays PIN-strength. Version every blob so old
+   ones stay readable.
 3. Biometry token = device key handle, not the passcode.
 4. Fallback: Desktop/Web keep the passcode-only path.
 5. iOS `canRestore` (`restoreItem`) restores the device key after reinstall; Android
@@ -158,10 +168,23 @@ data-check-string, so the backend hash check still passes).
   padded by safe-area vars). Flip `FULLSCREEN_ON_MOBILE` to `false` if it looks wrong.
 - **Bottom buttons**: one screen drives each button at a time. Old clients without
   SecondaryButton keep the in-page Import button.
-- **Closing confirmation** also covers passcode entry during exchange (the hold
-  starts before `authenticate`).
+- **Closing confirmation** starts after the passcode in both flows: leaving the
+  passcode screen with Back never resolves `authenticate()`, so a hold taken
+  earlier would never be released (found in review).
+- **Double taps**: transfer and exchange use a synchronous ref guard in addition
+  to `isSigning` (two native taps can arrive before a re-render). The module-level
+  `inFlightTransfers` guard is unchanged.
 - Wallet-setup Create has no loader: the flow leaves the screen for passcode setup
   and comes back as a new mount.
+- **Relabel cooldown**: native taps within 700 ms of a label change are ignored,
+  so a fast double tap on "Send" cannot hit "Sign" before the drawer is seen
+  (found in review).
+- **SDK init failure inside Telegram** (launch params present, `init()` fails)
+  renders a blocking "update Telegram and reopen" screen instead of the app:
+  otherwise CloudStorage calls fail silently and an existing user would land on
+  wallet setup (found in review).
+- After an in-app reload, SecondaryButton and closing confirmation are reset after
+  mount (the SDK restores state from sessionStorage without posting it).
 - Money logic is unchanged: the in-flight guard, standard-fee retry and
   indeterminate-outcome handling are untouched; only the closing hold is added inside.
 
@@ -177,7 +200,9 @@ data-check-string, so the backend hash check still passes).
   checklist in the final report of the prototype (bottom buttons above keyboard,
   loader, haptics, fullscreen header overlap, safe areas, closing dialog, biometry
   unlock, QR scan, CloudStorage read of an existing wallet, A2HS prompt on Android).
-- [ ] Review round: 2 Opus reviewers (runtime + security).
+- [x] Review round: 2 Opus reviewers (runtime + security). Fixed: exchange closing hold
+  leak, relabel double tap, sync tap guards, init-failure screen, restored button/closing
+  state, patched initData never read back for auth, SecureStorage note (PIN-strength recovery).
 
 ## Sources
 - https://docs.telegram-mini-apps.com/packages/tma-js-sdk/migrate-from-telegram-apps

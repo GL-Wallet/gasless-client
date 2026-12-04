@@ -40,7 +40,7 @@ import { urlJoin } from '@/shared/utils/urlJoin'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { CircleAlert, LucideArrowDown, Wallet2 } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -107,6 +107,8 @@ export function WalletTransferForm(props: Props) {
 
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false)
   const [isSigning, setIsSigning] = useState<boolean>(false)
+  // Synchronous guard: two native MainButton taps can arrive before isSigning re-renders.
+  const signingRef = useRef(false)
   const [formValues, setFormValues] = useState<FormFields>()
   const address = form.watch('address')
   const amount = form.watch('amount')
@@ -202,8 +204,9 @@ export function WalletTransferForm(props: Props) {
   )
 
   const handleAuthenticateAndSign = async () => {
-    if (isSigning)
+    if (isSigning || signingRef.current)
       return
+    signingRef.current = true
     setIsSigning(true)
     try {
       const passcode = await authenticate()
@@ -254,6 +257,7 @@ export function WalletTransferForm(props: Props) {
       }
     }
     finally {
+      signingRef.current = false
       setIsSigning(false)
     }
   }

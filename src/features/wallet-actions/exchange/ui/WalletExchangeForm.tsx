@@ -32,7 +32,7 @@ import { Separator } from '@/shared/ui/separator'
 import { truncateString } from '@/shared/utils/truncateString'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowDown, Check, ChevronRight, Wallet2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -55,6 +55,8 @@ export function WalletExchangeForm() {
   )
   const [isDrawerOpened, setIsDrawerOpened] = useState(false)
   const [isSigning, setIsSigning] = useState(false)
+  // Synchronous guard: two native taps can arrive before isSigning re-renders.
+  const signingRef = useRef(false)
 
   const { t } = useTranslation()
 
@@ -102,14 +104,16 @@ export function WalletExchangeForm() {
 
   const handleSign = async () => {
     const amount = +form.getValues('amount')
-    if (isSigning || !exchangeInfo || amount < exchangeInfo?.minAmount)
+    if (signingRef.current || !exchangeInfo || amount < exchangeInfo?.minAmount)
       return
 
+    signingRef.current = true
     setIsSigning(true)
     try {
       await exchange(amount)
     }
     finally {
+      signingRef.current = false
       setIsSigning(false)
     }
   }

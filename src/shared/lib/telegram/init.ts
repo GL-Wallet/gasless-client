@@ -47,7 +47,11 @@ export function initTelegram(): boolean {
   safe('mainButton.mount', () => mainButton.mount())
   safe('mainButton.hide', () => mainButton.hide())
   safe('secondaryButton.mount', () => secondaryButton.mount())
+  // mount() restores the last state from sessionStorage after a reload without
+  // posting it; reset to a known state so the client and the SDK agree.
+  safe('secondaryButton.hide', () => secondaryButton.hide())
   safe('closingBehavior.mount', () => closingBehavior.mount())
+  safe('closingBehavior.disableConfirmation', () => closingBehavior.disableConfirmation())
   safe('swipeBehavior.mount', () => swipeBehavior.mount())
   safe('swipeBehavior.disableVertical', () => swipeBehavior.disableVertical())
 

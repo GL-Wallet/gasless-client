@@ -12,6 +12,7 @@ import { retrieveLaunchParams } from '@tma.js/sdk-react'
 
 const OWN_KEY = 'gasless/launchParams'
 const SDK_KEY = 'tapps/launchParams'
+const PATCHED_KEY = 'gasless/launchParamsPatched'
 
 export interface TelegramUser {
   id: number
@@ -24,7 +25,14 @@ function fromUrl(url: string): string {
   return url.replace(/^[^?#]*[?#]/, '').replace(/[?#]/g, '&')
 }
 
-function sdkStored(): string | null {
+/**
+ * The SDK's stored launch params (it writes them after a successful parse, e.g.
+ * the dev mock or Telegram Web after an in-app reload), unless this module
+ * patched them.
+ */
+function sdkStoredUnpatched(): string | null {
+  if (sessionStorage.getItem(PATCHED_KEY))
+    return null
   const raw = sessionStorage.getItem(SDK_KEY)
   if (!raw)
     return null
@@ -49,7 +57,9 @@ export function getRawLaunchParams(): URLSearchParams | undefined {
       return entry && fromUrl(entry.name)
     },
     () => sessionStorage.getItem(OWN_KEY),
-    sdkStored,
+    // Not the SDK's slot: ensureSdkCanParse may have patched that copy, and the
+    // initData sent to the backend must stay byte-for-byte what Telegram sent.
+    () => sdkStoredUnpatched(),
   ]
   for (const source of sources) {
     let value: string | null | undefined
@@ -133,6 +143,7 @@ export function ensureSdkCanParse(): boolean {
       initData.set('signature', '')
     patched.set('tgWebAppData', initData.toString())
     sessionStorage.setItem(SDK_KEY, JSON.stringify(patched.toString()))
+    sessionStorage.setItem(PATCHED_KEY, '1')
     try {
       retrieveLaunchParams()
       return true
