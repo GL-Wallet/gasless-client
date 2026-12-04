@@ -5,8 +5,6 @@ import { IncomingRequestBanner } from '@/features/social/ui/IncomingRequestBanne
 import { WalletKindBadge } from '@/features/wallet-connect'
 import { useWalletSetupEntry } from '@/features/wallet-setup'
 import { feeIsInTrx } from '@/shared/config/flags'
-import { receivePath } from '@/shared/constants/routes'
-import { navigateForward } from '@/shared/lib/motion'
 import {
   HomeFinishSetup,
   TrxNeededNotice,
@@ -16,15 +14,12 @@ import {
 } from '@/widgets/home'
 import { TabBar } from '@/widgets/tab-bar'
 import { WalletHome } from '@/widgets/wallet-home'
-import { Button } from '@telegram-apps/telegram-ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import PullToRefresh from 'react-simple-pull-to-refresh'
 
 /** Home, Telegram Wallet style (spec 005), on the sprint1 balance logic. */
 export function HomePage() {
   const wallet = useWallet()
-  const { t } = useTranslation()
   useStartAction()
   const fetchWalletBalances = useWalletStore(
     store => store.fetchWalletBalances,
@@ -60,7 +55,7 @@ export function HomePage() {
     handleUpdateBalance()
   }, [handleUpdateBalance, wallet.address])
 
-  // Full-bleed container: the history sheet spans edge to edge (PullToRefresh clips overflow).
+  // Full-bleed container: the ambient glow spans edge to edge (PullToRefresh clips overflow).
   return (
     <>
       <PullToRefresh onRefresh={handleUpdateBalance} pullingContent="" className="-mx-4 !w-auto">
@@ -72,22 +67,16 @@ export function HomePage() {
           balanceLabel={<WalletLabel />}
           // Spec 007: a connected wallet shows which app holds its keys (nothing for in-app wallets).
           header={<div className="flex justify-center empty:hidden"><WalletKindBadge wallet={wallet} /></div>}
-          // Walt ref-04: the setup card leads, 24 pt under the balance, 12 pt above the actions.
-          setup={<HomeFinishSetup className="!mb-3" backupPending={entry?.backup === 'pending'} hasFunds={!isEmpty || isFirstLoad} />}
+          // Walt ref-04: the setup pill leads, under the balance, above the actions.
+          setup={<HomeFinishSetup backupPending={entry?.backup === 'pending'} hasFunds={!isEmpty || isFirstLoad} />}
           notices={(
-            <div className="flex flex-col gap-3 pb-3 empty:hidden [&>section]:!m-0">
+            <div className="flex flex-col gap-3 empty:hidden [&>section]:!m-0">
               {feeIsInTrx() && needsTrx && minTrx !== undefined && <TrxNeededNotice minTrx={minTrx} />}
               <IncomingRequestBanner />
               <IncomingInvitesBanner />
             </div>
           )}
-          emptyAction={isEmpty && !isFirstLoad
-            ? (
-                <Button mode="filled" size="m" className="min-h-11" onClick={() => navigateForward(receivePath('empty_state'))}>
-                  {t('home.empty.button', 'Receive USDT')}
-                </Button>
-              )
-            : undefined}
+          backupPending={entry?.backup === 'pending'}
         />
       </PullToRefresh>
       <TabBar />

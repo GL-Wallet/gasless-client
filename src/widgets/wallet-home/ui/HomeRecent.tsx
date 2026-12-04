@@ -1,0 +1,151 @@
+import type { TransactionItem } from '@/entities/transaction'
+import { fetchTransactionStatus } from '@/entities/transaction'
+import { useWallet } from '@/entities/wallet'
+import { receivePath, ROUTES } from '@/shared/constants/routes'
+import { shortAddress, useContactResolver } from '@/shared/lib/contacts'
+import { useBalanceHidden } from '@/shared/lib/hide-balance'
+import { DURATION, EASE_IOS, navigateForward } from '@/shared/lib/motion'
+import { hapticImpact } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
+import { HiddenAmount } from '@/shared/ui/hidden-amount'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
+import { useQueries } from '@tanstack/react-query'
+import { Button, Cell, Section, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
+import { AnimatePresence, LayoutGroup, m } from 'motion/react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { classifyTx, useExchangeAddress, useRecentActivity } from '../model'
+import { MAX_RECENT_ROWS, pinPending, relativeTime } from '../recent'
+import { TxAvatar, TxDetailSheet } from './shared'
+
+/** A row younger than this may still be outside a block: ask the full node. */
+const PENDING_WINDOW_MS = 3 * 60_000
+
+const MotionCell = m.create(Cell)
+
+function RecentRow({ tx, pending, address, exchangeAddress, onOpen }: { tx: TransactionItem, pending: boolean, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void }) {
+  const { t, i18n } = useTranslation()
+  const resolve = useContactResolver()
+  const hidden = useBalanceHidden()
+  const { sent, counterparty, isExchange } = classifyTx(tx, address, exchangeAddress)
+  const contact = isExchange ? undefined : resolve(counterparty)
+  const name = isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : contact?.name ?? shortAddress(counterparty)
+  const amount = `${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(tx.amount)} ${tx.token}`
+  const when = relativeTime(tx.timestamp, Date.now(), i18n.language, t)
+  return (
+    <MotionCell
+      layout="position"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: DURATION.base, ease: EASE_IOS }}
+      Component="button"
+      type="button"
+      aria-label={`${hidden ? '' : `${amount}, `}${name}, ${pending ? t('home.recent.pending', 'Pending…') : when}`}
+      className="hl-row-56 w-full text-left"
+      before={(
+        <span className="relative block">
+          <TxAvatar tx={tx} address={address} exchangeAddress={exchangeAddress} />
+          {pending && <span aria-hidden className="hl-pending-dot" />}
+        </span>
+      )}
+      subtitle={<span className={cn('hl-row-sub tabular', pending && '!text-ds-link')}>{pending ? t('home.recent.pending', 'Pending…') : when}</span>}
+      after={<span className={cn('hl-row-amount whitespace-nowrap', sent ? 'text-ds-text' : 'text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></span>}
+      onClick={() => {
+        hapticImpact('light')
+        onOpen(tx)
+      }}
+    >
+      <span className={cn('hl-row-title block truncate', !contact && !isExchange && 'tabular')}>{name}</span>
+    </MotionCell>
+  )
+}
+
+function SkeletonRow() {
+  return (
+    <span className="flex h-14 items-center gap-3 px-4">
+      <span className="walt-ghost walt-ghost--round size-10 shrink-0" />
+      <span className="flex flex-1 flex-col gap-1.5">
+        <span className="walt-ghost h-3.5 w-[110px]" />
+        <span className="walt-ghost h-3 w-[60px]" />
+      </span>
+      <span className="walt-ghost h-3.5 w-16" />
+    </span>
+  )
+}
+
+/**
+ * Home history teaser (GLASS-AND-LIFE F): "Recent activity · See all", at most 3
+ * compact rows in one r20 card, pending pinned on top with a pulse. No history:
+ * one inline row (sticker, two lines, a Receive pill) instead of a card. The
+ * Activity tab owns the full list.
+ */
+export function HomeRecent() {
+  const wallet = useWallet()
+  const { t } = useTranslation()
+  const recent = useRecentActivity(wallet.address, 30)
+  const exchangeAddress = useExchangeAddress()
+  const [open, setOpen] = useState<TransactionItem | null>(null)
+  const [now] = useState(() => Date.now())
+
+  const young = (recent.items ?? []).filter(tx => now - tx.timestamp < PENDING_WINDOW_MS).slice(0, MAX_RECENT_ROWS)
+  const statuses = useQueries({
+    queries: young.map(tx => ({
+      queryKey: ['tx-status', tx.txid],
+      queryFn: ({ signal }: { signal: AbortSignal }) => fetchTransactionStatus(tx.txid, signal),
+      refetchInterval: (q: { state: { data?: string } }) => (q.state.data === 'pending' ? 3000 : false),
+    })),
+  })
+  const pendingIds = new Set(young.filter((_, i) => statuses[i]?.data === 'pending').map(tx => tx.txid))
+  const rows = pinPending((recent.items ?? []).map(tx => ({ tx, pending: pendingIds.has(tx.txid) })))
+
+  const seeAll = (
+    <Tappable Component="button" type="button" className="rounded-lg px-1 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent" onClick={() => navigateForward(ROUTES.ACTIVITY)}>
+      <Subheadline className="text-ds-link">{t('wallet.history.seeAll', 'See all')}</Subheadline>
+    </Tappable>
+  )
+  const head = (
+    <div className="hl-recent-head">
+      <Subheadline Component="h2" className="text-ds-text-secondary">{t('home.recent.title', 'Recent activity')}</Subheadline>
+      {seeAll}
+    </div>
+  )
+
+  if (recent.isError && !rows.length)
+    return null
+
+  if (!recent.isLoading && !rows.length) {
+    return (
+      <div className="flex min-h-16 items-center gap-3 px-1" data-testid="home-recent-empty">
+        <Sticker name={STICKER_FOR.activityEmpty} size={40} loop="once" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="hl-row-title text-ds-text">{t('home.recent.emptyTitle', 'No activity yet')}</span>
+          <span className="hl-row-sub">{t('home.recent.emptyText', 'Your transfers will appear here')}</span>
+        </span>
+        <Button mode="bezeled" size="s" className="!rounded-full" onClick={() => navigateForward(receivePath('empty_state'))}>
+          {t('wallet.button.receive', 'Receive')}
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <section aria-label={t('home.recent.title', 'Recent activity')} className="hl-recent">
+      {head}
+      <div className="hl-card">
+        {recent.isLoading
+          ? <span aria-hidden className="walt-shimmer block">{[0, 1, 2].map(i => <SkeletonRow key={i} />)}</span>
+          : (
+              <Section className="[&>div]:!bg-transparent [&>div]:!shadow-none">
+                <LayoutGroup>
+                  <AnimatePresence initial={false} mode="popLayout">
+                    {rows.map(r => <RecentRow key={`${r.tx.txid}:${r.tx.from}:${r.tx.to}:${r.tx.amount}`} tx={r.tx} pending={r.pending} address={wallet.address} exchangeAddress={exchangeAddress} onOpen={setOpen} />)}
+                  </AnimatePresence>
+                </LayoutGroup>
+              </Section>
+            )}
+      </div>
+      <TxDetailSheet tx={open} onClose={() => setOpen(null)} walletAddress={wallet.address} exchangeAddress={exchangeAddress} />
+    </section>
+  )
+}
