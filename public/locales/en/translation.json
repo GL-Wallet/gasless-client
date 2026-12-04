@@ -842,7 +842,8 @@
         "description": "Your TRON address is ready."
       },
       "stepsLeft_one": "{{count}} step left",
-      "stepsLeft_other": "{{count}} steps left"
+      "stepsLeft_other": "{{count}} steps left",
+      "pill": "Finish setup · {{pct}}%"
     },
     "asset": {
       "USDT": "Dollars",
@@ -865,6 +866,37 @@
     "crypto": {
       "title": "Crypto",
       "total": "Total: {{value}}"
+    },
+    "actions": {
+      "label": "Actions",
+      "scan": "Scan"
+    },
+    "promo": {
+      "label": "Offers",
+      "dismiss": "Hide",
+      "invite": {
+        "title": "Invite friends, get 10% of their fees",
+        "cta": "Invite"
+      },
+      "connect": {
+        "title": "Connect your wallet",
+        "cta": "TronLink, OKX and more"
+      },
+      "notifications": {
+        "title": "Know the moment money arrives",
+        "cta": "Turn on notifications"
+      },
+      "backup": {
+        "title": "Back up your wallet",
+        "cta": "Save the recovery phrase"
+      }
+    },
+    "recent": {
+      "title": "Recent activity",
+      "now": "Just now",
+      "pending": "Pending…",
+      "emptyTitle": "No activity yet",
+      "emptyText": "Your transfers will appear here"
     }
   },
   "notifications": {
