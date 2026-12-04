@@ -731,10 +731,16 @@
       "status": {
         "initial": "Create New Passcode",
         "confirm": "Re-enter Passcode"
-      }
+      },
+      "exists": "This account already has a passcode. Enter it to continue."
     },
     "update": {
       "title": "Enter current passcode"
+    },
+    "unreadable": {
+      "title": "Couldn’t read your passcode",
+      "text": "Telegram storage did not answer. Your wallet is safe; nothing was changed. Try again.",
+      "retry": "Try again"
     }
   },
   "shared": {
@@ -1908,7 +1914,8 @@
       "PAYOUT_UNKNOWN": "Your USDT arrived; the TRX payout is being checked. Do not send again.",
       "FEE_UNAVAILABLE": "The fee is unavailable right now. Nothing was sent; try again shortly.",
       "SERVICE_UNAVAILABLE": "The service is temporarily unavailable. Nothing was sent; try again shortly.",
-      "INTERNAL": "Something went wrong. Contact support with ID {{operationId}}."
+      "INTERNAL": "Something went wrong. Contact support with ID {{operationId}}.",
+      "INTERNAL_short": "Something went wrong. Contact support."
     }
   },
   "network": {

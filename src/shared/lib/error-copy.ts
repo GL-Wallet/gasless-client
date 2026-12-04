@@ -53,7 +53,7 @@ export const ERROR_CODES: Record<string, CodeCopy> = {
   PAYOUT_UNKNOWN: { en: 'Your USDT arrived; the TRX payout is being checked. Do not send again.', action: 'history' },
   FEE_UNAVAILABLE: { en: 'The fee is unavailable right now. Nothing was sent; try again shortly.', action: 'wait' },
   SERVICE_UNAVAILABLE: { en: 'The service is temporarily unavailable. Nothing was sent; try again shortly.', action: 'wait' },
-  INTERNAL: { en: 'Something went wrong. Contact support with ID {{operationId}}.', action: 'none' },
+  INTERNAL: { en: 'Something went wrong. Contact support with ID {{operationId}}.', action: 'none', fallback: 'Something went wrong. Contact support.' },
 }
 
 /** Placeholders each message needs, read from the envelope. */
@@ -63,7 +63,7 @@ function params(info: AppErrorInfo): Record<string, string | number | undefined>
     requiredFee: detailNumber(info, 'requiredFee'),
     maxTrx: detailNumber(info, 'maxTrx'),
     retryAfterSeconds: info.retryAfterSeconds ?? detailNumber(info, 'retryAfterSeconds'),
-    operationId: info.operationId,
+    operationId: info.operationId || undefined,
   }
 }
 

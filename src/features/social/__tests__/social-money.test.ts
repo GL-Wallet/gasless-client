@@ -4,7 +4,7 @@ import type { PayDeps } from '../model/usePayRequest'
 import { mockNode, RECIPIENT } from '@/kernel/signer/__tests__/fixtures'
 import { SignerError } from '@/kernel/signer/errors'
 import { AxiosError } from 'axios'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { runExclusive } from '../checks/model/exclusive'
 import { amountNumberToUnits, amountTextToUnits, balancePresetText, normalizeTypedAmount, unitsToApiAmount } from '../model/amount'
 import { isPayableAmount } from '../model/paid-requests'
@@ -232,5 +232,36 @@ describe('paying a request: the signed fee quote (spec 009 §3)', () => {
     }) })
     expect(await payRequest(REQUEST, expired, d)).toMatchObject({ kind: 'outcome', maybePaid: false, outcome: { status: 'failed' } })
     expect(d.transferUsdt).not.toHaveBeenCalled()
+  })
+})
+
+describe('paying a request after a backed-out passcode (review finding)', () => {
+  beforeEach(() => usePayFlowStore.setState({ flows: {} }))
+  afterEach(() => vi.restoreAllMocks())
+
+  it('a passcode that never settles does not block the request for the session', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000)
+    const abandoned = deps({ obtainSigner: vi.fn(() => new Promise<never>(() => {})) })
+    void payRequest({ ...REQUEST, id: 'req-backout' }, FEE, abandoned)
+    // A double tap right away is ignored...
+    expect(await payRequest({ ...REQUEST, id: 'req-backout' }, FEE, deps())).toEqual({ kind: 'busy' })
+    // ...a tap after coming back from the passcode screen pays.
+    now.mockReturnValue(1_005_000)
+    expect(await payRequest({ ...REQUEST, id: 'req-backout' }, FEE, deps())).toEqual({ kind: 'sent', txid: 'tx1' })
+  })
+
+  it('an abandoned attempt whose signer arrives late does not pay a second time', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(2_000_000)
+    let lateSigner!: (s: never) => void
+    const late = deps({ obtainSigner: vi.fn(() => new Promise<never>((r) => {
+      lateSigner = r
+    })) })
+    const first = payRequest({ ...REQUEST, id: 'req-late' }, FEE, late)
+    now.mockReturnValue(2_010_000)
+    const second = deps()
+    expect(await payRequest({ ...REQUEST, id: 'req-late' }, FEE, second)).toEqual({ kind: 'sent', txid: 'tx1' })
+    lateSigner({ external: true } as never)
+    expect(await first).toEqual({ kind: 'busy' })
+    expect(late.transferUsdt).not.toHaveBeenCalled()
   })
 })

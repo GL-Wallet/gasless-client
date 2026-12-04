@@ -27,7 +27,7 @@ import { navigate } from 'wouter/use-browser-location'
 import { reportOutcome } from '../../model/outcome'
 import { useObtainSigner } from '../../model/useSigner'
 import { checkAmount, formatAmountInput, maxUnits, numberToUnits, toSignerAmount, toUnits, unitsToAmount } from './amount'
-import { isQuoteFresh, quoteRefreshInterval } from './quote'
+import { isQuoteFresh, quoteRefreshInterval, relayFeeRose } from './quote'
 import { looksLikeTronAddress, parseUsername, shortAddress } from './recipient'
 import { useSendDraft } from './send-draft'
 import { rememberSendSummary } from './send-summary'
@@ -427,8 +427,8 @@ export function useSendTransfer() {
                   return { status: 'rejected', error }
                 }
               }
-              const confirmedFee = confirmFee ?? transferInfo.fee
-              if (numberToUnits(info.fee) > numberToUnits(confirmedFee)) {
+              // The standard-fee retry sends directly: no relay fee to compare.
+              if (relayFeeRose(info.fee, confirmFee ?? transferInfo.fee, optimization)) {
                 return {
                   status: 'rejected',
                   error: new AppError('FEE_TOO_LOW', 'The relay fee rose before signing', 'NOT_SENT', { requiredFee: info.fee }),
@@ -484,8 +484,13 @@ export function useSendTransfer() {
       ),
     })
     alert.setIsOpen(true)
+    // One retry per alert: a second tap on Continue must not start another send.
+    let continued = false
     alert.setActions({
       async handleContinue() {
+        if (continued)
+          return
+        continued = true
         // Retry with the standard (non-optimized) fee. Only reached when the
         // optimized attempt was cleanly rejected (never broadcast).
         const retry = await handleProcessTransaction(
@@ -493,7 +498,6 @@ export function useSendTransfer() {
           amount,
           signer,
           false,
-          Number.POSITIVE_INFINITY,
         )
 
         showOutcome(

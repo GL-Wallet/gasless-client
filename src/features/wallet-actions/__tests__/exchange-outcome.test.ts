@@ -19,6 +19,8 @@ function http(status: number, data: Record<string, unknown> = {}) {
 describe('exchange: may it have happened after the POST?', () => {
   it('follows the backend verdict', () => {
     expect(exchangeMayHaveHappened(http(409, { code: 'EXCHANGE_PENDING', outcome: 'NOT_SENT' }))).toBe(false)
+    // Even if the backend marks it UNKNOWN: its txid is the earlier exchange, this one was not sent.
+    expect(exchangeMayHaveHappened(http(409, { code: 'EXCHANGE_PENDING', outcome: 'UNKNOWN', details: { usdtTxid: 'old' } }))).toBe(false)
     expect(exchangeMayHaveHappened(http(409, { code: 'PAYOUT_UNKNOWN', outcome: 'UNKNOWN' }))).toBe(true)
     expect(exchangeMayHaveHappened(http(503, { code: 'SERVICE_UNAVAILABLE', outcome: 'NOT_SENT' }))).toBe(false)
     expect(exchangeMayHaveHappened(http(400, { code: 'BANK_EMPTY', outcome: 'NOT_SENT' }))).toBe(false)

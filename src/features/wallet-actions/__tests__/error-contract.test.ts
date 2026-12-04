@@ -10,7 +10,7 @@ import { AxiosError, AxiosHeaders } from 'axios'
 import i18next from 'i18next'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { relayStatusToOutcome } from '../model/relay-status'
-import { isQuoteFresh, QUOTE_MARGIN_MS, quoteMsLeft, quoteRefreshInterval } from '../transfer/model/quote'
+import { isQuoteFresh, QUOTE_MARGIN_MS, quoteMsLeft, quoteRefreshInterval, relayFeeRose } from '../transfer/model/quote'
 import { classifyDispatchedError } from '../transfer/model/useUsdtTransfer'
 
 vi.mock('@/kernel/api', () => ({ api: {} }))
@@ -179,5 +179,24 @@ describe('relay status settles an unknown outcome', () => {
     expect(relayStatusToOutcome('exchange', 'USDT', { ...base, kind: 'EXCHANGE', state: 'SUCCESS', payout: { state: 'REVIEW' } })).toBeNull()
     expect(relayStatusToOutcome('exchange', 'USDT', { ...base, kind: 'EXCHANGE', state: 'SUCCESS', payout: { state: 'PAID', txid: 'trx-1' } }))
       .toMatchObject({ status: 'submitted', token: 'TRX', txid: 'trx-1' })
+  })
+})
+
+describe('review fixes', () => {
+  it('the standard-fee retry never trips the relay-fee check (it was always refused)', () => {
+    expect(relayFeeRose(3.5, undefined, false)).toBe(false)
+    expect(relayFeeRose(3.5, Number.POSITIVE_INFINITY, true)).toBe(false)
+    expect(relayFeeRose(3.5, 2.8, false)).toBe(false)
+    expect(relayFeeRose(3.5, 2.8, true)).toBe(true)
+    expect(relayFeeRose(2.8, 2.8, true)).toBe(false)
+    expect(relayFeeRose(0.1 + 0.2, 0.3, true)).toBe(false)
+  })
+  it('aLREADY_BROADCAST whose own broadcast failed on chain is not a success', () => {
+    expect(classifyDispatchedError(envelope(409, 'ALREADY_BROADCAST', 'NOT_SENT', { details: { txid: 'w', chainResult: 'REVERT' } }), 'u1'))
+      .toMatchObject({ status: 'rejected' })
+    expect(getErrorInfo((classifyDispatchedError(envelope(409, 'ALREADY_BROADCAST', 'NOT_SENT', { details: { txid: 'w', chainResult: 'OUT_OF_ENERGY' } }), 'u1') as { error: unknown }).error).code).toBe('TX_REVERTED')
+  })
+  it('iNTERNAL without an id still reads cleanly', () => {
+    expect(describeError({ code: 'INTERNAL', operationId: '', outcomeUnknown: false }, t)?.message).toBe('Something went wrong. Contact support.')
   })
 })

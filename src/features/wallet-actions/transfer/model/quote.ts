@@ -1,4 +1,5 @@
 import type { TransferInfoResponse } from '@/kernel/api'
+import { numberToUnits } from './amount'
 
 /**
  * The signed fee quote from /transfer/info (spec 009 §3) lives 10 minutes.
@@ -27,4 +28,15 @@ export function quoteRefreshInterval(info: Pick<TransferInfoResponse, 'quoteExpi
   if (!Number.isFinite(left))
     return false
   return Math.max(MIN_REFRESH_MS, left - QUOTE_MARGIN_MS)
+}
+
+/**
+ * The live relay fee is above the one the user confirmed, so it must not be
+ * signed. The standard-fee retry (optimization false) sends directly and pays
+ * no relay fee: never "rose" there.
+ */
+export function relayFeeRose(liveFee: number, confirmedFee: number | undefined, optimization: boolean | undefined): boolean {
+  if (optimization === false || confirmedFee === undefined || !Number.isFinite(confirmedFee))
+    return false
+  return numberToUnits(liveFee) > numberToUnits(confirmedFee)
 }

@@ -21,6 +21,10 @@ import { useObtainSigner } from '../../model/useSigner'
  * gateway), 5xx / no response / 409 may have.
  */
 export function exchangeMayHaveHappened(error: ReturnType<typeof getErrorInfo>): boolean {
+  // A refusal of THIS exchange because an earlier one is unresolved: nothing
+  // new was sent; its details.usdtTxid is the earlier exchange, not this one.
+  if (error.code === 'EXCHANGE_PENDING')
+    return false
   if (error.outcome)
     return error.outcome === 'UNKNOWN'
   return error.outcomeUnknown || error.status === 409
@@ -28,7 +32,10 @@ export function exchangeMayHaveHappened(error: ReturnType<typeof getErrorInfo>):
 
 // Module scoped, not a component ref: the passcode and in-progress screens
 // unmount the form, and a back-navigation re-tap must not start a second
-// exchange while the first is still being signed or sent.
+// exchange while the first is still being signed or sent. Taken once the
+// signer is there: the passcode promise never settles when the user backs
+// out, and a guard taken before it would block exchanges until a reload.
+// (Double taps before that are stopped by the form's own ref.)
 let exchangeInFlight = false
 
 /** Test hook. */
@@ -43,8 +50,8 @@ export function useExchange() {
   const exchange = async (amount: number) => {
     if (exchangeInFlight)
       return
-    exchangeInFlight = true
     track('exchange_started')
+    let owned = false
 
     // True once the signed USDT tx was handed to the server: from then on an
     // error does not prove that nothing was sent.
@@ -62,6 +69,10 @@ export function useExchange() {
       const signer = await obtainSigner({
         redirectTo: ROUTES.TRANSACTION_IN_PROGRESS,
       })
+      if (exchangeInFlight)
+        return
+      exchangeInFlight = true
+      owned = true
       // Telegram asks "close anyway?" until the exchange settles.
       releaseClosing = holdClosingConfirmation()
 
@@ -130,7 +141,8 @@ export function useExchange() {
     }
     finally {
       releaseClosing?.()
-      exchangeInFlight = false
+      if (owned)
+        exchangeInFlight = false
     }
   }
 

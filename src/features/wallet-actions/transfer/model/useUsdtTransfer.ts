@@ -14,7 +14,7 @@ import {
   toSun,
   tronService,
 } from '@/kernel/tron'
-import { detailString, getErrorInfo, OutcomePendingError } from '@/shared/lib/api-error'
+import { AppError, detailString, getErrorInfo, OutcomePendingError } from '@/shared/lib/api-error'
 import { isAxiosError } from 'axios'
 import { useCallback } from 'react'
 import { assertStillValid, signBatch, signStep } from '../../model/signing'
@@ -190,6 +190,10 @@ export function classifyDispatchedError(error: unknown, pendingTxid?: Transactio
     const info = getErrorInfo(error)
     if (info.code === 'ALREADY_BROADCAST') {
       const txid = detailString(info, 'txid') ?? pendingTxid
+      // The wallet's own broadcast already failed on chain: nothing moved.
+      const chainResult = detailString(info, 'chainResult')
+      if (chainResult && chainResult !== 'SUCCESS')
+        return { status: 'rejected', error: new AppError('TX_REVERTED', `Wallet broadcast ended ${chainResult}`, 'FAILED', { txid }) }
       if (txid)
         return { status: 'success', txid, alreadyBroadcast: true }
       return { status: 'indeterminate', error, txid }

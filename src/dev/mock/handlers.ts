@@ -108,7 +108,10 @@ export function createHandlers(scenario: Scenario) {
     http.post('*/api/transfer', transfer),
     http.post('*/api/transfer/:userId', transfer),
     http.get('*/api/transfer/status/:txid', ({ params }) => {
-      // `?relay=SUCCESS|FAILED|NOT_SENT` settles an unknown outcome.
+      // Counted for e2e (MSW answers inside the page, so Playwright sees no request).
+      const counter = window as unknown as { __mockRelayPolls?: number }
+      counter.__mockRelayPolls = (counter.__mockRelayPolls ?? 0) + 1
+      // `?relay=SUCCESS|FAILED|NOT_SENT|PENDING` settles (or keeps open) an unknown outcome.
       const state = devOptions.relay ?? (scenario.outcomeUnknown ? 'PENDING' : 'SUCCESS')
       return HttpResponse.json({
         txid: params.txid,

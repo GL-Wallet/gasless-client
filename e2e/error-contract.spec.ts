@@ -78,7 +78,8 @@ test.describe('backend error contract (send)', () => {
         await expect(page.getByText('Not sent', { exact: true })).toHaveCount(0)
       }
       if (c.status === 'failed') {
-        // Offered only for a relay refusal with proof nothing was sent.
+        // Offered only for a relay refusal with proof nothing was sent. The
+        // dialog opens in the same tick as the result, which is visible by now.
         const dialog = page.getByText(STANDARD_FEE_DIALOG)
         if (c.standardFee)
           await expect(dialog).toBeVisible()
@@ -103,7 +104,8 @@ test.describe('backend error contract (send)', () => {
   test('without a relay verdict the unknown result stays "may already be sent"', async ({ page }) => {
     await sendTenUsdt(page, 'outcome-unknown', {})
     await expect(page).toHaveURL(/status=unknown/)
-    await page.waitForTimeout(5_000) // one relay poll
+    // Two relay polls answered PENDING: the page must still say "may already be sent".
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __mockRelayPolls?: number }).__mockRelayPolls ?? 0), { timeout: 20_000 }).toBeGreaterThanOrEqual(2)
     await expect(page).toHaveURL(/status=unknown/)
     await expect(page.getByText(MAY_BE_SENT).first()).toBeVisible()
   })

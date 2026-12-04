@@ -55,6 +55,15 @@ export interface PayDeps {
 // screen, sheet closing), so one request is never paid twice at once.
 const paying = new Set<string>()
 
+/**
+ * Taps waiting for the passcode / wallet, by request id. The passcode promise
+ * never settles when the user backs out, so this is not a lock: a tap within
+ * DOUBLE_TAP_MS of the last one is a double tap; a later one takes over, and
+ * the abandoned attempt stops if its signer ever arrives.
+ */
+const starting = new Map<string, { at: number, token: symbol }>()
+const DOUBLE_TAP_MS = 2_000
+
 /** True while a payment of request `id` is running on this device. */
 export function isPaying(id: string): boolean {
   return paying.has(id) || usePayFlowStore.getState().flows[id]?.phase === 'paying'
@@ -81,19 +90,31 @@ function signerStep(error: unknown, external: boolean): PayStep | null {
 export async function payRequest(request: PaymentRequest, fee: TransferInfoResponse, deps: PayDeps): Promise<PayStep> {
   if (isPaying(request.id))
     return { kind: 'busy' }
-  paying.add(request.id)
+  const previous = starting.get(request.id)
+  if (previous && Date.now() - previous.at < DOUBLE_TAP_MS)
+    return { kind: 'busy' }
+  const token = Symbol(request.id)
+  starting.set(request.id, { at: Date.now(), token })
   const setFlow = (phase: 'idle' | 'paying') => usePayFlowStore.getState().set(request.id, { phase })
+
+  let signer: Signer
   try {
-    let signer: Signer
-    try {
-      signer = await deps.obtainSigner()
-    }
-    catch (error) {
-      const step = signerStep(error, deps.external)
-      if (step)
-        return step
-      return { kind: 'outcome', maybePaid: false, outcome: { kind: 'transfer', status: 'failed', token: AVAILABLE_TOKENS.USDT, error: getErrorInfo(error) } }
-    }
+    signer = await deps.obtainSigner()
+  }
+  catch (error) {
+    if (starting.get(request.id)?.token === token)
+      starting.delete(request.id)
+    const step = signerStep(error, deps.external)
+    if (step)
+      return step
+    return { kind: 'outcome', maybePaid: false, outcome: { kind: 'transfer', status: 'failed', token: AVAILABLE_TOKENS.USDT, error: getErrorInfo(error) } }
+  }
+  // A newer tap took over while this one waited, or a payment already runs.
+  if (starting.get(request.id)?.token !== token || isPaying(request.id))
+    return { kind: 'busy' }
+  starting.delete(request.id)
+  paying.add(request.id)
+  try {
     setFlow('paying')
     // Pay exactly what was on screen: refetch and stop if the request changed or expired meanwhile.
     const fresh = await deps.getRequest(request.id).catch(() => null)
