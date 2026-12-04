@@ -2,6 +2,7 @@
  * Recipient input and scanned payloads (pure, unit-tested in recipient.test.ts).
  * Shared contract for Home "Scan" and "Quick send" (see docs/specs/013-ui-send.md).
  */
+import { TronWeb } from 'tronweb'
 import { normalizeLinkAmount } from './amount'
 
 const TRON_ADDRESS = /^T[1-9A-HJ-NP-Za-km-z]{33}$/
@@ -13,6 +14,19 @@ const PAY_ID = /^pay_([0-9A-Za-z]{10})$/
 /** Format check only (base58 alphabet, T prefix, 34 chars). The checksum is TronWeb.isAddress. */
 export function looksLikeTronAddress(value: string): boolean {
   return TRON_ADDRESS.test(value)
+}
+
+/** Format plus base58check checksum (the same rule Send applies before it enables Continue). */
+export function isValidTronAddress(value: string): boolean {
+  return looksLikeTronAddress(value) && TronWeb.isAddress(value)
+}
+
+/** Clipboard text worth offering as "Paste T…": a checksum-valid address that is not ours. */
+export function pasteCandidate(text: string | null | undefined, ownAddress?: string): string | null {
+  const value = (text ?? '').trim()
+  if (!isValidTronAddress(value) || value === ownAddress)
+    return null
+  return value
 }
 
 /** "@Bob_1" -> "bob_1"; anything else -> null. Same rule as spec 003 parseUsername. */

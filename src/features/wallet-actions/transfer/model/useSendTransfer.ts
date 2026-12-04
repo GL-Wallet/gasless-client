@@ -344,6 +344,7 @@ export function useSendTransfer() {
           token: confirmValues.token,
           address: confirmValues.address,
           label: confirmValues.label || (confirmValues.username ? `@${confirmValues.username}` : undefined),
+          fee: confirmValues.fee,
         })
       }
       if (outcome.status === 'success') {

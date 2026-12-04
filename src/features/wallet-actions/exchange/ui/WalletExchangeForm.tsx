@@ -6,6 +6,7 @@ import { getErrorInfo } from '@/shared/lib/api-error'
 import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { formatAmount } from '@/shared/ui/amount'
+import { AmountChips } from '@/shared/ui/amount-chips'
 import { ErrorState } from '@/shared/ui/error-state'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { Keypad } from '@/shared/ui/keypad'
@@ -259,6 +260,18 @@ export function WalletExchangeForm() {
       )}
 
       <div className="px-2 pb-2">
+        <AmountChips
+          limit={balance}
+          locale={lng}
+          label={t('send.quickAmounts', 'Quick amounts')}
+          maxLabel={t('exchange.max', 'Max')}
+          onPick={(v) => {
+            setPayRoll(v)
+            setReviewTried(false)
+            setAmountText(String(v))
+          }}
+          onMax={setMax}
+        />
         <Button
           data-testid="exchange-review"
           mode={canReview ? 'filled' : 'gray'}

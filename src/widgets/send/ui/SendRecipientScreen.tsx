@@ -1,19 +1,21 @@
 import type { SendTransfer } from '@/features/wallet-actions/transfer'
 import type { ReactNode } from 'react'
 import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
-import { formatAmountInput, parseScanPayload, shortAddress, useRecipients } from '@/features/wallet-actions/transfer'
+import { formatAmountInput, parseScanPayload, pasteCandidate, shortAddress, useRecipients } from '@/features/wallet-actions/transfer'
 import { WalletAvatar } from '@/features/wallet-switcher'
 import { FLAGS, isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
-import { hapticImpact, hapticNotify, scanQrCode } from '@/shared/lib/telegram'
+import { hapticImpact, hapticNotify, readClipboardQuietly, scanQrCode } from '@/shared/lib/telegram'
 import { AddressField } from '@/shared/ui/form'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
+import { PasteChip } from '@/shared/ui/paste-chip'
 import { InlineStatus } from '@/shared/ui/status'
 import { formatUsd } from '@/widgets/wallet-home'
 import { Button, Cell, Section, Subheadline, Tappable, Title } from '@telegram-apps/telegram-ui'
 import { AtSign, ChevronRight, Pencil, Ticket } from 'lucide-react'
-import { useState } from 'react'
+import { AnimatePresence } from 'motion/react'
+import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { FeeOptions } from './FeeOptions'
@@ -62,6 +64,22 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
   const [scanAmount, setScanAmount] = useState<{ amount: string, token?: 'USDT' | 'TRX' }>()
 
   const input = s.draft.input
+
+  // Smart paste: one quiet clipboard read when the step opens. A checksum-valid
+  // address that is not ours becomes a "Paste T…" chip; anything else, or a
+  // refused read, shows nothing (never a permission prompt).
+  const [clip, setClip] = useState<string | null>(null)
+  useEffect(() => {
+    let alive = true
+    void readClipboardQuietly().then((text) => {
+      if (alive)
+        setClip(pasteCandidate(text, wallet.address))
+    })
+    return () => {
+      alive = false
+    }
+  }, [wallet.address])
+  const showClip = !!clip && clip !== input
   const pick = (address: string, extra: { label?: string, username?: string } = {}) => {
     s.setRecipient(address, { label: extra.label ?? labelOf(address), username: extra.username })
     setTouched(true)
@@ -154,6 +172,20 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
           <Pencil className="size-3.5 text-ds-link" strokeWidth={2.4} aria-hidden />
         </Tappable>
       </header>
+
+      <AnimatePresence initial={false}>
+        {showClip && (
+          <PasteChip
+            key="paste"
+            label={t('send.pasteChip', { defaultValue: 'Paste {{address}}', address: shortAddress(clip) })}
+            onPaste={() => {
+              hapticImpact('medium')
+              pick(clip)
+              setClip(null)
+            }}
+          />
+        )}
+      </AnimatePresence>
 
       {/* ONE filled field (Paste inside, a glass Scan circle next to it) and one reserved status line. */}
       <AddressField
