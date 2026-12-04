@@ -1,12 +1,12 @@
 import type { PropsWithClassname } from '@/shared/types/react'
 
-export function LogoDark({ className }: PropsWithClassname) {
+export function LogoDark({ className, viewBox = '0 0 375 375' }: PropsWithClassname<{ viewBox?: string }>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       xmlnsXlink="http://www.w3.org/1999/xlink"
       zoomAndPan="magnify"
-      viewBox="0 0 375 375"
+      viewBox={viewBox}
       preserveAspectRatio="xMidYMid meet"
       version="1.0"
       className={className}

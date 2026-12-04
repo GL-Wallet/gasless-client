@@ -265,8 +265,39 @@ html:has(.ds-floating-sheet[data-state="open"]) [data-ambient] { filter: hue-rot
   100% { transform: translate3d(3%, 1.5%, 0) scale(1.02); }
 }
 /* Title: 42 regular, tight leading. Subtitle: 17, white 75%. Terms: 13, white 70%. */
-.gl-welcome-title { font-size: 40px !important; line-height: 44px !important; letter-spacing: -0.025em !important; font-weight: 400 !important; letter-spacing: -0.02em; color: #fff; }
-.gl-welcome-sub { font-size: 17px !important; line-height: 22px !important; color: rgb(255 255 255 / 0.75) !important; }
+.gl-welcome-title { font-size: 34px !important; line-height: 40px !important; letter-spacing: -0.02em !important; font-weight: 600 !important; color: var(--ds-text); }
+.gl-welcome-sub { font-size: 17px !important; line-height: 22px !important; color: var(--ds-text-secondary) !important; }
+
+/* Welcome variants (owner trial, ?welcome=1|2|3). The splash's gold stars
+   (index.html .glb-x, same twinkle), centred on their positioned parent. */
+.gl-stars { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.gl-star { position: absolute; left: 0; top: 0; aspect-ratio: 1; height: auto; overflow: visible; transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)); animation: gl-star-tw 1.6s cubic-bezier(.45,0,.55,1) infinite alternate both; }
+.gl-star path { stroke-width: 1.6; stroke-linejoin: round; }
+.gl-star ellipse { fill: #fff; opacity: .75; }
+@keyframes gl-star-tw {
+  from { opacity: .4; transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)) scale(.72); }
+  to { opacity: 1; transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50% - 3px)) scale(1); }
+}
+/* Variant 1: preview cards drift +-3 pt, slowly, each out of phase. */
+.gl-welcome-drift { animation: gl-welcome-drift 6s ease-in-out infinite alternate; }
+@keyframes gl-welcome-drift { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+.gl-welcome-in {
+  display: flex; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 9999px;
+  background: color-mix(in srgb, var(--ds-success-fill) 18%, transparent); color: var(--ds-success-fill);
+  font-size: 20px; font-weight: 600; line-height: 1;
+}
+/* Variant 2: a soft accent glow behind the sticker, breathing. */
+.gl-welcome-glow {
+  position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 9999px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ds-accent) 34%, transparent), color-mix(in srgb, var(--ds-accent) 10%, transparent) 55%, transparent);
+  animation: gl-welcome-glow 4s ease-in-out infinite alternate;
+}
+@keyframes gl-welcome-glow { from { transform: scale(.92); opacity: .8; } to { transform: scale(1.04); opacity: 1; } }
+/* Variant 3: fee bars. */
+.gl-fee-track { background: color-mix(in srgb, var(--ds-text) 7%, transparent); }
+.gl-fee-bar { background: color-mix(in srgb, var(--ds-text) 28%, transparent); }
+.gl-fee-bar--accent { background: var(--ds-accent); }
+
 /* Hero actions: full width (inset 24), 56 pt pills, 12 apart. */
 .gl-hero-actions { padding-inline: 8px; }
 .gl-hero-actions .gl-pill { height: 56px !important; min-height: 56px; border-radius: var(--r-pill) !important; }
