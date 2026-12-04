@@ -293,10 +293,10 @@
         }
       },
       "rules": {
-        "title": "Formatting Rules",
         "1": "Amounts must be positive numbers",
         "2": "Separate address and amount with a single space",
-        "3": "TRON addresses must start with"
+        "3": "TRON addresses must start with",
+        "title": "Formatting Rules"
       }
     },
     "steps": {
@@ -1844,5 +1844,16 @@
     },
     "terms": "Referral program terms",
     "title": "Get {{percent}}% of your friends' fees"
+  },
+  "network": {
+    "offline": "No internet connection",
+    "unreachable": "Can’t reach Gasless. Retrying…"
+  },
+  "startup": {
+    "crash": {
+      "title": "Something went wrong",
+      "text": "The app hit an error. Your funds are safe. Reload to continue.",
+      "reload": "Reload"
+    }
   }
 }

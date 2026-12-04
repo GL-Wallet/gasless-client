@@ -1,3 +1,4 @@
+import { watchAxios } from '@/shared/lib/net/connectivity'
 import { installTimeouts } from '@/shared/lib/net/timeouts'
 
 import { getInitDataRaw } from '@/shared/lib/telegram/launch'
@@ -18,3 +19,5 @@ export const axiosInstance = axios.create({
 
 // Reads time out after 20 s; money POSTs get >= 130 s (outcome unknown on expiry).
 installTimeouts(axiosInstance)
+// Feeds the offline banner.
+watchAxios(axiosInstance)

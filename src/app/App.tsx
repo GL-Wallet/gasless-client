@@ -2,14 +2,16 @@ import { MainLayout } from '@/pages/(layouts)/MainLayout'
 
 import { PageLoader } from '@/shared/ui/page-loader'
 import { Toaster } from '@/shared/ui/toaster'
+import { OfflineBanner } from '@/widgets/offline-banner'
 import * as Sentry from '@sentry/react'
 import { lazy, Suspense, useEffect } from 'react'
 import { initTelegramAnalytics } from './_boot/tg-insights'
 import { Configs } from './_configs'
-
 import { Loaders } from './_loaders'
+
 import { Providers } from './_providers'
 import { Routes } from './_routes'
+import { CrashFallback } from './CrashFallback'
 import './_styles/globals.css'
 
 // Dev only: the visual-direction showcase (spec 011). It runs without the backend, so it
@@ -39,7 +41,7 @@ export function App() {
 
   return (
     <MainLayout>
-      <Sentry.ErrorBoundary fallback={<p>An error has occurred</p>}>
+      <Sentry.ErrorBoundary fallback={({ eventId }) => <CrashFallback eventId={eventId} />}>
         <Providers>
           <Configs>
             <Loaders>
@@ -48,6 +50,7 @@ export function App() {
           </Configs>
         </Providers>
       </Sentry.ErrorBoundary>
+      <OfflineBanner />
       <Toaster />
     </MainLayout>
   )

@@ -8,6 +8,7 @@ import { referrerIdFromStartParam } from '@/features/social/model/start-param'
 import { SplashPage } from '@/pages/(app)/(splash)/SplashPage'
 import { track } from '@/shared/lib/analytics'
 import { getErrorInfo } from '@/shared/lib/api-error'
+import { TimeoutError, withTimeout } from '@/shared/lib/net/with-timeout'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { getStartParam, getTelegramUser } from '@/shared/lib/telegram'
 import { Button } from '@/shared/ui/button'
@@ -35,27 +36,11 @@ type Status =
   | { kind: 'ready' }
   | { kind: 'error', reason: 'timeout' | 'failed' | 'noInitData', error?: AppErrorInfo }
 
-class StartupTimeoutError extends Error {
+class StartupTimeoutError extends TimeoutError {
   constructor() {
     super('Startup timed out')
     this.name = 'StartupTimeoutError'
   }
-}
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new StartupTimeoutError()), ms)
-    promise.then(
-      (value) => {
-        clearTimeout(timer)
-        resolve(value)
-      },
-      (error) => {
-        clearTimeout(timer)
-        reject(error)
-      },
-    )
-  })
 }
 
 export function Loaders(props: PropsWithChildren) {
@@ -109,6 +94,7 @@ export function Loaders(props: PropsWithChildren) {
         handleNewRelease(),
       ]),
       STARTUP_TIMEOUT_MS,
+      () => new StartupTimeoutError(),
     )
       .then(() => {
         if (!cancelled)
