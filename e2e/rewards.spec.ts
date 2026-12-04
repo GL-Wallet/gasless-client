@@ -37,7 +37,7 @@ test('active referrer: rewards first, claim rolls to 0, how it works in a sheet'
   await expect(page.locator('[data-rewards-layout=active]')).toBeVisible()
   await expect(page.getByTestId('rewards-claim-amount')).toHaveAttribute('data-value', '8.3')
   await expect(page.getByTestId('rewards-tile-invited')).toHaveAttribute('data-value', '130')
-  // The explanation is folded away; the hero is gone.
+  // The claim hero replaces the invite hero; the explanation is folded away.
   await expect(page.getByText('How it works')).toHaveCount(0)
   await expect(page.getByRole('heading', { name: /friends' fees/ })).toHaveCount(0)
   // At most 5 friends inline, the rest behind See all.
@@ -51,9 +51,21 @@ test('active referrer: rewards first, claim rolls to 0, how it works in a sheet'
   await expect(page.getByTestId('rewards-how-sheet')).toHaveCount(0)
 
   await page.getByTestId('rewards-claim').click()
-  await expect(page.getByText('8.3 TRX sent to this wallet')).toBeVisible()
-  await expect(page.getByTestId('rewards-claim-amount')).toHaveAttribute('data-value', '0', { timeout: 5000 })
-  await expect(page.getByTestId('rewards-claim')).toContainText('From 5 TRX')
+  await expect(page.getByText('8.3 TRX sent to this wallet').first()).toBeVisible()
+  // Nothing left to claim: back to the invite hero, with the progress to the server minimum.
+  await expect(page.getByTestId('rewards-claim-card')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: /friends' fees/ })).toBeVisible()
+  await expect(page.getByTestId('rewards-progress')).toContainText('0 of 5 TRX')
+})
+
+test('below the minimum: the invite hero and the progress line, no claim hero', async ({ page }) => {
+  await openScenario(page, 'funded', 'light', { reward: '3.2' })
+  await enterPin(page)
+  await page.locator('[data-tabbar] [role=listitem]').filter({ hasText: 'Rewards' }).click()
+  await expect(page.locator('[data-rewards-layout=active]')).toBeVisible()
+  await expect(page.getByTestId('rewards-claim-card')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: /friends' fees/ })).toBeVisible()
+  await expect(page.getByTestId('rewards-progress')).toHaveText('3.2 of 5 TRX to your first claim')
 })
 
 test('All friends: search, filter, and scrolling loads more rows', async ({ page }) => {
@@ -74,6 +86,6 @@ test('All friends: search, filter, and scrolling loads more rows', async ({ page
   await page.getByTestId('friends-search').fill('zzz')
   await expect(page.getByText('No friends found')).toBeVisible()
   await page.getByTestId('friends-reset').click()
-  await page.getByRole('button', { name: 'Inactive' }).click()
+  await page.getByRole('tab', { name: 'Inactive' }).click()
   await expect(page.getByTestId('friend-nudge').first()).toBeVisible()
 })

@@ -58,9 +58,11 @@ export interface DevOptions {
   relay?: string
   /** Mock: every on-chain status lookup answers this (`failed`, or `pending` forever). */
   txstatus?: 'failed' | 'pending'
+  /** `?reward=3.2`: the referral reward to claim (TRX); below the 5 TRX minimum shows the invite hero. */
+  reward?: number
 }
 
-type OptionKey = 'scenario' | 'theme' | 'platform' | 'lang' | 'vp' | 'panel' | 'latency' | 'fail' | 'relay' | 'txstatus'
+type OptionKey = 'scenario' | 'theme' | 'platform' | 'lang' | 'vp' | 'panel' | 'latency' | 'fail' | 'relay' | 'txstatus' | 'reward'
 const OPTION_PREFIX = 'gasless-dev:'
 export const DEFAULT_SCENARIO = 'funded'
 /** Must match SCENARIOS in src/dev/mock/scenarios.ts (a typo must not get its own storage). */
@@ -95,6 +97,7 @@ export function readDevOptions(): DevOptions {
     fail: option('fail'),
     relay: option('relay', ['SUCCESS', 'FAILED', 'NOT_SENT', 'PENDING']),
     txstatus: option('txstatus', ['failed', 'pending']) as DevOptions['txstatus'],
+    reward: option('reward') !== undefined && Number.isFinite(Number(option('reward'))) ? Number(option('reward')) : undefined,
   }
 }
 

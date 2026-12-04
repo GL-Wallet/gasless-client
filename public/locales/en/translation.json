@@ -2352,7 +2352,7 @@
       "nudge": "Nudge",
       "nudgeText": "@{{name}}, send your first USDT with Gasless: the network fee is lower than in most wallets.",
       "sort": {
-        "top": "Top earners",
+        "top": "Top",
         "recent": "Recent",
         "active": "Active",
         "inactive": "Inactive"
@@ -2404,7 +2404,7 @@
     "claimAvailable": "Available to claim",
     "claimLeft": "{{left}} more to claim",
     "claimNothing": "Nothing to claim yet",
-    "claimFrom": "From {{min}} TRX",
+    "claimFrom": "Claim from {{min}} TRX",
     "claimedNote": "{{amount}} TRX sent to this wallet",
     "tiles": {
       "invited": "Friends",
@@ -2414,7 +2414,10 @@
     },
     "inviteMore": "Invite more friends",
     "shareShort": "Share",
-    "howRow": "How rewards work"
+    "howRow": "How rewards work",
+    "claimBelowMin": "Rewards add up each time your friends send USDT.",
+    "progressFirst": "{{have}} of {{min}} TRX to your first claim",
+    "progressNext": "{{have}} of {{min}} TRX to your next claim"
   },
   "errors": {
     "outcomeUnknown": "It may already be sent. Check your history before trying again.",

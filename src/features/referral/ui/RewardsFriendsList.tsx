@@ -2,16 +2,15 @@ import type { UserData } from '@/entities/user'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { navigateForward } from '@/shared/lib/motion'
-import { hapticImpact, shareURL } from '@/shared/lib/telegram'
+import { hapticImpact, hapticSelection, shareURL } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
-import { FilterChips } from '@/shared/ui/filter-chips'
 import { SearchField } from '@/shared/ui/form'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { InsetSection } from '@/shared/ui/walt'
 import { formatToken } from '@/widgets/wallet-home'
 import NumberFlow from '@number-flow/react'
-import { Avatar, Button, Cell, Placeholder, Skeleton, Subheadline, Tappable, Text } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, Cell, Placeholder, SegmentedControl, Skeleton, Subheadline, Tappable, Text } from '@telegram-apps/telegram-ui'
 import { m } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -224,7 +223,7 @@ export function AllFriends({ friends, error, onRetry, userId }: { friends: UserD
   }
 
   const chips: { value: Sort, label: string }[] = [
-    { value: 'top', label: t('rewards.friends.sort.top', 'Top earners') },
+    { value: 'top', label: t('rewards.friends.sort.top', 'Top') },
     { value: 'recent', label: t('rewards.friends.sort.recent', 'Recent') },
     { value: 'active', label: t('rewards.friends.sort.active', 'Active') },
     { value: 'inactive', label: t('rewards.friends.sort.inactive', 'Inactive') },
@@ -247,7 +246,23 @@ export function AllFriends({ friends, error, onRetry, userId }: { friends: UserD
           placeholder={t('rewards.friends.search', 'Search by @username')}
           aria-label={t('rewards.friends.search', 'Search by @username')}
         />
-        <FilterChips items={chips} value={sort} onChange={setSort} label={t('rewards.friends.sortLabel', 'Sort friends')} />
+        {/* The shared segmented control (same as the Activity filter). */}
+        <SegmentedControl aria-label={t('rewards.friends.sortLabel', 'Sort friends')} className="walt-segmented !flex-none">
+          {chips.map(c => (
+            <SegmentedControl.Item
+              key={c.value}
+              selected={sort === c.value}
+              aria-pressed={sort === c.value}
+              onClick={() => {
+                if (c.value !== sort)
+                  hapticSelection()
+                setSort(c.value)
+              }}
+            >
+              {c.label}
+            </SegmentedControl.Item>
+          ))}
+        </SegmentedControl>
       </div>
 
       {list && list.length === 0

@@ -2371,10 +2371,10 @@
       "nudge": "Напомнить",
       "nudgeText": "@{{name}}, отправь первые USDT через Gasless: комиссия сети ниже, чем в большинстве кошельков.",
       "sort": {
-        "top": "Больше всего",
+        "top": "Топ",
         "recent": "Новые",
         "active": "Активные",
-        "inactive": "Неактивные"
+        "inactive": "Спят"
       },
       "summary": "Итоги",
       "countJoined": "Пришли",
@@ -2423,7 +2423,7 @@
     "claimAvailable": "Можно забрать",
     "claimLeft": "Ещё {{left}} до вывода",
     "claimNothing": "Пока нечего забирать",
-    "claimFrom": "От {{min}} TRX",
+    "claimFrom": "Забрать от {{min}} TRX",
     "claimedNote": "{{amount}} TRX отправлено на этот кошелёк",
     "tiles": {
       "invited": "Друзья",
@@ -2433,7 +2433,10 @@
     },
     "inviteMore": "Пригласите ещё друзей",
     "shareShort": "Поделиться",
-    "howRow": "Как работают награды"
+    "howRow": "Как работают награды",
+    "claimBelowMin": "Награды копятся, когда друзья отправляют USDT.",
+    "progressFirst": "{{have}} из {{min}} TRX до первого вывода",
+    "progressNext": "{{have}} из {{min}} TRX до следующего вывода"
   },
   "errors": {
     "outcomeUnknown": "Возможно, уже отправлено. Проверьте историю, прежде чем пробовать снова.",

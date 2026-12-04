@@ -162,8 +162,9 @@ export function createHandlers(scenario: Scenario) {
     http.get('*/api/energy/requirements/:address', ({ params }) => HttpResponse.json(known.has(String(params.address)) ? ENERGY_TO_HOLDER : ENERGY_TO_EMPTY)),
     http.get('*/api/energy/count/:address', () => HttpResponse.json(0)),
 
-    // Rewards: `referrals` scenarios have 3 friends and 8.3 TRX to claim; a claim pays it out once.
-    http.get('*/api/referral/rewards/:id', () => HttpResponse.json(scenario.referrals && !rewardClaimed ? 8.3 : 0)),
+    // Rewards: `referrals` scenarios have 130 friends and 8.3 TRX to claim (`?reward=3.2`: below the
+    // 5 TRX minimum); a claim pays it out once.
+    http.get('*/api/referral/rewards/:id', () => HttpResponse.json(scenario.referrals && !rewardClaimed ? (devOptions.reward ?? 8.3) : 0)),
     http.get('*/api/referral/limit', () => HttpResponse.json(5)),
     http.get('*/api/referral/referrals/count/:id', () => HttpResponse.json(scenario.referrals ? referrals().length : 0)),
     http.get('*/api/referral/referrals/:id', async ({ request }) => {
