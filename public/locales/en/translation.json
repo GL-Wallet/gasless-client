@@ -462,14 +462,16 @@
       "reject": "Reject",
       "continue": "Continue",
       "confirm": "Exchange {{amount}} {{token}}",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "review": "Review order"
     },
     "error": {
       "notEnoughBalance": "Not enough balance.",
       "insufficientBalance": "Insufficient {{token}} balance.",
       "youMustEnterAtLeast": "You must enter at least {{value}} token to send.",
       "amountMustBePositive": "Amount must be a positive number.",
-      "minimum": "The minimum is {{value}} {{token}}."
+      "minimum": "The minimum is {{value}} {{token}}.",
+      "insufficientFunds": "Insufficient funds."
     },
     "state": {
       "rate": "Rate",
@@ -499,9 +501,18 @@
       "toWallet": "To this wallet",
       "note": "The final TRX amount can differ slightly if the rate moves before the exchange settles.",
       "network": "Network",
-      "total": "You pay"
+      "total": "You pay",
+      "forAmount": "for {{amount}} {{token}}"
     },
-    "minHint": "Minimum {{amount}} {{token}}"
+    "minHint": "Minimum {{amount}} {{token}}",
+    "youReceive": "You receive",
+    "afterFee": "After the {{fee}} {{token}} service fee",
+    "rateSheet": {
+      "title": "How the rate is calculated",
+      "body": "The service fee comes off the amount you pay, and the rest is converted at the current rate. The network fee is included. The rate can move slightly before the exchange settles.",
+      "minimum": "Minimum",
+      "ok": "Got it"
+    }
   },
   "receive": {
     "title": "Wallet Address",
@@ -843,7 +854,7 @@
   "notifications": {
     "prompt": {
       "title": "Get a message when USDT arrives",
-      "description": "Turn this on to get a bot message each time USDT arrives at your wallet and when a transfer finishes. You'll enter your passcode to confirm.",
+      "description": "A bot message when USDT arrives or a transfer finishes. Confirm with your passcode.",
       "enable": "Turn on",
       "later": "Not now",
       "enabled": "Notifications are on. The bot will message you.",

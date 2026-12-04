@@ -189,7 +189,8 @@ interface BottomButtonState {
   position?: 'left' | 'right' | 'top' | 'bottom'
 }
 
-const ROW_HEIGHT = 64
+// Like Telegram iOS: a 50 pt button, 16 pt from the sides and the bottom edge.
+const ROW_HEIGHT = 74
 let BAR_HEIGHT = ROW_HEIGHT
 const bar = { main: {} as BottomButtonState, secondary: {} as BottomButtonState }
 
@@ -207,7 +208,7 @@ function renderBottomBar() {
       height: `${BAR_HEIGHT}px`,
       display: 'flex',
       gap: '8px',
-      padding: '8px 16px',
+      padding: '8px 16px 16px',
       boxSizing: 'border-box',
       background: 'var(--tg-bottom-bar-color, #111)',
       zIndex: '2147483647',
@@ -218,7 +219,9 @@ function renderBottomBar() {
     // "outside clicks" that close an open drawer or dialog.
     for (const type of ['pointerdown', 'mousedown', 'touchstart', 'focusin'])
       el.addEventListener(type, e => e.stopPropagation())
-    document.body.appendChild(el)
+    // On <html>, not <body>: a transform on body (sheet scale-back) would make body the
+    // containing block, and the bar would ride below the screen when the page is taller.
+    document.documentElement.appendChild(el)
   }
   el.replaceChildren()
 
@@ -236,13 +239,40 @@ function renderBottomBar() {
       continue
     const button = document.createElement('button')
     button.type = 'button'
-    button.textContent = state.is_progress_visible ? '…' : (state.text ?? '')
+    button.textContent = state.text ?? ''
+    // The loader sits at the right end and the label stays centred.
+    if (state.is_progress_visible) {
+      const spinner = document.createElement('span')
+      spinner.setAttribute('aria-hidden', 'true')
+      spinner.setAttribute('data-tma-mock-loader', '')
+      Object.assign(spinner.style, {
+        position: 'absolute',
+        right: '16px',
+        top: '15px',
+        width: '20px',
+        height: '20px',
+        borderRadius: '50%',
+        border: '2px solid currentColor',
+        borderRightColor: 'transparent',
+        boxSizing: 'border-box',
+        animation: 'tma-mock-spin 0.8s linear infinite',
+      })
+      button.appendChild(spinner)
+      if (!document.getElementById('tma-mock-spin')) {
+        const style = document.createElement('style')
+        style.id = 'tma-mock-spin'
+        style.textContent = '@keyframes tma-mock-spin { to { transform: rotate(360deg) } }'
+        document.head.appendChild(style)
+      }
+    }
     button.setAttribute('data-tma-mock-button', event === 'main_button_pressed' ? 'main' : 'secondary')
     // Tests and screen readers can tell an inactive native button from an active one.
     button.setAttribute('data-active', String(state.is_active !== false && !state.is_progress_visible))
     button.setAttribute('aria-disabled', String(state.is_active === false))
     Object.assign(button.style, {
       flex: '1',
+      position: 'relative',
+      height: '50px',
       border: '0',
       borderRadius: '12px',
       font: '600 17px/1 system-ui, sans-serif',

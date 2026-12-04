@@ -146,6 +146,7 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 .walt-amount--m { font-size: 34px; line-height: 41px; }
 .walt-amount--l { font-size: 44px; line-height: 52px; }
 .walt-amount--s { font-size: 28px; line-height: 34px; }
+.walt-amount--40 { font-size: 40px; line-height: 48px; }
 .walt-amount__unit { color: var(--tgui--hint_color); }
 /* Walt Home balance (ref-04, home-target-owner): 48 bold, the cents smaller. */
 .walt-amount--hero { font-size: 48px; line-height: 56px; }
@@ -202,6 +203,18 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
   100% { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; }
 }
 @media (prefers-reduced-motion: reduce) { .walt-spoiler::before { animation: none; } }
+
+/* Compact key / value rows (KeyValueCell): 40 pt, hint label 15, value 17 tabular. */
+.tgui-b8dfba0b5c3d054c.walt-cell--compact { min-height: 40px; --tgui--cell--middle--padding: 8px 0; }
+.walt-kv__label { color: var(--tgui--hint_color); }
+.walt-kv__value { color: var(--tgui--text_color); font-variant-numeric: tabular-nums; }
+
+/* Sheet title in the content (Walt ref-19): 22 bold, centred, two lines at most. */
+.walt-sheet-title {
+  font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; text-align: center;
+  color: var(--tgui--text_color); margin: 0;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
 
 /* Generated-gradient initials avatar (contacts, people): white semibold initials. */
 .walt-initials { color: #fff; font-weight: 600; font-size: 17px; line-height: 22px; }
@@ -400,3 +413,41 @@ html:not(.dark) .walt-empty-ghosts { opacity: 0.3; }
 .walt-segmented { height: 32px !important; padding: 2px; border-radius: 9px; }
 .walt-segmented button { min-height: 28px !important; border-radius: 7px !important; padding: 0 12px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important; }
 .walt-segmented button * { font-size: inherit !important; font-weight: inherit !important; }
+
+/* Exchange (pattern 9, ref-23..25): two flat halves on the page background, a hairline
+   between them with the round swap button on its right end. Label row 17, amount 56 bold
+   (shrinks for long values), the unit 44 bold in hint colour, the sub line 15. */
+.walt-swap { padding: 20px var(--walt-inset) 32px; }
+.walt-swap__label { font-size: 17px; line-height: 22px; color: var(--tgui--text_color); }
+.walt-swap__aside { font-size: 17px; line-height: 22px; color: var(--tgui--hint_color); font-variant-numeric: tabular-nums; }
+.walt-swap__amount {
+  font-size: 56px; line-height: 64px; font-weight: 700; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums; color: var(--tgui--text_color);
+  background: transparent; border: 0; outline: none; padding: 0; margin: 0;
+  min-width: 0; width: 100%; caret-color: var(--tgui--button_color);
+}
+.walt-swap__amount::placeholder { color: var(--tgui--text_color); opacity: 1; }
+.walt-swap__amount--m { font-size: 44px; }
+.walt-swap__amount--s { font-size: 34px; }
+.walt-swap__amount--muted { color: var(--tgui--hint_color); }
+.walt-swap--error .walt-swap__amount { color: var(--tgui--destructive_text_color); }
+.walt-swap__unit { font-size: 40px; line-height: 64px; font-weight: 700; letter-spacing: -0.01em; color: var(--tgui--hint_color); flex-shrink: 0; }
+.walt-swap__approx { font-size: 0.6em; font-weight: 600; color: var(--tgui--hint_color); margin-right: 0.15em; vertical-align: 0.12em; }
+.walt-swap--error .walt-swap__unit { color: var(--tgui--destructive_text_color); }
+.walt-swap__sub { margin-top: 6px; font-size: 15px; line-height: 20px; min-height: 20px; color: var(--tgui--hint_color); font-variant-numeric: tabular-nums; }
+.walt-swap--error .walt-swap__sub { color: var(--tgui--destructive_text_color); }
+.walt-swap-divider { position: relative; height: 0.5px; background: var(--tgui--outline, var(--tgui--divider)); margin: 16px 0; }
+/* Walt: bare opposing arrows on the hairline's right end, no disc; the page colour behind
+   the glyph cuts the line. 32 pt target. */
+.walt-swap-divider__button {
+  position: absolute; right: calc(var(--walt-inset) - 4px); top: -16px; width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--tgui--bg_color); color: var(--tgui--hint_color);
+}
+.walt-swap-divider__button--active { color: var(--tgui--link_color); }
+.walt-swap-divider__button > svg { width: 24px; height: 24px; }
+.walt-rate-line { font-size: 15px; line-height: 20px; color: var(--tgui--hint_color); font-variant-numeric: tabular-nums; }
+
+/* Banner (TGUI Banner, section type) as a Walt card: radius 12, section fill, 16 padding,
+   title 17 semibold, body 15 hint, the button row 12 pt below and left-aligned. */
+.walt-banner { border-radius: 12px; background: var(--tgui--section_bg_color); }
