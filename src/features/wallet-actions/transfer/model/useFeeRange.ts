@@ -5,6 +5,14 @@ import { useQuery } from '@tanstack/react-query'
 export interface FeeRange {
   minFee: number
   maxFee: number
+  /**
+   * The plain TRON network fee for one USDT transfer without Gasless (TRX, from
+   * the chain parameters): to an active recipient (holds USDT) and to a new one.
+   * Missing on an older backend.
+   */
+  networkMinFee?: number
+  networkMaxFee?: number
+  networkFeeSource?: string
 }
 
 /**

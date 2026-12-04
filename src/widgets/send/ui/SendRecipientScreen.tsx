@@ -11,7 +11,7 @@ import { AddressField } from '@/shared/ui/form'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { PasteChip } from '@/shared/ui/paste-chip'
 import { InlineStatus } from '@/shared/ui/status'
-import { formatUsd } from '@/widgets/wallet-home'
+import { formatUsd, QuickSend } from '@/widgets/wallet-home'
 import { Button, Cell, Section, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { AtSign, ChevronRight, Pencil, Ticket } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
@@ -267,37 +267,12 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
         />
       )}
 
+      {/* Recent: a row of avatars (Quick send, moved here from Home); a tap fills the recipient. */}
       {showPickers && recent.length > 0 && (
         <Section header={header(t('send.recent', 'Recent'))}>
-          {recent.slice(0, 5).map((r) => {
-            const name = r.label || (r.username ? `@${r.username}` : undefined)
-            const when = relativeTime(r.lastUsedAt, lng, 'short')
-            return (
-              <Cell
-                key={r.address}
-                Component="button"
-                type="button"
-                // 58 pt rows (Walt lists): 8 pt + 22/20 pt lines + 8 pt.
-                className={rowClass}
-                before={<ContactAvatar address={r.address} label={name} />}
-                subtitle={(
-                  <span className="tabular text-ds-text-secondary">
-                    {r.lastAmount
-                      ? t('send.sentAgo', { defaultValue: 'Sent {{amount}} {{token}} · {{when}}', amount: formatAmountInput(String(r.lastAmount), lng), token: 'USDT', when })
-                      : name
-                        ? t('send.identity.to', { defaultValue: 'to {{address}}', address: shortAddress(r.address) })
-                        : t('send.lastSent', { defaultValue: 'Last sent {{when}}', when: relativeTime(r.lastUsedAt, lng) })}
-                  </span>
-                )}
-                onClick={() => {
-                  hapticImpact('light')
-                  pick(r.address, { label: r.label, username: r.username })
-                }}
-              >
-                <span className="tabular">{name ?? shortAddress(r.address, 6, 6)}</span>
-              </Cell>
-            )
-          })}
+          <div className="px-4 py-3">
+            <QuickSend recipients={recent.slice(0, 8)} onPick={r => pick(r.address, { label: r.label, username: r.username })} />
+          </div>
         </Section>
       )}
 

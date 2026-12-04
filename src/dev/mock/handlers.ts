@@ -156,7 +156,7 @@ export function createHandlers(scenario: Scenario) {
       return HttpResponse.json({ txid: randomTxid(), usdtTxid: body?.txID ?? randomTxid(), operationId: crypto.randomUUID() }, { status: 201 })
     }),
 
-    http.get('*/api/fees/range', () => HttpResponse.json({ asset: 'TRX', network: 'TRON', unit: 'TRX', minFee: FEE.min, maxFee: FEE.max, networkMinFee: 6.5, networkMaxFee: 13.4 })),
+    http.get('*/api/fees/range', () => HttpResponse.json({ asset: 'TRX', network: 'TRON', unit: 'TRX', minFee: FEE.min, maxFee: FEE.max, networkMinFee: 6.8, networkMaxFee: 13.3, networkFeeSource: 'chain' })),
     http.get('*/api/fees/deposit-address', () => HttpResponse.json({ asset: 'TRX', network: 'TRON', address: deposit })),
     http.get('*/api/config/address', () => HttpResponse.json(bank)),
     http.get('*/api/energy/requirements/:address', ({ params }) => HttpResponse.json(known.has(String(params.address)) ? ENERGY_TO_HOLDER : ENERGY_TO_EMPTY)),

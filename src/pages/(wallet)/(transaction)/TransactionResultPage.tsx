@@ -9,7 +9,7 @@ import { findSentTransfer } from '@/features/social/model/sent-transfers'
 import { useSocialSheetStore } from '@/features/social/model/sheet'
 import { ReceiptSheet } from '@/features/social/ui/ShareReceiptButton'
 import { getLastOutcome, isWalletErrorCode, useRelayResolution, WalletErrorState } from '@/features/wallet-actions'
-import { feeSavingUsd, getSendSummary, shortAddress, TYPICAL_USDT_TRANSFER_FEE_TRX } from '@/features/wallet-actions/transfer'
+import { feeSavingUsd, getSendSummary, shortAddress, useFeeRange, usualUsdtFeeTrx } from '@/features/wallet-actions/transfer'
 import { walletKindLabel } from '@/features/wallet-connect'
 import { api } from '@/kernel/api'
 import { FLAGS } from '@/shared/config/flags'
@@ -172,16 +172,20 @@ function TopUpOptions({ token }: { token: string }) {
 
 /**
  * "You saved" (delight pack): under a CONFIRMED USDT send whose fee is known,
- * "Fee 3.2 TRX · typical wallet ≈ 13 TRX" and "You saved ≈ $2.70", the dollars
+ * "Fee 3.2 TRX · usual fee ≈ 6.8 TRX" (the network fee from /fees/range for the
+ * same kind of recipient, send-summary.ts) and "You saved ≈ $0.97", the dollars
  * rolling up (NumberFlow) right after the success pop. Hidden when the fee or
- * the TRX price is unknown, or when there is nothing saved.
+ * the TRX price is unknown, when the backend gives no network fee, or when
+ * there is nothing saved.
  */
 function YouSaved({ token }: { token: string }) {
   const { t, i18n } = useTranslation()
   const summary = getSendSummary(token)
   const { data: info } = useQuery({ queryKey: ['exchange-info'], queryFn: api.exchangeInfo, staleTime: 60_000, retry: 1 })
   const fee = summary?.token === 'USDT' ? summary.fee : undefined
-  const saved = feeSavingUsd(fee, info?.rate ? 1 / info.rate : undefined)
+  const { data: range } = useFeeRange()
+  const usual = usualUsdtFeeTrx(range, summary?.newRecipient === true)
+  const saved = feeSavingUsd(fee, info?.rate ? 1 / info.rate : undefined, usual)
   const [shown, setShown] = useState(0)
   useEffect(() => {
     if (saved === undefined)
@@ -190,13 +194,13 @@ function YouSaved({ token }: { token: string }) {
     const id = window.setTimeout(() => setShown(saved), 650)
     return () => window.clearTimeout(id)
   }, [saved])
-  if (saved === undefined || fee === undefined)
+  if (saved === undefined || fee === undefined || usual === undefined)
     return null
   const num = (v: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(v)
   return (
     <div data-testid="you-saved" data-saved={saved} className="flex flex-col items-center gap-0.5 text-center">
       <Caption level="1" className="tabular text-ds-text-secondary">
-        {t('send.saved.fees', { defaultValue: 'Fee {{fee}} TRX · typical wallet ≈ {{typical}} TRX', fee: num(fee), typical: num(TYPICAL_USDT_TRANSFER_FEE_TRX) })}
+        {t('send.saved.fees', { defaultValue: 'Fee {{fee}} TRX · usual fee ≈ {{typical}} TRX', fee: num(fee), typical: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(usual) })}
       </Caption>
       <Subheadline level="1" weight="2" className="tabular text-ds-success">
         {t('send.saved.label', 'You saved ≈')}

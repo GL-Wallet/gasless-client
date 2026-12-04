@@ -3,7 +3,7 @@
  * USDT" opens the method hub, "From an exchange" goes straight to the address
  * page with the withdrawal steps (no token or network picker), a deposit turns
  * the page into the celebration, and "Done" returns to the checklist with the
- * deposit step done (100 %). The mock's "Simulate incoming 50 USDT" stands in
+ * deposit step done (all steps: "Your wallet is ready"). The mock's "Simulate incoming 50 USDT" stands in
  * for the chain.
  */
 import { expect, test } from '@playwright/test'
@@ -42,7 +42,8 @@ test('checklist → receive → exchange steps → deposit → celebration → c
   await mainButton(page).click()
   await expect(page).toHaveURL(/\/setup-checklist\?step=deposit/)
   await expect(page.getByText('First USDT received')).toBeVisible()
-  await expect(page.getByText('100%')).toBeVisible()
+  // Every step done: the checklist's complete state (the trophy replaces the 100 % ring).
+  await expect(page.getByRole('heading', { name: 'Your wallet is ready' })).toBeVisible()
 })
 
 test('Home receive sheet goes straight to the address page (no token picker)', async ({ page }) => {

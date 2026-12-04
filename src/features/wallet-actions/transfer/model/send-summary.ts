@@ -11,26 +11,40 @@ export interface SendSummary {
   label?: string
   /** The fee this send paid, in TRX (from the confirmed quote). */
   fee?: number
+  /** The recipient held no USDT yet (the relay charged its new-recipient fee). */
+  newRecipient?: boolean
   at: number
 }
 
 /**
- * What a typical wallet charges for one USDT TRC-20 transfer when the sender has
- * no energy: the network burns ~13–27 TRX (65k–131k energy at 210 sun; TRON
- * energy price and USDT transfer energy, tronscan.org/#/data/resource and
- * developers.tron.network "Resource model"). We use the conservative 13 so the
- * "You saved" line never overstates the saving.
+ * The usual fee for this send: the plain TRON network fee from /fees/range
+ * (chain parameters, computed by the backend) for the SAME kind of recipient:
+ * networkMinFee to an active one, networkMaxFee to a new one. Undefined when an
+ * older backend sends none: then nothing is claimed.
  */
-export const TYPICAL_USDT_TRANSFER_FEE_TRX = 13
+export function usualUsdtFeeTrx(range: { networkMinFee?: number, networkMaxFee?: number } | undefined, newRecipient: boolean): number | undefined {
+  const usual = newRecipient ? range?.networkMaxFee : range?.networkMinFee
+  return usual !== undefined && Number.isFinite(usual) && usual > 0 ? usual : undefined
+}
 
 /**
- * "You saved ≈ $X" for a confirmed USDT send: the typical fee minus ours, in USD.
- * Undefined when the fee or the TRX price is unknown, or there is no saving.
+ * The relay charges its minFee for an active recipient and more (up to maxFee)
+ * for a new one: a fee above minFee means a new recipient. Unknown range: active,
+ * the smaller comparison, so the saving is never overstated.
  */
-export function feeSavingUsd(fee: number | undefined, usdPerTrx: number | undefined): number | undefined {
-  if (fee === undefined || !Number.isFinite(fee) || fee < 0 || !usdPerTrx || usdPerTrx <= 0)
+export function isNewUsdtRecipient(relayFee: number | undefined, minFee: number | undefined): boolean {
+  return relayFee !== undefined && minFee !== undefined && relayFee > minFee
+}
+
+/**
+ * "You saved ≈ $X" for a confirmed USDT send: the usual fee minus ours, in USD.
+ * Undefined when the fee, the usual fee or the TRX price is unknown, or when the
+ * usual fee is not above ours (an old backend echoing its own fee).
+ */
+export function feeSavingUsd(fee: number | undefined, usdPerTrx: number | undefined, usual: number | undefined): number | undefined {
+  if (fee === undefined || !Number.isFinite(fee) || fee < 0 || !usdPerTrx || usdPerTrx <= 0 || usual === undefined || usual <= fee)
     return undefined
-  const saved = (TYPICAL_USDT_TRANSFER_FEE_TRX - fee) * usdPerTrx
+  const saved = (usual - fee) * usdPerTrx
   return saved >= 0.01 ? Math.round(saved * 100) / 100 : undefined
 }
 

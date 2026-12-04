@@ -30,7 +30,7 @@ import { checkAmount, formatAmountInput, maxUnits, numberToUnits, toSignerAmount
 import { isQuoteFresh, quoteRefreshInterval, relayFeeRose } from './quote'
 import { looksLikeTronAddress, parseUsername, shortAddress } from './recipient'
 import { useSendDraft } from './send-draft'
-import { rememberSendSummary } from './send-summary'
+import { isNewUsdtRecipient, rememberSendSummary } from './send-summary'
 import { useFeeRange } from './useFeeRange'
 import { useTrxTransfer } from './useTrxTransfer'
 import { useTrc20Transfer } from './useUsdtTransfer'
@@ -114,6 +114,8 @@ export interface ConfirmValues {
   fee?: number
   /** USDT relay: the relay fee (TRX) the user confirmed, to spot a quote that rose. */
   relayFee?: number
+  /** USDT: the relay charged its new-recipient fee (the recipient holds no USDT yet). */
+  newRecipient?: boolean
 }
 
 /**
@@ -299,9 +301,10 @@ export function useSendTransfer() {
       username: draft.username,
       fee: isUsdtToken ? usdtFee : trxFee,
       relayFee: isUsdtToken ? transferInfo?.fee : undefined,
+      newRecipient: isUsdtToken ? isNewUsdtRecipient(transferInfo?.fee, range?.minFee) : isNewRecipient,
     })
     return true
-  }, [address, amountText, blocker, draft.label, draft.username, isUsdtToken, token, transferInfo?.fee, trxFee, usdtFee])
+  }, [address, amountText, blocker, draft.label, draft.username, isNewRecipient, isUsdtToken, range?.minFee, token, transferInfo?.fee, trxFee, usdtFee])
 
   /**
    * The transfer info with a quote that still has time left, fetched again if
@@ -345,6 +348,7 @@ export function useSendTransfer() {
           address: confirmValues.address,
           label: confirmValues.label || (confirmValues.username ? `@${confirmValues.username}` : undefined),
           fee: confirmValues.fee,
+          newRecipient: confirmValues.newRecipient,
         })
       }
       if (outcome.status === 'success') {
