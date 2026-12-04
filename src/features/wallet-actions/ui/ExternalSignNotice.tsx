@@ -1,81 +1,80 @@
-import type { SignRequest } from '@/kernel/signer'
-import type { PropsWithClassname } from '@/shared/types/react'
+import type { SignStep } from './SignSteps'
 import { cn } from '@/shared/lib/utils'
-import { truncateString } from '@/shared/utils/truncateString'
+import { LargeTitle, Subheadline } from '@telegram-apps/telegram-ui'
 import { ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { shortAddress, SignSteps } from './SignSteps'
 
-type Step = Pick<SignRequest, 'purpose' | 'amount' | 'token' | 'to'>
-
-const PURPOSE_DEFAULTS: Record<SignRequest['purpose'], { title: string, hint: string }> = {
-  payment: { title: 'Payment', hint: 'The transfer to the recipient.' },
-  fee: { title: 'Gasless fee', hint: 'Pays for the energy, so you do not burn TRX. Goes to the Gasless fee address.' },
-  exchange: { title: 'Exchange', hint: 'Your USDT goes to Gasless; you get TRX back.' },
-  trx: { title: 'TRX transfer', hint: 'A plain TRX transfer to the recipient.' },
-}
+export { useSignPurposeText } from './SignSteps'
 
 /**
- * Shown before a connected wallet is asked to sign: how many prompts will
- * come, what each one is, and what Gasless will never ask for.
+ * What the user came to do, large: the first non-fee request ("120 USDT"),
+ * then "to TRc1…z2Ab · + 4.2 TRX fee". Also on the error screen, so it is
+ * clear what was not sent.
  */
-export function ExternalSignNotice({ steps, className }: PropsWithClassname<{ steps: Step[] }>) {
-  const { t } = useTranslation()
-  const count = steps.length
-
+export function SignHero({ steps, className, muted }: { steps: SignStep[], className?: string, muted?: boolean }) {
+  const { t, i18n } = useTranslation()
+  const main = steps.find(step => step.purpose !== 'fee')
+  const fees = steps.filter(step => step.purpose === 'fee')
+  const amount = (value: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(value)
+  if (!main)
+    return null
   return (
-    <div className={cn('rounded-lg border bg-card/40 p-3 space-y-2 text-sm', className)} data-testid="external-sign-notice">
-      <p className="font-medium">
-        {t('ownWallet.sign.title', {
-          count,
-          defaultValue: count === 1
-            ? 'Your wallet will ask you to sign 1 transaction'
-            : `Your wallet will ask you to sign ${count} transactions`,
-        })}
-      </p>
-      <ol className="space-y-2">
-        {steps.map((step, index) => (
-          <li key={step.purpose} className="flex gap-2">
-            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-xs">
-              {index + 1}
-            </span>
-            <div className="min-w-0">
-              <p>
-                <span className="font-medium">
-                  {t(`ownWallet.sign.purpose.${step.purpose}.title`, { defaultValue: PURPOSE_DEFAULTS[step.purpose].title })}
-                </span>
-                {': '}
-                {step.amount}
-                {' '}
-                {step.token}
-                {' → '}
-                <span className="font-mono text-xs">{truncateString(step.to, 12)}</span>
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {t(`ownWallet.sign.purpose.${step.purpose}.hint`, { defaultValue: PURPOSE_DEFAULTS[step.purpose].hint })}
-              </p>
-            </div>
-          </li>
+    <div className={cn('flex flex-col items-center gap-1 pb-1 pt-2 text-center', className)} data-testid="sign-hero">
+      {/* Muted and struck through on the error screen: this amount was not sent. */}
+      <LargeTitle weight="1" Component="p" className={cn('tabular', muted ? 'text-ds-text-secondary line-through decoration-2' : 'text-ds-text')}>
+        {amount(main.amount)}
+        {' '}
+        <span className="text-ds-text-secondary">{main.token}</span>
+      </LargeTitle>
+      <Subheadline level="1" Component="p" className="tabular text-ds-text-secondary">
+        {t('ownWallet.sign.heroTo', { address: shortAddress(main.to), defaultValue: 'to {{address}} on TRON' })}
+        {fees.map(fee => (
+          <span key={fee.to}>
+            {' · '}
+            {t('ownWallet.sign.heroFee', { amount: amount(fee.amount), token: fee.token, defaultValue: '{{amount}} {{token}} fee' })}
+          </span>
         ))}
-      </ol>
-      <p className="text-xs text-muted-foreground">
-        {t('ownWallet.sign.signOnly', {
-          defaultValue: 'Only sign. Gasless sends them together; each is valid for about 15 minutes. If a request in your wallet shows different amounts or addresses, reject it.',
-        })}
-      </p>
-      <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-        <ShieldCheck className="size-3.5 mt-0.5 shrink-0" />
-        {t('ownWallet.sign.never', {
-          defaultValue: 'Gasless never asks for your recovery phrase, token approvals or account permission changes.',
-        })}
-      </p>
+      </Subheadline>
     </div>
   )
 }
 
-export function useSignPurposeText() {
+/**
+ * Before a connected wallet is asked to sign (spec 015): how many requests
+ * will come, what each one is, and what Gasless never asks for.
+ */
+export function ExternalSignNotice({ steps, wallet, className }: { steps: SignStep[], wallet?: string, className?: string }) {
   const { t } = useTranslation()
-  return (purpose: SignRequest['purpose']) => ({
-    title: t(`ownWallet.sign.purpose.${purpose}.title`, { defaultValue: PURPOSE_DEFAULTS[purpose].title }),
-    hint: t(`ownWallet.sign.purpose.${purpose}.hint`, { defaultValue: PURPOSE_DEFAULTS[purpose].hint }),
-  })
+  const count = steps.length
+  const app = wallet ?? t('ownWallet.prompt.yourWallet', 'your wallet')
+  const appCap = app.charAt(0).toUpperCase() + app.slice(1)
+  return (
+    <div className={cn('flex flex-col gap-3', className)} data-testid="external-sign-notice">
+      <SignHero steps={steps} />
+      {/* A caption for the list, not a second title under the hero. */}
+      <div className="px-4">
+        <Subheadline level="2" weight="2" Component="h2" className="text-ds-text">
+          {t('ownWallet.sign.headline', { count, defaultValue_one: 'You will sign 1 transaction', defaultValue_other: 'You will sign {{count}} transactions' })}
+        </Subheadline>
+        <Subheadline level="2" Component="p" className="mt-0.5 text-ds-text-secondary">
+          {count > 1
+            ? t('ownWallet.sign.howMany', { wallet: appCap, defaultValue: '{{wallet}} asks for each one. Nothing is sent until you have signed them all.' })
+            : t('ownWallet.sign.howOne', { wallet: appCap, defaultValue: '{{wallet}} asks you to approve it. Nothing is sent before that.' })}
+        </Subheadline>
+      </div>
+      <SignSteps steps={steps} />
+      {/* One safety note under the list, not two blocks of small grey text. */}
+      <Subheadline level="2" Component="p" className="flex items-start gap-2 px-4 text-ds-text-secondary">
+        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-ds-success" aria-hidden />
+        <span>
+          {t('ownWallet.sign.rejectHint', { defaultValue: 'Reject a request if its amount or address differs from this list. Each one is valid for about 15 minutes.' })}
+          {' '}
+          {t('ownWallet.sign.never', {
+            defaultValue: 'Gasless never asks for your recovery phrase, token approvals or account permission changes.',
+          })}
+        </span>
+      </Subheadline>
+    </div>
+  )
 }

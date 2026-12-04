@@ -2,6 +2,7 @@
 import type { TransferInfoResponse } from '@/kernel/api'
 import type { Signer } from '@/kernel/signer'
 import type { Balances } from '@/kernel/tron/model/types'
+import type { AppErrorInfo } from '@/shared/lib/api-error'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { UseFormReturn } from 'react-hook-form'
 import type { FeeRange } from '../model/useFeeRange'
@@ -55,8 +56,10 @@ import { TronWeb } from 'tronweb'
 import { navigate } from 'wouter/use-browser-location'
 import { z } from 'zod'
 import { reportOutcome } from '../../model/outcome'
+import { useSigningProgress } from '../../model/signing'
 import { useObtainSigner } from '../../model/useSigner'
 import { ExternalSignNotice } from '../../ui/ExternalSignNotice'
+import { SigningSheet, useSignButtonText } from '../../ui/SigningSheet'
 import { useFeeRange } from '../model/useFeeRange'
 import { useTrxTransfer } from '../model/useTrxTransfer'
 import { useTrc20Transfer } from '../model/useUsdtTransfer'
@@ -139,6 +142,10 @@ export function WalletTransferForm(props: Props) {
 
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false)
   const [isSigning, setIsSigning] = useState<boolean>(false)
+  // Connected wallet (spec 015): a signing error shown in the SigningSheet.
+  const [signError, setSignError] = useState<AppErrorInfo>()
+  const signRequestOpen = useSigningProgress(s => !!s.request)
+  const signButtonText = useSignButtonText()
   // Synchronous guard: two native MainButton taps can arrive before isSigning re-renders.
   const signingRef = useRef(false)
   const [formValues, setFormValues] = useState<FormFields>()
@@ -261,9 +268,14 @@ export function WalletTransferForm(props: Props) {
       }
       // The user pressed Cancel on the signing prompt: not an error, nothing
       // was sent. Back to where they were (spec 007).
+      // Signing happens in the SigningSheet, which stays open (spec 015).
       if (outcome.status === 'rejected' && isSignerError(outcome.error) && outcome.error.code === 'WALLET_CANCELLED') {
         toast(t('ownWallet.cancelled', { defaultValue: 'Cancelled. Nothing was sent.' }))
-        window.history.back()
+        return
+      }
+      // Any other signing error: shown in the sheet with Try again; nothing was sent.
+      if (outcome.status === 'rejected' && isSignerError(outcome.error) && isExternalWallet(wallet)) {
+        setSignError(getErrorInfo(outcome.error))
         return
       }
       reportOutcome({
@@ -274,7 +286,7 @@ export function WalletTransferForm(props: Props) {
         error: getErrorInfo(outcome.error),
       })
     },
-    [token],
+    [token, wallet],
   )
 
   const handleAuthenticateAndSign = async () => {
@@ -282,6 +294,7 @@ export function WalletTransferForm(props: Props) {
       return
     signingRef.current = true
     setIsSigning(true)
+    setSignError(undefined)
     try {
       if (!formValues?.address || !formValues.amount)
         return
@@ -420,7 +433,9 @@ export function WalletTransferForm(props: Props) {
       try {
         switch (token) {
           case AVAILABLE_TOKENS.USDT:
-            navigate(ROUTES.TRANSACTION_IN_PROGRESS)
+            // A connected wallet signs inside the SigningSheet (spec 015).
+            if (!signer.external)
+              navigate(ROUTES.TRANSACTION_IN_PROGRESS)
 
             if (!transferInfo)
               return undefined
@@ -433,9 +448,6 @@ export function WalletTransferForm(props: Props) {
               optimization: optimization ?? transferInfo.optimization,
             })
           case AVAILABLE_TOKENS.TRX: {
-            // A connected wallet shows its prompt on the in-progress screen.
-            if (signer.external)
-              navigate(ROUTES.TRANSACTION_IN_PROGRESS)
             return await transferTrx({
               recipientAddress: address,
               transferAmount: amount,
@@ -497,19 +509,24 @@ export function WalletTransferForm(props: Props) {
 
   // Native MainButton: "Send" on the form, "Sign" while the confirm drawer is
   // open. The in-page buttons stay as the fallback where it is unavailable.
-  const isNativeButton = useMainButton(isDrawerOpen
-    ? {
-        text: t('transfer.button.sign'),
-        onClick: handleAuthenticateAndSign,
-        enabled: canSign,
-        loading: isSigning,
-      }
-    : {
-        text: t('transfer.button.send'),
-        onClick: () => form.handleSubmit(handleFormSubmit)(),
-        // Same rule as the in-page Send (the reason stays visible under it).
-        enabled: form.formState.isValid && !disabledReason,
-      })
+  const external = isExternalWallet(wallet)
+  // Connected wallet: the sheet has its own Cancel / Try again while a request
+  // is open or an error shows, so the native button steps aside then.
+  const isNativeButton = useMainButton(isDrawerOpen && external && (signError || signRequestOpen)
+    ? null
+    : isDrawerOpen
+      ? {
+          text: external ? signButtonText : t('transfer.button.sign'),
+          onClick: handleAuthenticateAndSign,
+          enabled: canSign,
+          loading: isSigning,
+        }
+      : {
+          text: t('transfer.button.send'),
+          onClick: () => form.handleSubmit(handleFormSubmit)(),
+          // Same rule as the in-page Send (the reason stays visible under it).
+          enabled: form.formState.isValid && !disabledReason,
+        })
 
   return (
     <Form {...form}>
@@ -597,20 +614,45 @@ export function WalletTransferForm(props: Props) {
           )}
         </div>
 
-        <TransactionDrawer
-          token={token}
-          isOpen={isDrawerOpen}
-          onClose={() => setIsDrawerOpen(false)}
-          values={formValues}
-          walletAddress={wallet.address}
-          externalKind={isExternalWallet(wallet) ? wallet.kind : undefined}
-          fee={transferInfo?.optimization === false ? undefined : transferInfo?.fee}
-          depositAddress={transferInfo?.address}
-          onSign={handleAuthenticateAndSign}
-          isSigning={isSigning}
-          canSign={canSign}
-          isNativeSign={isNativeButton}
-        />
+        {external && (
+          <SigningSheet
+            open={isDrawerOpen}
+            onOpenChange={(open) => {
+              setIsDrawerOpen(open)
+              if (!open)
+                setSignError(undefined)
+            }}
+            steps={formValues
+              ? token === AVAILABLE_TOKENS.USDT && transferInfo?.optimization !== false && transferInfo?.fee !== undefined && transferInfo.address
+                ? [
+                    { purpose: 'payment', amount: formValues.amount, token: 'USDT', to: formValues.address },
+                    { purpose: 'fee', amount: transferInfo.fee, token: 'TRX', to: transferInfo.address },
+                  ]
+                : [{ purpose: token === AVAILABLE_TOKENS.USDT ? 'payment' : 'trx', amount: formValues.amount, token: token as 'USDT' | 'TRX', to: formValues.address }]
+              : []}
+            onSign={handleAuthenticateAndSign}
+            signing={isSigning}
+            error={signError}
+            onDismissError={() => setSignError(undefined)}
+            nativeButton={isNativeButton}
+          />
+        )}
+        {!external && (
+          <TransactionDrawer
+            token={token}
+            isOpen={isDrawerOpen}
+            onClose={() => setIsDrawerOpen(false)}
+            values={formValues}
+            walletAddress={wallet.address}
+            externalKind={isExternalWallet(wallet) ? wallet.kind : undefined}
+            fee={transferInfo?.optimization === false ? undefined : transferInfo?.fee}
+            depositAddress={transferInfo?.address}
+            onSign={handleAuthenticateAndSign}
+            isSigning={isSigning}
+            canSign={canSign}
+            isNativeSign={isNativeButton}
+          />
+        )}
       </form>
     </Form>
   )

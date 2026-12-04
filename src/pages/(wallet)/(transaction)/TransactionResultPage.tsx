@@ -2,8 +2,10 @@ import type { OnChainStatus } from '@/entities/transaction'
 import type { OutcomeKind, OutcomeStatus } from '@/features/wallet-actions'
 import type { ReactNode } from 'react'
 import { fetchTransactionStatus, getTransactionLink, getTronscanLink } from '@/entities/transaction'
+import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { NotificationsPromptCard } from '@/features/notifications'
-import { getLastOutcome } from '@/features/wallet-actions'
+import { getLastOutcome, isWalletErrorCode, WalletErrorState } from '@/features/wallet-actions'
+import { walletKindLabel } from '@/features/wallet-connect'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { celebrate } from '@/shared/lib/celebrate'
@@ -179,6 +181,8 @@ export function TransactionResultPage({ txid }: { txid: string }) {
   const kind: OutcomeKind = params.get('kind') === 'exchange' ? 'exchange' : 'transfer'
   const token = params.get('token') ?? AVAILABLE_TOKENS.USDT
 
+  const activeWallet = useWallet()
+  const walletApp = isExternalWallet(activeWallet) ? walletKindLabel(activeWallet) : t('ownWallet.prompt.yourWallet', 'your wallet')
   const last = getLastOutcome()
   const error = last && last.kind === kind && last.status === status
     && (last.txid ?? 'no-txid') === txid
@@ -234,7 +238,12 @@ export function TransactionResultPage({ txid }: { txid: string }) {
           </div>
         )}
 
-        {status === 'failed' && (
+        {/* A signing error (spec 015): the wallet's own words; nothing was sent. */}
+        {status === 'failed' && isWalletErrorCode(error?.code) && error && (
+          <WalletErrorState className="w-full" error={error} wallet={walletApp} />
+        )}
+
+        {status === 'failed' && !isWalletErrorCode(error?.code) && (
           <ErrorState
             className="w-full"
             title={t(`transaction.outcome.failed.${kind}.title`)}
