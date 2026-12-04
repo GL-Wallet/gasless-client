@@ -527,7 +527,9 @@
       "warning": "Send only <b>{{token}}</b> on the <b>TRON network (TRC-20)</b>. Other tokens or networks will be lost.",
       "showQr": "Show QR code",
       "hideQr": "Hide QR code",
-      "warningShort": "Send only <b>{{token}}</b> on <b>TRON (TRC‑20)</b>. Anything else is lost."
+      "warningShort": "Send only <b>{{token}}</b> on <b>TRON (TRC‑20)</b>. Anything else is lost.",
+      "copiedToast": "Address copied to clipboard",
+      "warningWalt": "Send only <b>{{token}}</b> in <b>TRON (TRC-20)</b>. Otherwise you might lose your funds."
     },
     "facts": {
       "network": "Network",
@@ -535,7 +537,10 @@
       "arrival": "Arrives in",
       "arrivalValue": "About 1 minute",
       "fee": "Fee to receive",
-      "feeValue": "None"
+      "feeValue": "None",
+      "arrivalEst": "Est. arrival time",
+      "arrivalValueWalt": "Up to 1 minute",
+      "networkValueWalt": "Tron (TRC20)"
     },
     "notes": {
       "title": "Important to know",
@@ -548,6 +553,16 @@
       "network": "Choose the TRC-20 (TRON) network in the withdrawal form.",
       "paste": "Paste this address and compare the first and last characters.",
       "test": "For a large amount, send a small test first."
+    },
+    "token": {
+      "note": "Deposits arrive on the TRON network (TRC-20). Other networks are not supported.",
+      "title": "Choose token to deposit"
+    },
+    "deposit": {
+      "waiting": "Waiting for your deposit",
+      "waitingSub": "It shows up here when it arrives.",
+      "received": "{{amount}} {{token}} received",
+      "receivedSub": "It is in your wallet now."
     }
   },
   "transaction": {
@@ -886,7 +901,7 @@
     "soon": "Soon",
     "receive": {
       "title": "Receive",
-      "crypto": "Crypto on TRON",
+      "crypto": "Crypto",
       "usdt": "USDT on TRON",
       "facts": "No fee · Arrives in about 1 min",
       "trx": "TRX",
@@ -901,9 +916,13 @@
       "note": "Only USDT and TRX on the TRON network. Other networks are lost.",
       "factsShort": "No fee · About 1 min",
       "fromExchangeShort": "From an exchange",
-      "fromExchangeFactsShort": "Withdraw USDT on the TRON network",
+      "fromExchangeFactsShort": "Withdraw USDT on TRON",
       "noteV2": "Only USDT and TRX on TRON. Funds sent on other networks are lost.",
-      "trxFactsShort": "For network fees"
+      "trxFactsShort": "For network fees",
+      "subtitle": "Ways to add money to your wallet",
+      "cryptoDeposit": "Crypto deposit",
+      "cryptoDepositFacts": "USDT or TRX · From a wallet",
+      "friends": "From friends"
     },
     "send": {
       "title": "Send",
