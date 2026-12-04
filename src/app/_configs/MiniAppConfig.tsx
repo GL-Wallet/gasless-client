@@ -14,6 +14,10 @@ import { navigate, usePathname, useSearch } from 'wouter/use-browser-location'
 const BackButtonVisibleConfig: Record<ROUTES, boolean> = {
   [ROUTES.HOME]: false,
   [ROUTES.APP_SETTINGS]: false,
+  [ROUTES.SETTINGS_LANGUAGE]: true,
+  [ROUTES.SETTINGS_NOTIFICATIONS]: true,
+  [ROUTES.SETTINGS_SECURITY]: true,
+  [ROUTES.SETTINGS_WALLET]: true,
   [ROUTES.ACTIVITY]: false,
   [ROUTES.WALLET_IMPORT]: true,
   [ROUTES.WALLET_SETUP]: false,

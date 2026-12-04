@@ -1683,7 +1683,8 @@
       "preferences": "Preferences",
       "security": "Security",
       "support": "Support",
-      "wallet": "Wallet"
+      "wallet": "Wallet",
+      "general": "General settings"
     },
     "security": {
       "biometryFooter": "Unlock Gasless with Face ID or your fingerprint instead of the passcode.",
@@ -1707,6 +1708,11 @@
       "import": "Import a wallet",
       "rename": "Rename {{name}}",
       "title": "Wallets"
+    },
+    "wallet": {
+      "current": "Current wallet",
+      "all": "All wallets",
+      "backup": "Backup"
     }
   },
   "payroll": {
