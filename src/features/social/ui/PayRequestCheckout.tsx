@@ -2,11 +2,11 @@ import type { PaymentRequest } from '../model/api'
 import type { PayFlow } from '../model/pay-request-flow'
 import { getTronscanLink } from '@/entities/transaction'
 import { isExternalWallet, useWallet } from '@/entities/wallet'
+import { SigningSheet } from '@/features/wallet-actions'
 import { reportOutcome } from '@/features/wallet-actions/model/outcome'
 import { useObtainSigner } from '@/features/wallet-actions/model/useSigner'
 import { useTrc20Transfer } from '@/features/wallet-actions/transfer/model/useUsdtTransfer'
 import { api } from '@/kernel/api'
-import { isSignerError } from '@/kernel/signer'
 import { FLAGS } from '@/shared/config/flags'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
@@ -21,11 +21,12 @@ import { InlineStatus } from '@/shared/ui/status'
 import { useQuery } from '@tanstack/react-query'
 import { Avatar, Button, Cell, Headline, Modal, Placeholder, Section, Subheadline, Switch } from '@telegram-apps/telegram-ui'
 import { ArrowLeft, ExternalLink } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { TronWeb } from 'tronweb'
 import { navigate } from 'wouter/use-browser-location'
+import { amountNumberToUnits, numberToUnits } from '../model/amount'
 import { socialApi } from '../model/api'
 import { useIncomingRequestStore } from '../model/incoming-request'
 import { findPaidRequest, forgetPaidRequest, isExpired, isPayableAmount, rememberPaidRequest } from '../model/paid-requests'
@@ -33,6 +34,7 @@ import { usePayFlowStore } from '../model/pay-request-flow'
 import { rememberSentTransfer } from '../model/sent-transfers'
 import { useSocialSheetStore } from '../model/sheet'
 import { useChainStatus } from '../model/useChainStatus'
+import { isPaying, payRequest, payRequestSteps, usePayRequestSheet } from '../model/usePayRequest'
 import { Amount } from './kit/Amount'
 import { PersonAvatar } from './kit/PersonAvatar'
 import { ResultSticker } from './kit/ResultSticker'
@@ -148,7 +150,6 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
   const wallet = useWallet()
   const obtainSigner = useObtainSigner()
   const { transferUsdt } = useTrc20Transfer()
-  const setFlow = usePayFlowStore(s => s.set)
   const dismissBanner = useIncomingRequestStore(s => s.dismiss)
   const closeSheet = useIncomingRequestStore(s => s.closeSheet)
 
@@ -167,104 +168,78 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
   })
 
   const feeTrx = info.data ? info.data.fee + BANDWIDTH_COST : undefined
-  const lowUsdt = wallet.balances.USDT < request.amount
-  const lowTrx = feeTrx !== undefined && wallet.balances.TRX < feeTrx
+  const lowUsdt = numberToUnits(wallet.balances.USDT) < (amountNumberToUnits(request.amount) ?? 0)
+  const lowTrx = !!info.data && numberToUnits(wallet.balances.TRX) < numberToUnits(info.data.fee) + numberToUnits(BANDWIDTH_COST)
   const blocked = expired || own || !validAddress || !validAmount || !!paid
-  const canPay = !blocked && !!info.data && !lowUsdt && !lowTrx && flow.phase !== 'paying'
+  const canPay = !blocked && !!info.data && !lowUsdt && !lowTrx && flow.phase !== 'paying' && !isPaying(request.id)
 
-  // Synchronous double-tap guard: a connected wallet's signer resolves without
-  // leaving this screen, so two quick taps must not start two payments.
-  const payingRef = useRef(false)
-  // A signer error before anything was sent: cancel is not a failure, and a
-  // connected wallet whose session ended goes to reconnect (as Send does).
-  const handleSignerError = (error: unknown) => {
-    setFlow(request.id, { phase: 'idle' })
-    if (isSignerError(error) && error.code === 'WALLET_CANCELLED') {
-      toast(t('ownWallet.cancelled', { defaultValue: 'Cancelled. Nothing was sent.' }))
-      return true
-    }
-    if (isSignerError(error) && error.code === 'WALLET_NOT_CONNECTED' && isExternalWallet(wallet)) {
-      toast.error(t('ownWallet.error.reconnect', { defaultValue: 'Reconnect your wallet to continue.' }))
-      closeSheet()
-      navigate(`${ROUTES.CONNECT_WALLET}?reconnect=${wallet.kind}&address=${wallet.address}`)
-      return true
-    }
-    return false
-  }
-
-  const payOnce = async (fee: NonNullable<typeof info.data>) => {
-    // In-app wallet: passcode; a connected wallet signs in its own app (spec 007).
-    const signer = await obtainSigner().catch((error: unknown) => {
-      if (!handleSignerError(error))
-        reportOutcome({ kind: 'transfer', status: 'failed', token: AVAILABLE_TOKENS.USDT, error: getErrorInfo(error) })
-      return null
-    })
-    if (!signer)
-      return
-    setFlow(request.id, { phase: 'paying' })
-    // Pay exactly what was on screen: refetch and stop if the request changed or expired meanwhile.
-    const fresh = await socialApi.getRequest(request.id).catch(() => null)
-    if (!fresh || fresh.amount !== request.amount || fresh.address !== request.address || isExpired(fresh)) {
-      setFlow(request.id, { phase: 'idle' })
-      hapticNotify('error')
-      closeSheet()
-      reportOutcome({ kind: 'transfer', status: 'failed', token: AVAILABLE_TOKENS.USDT, error: getErrorInfo(new Error(t('social.pay.changed', 'The request changed or expired. Nothing was sent.'))) })
-      return
-    }
-    const outcome = await transferUsdt({
-      recipientAddress: request.address,
-      depositAddress: fee.address,
-      transferAmount: request.amount,
-      transactionFee: fee.fee,
-      signer,
-      optimization: fee.optimization,
-    })
-    if (outcome.status === 'success') {
-      if (FLAGS.receipts)
-        rememberSentTransfer({ txid: outcome.txid, to: request.address, amount: request.amount, token: AVAILABLE_TOKENS.USDT, at: Date.now() })
-      rememberPaidRequest(request.id, { txid: outcome.txid, at: Date.now(), status: 'paid' })
-      dismissBanner()
-      setFlow(request.id, { phase: 'sent', txid: outcome.txid, at: Date.now() })
-      return
-    }
-    if (outcome.status === 'rejected' && handleSignerError(outcome.error))
-      return
-    if (outcome.status === 'indeterminate') {
-      // It may already be sent: never offer the same request again.
-      rememberPaidRequest(request.id, { txid: outcome.txid, at: Date.now(), status: 'maybe' })
-      dismissBanner()
-    }
-    setFlow(request.id, { phase: 'idle' })
-    closeSheet()
-    reportOutcome({
-      kind: 'transfer',
-      status: outcome.status === 'indeterminate' ? 'unknown' : 'failed',
-      token: AVAILABLE_TOKENS.USDT,
-      txid: outcome.status === 'indeterminate' ? outcome.txid : undefined,
-      error: getErrorInfo(outcome.error),
-    })
-  }
+  const sheet = usePayRequestSheet()
+  const external = isExternalWallet(wallet)
 
   const pay = async () => {
-    if (!canPay || !info.data || payingRef.current)
+    if (!canPay || !info.data)
       return
-    payingRef.current = true
-    try {
-      await payOnce(info.data)
-    }
-    finally {
-      payingRef.current = false
+    if (external)
+      sheet.setSigning(true)
+    const step = await payRequest(request, info.data, {
+      external,
+      obtainSigner,
+      getRequest: socialApi.getRequest,
+      transferUsdt,
+      changedMessage: t('social.pay.changed', 'The request changed or expired. Nothing was sent.'),
+    })
+    // Another attempt of this request is running: leave its state alone.
+    if (step.kind === 'busy')
+      return
+    sheet.setSigning(false)
+    switch (step.kind) {
+      case 'cancelled':
+        toast(t('ownWallet.cancelled', { defaultValue: 'Cancelled. Nothing was sent.' }))
+        return
+      case 'signError':
+        sheet.setError(step.error)
+        return
+      case 'reconnect':
+        if (isExternalWallet(wallet)) {
+          toast.error(t('ownWallet.error.reconnect', { defaultValue: 'Reconnect your wallet to continue.' }))
+          closeSheet()
+          navigate(`${ROUTES.CONNECT_WALLET}?reconnect=${wallet.kind}&address=${wallet.address}`)
+        }
+        return
+      case 'sent':
+        sheet.close()
+        if (FLAGS.receipts)
+          rememberSentTransfer({ txid: step.txid, to: request.address, amount: request.amount, token: AVAILABLE_TOKENS.USDT, at: Date.now() })
+        rememberPaidRequest(request.id, { txid: step.txid, at: Date.now(), status: 'paid' })
+        dismissBanner()
+        return
+      case 'outcome':
+        sheet.close()
+        if (step.maybePaid) {
+          // It may already be sent: never offer the same request again.
+          rememberPaidRequest(request.id, { txid: step.outcome.txid, at: Date.now(), status: 'maybe' })
+          dismissBanner()
+        }
+        else {
+          hapticNotify('error')
+        }
+        closeSheet()
+        reportOutcome(step.outcome)
     }
   }
 
-  const isNative = useMainButton(blocked
-    ? { text: t('social.common.close', 'Close'), onClick: onDone }
-    : {
-        text: t('social.pay.cta', { defaultValue: 'Pay {{amount}}', amount: f.usdt(request.amount) }),
-        onClick: () => void pay(),
-        enabled: canPay,
-        loading: flow.phase === 'paying',
-      })
+  // A connected wallet reviews and signs in the SigningSheet (spec 015), which has its own buttons.
+  const startPay = () => (external ? sheet.openSheet() : void pay())
+  const isNative = useMainButton(sheet.open
+    ? null
+    : blocked
+      ? { text: t('social.common.close', 'Close'), onClick: onDone }
+      : {
+          text: t('social.pay.cta', { defaultValue: 'Pay {{amount}}', amount: f.usdt(request.amount) }),
+          onClick: startPay,
+          enabled: canPay,
+          loading: flow.phase === 'paying',
+        })
 
   const half = Math.ceil(request.address.length / 2)
 
@@ -379,12 +354,23 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
         </InlineStatus>
       )}
 
+      {external && (
+        <SigningSheet
+          open={sheet.open}
+          onOpenChange={open => !open && sheet.close()}
+          steps={payRequestSteps(request, info.data)}
+          onSign={() => void pay()}
+          signing={sheet.signing}
+          error={sheet.error}
+          onDismissError={sheet.dismissError}
+        />
+      )}
       {!isNative && (
         <div className="mt-auto">
           {blocked
             ? <Button mode="plain" size="l" stretched onClick={onDone}>{t('social.common.close', 'Close')}</Button>
             : (
-                <Button mode="filled" size="l" stretched disabled={!canPay} loading={flow.phase === 'paying'} onClick={() => void pay()}>
+                <Button mode="filled" size="l" stretched disabled={!canPay} loading={flow.phase === 'paying'} onClick={startPay}>
                   {t('social.pay.cta', { defaultValue: 'Pay {{amount}}', amount: f.usdt(request.amount) })}
                 </Button>
               )}
