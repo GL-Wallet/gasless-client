@@ -20,6 +20,7 @@
   --ds-fb-button: #007aff;
   --ds-fb-button-text: #ffffff;
   --ds-fb-separator: #c6c6c8;
+  --ds-fb-destructive: #ff3b30;
 
   /* Status colours: fixed, AA (>= 5.7:1) on surface and on their own tint. */
   --ds-success: #116329;
@@ -41,6 +42,7 @@
   --ds-fb-button: #3e88f7;
   --ds-fb-button-text: #ffffff;
   --ds-fb-separator: #38383a;
+  --ds-fb-destructive: #ff453a;
 
   --ds-success: #3fb950;
   --ds-warning: #d29922;
@@ -59,6 +61,9 @@
 .dark {
   /* Semantic tokens. */
   --ds-bg: var(--tg-theme-secondary-bg-color, var(--ds-fb-secondary-bg));
+  /* Telegram bg_color (white in light): inputs, plain screens. */
+  --ds-plain-bg: var(--tg-theme-bg-color, var(--ds-fb-bg));
+  --ds-destructive: var(--tg-theme-destructive-text-color, var(--ds-fb-destructive));
   --ds-text: var(--tg-theme-text-color, var(--ds-fb-text));
   --ds-hint: var(--tg-theme-hint-color, var(--ds-fb-hint));
   /* Raw hint is 3.3:1 on white; mixing 25% towards text gives 5.4:1 (light) / 8:1 (dark). */
@@ -68,6 +73,9 @@
   --ds-accent: var(--tg-theme-button-color, var(--ds-fb-button));
   --ds-on-accent: var(--tg-theme-button-text-color, var(--ds-fb-button-text));
   --ds-link: var(--tg-theme-accent-text-color, var(--tg-theme-link-color, var(--ds-fb-link)));
+  /* Accent text for small labels (13 px round-action labels): Telegram's link
+     blue is 4.0:1 on the light page; 20% towards text gives AA (>= 4.5:1). */
+  --ds-link-strong: color-mix(in srgb, var(--ds-link) 80%, var(--ds-text));
   --ds-separator: var(--tg-theme-section-separator-color, var(--ds-fb-separator));
   --ds-fill: color-mix(in srgb, var(--ds-text) 6%, transparent);
   --ds-fill-strong: color-mix(in srgb, var(--ds-text) 10%, transparent);

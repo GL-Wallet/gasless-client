@@ -37,22 +37,22 @@ export const theme = {
       'accent': { DEFAULT: c('--accent'), foreground: c('--accent-foreground') },
       'popover': { DEFAULT: c('--popover'), foreground: c('--popover-foreground') },
       'card': { DEFAULT: c('--card'), foreground: c('--card-foreground') },
-      // TGUI variables (underscored names cannot go in arbitrary values: Tailwind
-      // turns `_` into a space). Use `text-tg-hint`, not `text-[var(--tgui--hint_color)]`.
+      // Telegram palette under its Telegram names. Mapped onto the --ds-* tokens
+      // (tokens.css, :root), not onto TGUI's --tgui--* variables: those exist only
+      // inside AppRoot, so portals to <body> (vaul drawers, toasts) lost them.
       'tg': {
-        'text': c('--tgui--text_color'),
-        'hint': c('--tgui--hint_color'),
-        'subtitle': c('--tgui--subtitle_text_color'),
-        'link': c('--tgui--link_color'),
-        'accent': c('--tgui--button_color'),
-        'destructive': c('--tgui--destructive_text_color'),
-        'secondary-fill': c('--tgui--secondary_fill'),
-        'section': c('--tgui--section_bg_color'),
-        'secondary-bg': c('--tgui--secondary_bg_color'),
-        // Sprint1 names (spec 004), Telegram themeParams bound by initTelegram().
-        'bg': 'var(--tg-theme-bg-color, var(--ds-fb-bg))',
-        'button': c('--tgui--button_color'),
-        'button-text': c('--tgui--button_text_color'),
+        'text': c('--ds-text'),
+        'hint': c('--ds-hint'),
+        'subtitle': c('--ds-text-secondary'),
+        'link': c('--ds-link'),
+        'accent': c('--ds-accent'),
+        'button': c('--ds-accent'),
+        'button-text': c('--ds-on-accent'),
+        'destructive': c('--ds-destructive'),
+        'secondary-fill': c('--ds-fill'),
+        'section': c('--ds-surface'),
+        'secondary-bg': c('--ds-bg'),
+        'bg': c('--ds-plain-bg'),
       },
       'ds': {
         'bg': c('--ds-bg'),
@@ -65,6 +65,9 @@ export const theme = {
         'on-accent': c('--ds-on-accent'),
         'accent-tint': c('--ds-accent-tint'),
         'link': c('--ds-link'),
+        'link-strong': c('--ds-link-strong'),
+        'destructive': c('--ds-destructive'),
+        'plain-bg': c('--ds-plain-bg'),
         'separator': c('--ds-separator'),
         'fill': c('--ds-fill'),
         'fill-strong': c('--ds-fill-strong'),
