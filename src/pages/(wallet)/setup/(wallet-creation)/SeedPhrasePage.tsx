@@ -133,7 +133,7 @@ export function SeedPhrasePage() {
               <Cell
                 key={key}
                 multiline
-                before={<span aria-hidden className="text-[22px] leading-none">{emoji}</span>}
+                before={<Title level="3" Component="span" aria-hidden>{emoji}</Title>}
               >
                 <Subheadline level="1" className="text-ds-text">{t(`onboarding.seed.tip.${key}`, text)}</Subheadline>
               </Cell>

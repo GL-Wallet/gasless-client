@@ -4,7 +4,7 @@ import { DURATION, EASE_EXIT, EASE_IOS } from '@/shared/lib/motion'
 import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ParticleField } from '@/shared/ui/particle-field'
-import { Button, Caption } from '@telegram-apps/telegram-ui'
+import { Button, Caption, Subheadline, Tappable, Text } from '@telegram-apps/telegram-ui'
 import { Eye, EyeOff } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useState } from 'react'
@@ -107,8 +107,9 @@ export function SeedPhrase({
         <AnimatePresence initial={false}>
           {showWords
             ? (
-                <m.ol
+                <m.div
                   key="words"
+                  role="list"
                   {...fade}
                   aria-label={t('onboarding.seed.words', 'Recovery phrase, {{count}} words', { count })}
                   onCopy={block}
@@ -120,12 +121,12 @@ export function SeedPhrase({
                   {(seedPhrase ?? []).map((word, i) => (
                     // Position is the identity of a word in the phrase.
                     // eslint-disable-next-line react/no-array-index-key
-                    <li key={i} className={row(i)}>
-                      <span className="tabular w-5 shrink-0 text-right text-subhead text-ds-text-secondary">{i + 1}</span>
-                      <span className="truncate text-body font-semibold text-ds-text">{word}</span>
-                    </li>
+                    <div key={i} role="listitem" className={row(i)}>
+                      <Subheadline level="2" className="tabular w-5 shrink-0 text-right text-ds-text-secondary">{i + 1}</Subheadline>
+                      <Text weight="2" className="truncate text-ds-text">{word}</Text>
+                    </div>
                   ))}
-                </m.ol>
+                </m.div>
               )
             : (
                 <m.div key="hidden" {...fade} className="relative col-start-1 row-start-1">
@@ -134,18 +135,19 @@ export function SeedPhrase({
                     {Array.from({ length: count }, (_, i) => <span key={i} className={row(i)} />)}
                     <ParticleField />
                   </div>
-                  <button
+                  <Tappable
+                    Component="button"
                     type="button"
                     onClick={reveal}
                     disabled={!seedPhrase || concealed}
-                    className="group absolute inset-0 z-[2] flex items-center justify-center rounded-xl text-ds-text outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
+                    className="group !absolute inset-0 z-[2] flex items-center justify-center rounded-xl text-ds-text outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
                   >
                     {/* One centred affordance on the particle field (Telegram spoiler grammar). */}
                     <span className="flex flex-col items-center gap-1 rounded-2xl bg-ds-surface/80 px-5 py-3 backdrop-blur-md group-active:opacity-80">
                       <Eye className="size-6" strokeWidth={1.75} aria-hidden />
                       <Caption level="1" weight="2">{t('onboarding.seed.tapToReveal', 'Tap to reveal')}</Caption>
                     </span>
-                  </button>
+                  </Tappable>
                 </m.div>
               )}
         </AnimatePresence>

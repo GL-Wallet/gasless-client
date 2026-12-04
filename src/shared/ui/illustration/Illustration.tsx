@@ -82,8 +82,10 @@ export function preloadIllustrations() {
  * replay it (a small squash, e.g. the monkey after a wrong passcode); the
  * image itself is never remounted, so it never flashes.
  */
-export function Illustration({ name, size = 96, playKey = 0, className }: {
+export function Illustration({ name, size = 96, playKey = 0, glow, className }: {
   name: IllustrationName
+  /** A soft 200 pt radial glow behind the art (success: 12% green). */
+  glow?: 'success'
   /** Square size in px: 96 on centred steps, 80 on form-like steps. */
   size?: number
   playKey?: number
@@ -104,6 +106,14 @@ export function Illustration({ name, size = 96, playKey = 0, className }: {
   }, [playKey, reduced, animate, scope, animated])
 
   // Animated slots play once on enter (and again on a new playKey), then rest.
+  if (animated && glow) {
+    return (
+      <span className="relative inline-flex">
+        <span aria-hidden className="absolute left-1/2 top-1/2 size-[200px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--ds-success-fill)_12%,transparent),transparent)]" />
+        <Sticker name={animated} size={size} loop="once" playKey={playKey} className={cn('relative', className)} />
+      </span>
+    )
+  }
   if (animated)
     return <Sticker name={animated} size={size} loop="once" playKey={playKey} className={className} />
 
