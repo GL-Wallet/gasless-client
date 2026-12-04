@@ -1,6 +1,7 @@
 /**
  * Wallet tab, the reference screen for "glass and life" (docs/design/GLASS-AND-LIFE.md
- * C + F, Walt ref-04/05/29/36/44). Read-only: balance store, prices, TronGrid history.
+ * C + F, Walt ref-04/05/29/36/44); the top (balance, actions, plain page) follows the
+ * owner reference docs/design/references/walt/tg-wallet-home-{dark,light}.png. Read-only: balance store, prices, TronGrid history.
  */
 import type { ReactNode } from 'react'
 import { useWallet } from '@/entities/wallet'
@@ -64,23 +65,25 @@ function TotalBalance({ loading, refreshing, label }: { loading: boolean, refres
           )
         // U7: "Total Balance" with one wallet; the wallet picker label with two or more.
         : <div aria-live="polite" className="hl-balance-label flex h-5 items-center">{label ?? t('wallet.balance.totalTitle', 'Total Balance')}</div>}
-      <Tappable
-        Component="button"
-        type="button"
-        aria-pressed={hidden}
-        aria-describedby="balance-hide-hint"
-        onClick={toggle}
-        className="mt-1 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
-      >
-        <span id="balance-hide-hint" className="sr-only">
-          {hidden ? t('wallet.balance.hiddenLabel', 'Balance hidden. Tap to show.') : t('wallet.balance.hideLabel', 'Total balance. Tap to hide.')}
-        </span>
-        <HiddenAmount className="rounded-xl">
-          <span className={cn('block', refreshing && !loading && 'hl-shimmer')}>
-            <BalanceHeadline value={total} loading={loading} dim={refreshing} className="hl-balance" />
+      <div className="mt-1 flex items-center">
+        <Tappable
+          Component="button"
+          type="button"
+          aria-pressed={hidden}
+          aria-describedby="balance-hide-hint"
+          onClick={toggle}
+          className="rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
+        >
+          <span id="balance-hide-hint" className="sr-only">
+            {hidden ? t('wallet.balance.hiddenLabel', 'Balance hidden. Tap to show.') : t('wallet.balance.hideLabel', 'Total balance. Tap to hide.')}
           </span>
-        </HiddenAmount>
-      </Tappable>
+          <HiddenAmount className="rounded-xl">
+            <span className={cn('block', refreshing && !loading && 'hl-shimmer')}>
+              <BalanceHeadline value={total} loading={loading} dim={refreshing} />
+            </span>
+          </HiddenAmount>
+        </Tappable>
+      </div>
       {wallet.balances.TRX > 0 && trxUsd === undefined && !prices.isLoading && (
         <Caption className="!text-ds-text-secondary">
           {t('wallet.balance.trxUnpriced', 'TRX value not included')}
@@ -211,7 +214,6 @@ export function WalletHome({ loading, refreshing = false, header, balanceLabel, 
 
   return (
     <div className={cn('hl-home flex min-h-full w-full flex-col gap-3', className)}>
-      <span aria-hidden className="hl-ambient" />
       {header}
       <TotalBalance loading={loading} refreshing={refreshing} label={balanceLabel} />
       {setup}

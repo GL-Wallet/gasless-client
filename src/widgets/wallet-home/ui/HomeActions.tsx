@@ -1,58 +1,40 @@
 import type { ReactNode } from 'react'
-import { sendPath } from '@/features/wallet-actions/transfer'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
-import { hapticImpact, scanQrCode } from '@/shared/lib/telegram'
+import { hapticImpact } from '@/shared/lib/telegram'
 import { Tappable } from '@telegram-apps/telegram-ui'
-import { ArrowDown, ArrowLeftRight, ArrowUp, ScanLine } from 'lucide-react'
+import { ArrowDown, ArrowLeftRight, ArrowUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-function Tile({ icon, label, onClick }: { icon: ReactNode, label: string, onClick: () => void }) {
+function Action({ icon, label, onClick }: { icon: ReactNode, label: string, onClick: () => void }) {
   return (
     <Tappable
       Component="button"
       type="button"
-      className="hl-tile outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
+      className="hl-action outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
       onClick={() => {
         hapticImpact('light')
         onClick()
       }}
     >
-      <span aria-hidden className="hl-tile-icon">{icon}</span>
-      <span className="hl-tile-label">{label}</span>
+      <span aria-hidden className="hl-action-icon">{icon}</span>
+      <span className="hl-action-label">{label}</span>
     </Tappable>
   )
 }
 
-/** "tron:T…?amount=" or a bare address: the address part. */
-function addressFromQr(text: string) {
-  return text.replace(/^tron:/i, '').split(/[?#]/)[0]?.trim() ?? ''
-}
-
 /**
- * Walt ref-04 actions: four tiles in one tinted rounded card. Each tile is an
- * icon on an accent circle over a 13 pt label. Scan opens Telegram's QR scanner
- * and lands on Send with the address filled in (the plain Send form when the
- * client has no scanner, e.g. the web).
+ * Telegram Wallet home actions (owner reference tg-wallet-home-*.png): three bare
+ * accent circles with white glyphs straight on the page, a 15 pt accent label
+ * under each, spread evenly. Scan lives in the Send hub ("Paste or scan").
  */
 export function HomeActions({ onSend, onReceive }: { onSend: () => void, onReceive: () => void }) {
   const { t } = useTranslation()
-  const scan = async () => {
-    try {
-      const text = await scanQrCode()
-      if (text)
-        navigateForward(sendPath({ to: addressFromQr(text) }))
-    }
-    catch {
-      navigateForward(sendPath())
-    }
-  }
   return (
     <nav aria-label={t('home.actions.label', 'Actions')} className="hl-actions">
-      <Tile icon={<ArrowUp />} label={t('wallet.button.send', 'Send')} onClick={onSend} />
-      <Tile icon={<ArrowLeftRight />} label={t('wallet.button.exchange', 'Exchange')} onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)} />
-      <Tile icon={<ArrowDown />} label={t('wallet.button.receive', 'Receive')} onClick={onReceive} />
-      <Tile icon={<ScanLine />} label={t('home.actions.scan', 'Scan')} onClick={() => void scan()} />
+      <Action icon={<ArrowUp />} label={t('wallet.button.send', 'Send')} onClick={onSend} />
+      <Action icon={<ArrowLeftRight />} label={t('wallet.button.exchange', 'Exchange')} onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)} />
+      <Action icon={<ArrowDown />} label={t('wallet.button.receive', 'Receive')} onClick={onReceive} />
     </nav>
   )
 }

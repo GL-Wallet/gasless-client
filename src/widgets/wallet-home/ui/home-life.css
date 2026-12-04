@@ -9,28 +9,8 @@
   isolation: isolate;
 }
 
-/* Ambient accent glow behind the balance (spec C). Scrolls with the page. */
-.hl-ambient {
-  position: absolute;
-  inset: -24px -16px auto;
-  height: 360px;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(75% 55% at 50% 28%, color-mix(in srgb, var(--tgui--accent_text_color, var(--ds-accent)) 22%, transparent), transparent 70%);
-}
-html:not(.dark) .hl-ambient {
-  background: radial-gradient(75% 55% at 50% 28%, color-mix(in srgb, var(--tgui--accent_text_color, var(--ds-accent)) 14%, transparent), transparent 70%);
-}
-html[data-perf='low'] .hl-ambient { display: none; }
-
-/* --- Balance (lighter than before: 44 semibold, cents at 60 %) --- */
-.walt-amount.hl-balance {
-  font-size: 44px;
-  line-height: 52px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-.hl-balance-label { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ds-text-secondary); }
+/* --- Balance (owner reference tg-wallet-home-*.png): 17 regular label, 48 bold figure --- */
+.hl-balance-label { font-size: 17px; line-height: 22px; font-weight: 400; color: var(--tgui--text_color); }
 
 /* "Updating": a sweep over the digits, max 2 passes (spec C micro-animations). */
 .hl-shimmer { position: relative; }
@@ -73,37 +53,30 @@ html:not(.dark) .hl-glass-thin {
 /* Setup progress pill (Walt ref-04 "Unlock 15% APY": a full pill). */
 .hl-setup { border-radius: var(--g-radius-pill, var(--r-pill, 9999px)); background: var(--tgui--section_bg_color); }
 
-/* --- Actions: one tinted card, 4 tiles (Walt ref-04) --- */
-.hl-actions {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding: 6px;
-  border-radius: var(--g-radius-card, var(--r-lg, 20px));
-  background: color-mix(in srgb, var(--ds-accent) 9%, var(--tgui--section_bg_color));
-}
-.hl-tile {
+/* --- Actions (owner reference): bare accent circles on the page, accent labels --- */
+.hl-actions { display: flex; justify-content: space-around; padding: 4px 8px 12px; }
+.hl-action {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 6px;
-  height: 68px;
-  border-radius: var(--g-radius-tile, var(--r-md, 14px));
+  min-width: 88px;
+  padding: 4px 0;
+  border-radius: 14px;
   color: var(--ds-link);
 }
-.hl-tile-icon {
+.hl-action-icon {
   display: flex;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
   background: var(--ds-accent);
   color: var(--ds-on-accent, #fff);
 }
-.hl-tile-icon svg { width: 18px; height: 18px; stroke-width: 2.4; }
-.hl-tile-label { font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.hl-action-icon svg { width: 18px; height: 18px; stroke-width: 2.5; }
+.hl-action-label { font-size: 15px; line-height: 20px; font-weight: 400; }
 
 /* --- Promo carousel (Walt ref-44) --- */
 .hl-carousel {
