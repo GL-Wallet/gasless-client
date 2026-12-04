@@ -2186,7 +2186,10 @@
       "enterPasscode": "Enter your passcode to sign out",
       "tickToContinue": "Tick the box to confirm you saved your recovery phrases.",
       "blocked": "Couldn’t read your wallets right now. Nothing was changed. Try again later.",
-      "lead2": "You can restore every wallet later with its recovery phrase. An encrypted copy also stays in your Telegram storage, opened only with its passcode."
+      "lead2": "You can restore every wallet later with its recovery phrase. An encrypted copy also stays in your Telegram storage, opened only with its passcode.",
+      "signingOut": "Signing out…",
+      "passcodeTitle": "Confirm sign out",
+      "passcodeLine": "This removes all wallets from this device"
     }
   },
   "payroll": {

@@ -1,7 +1,8 @@
 /**
  * Sign out from More (owner: "Where is logout in settings?"): backup status per
- * wallet, passcode confirm, the not-backed-up guard, and restoring a wallet
- * from the archive sign-out keeps.
+ * wallet in a sheet, then the app's full-page passcode screen ("Confirm sign
+ * out"), the not-backed-up guard (checkbox in the sheet), Back cancels, and
+ * restoring a wallet from the archive sign-out keeps.
  */
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
@@ -21,6 +22,8 @@ async function typeIn(scope: Locator, digits: string) {
     await pad.getByRole('button', { name: d, exact: true }).click()
 }
 
+const tgBack = (page: Page) => page.evaluate(() => (window as unknown as { Telegram: { WebView: { receiveEvent: (e: string) => void } } }).Telegram.WebView.receiveEvent('back_button_pressed'))
+
 const storageKeys = (page: Page) => page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('tma-mock-cloud:mock:funded:')).map(k => k.split(':').pop()!))
 
 test('sign out with a backed-up wallet → welcome; then restore it from the archive with its old passcode', async ({ page }, info) => {
@@ -34,16 +37,18 @@ test('sign out with a backed-up wallet → welcome; then restore it from the arc
   await expect(sheet.getByTestId('sign-out-status-not-backed-up')).toHaveCount(0)
   await shot(page, `${info.project.name}-dark-signout-1-review`)
   await sheet.getByTestId('sign-out-continue').click()
-  // The passcode first: no Sign out button until it is right.
-  await expect(sheet.getByTestId('sign-out-confirm')).toHaveCount(0)
-  // A wrong code: still no Sign out.
-  await typeIn(sheet, '999999')
-  await expect(sheet.getByText('Wrong passcode. Try again.')).toBeVisible()
-  await expect(sheet.getByTestId('sign-out-confirm')).toHaveCount(0)
+  // The full-page passcode screen (not the sheet), with the sign-out context.
+  await expect(page).toHaveURL(/passcode-request/)
+  await expect(page.getByTestId('sign-out-sheet')).toHaveCount(0)
+  await expect(page.getByText('Confirm sign out')).toBeVisible()
+  await expect(page.getByText('This removes all wallets from this device')).toBeVisible()
+  await shot(page, `${info.project.name}-dark-signout-2-passcode`)
+  // A wrong code: nothing happens.
+  await typeIn(page.locator('body'), '999999')
+  await expect(page.getByText('Wrong passcode. Try again.')).toBeVisible()
+  expect(await storageKeys(page)).toContain('passcode-storage')
   await page.waitForTimeout(800)
-  await typeIn(sheet, MOCK_PIN)
-  await expect(sheet.getByTestId('sign-out-confirm')).toBeEnabled()
-  await sheet.getByTestId('sign-out-confirm').click()
+  await typeIn(page.locator('body'), MOCK_PIN)
 
   // The welcome screen, with the restore entry (the phrase was archived first).
   await expect(page.getByRole('button', { name: 'Create new wallet' })).toBeVisible()
@@ -77,7 +82,7 @@ test('sign out with a backed-up wallet → welcome; then restore it from the arc
   expect(CryptoJS.AES.decrypt(after.blob, MOCK_PIN).toString(CryptoJS.enc.Utf8)).toMatch(/^[a-z]+( [a-z]+){11}$/)
 })
 
-test('a wallet not backed up: "Back up first", and "Sign out anyway" needs the passcode AND the checkbox', async ({ page }, info) => {
+test('a wallet not backed up: "Back up first"; "Sign out anyway" needs the checkbox, then the passcode page', async ({ page }, info) => {
   await openScenario(page, 'funded', 'dark')
   await enterPin(page)
   await go(page, '/settings/wallet')
@@ -88,20 +93,42 @@ test('a wallet not backed up: "Back up first", and "Sign out anyway" needs the p
   const sheet = page.getByTestId('sign-out-sheet')
   await expect(sheet.getByTestId('sign-out-status-not-backed-up')).toHaveCount(1)
   await expect(sheet.getByTestId('sign-out-backup-first')).toBeVisible()
-  await shot(page, `${info.project.name}-dark-signout-2-risk`)
-  await sheet.getByTestId('sign-out-anyway').click()
-  await expect(sheet.getByTestId('sign-out-confirm')).toHaveCount(0)
-  await typeIn(sheet, MOCK_PIN)
-  // Passcode alone is not enough.
-  await expect(sheet.getByTestId('sign-out-confirm')).toBeDisabled()
-  await shot(page, `${info.project.name}-dark-signout-4-anyway`)
+  // Not without the checkbox.
+  await expect(sheet.getByTestId('sign-out-anyway')).toBeDisabled()
+  await shot(page, `${info.project.name}-dark-signout-4-risk`)
   await sheet.locator('label').filter({ hasText: 'I saved my recovery phrases' }).click()
-  await expect(sheet.getByTestId('sign-out-confirm')).toBeEnabled()
+  await expect(sheet.getByTestId('sign-out-anyway')).toBeEnabled()
   // Nothing was deleted so far; take the safe way instead.
   expect(await storageKeys(page)).toContain('wallet-storage')
   await page.getByTestId('sheet-close').click()
   await page.getByTestId('more-sign-out').click()
+  // Each opening starts unticked.
+  await expect(page.getByTestId('sign-out-anyway')).toBeDisabled()
   await page.getByTestId('sign-out-backup-first').click()
   await expect(page).toHaveURL(/seed-phrase/)
   expect(await storageKeys(page)).toContain('wallet-storage')
+})
+
+// Where Back lands (More) is the passcode screen's own Back handling (AuthProvider);
+// here: Back leaves the passcode page and signs nothing out.
+test('Back on the sign-out passcode page: nothing changed', async ({ page }) => {
+  await openScenario(page, 'funded', 'dark')
+  await enterPin(page)
+  await go(page, '/app-settings')
+  // The encrypted phrases and the passcode hash (balances refresh meanwhile).
+  const vault = () => page.evaluate(() => {
+    const get = (k: string) => localStorage.getItem(`tma-mock-cloud:mock:funded:${k}`)
+    const list = get('wallet-storage')
+    return [list && (JSON.parse(list).addresses as Array<{ encryptedMnemonic?: string }>).map(w => w.encryptedMnemonic).join(','), get('passcode-storage')]
+  })
+  const before = await vault()
+  expect(before.every(Boolean)).toBe(true)
+  await page.getByTestId('more-sign-out').click()
+  await page.getByTestId('sign-out-continue').click()
+  await expect(page).toHaveURL(/passcode-request/)
+  await tgBack(page)
+  await expect(page).not.toHaveURL(/passcode-/)
+  await page.waitForTimeout(500)
+  expect(await vault()).toEqual(before)
+  await expect(page.getByRole('button', { name: 'Create new wallet' })).toHaveCount(0)
 })

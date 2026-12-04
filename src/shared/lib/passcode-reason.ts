@@ -1,14 +1,26 @@
 /**
- * One line the passcode screen shows above the dots, saying what the passcode
- * confirms (e.g. "Send 25.5 USDT to Alice"). Set by the caller right before
- * `authenticate()`, cleared when it resolves. Display only.
+ * What the passcode screen says about the action it confirms. `text` is one
+ * line above the dots (e.g. "Send 25.5 USDT to Alice"); `title` replaces the
+ * screen title; `destructive` paints the line in the destructive colour (e.g.
+ * sign-out). Set by the caller right before `authenticate()`, cleared when it
+ * settles. Display only.
  */
-let reason: string | undefined
+interface PasscodePrompt {
+  text?: string
+  title?: string
+  destructive?: boolean
+}
 
-export function setPasscodeReason(text: string | undefined) {
-  reason = text
+let prompt: PasscodePrompt = {}
+
+export function setPasscodeReason(text: string | undefined, options: Omit<PasscodePrompt, 'text'> = {}) {
+  prompt = text === undefined && !options.title ? {} : { ...options, text }
 }
 
 export function getPasscodeReason() {
-  return reason
+  return prompt.text
+}
+
+export function getPasscodePrompt(): PasscodePrompt {
+  return prompt
 }
