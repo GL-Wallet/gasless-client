@@ -860,7 +860,8 @@
       "row_one": "Пакет · {{count}} переказ",
       "row_few": "Пакет · {{count}} перекази",
       "row_many": "Пакет · {{count}} переказів",
-      "row_other": "Пакет · {{count}} переказу"
+      "row_other": "Пакет · {{count}} переказу",
+      "title": "Пакетні перекази"
     },
     "day": {
       "today": "Сьогодні"
@@ -890,7 +891,8 @@
       "sentTo": "Надіслано: {{name}}",
       "from": "Отримано від {{name}}",
       "networkValue": "TRON ({{standard}})"
-    }
+    },
+    "showAll": "Показати все"
   },
   "hub": {
     "soon": "Незабаром",

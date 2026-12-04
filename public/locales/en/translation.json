@@ -874,7 +874,8 @@
       "emptyText": "Pay many addresses in one go.",
       "new": "New batch transfer",
       "row_one": "Batch · {{count}} transfer",
-      "row_other": "Batch · {{count}} transfers"
+      "row_other": "Batch · {{count}} transfers",
+      "title": "Batch transfers"
     },
     "day": {
       "today": "Today"
@@ -904,7 +905,8 @@
       "sentTo": "Sent to {{name}}",
       "from": "Received from {{name}}",
       "networkValue": "TRON ({{standard}})"
-    }
+    },
+    "showAll": "Show all"
   },
   "hub": {
     "soon": "Soon",

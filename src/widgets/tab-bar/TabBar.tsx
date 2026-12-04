@@ -83,7 +83,7 @@ export function TabBar() {
   return (
     <>
       {/* Scroll edge: content fades out under the floating pill instead of showing through it. */}
-      <div aria-hidden data-tabbar className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(var(--ds-safe-bottom)+88px)] bg-gradient-to-t from-ds-bg from-40% to-transparent" />
+      <div aria-hidden data-tabbar className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(var(--ds-safe-bottom)+112px)] bg-gradient-to-t from-ds-bg from-45% to-transparent" />
       <nav
         data-tabbar
         aria-label={t('tabs.label', 'Main')}
