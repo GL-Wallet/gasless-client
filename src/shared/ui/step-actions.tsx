@@ -23,7 +23,7 @@ export interface StepAction {
  * slab glued to the screen edge looks unlike Telegram's own onboarding. Form
  * steps (import, word check) keep the MainButton above the keyboard.
  */
-export function StepActions({ primary, secondary, link, hint, tone = 'filled', className }: {
+export function StepActions({ primary, secondary, link, hint, tone = 'filled', wide, className }: {
   primary?: StepAction
   /** Tinted capsule ("Maybe later"). */
   secondary?: StepAction
@@ -32,6 +32,8 @@ export function StepActions({ primary, secondary, link, hint, tone = 'filled', c
   hint?: ReactNode
   /** 'white': white capsule with a dark label, for the blue welcome hero. */
   tone?: 'filled' | 'white'
+  /** Walt ref-29: a full-width 50 pt CTA (16 pt insets) instead of the 296 pt capsule. */
+  wide?: boolean
   className?: string
 }) {
   const press = (a: StepAction) => () => {
@@ -41,7 +43,7 @@ export function StepActions({ primary, secondary, link, hint, tone = 'filled', c
   return (
     // -mb-2: the stack ends 16 pt above the safe area (MainLayout keeps 24).
     <div className={cn('-mb-2 mt-auto flex w-full flex-none flex-col items-center pt-6', className)}>
-      <div className="flex w-full max-w-[var(--gl-pill-width)] flex-col gap-2">
+      <div className={cn('flex w-full flex-col gap-2', !wide && 'max-w-[var(--gl-pill-width)]')}>
         {primary && (
           <Button
             mode={tone === 'white' ? 'white' : 'filled'}
@@ -49,7 +51,7 @@ export function StepActions({ primary, secondary, link, hint, tone = 'filled', c
             stretched
             loading={primary.loading}
             aria-disabled={primary.disabled || undefined}
-            className={cn('gl-pill', tone === 'white' ? 'gl-pill--white' : 'gl-pill--filled', primary.disabled && 'gl-pill--off')}
+            className={cn('gl-pill', tone === 'white' ? 'gl-pill--white' : 'gl-pill--filled', wide && 'walt-pill--wide', primary.disabled && 'gl-pill--off')}
             onClick={press(primary)}
           >
             {primary.label}

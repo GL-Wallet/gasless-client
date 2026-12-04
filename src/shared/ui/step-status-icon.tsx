@@ -3,7 +3,7 @@ import { cn } from '@/shared/lib/utils'
 import { Check } from 'lucide-react'
 
 /**
- * 40 pt round icon of a setup step (Walt checklist): a green check when done,
+ * 28 pt round icon of a setup step (Walt checklist): a green check when done,
  * the step's own icon on the accent when open.
  */
 export function StepStatusIcon({ done, icon }: { done: boolean, icon?: ReactNode }) {
@@ -11,7 +11,7 @@ export function StepStatusIcon({ done, icon }: { done: boolean, icon?: ReactNode
     <span
       aria-hidden
       className={cn(
-        'flex size-10 shrink-0 items-center justify-center rounded-full text-ds-on-accent [&_svg]:size-[22px]',
+        'flex size-7 shrink-0 items-center justify-center rounded-full text-ds-on-accent [&_svg]:size-4',
         done ? 'bg-ds-success-fill' : 'bg-ds-accent',
       )}
     >

@@ -88,7 +88,7 @@ export function SetupChecklistPage() {
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-col items-center gap-6 px-2 pt-[clamp(8px,4svh,32px)] text-center">
-        <ProgressRing value={doneCount / steps.length} size={96} />
+        <ProgressRing value={doneCount / steps.length} size={104} arc />
         <Title level="1" weight="1" Component="h1" className="max-w-[18ch] text-balance text-ds-text">
           {allDone
             ? t('setup.checklist.titleDone', 'Your wallet is ready')
@@ -97,14 +97,15 @@ export function SetupChecklistPage() {
       </div>
 
       <Section
-        className="mt-8 [&>section]:!m-0"
+        className="walt-hairlines walt-hairlines--check mt-8 [&>section]:!m-0"
         header={<Section.Header large={false}>{t('setup.checklist.header', 'Setup steps')}</Section.Header>}
       >
         {steps.map(step => (
           <Cell
             key={step.key}
             Component={step.done ? 'div' : 'button'}
-            className="w-full text-left"
+            // One fill for every row (done rows are divs, open ones buttons).
+            className="w-full !bg-transparent text-left"
             before={<StepStatusIcon done={step.done} icon={step.icon} />}
             after={step.done ? undefined : <Navigation />}
             onClick={step.done ? undefined : step.onOpen}
@@ -115,6 +116,7 @@ export function SetupChecklistPage() {
       </Section>
 
       <StepActions
+        wide
         primary={hasUsdt
           ? { label: t('setup.checklist.open', 'Open wallet'), onClick: () => navigateForward(ROUTES.HOME) }
           : { label: t('home.empty.button', 'Receive USDT'), onClick: () => navigateForward(receivePath('home')) }}
