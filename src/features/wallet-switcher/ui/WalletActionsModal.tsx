@@ -5,7 +5,8 @@ import { WALLET_NAME_MAX } from '@/entities/wallet/constants'
 import { track } from '@/shared/lib/analytics'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
-import { Button, Cell, Input, Section } from '@telegram-apps/telegram-ui'
+import { TextField } from '@/shared/ui/form'
+import { Button, Cell, Section } from '@telegram-apps/telegram-ui'
 import { Link2Off, Pencil, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -73,19 +74,18 @@ export function WalletActionsModal({ wallet, onClose, onRemove }: {
                   save()
                 }}
               >
-                <Section>
-                  <Input
-                    header={t('ownWallet.switcher.nameLabel', 'Wallet name')}
-                    value={draft}
-                    maxLength={WALLET_NAME_MAX}
-                    autoFocus
-                    autoComplete="off"
-                    spellCheck={false}
-                    enterKeyHint="done"
-                    onChange={e => setDraft(e.target.value)}
-                    data-testid="wallet-name-input"
-                  />
-                </Section>
+                <TextField
+                  label={t('ownWallet.switcher.nameLabel', 'Wallet name')}
+                  value={draft}
+                  maxLength={WALLET_NAME_MAX}
+                  counter
+                  autoFocus
+                  autoComplete="off"
+                  spellCheck={false}
+                  enterKeyHint="done"
+                  onChange={e => setDraft(e.target.value)}
+                  data-testid="wallet-name-input"
+                />
                 <Button type="submit" mode="filled" size="l" stretched disabled={!draft.trim()} data-testid="wallet-rename-save">
                   {t('ownWallet.switcher.save', 'Save')}
                 </Button>

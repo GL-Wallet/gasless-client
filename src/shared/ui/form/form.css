@@ -1,0 +1,149 @@
+/*
+ * The shared form layer (src/shared/ui/form): TextField, TextArea, SearchField,
+ * AddressField, AmountInput. Stable class names only: never a hashed `.tgui-*`
+ * class (those live in src/app/_styles/walt.css, the one TGUI theme file).
+ *
+ * Structure (TGUI Input / Textarea inside our box):
+ *   .ds-field                 the surface: section colour, radius --r-input (16), no border
+ *     > div                   TGUI FormInput root (platform padding and colour removed)
+ *       > .ds-field__frame    TGUI FormInput label (our className): before, control, after
+ *     .ds-field__bar          TextArea only: the footer / actions row inside the surface
+ */
+
+.ds-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--r-input);
+  background: var(--tgui--section_bg_color, var(--ds-surface));
+  transition: box-shadow 0.15s ease;
+}
+.ds-field--pill { border-radius: var(--r-pill); }
+/* Wrong value: a 1 pt danger stroke inside the shape. */
+.ds-field--invalid { box-shadow: inset 0 0 0 1px var(--ds-danger); }
+.ds-field--disabled { opacity: 0.4; pointer-events: none; }
+
+/* TGUI's FormInput root: no platform padding, no page colour; our box draws the surface. */
+.ds-field > div:not(.ds-field__bar) {
+  padding: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+/* TGUI's frame: transparent, no focus/status ring (status shows on .ds-field). TGUI's
+   status rules are 3 classes deep, hence !important on the ring and fill only. */
+.ds-field > div > .ds-field__frame {
+  min-height: 48px;
+  gap: 8px;
+  padding: 0 6px 0 16px;
+  border-radius: inherit;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.ds-field--pill > div > .ds-field__frame { min-height: 40px; padding: 0 4px 0 12px; }
+.ds-field--textarea > div > .ds-field__frame { padding: 0; min-height: 0; }
+
+/* The control: 17/22, text colour, accent caret, hint placeholder. */
+.ds-field > div > .ds-field__frame input,
+.ds-field > div > .ds-field__frame textarea {
+  min-width: 0;
+  font-size: 17px;
+  line-height: 22px;
+  color: var(--tgui--text_color);
+  caret-color: var(--tgui--button_color, var(--ds-accent));
+  background: transparent;
+}
+.ds-field > div > .ds-field__frame input::placeholder,
+.ds-field > div > .ds-field__frame textarea::placeholder { color: var(--tgui--hint_color); opacity: 1; }
+.ds-field > div > .ds-field__frame textarea {
+  display: block;
+  min-height: 0;
+  padding: 14px 16px 6px;
+  overflow: hidden;
+  resize: none;
+}
+.ds-field--pill > div > .ds-field__frame input { font-size: 16px; line-height: 21px; }
+/* Machine text (batch lines, addresses in bulk): mono 13/20. */
+.ds-field--mono > div > .ds-field__frame textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 20px;
+}
+.ds-field--address > div > .ds-field__frame input { font-variant-numeric: tabular-nums; }
+
+/* before / after slots (TGUI wraps them in a flex div). */
+.ds-field__leading { display: flex; color: var(--tgui--hint_color); }
+.ds-field__actions { display: flex; align-items: center; gap: 8px; }
+
+/* TextArea footer row inside the surface: counter / status left, actions right. */
+.ds-field__bar {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px 12px 16px;
+}
+
+/* Label above and message under a field. */
+.ds-field-label { padding: 0 16px 6px; color: var(--tgui--section_header_text_color, var(--ds-text-secondary)); }
+.ds-field-message {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 16px 0;
+  color: var(--ds-text-secondary);
+}
+.ds-field-message--error { color: var(--ds-danger); }
+.ds-field-message--success { color: var(--ds-success); }
+.ds-field-counter { font-variant-numeric: tabular-nums; color: var(--ds-text-secondary); }
+
+/* Field actions: a small tinted pill (Paste) and circles (scan, clear). */
+.ds-field-pill {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  border-radius: var(--r-pill) !important;
+  background: color-mix(in srgb, var(--tgui--link_color) 14%, transparent) !important;
+  color: var(--tgui--link_color) !important;
+  flex-shrink: 0;
+}
+.ds-field-circle {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  flex-shrink: 0;
+  color: var(--tgui--link_color) !important;
+}
+.ds-field-circle--tinted { background: color-mix(in srgb, var(--tgui--link_color) 14%, transparent) !important; }
+.ds-field-circle--muted { color: var(--ds-text-tertiary) !important; background: transparent !important; }
+/* The scan circle next to a field: 44 pt thin glass (GLASS-AND-LIFE A). */
+.ds-field-circle--glass {
+  width: 44px !important;
+  height: 44px !important;
+  background: var(--glass-tint-thin) !important;
+  box-shadow: var(--glass-rim);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+}
+
+/* The bare big-number amount entry (Walt keypad screen). Size comes from .walt-amount. */
+.ds-amount-input {
+  min-width: 1.4ch;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--tgui--text_color);
+  caret-color: var(--tgui--button_color, var(--ds-accent));
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+}
+.ds-amount-input::placeholder { color: var(--ds-text-tertiary); opacity: 1; }

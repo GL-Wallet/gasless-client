@@ -2127,5 +2127,11 @@
       "text": "Reopen Gasless from the bot to continue. Your wallet stays on this device.",
       "close": "Close Gasless"
     }
+  },
+  "form": {
+    "search": "Search",
+    "paste": "Paste",
+    "scan": "Scan QR code",
+    "clear": "Clear"
   }
 }

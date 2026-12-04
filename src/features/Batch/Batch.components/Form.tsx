@@ -1,6 +1,6 @@
 import type { UseFormReturn } from 'react-hook-form'
 import type { BatchInputFormValues } from '../Batch.typings'
-import { Textarea } from '@telegram-apps/telegram-ui'
+import { TextArea } from '@/shared/ui/form'
 import { useTranslation } from 'react-i18next'
 
 interface BatchInputFormProps {
@@ -13,10 +13,12 @@ interface BatchInputFormProps {
 export function BatchInputForm({ form, invalid }: BatchInputFormProps) {
   const { t } = useTranslation()
   return (
-    <form className="rounded-2xl bg-tg-section [&_label]:!bg-transparent [&_textarea]:!bg-transparent [&_textarea]:min-h-[220px] [&_textarea]:font-mono [&_textarea]:text-[13px] [&_textarea]:leading-5" onSubmit={e => e.preventDefault()}>
-      <Textarea
-        header={t('payroll.create.field', 'Recipients and amounts')}
-        status={invalid ? 'error' : 'default'}
+    <form onSubmit={e => e.preventDefault()}>
+      <TextArea
+        label={t('payroll.create.field', 'Recipients and amounts')}
+        id="batch-input"
+        error={invalid}
+        mono
         rows={10}
         spellCheck={false}
         autoCapitalize="off"

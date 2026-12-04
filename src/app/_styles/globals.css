@@ -5,6 +5,7 @@
 @import "./tokens.css";
 @import "./walt.css";
 @import "./glass.css";
+@import "../../shared/ui/form/form.css";
 
 @tailwind base;
 @tailwind components;
@@ -143,18 +144,7 @@ body:has([vaul-drawer]) [data-tabbar] {
 
 /* Section, header, footer and Cell metrics: walt.css (both platforms). */
 
-/* Sheet scrim: TGUI's overlay is the page colour at 40 %, which barely separates
-   a sheet from Home in light theme. A neutral dim reads as a modal layer. */
-.tgui-3197096cb603b35a {
-  background: rgb(0 0 0 / 0.5) !important;
-}
-
-/* SegmentedControl: the selected pill uses the section surface, which reads on
-   the fill track in both themes (TGUI's active token is near the track in dark). */
-.tgui-31f461ccfea23ec3 {
-  background: var(--ds-surface);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
-}
+/* Sheet scrim and SegmentedControl pill: walt.css (the one TGUI theme file). */
 
 /* Plain web on a wide screen (spec 015): sheets stay in the app's column. */
 @media (min-width: 520px) {
