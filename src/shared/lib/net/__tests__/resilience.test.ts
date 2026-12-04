@@ -1,7 +1,7 @@
 import { AxiosError, AxiosHeaders, CanceledError } from 'axios'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { describeError } from '../../global-errors'
-import { getConnectivity, isNetworkFailure, reportNetworkResult } from '../connectivity'
+import { fetchProbe, getConnectivity, isNetworkFailure, PROBE_MAX_MS, PROBE_MIN_MS, reportNetworkResult, resetConnectivity, setConnectivityProbe } from '../connectivity'
 import { fetchTextWithTimeout, TimeoutError, withTimeout } from '../with-timeout'
 
 vi.mock('@/shared/lib/analytics', () => ({ track: vi.fn() }))
@@ -41,11 +41,53 @@ describe('connectivity', () => {
     expect(isNetworkFailure(answered)).toBe(false)
     expect(isNetworkFailure(new Error('x'))).toBe(false)
   })
-  it('unreachable clears on the next answer', () => {
+  beforeEach(() => resetConnectivity())
+  afterEach(() => {
+    setConnectivityProbe(undefined)
+    resetConnectivity()
+    vi.useRealTimers()
+  })
+
+  it('needs two failures in a row; an answer in between resets it (no flicker)', () => {
+    reportNetworkResult(false)
+    expect(getConnectivity().unreachable).toBe(false)
+    reportNetworkResult(true)
+    reportNetworkResult(false)
+    expect(getConnectivity().unreachable).toBe(false)
     reportNetworkResult(false)
     expect(getConnectivity().unreachable).toBe(true)
     reportNetworkResult(true)
     expect(getConnectivity().unreachable).toBe(false)
+  })
+
+  it('while unreachable, probes with backoff and clears when the server answers', async () => {
+    vi.useFakeTimers()
+    const answers = [false, false, true]
+    const probe = vi.fn(async () => answers.shift() ?? true)
+    setConnectivityProbe(probe)
+    reportNetworkResult(false)
+    reportNetworkResult(false)
+    expect(getConnectivity().unreachable).toBe(true)
+    await vi.advanceTimersByTimeAsync(PROBE_MIN_MS)
+    expect(probe).toHaveBeenCalledTimes(1)
+    expect(getConnectivity().unreachable).toBe(true)
+    await vi.advanceTimersByTimeAsync(PROBE_MIN_MS) // backoff doubled: not yet
+    expect(probe).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(PROBE_MIN_MS * 2)
+    expect(probe).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(PROBE_MIN_MS * 8)
+    expect(probe).toHaveBeenCalledTimes(3)
+    expect(getConnectivity().unreachable).toBe(false)
+    await vi.advanceTimersByTimeAsync(PROBE_MAX_MS * 2)
+    expect(probe).toHaveBeenCalledTimes(3) // stops once reachable
+  })
+
+  it('fetchProbe: any HTTP answer is reachable; a thrown fetch is not', async () => {
+    const signal = new AbortController().signal
+    await expect(fetchProbe('/x', async () => new Response('', { status: 503 }))(signal)).resolves.toBe(true)
+    await expect(fetchProbe('/x', async () => {
+      throw new TypeError('Failed to fetch')
+    })(signal)).resolves.toBe(false)
   })
 })
 

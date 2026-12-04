@@ -270,13 +270,44 @@ function parseEntries(raw: unknown[], accept: (w: Wallet) => boolean) {
   return { wallets, kept }
 }
 
+/**
+ * The stored wallet list was read but is damaged (not JSON, or not the
+ * expected shape). Unlike a read error, a retry cannot fix it; the value is
+ * never overwritten (it may hold the only copy of an encrypted phrase).
+ */
+export class WalletDataCorruptError extends Error {
+  readonly code = 'WALLET_DATA_CORRUPT'
+  constructor(readonly reason: unknown) {
+    super('Stored wallet data is damaged')
+    this.name = 'WalletDataCorruptError'
+  }
+}
+
+/** A parse failure (SyntaxError from JSON, ZodError from the schema) means damaged data. */
+export function isCorruptDataError(error: unknown): boolean {
+  const name = (error as { name?: unknown } | null)?.name
+  return error instanceof SyntaxError || name === 'ZodError'
+}
+
+function asCorrupt(error: unknown): unknown {
+  return isCorruptDataError(error) ? new WalletDataCorruptError(error) : error
+}
+
 async function readStoredWallets(): Promise<LoadedWallets> {
   const [{ value: legacyRaw }, { value: connectedRaw }] = await Promise.all([
     cloudStorageService.read<unknown>(WALLET_STORAGE_KEY),
     cloudStorageService.read<unknown>(CONNECTED_WALLETS_STORAGE_KEY),
-  ])
-  const legacyBox = legacyRaw == null ? { activeIndex: 0, addresses: [] } : legacyContainerSchema.parse(legacyRaw)
-  const connectedBox = connectedRaw == null ? { active: null, addresses: [] } : connectedContainerSchema.parse(connectedRaw)
+  ]).catch((error: unknown) => {
+    throw asCorrupt(error)
+  })
+  let legacyBox, connectedBox
+  try {
+    legacyBox = legacyRaw == null ? { activeIndex: 0, addresses: [] } : legacyContainerSchema.parse(legacyRaw)
+    connectedBox = connectedRaw == null ? { active: null, addresses: [] } : connectedContainerSchema.parse(connectedRaw)
+  }
+  catch (error) {
+    throw asCorrupt(error)
+  }
 
   // Pre-007 entries have no `kind` and parse as mnemonic wallets.
   const legacy = parseEntries(legacyBox.addresses, w => isMnemonicWallet(w))

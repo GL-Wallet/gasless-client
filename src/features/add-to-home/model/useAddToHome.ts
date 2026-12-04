@@ -34,10 +34,16 @@ export function useAddToHome() {
 
   useEffect(() => {
     let cancelled = false
-    void getHomeScreenStatus().then((s) => {
-      if (!cancelled)
-        setStatus(s)
-    })
+    getHomeScreenStatus()
+      .then((s) => {
+        if (!cancelled)
+          setStatus(s)
+      })
+      // Never stuck on 'loading', never an unhandled rejection.
+      .catch(() => {
+        if (!cancelled)
+          setStatus('unsupported')
+      })
     const off = onHomeScreenAdded(() => setStatus('added'))
     return () => {
       cancelled = true

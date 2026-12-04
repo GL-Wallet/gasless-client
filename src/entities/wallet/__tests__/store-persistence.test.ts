@@ -25,7 +25,7 @@ vi.mock('@/kernel/tron', () => ({ tronService: {} }))
 vi.mock('@/kernel/web-auth', () => ({ clearWebSession: vi.fn(), getWebSession: () => null }))
 vi.mock('../model/utils', () => ({ getPrivateKey: () => null }))
 
-const { useWalletStore } = await import('../model/store')
+const { useWalletStore, WalletDataCorruptError } = await import('../model/store')
 const { CONNECTED_WALLETS_STORAGE_KEY, WALLET_STORAGE_KEY } = await import('../constants')
 
 const balances = { TRX: 0, USDT: 0 }
@@ -101,5 +101,24 @@ describe('wallet storage (spec 007)', () => {
     await flush()
     expect(storage.data.has(WALLET_STORAGE_KEY)).toBe(false)
     expect(stored(CONNECTED_WALLETS_STORAGE_KEY).addresses).toHaveLength(1)
+  })
+
+  it('damaged wallet data is its own error (no endless Retry) and is never overwritten', async () => {
+    storage.data.set(WALLET_STORAGE_KEY, '{not json')
+    await expect(useWalletStore.getState().loadWallets()).rejects.toBeInstanceOf(WalletDataCorruptError)
+    await useWalletStore.getState().addNewWallet({ name: 'x', address: 'TX', balances, encryptedMnemonic: 'e' } as never).catch(() => {})
+    await flush()
+    expect(storage.data.get(WALLET_STORAGE_KEY)).toBe('{not json')
+  })
+
+  it('a wallet list of the wrong shape is damaged data too', async () => {
+    storage.data.set(WALLET_STORAGE_KEY, JSON.stringify({ addresses: 'nope' }))
+    await expect(useWalletStore.getState().loadWallets()).rejects.toBeInstanceOf(WalletDataCorruptError)
+  })
+
+  it('a read error stays a plain (retryable) error', async () => {
+    storage.failReads = true
+    const error = await useWalletStore.getState().loadWallets().catch(e => e)
+    expect(error).not.toBeInstanceOf(WalletDataCorruptError)
   })
 })

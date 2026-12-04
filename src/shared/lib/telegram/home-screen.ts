@@ -2,6 +2,11 @@ import { storageGet, storageSet } from '@/shared/lib/safe-storage'
 import { addToHomeScreen, checkHomeScreenStatus, on } from '@tma.js/sdk-react'
 import { safe, safeAsync } from './safe'
 
+/** isSupported() itself throws when the SDK is not initialised (plain web): false then. */
+function supported(): boolean {
+  return safe('home screen isSupported', () => addToHomeScreen.isSupported() && checkHomeScreenStatus.isSupported()) ?? false
+}
+
 // Per device on purpose (the shortcut is per device), so localStorage, not CloudStorage.
 const PROMPTED_KEY = 'gasless/a2hs-prompted'
 
@@ -13,7 +18,7 @@ const PROMPTED_KEY = 'gasless/a2hs-prompted'
 export async function maybePromptAddToHomeScreen(): Promise<void> {
   if (storageGet('local', PROMPTED_KEY))
     return
-  if (!addToHomeScreen.isSupported() || !checkHomeScreenStatus.isSupported())
+  if (!supported())
     return
 
   const status = await safeAsync('checkHomeScreenStatus', () => checkHomeScreenStatus({ timeout: 3000 }))
@@ -32,7 +37,7 @@ export type HomeScreenState = 'added' | 'missed' | 'unsupported' | 'unknown'
  * 'missed' = can be added and is not there yet. Never throws.
  */
 export async function getHomeScreenStatus(): Promise<HomeScreenState> {
-  if (!addToHomeScreen.isSupported() || !checkHomeScreenStatus.isSupported())
+  if (!supported())
     return 'unsupported'
   const status = await safeAsync('checkHomeScreenStatus', () => checkHomeScreenStatus({ timeout: 3000 }))
   return status === 'added' || status === 'missed' || status === 'unsupported' ? status : 'unknown'
@@ -40,7 +45,7 @@ export async function getHomeScreenStatus(): Promise<HomeScreenState> {
 
 /** Opens the native "Add to Home Screen" dialog. False when the client can't. */
 export function requestAddToHomeScreen(): boolean {
-  if (!addToHomeScreen.isSupported())
+  if (!safe('addToHomeScreen isSupported', () => addToHomeScreen.isSupported()))
     return false
   return safe('addToHomeScreen', () => {
     addToHomeScreen()
