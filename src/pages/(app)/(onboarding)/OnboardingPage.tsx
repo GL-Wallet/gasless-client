@@ -52,11 +52,16 @@ export function OnboardingPage() {
     }
   }, [theme])
 
-  // Navigate first: once isNewest is false, "/" would redirect on its own.
+  // Navigate first, inside the transition: once isNewest is false, "/" would
+  // redirect to the wallet chooser on its own. startViewTransition runs its
+  // callback later, so the flag must flip in there too, or the chooser
+  // renders for a frame and becomes the outgoing snapshot.
   const start = (go: () => void) => {
     hapticImpact('light')
-    withPageTransition(go)
-    updateAppSettings({ isNewest: false })
+    withPageTransition(() => {
+      go()
+      updateAppSettings({ isNewest: false })
+    })
   }
 
   const link = (url: string | undefined) => url
