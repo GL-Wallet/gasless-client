@@ -6,6 +6,7 @@
 @import "./walt.css";
 @import "./glass.css";
 @import "../../shared/ui/form/form.css";
+@import "../../shared/ui/delight.css";
 
 @tailwind base;
 @tailwind components;

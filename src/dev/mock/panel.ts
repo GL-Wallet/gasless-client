@@ -6,6 +6,7 @@
 import type { DevOptions } from '@/dev/telegram-env'
 import type { Scenario } from './scenarios'
 import { resetScenarioStorage } from '.'
+import { simulateIncoming } from './fixtures'
 import { MOCK_PIN, SCENARIOS } from './scenarios'
 
 const CHOICES = {
@@ -56,6 +57,7 @@ export function mountDevPanel(options: DevOptions, scenario: Scenario) {
     ${select('Language', 'lang', options.lang ?? '', CHOICES.lang)}
     ${select('Viewport', 'vp', options.viewport ?? '', CHOICES.vp)}
     <div>PIN <code>${MOCK_PIN}</code></div>
+    <div class="row"><button class="b" data-act="incoming" title="A new incoming transfer lands now (money arrived)">Simulate incoming 50 USDT</button></div>
     <div class="row"><button class="b" data-act="reset" title="Clear this scenario's wallet and settings">Reset data</button><button class="b" data-act="hide" title="Hide until reload">Hide</button></div>
   </div>
 </div>`
@@ -63,6 +65,10 @@ export function mountDevPanel(options: DevOptions, scenario: Scenario) {
   root.querySelector('.pill')!.addEventListener('click', () => wrap.classList.add('open'))
   root.querySelector('[data-act=close]')!.addEventListener('click', () => wrap.classList.remove('open'))
   root.querySelector('[data-act=hide]')!.addEventListener('click', () => host.remove())
+  root.querySelector('[data-act=incoming]')!.addEventListener('click', () => {
+    simulateIncoming(scenario)
+    wrap.classList.remove('open')
+  })
   root.querySelector('[data-act=reset]')!.addEventListener('click', () => {
     resetScenarioStorage()
     window.location.assign('/')

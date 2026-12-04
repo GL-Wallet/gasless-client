@@ -8,6 +8,7 @@ import { track } from '@/shared/lib/analytics'
 import { DURATION, EASE_EXIT, SPRING, useReducedMotion } from '@/shared/lib/motion'
 import { hapticNotify, hapticSelection, shareURL } from '@/shared/lib/telegram'
 import { formatAmount } from '@/shared/ui/amount'
+import { CoinRain } from '@/shared/ui/coin-rain'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { InsetSection } from '@/shared/ui/walt'
 import { Avatar, Button, Cell, IconButton, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
@@ -213,6 +214,8 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
       </Section>
 
       {/* Deposit status: a compact 56 pt row under the details; success-tinted once it lands. */}
+      {/* The same coin rain as Home's "money arrived". */}
+      <CoinRain playKey={deposit.status === 'received' ? `deposit-${deposit.amount}` : null} />
       <div aria-live="polite" className={deposit.status === 'received' ? 'walt-received' : 'walt-card'}>
         <Cell
           className="!min-h-14 !bg-transparent"

@@ -5,6 +5,9 @@ import { IncomingRequestBanner } from '@/features/social/ui/IncomingRequestBanne
 import { WalletKindBadge } from '@/features/wallet-connect'
 import { useWalletSetupEntry } from '@/features/wallet-setup'
 import { feeIsInTrx } from '@/shared/config/flags'
+import { hapticImpact } from '@/shared/lib/telegram'
+import { CoinRain } from '@/shared/ui/coin-rain'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import {
   HomeFinishSetup,
   TrxNeededNotice,
@@ -13,9 +16,15 @@ import {
   WalletLabel,
 } from '@/widgets/home'
 import { TabBar } from '@/widgets/tab-bar'
-import { WalletHome } from '@/widgets/wallet-home'
+import { useMoneyArrived, WalletHome } from '@/widgets/wallet-home'
+import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import PullToRefresh from 'react-simple-pull-to-refresh'
+
+/** Home polls the balance and history this often while it is visible (money arrived). */
+const HOME_POLL_MS = 20_000
+/** Pull distance that refreshes (pt). */
+const PULL_THRESHOLD = 64
 
 /** Home, Telegram Wallet style (spec 005), on the sprint1 balance logic. */
 export function HomePage() {
@@ -30,17 +39,22 @@ export function HomePage() {
   // Per wallet: switching to a never-fetched wallet shows skeletons, not stale numbers.
   const hasCache = useMemo(() => hasFetchedBefore(wallet.address), [wallet.address])
   const [isFetching, setIsFetching] = useState(true)
-  const isFirstLoad = isFetching && !hasCache
+  // Only the very first fetch: later polls keep the numbers and roll them (NumberFlow).
+  const isFirstLoad = isFetching && !hasCache && fetchCount === 0
   const { entry, loaded } = useWalletSetupEntry(wallet.address)
   const { isEmpty, needsTrx, minTrx } = useHomeBalanceState(wallet)
 
   useDepositDetection(wallet, entry?.origin, loaded, fetchCount)
+  const rainKey = useMoneyArrived(wallet.address)
+  const queryClient = useQueryClient()
 
   const handleUpdateBalance = useCallback(async () => {
     try {
       // Count only real updates of this wallet's balances, so deposit detection
       // never compares against a fetch that didn't happen.
       setIsFetching(true)
+      // History too: a new incoming row is what "money arrived" looks for.
+      void queryClient.invalidateQueries({ queryKey: ['history', wallet.address] })
       if (await fetchWalletBalances(wallet.address)) {
         setFetchCount(n => n + 1)
         markFetched(wallet.address)
@@ -49,16 +63,46 @@ export function HomePage() {
     finally {
       setIsFetching(false)
     }
-  }, [fetchWalletBalances, wallet.address])
+  }, [fetchWalletBalances, queryClient, wallet.address])
 
   useEffect(() => {
     handleUpdateBalance()
   }, [handleUpdateBalance, wallet.address])
 
+  // Balance poll while Home is on screen; `gasless:refresh` asks for one now (dev mock "Simulate incoming").
+  useEffect(() => {
+    const tick = () => {
+      if (document.visibilityState === 'visible')
+        void handleUpdateBalance()
+    }
+    const id = window.setInterval(tick, HOME_POLL_MS)
+    window.addEventListener('gasless:refresh', tick)
+    return () => {
+      window.clearInterval(id)
+      window.removeEventListener('gasless:refresh', tick)
+    }
+  }, [handleUpdateBalance])
+
+  // Pull to refresh: the haptic marks the release past the threshold; the
+  // sticker drops in while the balance and history load. Telegram's swipe-to-close
+  // is off app-wide (initTelegram: swipeBehavior.disableVertical), so no conflict.
+  const pullRefresh = useCallback(async () => {
+    hapticImpact('medium')
+    await handleUpdateBalance()
+  }, [handleUpdateBalance])
+
   // Full-bleed container: the ambient glow spans edge to edge (PullToRefresh clips overflow).
   return (
     <>
-      <PullToRefresh onRefresh={handleUpdateBalance} pullingContent="" className="-mx-4 !w-auto">
+      <PullToRefresh
+        onRefresh={pullRefresh}
+        pullDownThreshold={PULL_THRESHOLD}
+        maxPullDownDistance={110}
+        resistance={2}
+        pullingContent={<div className="ptr-sticker" data-testid="ptr-pulling"><Sticker name={STICKER_FOR.homeRefresh} size={36} loop="once" /></div>}
+        refreshingContent={<div className="ptr-sticker ptr-sticker--drop" data-testid="ptr-refreshing"><Sticker name={STICKER_FOR.homeRefresh} size={36} /></div>}
+        className="-mx-4 !w-auto"
+      >
         <WalletHome
           className="px-4"
           loading={isFirstLoad}
@@ -80,6 +124,7 @@ export function HomePage() {
         />
       </PullToRefresh>
       <TabBar />
+      <CoinRain playKey={rainKey} />
     </>
   )
 }

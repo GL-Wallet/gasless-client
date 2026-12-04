@@ -18,6 +18,8 @@ Rule: a rebuild or merge may restyle a screen, but it must KEEP every item below
 | M9 | Haptics: impact on keypad taps and primary buttons, notification on success/error | tma wrappers | unit |
 | M10 | Stickers play once, rest, replay; still frame under reduced motion | proto/visual | unit |
 | M11 | Owner decision 2026-12-04: animations always on; the OS reduce-motion setting is ignored (also reduce-transparency / more-contrast: the glass stays glass). `prefersReducedMotion()` / `useReducedMotion()` (shared/lib/motion.ts) return false, MotionConfig reducedMotion="never". Glass falls back to solid (still rounded) only without backdrop-filter or on Telegram Android performance class LOW (`html[data-perf]`) | motion.ts, glass.css, index.html (data-perf) | e2e keep/motion M11 (reducedMotion: 'reduce' + reduced transparency emulated: glass and motion on) |
+| M12 | **Money arrived**: a new incoming transfer while Home is visible plays the shared `CoinRain` (≤ 1.2 s, 14 coins, transforms only, click-through), the success haptic and the new row's slide-in plus green fade; once per tx id (sessionStorage). Home polls every 20 s while visible; dev panel "Simulate incoming 50 USDT" triggers it. Receive reuses `CoinRain` on deposit | ui/delight (shared/ui/coin-rain.tsx, wallet-home/arrived.ts) | e2e/delight.spec.ts + unit arrived.test.ts |
+| M13 | **Pull to refresh** on Home: 64 pt threshold, the money-bag sticker while pulling, a drop-in sticker while refreshing, impact haptic; mouse drag works on desktop | ui/delight HomePage | e2e/delight.spec.ts (Chromium) |
 
 ## UX and logic
 | # | Solution | Guard |
@@ -30,6 +32,10 @@ Rule: a rebuild or merge may restyle a screen, but it must KEEP every item below
 | U6 | MainButton relabel guard of 400 ms (no ignored Sign tap) | unit |
 | U7 | Wallet picker = the balance label with 2+ wallets, no pill | e2e |
 | U8 | Address copy toast, QR toggle on Receive | e2e |
+| U9 | **Smart paste** on the Send recipient step: a quiet clipboard read (TMA, else the browser only when already granted, 1.5 s cap); a checksum-valid address that is not ours shows the glass "Paste T…" chip | e2e/delight.spec.ts + unit delight.test.ts |
+| U10 | **Amount chips** "10 · 50 · 100 · Max" above the keypad on Send and Exchange; presets over the Max are hidden; Max is the screen's own Max (U3 reserve) | e2e + unit amount-chips.test.ts |
+| U11 | **"You saved"** under a confirmed USDT send with a known fee; the typical fee is the named constant `TYPICAL_USDT_TRANSFER_FEE_TRX = 13` (conservative) | e2e + unit delight.test.ts |
+| U12 | **Long-press a history row** (Home, Activity, asset page): 450 ms, cancelled by an 8 px move; sheet with Copy hash, Send again (outgoing), Share receipt, Tronscan; a tap still opens the details | e2e/delight.spec.ts |
 
 ## Process
 - Before any rebuild, read this file. After it, run `npm run test:e2e` (including `e2e/keep`) and record a flow video. The judge compares the motion with the previous video.

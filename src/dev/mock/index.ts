@@ -18,14 +18,14 @@ import { FetchInterceptor } from '@mswjs/interceptors/fetch'
 import { XMLHttpRequestInterceptor } from '@mswjs/interceptors/XMLHttpRequest'
 import { md5 } from 'js-md5'
 import { getResponse } from 'msw'
-import { addresses, MOCK_USER_ID } from './fixtures'
+import { addresses, MOCK_USER_ID, simulateIncoming } from './fixtures'
 import { createHandlers } from './handlers'
 import { getScenario, MOCK_MNEMONIC, MOCK_PIN } from './scenarios'
 
 declare global {
   interface Window {
     /** Mock-mode handle for tests and the console. */
-    __GASLESS_MOCK__?: { scenario: Scenario, pin: string, addresses: ReturnType<typeof addresses>, reset: () => void }
+    __GASLESS_MOCK__?: { scenario: Scenario, pin: string, addresses: ReturnType<typeof addresses>, reset: () => void, simulateIncoming: (amount?: number) => string }
   }
 }
 
@@ -111,6 +111,7 @@ export async function startMockApi() {
       resetScenarioStorage()
       window.location.reload()
     },
+    simulateIncoming: (amount?: number) => simulateIncoming(scenario, amount),
   }
   // eslint-disable-next-line no-console
   console.info(`[mock] Mock API on. Scenario "${scenario.id}". PIN ${MOCK_PIN}. Switch with ?scenario=<id> or the DEV panel.`)

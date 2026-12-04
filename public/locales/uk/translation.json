@@ -153,6 +153,13 @@
     "switcher": {
       "title": "Гаманці",
       "active": "Активний"
+    },
+    "txMenu": {
+      "title": "Транзакція",
+      "copyHash": "Скопіювати хеш транзакції",
+      "sendAgain": "Надіслати ще раз",
+      "share": "Поділитися квитанцією",
+      "tronscan": "Відкрити в Tronscan"
     }
   },
   "transfer": {
@@ -1338,7 +1345,13 @@
     "toTelegramUser": "Користувачу Telegram",
     "toTelegramUserHint": "За @username, без адреси",
     "byCheck": "Надіслати чеком",
-    "byCheckHint": "Посилання, яке може забрати будь-хто"
+    "byCheckHint": "Посилання, яке може забрати будь-хто",
+    "pasteChip": "Вставити {{address}}",
+    "quickAmounts": "Швидкі суми",
+    "saved": {
+      "fees": "Комісія {{fee}} TRX · у звичайному гаманці ≈ {{typical}} TRX",
+      "label": "Ви заощадили ≈"
+    }
   },
   "ownWallet": {
     "badge": {

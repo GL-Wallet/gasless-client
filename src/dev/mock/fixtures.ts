@@ -43,10 +43,34 @@ const MIN = 60_000
 const HOUR = 60 * MIN
 const DAY = 24 * HOUR
 
+/** Incoming transfers added with "Simulate incoming 50 USDT" (this page load only). */
+const incoming: Array<{ txid: string, at: number, amount: number }> = []
+
+/**
+ * Dev panel and e2e: a new incoming USDT transfer lands now. Raises the
+ * balance, adds the history row and asks Home to poll (`gasless:refresh`).
+ */
+export function simulateIncoming(scenario: Scenario, amount = 50) {
+  const txid = `ee${Date.now().toString(16).padStart(14, '0')}${Math.random().toString(16).slice(2).padEnd(48, '0')}`.slice(0, 64)
+  incoming.unshift({ txid, at: Date.now(), amount })
+  scenario.balances.USDT += amount
+  window.dispatchEvent(new Event('gasless:refresh'))
+  return txid
+}
+
 /** TronGrid `/v1/accounts/:a/transactions/trc20` items, newest first. */
 export function usdtHistory(scenario: Scenario, owner: string) {
+  const injected = incoming.map(r => ({
+    transaction_id: r.txid,
+    block_timestamp: r.at,
+    from: addresses().contacts[1],
+    to: owner,
+    value: String(Math.round(r.amount * 1e6)),
+    type: 'Transfer',
+    token_info: { name: 'Tether USD', symbol: 'USDT', decimals: 6, address: 'TG3XXyExBkPp9nzdajDZsozEu4BkaSJozs' },
+  }))
   if (!scenario.history)
-    return []
+    return injected
   const { contacts } = addresses()
   const now = Date.now()
   const rows: Array<[number, 'in' | 'out', string, number]> = [
@@ -57,7 +81,7 @@ export function usdtHistory(scenario: Scenario, owner: string) {
     [5 * DAY, 'out', contacts[1], 150],
     [9 * DAY, 'in', contacts[2], 0.5],
   ]
-  return rows.map(([ago, dir, other, amount], i) => ({
+  return [...injected, ...rows.map(([ago, dir, other, amount], i) => ({
     transaction_id: `${'ab'.repeat(30)}${String(i).padStart(4, '0')}`,
     block_timestamp: now - ago,
     from: dir === 'out' ? owner : other,
@@ -65,7 +89,7 @@ export function usdtHistory(scenario: Scenario, owner: string) {
     value: String(Math.round(amount * 1e6)),
     type: 'Transfer',
     token_info: { name: 'Tether USD', symbol: 'USDT', decimals: 6, address: 'TG3XXyExBkPp9nzdajDZsozEu4BkaSJozs' },
-  }))
+  }))]
 }
 
 /** TronGrid `/v1/accounts/:a/transactions` (TRX) items, newest first. */
