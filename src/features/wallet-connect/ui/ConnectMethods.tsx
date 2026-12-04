@@ -53,7 +53,7 @@ function MethodIcon({ children }: { children: ReactNode }) {
 }
 
 function Header({ children }: { children: string }) {
-  return <Section.Header className="[&_*]:!normal-case">{children}</Section.Header>
+  return <Section.Header>{children}</Section.Header>
 }
 
 function Footer({ children }: { children: ReactNode }) {
@@ -234,8 +234,8 @@ export function ConnectMethods({ entry, autoKind, reconnectKind, reconnectAddres
             ),
             wcUri && !mobile && (
               <div key="qr" className="flex flex-col items-center gap-3 px-4 py-5" data-testid="wc-pairing">
-                {/* White on purpose: QR codes need a light quiet zone to scan in dark mode. */}
-                <div className="rounded-2xl bg-white p-3 shadow-e1">
+                {/* kit-exception: white on purpose, QR codes need a light quiet zone to scan in dark mode. */}
+                <div className="rounded-xl bg-white p-3 shadow-e1">
                   <QRCode value={wcUri} size={200} />
                 </div>
                 <Subheadline level="1" Component="p" className="max-w-72 text-center text-ds-text-secondary">

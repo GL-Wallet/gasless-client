@@ -1463,7 +1463,8 @@
       "warn4": "A link that asks you to “verify” a wallet is a scam.",
       "warn4Title": "We never ask you to verify",
       "warnTitle": "Before you create it",
-      "yourTrx": "Your TRX"
+      "yourTrx": "Your TRX",
+      "acceptAmount": "I understand that anyone with the link can take {{amount}}"
     },
     "claim": {
       "button": "Claim",
@@ -1529,7 +1530,9 @@
       "privacyWallet": "Only this wallet is linked. Other wallets in Gasless stay private.",
       "switch": "Find me by username",
       "title": "Find me by username",
-      "useThis": "Link this wallet instead"
+      "useThis": "Link this wallet instead",
+      "asking": "Waiting for Telegram permission…",
+      "denied": "Permission not given"
     },
     "invites": {
       "cta": "Turn it on",
@@ -1587,7 +1590,11 @@
       "totalValue": "{{amount}} + about {{fee}}",
       "unknownRequester": "Payment request",
       "validUntil": "Valid until {{date}}",
-      "viaGasless": "Request via Gasless"
+      "viaGasless": "Request via Gasless",
+      "addressCopied": "Address copied",
+      "requests": "{{name}} requests",
+      "tronNetwork": "Tron (TRC20)",
+      "to": "To"
     },
     "receipt": {
       "back": "Back to the payment",
@@ -1601,7 +1608,13 @@
       "to": "To",
       "txid": "Transaction",
       "unverified": "Not verified yet. The link opens the transaction on Tronscan.",
-      "verified": "Amount and addresses checked on the TRON blockchain"
+      "verified": "Amount and addresses checked on the TRON blockchain",
+      "feeValue": "about {{fee}} TRX",
+      "fee": "Network fee",
+      "status": "Status",
+      "confirmed": "Confirmed",
+      "failed": "Failed",
+      "pending": "Pending"
     },
     "request": {
       "addressCopied": "Address copied",
@@ -1636,7 +1649,10 @@
       "toAddress": "To {{address}} · TRON",
       "toWallet": "Paid to {{name}}",
       "tooBig": "Up to 1,000,000 USDT per request",
-      "validUntil": "Valid until {{date}}"
+      "validUntil": "Valid until {{date}}",
+      "network": "Network",
+      "paidTo": "Paid to",
+      "validLabel": "Valid until"
     },
     "settings": {
       "section": "Payments"

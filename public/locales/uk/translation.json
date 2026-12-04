@@ -1462,7 +1462,8 @@
       "warn4": "Посилання, яке просить «підтвердити» гаманець, — шахрайство.",
       "warn4Title": "Ми не просимо «перевіряти»",
       "warnTitle": "Прочитайте, перш ніж створювати",
-      "yourTrx": "Ваш TRX"
+      "yourTrx": "Ваш TRX",
+      "acceptAmount": "Я розумію, що будь-хто з посиланням може забрати {{amount}}"
     },
     "claim": {
       "button": "Отримати",
@@ -1528,7 +1529,9 @@
       "privacyWallet": "Прив’язано лише цей гаманець. Інші гаманці в Gasless залишаються приватними.",
       "switch": "Знайти мене за username",
       "title": "Знаходити мене за username",
-      "useThis": "Прив’язати цей гаманець"
+      "useThis": "Прив’язати цей гаманець",
+      "asking": "Чекаємо дозволу Telegram…",
+      "denied": "Дозвіл не надано"
     },
     "invites": {
       "cta": "Увімкнути",
@@ -1586,7 +1589,11 @@
       "totalValue": "{{amount}} + близько {{fee}}",
       "unknownRequester": "Запит платежу",
       "validUntil": "Діє до {{date}}",
-      "viaGasless": "Запит через Gasless"
+      "viaGasless": "Запит через Gasless",
+      "addressCopied": "Адресу скопійовано",
+      "requests": "{{name}} просить",
+      "tronNetwork": "Tron (TRC20)",
+      "to": "Кому"
     },
     "receipt": {
       "back": "Назад до платежу",
@@ -1600,7 +1607,13 @@
       "to": "Кому",
       "txid": "Транзакція",
       "unverified": "Поки не перевірено. Посилання відкриє транзакцію в Tronscan.",
-      "verified": "Суму й адреси перевірено в блокчейні TRON"
+      "verified": "Суму й адреси перевірено в блокчейні TRON",
+      "feeValue": "близько {{fee}} TRX",
+      "fee": "Комісія мережі",
+      "status": "Статус",
+      "confirmed": "Підтверджено",
+      "failed": "Не пройшло",
+      "pending": "В обробці"
     },
     "request": {
       "addressCopied": "Адресу скопійовано",
@@ -1635,7 +1648,10 @@
       "toAddress": "На {{address}} · TRON",
       "toWallet": "Отримувач: {{name}}",
       "tooBig": "До 1 000 000 USDT за запит",
-      "validUntil": "Діє до {{date}}"
+      "validUntil": "Діє до {{date}}",
+      "network": "Мережа",
+      "paidTo": "Куди",
+      "validLabel": "Дійсний до"
     },
     "settings": {
       "section": "Платежі"
