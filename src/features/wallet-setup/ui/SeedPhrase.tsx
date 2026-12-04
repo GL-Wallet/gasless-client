@@ -4,7 +4,8 @@ import { DURATION, EASE_EXIT, EASE_IOS } from '@/shared/lib/motion'
 import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ParticleField } from '@/shared/ui/particle-field'
-import { Button, Caption, Subheadline, Tappable, Text } from '@telegram-apps/telegram-ui'
+import { WordGrid, wordGridStyle, wordRowClass } from '@/shared/ui/word-grid'
+import { Button, Caption, Tappable } from '@telegram-apps/telegram-ui'
 import { Eye, EyeOff } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useState } from 'react'
@@ -89,17 +90,8 @@ export function SeedPhrase({
 
   const rows = Math.ceil(count / 2)
   const showWords = isRevealed && !concealed && !!seedPhrase
-
-  // One inset grouped card (12 pt radius) with two columns of 40 pt rows and
-  // hairline separators (1-6 left, 7-12 right, the way people write it down).
-  // The hidden card has the same geometry, so revealing moves nothing.
-  const gridStyle = { gridTemplateRows: `repeat(${rows}, 40px)` }
-  const row = (i: number) => cn(
-    'relative flex items-center gap-3 px-3.5',
-    i < rows && 'border-r-[0.5px] border-ds-separator',
-    // Hairline under every row but the last of each column, inset to the text.
-    (i + 1) % rows !== 0 && 'after:absolute after:bottom-0 after:left-3.5 after:right-0 after:h-px after:origin-bottom after:scale-y-50 after:bg-ds-separator',
-  )
+  // The hidden card has the word card's geometry, so revealing moves nothing.
+  const gridStyle = wordGridStyle(count)
 
   return (
     <div className={cn('w-full', className)}>
@@ -109,30 +101,21 @@ export function SeedPhrase({
             ? (
                 <m.div
                   key="words"
-                  role="list"
                   {...fade}
                   aria-label={t('onboarding.seed.words', 'Recovery phrase, {{count}} words', { count })}
                   onCopy={block}
                   onCut={block}
                   onContextMenu={block}
-                  className="col-start-1 row-start-1 grid select-none grid-flow-col grid-cols-2 overflow-hidden rounded-xl bg-ds-surface [-webkit-touch-callout:none] [-webkit-user-select:none]"
-                  style={gridStyle}
+                  className="col-start-1 row-start-1 select-none [-webkit-touch-callout:none] [-webkit-user-select:none]"
                 >
-                  {(seedPhrase ?? []).map((word, i) => (
-                    // Position is the identity of a word in the phrase.
-                    // eslint-disable-next-line react/no-array-index-key
-                    <div key={i} role="listitem" className={row(i)}>
-                      <Subheadline level="2" className="tabular w-5 shrink-0 text-right text-ds-text-secondary">{i + 1}</Subheadline>
-                      <Text weight="2" className="truncate text-ds-text">{word}</Text>
-                    </div>
-                  ))}
+                  <WordGrid words={seedPhrase ?? []} />
                 </m.div>
               )
             : (
                 <m.div key="hidden" {...fade} className="relative col-start-1 row-start-1">
                   {/* Same card, no words in it: Telegram's spoiler dots drift over it. */}
                   <div aria-hidden className="relative grid grid-flow-col grid-cols-2 overflow-hidden rounded-xl bg-ds-surface text-ds-text" style={gridStyle}>
-                    {Array.from({ length: count }, (_, i) => <span key={i} className={row(i)} />)}
+                    {Array.from({ length: count }, (_, i) => <span key={i} className={wordRowClass(i, rows)} />)}
                     <ParticleField />
                   </div>
                   <Tappable

@@ -2,7 +2,8 @@ import type { PropsWithClassname } from '@/shared/types/react'
 import type { KeyboardEvent } from 'react'
 import { hapticNotify, hapticSelection, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { Button, IconButton } from '@telegram-apps/telegram-ui'
+import { WordGrid } from '@/shared/ui/word-grid'
+import { Button, Chip, IconButton, Subheadline, VisuallyHidden } from '@telegram-apps/telegram-ui'
 import { CircleCheck, ClipboardPaste, ScanLine } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -46,13 +47,20 @@ export function WalletImportForm(props: PropsWithClassname<{
   // While typing: words that start with the current word. On an unknown
   // finished word: close matches to swap it for (same first letters).
   const fixing = !(focused && typingWord) && unknownAt >= 0
+  // A QuickType-like row of up to five words.
   const suggestions = focused && typingWord
-    ? suggestSeedWords(typingWord, 3)
+    ? suggestSeedWords(typingWord, 5)
     : fixing
-      ? closestSeedWords(finished[unknownAt], 3)
+      ? closestSeedWords(finished[unknownAt], 5)
       : []
   const serverError = form.formState.errors.seedPhrase?.message
   const canSubmit = count === PHRASE_LENGTH && words.every(isSeedWord)
+  // All 12 words and a valid checksum: show them numbered so the order can be checked.
+  const looksValid = canSubmit && !(focused && typingWord) && isValidSeedPhrase(words.join(' '))
+  useEffect(() => {
+    if (looksValid)
+      hapticNotify('success')
+  }, [looksValid])
 
   const setText = (text: string) => {
     form.setValue('seedPhrase', normalizeSeedText(text))
@@ -167,7 +175,8 @@ export function WalletImportForm(props: PropsWithClassname<{
       className={cn('flex grow flex-col gap-3', props.className)}
     >
       <div className={cn('overflow-hidden rounded-2xl border-[1.5px] bg-ds-surface', status.error ? 'border-ds-destructive' : 'border-transparent focus-within:border-ds-accent')}>
-        <label htmlFor={`${statusId}-field`} className="sr-only">{t('wallet.setup.import.fieldLabel')}</label>
+        <VisuallyHidden Component="label" htmlFor={`${statusId}-field`}>{t('wallet.setup.import.fieldLabel')}</VisuallyHidden>
+        {/* kit-exception: TGUI Textarea can't host the word counter, Paste and Scan inside its own frame */}
         <textarea
           id={`${statusId}-field`}
           ref={fieldRef}
@@ -198,46 +207,52 @@ export function WalletImportForm(props: PropsWithClassname<{
           data-lpignore="true"
           className="block min-h-[8.5rem] w-full resize-none bg-transparent px-4 pt-4 text-body leading-7 text-ds-text caret-ds-accent outline-none placeholder:text-ds-text-secondary"
         />
-        <div className="flex items-center justify-between gap-2 pb-1 pl-4 pr-1">
-          <span className={cn('tabular text-footnote', count === PHRASE_LENGTH ? 'text-ds-success' : 'text-ds-text-secondary')}>
+        <div className="flex items-center justify-between gap-2 px-3 pb-3 pl-4">
+          <Subheadline level="2" className={cn('tabular', count === PHRASE_LENGTH ? 'text-ds-success' : 'text-ds-text-secondary')}>
             {t('onboarding.import.count', { defaultValue: '{{count}} of 12 words', count })}
-          </span>
-          <div className="flex items-center">
+          </Subheadline>
+          <div className="flex items-center gap-2">
             {canPaste && (
-              <Button type="button" mode="plain" size="m" className="min-h-11" before={<ClipboardPaste className="size-5" aria-hidden />} onClick={() => void paste()}>
+              <Button type="button" mode="bezeled" size="s" className="gl-pill--tinted !h-8 !rounded-full !px-3" before={<ClipboardPaste className="size-4" aria-hidden />} onClick={() => void paste()}>
                 {t('onboarding.import.paste', 'Paste')}
               </Button>
             )}
-            <IconButton type="button" mode="plain" size="l" className="!size-11" aria-label={t('onboarding.import.scan', 'Scan QR code')} onClick={() => void handleOpenQRScanner()}>
-              <ScanLine className="size-6" />
+            <IconButton type="button" mode="bezeled" size="s" className="gl-pill--tinted !size-8 !rounded-full" aria-label={t('onboarding.import.scan', 'Scan QR code')} onClick={() => void handleOpenQRScanner()}>
+              <ScanLine className="size-[18px]" />
             </IconButton>
           </div>
         </div>
       </div>
 
+      {/* QuickType-like row: up to five 36 pt chips, 8 pt apart, scrolling sideways. */}
       {suggestions.length > 0 && (
-        <div role="listbox" aria-label={t('onboarding.import.suggestions', 'Suggestions')} className="flex gap-2 overflow-x-auto [scrollbar-width:none]">
+        <div role="listbox" aria-label={t('onboarding.import.suggestions', 'Suggestions')} className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
           {suggestions.map(word => (
-            <button
+            <Chip
               key={word}
+              Component="button"
               type="button"
+              mode="elevated"
               role="option"
               aria-selected={false}
               // Keep the keyboard up: don't move focus off the field.
               onPointerDown={e => e.preventDefault()}
               onClick={() => pickSuggestion(word)}
-              className="h-11 shrink-0 rounded-full bg-ds-surface px-4 text-callout text-ds-text outline-none active:bg-ds-fill-strong focus-visible:ring-2 focus-visible:ring-ds-accent"
+              className="!h-9 shrink-0 !rounded-full !bg-ds-surface !px-4 !shadow-none outline-none active:opacity-70 focus-visible:ring-2 focus-visible:ring-ds-accent [&>*]:!text-ds-text"
             >
               {word}
-            </button>
+            </Chip>
           ))}
         </div>
       )}
 
-      <p id={statusId} aria-live="polite" className={cn('flex min-h-10 gap-1.5 px-1 text-subhead', status.error ? 'text-ds-destructive' : status.ok ? 'text-ds-success' : 'text-ds-text-secondary')}>
+      <Subheadline level="2" Component="p" id={statusId} aria-live="polite" className={cn('flex min-h-6 gap-1.5 px-1', status.error ? 'text-ds-destructive' : status.ok ? 'text-ds-success' : 'text-ds-text-secondary')}>
         {status.ok && <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0" />}
         {status.text}
-      </p>
+      </Subheadline>
+
+      {/* Valid phrase: the words, numbered, so the order can be checked at a glance. */}
+      {looksValid && !focused && <WordGrid words={words} aria-label={t('onboarding.import.preview', 'Your 12 words in order')} />}
 
       {!isNative && (
         <Button type="submit" mode="filled" size="l" stretched className="!flex-none mt-auto" loading={isLoading} disabled={!canSubmit}>
