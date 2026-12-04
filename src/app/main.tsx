@@ -50,7 +50,13 @@ const telegramReady = initTelegram()
 // Block instead (1.x threw at load in this case).
 const blocked = !telegramReady && !!getInitDataRaw()
 
-createRoot(document.getElementById('root')!).render(blocked ? <TelegramInitFailed /> : <App />)
+// `npm run dev:mock` (spec 017): start the in-page mock API before the first request.
+// Both conditions are build-time constants: production builds drop the import.
+const mockReady: Promise<unknown> = import.meta.env.DEV && import.meta.env.MODE === 'mock'
+  ? import('@/dev/mock').then(m => m.startMockApi()).catch(error => console.error('[mock] Mock API failed to start', error))
+  : Promise.resolve()
+
+void mockReady.then(() => createRoot(document.getElementById('root')!).render(blocked ? <TelegramInitFailed /> : <App />))
 
 // PostHog loads lazily after first render; no-op without VITE_POSTHOG_KEY.
 initAnalytics()

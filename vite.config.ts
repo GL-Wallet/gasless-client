@@ -11,6 +11,7 @@ import { defineConfig, loadEnv } from 'vite'
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer'
 import tsconfigPaths from 'vite-tsconfig-paths'
 import { devAccessGuard, devApiGuard, devInitData, isTruthy } from './vite/dev-init-data'
+import { devCacheDir, devErrorOverlay, devTls, MOCK_DEFAULT_PORT, MOCK_MODE, mockApiFallback, noMockInBuild } from './vite/dev-preview'
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -28,8 +29,18 @@ export default defineConfig(({ mode }) => {
   const localTls = isLocalTg && process.env.DEV_TLS_CERT && process.env.DEV_TLS_KEY
     ? { cert: readFileSync(process.env.DEV_TLS_CERT), key: readFileSync(process.env.DEV_TLS_KEY) }
     : undefined
+  // `npm run dev:mock` (spec 017): in-page mock API, no backend, no Telegram, no bot token.
+  // Plain HTTP on localhost (no certificate warning); DEV_HTTPS=1 opts into TLS.
+  const isMock = mode === MOCK_MODE
+  const port = Number(devEnv.DEV_PORT) || (isMock ? MOCK_DEFAULT_PORT : 5173)
+  // A trusted mkcert certificate (.dev-certs/) when present, else basicSsl's self-signed one.
+  const tls = localTls ?? (isMock && !isTruthy(devEnv.DEV_HTTPS) ? undefined : devTls(process.cwd(), devEnv))
+  const useBasicSsl = !tls && !(isMock && !isTruthy(devEnv.DEV_HTTPS))
 
   return {
+    // One deps cache per port: parallel servers never re-optimise each other's deps.
+    cacheDir: devCacheDir(process.cwd(), Number(devEnv.DEV_PORT) || undefined, mode),
+    optimizeDeps: isMock ? { include: ['msw', '@mswjs/interceptors', '@mswjs/interceptors/fetch', '@mswjs/interceptors/XMLHttpRequest'] } : undefined,
     build: {
       // Maps are generated for the Sentry upload but not referenced from the bundles.
       // The Sentry plugin deletes them after upload and Caddy answers 404 for *.map.
@@ -64,10 +75,13 @@ export default defineConfig(({ mode }) => {
       tsconfigPaths(),
       // Allows using self-signed certificates to run the dev server using HTTPS.
       // https://www.npmjs.com/package/@vitejs/plugin-basic-ssl
-      ...(localTls ? [] : [basicSsl()]),
+      ...(useBasicSsl ? [basicSsl()] : []),
+      devErrorOverlay(),
+      mockApiFallback(isMock),
+      noMockInBuild(),
 
       // Dev only: signed initData for running outside Telegram. See docs/dev-setup.md.
-      devAccessGuard(devEnv, { isBrowserMode, isTunnel }),
+      devAccessGuard(devEnv, { isBrowserMode: isBrowserMode || isMock, isTunnel }),
       devInitData(devEnv, isBrowserMode && !isLocalTg),
       devApiGuard(devEnv, isBrowserMode, process.env.VITE_API_BASE_URL),
 
@@ -171,8 +185,8 @@ export default defineConfig(({ mode }) => {
     preview: { proxy: undefined },
 
     server: {
-      host: isLocalTg ? '127.0.0.1' : isBrowserMode ? 'localhost' : true,
-      ...(localTls ? { https: localTls } : {}),
+      host: isLocalTg ? '127.0.0.1' : (isBrowserMode || isMock) ? 'localhost' : true,
+      ...(tls ? { https: { cert: tls.cert, key: tls.key } } : {}),
       // Vite skips its own Host check under HTTPS; devAccessGuard enforces hosts.
       allowedHosts: isTunnel
         ? ['.trycloudflare.com', '.ngrok-free.app', ...(devEnv.DEV_TUNNEL_HOST ? [devEnv.DEV_TUNNEL_HOST.trim()] : [])]
@@ -182,12 +196,12 @@ export default defineConfig(({ mode }) => {
         deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.claude/**'],
       },
       // DEV_PORT: run a second dev server (another worktree) next to one on 5173.
-      port: Number(devEnv.DEV_PORT) || 5173,
+      port,
       strictPort: true,
       hmr: isTunnel ? { clientPort: 443 } : undefined,
       // Dev only: forward /api to a local backend so the browser and a tunnelled
       // phone both reach it through this server (no CORS, no mixed content).
-      proxy: devEnv.DEV_API_PROXY_TARGET
+      proxy: devEnv.DEV_API_PROXY_TARGET && !isMock
         ? { '/api': { target: devEnv.DEV_API_PROXY_TARGET, changeOrigin: true } }
         : undefined,
     },
