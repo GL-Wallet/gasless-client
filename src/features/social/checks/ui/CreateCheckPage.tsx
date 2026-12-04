@@ -10,10 +10,10 @@ import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
-import { AmountDisplay } from '@/shared/ui/walt'
+import { AmountDisplay, InsetSection, SettingsIcon } from '@/shared/ui/walt'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Caption, Cell, Checkbox, Headline, IconButton, Section, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
-import { Check, Copy, QrCode } from 'lucide-react'
+import { Button, Caption, Cell, Checkbox, Headline, IconButton, Section, Subheadline, Tappable, Title } from '@telegram-apps/telegram-ui'
+import { Check, Copy, Link2, QrCode } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,7 +22,7 @@ import { navigate } from 'wouter/use-browser-location'
 import { amountTextToUnits, balancePresetText, numberToUnits, unitsToApiAmount, USDT_UNIT } from '../../model/amount'
 import { useNumberFormat } from '../../model/useNumberFormat'
 import { Amount } from '../../ui/kit/Amount'
-import { AmountField } from '../../ui/kit/AmountField'
+import { AmountPad } from '../../ui/kit/AmountPad'
 import { Illustration } from '../../ui/kit/Illustration'
 import { InfoRows } from '../../ui/kit/InfoRows'
 import { PageIntro } from '../../ui/kit/PageIntro'
@@ -86,15 +86,12 @@ function CheckForm() {
       ? t('social.checks.tooLow', 'A check is at least 1 USDT')
       : undefined
 
+  const toReview = () => {
+    setAccepted(false)
+    setStep('review')
+  }
   const isNative = useMainButton(step === 'amount'
-    ? {
-        text: t('social.common.continue', 'Continue'),
-        enabled: amountOk,
-        onClick: () => {
-          setAccepted(false)
-          setStep('review')
-        },
-      }
+    ? null
     : {
         text: t('social.checks.createFor', { defaultValue: 'Create check for {{amount}}', amount: f.usdt(parsed) }),
         enabled: canCreate,
@@ -103,11 +100,11 @@ function CheckForm() {
 
   if (step === 'amount') {
     return (
-      <div className="social-ink flex w-full flex-1 flex-col gap-4 [&>*]:shrink-0">
-        <PageIntro className="!pb-0 pt-2" illustration="check" title={t('social.checks.newTitle', 'New check')} />
-        <AmountField
+      <div className="social-ink flex w-full flex-1 flex-col">
+        <Title level="2" weight="1" Component="h1" className="pt-2 text-center !text-ds-text">{t('social.checks.newTitle', 'New check')}</Title>
+        <AmountPad
           testId="check-amount"
-          autoFocus
+          sticker="check"
           label={t('social.checks.amountLabel', 'Check amount')}
           value={amount}
           onChange={setAmount}
@@ -117,17 +114,18 @@ function CheckForm() {
             ...['5', '10', '25'].filter(v => amountTextToUnits(v) <= usdtUnits).map(v => ({ label: v, value: v })),
             ...(usdtUnits >= MIN_CHECK_UNITS ? [{ label: t('social.checks.max', 'Max'), value: balancePresetText(wallet.balances.USDT) }] : []),
           ]}
-        />
-        <Caption level="1" Component="p" className="px-8 pt-4 text-center text-ds-text-secondary">
-          {t('social.checks.amountHint', 'Anyone you send the link to can claim it into their own Gasless wallet.')}
-        </Caption>
-        <div className="mt-auto">
-          {!isNative && (
-            <Button mode="filled" size="l" stretched disabled={!amountOk} onClick={() => setStep('review')}>
-              {t('social.common.continue', 'Continue')}
-            </Button>
-          )}
-        </div>
+          cta={{ label: t('social.common.continue', 'Continue'), onClick: toReview, disabled: !amountOk }}
+        >
+          <InsetSection>
+            <Cell
+              multiline
+              before={<SettingsIcon color="purple"><Link2 /></SettingsIcon>}
+              subtitle={t('social.checks.amountHint', 'Anyone you send the link to can claim it into their own Gasless wallet.')}
+            >
+              {t('social.checks.amountHow', 'You get a link to share')}
+            </Cell>
+          </InsetSection>
+        </AmountPad>
       </div>
     )
   }

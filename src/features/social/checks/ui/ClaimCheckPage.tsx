@@ -3,13 +3,16 @@ import { useUser } from '@/entities/user'
 import { useWallet } from '@/entities/wallet'
 import { ROUTES } from '@/shared/constants/routes'
 import { getErrorInfo } from '@/shared/lib/api-error'
+import { listStagger } from '@/shared/lib/motion'
 import { hapticNotify, scanQrCode, useMainButton } from '@/shared/lib/telegram'
 import { ErrorState } from '@/shared/ui/error-state'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
+import { InsetSection, NumberedCell } from '@/shared/ui/walt'
 import { useQuery } from '@tanstack/react-query'
 import { Button, Caption, Cell, Headline, IconButton, Input, Placeholder, Section, Subheadline } from '@telegram-apps/telegram-ui'
 import { Check, ClipboardPaste, ExternalLink, ScanLine, X } from 'lucide-react'
+import { m } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
@@ -195,8 +198,24 @@ export function ClaimCheckPage() {
         <Subheadline level="1" Component="p" className="-mt-2 px-4 text-ds-danger" role="alert">{t('social.claim.invalid', 'This is not a Gasless check link. Copy the whole link again.')}</Subheadline>
       )}
 
+      {!checkAddress && (
+        <InsetSection header={t('social.claim.howTitle', 'What happens')}>
+          <m.div variants={listStagger.container} initial="hidden" animate="show">
+            {[
+              { n: 1, title: t('social.claim.how1', 'Paste or scan the link'), sub: t('social.claim.how1Sub', 'You see the amount before you claim.') },
+              { n: 2, title: t('social.claim.how2', 'Tap Claim'), sub: t('social.claim.how2Sub', 'The check pays the network fee, not you.') },
+              { n: 3, title: t('social.claim.how3', 'The USDT lands here'), sub: t('social.claim.how3Sub', 'Usually in under a minute.') },
+            ].map(row => (
+              <m.div key={row.n} variants={listStagger.item}>
+                <NumberedCell n={row.n} title={row.title} subtitle={row.sub} />
+              </m.div>
+            ))}
+          </m.div>
+        </InsetSection>
+      )}
+
       {checkAddress && (
-        <section className="flex min-h-[148px] flex-col items-center justify-center gap-1 rounded-hero bg-ds-surface px-5 py-6 text-center" data-testid="claim-preview" aria-live="polite">
+        <section className="walt-card flex min-h-[148px] flex-col items-center justify-center gap-1 px-5 py-6 text-center" data-testid="claim-preview" aria-live="polite">
           {state.isLoading && (
             <>
               <Skeleton className="h-5 w-24" />

@@ -5,17 +5,18 @@ import { useUser } from '@/entities/user'
 import { useWallet } from '@/entities/wallet'
 import { useAuth } from '@/kernel/auth'
 import { ROUTES } from '@/shared/constants/routes'
-import { navigateForward } from '@/shared/lib/motion'
+import { listStagger, navigateForward } from '@/shared/lib/motion'
 import { hapticImpact, hapticNotify, shareURL, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
-import { InsetSection } from '@/shared/ui/walt'
+import { InsetSection, NumberedCell, SettingsIcon } from '@/shared/ui/walt'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, ButtonCell, Cell, Headline, Navigation, Subheadline } from '@telegram-apps/telegram-ui'
+import { Button, ButtonCell, Cell, Navigation, Subheadline } from '@telegram-apps/telegram-ui'
 import { ExternalLink, Share, Ticket, TicketCheck, Undo2 } from 'lucide-react'
+import { m } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { tronscanAddressLink } from '../../model/format'
@@ -140,7 +141,7 @@ export function ChecksPage() {
           Component="button"
           type="button"
           className="w-full text-left"
-          before={<span aria-hidden className="walt-glyph"><TicketCheck /></span>}
+          before={<SettingsIcon color="purple"><TicketCheck /></SettingsIcon>}
           subtitle={<span className="text-ds-text-secondary">{t('social.checks.haveLinkFacts', 'Paste or scan the link you got')}</span>}
           after={<Navigation />}
           onClick={() => navigateForward(ROUTES.CLAIM_CHECK)}
@@ -150,18 +151,30 @@ export function ChecksPage() {
       </InsetSection>
 
       {checks.isSuccess && list.length === 0 && (
-        <InsetSection header={t('social.checks.mine', 'Your checks')} data-testid="checks-empty">
-          <div className="flex flex-col items-center px-4 py-6 text-center">
-            <Illustration name="check" size={64} className="mb-3" />
-            <Headline weight="2" Component="p" className="text-ds-text">{t('social.checks.emptyTitle', 'No checks yet')}</Headline>
-            <Subheadline level="1" Component="p" className="mt-1 text-balance !text-ds-text-secondary">{t('social.checks.emptyText', 'Checks you create appear here with their status.')}</Subheadline>
-          </div>
+        <InsetSection header={t('social.checks.howTitle', 'How checks work')} data-testid="checks-empty">
+          <m.div variants={listStagger.container} initial="hidden" animate="show">
+            {[
+              { n: 1, title: t('social.checks.how1', 'Pick an amount'), sub: t('social.checks.how1Sub', 'The USDT moves into a one-time check wallet.') },
+              { n: 2, title: t('social.checks.how2', 'Send the link privately'), sub: t('social.checks.how2Sub', 'Whoever opens it first claims it.') },
+              { n: 3, title: t('social.checks.how3', 'Take it back any time'), sub: t('social.checks.how3Sub', 'Reclaim here until it is claimed.') },
+            ].map(row => (
+              <m.div key={row.n} variants={listStagger.item}>
+                <NumberedCell n={row.n} title={row.title} subtitle={row.sub} />
+              </m.div>
+            ))}
+          </m.div>
         </InsetSection>
       )}
 
       {list.length > 0 && (
         <InsetSection header={t('social.checks.mine', 'Your checks')} data-testid="my-checks">
-          {list.map(c => <CheckRow key={c.address} check={c} onOpen={() => setOpen(c)} />)}
+          <m.div variants={listStagger.container} initial="hidden" animate="show">
+            {list.map(c => (
+              <m.div key={c.address} variants={listStagger.item}>
+                <CheckRow check={c} onOpen={() => setOpen(c)} />
+              </m.div>
+            ))}
+          </m.div>
         </InsetSection>
       )}
 

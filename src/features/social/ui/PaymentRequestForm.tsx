@@ -3,12 +3,14 @@ import { useWallet } from '@/entities/wallet'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { getErrorInfo } from '@/shared/lib/api-error'
 import { SPRING } from '@/shared/lib/motion'
-import { getTelegramUser, hapticNotify, hapticSelection, shareWithFallback, useMainButton } from '@/shared/lib/telegram'
+import { getTelegramUser, hapticNotify, hapticSelection, shareWithFallback, useMainButton, useSecondaryButton } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
-import { ActionPill, ActionRound, AmountDisplay, HeroBlock } from '@/shared/ui/walt'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
+import { ActionRound, AmountDisplay, HeroBlock, InsetSection, SettingsIcon } from '@/shared/ui/walt'
 import { useMutation } from '@tanstack/react-query'
-import { Button, Input, Section, Subheadline } from '@telegram-apps/telegram-ui'
-import { Check, Copy, QrCode } from 'lucide-react'
+import { Button, Cell, Input, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
+import { Check, Copy, PenLine, QrCode } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,9 +18,9 @@ import QRCode from 'react-qr-code'
 import { amountTextToUnits, unitsToApiAmount, USDT_UNIT } from '../model/amount'
 import { socialApi } from '../model/api'
 import { shortAddress } from '../model/format'
-import { AmountField } from './kit/AmountField'
+import { AmountPad } from './kit/AmountPad'
+import { Illustration } from './kit/Illustration'
 import { InfoRows } from './kit/InfoRows'
-import { PageIntro } from './kit/PageIntro'
 import { PersonAvatar } from './kit/PersonAvatar'
 import { useSnack } from './kit/Snack'
 import './social.css'
@@ -44,6 +46,8 @@ function RequestAmount({ onCreated }: { onCreated: (r: CreatedPaymentRequest) =>
   const wallet = useWallet()
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
+  const [noteOpen, setNoteOpen] = useState(false)
+  const [draft, setDraft] = useState('')
   const units = amountTextToUnits(amount)
   const parsed = unitsToApiAmount(units)
   const tooBig = units > MAX_UNITS
@@ -66,67 +70,89 @@ function RequestAmount({ onCreated }: { onCreated: (r: CreatedPaymentRequest) =>
     if (valid && !create.isPending)
       create.mutate()
   }
-
-  const isNative = useMainButton({
-    text: valid
-      ? t('social.request.createAmount', { defaultValue: 'Request {{amount}}', amount: `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(parsed)} USDT` })
-      : t('social.request.create', 'Create request'),
-    onClick: submit,
-    enabled: valid,
-    loading: create.isPending,
-  })
+  const openNote = () => {
+    hapticSelection()
+    setDraft(note)
+    setNoteOpen(true)
+  }
+  const saveNote = () => {
+    setNote(draft.trim())
+    setNoteOpen(false)
+  }
 
   return (
-    <form
-      className="social-ink flex w-full flex-1 flex-col gap-4"
-      onSubmit={(e) => {
-        e.preventDefault()
-        submit()
-      }}
-    >
-      <PageIntro
-        className="pt-2"
-        illustration="request"
-        title={t('social.request.title', 'Request USDT')}
-      />
-      <AmountField
+    <div className="social-ink flex w-full flex-1 flex-col" data-testid="request-form">
+      <Title level="2" weight="1" Component="h1" className="pt-2 text-center !text-ds-text">{t('social.request.title', 'Request USDT')}</Title>
+      <AmountPad
         testId="request-amount"
-        autoFocus
+        sticker="request"
         label={t('social.request.amountLabel', 'Amount to request')}
         value={amount}
         onChange={setAmount}
+        keypadAway={noteOpen}
         error={tooBig ? t('social.request.tooBig', 'Up to 1,000,000 USDT per request') : undefined}
         hint={t('social.request.toWallet', { defaultValue: 'Paid to {{name}}', name: wallet.name })}
         presets={['5', '10', '25', '50'].map(v => ({ label: v, value: v }))}
-      />
-      <Section footer={t('social.request.noteFooter', 'The payer sees the note. Do not add passwords or private details.')}>
-        <div className="social-field">
-          <Input
-            data-testid="request-note"
-            aria-label={t('social.request.noteLabel', 'Note')}
-            placeholder={t('social.request.notePlaceholder', 'What is it for? (optional)')}
-            value={note}
-            maxLength={NOTE_MAX}
-            onChange={e => setNote(e.target.value)}
-            after={note.length > NOTE_MAX - 30 ? <span className="tabular text-footnote text-ds-text-secondary">{NOTE_MAX - note.length}</span> : undefined}
+        cta={{
+          label: valid
+            ? t('social.request.createAmount', { defaultValue: 'Request {{amount}}', amount: `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(parsed)} USDT` })
+            : t('social.request.create', 'Create request'),
+          onClick: submit,
+          disabled: !valid,
+          loading: create.isPending,
+          haptic: 'medium',
+        }}
+      >
+        {create.isError && (
+          <ErrorState
+            className="mb-3"
+            title={t('social.request.createFailed', 'Could not create the request')}
+            description={t('social.request.createFailedHint', 'Nothing was shared. Check your connection and try again.')}
+            error={getErrorInfo(create.error)}
           />
-        </div>
-      </Section>
-      {create.isError && (
-        <ErrorState
-          title={t('social.request.createFailed', 'Could not create the request')}
-          description={t('social.request.createFailedHint', 'Nothing was shared. Check your connection and try again.')}
-          error={getErrorInfo(create.error)}
-        />
-      )}
-      <div className="mt-auto">
-        {!isNative && (
-          <Button type="submit" mode="filled" size="l" stretched disabled={!valid} loading={create.isPending}>
-            {t('social.request.create', 'Create request')}
-          </Button>
         )}
-      </div>
-    </form>
+        <InsetSection>
+          <Cell
+            Component="button"
+            type="button"
+            data-testid="request-note"
+            className="w-full text-left"
+            onClick={openNote}
+            before={<SettingsIcon color="orange"><PenLine /></SettingsIcon>}
+            after={<Text className="text-ds-link">{note ? t('social.request.noteEdit', 'Edit') : t('social.request.noteAdd', 'Add')}</Text>}
+          >
+            <span className={cn('block truncate', !note && 'text-ds-text-secondary')}>{note || t('social.request.notePlaceholder', 'What is it for? (optional)')}</span>
+          </Cell>
+        </InsetSection>
+      </AmountPad>
+      <FloatingSheet
+        open={noteOpen}
+        onOpenChange={setNoteOpen}
+        title={t('social.request.noteLabel', 'Note')}
+        actions={{ primary: { label: t('social.request.noteSave', 'Save note'), onClick: saveNote } }}
+      >
+        <div className="px-4 pb-2">
+          <InsetSection footer={t('social.request.noteFooter', 'The payer sees the note. Do not add passwords or private details.')}>
+            <div className="social-field">
+              <Input
+                autoFocus
+                aria-label={t('social.request.noteLabel', 'Note')}
+                placeholder={t('social.request.notePlaceholder', 'What is it for? (optional)')}
+                value={draft}
+                maxLength={NOTE_MAX}
+                enterKeyHint="done"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter')
+                    saveNote()
+                }}
+                onChange={e => setDraft(e.target.value)}
+                after={<span className="tabular text-footnote text-ds-text-secondary">{NOTE_MAX - draft.length}</span>}
+              />
+            </div>
+          </InsetSection>
+        </div>
+      </FloatingSheet>
+    </div>
   )
 }
 
@@ -170,15 +196,19 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
     show(t('social.request.copied', 'Link copied'), { description: t('social.request.copiedHint', 'Paste it in any chat. It opens Gasless with the amount filled in.') })
   }
 
+  useSecondaryButton({ text: t('social.request.another', 'New request'), onClick: onNew })
+
   return (
     <div className="social-ink flex w-full flex-1 flex-col [&>*]:shrink-0" data-testid="request-created">
       <HeroBlock
         className="!pb-5"
-        media={<PersonAvatar address={wallet.address} name={me?.firstName} size={88} />}
-        title={me?.firstName
-          ? t('social.request.cardFrom', { defaultValue: '{{name}} requests', name: me.firstName })
-          : t('social.request.cardTitle', 'Payment request')}
-        subtitle={request.note ?? t('social.request.validUntil', { defaultValue: 'Valid until {{date}}', date: validUntil })}
+        media={(
+          <m.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={SPRING.pop}>
+            <Illustration name="request" size={88} />
+          </m.div>
+        )}
+        title={t('social.request.readyTitle', 'Request ready')}
+        subtitle={t('social.request.readyLead', 'Share the link. It opens Gasless with the amount filled in.')}
       />
       <m.section
         initial={{ opacity: 0, scale: 0.96, y: 8 }}
@@ -187,11 +217,16 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
         aria-label={t('social.request.cardLabel', 'Payment request')}
         className="walt-card flex flex-col items-center px-4 pb-4 pt-5 text-center"
       >
-        <AmountDisplay size="s" value={amountValue} unit="USDT" />
-        <Subheadline level="1" Component="p" className="tabular mt-1 !text-ds-text-secondary">
-          {t('social.request.toAddress', { defaultValue: 'To {{address}} · TRON', address: shortAddress(request.address, 6, 6) })}
-        </Subheadline>
-
+        <div className="flex items-center gap-2">
+          <PersonAvatar address={wallet.address} name={me?.firstName} size={40} />
+          <Subheadline level="1" Component="p" className="!text-ds-text-secondary">
+            {me?.firstName
+              ? t('social.request.cardFrom', { defaultValue: '{{name}} requests', name: me.firstName })
+              : t('social.request.cardTitle', 'Payment request')}
+          </Subheadline>
+        </div>
+        <AmountDisplay size="r" className="mt-2" value={amountValue} unit="USDT" />
+        {request.note && <Subheadline level="1" Component="p" className="mt-1 text-balance !text-ds-text">{request.note}</Subheadline>}
         <AnimatePresence initial={false}>
           {qr && link && (
             <m.div
@@ -212,12 +247,16 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
         {link
           ? (
               <div className="mt-4 flex w-full items-center gap-3">
-                <ActionPill
+                <Button
+                  mode="bezeled"
+                  size="l"
+                  stretched
+                  className="walt-pill"
                   before={isCopied ? <Check className="size-5" aria-hidden /> : <Copy className="size-5" aria-hidden />}
                   onClick={copyLink}
                 >
                   {isCopied ? t('social.request.copied', 'Link copied') : t('social.request.copy', 'Copy link')}
-                </ActionPill>
+                </Button>
                 <ActionRound
                   label={qr ? t('social.request.hideQr', 'Hide QR code') : t('social.request.showQr', 'Show QR code')}
                   onClick={() => {
@@ -239,7 +278,7 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
           footer={t('social.request.howItWorks', 'The link opens Gasless with your address and the amount filled in. The payer checks it and pays the network fee in TRX.')}
           rows={[
             { key: 'network', label: t('social.request.network', 'Network'), value: 'Tron (TRC20)' },
-            { key: 'to', label: t('social.request.paidTo', 'Paid to'), value: wallet.name },
+            { key: 'to', label: t('social.request.paidTo', 'Paid to'), value: `${wallet.name} · ${shortAddress(request.address, 4, 4)}` },
             { key: 'valid', label: t('social.request.validLabel', 'Valid until'), value: validUntil },
           ]}
         />
@@ -249,7 +288,6 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
         {!isNative && link && (
           <Button mode="filled" size="l" stretched onClick={share}>{t('social.request.share', 'Share to chat')}</Button>
         )}
-        <Button mode="plain" size="l" stretched onClick={onNew}>{t('social.request.another', 'New request')}</Button>
       </div>
       {snack}
     </div>
