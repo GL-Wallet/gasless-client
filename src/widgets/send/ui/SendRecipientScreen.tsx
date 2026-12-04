@@ -1,12 +1,18 @@
 import type { SendTransfer } from '@/features/wallet-actions/transfer'
+import type { ReactNode } from 'react'
+import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { formatAmountInput, parseScanPayload, shortAddress, useRecipients } from '@/features/wallet-actions/transfer'
-import { isFlagOn } from '@/shared/config/flags'
+import { WalletAvatar } from '@/features/wallet-switcher'
+import { FLAGS, isFlagOn } from '@/shared/config/flags'
+import { ROUTES } from '@/shared/constants/routes'
+import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact, hapticNotify, scanQrCode } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { InlineStatus } from '@/shared/ui/status'
 import { formatUsd } from '@/widgets/wallet-home'
-import { Button, Caption, Cell, IconButton, Input, Section, Subheadline, Tappable, Title } from '@telegram-apps/telegram-ui'
-import { ChevronRight, CircleCheck, CircleX, ScanLine } from 'lucide-react'
+import { Button, Caption, Cell, Section, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
+import { AtSign, ChevronRight, CircleCheck, CircleX, Pencil, ScanLine, Ticket } from 'lucide-react'
 import { m, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -17,19 +23,35 @@ import { AddressText, ContactAvatar } from './RecipientIdentity'
 import { SaveContact } from './SaveContact'
 import { UsernameLookup } from './UsernameLookup'
 
-function relativeTime(at: number, locale: string) {
+function relativeTime(at: number, locale: string, style: 'long' | 'short' = 'long') {
   const days = Math.round((at - Date.now()) / 86_400_000)
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
-  return Math.abs(days) < 1 ? rtf.format(Math.round((at - Date.now()) / 3_600_000), 'hour') : rtf.format(days, 'day')
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style })
+  if (Math.abs(days) >= 1)
+    return rtf.format(days, 'day')
+  const hours = Math.round((at - Date.now()) / 3_600_000)
+  return hours === 0 ? rtf.format(Math.min(-1, Math.round((at - Date.now()) / 60_000)), 'minute') : rtf.format(hours, 'hour')
 }
+
+/** Glass on the page background (spec GLASS-AND-LIFE A, `.glass--thin`), with local fallbacks. */
+const GLASS_THIN = {
+  background: 'var(--g-glass-tint-thin, color-mix(in srgb, var(--tgui--text_color) 8%, transparent))',
+  boxShadow: 'var(--g-glass-rim, inset 0 0 0 .5px color-mix(in srgb, var(--tgui--text_color) 14%, transparent))',
+  WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+  backdropFilter: 'blur(12px) saturate(180%)',
+} as const
+
+const rowClass = 'w-full !py-2 text-left [&>div:nth-child(2)]:!py-0'
 
 const header = (title: string) => <Section.Header className="[&_*]:!normal-case">{title}</Section.Header>
 
 /**
- * Step 2, who gets it (one decision per step, Walt): a "Send to" title with the
- * amount under it (tap goes back), the address field with Paste and Scan inside
- * it, one reserved status line (error, "Valid TRON address", or why Continue
- * waits), then recent recipients as 58 pt rows with address identicons. A
+ * Step 2, who gets it (one decision per step, Walt / Telegram Wallet): a centred
+ * "Send USDT" title with the amount as a chip under it (tap goes back), ONE
+ * filled field (Paste inside it, a glass Scan circle next to it), one reserved
+ * status line (error, "Valid TRON address", or why Continue waits), then the
+ * pickers: recent recipients with their last transfer, the other own wallets,
+ * contacts, and the other ways to send (@username, check). With no recents an
+ * empty state with a sticker says what to do. A
  * chosen address shows all 34 characters on two lines so it can be checked.
  * The fee and total wait for the review sheet. Errors show once the field is
  * complete or left: a 1 pt red stroke, one 13 pt sentence and a short shake.
@@ -40,6 +62,11 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
   const social = isFlagOn('socialPayments')
   const v2Fees = isFlagOn('v2Fees')
   const { recent, contacts, labelOf } = useRecipients()
+  const wallet = useWallet()
+  const wallets = useWalletStore(st => st.addresses)
+  const otherWallets = wallets.length >= 2 ? wallets.filter(w => w.address !== wallet.address) : []
+  const toUsername = social && FLAGS.sendToUsername
+  const byCheck = FLAGS.checks && !isExternalWallet(wallet)
   const [touched, setTouched] = useState(false)
   const [scanAmount, setScanAmount] = useState<{ amount: string, token?: 'USDT' | 'TRX' }>()
 
@@ -128,31 +155,42 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
 
   return (
     <div className="flex flex-1 flex-col gap-6 pb-4 [&>section]:!m-0">
-      {/* A real header: the step's title, and what is being sent (tap to change it). */}
-      <header className="flex flex-col items-start gap-0.5 px-4 pt-2">
-        <Title level="1" weight="1" Component="h1" className="text-ds-text">{t('send.sendTo', 'Send to')}</Title>
+      {/* Centred title, and what is being sent as a chip (tap goes back to the amount). */}
+      <header className="flex flex-col items-center gap-2 px-4 pt-1 text-center">
+        <h1 className="text-[20px] font-semibold leading-[25px] tracking-[-0.01em] text-ds-text">
+          {t('send.titleToken', { defaultValue: 'Send {{token}}', token: s.token })}
+        </h1>
         <Tappable
           Component="button"
           type="button"
           onClick={onEditAmount}
           aria-label={t('send.editAmount', 'Change amount')}
-          className="-mx-1 flex min-h-8 items-center gap-0.5 rounded-lg px-1"
+          className="flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1"
+          style={{ background: 'var(--tgui--section_bg_color)' }}
         >
-          <Subheadline level="2" className="tabular text-ds-text-secondary">
-            {`${formatAmountInput(s.amountText, lng)} ${s.token}${usd ? ` · ≈ ${usd}` : ''}`}
-          </Subheadline>
-          <ChevronRight className="size-4 text-ds-text-tertiary" strokeWidth={2.2} aria-hidden />
+          <span className="tabular text-[15px] font-semibold leading-5 text-ds-text">
+            {`${formatAmountInput(s.amountText, lng)} ${s.token}`}
+          </span>
+          {usd && <span className="tabular text-[15px] leading-5 text-ds-text-secondary">{`≈ ${usd}`}</span>}
+          <Pencil className="size-3.5 text-ds-link" strokeWidth={2.4} aria-hidden />
         </Tappable>
       </header>
 
       <div className="flex flex-col gap-1.5">
-        <m.div
-          key={shakeTick}
-          animate={shakeTick && !reduced ? { x: [0, -4, 4, -4, 4, 0] } : { x: 0 }}
-          transition={{ duration: 0.25, ease: 'easeInOut' }}
-        >
-          <Section>
-            <Input
+        <div className="flex items-center gap-2">
+          <m.div
+            key={shakeTick}
+            animate={shakeTick && !reduced ? { x: [0, -4, 4, -4, 4, 0] } : { x: 0 }}
+            transition={{ duration: 0.25, ease: 'easeInOut' }}
+            // ONE field: filled on the section colour, no card around it, no border; red 1 pt when wrong.
+            className={cn(
+              'flex min-h-12 min-w-0 flex-1 items-center gap-1 pl-4 pr-1.5 ring-inset transition-shadow duration-150',
+              issueMessage ? 'ring-1 ring-ds-danger' : 'ring-0',
+            )}
+            style={{ background: 'var(--tgui--section_bg_color)', borderRadius: 'var(--g-radius-md, 16px)' }}
+          >
+            <input
+              data-testid="send-to-input"
               placeholder={social ? t('send.toPlaceholderSocial', 'Address or @username') : t('send.toPlaceholder', 'TRON address')}
               value={input}
               autoComplete="off"
@@ -163,46 +201,54 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
               aria-label={t('send.to', 'To')}
               aria-invalid={!!issueMessage}
               aria-describedby="send-to-status"
-              // 44 pt field on the section surface; a red 1 pt stroke when the address is wrong.
-              className={cn(
-                'tabular !min-h-11 !rounded-[12px] !bg-transparent !py-0 !pl-4 !pr-1 ring-inset transition-shadow duration-150',
-                issueMessage ? 'ring-1 ring-ds-danger' : 'ring-0',
-              )}
+              className="tabular h-12 min-w-0 flex-1 bg-transparent text-[17px] leading-[22px] text-ds-text caret-[var(--tgui--button_color)] outline-none placeholder:text-[var(--tgui--hint_color)]"
               onChange={e => s.setRecipient(e.target.value.replace(/\s/g, ''))}
               onBlur={(e) => {
                 setTouched(true)
                 // Show the start of a long address after editing, not its scrolled tail.
                 e.currentTarget.scrollLeft = 0
               }}
-              after={input
-                ? (
-                    <IconButton
-                      mode="plain"
-                      size="s"
-                      className="!size-11"
-                      aria-label={t('send.clear', 'Clear')}
-                      onClick={() => {
-                        s.setRecipient('')
-                        setTouched(false)
-                      }}
-                    >
-                      <CircleX className="size-5 text-ds-text-tertiary" aria-hidden />
-                    </IconButton>
-                  )
-                : (
-                    // The only Paste and Scan on the page: a named pill and a scan icon in the field.
-                    <span className="flex items-center gap-0.5">
-                      <Button mode="bezeled" size="s" className="!min-h-8 !rounded-full !px-3" onClick={paste}>
-                        {t('send.paste', 'Paste')}
-                      </Button>
-                      <IconButton mode="plain" size="s" className="!size-11" aria-label={t('send.scan.label', 'Scan QR code')} onClick={scan}>
-                        <ScanLine className="size-6 text-ds-link" strokeWidth={1.9} aria-hidden />
-                      </IconButton>
-                    </span>
-                  )}
             />
-          </Section>
-        </m.div>
+            {input
+              ? (
+                  <Tappable
+                    Component="button"
+                    type="button"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full"
+                    aria-label={t('send.clear', 'Clear')}
+                    onClick={() => {
+                      s.setRecipient('')
+                      setTouched(false)
+                    }}
+                  >
+                    <CircleX className="size-5 text-ds-text-tertiary" aria-hidden />
+                  </Tappable>
+                )
+              : (
+                  // A small tinted pill inside the field.
+                  <Tappable
+                    Component="button"
+                    type="button"
+                    onClick={paste}
+                    className="flex h-8 shrink-0 items-center rounded-full px-3 text-[15px] font-semibold text-ds-link"
+                    style={{ background: 'color-mix(in srgb, var(--tgui--link_color) 14%, transparent)' }}
+                  >
+                    {t('send.paste', 'Paste')}
+                  </Tappable>
+                )}
+          </m.div>
+          {/* Scan: a 44 pt glass circle next to the field, never a bare glyph. */}
+          <Tappable
+            Component="button"
+            type="button"
+            onClick={scan}
+            aria-label={t('send.scan.label', 'Scan QR code')}
+            className="flex size-11 shrink-0 items-center justify-center rounded-full"
+            style={GLASS_THIN}
+          >
+            <ScanLine className="size-[22px] text-ds-link" strokeWidth={2} aria-hidden />
+          </Tappable>
+        </div>
         {/* One reserved 20 pt line: the error, the check, or why Continue waits. Nothing below moves. */}
         <div id="send-to-status" className="flex h-5 items-center gap-1 px-4" role={issueMessage ? 'alert' : undefined} aria-live="polite">
           {issueMessage
@@ -275,19 +321,22 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
         <Section header={header(t('send.recent', 'Recent'))}>
           {recent.slice(0, 5).map((r) => {
             const name = r.label || (r.username ? `@${r.username}` : undefined)
+            const when = relativeTime(r.lastUsedAt, lng, 'short')
             return (
               <Cell
                 key={r.address}
                 Component="button"
                 type="button"
                 // 58 pt rows (Walt lists): 8 pt + 22/20 pt lines + 8 pt.
-                className="w-full !py-2 text-left [&>div:nth-child(2)]:!py-0"
+                className={rowClass}
                 before={<ContactAvatar address={r.address} label={name} />}
                 subtitle={(
                   <span className="tabular text-ds-text-secondary">
-                    {name
-                      ? t('send.identity.to', { defaultValue: 'to {{address}}', address: shortAddress(r.address) })
-                      : t('send.lastSent', { defaultValue: 'Last sent {{when}}', when: relativeTime(r.lastUsedAt, lng) })}
+                    {r.lastAmount
+                      ? t('send.sentAgo', { defaultValue: 'Sent {{amount}} {{token}} · {{when}}', amount: formatAmountInput(String(r.lastAmount), lng), token: 'USDT', when })
+                      : name
+                        ? t('send.identity.to', { defaultValue: 'to {{address}}', address: shortAddress(r.address) })
+                        : t('send.lastSent', { defaultValue: 'Last sent {{when}}', when: relativeTime(r.lastUsedAt, lng) })}
                   </span>
                 )}
                 onClick={() => {
@@ -302,6 +351,37 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
         </Section>
       )}
 
+      {/* No recents yet: say what to do instead of leaving half the screen empty. */}
+      {showPickers && recent.length === 0 && (
+        <div className="flex flex-col items-center gap-2 px-6 pt-2 text-center" data-testid="send-to-empty">
+          <Sticker name={STICKER_FOR.sendRecipientEmpty} size={64} />
+          <Subheadline level="2" className="text-ds-text-secondary">
+            {t('send.emptyHint', 'Paste an address or scan a QR')}
+          </Subheadline>
+        </div>
+      )}
+
+      {showPickers && otherWallets.length > 0 && (
+        <Section header={header(t('send.myWallets', 'My wallets'))}>
+          {otherWallets.map(w => (
+            <Cell
+              key={w.address}
+              Component="button"
+              type="button"
+              className={rowClass}
+              before={<WalletAvatar wallet={w} />}
+              subtitle={<span className="tabular text-ds-text-secondary">{shortAddress(w.address)}</span>}
+              onClick={() => {
+                hapticImpact('light')
+                pick(w.address, { label: w.name })
+              }}
+            >
+              {w.name}
+            </Cell>
+          ))}
+        </Section>
+      )}
+
       {showPickers && social && contacts.length > 0 && (
         <Section header={header(t('send.contacts', 'Contacts'))}>
           {contacts.map(c => (
@@ -309,7 +389,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
               key={c.address}
               Component="button"
               type="button"
-              className="w-full !py-2 text-left [&>div:nth-child(2)]:!py-0"
+              className={rowClass}
               before={<ContactAvatar address={c.address} label={c.label} />}
               subtitle={<span className="tabular text-ds-text-secondary">{t('send.identity.to', { defaultValue: 'to {{address}}', address: shortAddress(c.address) })}</span>}
               onClick={() => {
@@ -320,6 +400,41 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
               {c.label}
             </Cell>
           ))}
+        </Section>
+      )}
+
+      {showPickers && (toUsername || byCheck) && (
+        <Section header={header(t('send.otherWays', 'Other ways to send'))}>
+          {[
+            toUsername && (
+              <Cell
+                key="username"
+                Component="button"
+                type="button"
+                className={rowClass}
+                before={<WayIcon tone="var(--tgui--link_color)"><AtSign /></WayIcon>}
+                subtitle={<span className="text-ds-text-secondary">{t('send.toTelegramUserHint', 'By @username, no address needed')}</span>}
+                after={<ChevronRight className="size-4 text-ds-text-tertiary" aria-hidden />}
+                onClick={() => navigateForward(ROUTES.FIND_BY_USERNAME)}
+              >
+                {t('send.toTelegramUser', 'Send to a Telegram user')}
+              </Cell>
+            ),
+            byCheck && (
+              <Cell
+                key="check"
+                Component="button"
+                type="button"
+                className={rowClass}
+                before={<WayIcon tone="#AF52DE"><Ticket /></WayIcon>}
+                subtitle={<span className="text-ds-text-secondary">{t('send.byCheckHint', 'A link that anyone can claim')}</span>}
+                after={<ChevronRight className="size-4 text-ds-text-tertiary" aria-hidden />}
+                onClick={() => navigateForward(ROUTES.CHECKS_NEW)}
+              >
+                {t('send.byCheck', 'Send by check')}
+              </Cell>
+            ),
+          ].filter(Boolean)}
         </Section>
       )}
 
@@ -337,5 +452,18 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
 
       {v2Fees && <FeeOptions feeToken="TRX" available={false} />}
     </div>
+  )
+}
+
+/** A 40 pt round tinted icon for the "Other ways to send" rows. */
+function WayIcon({ tone, children }: { tone: string, children: ReactNode }) {
+  return (
+    <span
+      aria-hidden
+      className="flex size-10 shrink-0 items-center justify-center rounded-full [&>svg]:size-5"
+      style={{ background: `color-mix(in srgb, ${tone} 16%, transparent)`, color: tone }}
+    >
+      {children}
+    </span>
   )
 }

@@ -60,6 +60,7 @@ The alt is the owner's one-line swap if the pick is rejected.
 | `passcode` | The user types a secret. Private, playful. | 🙈 see-no-evil | 🫣 1fae3 | 🤫 1f92b | "We're not looking" is the joke users know from Telegram. The peek-and-cover loop is gentle. |
 | `passcodeWrong` | Wrong passcode, so try again. Light, never scolding. | 🤔 thinking-face | 😬 1f62c | 🙃 1f643 | A recoverable error, so it gets the same 🤔 as other recoverable errors. 😬 is the alt if the owner wants more of an "oops". |
 | `faceId` | Turn on Face ID or Touch ID. Safe, effortless. | 🔐 locked-with-key | 😎 1f60e | 🧐 1f9d0 | The key unlocks and relocks: "your face opens your wallet". It reuses the passcode file. 😎 was dropped because sunglasses hide the face that is being scanned. |
+| `unlock` | Unlock "Enter passcode" (64 pt, above the title). Calm, locked. | 🔐 locked-with-key | 😎 1f60e | 🧐 1f9d0 | The key unlocks and relocks: "your face opens your wallet". It reuses the passcode file. 😎 was dropped because sunglasses hide the face that is being scanned. |
 | `seedIntro` | The recovery phrase is a secret: keep it safe. Serious but friendly. | 🤫 shushing-face | 🗝 1f5dd | 🔐 1f510 | "Shh, tell no one" is the exact message, and the face makes it personal. |
 | `seedReveal` | The phrase is on screen; write it down and tell no one. | 🤫 shushing-face | ✍️ 270d | 📝 1f4dd | Reuses the 🤫 from `seedIntro`. The secret matters more than the writing. ✍️ is the alt if the owner prefers "write it down". |
 | `seedCheckSuccess` | The phrase is checked and correct. Relief, done. | ✅ check-mark | 💯 1f4af | 👏 1f44f | The one "done" mark. 💯 also fits, but each loop wipes the digits to empty and redraws them. |
@@ -68,6 +69,7 @@ The alt is the owner's one-line swap if the pick is rejected.
 | `walletReady` (hero) | The wallet exists, so start using it. Celebration. | 🎉 party-popper | 🥳 1f973 | 🚀 1f680 | The big win of onboarding gets the burst. |
 | **Send** | | | | | |
 | `sendAmount` | Idle: enter an amount. Calm, ready. | 💸 money-with-wings | ✈️ 2708 | 📤 1f4e4 | Same file as `welcome`: money ready to fly. |
+| `sendRecipientEmpty` | Send, "Send to" step with no recent recipients: paste or scan. | 💸 money-with-wings | ✈️ 2708 | 📤 1f4e4 | Same file as `sendAmount`: the same send, one step later. |
 | `insufficientFunds` | The balance is too low. Recoverable, mild. | 😕 confused-face | 🫤 1fae4 | 🤔 1f914 | A mild "hmm, not enough". Nothing has gone wrong yet, so no alarm. |
 | `noTrxFee` | The fee or energy is missing. Explain it and offer the fix. | ⚡ high-voltage | 🤔 1f914 | 🪙 1fa99 | On TRON the fee is energy, and ⚡ says it in one glance. The flash is short; this is information, not an error. 🪙 was rejected: it reads as a coin toss and has English text. |
 | `sending` | In progress: the money is on its way. Calm loop. | 💸 money-with-wings | ✈️ 2708 | ⏳ 23f3 | Money in flight. It reuses the send file, and the slow flap is fine for a wait of a few seconds. |
