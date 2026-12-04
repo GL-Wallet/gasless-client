@@ -4,35 +4,35 @@ import { useWalletSetupActions } from '@/features/wallet-setup'
 import { isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
-import { navigateForward, withPageTransition } from '@/shared/lib/motion'
+import { EASE_IOS, navigateForward, withPageTransition } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
-import { WelcomeMesh } from '@/shared/ui/illustration'
 import { StepActions } from '@/shared/ui/step-actions'
-import { useTheme } from '@/shared/ui/theme-provider'
 import { Caption, Text, Title } from '@telegram-apps/telegram-ui'
-import { useEffect } from 'react'
+import { m } from 'motion/react'
+import { useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
-import { paintHeroChrome } from './hero-color'
+import { welcomeVariant } from './welcome-variant'
+import { WelcomeFeesHero, WelcomeSplashHero, WelcomeStickerHero } from './WelcomeHeroes'
 
 const TERMS_URL = import.meta.env.VITE_TERMS_URL as string | undefined
 const PRIVACY_URL = import.meta.env.VITE_PRIVACY_URL as string | undefined
 
 /**
- * Welcome (GLASS-AND-LIFE H, Sendy reference). Job: "what is this, and is it for
- * me?" A slow arc mesh gradient (no coins, no 3D), a large regular-weight title
- * and a subtitle in the lower half, a white pill and a translucent pill. The create/import choice lives here (no separate chooser
- * screen): "Create new wallet" goes straight to the passcode, "I already have
- * a wallet" to the import. Telegram's header and bottom bar take the hero
- * colours so the screen bleeds to the edges. No entrance animation: the first
- * frame is the final one.
+ * Welcome. Job: "what is this, and is it for me?" On the page colour, in the
+ * app's own language (glass, pills, Telegram stickers, the splash's gold
+ * stars). The owner is trying three heroes (`?welcome=1|2|3`, default 1):
+ * 1 the splash logo gliding up over a stack of product-preview cards,
+ * 2 one big flying-money sticker on an accent glow, 3 a live fee comparison.
+ * The copy and the actions are the same in all three. The create/import
+ * choice lives here (no separate chooser screen): "Create new wallet" goes
+ * straight to the passcode, "I already have a wallet" to the import.
  */
 export function OnboardingPage() {
   const { t } = useTranslation()
   const wallet = useWallet()
-  const { theme } = useTheme()
-  const dark = theme === 'dark'
+  const [variant] = useState(welcomeVariant)
   const updateAppSettings = useAppSettingsStore(store => store.updateSettings)
   const { isBusy, handleCreate, handleImport } = useWalletSetupActions()
   // Outside Telegram only connected wallets exist (spec 007): connect is the way in.
@@ -42,18 +42,6 @@ export function OnboardingPage() {
   useEffect(() => {
     track('onboarding_viewed', { step: 'value' })
   }, [])
-
-  // After MiniAppConfig's own chrome effect (it runs after ours on theme change).
-  useEffect(() => {
-    let restore: () => void = () => {}
-    const frame = requestAnimationFrame(() => {
-      restore = paintHeroChrome(dark)
-    })
-    return () => {
-      cancelAnimationFrame(frame)
-      restore()
-    }
-  }, [dark])
 
   // Navigate first, inside the transition: once isNewest is false, "/" would
   // redirect to the wallet chooser on its own. startViewTransition runs its
@@ -68,35 +56,39 @@ export function OnboardingPage() {
   }
 
   const link = (url: string | undefined) => url
-    ? <Caption level="1" weight="2" Component="button" className="text-ds-on-hero underline" onClick={() => openExternalLink(url)} />
-    : <Caption level="1" weight="2" Component="span" className="text-ds-on-hero" />
+    ? <Caption level="1" weight="2" Component="button" className="text-ds-link underline" onClick={() => openExternalLink(url)} />
+    : <Caption level="1" weight="2" Component="span" />
 
   return (
-    <div className="flex flex-1 flex-col text-ds-on-hero">
-      {/* Full-bleed arc mesh under MainLayout's padding (fixed, behind the content). */}
-      <WelcomeMesh />
-
-      <div className="flex-[1.4]" />
-      <div className="flex flex-none flex-col items-center gap-3 px-0 text-center">
-        <Title level="1" weight="3" Component="h1" className="gl-welcome-title text-balance">
+    <div className="flex flex-1 flex-col" data-welcome={variant}>
+      <div className="flex min-h-0 flex-[1.2] flex-col items-center justify-center pt-4">
+        {variant === 1 ? <WelcomeSplashHero /> : variant === 2 ? <WelcomeStickerHero /> : <WelcomeFeesHero />}
+      </div>
+      <m.div
+        className="flex flex-none flex-col items-center gap-3 pt-7 text-center"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: EASE_IOS, delay: variant === 1 ? 0.9 : 0.25 }}
+      >
+        <Title level="1" weight="2" Component="h1" className="gl-welcome-title text-balance">
           {t('onboarding.welcome.title3', 'Send USDT for about $1')}
         </Title>
-        <Text Component="p" className="gl-welcome-sub max-w-[30ch] text-balance">
+        <Text Component="p" className="gl-welcome-sub max-w-[32ch] text-balance">
           {t('onboarding.welcome.subtitle', 'Several times cheaper than a regular TRON transfer. Right in Telegram. Your keys, your money.')}
         </Text>
-      </div>
-      <div className="flex-1" />
+      </m.div>
+      <div className="min-h-4 flex-[0.4]" />
 
       {wallet
         ? (
             <StepActions
-              tone="hero"
+              wide
               primary={{ label: t('onboarding.welcome.continue', 'Continue'), onClick: () => start(() => navigate(ROUTES.HOME)) }}
             />
           )
         : (
             <StepActions
-              tone="hero"
+              wide
               primary={telegram
                 ? { label: t('onboarding.choose.create', 'Create new wallet'), loading: isBusy, onClick: () => start(() => void handleCreate()) }
                 : { label: t('ownWallet.entry.connectPrimary', { defaultValue: 'Connect your wallet' }), onClick: () => start(connect) }}

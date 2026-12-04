@@ -1,13 +1,11 @@
 import type { PropsWithClassname } from '@/shared/types/react'
 
-export function LogoLight({ className }: PropsWithClassname) {
+export function LogoLight({ className, viewBox = '0 0 375 375' }: PropsWithClassname<{ viewBox?: string }>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       xmlnsXlink="http://www.w3.org/1999/xlink"
-      width="500"
-      height="500"
-      viewBox="0 0 375 375"
+      viewBox={viewBox}
       className={className}
     >
       <g fill="#2b2b2b">
