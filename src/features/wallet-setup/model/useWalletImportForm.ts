@@ -41,10 +41,15 @@ export function useWalletImportForm() {
 
       try {
         const before = useWalletStore.getState().addresses.length
-        await importWallet(words.join(' '))
+        const result = await importWallet(words.join(' '))
         const wallet = getWallet()
+        // Already in the app (restored if it was locked): just go home.
+        if (result === 'existing' || result === 'restored') {
+          navigate(ROUTES.HOME)
+          return
+        }
         // importWallet resolves on failure too (it toasts and goes home).
-        if (useWalletStore.getState().addresses.length <= before || !wallet)
+        if (result !== 'added' || useWalletStore.getState().addresses.length <= before || !wallet)
           return
 
         markImported(wallet.address)

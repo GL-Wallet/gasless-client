@@ -41,13 +41,20 @@ export function PasscodeRequired({
 
   const { t } = useTranslation()
 
+  // Checked once per completed code: the callbacks are read from a ref, so a
+  // re-render (new onPasscodeSuccess identity) never checks or succeeds twice.
+  const latest = useRef({ passcodeHash, onPasscodeSuccess })
+  latest.current = { passcodeHash, onPasscodeSuccess }
+
   const requestBiometry = useCallback(() => {
     if (!isBiometryEnabled)
       return
 
     authenticate().then((passcode) => {
-      if (passcode) {
-        onPasscodeSuccess(passcode)
+      // The stored token must be the app passcode (an older build could save
+      // a different one): a stale token never unlocks, the pad stays.
+      if (passcode && getHashedPasscode(passcode) === latest.current.passcodeHash) {
+        latest.current.onPasscodeSuccess(passcode)
       }
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -63,10 +70,6 @@ export function PasscodeRequired({
   const [confirmSignOut, setConfirmSignOut] = useState(false)
   const [wrong, setWrong] = useState(false)
 
-  // Checked once per completed code: the callbacks are read from a ref, so a
-  // re-render (new onPasscodeSuccess identity) never checks or succeeds twice.
-  const latest = useRef({ passcodeHash, onPasscodeSuccess })
-  latest.current = { passcodeHash, onPasscodeSuccess }
   useEffect(() => {
     if (!enteredPasscode || enteredPasscode.length !== PASSCODE_LENGTH)
       return

@@ -19,6 +19,11 @@ export interface StoredCheck {
    * is blocked: sweeping the fee reserve early would strand USDT that lands later.
    */
   fundPendingUntil?: number
+  /**
+   * The check key as it was encrypted before a passcode change (newest last).
+   * Kept so the key still opens with either passcode; never dropped.
+   */
+  prevEncKeys?: string[]
 }
 
 /**
@@ -34,7 +39,17 @@ export async function saveCheck(check: StoredCheck) {
     throw new Error('Could not save the check key to Telegram CloudStorage')
 }
 
+// While a passcode change re-encrypts check keys, status updates wait (a
+// read-modify-write meanwhile could put back a key without its kept copy).
+let rekeying: Promise<unknown> = Promise.resolve()
+export function whileRekeyingChecks<T>(fn: () => Promise<T>): Promise<T> {
+  const run = rekeying.then(fn, fn)
+  rekeying = run.catch(() => {})
+  return run
+}
+
 export async function updateCheck(address: string, patch: Partial<StoredCheck>) {
+  await rekeying
   const current = await cloudStorageService.get<StoredCheck>(`${PREFIX}${address}`)
   if (current)
     await saveCheck({ ...current, ...patch }).catch(() => {})
@@ -60,9 +75,59 @@ export function encryptCheckKey(privateKey: string, passcode: string) {
   return encrypt(privateKey, passcode)
 }
 
+const CHECK_KEY = /^[0-9a-f]{64}$/i
+
+function tryDecryptCheckKey(blob: string, passcode: string): string | null {
+  try {
+    const key = decrypt(blob, passcode)
+    return CHECK_KEY.test(key) ? key : null
+  }
+  catch {
+    return null
+  }
+}
+
+/** The check key, from its current blob or one kept from before a passcode change. */
 export function decryptCheckKey(check: StoredCheck, passcode: string): string {
-  const key = decrypt(check.encKey, passcode)
-  if (!/^[0-9a-f]{64}$/i.test(key))
-    throw new Error('Wrong passcode')
-  return key
+  for (const blob of [check.encKey, ...[...(check.prevEncKeys ?? [])].reverse()]) {
+    const key = tryDecryptCheckKey(blob, passcode)
+    if (key)
+      return key
+  }
+  throw new Error('Wrong passcode')
+}
+
+/** Every stored check, strictly: a storage error throws (a passcode change must see them all). */
+export async function listChecksStrict(): Promise<StoredCheck[]> {
+  const keys = (await cloudStorageService.backend.getKeys()).filter(k => k.startsWith(PREFIX))
+  const checks: StoredCheck[] = []
+  for (const key of keys) {
+    const raw = await cloudStorageService.backend.getItem(key)
+    try {
+      const check = JSON.parse(raw) as StoredCheck
+      if (check?.address && check.encKey)
+        checks.push(check)
+    }
+    catch {}
+  }
+  return checks
+}
+
+/**
+ * Passcode change: each check key the old passcode opens, encrypted with the
+ * new one (round trip verified); the old blob is kept in prevEncKeys, so the
+ * check opens with either passcode whatever happens next. Throws on any failure.
+ */
+export function planCheckRekeys(checks: StoredCheck[], oldPasscode: string, newPasscode: string): StoredCheck[] {
+  const out: StoredCheck[] = []
+  for (const check of checks) {
+    const key = tryDecryptCheckKey(check.encKey, oldPasscode)
+    if (!key)
+      continue
+    const encKey = encrypt(key, newPasscode)
+    if (tryDecryptCheckKey(encKey, newPasscode) !== key)
+      throw new Error('Check key round trip failed')
+    out.push({ ...check, encKey, prevEncKeys: [...(check.prevEncKeys ?? []), check.encKey] })
+  }
+  return out
 }

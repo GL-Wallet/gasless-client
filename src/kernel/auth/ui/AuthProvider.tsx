@@ -11,9 +11,10 @@ import { useCallback, useMemo, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { navigate } from 'wouter/use-browser-location'
 import { authContext } from '../model/auth-context'
+import { passcodeAction, successWritesHash } from '../model/policy'
 import { useAuthStore } from '../model/store'
 import { readStoredPasscode } from '../utils/readStoredPasscode'
-import { saveHashedPasscodeToStorage } from '../utils/savePasscodeHash'
+import { writePasscodeHashStrict } from '../utils/savePasscodeHash'
 
 const actions = ['setup', 'startup', 'required', 'update'].map(
   action => `/passcode-${action}`,
@@ -31,6 +32,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }))
 
   const authPromiseRef = useRef<AuthPromiseCallback>()
+  const authRejectRef = useRef<(error: Error) => void>()
   const authConfigRef = useRef<AuthParams>({})
   const returnPathRef = useRef<string>(location.pathname)
 
@@ -47,15 +49,17 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const authenticate = useCallback(
     ({ actionType = 'request', redirectTo }: AuthParams = {}) => {
       const read = useAuthStore.getState().passcodeRead
-      const targetPath = `/passcode-${read === 'none' ? 'setup' : actionType}`
+      // One app passcode: setup only when none exists (see passcodeAction).
+      const targetPath = `/passcode-${passcodeAction(read, actionType)}`
 
       returnPathRef.current = location.pathname
       authConfigRef.current = { redirectTo }
 
       navigate(targetPath, { replace: true })
 
-      return new Promise<string>((resolve) => {
+      return new Promise<string>((resolve, reject) => {
         authPromiseRef.current = resolve
+        authRejectRef.current = reject
         // Asked before the read ended: the unlock screen waits (pad disabled);
         // a user with no passcode at all moves on to setup once it is known.
         if (read === 'pending') {
@@ -73,7 +77,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     async (enteredPasscode: string) => {
       // Setup writes a new hash. Never over an existing one (the phrase is
       // encrypted under it): read again, strictly, right before writing.
-      if (location.pathname === '/passcode-setup') {
+      const writesHash = successWritesHash(location.pathname)
+      if (writesHash) {
         const existing = await readStoredPasscode()
         if (existing.state !== 'none') {
           setAuthStore(existing.state === 'found'
@@ -84,7 +89,20 @@ export function AuthProvider({ children }: PropsWithChildren) {
           return
         }
       }
-      await saveHashedPasscodeToStorage(enteredPasscode)
+      if (writesHash) {
+        // Strict: a wallet must never be encrypted with a passcode whose hash
+        // is not stored (the next launch would offer setup again).
+        try {
+          await writePasscodeHashStrict(enteredPasscode)
+        }
+        catch {
+          toast.error(i18n.t('auth.setup.saveFailed', 'Couldn’t save the passcode. Nothing was created. Try again.'))
+          navigate(returnPathRef.current && !actions.includes(returnPathRef.current) ? returnPathRef.current : ROUTES.HOME, { replace: true })
+          // The caller stops (its buttons work again); nothing was encrypted.
+          authRejectRef.current?.(new Error('Passcode not saved'))
+          return
+        }
+      }
 
       try {
         setAuthStore({
