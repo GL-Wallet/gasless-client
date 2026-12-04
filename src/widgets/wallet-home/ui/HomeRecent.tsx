@@ -1,4 +1,5 @@
 import type { TransactionItem } from '@/entities/transaction'
+import type { ForwardedRef } from 'react'
 import { fetchTransactionStatus } from '@/entities/transaction'
 import { useWallet } from '@/entities/wallet'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
@@ -12,7 +13,7 @@ import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { useQueries } from '@tanstack/react-query'
 import { Button, Cell, Section, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
 import { AnimatePresence, LayoutGroup, m } from 'motion/react'
-import { useState } from 'react'
+import { forwardRef, memo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useArrivedTxId } from '../arrived'
 import { classifyTx, useExchangeAddress, useRecentActivity } from '../model'
@@ -24,7 +25,12 @@ const PENDING_WINDOW_MS = 3 * 60_000
 
 const MotionCell = m.create(Cell)
 
-function RecentRow({ tx, pending, address, exchangeAddress, onOpen }: { tx: TransactionItem, pending: boolean, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void }) {
+interface RecentRowProps { tx: TransactionItem, pending: boolean, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void }
+
+// Memoised (perf); the ref reaches the row so AnimatePresence popLayout can measure it.
+const RecentRow = memo(forwardRef<HTMLElement, RecentRowProps>(RecentRowImpl))
+
+function RecentRowImpl({ tx, pending, address, exchangeAddress, onOpen }: RecentRowProps, ref: ForwardedRef<HTMLElement>) {
   const { t, i18n } = useTranslation()
   const resolve = useContactResolver()
   const hidden = useBalanceHidden()
@@ -39,6 +45,7 @@ function RecentRow({ tx, pending, address, exchangeAddress, onOpen }: { tx: Tran
   return (
     <>
       <MotionCell
+        ref={ref}
         {...menu.press}
         layout="position"
         initial={arrived ? { opacity: 0, y: -16 } : { opacity: 0 }}
