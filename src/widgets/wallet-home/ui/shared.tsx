@@ -15,7 +15,7 @@ import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { ModalHeader } from '@/shared/ui/modal-header'
+import { ModalHeader, SHEET_OVERLAY } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import NumberFlow from '@number-flow/react'
 import { Avatar, Button, ButtonCell, Caption, Cell, Modal, Placeholder, Section, Text } from '@telegram-apps/telegram-ui'
@@ -23,7 +23,7 @@ import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react'
 import { m } from 'motion/react'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { classifyTx, formatWalletDate, moneyDigits, TOKENS, useUsdPrices } from '../model'
+import { classifyTx, formatWalletDate, moneyDigits, TOKENS } from '../model'
 
 /**
  * Wallet-style money headline: hint-coloured "$", bold digits that roll when the
@@ -89,34 +89,33 @@ const MotionCell = m.create(Cell)
  * green tint, sent on a neutral tint, exchange on an accent tint), with a 16 pt
  * token badge at the bottom right. `size` 64 is the detail-sheet hero.
  */
-export function TxAvatar({ tx, address, exchangeAddress, size = 40, badge = true }: { tx: TransactionItem, address: string, exchangeAddress?: string, size?: 40 | 64, badge?: boolean }) {
+export function TxAvatar({ tx, address, exchangeAddress, size = 40, badge = true }: { tx: TransactionItem, address: string, exchangeAddress?: string, size?: 40 | 72, badge?: boolean }) {
   const resolve = useContactResolver()
   const { sent, counterparty, isExchange } = classifyTx(tx, address, exchangeAddress)
   const contact = isExchange ? undefined : resolve(counterparty)
-  const glyph = size === 64 ? 'size-8' : 'size-5'
+  const big = size === 72
   let face: ReactNode
   if (contact?.avatarUrl) {
-    face = <Avatar size={size === 64 ? 96 : 40} src={contact.avatarUrl} alt="" className="!size-full" />
+    face = <Avatar size={big ? 96 : 40} src={contact.avatarUrl} alt="" className="!size-full" />
   }
   else if (contact) {
-    face = <Avatar size={size === 64 ? 96 : 40} acronym={contact.name.slice(0, 2).toUpperCase()} className="!size-full !bg-ds-fill !text-ds-text" />
+    face = <Avatar size={big ? 96 : 40} acronym={contact.name.slice(0, 2).toUpperCase()} className="walt-tx-glyph !size-full" />
   }
   else {
     face = (
-      <span className={cn('flex size-full items-center justify-center rounded-full', isExchange ? 'bg-ds-accent-tint text-ds-accent' : sent ? 'bg-ds-fill text-ds-text' : 'bg-ds-success-bg text-ds-success')}>
-        {isExchange ? <ArrowLeftRight className={glyph} /> : sent ? <ArrowUpRight className={glyph} /> : <ArrowDownLeft className={glyph} />}
+      <span className={cn('flex size-full items-center justify-center rounded-full', big && 'walt-tx-glyph--l', isExchange ? 'bg-ds-accent-tint text-ds-accent [&>svg]:size-[18px]' : sent ? 'walt-tx-glyph' : 'walt-tx-glyph !bg-ds-success-bg !text-ds-success')}>
+        {isExchange ? <ArrowLeftRight /> : sent ? <ArrowUpRight /> : <ArrowDownLeft />}
       </span>
     )
   }
   return (
-    <span aria-hidden className={cn('relative block shrink-0', size === 64 ? 'size-16' : 'size-10')}>
+    <span aria-hidden className={cn('relative block shrink-0', big ? 'size-[72px]' : 'size-10')}>
       {face}
       {badge && (
-        <img
-          src={TOKENS[tx.token].icon}
-          alt=""
-          className={cn('absolute -bottom-0.5 -right-0.5 rounded-full ring-2 ring-tg-section', size === 64 ? 'size-6' : 'size-4')}
-        />
+        // A 2 pt ring in the card colour, like Walt's network badges.
+        <span className={cn('absolute flex rounded-full bg-tg-section p-[2px]', big ? '-bottom-1 -right-1' : '-bottom-1 -right-1')}>
+          <img src={TOKENS[tx.token].icon} alt="" className={cn('rounded-full', big ? 'size-6' : 'size-4')} />
+        </span>
       )}
     </span>
   )
@@ -131,13 +130,10 @@ export function TxAvatar({ tx, address, exchangeAddress, size = 40, badge = true
 export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: { tx: TransactionItem, address: string, exchangeAddress?: string, onOpen: (tx: TransactionItem) => void, timeOnly?: boolean }) {
   const { t, i18n } = useTranslation()
   const resolve = useContactResolver()
-  const prices = useUsdPrices()
   const { sent, counterparty, isExchange } = classifyTx(tx, address, exchangeAddress)
   const contact = isExchange ? undefined : resolve(counterparty)
   const hidden = useBalanceHidden()
   const amount = `${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(tx.amount)} ${tx.token}`
-  const price = prices[tx.token]
-  const usd = price === undefined ? undefined : new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'USD' }).format(tx.amount * price)
   const kind = isExchange
     ? t('wallet.history.exchange', 'Exchange')
     : sent ? t('wallet.history.sent', 'Sent') : t('wallet.history.received', 'Received')
@@ -154,14 +150,15 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: {
       Component="button"
       type="button"
       variants={listStagger.item}
-      className="w-full text-left"
       aria-label={`${hidden ? kind : `${kind} ${amount}`}, ${contact ? `${contact.name}, ` : ''}${short}, ${formatWalletDate(tx.timestamp, t, i18n.language)}`}
       before={<TxAvatar tx={tx} address={address} exchangeAddress={exchangeAddress} />}
-      subtitle={<span className="tabular">{`${kind} · ${detail}`}</span>}
+      className="w-full !min-h-[60px] text-left"
+      subtitle={<span className="tabular">{detail}</span>}
+      // Walt: the amount (15, green when received) over the status word (13 hint).
       after={(
         <span className="flex shrink-0 flex-col items-end whitespace-nowrap">
-          <Text weight="2" className={cn('tabular', sent ? '!text-ds-text' : '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
-          {usd && <Caption level="1" className="tabular !text-ds-text-secondary"><HiddenAmount>{usd}</HiddenAmount></Caption>}
+          <Text className={cn('walt-tx-amount', sent ? '!text-ds-text' : '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
+          <Caption level="1" className="walt-tx-status">{kind}</Caption>
         </span>
       )}
       onClick={() => {
@@ -192,23 +189,30 @@ export function HistoryStagger({ children, skip }: { children: ReactNode, skip?:
   )
 }
 
-/** Skeleton rows in the final row shape (Walt ref-34). */
-export function HistorySkeleton({ rows = 3 }: { rows?: number }) {
-  return Array.from({ length: rows }, (_, i) => (
-    <Cell
-      key={i}
-      before={<Skeleton className="size-10 rounded-full" />}
-      subtitle={<Skeleton className="mt-1.5 h-3.5 w-28" />}
-      after={(
-        <span className="flex flex-col items-end gap-1.5">
-          <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-3 w-12" />
-        </span>
-      )}
-    >
-      <Skeleton className="h-4 w-24" />
-    </Cell>
-  ))
+/** One ghost row in the live row's rhythm: 40 circle, 60 tall, 110/70 bars left, 56/40 right, 6 apart. */
+function GhostRow() {
+  return (
+    <span className="flex h-[60px] items-center gap-4 px-4">
+      <span className="walt-ghost walt-ghost--round size-10 shrink-0" />
+      <span className="flex flex-1 flex-col gap-1.5">
+        <span className="walt-ghost h-3.5 w-[110px]" />
+        <span className="walt-ghost h-3 w-[70px]" />
+      </span>
+      <span className="flex flex-col items-end gap-1.5">
+        <span className="walt-ghost h-3.5 w-14" />
+        <span className="walt-ghost h-3 w-10" />
+      </span>
+    </span>
+  )
+}
+
+/** Skeleton rows in the final row shape (Walt ref-34): faint bars with a 1.2 s sweep. */
+export function HistorySkeleton({ rows = 5 }: { rows?: number }) {
+  return (
+    <span aria-hidden className="walt-shimmer block">
+      {Array.from({ length: rows }, (_, i) => <GhostRow key={i} />)}
+    </span>
+  )
 }
 
 /**
@@ -218,14 +222,18 @@ export function HistorySkeleton({ rows = 3 }: { rows?: number }) {
 export function HistoryEmpty({ title, text, action }: { title?: ReactNode, text: ReactNode, action?: ReactNode }) {
   const { t } = useTranslation()
   return (
-    <Placeholder
-      className="!py-8"
-      header={title ?? t('wallet.history.emptyTitle', 'No transactions yet')}
-      description={<span className="text-ds-text-secondary">{text}</span>}
-      action={action}
-    >
-      <Sticker name={STICKER_FOR.activityEmpty} size={112} />
-    </Placeholder>
+    <span className="relative flex min-h-[330px] flex-col items-center px-4 pb-6 pt-10 text-center">
+      {/* Faint ghost rows behind the sticker (ref-35). */}
+      <span aria-hidden className="walt-empty-ghosts pointer-events-none absolute inset-0 overflow-hidden">
+        {[0, 1, 2, 3, 4].map(i => <GhostRow key={i} />)}
+      </span>
+      <span className="relative flex flex-col items-center">
+        <Sticker name={STICKER_FOR.activityEmpty} size={112} />
+        <Text Component="h2" className="walt-empty-title mt-3">{title ?? t('wallet.history.emptyTitle', 'No transactions yet')}</Text>
+        <Text className="walt-empty-text max-w-[300px]">{text}</Text>
+      </span>
+      {action && <span className="relative mt-4 flex w-full flex-col">{action}</span>}
+    </span>
   )
 }
 
@@ -303,7 +311,11 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
         groups.push({ label, rows: [tx] })
     }
   }
-  const sectionClass = '[&>div]:!bg-transparent [&>div]:!shadow-none [&>div>div]:!bg-transparent [&>div>div]:!shadow-none [&_hr]:ml-[72px]'
+  // Rows sit on the sheet itself; hairlines start at the text column (72).
+  const sectionClass = 'walt-history-sheet [&>div]:!bg-transparent [&>div]:!shadow-none [&>div>div]:!bg-transparent [&>div>div]:!shadow-none [&_hr]:!ml-[72px]'
+  const rows = Array.isArray(body) ? body : [<Fragment key="body">{body}</Fragment>]
+  // "See all" is the last cell of the card, so the Section draws its hairline above it.
+  const footerRow = footer ? [<Fragment key="footer">{footer}</Fragment>] : []
 
   return (
     // The sheet runs to the screen bottom, behind the tab bar: it cancels the page's
@@ -329,11 +341,11 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
                 className={sectionClass}
               >
                 {/* No null children: TGUI Section draws a divider after each child, even an empty one. */}
-                {toolbar ? [<Fragment key="toolbar">{toolbar}</Fragment>, ...(Array.isArray(body) ? body : [<Fragment key="body">{body}</Fragment>])] : body}
+                {[...(toolbar ? [<Fragment key="toolbar">{toolbar}</Fragment>] : []), ...rows, ...(isLoading ? [] : footerRow)]}
               </Section>
             )}
       </HistoryStagger>
-      {footer}
+      {groups.length > 0 && footer}
       <TxDetailSheet tx={open} onClose={() => setOpen(null)} walletAddress={walletAddress} exchangeAddress={exchangeAddress} />
     </div>
   )
@@ -355,11 +367,12 @@ export function TxDetailSheet({ tx, onClose, walletAddress, exchangeAddress }: {
     const { sent, counterparty, isExchange } = classifyTx(shown, walletAddress, exchangeAddress)
     const contact = isExchange ? undefined : resolve(counterparty)
     const title = isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : contact?.name ?? shortAddress(counterparty)
-    detail = <TransactionDetail tx={shown} sent={sent} title={title} avatar={<TxAvatar tx={shown} address={walletAddress} exchangeAddress={exchangeAddress} size={64} />} />
+    detail = <TransactionDetail tx={shown} sent={sent} title={title} avatar={<TxAvatar tx={shown} address={walletAddress} exchangeAddress={exchangeAddress} size={72} />} />
   }
   return (
     <Modal
-      className="!bg-ds-bg"
+      className="walt-sheet !bg-ds-bg"
+      overlayComponent={SHEET_OVERLAY}
       open={!!tx}
       onOpenChange={o => !o && onClose()}
       header={<ModalHeader>{t('transaction.details', 'Transaction details')}</ModalHeader>}
@@ -372,7 +385,7 @@ export function TxDetailSheet({ tx, onClose, walletAddress, exchangeAddress }: {
 /** Footer button of the history sheet ("See all", "Show more"). */
 export function HistoryFooterButton({ children, onClick, loading }: { children: ReactNode, onClick: () => void, loading?: boolean }) {
   return (
-    <ButtonCell onClick={onClick} disabled={loading} className="justify-center">
+    <ButtonCell onClick={onClick} disabled={loading} className="!min-h-11 justify-center">
       {children}
     </ButtonCell>
   )
