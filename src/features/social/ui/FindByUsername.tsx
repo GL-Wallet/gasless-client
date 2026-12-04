@@ -72,6 +72,8 @@ export function FindByUsername() {
   })
 
   const findable = update.isPending ? !!update.variables : (me.data?.findable ?? false)
+  // Pending state: turning it on first waits for Telegram's write-access prompt.
+  const asking = update.isPending && !!update.variables && !tgUser?.allowsWriteToPm
   const elsewhere = me.data?.findable && me.data.address && me.data.address !== wallet.address ? me.data.address : null
   const noUsernameError = update.isError && isAxiosError(update.error) && update.error.response?.status === 400
 
@@ -104,7 +106,7 @@ export function FindByUsername() {
         ? <ErrorState title={t('social.findable.loadFailed', 'Could not load this setting')} error={getErrorInfo(me.error)} actions={<Button mode="bezeled" size="m" onClick={() => me.refetch()}>{t('social.common.retry', 'Try again')}</Button>} />
         : (
             <Section
-              className="[&>div]:!rounded-2xl"
+
               footer={(
                 <Section.Footer>
                   <span className="text-ds-text-secondary">
@@ -118,7 +120,11 @@ export function FindByUsername() {
                 Component="label"
                 data-testid="findable-toggle"
                 before={<SettingsIcon><AtSign /></SettingsIcon>}
-                subtitle={username ? <span className="text-ds-text-secondary">{`@${username}`}</span> : undefined}
+                subtitle={asking
+                  ? <span className="text-ds-text-secondary">{t('social.findable.asking', 'Waiting for Telegram permission…')}</span>
+                  : declined && !findable
+                    ? <span className="text-ds-danger">{t('social.findable.denied', 'Permission not given')}</span>
+                    : username ? <span className="text-ds-text-secondary">{`@${username}`}</span> : undefined}
                 after={me.isLoading
                   ? <Skeleton className="h-7 w-12 rounded-full" />
                   : (
@@ -139,7 +145,11 @@ export function FindByUsername() {
           )}
 
       {declined && (
-        <InlineStatus tone="warning" title={t('social.findable.declinedTitle', 'Still off')}>
+        <InlineStatus
+          tone="warning"
+          title={t('social.findable.declinedTitle', 'Still off')}
+          action={<Button mode="bezeled" size="s" className="min-h-11" loading={update.isPending} onClick={() => update.mutate(true)}>{t('social.common.retry', 'Try again')}</Button>}
+        >
           {t('social.findable.declined', 'Without permission to message you, the bot cannot confirm your username. Try again and tap Allow.')}
         </InlineStatus>
       )}
@@ -161,7 +171,7 @@ export function FindByUsername() {
       )}
 
       <Section
-        className="[&>div]:!rounded-2xl"
+
         header={<Section.Header className="[&_*]:!normal-case">{t('social.findable.privacyTitle', 'Who sees what')}</Section.Header>}
       >
         {privacy.map(({ key, Icon, text }) => (

@@ -10,6 +10,7 @@ import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
+import { AmountDisplay } from '@/shared/ui/walt'
 import { useQuery } from '@tanstack/react-query'
 import { Button, Caption, Cell, Checkbox, Headline, IconButton, Section, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
 import { Check, Copy, QrCode } from 'lucide-react'
@@ -101,7 +102,7 @@ function CheckForm() {
   if (step === 'amount') {
     return (
       <div className="social-ink flex w-full flex-1 flex-col gap-4 [&>*]:shrink-0">
-        <PageIntro className="pt-2" illustration="check" size={64} title={t('social.checks.newTitle', 'New check')} />
+        <PageIntro className="pt-2" illustration="check" title={t('social.checks.newTitle', 'New check')} />
         <AmountField
           testId="check-amount"
           autoFocus
@@ -130,8 +131,9 @@ function CheckForm() {
   }
 
   return (
-    <div className="social-ink flex w-full flex-1 flex-col gap-4 pt-2 [&>*]:shrink-0" data-testid="check-review">
-      <div className="flex flex-col items-center gap-1 text-center">
+    <div className="social-ink flex w-full flex-1 flex-col gap-5 pt-2 [&>*]:shrink-0" data-testid="check-review">
+      {/* Walt amount card: the amount stays at the top and in the consent line, so it is on screen when the box is ticked. */}
+      <div className="walt-card flex flex-col items-center px-4 pb-4 pt-4 text-center">
         <Subheadline level="1" Component="p" className="text-ds-text-secondary">{t('social.checks.reviewTitle', 'Check for')}</Subheadline>
         <Tappable
           Component="button"
@@ -140,7 +142,7 @@ function CheckForm() {
           aria-label={t('social.checks.editAmount', 'Change the amount')}
           onClick={() => setStep('amount')}
         >
-          <Amount>{f.usdt(parsed)}</Amount>
+          <AmountDisplay size="s" value={f.num(parsed)} unit="USDT" />
         </Tappable>
       </div>
 
@@ -163,17 +165,19 @@ function CheckForm() {
         />
       )}
       {lowTrx && cost && (
-        <InlineStatus
-          tone="danger"
-          title={t('social.checks.lowTrx', 'Not enough TRX for the fees')}
-          action={<Button mode="bezeled" size="s" className="min-h-11" onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)}>{t('social.pay.getTrx', 'Get TRX')}</Button>}
-        >
-          {t('social.checks.lowTrxText', { defaultValue: 'You need about {{need}}.', need: f.trx(cost.total) })}
-        </InlineStatus>
+        <div>
+          <InlineStatus
+            tone="danger"
+            title={t('social.checks.lowTrx', 'Not enough TRX for the fees')}
+            action={<Button mode="bezeled" size="s" className="min-h-11" onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)}>{t('social.pay.getTrx', 'Get TRX')}</Button>}
+          >
+            {t('social.checks.lowTrxText', { defaultValue: 'You need about {{need}}.', need: f.trx(cost.total) })}
+          </InlineStatus>
+        </div>
       )}
 
-      {/* The consent sits right under the cost, so it is on screen with the CTA; the warnings explain it. */}
-      <Section className="[&>div]:!rounded-2xl">
+      {/* The warnings come first; the consent closes the same card, right above the CTA. */}
+      <CheckWarnings>
         <Cell
           Component="label"
           multiline
@@ -188,11 +192,9 @@ function CheckForm() {
             />
           )}
         >
-          {t('social.checks.accept', 'I understand that anyone with the link can take this money')}
+          {t('social.checks.acceptAmount', { defaultValue: 'I understand that anyone with the link can take {{amount}}', amount: f.usdt(parsed) })}
         </Cell>
-      </Section>
-
-      <CheckWarnings />
+      </CheckWarnings>
 
       <div className="mt-auto">
         {!isNative && (
@@ -223,11 +225,10 @@ function CheckProgress({ flow }: { flow: Extract<CheckFlow, { phase: 'working' }
     <div className="social-ink flex w-full flex-1 flex-col gap-6 pt-2" data-testid="check-working">
       <PageIntro
         illustration="check"
-        size={64}
         title={t('social.checks.progressTitle', 'Creating your check')}
         lead={t('social.checks.progressLead', 'About a minute. Keep the app open.')}
       />
-      <Section className="[&>div]:!rounded-2xl">
+      <Section>
         <Steps steps={STEPS.map(st => label[st])} current={current} />
       </Section>
       <Caption level="1" Component="p" className="px-4 text-center text-ds-text-secondary">
@@ -279,7 +280,7 @@ function CreatedCheck({ flow }: { flow: Extract<CheckFlow, { phase: 'created' }>
         <div className="flex flex-col items-center gap-3 px-5 pb-5 pt-3">
           <AnimatePresence initial={false}>
             {qr && (
-              <m.div key="qr" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }} transition={SPRING.layout} className="rounded-2xl bg-white p-3">
+              <m.div key="qr" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }} transition={SPRING.layout} className="social-qr">
                 <QRCode value={flow.link} size={168} aria-label={t('social.checks.qrLabel', 'QR code of the check link')} />
               </m.div>
             )}

@@ -35,8 +35,7 @@ export function CheckWarnings({ children }: { children?: ReactNode }) {
   ]
   return (
     <Section
-      className="[&>div]:!rounded-2xl"
-      header={<Section.Header className="[&_*]:!normal-case">{t('social.checks.warnTitle', 'Before you create it')}</Section.Header>}
+      header={t('social.checks.warnTitle', 'Before you create it')}
       data-testid="check-warnings"
     >
       {items.map(({ key, Icon, title, text }) => (

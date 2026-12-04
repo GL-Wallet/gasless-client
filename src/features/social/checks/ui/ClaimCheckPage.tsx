@@ -140,14 +140,13 @@ export function ClaimCheckPage() {
       <PageIntro
         className="pt-2"
         illustration="check-claim"
-        size={64}
         title={t('social.claim.title', 'Claim a check')}
         lead={t('social.claim.lead', 'Paste the check link you got. The USDT goes to this wallet; the check pays its own fee.')}
       />
 
       {checkAddress
         ? (
-            <Section className="[&>div]:!rounded-2xl">
+            <Section>
               <Cell
                 data-testid="claim-input-ok"
                 multiline
@@ -278,7 +277,7 @@ function ClaimDone({ txid, amount, isNative }: { txid: string, amount: number, i
         {/* Sticker slot: the check pops in only once the chain confirms. */}
         <ResultSticker confirmed={confirmed} />
       </Placeholder>
-      <Section className="[&>div]:!rounded-2xl">
+      <Section>
         <Steps
           steps={[
             t('social.claim.stepChecked', 'Check link verified'),
