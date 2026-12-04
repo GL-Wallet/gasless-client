@@ -1,0 +1,669 @@
+{
+  "url": "http://localhost:5713",
+  "date": "2026-12-04T18:55:07.769Z",
+  "throttle": 4,
+  "runs": 2,
+  "theme": "dark",
+  "engines": {
+    "chromium": {
+      "cold-start": {
+        "frames": 115,
+        "p50": 16.7,
+        "p95": 33.4,
+        "p99": 166.7,
+        "max": 250,
+        "over16": 9.6,
+        "over33": 6.1,
+        "long50": 3,
+        "fps": 45.4,
+        "longtasks": 3,
+        "longtasks100": 2,
+        "longtaskMax": 216,
+        "commits": 29,
+        "rendered": 2799,
+        "topRendered": [
+          [
+            "?",
+            807
+          ],
+          [
+            "oEe",
+            181
+          ],
+          [
+            "motion.div",
+            115
+          ],
+          [
+            "Presence",
+            106
+          ],
+          [
+            "mx",
+            91
+          ],
+          [
+            "rY",
+            59
+          ],
+          [
+            "Dialog",
+            59
+          ],
+          [
+            "DialogProvider",
+            59
+          ],
+          [
+            "FloatingSheet",
+            53
+          ],
+          [
+            "DialogPortal",
+            53
+          ],
+          [
+            "DialogPortalProvider",
+            53
+          ],
+          [
+            "uq",
+            52
+          ]
+        ],
+        "styleMs": 102.4,
+        "layoutMs": 68.2,
+        "paintMs": 115.3,
+        "rasterMs": 70,
+        "compositeMs": 34.2,
+        "drawFrames": 127,
+        "droppedFrames": 38,
+        "nodes": 339,
+        "blurLayers": 3,
+        "blurVisible": 2,
+        "blurList": [
+          "span.hl-promo-cta",
+          "div.glass"
+        ],
+        "filtersVisible": 1,
+        "animations": 2,
+        "animationsVisible": 0,
+        "heapMB": 20.5,
+        "imgs": 15,
+        "pinReadyMs": 1975,
+        "domContentLoaded": 411,
+        "fcp": 76,
+        "unlockToHome": 2547
+      },
+      "home-scroll": {
+        "frames": 95,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over16": 0,
+        "over33": 0,
+        "long50": 0,
+        "fps": 60,
+        "longtasks": 0,
+        "longtasks100": 0,
+        "longtaskMax": 0,
+        "commits": 18,
+        "rendered": 36,
+        "topRendered": [
+          [
+            "mx",
+            18
+          ],
+          [
+            "motion.div",
+            18
+          ]
+        ],
+        "styleMs": 47.5,
+        "layoutMs": 11.4,
+        "paintMs": 34.6,
+        "rasterMs": 20.1,
+        "compositeMs": 58.8,
+        "drawFrames": 91,
+        "droppedFrames": 2,
+        "nodes": 337,
+        "blurLayers": 3,
+        "blurVisible": 2,
+        "blurList": [
+          "span.hl-promo-cta",
+          "div.glass"
+        ],
+        "filtersVisible": 1,
+        "animations": 2,
+        "animationsVisible": 0,
+        "heapMB": 21.5,
+        "imgs": 13
+      },
+      "promo-swipe": {
+        "frames": 239,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over16": 0,
+        "over33": 0,
+        "long50": 0,
+        "fps": 60,
+        "longtasks": 0,
+        "longtasks100": 0,
+        "longtaskMax": 0,
+        "commits": 0,
+        "rendered": 0,
+        "topRendered": [],
+        "styleMs": 73.6,
+        "layoutMs": 0,
+        "paintMs": 5.2,
+        "rasterMs": 12.3,
+        "compositeMs": 11.9,
+        "drawFrames": 36,
+        "droppedFrames": 1,
+        "nodes": 338,
+        "blurLayers": 3,
+        "blurVisible": 2,
+        "blurList": [
+          "span.hl-promo-cta",
+          "div.glass"
+        ],
+        "filtersVisible": 1,
+        "animations": 6,
+        "animationsVisible": 5,
+        "heapMB": 22.7,
+        "imgs": 14
+      },
+      "tabs": {
+        "frames": 216,
+        "p50": 16.7,
+        "p95": 33.3,
+        "p99": 166.7,
+        "max": 333.3,
+        "over16": 6.5,
+        "over33": 3.7,
+        "long50": 5,
+        "fps": 46.1,
+        "longtasks": 5,
+        "longtasks100": 4,
+        "longtaskMax": 313,
+        "commits": 41,
+        "rendered": 4574,
+        "topRendered": [
+          [
+            "?",
+            1702
+          ],
+          [
+            "oEe",
+            245
+          ],
+          [
+            "i$e",
+            164
+          ],
+          [
+            "Presence",
+            142
+          ],
+          [
+            "ui",
+            108
+          ],
+          [
+            "rY",
+            102
+          ],
+          [
+            "Dialog",
+            102
+          ],
+          [
+            "DialogProvider",
+            102
+          ],
+          [
+            "P6",
+            92
+          ],
+          [
+            "FloatingSheet",
+            71
+          ],
+          [
+            "DialogPortal",
+            71
+          ],
+          [
+            "DialogPortalProvider",
+            71
+          ]
+        ],
+        "styleMs": 465.5,
+        "layoutMs": 88.2,
+        "paintMs": 128.7,
+        "rasterMs": 132.2,
+        "compositeMs": 81.2,
+        "drawFrames": 198,
+        "droppedFrames": 66,
+        "nodes": 339,
+        "blurLayers": 3,
+        "blurVisible": 2,
+        "blurList": [
+          "span.hl-promo-cta",
+          "div.glass"
+        ],
+        "filtersVisible": 1,
+        "animations": 2,
+        "animationsVisible": 0,
+        "heapMB": 20.8,
+        "imgs": 15
+      },
+      "send-sheet": {
+        "frames": 235,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 50.1,
+        "max": 166.6,
+        "over16": 3.4,
+        "over33": 2.1,
+        "long50": 3,
+        "fps": 55.1,
+        "longtasks": 3,
+        "longtasks100": 1,
+        "longtaskMax": 167,
+        "commits": 37,
+        "rendered": 2597,
+        "topRendered": [
+          [
+            "?",
+            801
+          ],
+          [
+            "oEe",
+            170
+          ],
+          [
+            "Presence",
+            118
+          ],
+          [
+            "Primitive.div",
+            53
+          ],
+          [
+            "Slot",
+            50
+          ],
+          [
+            "SlotClone",
+            50
+          ],
+          [
+            "P6",
+            42
+          ],
+          [
+            "motion.div",
+            42
+          ],
+          [
+            "vEe",
+            42
+          ],
+          [
+            "uq",
+            42
+          ],
+          [
+            "rY",
+            41
+          ],
+          [
+            "Dialog",
+            41
+          ]
+        ],
+        "styleMs": 360.6,
+        "layoutMs": 21.5,
+        "paintMs": 63.2,
+        "rasterMs": 158.6,
+        "compositeMs": 64.6,
+        "drawFrames": 166,
+        "droppedFrames": 16,
+        "nodes": 337,
+        "blurLayers": 3,
+        "blurVisible": 2,
+        "blurList": [
+          "span.hl-promo-cta",
+          "div.glass"
+        ],
+        "filtersVisible": 1,
+        "animations": 2,
+        "animationsVisible": 1,
+        "heapMB": 20.2,
+        "imgs": 13
+      },
+      "wallets-sheet": {
+        "frames": 223,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.4,
+        "max": 116.7,
+        "over16": 2.2,
+        "over33": 1.3,
+        "long50": 2,
+        "fps": 56.9,
+        "longtasks": 2,
+        "longtasks100": 1,
+        "longtaskMax": 123,
+        "commits": 39,
+        "rendered": 1180,
+        "topRendered": [
+          [
+            "?",
+            322
+          ],
+          [
+            "Presence",
+            76
+          ],
+          [
+            "Primitive.div",
+            46
+          ],
+          [
+            "Slot",
+            42
+          ],
+          [
+            "SlotClone",
+            42
+          ],
+          [
+            "oEe",
+            38
+          ],
+          [
+            "rY",
+            34
+          ],
+          [
+            "Dialog",
+            34
+          ],
+          [
+            "DialogProvider",
+            34
+          ],
+          [
+            "T_e",
+            24
+          ],
+          [
+            "DialogPortal",
+            20
+          ],
+          [
+            "DialogPortalProvider",
+            20
+          ]
+        ],
+        "styleMs": 350.5,
+        "layoutMs": 18.8,
+        "paintMs": 65,
+        "rasterMs": 91.1,
+        "compositeMs": 67.1,
+        "drawFrames": 166,
+        "droppedFrames": 9,
+        "nodes": 340,
+        "blurLayers": 3,
+        "blurVisible": 2,
+        "blurList": [
+          "span.hl-promo-cta",
+          "div.glass"
+        ],
+        "filtersVisible": 1,
+        "animations": 2,
+        "animationsVisible": 1,
+        "heapMB": 20.2,
+        "imgs": 14
+      },
+      "keypad": {
+        "frames": 154,
+        "p50": 16.7,
+        "p95": 33.4,
+        "p99": 66.7,
+        "max": 83.3,
+        "over16": 13.6,
+        "over33": 3.9,
+        "long50": 3,
+        "fps": 49.9,
+        "longtasks": 4,
+        "longtasks100": 0,
+        "longtaskMax": 86,
+        "commits": 22,
+        "rendered": 1392,
+        "topRendered": [
+          [
+            "?",
+            344
+          ],
+          [
+            "motion.span",
+            158
+          ],
+          [
+            "bJ",
+            148
+          ],
+          [
+            "xJ",
+            148
+          ],
+          [
+            "Y6e",
+            148
+          ],
+          [
+            "e8e",
+            50
+          ],
+          [
+            "A$e",
+            50
+          ],
+          [
+            "Presence",
+            36
+          ],
+          [
+            "motion.div",
+            20
+          ],
+          [
+            "oEe",
+            20
+          ],
+          [
+            "DEe",
+            20
+          ],
+          [
+            "FloatingSheet",
+            18
+          ]
+        ],
+        "styleMs": 218.8,
+        "layoutMs": 523.5,
+        "paintMs": 161.3,
+        "rasterMs": 167.9,
+        "compositeMs": 42.6,
+        "drawFrames": 127,
+        "droppedFrames": 37,
+        "nodes": 124,
+        "blurLayers": 1,
+        "blurVisible": 1,
+        "blurList": [
+          "div.grid"
+        ],
+        "filtersVisible": 0,
+        "animations": 1,
+        "animationsVisible": 1,
+        "heapMB": 24.5,
+        "imgs": 1
+      },
+      "nav": {
+        "tab": {
+          "response": 167,
+          "end": 711,
+          "dropped": 4,
+          "maxFrame": 50,
+          "viewTransition": false,
+          "vtCapture": null,
+          "samples": 12
+        },
+        "send-hub": {
+          "response": 192,
+          "end": 721,
+          "dropped": 1,
+          "maxFrame": 24,
+          "viewTransition": false,
+          "vtCapture": null,
+          "samples": 3
+        },
+        "receive-hub": {
+          "response": 99,
+          "end": 834,
+          "dropped": 7,
+          "maxFrame": 41,
+          "viewTransition": false,
+          "vtCapture": null,
+          "samples": 3
+        },
+        "asset-open": {
+          "response": 146,
+          "end": 577,
+          "dropped": 5,
+          "maxFrame": 158,
+          "viewTransition": true,
+          "vtCapture": 138,
+          "samples": 3
+        },
+        "back-button": {
+          "response": 433,
+          "end": 893,
+          "dropped": 7,
+          "maxFrame": 439,
+          "viewTransition": true,
+          "vtCapture": 430,
+          "samples": 3
+        },
+        "tx-detail": {
+          "response": 162,
+          "end": 692,
+          "dropped": 4,
+          "maxFrame": 47,
+          "viewTransition": false,
+          "vtCapture": null,
+          "samples": 3
+        },
+        "back-from-send": {
+          "response": 430,
+          "end": 910,
+          "dropped": 8,
+          "maxFrame": 456,
+          "viewTransition": true,
+          "vtCapture": 429,
+          "samples": 3
+        }
+      },
+      "activity-scroll": {
+        "frames": 361,
+        "p50": 16.7,
+        "p95": 150,
+        "p99": 216.7,
+        "max": 366.7,
+        "over16": 11.4,
+        "over33": 10.2,
+        "long50": 36,
+        "fps": 32.1,
+        "longtasks": 36,
+        "longtasks100": 34,
+        "longtaskMax": 333,
+        "commits": 41,
+        "rendered": 34032,
+        "topRendered": [
+          [
+            "?",
+            13694
+          ],
+          [
+            "P6",
+            1888
+          ],
+          [
+            "Presence",
+            1888
+          ],
+          [
+            "ui",
+            1268
+          ],
+          [
+            "oEe",
+            1088
+          ],
+          [
+            "FloatingSheet",
+            944
+          ],
+          [
+            "rY",
+            944
+          ],
+          [
+            "Dialog",
+            944
+          ],
+          [
+            "DialogProvider",
+            944
+          ],
+          [
+            "DialogPortal",
+            944
+          ],
+          [
+            "DialogPortalProvider",
+            944
+          ],
+          [
+            "d1",
+            908
+          ]
+        ],
+        "styleMs": 160.5,
+        "layoutMs": 97.5,
+        "paintMs": 247.7,
+        "rasterMs": 168.9,
+        "compositeMs": 327.7,
+        "drawFrames": 254,
+        "droppedFrames": 329,
+        "nodes": 1071,
+        "blurLayers": 1,
+        "blurVisible": 1,
+        "blurList": [
+          "div.glass"
+        ],
+        "filtersVisible": 0,
+        "animations": 0,
+        "animationsVisible": 0,
+        "heapMB": 27.3,
+        "imgs": 40
+      }
+    }
+  }
+}

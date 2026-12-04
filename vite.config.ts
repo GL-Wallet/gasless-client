@@ -1,12 +1,13 @@
 /* eslint-disable node/prefer-global/process */
+import type { Plugin } from 'vite'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { vitePluginCacheBuster } from '@piplup/vite-plugin-cache-buster'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 import react from '@vitejs/plugin-react-swc'
-import { obfuscator } from 'rollup-obfuscator'
 
+import { obfuscator } from 'rollup-obfuscator'
 import { defineConfig, loadEnv } from 'vite'
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer'
 import tsconfigPaths from 'vite-tsconfig-paths'
@@ -66,8 +67,14 @@ export default defineConfig(({ mode }) => {
   // A trusted mkcert certificate (.dev-certs/) when present, else basicSsl's self-signed one.
   const tls = localTls ?? (isMock && !isTruthy(devEnv.DEV_HTTPS) ? undefined : devTls(process.cwd(), devEnv))
   const useBasicSsl = !tls && !(isMock && !isTruthy(devEnv.DEV_HTTPS))
+  // `PERF_BUILD=1 vite build --mode mock` (scripts/perf): a production-optimised bundle
+  // (minified, obfuscated, React production) that still carries the mock API and the
+  // dev Telegram env, so the perf harness can measure what users run. Never deployed:
+  // it goes to dist-perf/ and is the only build allowed to contain the mock.
+  const isPerfBuild = isMock && isTruthy(process.env.PERF_BUILD)
 
   return {
+    ...(isPerfBuild ? { define: { 'import.meta.env.DEV': 'true' } } : {}),
     // One deps cache per port: parallel servers never re-optimise each other's deps.
     cacheDir: devCacheDir(process.cwd(), Number(devEnv.DEV_PORT) || undefined, mode),
     optimizeDeps: isMock ? { include: ['msw', '@mswjs/interceptors', '@mswjs/interceptors/fetch', '@mswjs/interceptors/XMLHttpRequest'] } : undefined,
@@ -75,7 +82,7 @@ export default defineConfig(({ mode }) => {
       // Maps exist only for the Sentry upload (CI with a token), are not referenced from
       // the bundles, and the plugin deletes them after upload; Caddy answers 404 for *.map.
       sourcemap: process.env.SENTRY_AUTH_TOKEN && process.env.CI ? 'hidden' : false,
-      outDir: 'dist',
+      outDir: isPerfBuild ? 'dist-perf' : 'dist',
       rollupOptions: {
         // claim.html: static landing for check links (spec 003).
         input: {
@@ -116,7 +123,21 @@ export default defineConfig(({ mode }) => {
       ...(useBasicSsl ? [basicSsl()] : []),
       devErrorOverlay(),
       mockApiFallback(isMock, process.env.VITE_API_BASE_URL),
-      noMockInBuild(),
+      ...(isPerfBuild ? [] : [noMockInBuild()]),
+      // Perf build: module sizes per chunk for scripts/perf (bundle offenders).
+      ...(isPerfBuild
+        ? [{
+          name: 'gasless:perf-bundle-stats',
+          generateBundle(_options, bundle) {
+            const chunks: Record<string, Record<string, number>> = {}
+            for (const [file, item] of Object.entries(bundle)) {
+              if (item.type === 'chunk')
+                chunks[file] = Object.fromEntries(Object.entries(item.modules).map(([id, m]) => [id.replace(process.cwd(), ''), m.renderedLength]))
+            }
+            this.emitFile({ type: 'asset', fileName: 'bundle-stats.json', source: JSON.stringify(chunks) })
+          },
+        } satisfies Plugin]
+        : []),
 
       // Dev only: signed initData for running outside Telegram. See docs/dev-setup.md.
       devAccessGuard(devEnv, { isBrowserMode: isBrowserMode || isMock, isTunnel }),
