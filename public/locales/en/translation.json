@@ -123,7 +123,8 @@
       "hideLabel": "Total balance. Tap to hide.",
       "hiddenLabel": "Balance hidden. Tap to show.",
       "totalTitle": "Total Balance",
-      "add": "Add money"
+      "add": "Add money",
+      "usdt": "USDT balance"
     },
     "asset": {
       "balance": "{{name}} balance",
@@ -293,10 +294,10 @@
         }
       },
       "rules": {
-        "title": "Formatting Rules",
         "1": "Amounts must be positive numbers",
         "2": "Separate address and amount with a single space",
-        "3": "TRON addresses must start with"
+        "3": "TRON addresses must start with",
+        "title": "Formatting Rules"
       }
     },
     "steps": {
@@ -548,7 +549,8 @@
       "network": "Choose the TRC-20 (TRON) network in the withdrawal form.",
       "paste": "Paste this address and compare the first and last characters.",
       "test": "For a large amount, send a small test first."
-    }
+    },
+    "hint": "Send only USDT (TRC-20) or TRX on the TRON network to this address."
   },
   "transaction": {
     "date": "Date",
@@ -762,7 +764,8 @@
       "noInitData": "Open the wallet from the Telegram bot. If it is already open, close it and open it again.",
       "retry": "Try again"
     },
-    "close": "Close"
+    "close": "Close",
+    "copied": "Copied"
   },
   "home": {
     "action": {
@@ -938,7 +941,9 @@
       "lead": "Fee about $1, no hidden costs. Only you hold the keys.",
       "start": "Get started",
       "continue": "Continue",
-      "terms": "By continuing, you agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>."
+      "terms": "By continuing, you agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>.",
+      "title2": "Send USDT on TRON in Telegram for about $1",
+      "haveWallet": "I already have a wallet"
     },
     "choose": {
       "title": "Your own TRON wallet",
@@ -948,7 +953,11 @@
       "importFacts": "12-word recovery phrase",
       "connect": "Connect wallet",
       "connectFacts": "Keep your keys in your own wallet",
-      "create": "Create new wallet"
+      "create": "Create new wallet",
+      "createSub": "New address, new 12-word phrase",
+      "importSub": "Restore it with your 12 words",
+      "connectSub": "Use a wallet app you already have",
+      "lead2": "Only you hold its keys. Choose how to start."
     },
     "passcode": {
       "intro": {
@@ -965,7 +974,11 @@
         "title": "Repeat the passcode",
         "lead": "Enter the same {{count}} digits again."
       },
-      "mismatch": "Passcodes didn’t match. Try again."
+      "mismatch": "Passcodes didn’t match. Try again.",
+      "startOver": "Start over",
+      "why": "Why a passcode?",
+      "whyTitle": "Why a passcode?",
+      "whyText": "The passcode encrypts your recovery phrase. Even if someone opens your Telegram, they can’t see the phrase or send money without it."
     },
     "biometry": {
       "title": {
@@ -1002,7 +1015,8 @@
         "paper": "Write it on paper, in this order.",
         "noShare": "Never share it. Whoever has it owns the funds.",
         "noRecovery": "If it’s lost, no one can restore it, us included."
-      }
+      },
+      "revealFirst": "Reveal the words first"
     },
     "import": {
       "lead": "Your 12-word recovery phrase brings the same address and funds here.",
@@ -1239,7 +1253,8 @@
       "wcMobile": "Trust Wallet, SafePal, Bitget and more",
       "wcReturn": "Approve in the wallet, then come back to this page.",
       "wcReturnTelegram": "Approve in the wallet, then come back to Telegram. This screen continues by itself.",
-      "wcScan": "Open Trust Wallet, SafePal or another wallet on your phone and scan this code."
+      "wcScan": "Open Trust Wallet, SafePal or another wallet on your phone and scan this code.",
+      "reconnectText": "Connect it again on the same account ({{address}}) to keep sending."
     },
     "disconnect": {
       "button": "Disconnect {{name}}",
@@ -1327,7 +1342,12 @@
       "signed": "Signed",
       "signing": "Signing",
       "to": "To {{address}}",
-      "waiting": "Waiting for your approval…"
+      "waiting": "Waiting for your approval…",
+      "from": "From {{name}}",
+      "headline_one": "You will sign 1 transaction",
+      "headline_other": "You will sign {{count}} transactions",
+      "allSigned_one": "Signed",
+      "allSigned_other": "All {{count}} signed"
     },
     "switcher": {
       "addHeader": "Add a wallet",
@@ -1354,7 +1374,14 @@
       "removed": "{{name}} removed",
       "reorderA11y": "Move {{name}}. Use the arrow keys.",
       "triggerA11y": "{{name}}. Switch wallet",
-      "undo": "Undo"
+      "undo": "Undo",
+      "renameTitle": "Rename wallet",
+      "save": "Save",
+      "rename": "Rename",
+      "remove": "Remove",
+      "holdHint": "Press and hold a wallet to rename or remove it.",
+      "addOrImport": "Add or import wallet",
+      "connectWallet": "Connect a wallet"
     },
     "web": {
       "connectPoint": {
@@ -1844,5 +1871,25 @@
     },
     "terms": "Referral program terms",
     "title": "Get {{percent}}% of your friends' fees"
+  },
+  "setup": {
+    "checklist": {
+      "imported": "Wallet imported",
+      "created": "Wallet created",
+      "passcode": "Passcode set",
+      "backupOpen": "Back up recovery phrase",
+      "backup": "Recovery phrase backed up",
+      "biometry": "Biometrics on",
+      "biometryOpen": "Turn on biometrics",
+      "deposit": "First USDT received",
+      "depositOpen": "Receive your first USDT",
+      "titleDone": "Your wallet is ready",
+      "title": "Your wallet is ready. Finish setup to keep it safe",
+      "header": "Setup steps",
+      "open": "Open wallet",
+      "later": "Go to wallet",
+      "addToHome": "Add Gasless to Home Screen",
+      "addedToHome": "On your Home Screen"
+    }
   }
 }
