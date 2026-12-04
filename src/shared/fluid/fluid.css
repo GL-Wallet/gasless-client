@@ -1,0 +1,93 @@
+/*
+ * Fluid Functionalism (https://www.fluidfunctionalism.com, MIT, (c) 2026 Micka Touillaud),
+ * vendored from the shadcn registry on 2026-12-04 (Base UI flavor) and adapted to
+ * Tailwind 3 + the Telegram theme. See docs/specs/011-visual-direction.md.
+ *
+ * The registry's cssVars/css blocks (tokens, type-scale, button, tabs, shape-context)
+ * written as plain CSS, because the shadcn CLI would emit Tailwind 4 `@theme` here.
+ * Every colour comes from the --ds-* tokens (tokens.css), which come from Telegram
+ * themeParams, so FF follows the user's Telegram theme in light and dark.
+ */
+
+/* Inter with the opsz + wght axes: FF animates weight together with optical size,
+   so labels get bolder without getting wider. Loaded only where this file is imported. */
+@import "@fontsource-variable/inter/opsz.css";
+
+:root {
+  /* tokens.json, bound to Telegram. On :root, not the scope, because FF tooltips
+     and popups portal to <body>. */
+  --fluid-accent: var(--ds-accent);
+  --focus-ring: var(--ds-accent);
+  --hover: color-mix(in srgb, var(--ds-text) 4%, transparent);
+  --active: color-mix(in srgb, var(--ds-text) 7%, transparent);
+  --selected: var(--ds-fill-strong);
+  --destructive-light: var(--ds-danger-bg);
+  --overlay: 0 0 0;
+  --tint: color-mix(in srgb, var(--ds-text) 8%, transparent);
+  --tint-hover: color-mix(in srgb, var(--ds-text) 6.5%, transparent);
+  --z-tooltip: 70;
+  --color-red-500: var(--ds-danger-solid);
+  --color-red-700: var(--ds-danger);
+  --color-red-400: var(--ds-danger);
+
+  /* type-scale.json, stepped up for a phone: FF's desktop body is 13 px, Telegram's is 17/15. */
+  --fs-display: 28px; --lh-display: 34px;
+  --fs-title: 17px; --lh-title: 22px;
+  --fs-subtitle: 15px; --lh-subtitle: 20px;
+  --fs-body: 15px; --lh-body: 20px;
+  --fs-caption: 13px; --lh-caption: 18px;
+  --fs-micro: 11px; --lh-micro: 14px;
+  --fs-display-compact: 24px; --lh-display-compact: 30px;
+  --fs-title-compact: 15px; --lh-title-compact: 20px;
+  --fs-subtitle-compact: 14px; --lh-subtitle-compact: 18px;
+  --fs-body-compact: 13px; --lh-body-compact: 18px;
+  --fs-caption-compact: 12px; --lh-caption-compact: 16px;
+  --fs-micro-compact: 10px; --lh-micro-compact: 12px;
+}
+
+.dark {
+  --overlay: 255 255 255;
+  --tint: color-mix(in srgb, var(--ds-text) 25%, transparent);
+  --tint-hover: color-mix(in srgb, var(--ds-text) 20%, transparent);
+}
+
+/* The FF zone: Inter, and the colour scheme light-dark() needs. */
+.ff-tma {
+  /* light-dark() in the destructive button reads the element's color-scheme. */
+  color-scheme: light;
+  font-family: "Inter Variable", -apple-system, BlinkMacSystemFont, "Roboto", system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+
+.dark .ff-tma {
+  color-scheme: dark;
+}
+
+.ff-tma ::selection {
+  background-color: color-mix(in oklab, var(--fluid-accent) 25%, transparent);
+}
+
+.ff-tma :focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--shape-input-radius, 8px);
+}
+
+/* button.json */
+@keyframes spinner-turn {
+  to { transform: rotate(360deg); }
+}
+@keyframes spinner-breathe {
+  0%, 100% { stroke-dasharray: 0.01 49.99; stroke-dashoffset: -25; }
+  50% { stroke-dasharray: 26 24; stroke-dashoffset: -12; }
+}
+
+/* tabs.json */
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+
+/* shape-context.json: the 180 ms cross-fade while the shape changes at runtime. */
+html.transitioning *, html.transitioning *::before, html.transitioning *::after {
+  transition: border-radius 180ms ease-in-out, background-color 180ms ease-in-out, color 180ms ease-in-out,
+    border-color 180ms ease-in-out, fill 180ms ease-in-out, stroke 180ms ease-in-out !important;
+}
