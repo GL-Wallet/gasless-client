@@ -56,7 +56,19 @@ export function applyKey(value: string, key: KeypadKey, maxDecimals = TOKEN_DECI
  * a payment request for 1.0000001 must not become a different amount.
  */
 export function normalizeAmount(raw: string, maxDecimals = TOKEN_DECIMALS): string | null {
-  const text = raw.trim().replace(/\s/g, '').replace(',', '.')
+  return normalize(raw.trim().replace(/\s/g, '').replace(',', '.'), maxDecimals)
+}
+
+/**
+ * Strict form for machine-written amounts (links, `tron:` QR codes): only a
+ * dot is a decimal point, nothing else is accepted. "1,000" from a link is
+ * refused instead of being read as 1.
+ */
+export function normalizeLinkAmount(raw: string): string | null {
+  return normalize(raw.trim(), TOKEN_DECIMALS)
+}
+
+function normalize(text: string, maxDecimals: number): string | null {
   if (!/^\d*(?:\.\d*)?$/.test(text) || text === '' || text === '.')
     return null
   let [int, frac = ''] = text.split('.')

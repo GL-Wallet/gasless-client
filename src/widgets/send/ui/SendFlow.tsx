@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import {
   formatAmountInput,
-  normalizeAmount,
+  normalizeLinkAmount,
   useSendDraft,
   useSendTransfer,
   useTransferInFlight,
@@ -25,6 +25,9 @@ function keepsDraft(path: string) {
   return path.startsWith(ROUTES.WALLET_TRANSFER)
     || path.startsWith('/passcode-')
     || path === ROUTES.TRANSACTION_IN_PROGRESS
+    // A refused TRX send lands here straight from Send: keep the draft so
+    // "Try again" comes back filled in (submitted/unknown reset it themselves).
+    || path.startsWith(ROUTES.TRANSACTION_RESULT)
 }
 
 /**
@@ -36,7 +39,7 @@ function usePrefill(tokenProp: 'USDT' | 'TRX' | undefined) {
   const params = new URLSearchParams(useSearch())
   const to = params.get('to')
   const label = params.get('label') ?? undefined
-  const amount = normalizeAmount(params.get('amount') ?? '') ?? ''
+  const amount = normalizeLinkAmount(params.get('amount') ?? '') ?? ''
   const [applied] = useState(() => {
     const draft = useSendDraft.getState()
     if (to) {

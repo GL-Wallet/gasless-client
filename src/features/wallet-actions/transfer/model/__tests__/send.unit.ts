@@ -10,6 +10,7 @@ import {
   formatAmountInput,
   maxUnits,
   normalizeAmount,
+  normalizeLinkAmount,
   numberToUnits,
   toSignerAmount,
   toUnits,
@@ -42,6 +43,8 @@ describe('normalizeAmount', () => {
   it('refuses text', () => expect(normalizeAmount('12abc')).toBeNull())
   it('refuses negatives', () => expect(normalizeAmount('-1')).toBeNull())
   it('refuses empty', () => expect(normalizeAmount('')).toBeNull())
+  it('link amounts: dot only', () => expect(normalizeLinkAmount('12.50')).toBe('12.5'))
+  it('link amounts: a comma is refused', () => expect(normalizeLinkAmount('1,000')).toBeNull())
 })
 
 describe('units', () => {
@@ -93,7 +96,8 @@ describe('checkAmount', () => {
 describe('parseScanPayload', () => {
   const A = 'TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf'
   it('bare address', () => expect(parseScanPayload(` ${A} `)).toEqual({ kind: 'address', address: A }))
-  it('tron: URI with amount and token', () => expect(parseScanPayload(`tron:${A}?amount=12,50&token=trx`)).toEqual({ kind: 'address', address: A, amount: '12.5', token: 'TRX' }))
+  it('tron: URI with amount and token', () => expect(parseScanPayload(`tron:${A}?amount=12.50&token=trx`)).toEqual({ kind: 'address', address: A, amount: '12.5', token: 'TRX' }))
+  it('tron: URI amount with a comma is dropped, never read as a decimal (1,000)', () => expect(parseScanPayload(`tron:${A}?amount=1,000`)).toEqual({ kind: 'address', address: A }))
   it('TRON: scheme in caps', () => expect(parseScanPayload(`TRON:${A}`)).toEqual({ kind: 'address', address: A }))
   it('tron: URI with a bad amount drops the amount', () => expect(parseScanPayload(`tron:${A}?amount=1.0000001`)).toEqual({ kind: 'address', address: A }))
   it('t.me pay link', () => expect(parseScanPayload('https://t.me/GaslessBot/app?startapp=pay_Ab12Cd34Ef')).toEqual({ kind: 'payLink', id: 'Ab12Cd34Ef' }))

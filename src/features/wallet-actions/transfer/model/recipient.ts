@@ -2,7 +2,7 @@
  * Recipient input and scanned payloads (pure, unit-tested in recipient.test.ts).
  * Shared contract for Home "Scan" and "Quick send" (see docs/specs/013-ui-send.md).
  */
-import { normalizeAmount } from './amount'
+import { normalizeLinkAmount } from './amount'
 
 const TRON_ADDRESS = /^T[1-9A-HJ-NP-Za-km-z]{33}$/
 /** Telegram usernames: 4–32 of letters, digits, underscore (lookup rule from spec 003). */
@@ -67,7 +67,7 @@ export function parseScanPayload(raw: string): ScanPayload {
   const uri = /^tron:(?:\/\/)?(T[1-9A-HJ-NP-Za-km-z]{33})(?:\?(.*))?$/.exec(text.replace(/^tron:/i, 'tron:'))
   if (uri) {
     const params = new URLSearchParams(uri[2] ?? '')
-    const amount = normalizeAmount(params.get('amount') ?? '') ?? undefined
+    const amount = normalizeLinkAmount(params.get('amount') ?? '') ?? undefined
     const tokenParam = (params.get('token') ?? '').toUpperCase()
     const token = tokenParam === 'USDT' || tokenParam === 'TRX' ? tokenParam : undefined
     return { kind: 'address', address: uri[1], ...(amount && amount !== '0' && { amount }), ...(token && { token }) }

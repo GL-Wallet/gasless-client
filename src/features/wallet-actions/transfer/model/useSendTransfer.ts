@@ -422,6 +422,19 @@ export function useSendTransfer() {
   const sign = async () => {
     if (isSigning || signingRef.current)
       return
+    // The sheet froze the amount; balances may have refreshed since. Re-check
+    // against the live balance and reserve before asking for the passcode.
+    if (confirmValues && checkAmount({
+      token: confirmValues.token,
+      amountUnits: toUnits(confirmValues.amountText),
+      balanceUnits,
+      trxBalanceUnits,
+      trxReserveUnits: numberToUnits(trxFee),
+      minUsdtFeeUnits: isUsdtToken && minUsdtFee !== undefined ? numberToUnits(minUsdtFee) : undefined,
+    })) {
+      setConfirmValues(undefined)
+      return
+    }
     signingRef.current = true
     setIsSigning(true)
     const formValues = confirmValues
