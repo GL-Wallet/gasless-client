@@ -18,29 +18,32 @@ import { ModalHeader } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { truncateString } from '@/shared/utils/truncateString'
 import NumberFlow from '@number-flow/react'
-import { Avatar, Button, ButtonCell, Cell, Modal, Placeholder, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, ButtonCell, Caption, Cell, Modal, Placeholder, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react'
 import { m } from 'motion/react'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatWalletDate, moneyDigits } from '../model'
+import { formatUsd, formatWalletDate, moneyDigits, useUsdPrices } from '../model'
 
 /**
  * Wallet-style money headline: hint-coloured "$", bold digits that roll when the
  * value changes (NumberFlow, static under reduced motion). Skeleton while loading.
  */
-export function BalanceHeadline({ value, loading, size = 'xl' }: { value: number | undefined, loading?: boolean, size?: 'xl' | 'l' }) {
+export function BalanceHeadline({ value, loading, size = 'xl', dim }: { value: number | undefined, loading?: boolean, size?: 'xl' | 'm' | 's', dim?: boolean }) {
   const { i18n } = useTranslation()
-  const text = size === 'xl' ? undefined : 'walt-amount--l'
+  // xl: the Home balance (48 bold, cents always shown at 60%, Walt "₴0.00");
+  // m: the asset detail head (34); s: the "Your balance" card (28).
+  const text = size === 'xl' ? 'walt-amount--hero' : size === 'm' ? 'walt-amount--m' : 'walt-amount--s'
+  const digits = size === 'xl' || value === undefined ? 2 : moneyDigits(value)
   if (loading || value === undefined)
-    return <Skeleton className={cn('my-2 rounded-xl', size === 'xl' ? 'h-14 w-44' : 'h-11 w-36')} />
+    return <Skeleton className={cn('my-1 rounded-xl', size === 'xl' ? 'h-14 w-44' : 'h-10 w-36')} />
   return (
-    <span className={cn('walt-amount tabular inline-flex items-baseline tracking-tight', text)}>
+    <span className={cn('walt-amount tabular inline-flex items-baseline tracking-tight', text, dim && 'walt-amount--dim')}>
       <span className="text-ds-text-secondary">$</span>
       <NumberFlow
         value={value}
         locales={i18n.language}
-        format={{ minimumFractionDigits: moneyDigits(value), maximumFractionDigits: moneyDigits(value) }}
+        format={{ minimumFractionDigits: digits, maximumFractionDigits: digits }}
         respectMotionPreference
       />
     </span>
@@ -91,6 +94,8 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: {
   const isExchange = !!exchangeAddress && counterparty === exchangeAddress
   const hidden = useBalanceHidden()
   const amount = `${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(tx.amount)} ${tx.token}`
+  const price = useUsdPrices()[tx.token as AVAILABLE_TOKENS]
+  const usd = price !== undefined ? formatUsd(tx.amount * price, i18n.language) : undefined
   const kind = isExchange
     ? t('wallet.history.exchange', 'Exchange')
     : sent ? t('wallet.history.sent', 'Sent') : t('wallet.history.received', 'Received')
@@ -107,16 +112,24 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: {
         <Avatar
           size={40}
           aria-hidden
-          className={cn('shrink-0', isExchange ? '!bg-ds-accent !text-ds-on-accent' : sent ? '!bg-ds-fill !text-ds-text' : '!bg-ds-success/15 !text-ds-success')}
+          className={cn('shrink-0', isExchange ? '!bg-ds-accent !text-ds-on-accent' : sent ? 'walt-dir-avatar' : '!bg-ds-success/15 !text-ds-success')}
         >
           {isExchange ? <ArrowLeftRight className="size-5" /> : sent ? <ArrowUpRight className="size-5" /> : <ArrowDownLeft className="size-5" />}
         </Avatar>
       )}
-      subtitle={<span className="text-ds-text-secondary">{timeOnly ? new Date(tx.timestamp).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' }) : formatWalletDate(tx.timestamp, t, i18n.language)}</span>}
+      // Walt (pattern 12): "Sent · 4:32 PM" under the name; the amount over its fiat value.
+      subtitle={(
+        <span className="text-ds-text-secondary">
+          {kind}
+          {' · '}
+          {timeOnly ? new Date(tx.timestamp).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' }) : formatWalletDate(tx.timestamp, t, i18n.language)}
+        </span>
+      )}
       after={(
-        <span className="flex shrink-0 flex-col items-end whitespace-nowrap">
-          <Text className={cn('tabular', !sent && '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
-          <Subheadline className={sent ? '!text-ds-text-secondary' : '!text-ds-success'}>{kind}</Subheadline>
+        // Walt pattern 12: 17 semibold over a 13 regular hint, 2 pt apart; one spoiler per line.
+        <span className="flex shrink-0 flex-col items-end gap-0.5 whitespace-nowrap">
+          <Text weight="2" className={cn('tabular !leading-5', !sent && '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
+          {usd !== undefined && <Caption level="1" weight="3" className="tabular !leading-4 !text-ds-text-secondary"><HiddenAmount>{usd}</HiddenAmount></Caption>}
         </span>
       )}
       onClick={() => {
@@ -131,8 +144,9 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: {
 
 function HistorySkeleton({ rows = 3 }: { rows?: number }) {
   return Array.from({ length: rows }, (_, i) => (
-    <Cell key={i} before={<Skeleton className="size-10 rounded-full" />} subtitle={<Skeleton className="mt-1 h-4 w-28" />} after={<Skeleton className="h-5 w-20" />}>
-      <Skeleton className="h-5 w-24" />
+    // Walt ref-03: a 40 pt circle and two bars, 12 pt over 10 pt.
+    <Cell key={i} className="walt-row-52" before={<Skeleton className="size-10 rounded-full" />} subtitle={<Skeleton className="mt-1.5 h-2.5 w-20 rounded-full" />} after={<Skeleton className="h-3 w-12 rounded-full" />}>
+      <Skeleton className="h-3 w-28 rounded-full" />
     </Cell>
   ))
 }
@@ -219,7 +233,9 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
         groups.push({ label, rows: [tx] })
     }
   }
-  const sectionClass = '[&>div]:!bg-transparent [&>div]:!shadow-none [&>div>div]:!bg-transparent [&>div>div]:!shadow-none [&_hr]:ml-[80px]'
+  const sectionClass = 'walt-hairlines [&>div]:!bg-transparent [&>div]:!shadow-none [&>div>div]:!bg-transparent [&>div>div]:!shadow-none'
+  // 13 pt hint headers, 16 pt inset, 6 pt above the rows (Walt).
+  const header = (text: ReactNode, top?: boolean) => <Section.Header className={cn('walt-caption-header', top && '!pt-5')}>{text}</Section.Header>
 
   return (
     // The sheet runs to the screen bottom, behind the tab bar: it cancels the page's
@@ -236,10 +252,10 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
         {groups.length > 0
           ? (
               <>
-                {title !== null && <Section.Header className="[&_*]:!normal-case">{title ?? t('wallet.history.title', 'Transaction history')}</Section.Header>}
+                {/* Walt ref-32: date groups only, no list title above them. */}
                 {toolbar}
                 {groups.map(g => (
-                  <Section key={g.label} header={<Section.Header className="[&_*]:!normal-case">{g.label}</Section.Header>} className={sectionClass}>
+                  <Section key={g.label} header={header(g.label, true)} className={sectionClass}>
                     {g.rows.map(tx => <HistoryRow key={`${tx.txid}:${tx.from}:${tx.to}:${tx.amount}`} timeOnly tx={tx} address={walletAddress} exchangeAddress={exchangeAddress} onOpen={setOpen} />)}
                   </Section>
                 ))}
@@ -247,8 +263,8 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
             )
           : (
               <Section
-                header={title === null ? undefined : <Section.Header className="[&_*]:!normal-case">{title ?? t('wallet.history.title', 'Transaction history')}</Section.Header>}
-                // Dividers start at the text column, after the 48 px avatar (Telegram Wallet).
+                header={title === null ? undefined : header(title ?? t('wallet.history.title', 'Transaction history'))}
+                // Dividers start at the text column, after the 40 px avatar (Telegram Wallet).
                 className={sectionClass}
               >
                 {/* No null children: TGUI Section draws a divider after each child, even an empty one. */}
@@ -272,8 +288,9 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
 /** Footer button of the history sheet ("See all", "Show more"). */
 export function HistoryFooterButton({ children, onClick, loading }: { children: ReactNode, onClick: () => void, loading?: boolean }) {
   return (
-    <ButtonCell onClick={onClick} disabled={loading} className="justify-center">
-      {children}
+    // Walt: a full 44 pt tap row, 15 pt accent label.
+    <ButtonCell onClick={onClick} disabled={loading} className="!min-h-11 justify-center">
+      <Subheadline className="text-ds-link">{children}</Subheadline>
     </ButtonCell>
   )
 }

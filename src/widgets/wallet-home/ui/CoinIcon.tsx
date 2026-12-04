@@ -12,9 +12,10 @@ const VT = supportsViewTransitions()
  * (navigateForward runs startViewTransition). Without it (older WebViews,
  * Firefox before 144): a motion `layoutId` shared element does the same move.
  */
-export function CoinIcon({ token, size }: { token: AVAILABLE_TOKENS, size: 48 | 96 }) {
+export function CoinIcon({ token, size }: { token: AVAILABLE_TOKENS, size: 40 | 56 }) {
   const name = coinTransitionName(token)
-  const avatar = <Avatar size={size} src={TOKENS[token].icon} alt="" style={VT ? name : undefined} data-coin={name.viewTransitionName} />
+  // 40: Home asset row (Walt list avatar); 56: asset detail hero (ref-32). TGUI has no 56 size.
+  const avatar = <Avatar size={size === 56 ? 48 : 40} className={size === 56 ? 'walt-coin-56' : undefined} src={TOKENS[token].icon} alt="" style={VT ? name : undefined} data-coin={name.viewTransitionName} />
   if (VT)
     return avatar
   return (

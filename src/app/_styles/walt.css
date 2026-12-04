@@ -118,6 +118,7 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
   height: var(--walt-button-h) !important;
   border-radius: 9999px !important;
 }
+.gl-pill.walt-pill--wide { height: var(--walt-button-h) !important; min-height: var(--walt-button-h); }
 .walt-pill--white {
   background: #fff !important;
   color: #000 !important;
@@ -144,7 +145,63 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 }
 .walt-amount--m { font-size: 34px; line-height: 41px; }
 .walt-amount--l { font-size: 44px; line-height: 52px; }
+.walt-amount--s { font-size: 28px; line-height: 34px; }
 .walt-amount__unit { color: var(--tgui--hint_color); }
+/* Walt Home balance (ref-04, home-target-owner): 48 bold, the cents smaller. */
+.walt-amount--hero { font-size: 48px; line-height: 56px; }
+.walt-amount--hero number-flow-react::part(decimal),
+.walt-amount--hero number-flow-react::part(fraction) { font-size: 0.6em; }
+/* While "Updating" (ref-03) the figures that depend on the fetch go hint colour. */
+.walt-amount--dim, .walt-amount--dim * { color: var(--tgui--hint_color) !important; }
+/* Asset detail hero icon (ref-32): 56 pt, TGUI Avatar has no 56 size. */
+.walt-coin-56 { width: 56px !important; height: 56px !important; }
+/* Sticky bottom action bar (ref-32): 2 pills plus a round button, over a page-colour fade. */
+.walt-bottom-bar {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 16px calc(12px + var(--tg-safe-area-inset-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, transparent 0, var(--tgui--secondary_bg_color) 24px);
+}
+/* ref-32: 48 pt pills (radius 24), 8 pt apart, a 48 pt round overflow button. */
+.walt-bottom-bar .walt-pill { height: 48px !important; border-radius: 24px !important; }
+.walt-bottom-bar .walt-round { width: 48px; height: 48px; }
+
+/* Walt row card (home-target-owner): 52 pt, 40 pt avatar, 6 pt vertical padding. */
+.walt-row-52.tgui-b8dfba0b5c3d054c { min-height: 52px; --tgui--cell--middle--padding: 6px 0; }
+/* Walt "Unlock 15% APY" setup card (ref-04): 64 pt. */
+.walt-row-64.tgui-b8dfba0b5c3d054c { min-height: 64px; --tgui--cell--middle--padding: 10px 0; }
+/* 13 pt hint list header (Transaction history, date groups): 16 inset, 6 above the rows. */
+.walt-caption-header { padding: 12px var(--walt-inset) var(--walt-header-gap); color: var(--tgui--hint_color); }
+.walt-caption-header h1, .walt-caption-header { font-size: 13px !important; line-height: 18px !important; font-weight: 400 !important; text-transform: none !important; }
+/* History direction avatar: a ~10% text-colour tint (Walt), readable on both themes. */
+.walt-dir-avatar { background: color-mix(in srgb, var(--tgui--text_color) 10%, transparent) !important; color: var(--tgui--text_color) !important; }
+/* Grouped history: 0.33 pt hairlines from the text column (16 + 40 + 16). */
+.walt-hairlines hr { margin-left: 72px !important; }
+/* Checklist (ref-29): after the 28 pt check (16 + 28 + 16). */
+.walt-hairlines--check hr { margin-left: 60px !important; }
+
+/* Hidden amounts (ref-36): sparse 1-1.5 pt particles over the glyph box only, drifting.
+   Two tiles of random dots (different sizes, so the repeat never lines up) mask a
+   text-colour fill, so it works on both themes. */
+.walt-spoiler { position: relative; display: inline-block; vertical-align: middle; }
+.walt-spoiler::before {
+  content: '';
+  position: absolute;
+  inset: 12% 0;
+  background: var(--tgui--text_color);
+  opacity: 0.75;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='40'%3E%3Ccircle cx='15.5' cy='6.0' r='0.75' fill-opacity='0.5'/%3E%3Ccircle cx='3.5' cy='21.4' r='0.6' fill-opacity='1'/%3E%3Ccircle cx='2.8' cy='20.3' r='0.5' fill-opacity='0.5'/%3E%3Ccircle cx='20.8' cy='2.8' r='0.5' fill-opacity='1'/%3E%3Ccircle cx='20.4' cy='33.1' r='0.5' fill-opacity='0.5'/%3E%3Ccircle cx='30.3' cy='23.3' r='0.5' fill-opacity='1'/%3E%3Ccircle cx='28.1' cy='2.0' r='0.5' fill-opacity='0.5'/%3E%3Ccircle cx='26.7' cy='5.3' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='26.0' cy='22.8' r='0.75' fill-opacity='1'/%3E%3Ccircle cx='8.7' cy='23.3' r='0.75' fill-opacity='0.5'/%3E%3Ccircle cx='17.9' cy='21.9' r='0.5' fill-opacity='1'/%3E%3Ccircle cx='2.9' cy='8.2' r='0.75' fill-opacity='1'/%3E%3Ccircle cx='20.5' cy='12.6' r='0.75' fill-opacity='0.75'/%3E%3Ccircle cx='17.4' cy='9.9' r='0.5' fill-opacity='1'/%3E%3Ccircle cx='37.4' cy='3.3' r='0.6' fill-opacity='1'/%3E%3Ccircle cx='23.8' cy='13.7' r='0.6' fill-opacity='0.75'/%3E%3Ccircle cx='29.2' cy='2.9' r='0.75' fill-opacity='0.75'/%3E%3Ccircle cx='7.9' cy='13.7' r='0.6' fill-opacity='0.75'/%3E%3Ccircle cx='1.9' cy='26.7' r='0.75' fill-opacity='1'/%3E%3Ccircle cx='37.9' cy='32.7' r='0.6' fill-opacity='1'/%3E%3Ccircle cx='16.8' cy='19.9' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='40.3' cy='37.8' r='0.6' fill-opacity='1'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='44'%3E%3Ccircle cx='23.9' cy='2.7' r='0.75' fill-opacity='0.75'/%3E%3Ccircle cx='23.3' cy='43.7' r='0.6' fill-opacity='0.75'/%3E%3Ccircle cx='25.8' cy='39.0' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='33.9' cy='15.6' r='0.75' fill-opacity='0.5'/%3E%3Ccircle cx='17.8' cy='9.6' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='26.6' cy='17.5' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='6.0' cy='17.7' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='29.5' cy='38.0' r='0.6' fill-opacity='1'/%3E%3Ccircle cx='15.0' cy='15.8' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='5.4' cy='7.8' r='0.5' fill-opacity='1'/%3E%3Ccircle cx='8.4' cy='21.3' r='0.75' fill-opacity='0.5'/%3E%3Ccircle cx='9.5' cy='0.2' r='0.6' fill-opacity='1'/%3E%3Ccircle cx='13.3' cy='24.9' r='0.5' fill-opacity='1'/%3E%3Ccircle cx='30.9' cy='41.8' r='0.75' fill-opacity='1'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='40'%3E%3Ccircle cx='15.5' cy='6.0' r='0.75' fill-opacity='0.5'/%3E%3Ccircle cx='3.5' cy='21.4' r='0.6' fill-opacity='1'/%3E%3Ccircle cx='2.8' cy='20.3' r='0.5' fill-opacity='0.5'/%3E%3Ccircle cx='20.8' cy='2.8' r='0.5' fill-opacity='1'/%3E%3Ccircle cx='20.4' cy='33.1' r='0.5' fill-opacity='0.5'/%3E%3Ccircle cx='30.3' cy='23.3' r='0.5' fill-opacity='1'/%3E%3Ccircle cx='28.1' cy='2.0' r='0.5' fill-opacity='0.5'/%3E%3Ccircle cx='26.7' cy='5.3' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='26.0' cy='22.8' r='0.75' fill-opacity='1'/%3E%3Ccircle cx='8.7' cy='23.3' r='0.75' fill-opacity='0.5'/%3E%3Ccircle cx='17.9' cy='21.9' r='0.5' fill-opacity='1'/%3E%3Ccircle cx='2.9' cy='8.2' r='0.75' fill-opacity='1'/%3E%3Ccircle cx='20.5' cy='12.6' r='0.75' fill-opacity='0.75'/%3E%3Ccircle cx='17.4' cy='9.9' r='0.5' fill-opacity='1'/%3E%3Ccircle cx='37.4' cy='3.3' r='0.6' fill-opacity='1'/%3E%3Ccircle cx='23.8' cy='13.7' r='0.6' fill-opacity='0.75'/%3E%3Ccircle cx='29.2' cy='2.9' r='0.75' fill-opacity='0.75'/%3E%3Ccircle cx='7.9' cy='13.7' r='0.6' fill-opacity='0.75'/%3E%3Ccircle cx='1.9' cy='26.7' r='0.75' fill-opacity='1'/%3E%3Ccircle cx='37.9' cy='32.7' r='0.6' fill-opacity='1'/%3E%3Ccircle cx='16.8' cy='19.9' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='40.3' cy='37.8' r='0.6' fill-opacity='1'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='44'%3E%3Ccircle cx='23.9' cy='2.7' r='0.75' fill-opacity='0.75'/%3E%3Ccircle cx='23.3' cy='43.7' r='0.6' fill-opacity='0.75'/%3E%3Ccircle cx='25.8' cy='39.0' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='33.9' cy='15.6' r='0.75' fill-opacity='0.5'/%3E%3Ccircle cx='17.8' cy='9.6' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='26.6' cy='17.5' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='6.0' cy='17.7' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='29.5' cy='38.0' r='0.6' fill-opacity='1'/%3E%3Ccircle cx='15.0' cy='15.8' r='0.6' fill-opacity='0.5'/%3E%3Ccircle cx='5.4' cy='7.8' r='0.5' fill-opacity='1'/%3E%3Ccircle cx='8.4' cy='21.3' r='0.75' fill-opacity='0.5'/%3E%3Ccircle cx='9.5' cy='0.2' r='0.6' fill-opacity='1'/%3E%3Ccircle cx='13.3' cy='24.9' r='0.5' fill-opacity='1'/%3E%3Ccircle cx='30.9' cy='41.8' r='0.75' fill-opacity='1'/%3E%3C/svg%3E");
+  -webkit-mask-size: 48px 40px, 36px 44px;
+  mask-size: 48px 40px, 36px 44px;
+  animation: walt-spoiler 4s steps(16) infinite;
+}
+@keyframes walt-spoiler {
+  0% { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; }
+  50% { -webkit-mask-position: 6px -4px, -5px 6px; mask-position: 6px -4px, -5px 6px; }
+  100% { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .walt-spoiler::before { animation: none; } }
 
 /* Generated-gradient initials avatar (contacts, people): white semibold initials. */
 .walt-initials { color: #fff; font-weight: 600; font-size: 17px; line-height: 22px; }

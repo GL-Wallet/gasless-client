@@ -10,9 +10,13 @@ import { delay, http, HttpResponse } from 'msw'
 import { utils as tronUtils, TronWeb } from 'tronweb'
 import { addresses, ENERGY_TO_EMPTY, ENERGY_TO_HOLDER, errorEnvelope, FEE, MOCK_USER_ID, randomTxid, referrals, trxHistory, usdtHistory } from './fixtures'
 
-/** Typical latency, so skeletons and spinners are visible. `?latency=fixed`: constant (ui:score). */
-const fixedLatency = readDevOptions().latency === 'fixed'
-const latency = () => delay(fixedLatency ? 150 : 120 + Math.round(Math.random() * 180))
+/**
+ * Typical latency, so skeletons and spinners are visible. `?latency=fixed`: constant
+ * (ui:score). `?latency=slow`: the chain (balances, history) takes 20 s, to capture
+ * the skeleton and "Updating" states; the backend stays fast so the app starts.
+ */
+const latencyOption = readDevOptions().latency
+const latency = (chain = false) => delay(chain && latencyOption === 'slow' ? 20_000 : latencyOption ? 150 : 120 + Math.round(Math.random() * 180))
 
 export function createHandlers(scenario: Scenario) {
   const { wallet, deposit, bank, contacts } = addresses()
@@ -129,7 +133,7 @@ export function createHandlers(scenario: Scenario) {
   const chain = [
     http.all(`${node}/*`, () => (scenario.chainDown ? HttpResponse.error() : undefined)),
     http.all(`${node}/*`, async () => {
-      await latency()
+      await latency(true)
     }),
 
     // v1 API

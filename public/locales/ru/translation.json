@@ -115,15 +115,18 @@
     "balance": {
       "total": "Общий баланс",
       "trxUnpriced": "Без учёта стоимости TRX",
-      "updating": "Обновляется…",
+      "updating": "Обновляется",
       "hideLabel": "Общий баланс. Нажмите, чтобы скрыть.",
       "hiddenLabel": "Баланс скрыт. Нажмите, чтобы показать.",
       "totalTitle": "Общий баланс",
-      "add": "Пополнить"
+      "add": "Пополнить",
+      "show": "Показать баланс",
+      "hide": "Скрыть баланс"
     },
     "asset": {
       "balance": "Баланс {{name}}",
-      "network": "{{token}} · сеть TRON"
+      "network": "{{token}} · сеть TRON",
+      "yourBalance": "Ваш баланс"
     },
     "history": {
       "title": "История транзакций",
@@ -815,6 +818,10 @@
         "title": "Получите первые USDT",
         "subtitle": "Ваш адрес TRON готов"
       }
+    },
+    "crypto": {
+      "title": "Криптовалюты",
+      "total": "Всего: {{value}}"
     }
   },
   "notifications": {
