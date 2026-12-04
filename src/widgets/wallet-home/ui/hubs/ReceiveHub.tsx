@@ -1,4 +1,4 @@
-import { isFlagOn } from '@/shared/config/flags'
+import { feeIsInTrx, isFlagOn } from '@/shared/config/flags'
 import { receivePath } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { ModalHeader } from '@/shared/ui/modal-header'
@@ -36,7 +36,7 @@ export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange
               key="trx"
               icon={<img src="/icons/tron.png" alt="" className="!size-10 rounded-full" />}
               title={t('hub.receive.trx', 'TRX')}
-              subtitle={t('hub.receive.trxFacts', 'Pays the network fee when you send USDT')}
+              subtitle={feeIsInTrx() ? t('hub.receive.trxFacts', 'Pays the network fee when you send USDT') : t('hub.receive.facts', 'No fee · Arrives in about 1 min')}
               onClick={() => go(receivePath('home', { token: 'TRX' }))}
             />,
           ]}

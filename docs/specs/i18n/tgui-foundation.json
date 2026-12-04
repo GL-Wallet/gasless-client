@@ -1,0 +1,11 @@
+{
+  "en": {
+    "hub": { "send": { "addressFactsV2": "Paste or scan · Fee paid in USDT" } }
+  },
+  "ru": {
+    "hub": { "send": { "addressFactsV2": "Вставьте или отсканируйте · Комиссия в USDT" } }
+  },
+  "uk": {
+    "hub": { "send": { "addressFactsV2": "Вставте або відскануйте · Комісія в USDT" } }
+  }
+}

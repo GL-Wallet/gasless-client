@@ -17,6 +17,14 @@ const ENV: Record<FlagName, string | undefined> = {
   paymentLinks: import.meta.env.VITE_FLAG_PAYMENT_LINKS,
 }
 
+/**
+ * True while the network fee is paid in TRX. With v2 fees (fee in USDT) the app
+ * shows no TRX prompts: no "Get TRX" notice, no TRX fee lines (spec 006).
+ */
+export function feeIsInTrx(): boolean {
+  return !isFlagOn('v2Fees')
+}
+
 export function isFlagOn(name: FlagName): boolean {
   if (ENV[name] === '1' || ENV[name] === 'true')
     return true

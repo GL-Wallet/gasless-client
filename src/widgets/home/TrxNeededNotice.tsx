@@ -1,5 +1,5 @@
 import type { PropsWithClassname } from '@/shared/types/react'
-import { ROUTES } from '@/shared/constants/routes'
+import { exchangePath } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { InlineStatus } from '@/shared/ui/status'
 import { Button } from '@telegram-apps/telegram-ui'
@@ -19,7 +19,7 @@ export function TrxNeededNotice({
       className={className}
       title={t('home.trxNeeded.title')}
       action={(
-        <Button className="min-h-11" mode="bezeled" size="m" onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)}>
+        <Button className="min-h-11" mode="bezeled" size="m" onClick={() => navigateForward(exchangePath({ from: 'USDT', to: 'TRX' }))}>
           {t('home.trxNeeded.button')}
         </Button>
       )}

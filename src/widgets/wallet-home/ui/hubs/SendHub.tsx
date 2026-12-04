@@ -1,7 +1,7 @@
 import type { TransactionItem } from '@/entities/transaction'
 import { isSentByWallet } from '@/entities/transaction'
 import { useWallet } from '@/entities/wallet'
-import { isFlagOn } from '@/shared/config/flags'
+import { feeIsInTrx, isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
@@ -70,7 +70,7 @@ export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (
               key="address"
               icon={<ScanLine />}
               title={t('hub.send.address', 'A TRON address')}
-              subtitle={t('hub.send.addressFacts', 'Paste or scan · About $1 fee in TRX')}
+              subtitle={feeIsInTrx() ? t('hub.send.addressFacts', 'Paste or scan · About $1 fee in TRX') : t('hub.send.addressFactsV2', 'Paste or scan · Fee paid in USDT')}
               onClick={() => go(ROUTES.WALLET_TRANSFER)}
             />,
             social && (

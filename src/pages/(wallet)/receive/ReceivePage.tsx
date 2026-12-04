@@ -1,3 +1,4 @@
+import { feeIsInTrx } from '@/shared/config/flags'
 import { useWallet } from '@/entities/wallet'
 import { NotificationsPromptCard } from '@/features/notifications'
 import { ROUTES } from '@/shared/constants/routes'
@@ -93,8 +94,8 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
   const notes = [
     t('receive.notes.tokens', 'Only USDT and TRX on the TRON network arrive here. Other tokens and networks are lost.'),
     t('receive.notes.check', 'Before you share it, check the first and last characters of the address.'),
-    t('receive.notes.fee', 'Sending USDT later costs a network fee of about $1 in TRX.'),
-  ]
+    feeIsInTrx() && t('receive.notes.fee', 'Sending USDT later costs a network fee of about $1 in TRX.'),
+  ].filter(Boolean) as string[]
 
   return (
     // [&>*]:shrink-0: the page is a flex column in a min-height frame; without it the

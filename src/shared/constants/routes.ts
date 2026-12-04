@@ -45,6 +45,21 @@ export type ReceiveSource = 'home' | 'empty_state' | 'asset'
  * Receive page. The post-setup Receive route doubles as it; `source` feeds
  * analytics, `token` picks USDT or TRX, `tips=exchange` adds withdrawal tips.
  */
+/**
+ * Exchange, optionally preset to a direction. Today only USDT -> TRX exists;
+ * the params are read once the form supports both directions (spec 006).
+ * Use the preset only where TRX is truly needed (the TRX fee path).
+ */
+export function exchangePath(opts: { from?: 'USDT' | 'TRX', to?: 'USDT' | 'TRX' } = {}) {
+  const params = new URLSearchParams()
+  if (opts.from)
+    params.set('from', opts.from)
+  if (opts.to)
+    params.set('to', opts.to)
+  const query = params.toString()
+  return query ? `${ROUTES.WALLET_EXCHANGE}?${query}` : ROUTES.WALLET_EXCHANGE
+}
+
 export function receivePath(source: ReceiveSource, opts: { token?: 'USDT' | 'TRX', tips?: 'exchange' } = {}) {
   const params = new URLSearchParams({ source })
   if (opts.token)
