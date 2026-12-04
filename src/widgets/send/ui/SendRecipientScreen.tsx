@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { FeeOptions } from './FeeOptions'
 import { FeeCell } from './FeeRow'
 import { amountIssueMessage, recipientIssueMessage } from './issues'
-import { ContactAvatar, RecipientChip } from './RecipientIdentity'
+import { AddressText, ContactAvatar } from './RecipientIdentity'
 import { SaveContact } from './SaveContact'
 import { UsernameLookup } from './UsernameLookup'
 
@@ -23,7 +23,7 @@ const header = (title: string) => <Section.Header className="[&_*]:!normal-case"
  * (flag socialPayments), then the full address to compare, the amount and the
  * exact fee before Continue. Errors show once the field is complete or left.
  */
-export function SendRecipientScreen({ s, onEditAmount }: { s: SendTransfer, onEditAmount: () => void }) {
+export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransfer, onEditAmount: () => void, reason?: string }) {
   const { t, i18n } = useTranslation()
   const lng = i18n.language
   const social = isFlagOn('socialPayments')
@@ -111,7 +111,11 @@ export function SendRecipientScreen({ s, onEditAmount }: { s: SendTransfer, onEd
           aria-describedby={issueMessage ? 'send-to-error' : undefined}
           className="tabular"
           onChange={e => s.setRecipient(e.target.value.replace(/\s/g, ''))}
-          onBlur={() => setTouched(true)}
+          onBlur={(e) => {
+            setTouched(true)
+            // Show the start of a long address after editing, not its scrolled tail.
+            e.currentTarget.scrollLeft = 0
+          }}
           after={(
             <span className="flex items-center">
               {input
@@ -140,9 +144,9 @@ export function SendRecipientScreen({ s, onEditAmount }: { s: SendTransfer, onEd
             </span>
           )}
         />
-        {issueMessage && (
-          <p id="send-to-error" role="alert" className="px-4 text-footnote text-ds-danger">{issueMessage.text}</p>
-        )}
+        {issueMessage
+          ? <p id="send-to-error" role="alert" className="px-4 text-footnote text-ds-danger">{issueMessage.text}</p>
+          : reason && <p aria-live="polite" className="px-4 text-footnote text-ds-text-secondary">{reason}</p>}
       </div>
 
       {s.typedUsername && (
@@ -159,9 +163,13 @@ export function SendRecipientScreen({ s, onEditAmount }: { s: SendTransfer, onEd
               key="who"
               multiline
               before={<ContactAvatar address={s.address} label={s.draft.label || (s.draft.username && `@${s.draft.username}`) || undefined} />}
-              subtitle={<span className="tabular select-all break-all text-ds-text-secondary">{s.address}</span>}
+              subtitle={<AddressText address={s.address} />}
             >
-              {s.draft.label || (s.draft.username ? `@${s.draft.username}` : t('send.identity.tron', 'TRON address'))}
+              {s.draft.label || (s.draft.username
+                ? `@${s.draft.username}`
+                : recent.some(r => r.address === s.address)
+                  ? shortAddress(s.address)
+                  : t('send.identity.newRecipient', 'New recipient'))}
             </Cell>,
             s.isNewRecipient && (
               <Cell key="new" multiline>
@@ -196,23 +204,33 @@ export function SendRecipientScreen({ s, onEditAmount }: { s: SendTransfer, onEd
       )}
 
       {showPickers && recent.length > 0 && (
-        <section aria-label={t('send.recent', 'Recent')} className="flex flex-col gap-2">
-          <h3 className="px-4 text-footnote text-ds-text-secondary">{t('send.recent', 'Recent')}</h3>
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
-            {recent.map(r => (
-              <RecipientChip
+        <Section header={header(t('send.recent', 'Recent'))}>
+          {recent.slice(0, 5).map((r) => {
+            const name = r.label || (r.username ? `@${r.username}` : undefined)
+            return (
+              <Cell
                 key={r.address}
-                address={r.address}
-                label={r.label}
-                username={r.username}
+                Component="button"
+                type="button"
+                className="w-full text-left"
+                before={<ContactAvatar address={r.address} label={name} />}
+                subtitle={(
+                  <span className="tabular text-ds-text-secondary">
+                    {name
+                      ? t('send.identity.to', { defaultValue: 'to {{address}}', address: shortAddress(r.address) })
+                      : t('send.identity.tron', 'TRON address')}
+                  </span>
+                )}
                 onClick={() => {
                   hapticImpact('light')
                   pick(r.address, { label: r.label, username: r.username })
                 }}
-              />
-            ))}
-          </div>
-        </section>
+              >
+                <span className="tabular">{name ?? shortAddress(r.address, 6, 6)}</span>
+              </Cell>
+            )
+          })}
+        </Section>
       )}
 
       {showPickers && social && contacts.length > 0 && (

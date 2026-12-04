@@ -14,7 +14,7 @@ import { hapticNotify, maybePromptAddToHomeScreen, shareURL, useMainButton } fro
 import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Spinner } from '@telegram-apps/telegram-ui'
+import { Button, Caption, IconButton, LargeTitle, Placeholder, Section, Snackbar, Spinner, Timeline } from '@telegram-apps/telegram-ui'
 import { Check, CheckCheck, Copy, ExternalLink, Share, TriangleAlert, X } from 'lucide-react'
 import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
@@ -128,48 +128,108 @@ function ExplorerLinks({ txid }: { txid: string }) {
   )
 }
 
-/** "25.5 USDT" and "to Alice · TXYZ…AeBf" for the Send that led here (display only). */
-function SendSummaryLine({ token }: { token: string }) {
+type ResultState = 'sending' | 'sent' | 'unknown' | 'failed'
+
+/**
+ * TGUI Placeholder hero (TGUI-FIRST: result = Placeholder + sticker + Timeline).
+ * For a Send the amount is the header and "Sent to Alice · TXYZ…AeBf" leads the
+ * description (display only, from getSendSummary). Without a summary
+ * (exchange, old link) the status title is the header.
+ */
+function ResultHero({ state, title, kind, token, description, sticker, live }: {
+  state: ResultState
+  title: string
+  kind: OutcomeKind
+  token: string
+  description: ReactNode
+  sticker: ReactNode
+  live?: boolean
+}) {
   const { t, i18n } = useTranslation()
-  const summary = getSendSummary(token)
-  if (!summary)
-    return null
-  const amount = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(Number(summary.amountText))
-  const to = summary.label
-    ? `${summary.label} · ${shortAddress(summary.address)}`
-    : shortAddress(summary.address)
+  const summary = kind === 'transfer' ? getSendSummary(token) : undefined
+  const amount = summary
+    ? `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(Number(summary.amountText))} ${summary.token}`
+    : undefined
+  const name = summary
+    ? (summary.label ? `${summary.label} · ${shortAddress(summary.address)}` : shortAddress(summary.address))
+    : undefined
+  const statusLine = name
+    ? t(`send.result.${state}To`, {
+        defaultValue: { sending: 'Sending to {{name}}', sent: 'Sent to {{name}}', unknown: 'May already be sent to {{name}}', failed: 'Not sent to {{name}}' }[state],
+        name,
+      })
+    : undefined
   return (
-    <div className="mt-3 flex flex-col items-center">
-      <p className="tabular text-headline text-ds-text">{`${amount} ${summary.token}`}</p>
-      <p className="tabular text-subhead text-ds-text-secondary">
-        {t('send.identity.to', { defaultValue: 'to {{address}}', address: to })}
-      </p>
+    <div className="w-full" aria-live={live ? 'polite' : undefined}>
+      <Placeholder
+        className="!px-0 !py-2 [&_.tgui-placeholder-header]:tabular-nums"
+        header={amount ? <LargeTitle Component="span" weight="1" className="tabular">{amount}</LargeTitle> : title}
+        description={(
+          <span className="flex flex-col items-center gap-2">
+            {statusLine && <span className="tabular text-ds-text">{statusLine}</span>}
+            <span>{description}</span>
+          </span>
+        )}
+      >
+        {sticker}
+      </Placeholder>
+      {/* Screen readers get the plain status even when the header is the amount. */}
+      {amount && <h1 className="sr-only">{title}</h1>}
     </div>
   )
 }
 
-/** Error id for support, small and copyable (replaces the boxed ErrorState on the hero layout). */
+/** Signed -> broadcast -> confirmed, as a TGUI Timeline (Walt result pattern). */
+function SendTimeline({ stage }: { stage: 'pending' | 'confirmed' | 'unknown' }) {
+  const { t } = useTranslation()
+  const active = stage === 'confirmed' ? 2 : stage === 'pending' ? 1 : 0
+  return (
+    <Section className="w-full">
+      <Timeline active={active} className="!px-4 !py-3">
+        <Timeline.Item header={t('send.timeline.signed', 'Signed with your passcode')} />
+        <Timeline.Item header={t('send.timeline.broadcast', 'Sent to the TRON network')}>
+          {stage === 'unknown' ? t('send.timeline.unknown', 'We could not confirm this step') : undefined}
+        </Timeline.Item>
+        <Timeline.Item header={t('send.timeline.confirmed', 'Confirmed on TRON')}>
+          {stage === 'pending' ? t('send.timeline.waiting', 'Usually within a minute') : undefined}
+        </Timeline.Item>
+      </Timeline>
+    </Section>
+  )
+}
+
+/** Error id for support, small and copyable; "Copied" as a TGUI Snackbar. */
 function SupportId({ id }: { id?: string }) {
   const { t } = useTranslation()
-  const { copy, isCopied } = useCopyToClipboard()
+  const { copy } = useCopyToClipboard()
+  const [copied, setCopied] = useState(false)
   if (!id)
     return null
   return (
-    <div className="flex items-center justify-center gap-1 text-footnote text-ds-text-secondary">
-      <span className="select-all break-all font-mono">{`${t('shared.error.id')}: ${id}`}</span>
-      <button
-        type="button"
+    <div className="flex items-center justify-center gap-1">
+      <Caption className="select-all break-all font-mono text-ds-text-secondary">{`${t('shared.error.id')}: ${id}`}</Caption>
+      <IconButton
+        mode="plain"
+        size="s"
+        className="!min-h-11 !min-w-11"
         aria-label={t('shared.copyToClipbard')}
-        className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-ds-fill"
-        onClick={() => copy(id)}
+        onClick={() => {
+          copy(id)
+          setCopied(true)
+        }}
       >
-        {isCopied ? <CheckCheck className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
-      </button>
+        <Copy className="size-4 text-ds-text-secondary" aria-hidden />
+      </IconButton>
+      {copied && (
+        <Snackbar duration={2000} onClose={() => setCopied(false)} before={<CheckCheck className="size-5" aria-hidden />}>
+          {t('send.copied', 'Copied')}
+        </Snackbar>
+      )}
     </div>
   )
 }
 
-/** Failed / outcome unknown: the same hero layout as Sent, in danger or warning tone. */
+/** Failed / outcome unknown: the same hero as Sent, in danger or warning tone. */
 function ProblemResult({ tone, title, description, detail, token, kind, txid, supportId }: {
   tone: 'danger' | 'warning'
   title: string
@@ -182,24 +242,25 @@ function ProblemResult({ tone, title, description, detail, token, kind, txid, su
   supportId?: string
 }) {
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className="flex w-full flex-col items-center text-center">
-      <StatusIcon tone={tone}>
-        {tone === 'danger'
-          ? <X className="size-12" strokeWidth={2.6} />
-          : <TriangleAlert className="size-11" strokeWidth={2.2} />}
-      </StatusIcon>
-      <h1 className="mt-6 text-title2 text-ds-text">{title}</h1>
-      {kind === 'transfer' && <SendSummaryLine token={token} />}
-      <p className="mt-3 max-w-80 text-subhead text-ds-text-secondary">{description}</p>
-      {detail && <p className="mt-2 max-w-80 break-words text-footnote text-ds-text-secondary">{detail}</p>}
-      {txid && (
-        <div className="mt-4">
-          <ExplorerLinks txid={txid} />
-        </div>
-      )}
-      <div className="mt-2">
-        <SupportId id={supportId} />
-      </div>
+    <div role={tone === 'danger' ? 'alert' : 'status'} className="flex w-full flex-col items-center gap-3 text-center">
+      <ResultHero
+        state={tone === 'danger' ? 'failed' : 'unknown'}
+        title={title}
+        kind={kind}
+        token={token}
+        description={description}
+        sticker={(
+          <StatusIcon tone={tone}>
+            {tone === 'danger'
+              ? <X className="size-12" strokeWidth={2.6} />
+              : <TriangleAlert className="size-11" strokeWidth={2.2} />}
+          </StatusIcon>
+        )}
+      />
+      {detail && <Caption className="max-w-80 break-words text-ds-text-secondary">{detail}</Caption>}
+      {kind === 'transfer' && tone === 'warning' && <SendTimeline stage="unknown" />}
+      {txid && <ExplorerLinks txid={txid} />}
+      <SupportId id={supportId} />
     </div>
   )
 }
@@ -232,26 +293,26 @@ function SubmittedResult({ txid, kind, token, status, timedOut }: { txid: string
 
   const confirmed = status === 'confirmed'
   return (
-    <div className="flex w-full flex-col items-center text-center">
-      {confirmed
-        ? <StatusIcon key="ok" tone="success"><Check className="size-12" strokeWidth={2.6} /></StatusIcon>
-        : <StatusIcon key="wait" tone="neutral"><Spinner size="l" /></StatusIcon>}
-      <h1 className="mt-6 text-title2 text-ds-text" aria-live="polite">
-        {confirmed
+    <div className="flex w-full flex-col items-center gap-3 text-center">
+      <ResultHero
+        live
+        state={confirmed ? 'sent' : 'sending'}
+        kind={kind}
+        token={token}
+        title={confirmed
           ? t(`transaction.outcome.confirmed.${kind}.title`)
           : t(`transaction.outcome.submitted.${kind}.title`)}
-      </h1>
-      {kind === 'transfer' && <SendSummaryLine token={token} />}
-      <p className="mt-3 max-w-80 text-subhead text-ds-text-secondary">
-        {confirmed
+        description={confirmed
           ? t(`transaction.outcome.confirmed.${kind}.description`, { token })
           : timedOut
             ? t('transaction.outcome.submitted.slow')
             : t('transaction.outcome.submitted.description')}
-      </p>
-      <div className="mt-4">
-        <ExplorerLinks txid={txid} />
-      </div>
+        sticker={confirmed
+          ? <StatusIcon key="ok" tone="success"><Check className="size-12" strokeWidth={2.6} /></StatusIcon>
+          : <StatusIcon key="wait" tone="neutral"><Spinner size="l" /></StatusIcon>}
+      />
+      {kind === 'transfer' && <SendTimeline stage={confirmed ? 'confirmed' : 'pending'} />}
+      <ExplorerLinks txid={txid} />
     </div>
   )
 }
@@ -304,12 +365,18 @@ export function TransactionResultPage({ txid }: { txid: string }) {
   const isNativeButton = useMainButton(primary)
 
   return (
-    <div className="flex w-full flex-1 flex-col">
+    <div
+      className="flex w-full flex-1 flex-col"
+      // Fits the visible webview (Telegram's viewport minus MainLayout padding),
+      // so the secondary button is never under the bottom bar.
+      style={{ minHeight: 'calc(var(--tg-viewport-stable-height, 100svh) - var(--ds-safe-top) - var(--ds-content-safe-top) - var(--ds-safe-bottom) - 36px)', flex: 'none' }}
+    >
       <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6">
         {status === 'submitted' && hasTxid && (
           <>
             <SubmittedResult txid={txid} kind={kind} token={token} status={chain.status} timedOut={chain.timedOut} />
-            {!chainFailed && <NotificationsPromptCard className="w-full" />}
+            {/* Offered once the transfer is confirmed, not while the user waits on it. */}
+            {chain.status === 'confirmed' && <NotificationsPromptCard className="w-full" />}
           </>
         )}
 
@@ -324,7 +391,9 @@ export function TransactionResultPage({ txid }: { txid: string }) {
           <ProblemResult
             tone="danger"
             title={t(`transaction.outcome.failed.${kind}.title`)}
-            description={t('transaction.outcome.failed.description')}
+            description={kind === 'transfer'
+              ? t('send.result.failedDescription', 'No money left your wallet. You can try again.')
+              : t('transaction.outcome.failed.description')}
             detail={error?.serverMessage}
             token={token}
             kind={kind}

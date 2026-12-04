@@ -85,3 +85,21 @@ export function RecipientChip({ address, label, username, onClick, selected }: {
     </button>
   )
 }
+
+/**
+ * A full TRON address to check before signing: groups of four, first and last
+ * group in the text colour, the middle secondary (Walt-style emphasis).
+ */
+export function AddressText({ address, className }: { address: string, className?: string }) {
+  const groups = address.match(/.{1,4}/g) ?? [address]
+  return (
+    <span className={cn('tabular select-all break-words font-mono text-[15px] leading-5 tracking-tight', className)}>
+      {groups.map((g, i) => (
+        <span key={i} className={i === 0 || i === groups.length - 1 ? 'font-semibold text-ds-text' : 'text-ds-text-secondary'}>
+          {g}
+          {i < groups.length - 1 ? ' ' : ''}
+        </span>
+      ))}
+    </span>
+  )
+}

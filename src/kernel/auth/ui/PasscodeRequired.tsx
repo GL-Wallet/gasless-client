@@ -3,7 +3,6 @@ import { useBiometry } from '@/shared/hooks/useBiometry'
 import { useEffectOnce } from '@/shared/hooks/useEffectOnce'
 
 import { hapticNotify } from '@/shared/lib/telegram'
-import { PageHeader } from '@/shared/ui/page-header'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { useTranslation } from 'react-i18next'
@@ -11,16 +10,16 @@ import { PASSCODE_LENGTH } from '../constants'
 import { getHashedPasscode } from '../utils/getHashedPasscode'
 import { PasscodeInput } from './PasscodeInput'
 
-// Memoize the PageHeader component
-const MemoizedPageHeader = React.memo(PageHeader)
-
 interface Props {
+  /** Optional line under the title, e.g. what this passcode confirms. */
+  subtitle?: React.ReactNode
   isBiometryEnabled: boolean
   passcodeHash: Passcode
   onPasscodeSuccess: (newPasscode: string) => void
 }
 
 export function PasscodeRequired({
+  subtitle,
   isBiometryEnabled,
   passcodeHash,
   onPasscodeSuccess,
@@ -64,7 +63,10 @@ export function PasscodeRequired({
 
   return (
     <div className="grow flex flex-col justify-center items-center space-y-8">
-      <MemoizedPageHeader title={title} />
+      <header className="flex w-full flex-col items-center gap-3 text-center">
+        <h1 className="text-title2 text-ds-text">{title}</h1>
+        {subtitle}
+      </header>
 
       <MemoizedPasscodeInput
         passcode={enteredPasscode}

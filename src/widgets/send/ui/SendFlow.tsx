@@ -157,11 +157,7 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
     >
       {step === 'amount'
         ? <SendAmountScreen s={s} onEditRecipient={goToRecipient} />
-        : <SendRecipientScreen s={s} onEditAmount={() => navigateBack()} />}
-
-      {quietReason && (
-        <p className="pb-2 text-center text-footnote text-ds-text-secondary" aria-live="polite">{quietReason}</p>
-      )}
+        : <SendRecipientScreen s={s} onEditAmount={() => navigateBack()} reason={quietReason} />}
 
       {!isNative && main && !confirmOpen && (
         <Button mode="filled" size="l" stretched disabled={!main.enabled} onClick={main.onClick}>

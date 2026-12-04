@@ -13,12 +13,12 @@ export function PasscodeRequestPage() {
 
   return (
     <div className="flex-1 flex flex-col justify-center items-center space-y-8">
-      {reason && (
-        <p className="tabular max-w-80 rounded-full bg-ds-fill px-4 py-2 text-center text-subhead font-medium text-ds-text">
-          {reason}
-        </p>
-      )}
       <PasscodeRequired
+        subtitle={reason && (
+          <p className="tabular max-w-80 rounded-full bg-ds-fill px-4 py-2 text-center text-subhead text-ds-text">
+            {reason}
+          </p>
+        )}
         isBiometryEnabled={isBiometryEnabled}
         passcodeHash={_passcodeHash}
         onPasscodeSuccess={_onPasscodeSuccess}

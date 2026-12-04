@@ -8,6 +8,8 @@ export interface IssueMessage {
   text: string
   /** neutral: the next step ("Enter an amount"); danger: a problem with a fix. */
   tone: 'neutral' | 'danger'
+  /** The typed number itself is the problem (shown red); false when only the TRX fee is short. */
+  amountAtFault?: boolean
   fix?: { label: string, onClick: () => void }
 }
 
@@ -32,11 +34,13 @@ export function amountIssueMessage(issue: AmountIssue, t: TFunction, onMax: () =
         ? {
             text: t('send.issue.notEnough', { defaultValue: 'Not enough {{token}}', token: 'TRX' }),
             tone: 'danger',
+            amountAtFault: true,
             fix: { label: t('send.fix.getTrx', 'Get TRX'), onClick: () => navigateForward(getTrxPath()) },
           }
         : {
             text: t('send.issue.notEnough', { defaultValue: 'Not enough {{token}}', token: issue.token }),
             tone: 'danger',
+            amountAtFault: true,
             fix: {
               label: t('send.fix.receive', { defaultValue: 'Receive {{token}}', token: issue.token }),
               onClick: () => navigateForward(receivePath('home', { token: 'USDT' })),
@@ -46,13 +50,18 @@ export function amountIssueMessage(issue: AmountIssue, t: TFunction, onMax: () =
       return {
         text: t('send.issue.keepTrx', { defaultValue: 'Leave {{fee}} TRX for the network fee', fee: formatFee(issue.reserveUnits / 1e6) }),
         tone: 'danger',
+        amountAtFault: true,
         fix: issue.maxUnits > 0
           ? { label: t('send.fix.sendMax', { defaultValue: 'Send {{amount}} TRX', amount: unitsToAmount(issue.maxUnits) }), onClick: onMax }
           : { label: t('send.fix.getTrx', 'Get TRX'), onClick: () => navigateForward(getTrxPath()) },
       }
     case 'noTrxForFee':
       return {
-        text: t('send.issue.noTrxForFee', { defaultValue: 'Not enough TRX for the fee: you need {{fee}} TRX', fee: formatFee(issue.needUnits / 1e6) }),
+        text: t('send.issue.noTrxForFee', {
+          defaultValue: 'Not enough TRX for the fee: you have {{have}}, need {{fee}} TRX',
+          fee: formatFee(issue.needUnits / 1e6),
+          have: formatFee(issue.haveUnits / 1e6),
+        }),
         tone: 'danger',
         fix: {
           label: t('send.fix.getTrx', 'Get TRX'),

@@ -1,13 +1,13 @@
 import type { ConfirmValues, FeeView } from '@/features/wallet-actions/transfer'
 import type { ReactNode } from 'react'
-import { formatAmountInput, formatFee, numberToUnits, toUnits, unitsToAmount } from '@/features/wallet-actions/transfer'
+import { formatAmountInput, formatFee, numberToUnits, shortAddress, toUnits, unitsToAmount } from '@/features/wallet-actions/transfer'
 import { InlineStatus } from '@/shared/ui/status'
 import { formatUsd, TOKENS } from '@/widgets/wallet-home'
-import { Button, Cell, Modal, Section } from '@telegram-apps/telegram-ui'
+import { Button, Cell, Headline, LargeTitle, Modal, Section, Subheadline } from '@telegram-apps/telegram-ui'
 import { Drawer } from '@xelene/vaul-with-scroll-fix'
 import { useTranslation } from 'react-i18next'
 import { FeeCell } from './FeeRow'
-import { ContactAvatar } from './RecipientIdentity'
+import { AddressText, ContactAvatar } from './RecipientIdentity'
 
 export interface SendConfirmSheetProps {
   open: boolean
@@ -52,16 +52,16 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
     >
       {values && (
         <div className="flex flex-col gap-4 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-1 [&>section]:!m-0">
-          <Drawer.Title className="m-0 text-center text-headline font-semibold text-ds-text">
-            {t('send.confirm.title', 'Confirm')}
+          <Drawer.Title asChild>
+            <Headline weight="2" className="m-0 text-center text-ds-text">{t('send.confirm.title', 'Review transfer')}</Headline>
           </Drawer.Title>
           <div className="flex flex-col items-center gap-1 pb-2 text-center">
             <img src={TOKENS[values.token].icon} alt="" className="mb-2 size-12 rounded-full" />
-            <p className="tabular text-title1 font-semibold tracking-[-0.02em] text-ds-text">
+            <LargeTitle weight="1" className="tabular tracking-[-0.02em] text-ds-text">
               {`${amount} `}
               <span className="text-ds-text-secondary">{values.token}</span>
-            </p>
-            {usd && <p className="tabular text-subhead text-ds-text-secondary">{`≈ ${usd}`}</p>}
+            </LargeTitle>
+            {usd && <Subheadline className="tabular text-ds-text-secondary">{`≈ ${usd}`}</Subheadline>}
           </div>
 
           <Section>
@@ -71,9 +71,9 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
                 multiline
                 before={<ContactAvatar address={values.address} label={name} />}
                 subhead={<span className="text-ds-text-secondary">{t('send.confirm.to', 'To')}</span>}
-                subtitle={<span className="tabular select-all break-all text-ds-text-secondary">{values.address}</span>}
+                subtitle={<AddressText address={values.address} />}
               >
-                {name ?? t('send.identity.tron', 'TRON address')}
+                {name ?? shortAddress(values.address)}
               </Cell>,
               <Cell key="network" after={<span className="text-ds-text">{t('send.confirm.networkValue', 'TRON (TRC-20)')}</span>}>
                 {t('send.confirm.network', 'Network')}

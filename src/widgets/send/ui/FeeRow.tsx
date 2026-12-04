@@ -33,7 +33,9 @@ export function useFeeText(fee: FeeView, usdPerTrx: number | undefined) {
       return {
         value: t('send.fee.trx', { defaultValue: '{{fee}} TRX', fee: formatFee(fee.fee) }),
         usd: usd(fee.fee, usdPerTrx, lng),
-        standard: fee.standard ? t('send.fee.trx', { defaultValue: '{{fee}} TRX', fee: formatFee(fee.standard) }) : undefined,
+        saving: fee.standard && fee.standard > fee.fee
+          ? t('send.fee.saving', { defaultValue: '{{saved}} TRX less than a regular TRON transfer ({{standard}} TRX).', saved: formatFee(fee.standard - fee.fee), standard: formatFee(fee.standard) })
+          : undefined,
         warning: fee.higherThan
           ? t('send.fee.higher', {
               defaultValue: 'More than {{base}} TRX: this address has never held USDT, so the network charges about double.',
@@ -116,15 +118,14 @@ export function FeeCell({ fee, usdPerTrx }: { fee: FeeView, usdPerTrx?: number }
       </Cell>
     )
   }
-  const note = text.warning ?? text.hint
+  const note = text.warning ?? text.hint ?? text.saving
   return (
     <Cell
       multiline
       subtitle={note ? <span className={text.warning ? 'text-ds-warning' : 'text-ds-text-secondary'}>{note}</span> : undefined}
       after={text.value
         ? (
-            <span className="tabular flex flex-col items-end whitespace-nowrap text-right">
-              {text.standard && <s className="text-subhead text-ds-text-secondary">{text.standard}</s>}
+            <span className="tabular flex flex-col items-end whitespace-nowrap py-1 text-right">
               <span className="text-body text-ds-text">{text.value}</span>
               {text.usd && <span className="text-subhead text-ds-text-secondary">{`≈ ${text.usd}`}</span>}
             </span>

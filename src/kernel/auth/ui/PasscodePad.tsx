@@ -43,51 +43,54 @@ export function PasscodePad({
     }
   }, [passcode])
 
+  const key = 'flex size-[76px] select-none items-center justify-center rounded-full text-[28px] font-normal tabular-nums text-ds-text outline-none [-webkit-tap-highlight-color:transparent] transition-colors duration-100 focus-visible:ring-2 focus-visible:ring-ds-accent'
+
   return (
-    <div className="flex flex-col items-center w-full space-y-10">
-      {/* Passcode Display */}
-      <div className="flex gap-4">
+    <div className="flex w-full flex-col items-center space-y-10">
+      {/* Passcode Display: outlined when empty, filled when entered (contrast >= 3:1 both ways) */}
+      <div className="flex gap-4" role="img" aria-label={`${enteredDigits.length} / ${PASSCODE_LENGTH}`}>
         {Array.from({ length: PASSCODE_LENGTH }).map((_, idx) => (
           <div
             key={idx}
-            className={cn('select-none h-4 w-4 rounded-full', {
-              'bg-neutral-200 dark:bg-secondary': idx >= enteredDigits.length,
-              'bg-neutral-400 dark:bg-gray-300': idx < enteredDigits.length,
+            className={cn('size-3.5 select-none rounded-full border-[1.5px] border-ds-text-secondary transition-colors duration-100', {
+              'border-ds-text bg-ds-text': idx < enteredDigits.length,
             })}
           />
         ))}
       </div>
 
       {/* Number Pad */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-x-6 gap-y-4">
         {NUMBERS.map(number => (
-          <div
+          <button
+            type="button"
             key={number}
             onClick={() => handleNumberClick(number)}
-            className={cn(
-              'select-none active:bg-secondary transition-colors duration-300 text-xl flex justify-center items-center border dark:border-neutral-700 rounded-full h-20 w-20',
-              { 'col-start-2': number === 0 },
-            )}
+            className={cn(key, 'bg-ds-surface active:bg-ds-fill-strong', { 'col-start-2': number === 0 })}
           >
             {number}
-          </div>
+          </button>
         ))}
 
         {isBiometryEnabled && (
-          <div
+          <button
+            type="button"
+            aria-label="Face ID / Touch ID"
             onClick={handleBiometry}
-            className="select-none active:bg-secondary transition-colors duration-100 col-start-1 row-end-5 text-xl flex justify-center items-center rounded-full h-20 w-20"
+            className={cn(key, 'col-start-1 row-end-5 active:bg-ds-fill')}
           >
-            <Fingerprint className="size-8" />
-          </div>
+            <Fingerprint className="size-8" aria-hidden />
+          </button>
         )}
 
-        <div
+        <button
+          type="button"
+          aria-label="Delete"
           onClick={handleDeleteClick}
-          className="select-none active:bg-secondary transition-colors duration-100 col-start-3 row-end-5 text-xl flex justify-center items-center rounded-full h-20 w-20"
+          className={cn(key, 'col-start-3 row-end-5 active:bg-ds-fill')}
         >
-          <Delete className="size-6" />
-        </div>
+          <Delete className="size-7" aria-hidden />
+        </button>
       </div>
     </div>
   )

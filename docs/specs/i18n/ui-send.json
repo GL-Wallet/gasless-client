@@ -13,7 +13,7 @@
         "networkValue": "TRON (TRC-20)",
         "signCount": "You will sign {{count}} transactions",
         "signCountHint": "Your wallet asks twice: first the fee, then the payment.",
-        "title": "Confirm",
+        "title": "Review transfer",
         "to": "To",
         "total": "Total",
         "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX"
@@ -38,7 +38,8 @@
         "standard": "Standard network fee",
         "trx": "{{fee}} TRX",
         "unavailableShort": "Fee not loaded.",
-        "upTo": "up to {{fee}} TRX"
+        "upTo": "up to {{fee}} TRX",
+        "saving": "{{saved}} TRX less than a regular TRON transfer ({{standard}} TRX)."
       },
       "feeOptions": {
         "credit": "Fee credit",
@@ -53,14 +54,15 @@
       "identity": {
         "sendTo": "Send to {{name}}",
         "to": "to {{address}}",
-        "tron": "TRON address"
+        "tron": "TRON address",
+        "newRecipient": "New recipient"
       },
       "issue": {
         "checksum": "This address has a typo. Copy it again from the source.",
         "enterAmount": "Enter an amount",
         "format": "A TRON address starts with T and has 34 characters.",
         "keepTrx": "Leave {{fee}} TRX for the network fee",
-        "noTrxForFee": "Not enough TRX for the fee: you need {{fee}} TRX",
+        "noTrxForFee": "Not enough TRX for the fee: you have {{have}}, need {{fee}} TRX",
         "notEnough": "Not enough {{token}}",
         "own": "This is your own address."
       },
@@ -105,7 +107,28 @@
         "rateLimited": "Too many lookups. Try again in a few minutes.",
         "use": "Use"
       },
-      "passcodeReason": "Send {{amount}} {{token}} to {{name}}"
+      "passcodeReason": "Send {{amount}} {{token}} to {{name}}",
+      "result": {
+        "failedDescription": "No money left your wallet. You can try again.",
+        "sendingTo": "Sending to {{name}}",
+        "sentTo": "Sent to {{name}}",
+        "unknownTo": "May already be sent to {{name}}",
+        "failedTo": "Not sent to {{name}}"
+      },
+      "tokenPicker": {
+        "label": "Token: {{token}}. Change",
+        "title": "Choose a token",
+        "USDT": "Tether · TRC-20",
+        "TRX": "TRON"
+      },
+      "timeline": {
+        "signed": "Signed with your passcode",
+        "broadcast": "Sent to the TRON network",
+        "unknown": "We could not confirm this step",
+        "confirmed": "Confirmed on TRON",
+        "waiting": "Usually within a minute"
+      },
+      "copied": "Copied"
     }
   },
   "ru": {
@@ -122,7 +145,7 @@
         "networkValue": "TRON (TRC-20)",
         "signCount": "Нужно подписать {{count}} транзакции",
         "signCountHint": "Кошелёк спросит дважды: сначала комиссию, потом платёж.",
-        "title": "Подтверждение",
+        "title": "Проверьте перевод",
         "to": "Кому",
         "total": "Итого",
         "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX"
@@ -147,7 +170,8 @@
         "standard": "Обычная комиссия сети",
         "trx": "{{fee}} TRX",
         "unavailableShort": "Комиссия не загрузилась.",
-        "upTo": "до {{fee}} TRX"
+        "upTo": "до {{fee}} TRX",
+        "saving": "На {{saved}} TRX дешевле обычного перевода в TRON ({{standard}} TRX)."
       },
       "feeOptions": {
         "credit": "Кредит на комиссию",
@@ -162,14 +186,15 @@
       "identity": {
         "sendTo": "Отправить: {{name}}",
         "to": "на {{address}}",
-        "tron": "Адрес TRON"
+        "tron": "Адрес TRON",
+        "newRecipient": "Новый получатель"
       },
       "issue": {
         "checksum": "В адресе опечатка. Скопируйте его заново.",
         "enterAmount": "Введите сумму",
         "format": "Адрес TRON начинается с T и содержит 34 символа.",
         "keepTrx": "Оставьте {{fee}} TRX на комиссию",
-        "noTrxForFee": "Не хватает TRX на комиссию: нужно {{fee}} TRX",
+        "noTrxForFee": "Не хватает TRX на комиссию: есть {{have}}, нужно {{fee}} TRX",
         "notEnough": "Недостаточно {{token}}",
         "own": "Это ваш собственный адрес."
       },
@@ -214,7 +239,28 @@
         "rateLimited": "Слишком много поисков. Попробуйте через пару минут.",
         "use": "Выбрать"
       },
-      "passcodeReason": "Отправить {{amount}} {{token}}: {{name}}"
+      "passcodeReason": "Отправить {{amount}} {{token}}: {{name}}",
+      "result": {
+        "failedDescription": "Деньги не списаны. Можно попробовать ещё раз.",
+        "sendingTo": "Отправляем: {{name}}",
+        "sentTo": "Отправлено: {{name}}",
+        "unknownTo": "Возможно, уже отправлено: {{name}}",
+        "failedTo": "Не отправлено: {{name}}"
+      },
+      "tokenPicker": {
+        "label": "Токен: {{token}}. Сменить",
+        "title": "Выберите токен",
+        "USDT": "Tether · TRC-20",
+        "TRX": "TRON"
+      },
+      "timeline": {
+        "signed": "Подписано вашим код-паролем",
+        "broadcast": "Отправлено в сеть TRON",
+        "unknown": "Не удалось подтвердить этот шаг",
+        "confirmed": "Подтверждено в TRON",
+        "waiting": "Обычно в течение минуты"
+      },
+      "copied": "Скопировано"
     }
   },
   "uk": {
@@ -231,7 +277,7 @@
         "networkValue": "TRON (TRC-20)",
         "signCount": "Потрібно підписати {{count}} транзакції",
         "signCountHint": "Гаманець запитає двічі: спершу комісію, потім платіж.",
-        "title": "Підтвердження",
+        "title": "Перевірте переказ",
         "to": "Кому",
         "total": "Разом",
         "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX"
@@ -256,7 +302,8 @@
         "standard": "Звичайна комісія мережі",
         "trx": "{{fee}} TRX",
         "unavailableShort": "Комісія не завантажилась.",
-        "upTo": "до {{fee}} TRX"
+        "upTo": "до {{fee}} TRX",
+        "saving": "На {{saved}} TRX дешевше за звичайний переказ у TRON ({{standard}} TRX)."
       },
       "feeOptions": {
         "credit": "Кредит на комісію",
@@ -271,14 +318,15 @@
       "identity": {
         "sendTo": "Надіслати: {{name}}",
         "to": "на {{address}}",
-        "tron": "Адреса TRON"
+        "tron": "Адреса TRON",
+        "newRecipient": "Новий отримувач"
       },
       "issue": {
         "checksum": "В адресі помилка. Скопіюйте її знову.",
         "enterAmount": "Введіть суму",
         "format": "Адреса TRON починається з T і має 34 символи.",
         "keepTrx": "Залиште {{fee}} TRX на комісію",
-        "noTrxForFee": "Бракує TRX на комісію: потрібно {{fee}} TRX",
+        "noTrxForFee": "Бракує TRX на комісію: є {{have}}, потрібно {{fee}} TRX",
         "notEnough": "Недостатньо {{token}}",
         "own": "Це ваша власна адреса."
       },
@@ -323,7 +371,28 @@
         "rateLimited": "Забагато пошуків. Спробуйте за кілька хвилин.",
         "use": "Вибрати"
       },
-      "passcodeReason": "Надіслати {{amount}} {{token}}: {{name}}"
+      "passcodeReason": "Надіслати {{amount}} {{token}}: {{name}}",
+      "result": {
+        "failedDescription": "Гроші не списано. Можна спробувати ще раз.",
+        "sendingTo": "Надсилаємо: {{name}}",
+        "sentTo": "Надіслано: {{name}}",
+        "unknownTo": "Можливо, вже надіслано: {{name}}",
+        "failedTo": "Не надіслано: {{name}}"
+      },
+      "tokenPicker": {
+        "label": "Токен: {{token}}. Змінити",
+        "title": "Виберіть токен",
+        "USDT": "Tether · TRC-20",
+        "TRX": "TRON"
+      },
+      "timeline": {
+        "signed": "Підписано вашим код-паролем",
+        "broadcast": "Надіслано в мережу TRON",
+        "unknown": "Не вдалося підтвердити цей крок",
+        "confirmed": "Підтверджено в TRON",
+        "waiting": "Зазвичай протягом хвилини"
+      },
+      "copied": "Скопійовано"
     }
   }
 }

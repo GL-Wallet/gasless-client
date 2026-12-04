@@ -5,7 +5,6 @@ import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Keypad } from '@/shared/ui/keypad'
 import { formatUsd } from '@/widgets/wallet-home'
-import { SegmentedControl } from '@telegram-apps/telegram-ui'
 import { ChevronRight } from 'lucide-react'
 import { m, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
@@ -13,8 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { FeeLine } from './FeeRow'
 import { amountIssueMessage } from './issues'
 import { RecipientIdentity } from './RecipientIdentity'
-
-const TOKENS = ['USDT', 'TRX'] as const
+import { TokenPicker } from './TokenPicker'
 
 /** Hero size steps down as the number grows, so 1 234 567.89 USDT still fits 360 px. */
 function heroSize(chars: number) {
@@ -33,8 +31,8 @@ function formatBalance(value: number, locale: string) {
 
 /**
  * Step 1, amount first (Telegram Wallet, ref-08/ref-10): the number is the
- * hero, the token switch above it, the balance with Max under it, the fee
- * line before Continue, and our own keypad (no OS keyboard jump).
+ * hero; under it the token pill (sheet with both tokens), the balance with
+ * Max, the fee line before Continue, and our own keypad (no OS keyboard jump).
  * The inline issue replaces the ≈ $ line and carries its fix link.
  */
 export function SendAmountScreen({ s, onEditRecipient }: { s: SendTransfer, onEditRecipient: () => void }) {
@@ -57,6 +55,8 @@ export function SendAmountScreen({ s, onEditRecipient }: { s: SendTransfer, onEd
   const isEmpty = !s.amountText
   const issue = s.amountIssue ? amountIssueMessage(s.amountIssue, t, s.setMax) : undefined
   const danger = issue?.tone === 'danger'
+  // Paint the number red only when the number is the problem (not for a missing TRX fee).
+  const amountWrong = danger && !!issue?.amountAtFault
   const usd = s.usdPrice !== undefined && s.amountUnits > 0
     ? formatUsd((s.amountUnits / 1e6) * s.usdPrice, lng)
     : undefined
@@ -64,25 +64,6 @@ export function SendAmountScreen({ s, onEditRecipient }: { s: SendTransfer, onEd
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <SegmentedControl className="!h-auto !flex-none !bg-ds-fill" role="tablist" aria-label={t('send.token', 'Token')}>
-        {TOKENS.map(tk => (
-          <SegmentedControl.Item
-            key={tk}
-            selected={s.token === tk}
-            aria-selected={s.token === tk}
-            className="!min-h-11"
-            onClick={() => {
-              if (tk === s.token)
-                return
-              hapticSelection()
-              s.setToken(tk)
-            }}
-          >
-            {tk}
-          </SegmentedControl.Item>
-        ))}
-      </SegmentedControl>
-
       <div className="flex min-h-[132px] flex-1 flex-col items-center justify-center">
         <m.div
           key={shake}
@@ -96,7 +77,7 @@ export function SendAmountScreen({ s, onEditRecipient }: { s: SendTransfer, onEd
             className={cn(
               'tabular min-w-0 truncate font-semibold tracking-[-0.02em] transition-colors duration-100',
               heroSize(display.length + s.token.length),
-              isEmpty ? 'text-ds-text-tertiary' : danger ? 'text-ds-danger' : 'text-ds-text',
+              isEmpty ? 'text-ds-text-tertiary' : amountWrong ? 'text-ds-danger' : 'text-ds-text',
             )}
           >
             {display}
@@ -145,27 +126,30 @@ export function SendAmountScreen({ s, onEditRecipient }: { s: SendTransfer, onEd
             <span className="shrink-0 text-subhead text-ds-link-strong">{t('send.change', 'Change')}</span>
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => {
-            hapticSelection()
-            s.setMax()
-          }}
-          className={cn(
-            'tabular inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-subhead outline-none active:opacity-70 focus-visible:ring-2 focus-visible:ring-ds-accent',
-            s.draft.isMax ? 'bg-ds-accent-tint text-ds-link-strong' : 'bg-ds-fill text-ds-text',
-          )}
-          aria-pressed={s.draft.isMax}
-        >
-          <span>
-            <span className={s.draft.isMax ? '' : 'text-ds-text-secondary'}>{t('send.available', 'Available')}</span>
-            {' '}
-            {formatBalance(s.balance, lng)}
-            {' '}
-            {s.token}
-          </span>
-          <span className="font-semibold text-ds-link-strong">{t('send.max', 'Max')}</span>
-        </button>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <TokenPicker s={s} />
+          <button
+            type="button"
+            onClick={() => {
+              hapticSelection()
+              s.setMax()
+            }}
+            className={cn(
+              'tabular inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-subhead outline-none active:opacity-70 focus-visible:ring-2 focus-visible:ring-ds-accent',
+              s.draft.isMax ? 'bg-ds-accent-tint text-ds-link-strong' : 'bg-ds-fill text-ds-text',
+            )}
+            aria-pressed={s.draft.isMax}
+          >
+            <span>
+              <span className={s.draft.isMax ? '' : 'text-ds-text-secondary'}>{t('send.available', 'Available')}</span>
+              {' '}
+              {formatBalance(s.balance, lng)}
+              {' '}
+              {s.token}
+            </span>
+            <span className="font-semibold text-ds-link-strong">{t('send.max', 'Max')}</span>
+          </button>
+        </div>
         <FeeLine fee={s.fee} usdPerTrx={s.usdPerTrx} />
       </div>
 
