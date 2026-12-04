@@ -6,7 +6,7 @@ import { walletKindLabel } from '@/features/wallet-connect/model/wallets'
 import { ROUTES } from '@/shared/constants/routes'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { ModalHeader, SHEET_OVERLAY } from '@/shared/ui/modal-header'
-import { Button, Modal, Spinner, Subheadline } from '@telegram-apps/telegram-ui'
+import { Button, Modal, Spinner, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
@@ -73,6 +73,25 @@ export function SigningSheet({ open, onOpenChange, steps, onSign, signing, error
       sawRequest.current = false
   }, [signing])
 
+  // What the signer actually asked for, by request number: the sending list
+  // shows these (a direct send asks for one signature, not payment + fee).
+  const asked = useRef<SignStep[]>([])
+  if (request)
+    asked.current[request.step - 1] = { purpose: request.purpose, amount: request.amount, token: request.token, to: request.to }
+  // The list the user reviewed stays fixed from the tap on Sign: a refetch of
+  // the fee while the wallet is open must not change what the sheet shows.
+  const frozen = useRef<SignStep[]>()
+  if (signing && !frozen.current)
+    frozen.current = steps
+  useEffect(() => {
+    if (!signing && !error) {
+      frozen.current = undefined
+      asked.current = []
+    }
+  }, [signing, error])
+  const shown = frozen.current ?? steps
+  const signedList = asked.current.filter(Boolean)
+
   const phase: Phase = error
     ? 'error'
     : request
@@ -86,7 +105,9 @@ export function SigningSheet({ open, onOpenChange, steps, onSign, signing, error
     // relay call runs, the sheet stays: the outcome is about to be known.
     if (phase === 'progress')
       cancelSigning()
-    if (phase === 'sending')
+    // Building the transactions (before the first prompt) and sending: the
+    // sheet stays, so nothing goes on without the user seeing it.
+    if (phase === 'sending' || (phase === 'review' && signing))
       return
     if (phase === 'error')
       onDismissError?.()
@@ -101,20 +122,22 @@ export function SigningSheet({ open, onOpenChange, steps, onSign, signing, error
         ? t('ownWallet.sign.sendingTitle', 'Sending')
         : t('ownWallet.sign.signing', 'Signing')
 
+  const locked = phase === 'sending' || (phase === 'review' && signing)
+
   return (
     <Modal
       className="ds-aa !bg-ds-bg"
       overlayComponent={SHEET_OVERLAY}
       open={open}
       onOpenChange={handleOpenChange}
-      dismissible={phase !== 'sending'}
-      header={<ModalHeader titleOnAndroid close={phase !== 'sending'}>{title}</ModalHeader>}
+      dismissible={!locked}
+      header={<ModalHeader titleOnAndroid close={!locked}>{title}</ModalHeader>}
     >
       <div className="flex flex-col gap-4 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2" data-testid="signing-sheet" data-phase={phase}>
         {phase === 'review' && (
           <>
             {summary}
-            <ExternalSignNotice steps={steps} wallet={app} />
+            <ExternalSignNotice steps={shown} wallet={app} from={wallet?.name} />
             {!nativeButton && (
               <Button
                 mode="filled"
@@ -136,25 +159,28 @@ export function SigningSheet({ open, onOpenChange, steps, onSign, signing, error
           </>
         )}
 
-        {phase === 'progress' && <WalletSigningPrompt steps={steps} />}
+        {phase === 'progress' && <WalletSigningPrompt steps={shown} />}
 
         {phase === 'sending' && (
           <>
             <div className="flex flex-col items-center gap-3 pt-4 text-center" aria-live="polite">
               <Spinner size="l" className="!text-ds-link" />
+              <Title level="3" weight="2" Component="p" className="text-ds-text">
+                {t('ownWallet.sign.allSigned', { count: (signedList.length || shown.length), defaultValue_one: 'Signed', defaultValue_other: 'All {{count}} signed' })}
+              </Title>
               <Subheadline level="1" Component="p" className="max-w-80 text-ds-text-secondary">
-                {t('ownWallet.sign.sendingHint', 'Both signed. Gasless is passing them to the network.')}
+                {t('ownWallet.sign.sendingHint', 'Gasless is sending to the network now.')}
               </Subheadline>
             </div>
             {/* Every request ticked: what was signed stays in view while it goes out. */}
-            <SignSteps steps={steps} current={steps.length} />
+            <SignSteps steps={signedList.length ? signedList : shown} current={(signedList.length || shown.length)} />
           </>
         )}
 
         {phase === 'error' && error && (
           <>
             {/* What was not sent, so the error is about something concrete. */}
-            <SignHero steps={steps} muted />
+            <SignHero steps={shown} muted />
             <WalletErrorState error={error} wallet={app} />
             {errorCopy(error.code, app).action === 'reconnect' && isExternalWallet(wallet)
               ? (

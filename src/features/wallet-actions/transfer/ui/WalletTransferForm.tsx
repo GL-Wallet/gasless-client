@@ -623,7 +623,7 @@ export function WalletTransferForm(props: Props) {
                 setSignError(undefined)
             }}
             steps={formValues
-              ? token === AVAILABLE_TOKENS.USDT && transferInfo?.optimization !== false && transferInfo?.fee !== undefined && transferInfo.address
+              ? token === AVAILABLE_TOKENS.USDT && transferInfo?.optimization !== false && !!transferInfo?.fee && transferInfo.address
                 ? [
                     { purpose: 'payment', amount: formValues.amount, token: 'USDT', to: formValues.address },
                     { purpose: 'fee', amount: transferInfo.fee, token: 'TRX', to: transferInfo.address },

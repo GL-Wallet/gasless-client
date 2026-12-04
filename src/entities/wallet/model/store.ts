@@ -286,8 +286,11 @@ async function readStoredWallets(): Promise<LoadedWallets> {
   let activeIndex = active
     ? addresses.findIndex(w => w.address === active.address && w.kind === active.kind)
     : -1
-  if (activeIndex < 0)
-    activeIndex = Math.min(Math.max(legacyBox.activeIndex, 0), Math.max(legacy.wallets.length - 1, 0))
+  if (activeIndex < 0) {
+    // The legacy index points into the mnemonic-only list, not the sorted one.
+    const legacyActive = legacy.wallets[Math.min(Math.max(legacyBox.activeIndex, 0), Math.max(legacy.wallets.length - 1, 0))]
+    activeIndex = Math.max(legacyActive ? addresses.indexOf(legacyActive) : 0, 0)
+  }
   return { addresses, activeIndex, keptLegacy: legacy.kept, keptConnected: connected.kept }
 }
 

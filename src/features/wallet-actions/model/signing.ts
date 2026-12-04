@@ -36,7 +36,9 @@ export async function signStep(
     return signer.signTransaction(tx)
   useSigningProgress.setState({ request, kind: signer.kind, controller })
   try {
-    return await signer.signTransaction(tx, { request, signal: controller.signal })
+    const signed = await signer.signTransaction(tx, { request, signal: controller.signal })
+    assertNotCancelled(controller)
+    return signed
   }
   finally {
     useSigningProgress.setState({ request: undefined, controller: undefined })
@@ -64,8 +66,18 @@ export async function signBatch(
         : { request: undefined, controller: undefined },
     ),
   })
+  assertNotCancelled(controller)
   assertStillValid(signer, signed)
   return signed
+}
+
+/**
+ * Cancel can race the wallet's answer: a signature that arrives after the
+ * user pressed Cancel (or closed the sheet) is dropped, so nothing is sent.
+ */
+function assertNotCancelled(controller: AbortController) {
+  if (controller.signal.aborted)
+    throw new SignerError('WALLET_CANCELLED', 'Cancelled after the wallet answered; nothing sent')
 }
 
 /**

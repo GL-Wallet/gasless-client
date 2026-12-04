@@ -12,7 +12,7 @@ export { useSignPurposeText } from './SignSteps'
  * then "to TRc1…z2Ab · + 4.2 TRX fee". Also on the error screen, so it is
  * clear what was not sent.
  */
-export function SignHero({ steps, className, muted }: { steps: SignStep[], className?: string, muted?: boolean }) {
+export function SignHero({ steps, className, muted, from }: { steps: SignStep[], className?: string, muted?: boolean, from?: string }) {
   const { t, i18n } = useTranslation()
   const main = steps.find(step => step.purpose !== 'fee')
   const fees = steps.filter(step => step.purpose === 'fee')
@@ -21,6 +21,11 @@ export function SignHero({ steps, className, muted }: { steps: SignStep[], class
     return null
   return (
     <div className={cn('flex flex-col items-center gap-1 pb-1 pt-2 text-center', className)} data-testid="sign-hero">
+      {from && (
+        <Subheadline level="2" Component="p" className="text-ds-text-secondary" data-testid="sign-from">
+          {t('ownWallet.sign.from', { name: from, defaultValue: 'From {{name}}' })}
+        </Subheadline>
+      )}
       {/* Muted and struck through on the error screen: this amount was not sent. */}
       <LargeTitle weight="1" Component="p" className={cn('tabular', muted ? 'text-ds-text-secondary line-through decoration-2' : 'text-ds-text')}>
         {amount(main.amount)}
@@ -44,14 +49,14 @@ export function SignHero({ steps, className, muted }: { steps: SignStep[], class
  * Before a connected wallet is asked to sign (spec 015): how many requests
  * will come, what each one is, and what Gasless never asks for.
  */
-export function ExternalSignNotice({ steps, wallet, className }: { steps: SignStep[], wallet?: string, className?: string }) {
+export function ExternalSignNotice({ steps, wallet, from, className }: { steps: SignStep[], wallet?: string, from?: string, className?: string }) {
   const { t } = useTranslation()
   const count = steps.length
   const app = wallet ?? t('ownWallet.prompt.yourWallet', 'your wallet')
   const appCap = app.charAt(0).toUpperCase() + app.slice(1)
   return (
     <div className={cn('flex flex-col gap-3', className)} data-testid="external-sign-notice">
-      <SignHero steps={steps} />
+      <SignHero steps={steps} from={from} />
       {/* A caption for the list, not a second title under the hero. */}
       <div className="px-4">
         <Subheadline level="2" weight="2" Component="h2" className="text-ds-text">

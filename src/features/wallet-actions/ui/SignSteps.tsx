@@ -77,7 +77,7 @@ export function SignSteps({ steps, current, className }: { steps: SignStep[], cu
                 </span>
               )}
               {state === 'current' && (
-                <span className="mt-0.5 block font-medium text-ds-link">
+                <span className="mt-0.5 block font-medium text-ds-text">
                   {t('ownWallet.sign.waiting', 'Waiting for your approval…')}
                 </span>
               )}
