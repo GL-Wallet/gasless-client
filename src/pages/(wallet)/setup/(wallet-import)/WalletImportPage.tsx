@@ -12,8 +12,11 @@ export function WalletImportPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
+      {/* Same system as the other steps: a 72 pt sticker and the 28 pt title (the
+          art drops out on short viewports, e.g. with the keyboard up). */}
       <StepHero
-        compact
+        art="import"
+        artSize={72}
         className="!pt-4"
         title={t('wallet.setup.import.heading')}
         lead={t('onboarding.import.lead', 'Your 12-word recovery phrase brings the same address and funds here.')}
