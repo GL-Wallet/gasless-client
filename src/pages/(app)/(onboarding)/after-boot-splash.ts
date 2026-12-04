@@ -1,18 +1,3 @@
-/** Welcome variants the owner is trying (`?welcome=1|2|3`, default 1; remembered for the session). */
-export type WelcomeVariant = 1 | 2 | 3
-
-export function welcomeVariant(): WelcomeVariant {
-  if (typeof window === 'undefined')
-    return 1
-  const fromUrl = new URLSearchParams(window.location.search).get('welcome')
-  if (fromUrl === '1' || fromUrl === '2' || fromUrl === '3') {
-    sessionStorage.setItem('gl.welcome', fromUrl)
-    return Number(fromUrl) as WelcomeVariant
-  }
-  const kept = sessionStorage.getItem('gl.welcome')
-  return kept === '2' || kept === '3' ? Number(kept) as WelcomeVariant : 1
-}
-
 /**
  * Calls `go` once the pre-JS boot splash (#gl-boot, index.html) starts its
  * exit, or at once when it is already gone: the welcome's entrance plays as

@@ -1157,16 +1157,9 @@
       "title3": "Send USDT for about $1",
       "subtitle": "Several times cheaper than a regular TRON transfer. Right in Telegram. Your keys, your money.",
       "preview": {
-        "sent": "Sent 250 USDT · fee ≈ $1",
-        "received": "+500 USDT received",
-        "saved": "Saved $2.70 on fees"
-      },
-      "fees": {
-        "about": "about",
-        "regular": "Regular TRON transfer",
-        "gasless": "Gasless",
-        "live": "Live network prices, per transfer",
-        "typical": "Typical prices, per transfer"
+        "send": "Send 250 USDT · <k>fee ≈ $1</k>",
+        "received": "<k>+500 USDT</k> received",
+        "half": "About <k>half</k> the usual fee"
       }
     },
     "choose": {

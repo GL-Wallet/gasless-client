@@ -10,29 +10,26 @@ import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
 import { StepActions } from '@/shared/ui/step-actions'
 import { Caption, Text, Title } from '@telegram-apps/telegram-ui'
 import { m } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
-import { welcomeVariant } from './welcome-variant'
-import { WelcomeFeesHero, WelcomeSplashHero, WelcomeStickerHero } from './WelcomeHeroes'
+import { WelcomeHero } from './WelcomeHero'
 
 const TERMS_URL = import.meta.env.VITE_TERMS_URL as string | undefined
 const PRIVACY_URL = import.meta.env.VITE_PRIVACY_URL as string | undefined
 
 /**
  * Welcome. Job: "what is this, and is it for me?" On the page colour, in the
- * app's own language (glass, pills, Telegram stickers, the splash's gold
- * stars). The owner is trying three heroes (`?welcome=1|2|3`, default 1):
- * 1 the splash logo gliding up over a stack of product-preview cards,
- * 2 one big flying-money sticker on an accent glow, 3 a live fee comparison.
- * The copy and the actions are the same in all three. The create/import
+ * app's own language: the splash's logo and gold stars glide up from the
+ * splash (WelcomeHero) over three glass preview cards, then the title and
+ * subtitle, centred between the cards and the actions.
+ * The create/import
  * choice lives here (no separate chooser screen): "Create new wallet" goes
  * straight to the passcode, "I already have a wallet" to the import.
  */
 export function OnboardingPage() {
   const { t } = useTranslation()
   const wallet = useWallet()
-  const [variant] = useState(welcomeVariant)
   const updateAppSettings = useAppSettingsStore(store => store.updateSettings)
   const { isBusy, handleCreate, handleImport } = useWalletSetupActions()
   // Outside Telegram only connected wallets exist (spec 007): connect is the way in.
@@ -60,24 +57,26 @@ export function OnboardingPage() {
     : <Caption level="1" weight="2" Component="span" />
 
   return (
-    <div className="flex flex-1 flex-col" data-welcome={variant}>
-      <div className="flex min-h-0 flex-[1.2] flex-col items-center justify-center pt-4">
-        {variant === 1 ? <WelcomeSplashHero /> : variant === 2 ? <WelcomeStickerHero /> : <WelcomeFeesHero />}
+    <div className="flex flex-1 flex-col">
+      <div className="flex flex-none flex-col items-center pt-6">
+        <WelcomeHero />
       </div>
+      {/* Equal spacers: the copy sits optically centred between the cards and the actions. */}
+      <div className="min-h-6 flex-1" />
       <m.div
-        className="flex flex-none flex-col items-center gap-3 pt-7 text-center"
+        className="flex flex-none flex-col items-center gap-2 text-center"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: EASE_IOS, delay: variant === 1 ? 0.9 : 0.25 }}
+        transition={{ duration: 0.4, ease: EASE_IOS, delay: 0.9 }}
       >
-        <Title level="1" weight="2" Component="h1" className="gl-welcome-title text-balance">
+        <Title level="1" weight="1" Component="h1" className="gl-welcome-title">
           {t('onboarding.welcome.title3', 'Send USDT for about $1')}
         </Title>
-        <Text Component="p" className="gl-welcome-sub max-w-[32ch] text-balance">
+        <Text Component="p" className="gl-welcome-sub">
           {t('onboarding.welcome.subtitle', 'Several times cheaper than a regular TRON transfer. Right in Telegram. Your keys, your money.')}
         </Text>
       </m.div>
-      <div className="min-h-4 flex-[0.4]" />
+      <div className="min-h-6 flex-1" />
 
       {wallet
         ? (
