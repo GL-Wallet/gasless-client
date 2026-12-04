@@ -29,3 +29,7 @@ TODO.md
 .env.sentry-build-plugin
 # mkcert certificates for npm run dev:tg:local
 .dev-certs/
+
+# Playwright (npm run test:e2e, npm run ui:score)
+test-results/
+playwright-report/

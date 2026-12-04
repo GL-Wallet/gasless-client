@@ -29,9 +29,91 @@ declare global {
   }
 }
 
-const STORAGE_PREFIX = 'tma-mock-cloud:'
 const MOCK_MARKER = 'gasless-tma-mocked'
 const MOCK_VERSION = '9.1'
+
+// --- Dev preview options (spec 017) ------------------------------------------
+// Read from the URL (?scenario=funded&theme=dark&platform=ios&lang=ru&vp=390x844&panel=0)
+// and kept in sessionStorage, because in-app navigation drops the query string.
+
+export type DevTheme = 'light' | 'dark'
+export type DevPlatform = 'ios' | 'android' | 'tdesktop'
+export interface DevOptions {
+  /** Mock-API scenario (mock mode only). */
+  scenario: string
+  theme?: DevTheme
+  platform?: DevPlatform
+  lang?: 'en' | 'ru' | 'uk'
+  /** `WIDTHxHEIGHT` phone frame, or undefined for the full window. */
+  viewport?: string
+  /** False hides the dev panel (screenshots). */
+  panel: boolean
+  /** `fixed`: constant mock latency (stable screenshots and CLS). */
+  latency?: 'fixed'
+}
+
+type OptionKey = 'scenario' | 'theme' | 'platform' | 'lang' | 'vp' | 'panel' | 'latency'
+const OPTION_PREFIX = 'gasless-dev:'
+export const DEFAULT_SCENARIO = 'funded'
+/** Must match SCENARIOS in src/dev/mock/scenarios.ts (a typo must not get its own storage). */
+const SCENARIO_IDS = ['new-user', 'funded', 'empty', 'errors-network', 'outcome-unknown', 'low-trx'] as const
+
+function option(key: OptionKey, allowed?: readonly string[]): string | undefined {
+  const fromUrl = new URLSearchParams(window.location.search).get(key)
+  if (fromUrl !== null) {
+    // `?theme=` (empty) clears a saved value.
+    if (fromUrl === '')
+      sessionStorage.removeItem(OPTION_PREFIX + key)
+    else
+      sessionStorage.setItem(OPTION_PREFIX + key, fromUrl)
+  }
+  const value = sessionStorage.getItem(OPTION_PREFIX + key) ?? undefined
+  return value && (!allowed || allowed.includes(value)) ? value : undefined
+}
+
+export function readDevOptions(): DevOptions {
+  const vp = option('vp')
+  const asked = new URLSearchParams(window.location.search).get('scenario')
+  if (asked && !(SCENARIO_IDS as readonly string[]).includes(asked))
+    console.warn(`[mock] Unknown scenario "${asked}", using "${DEFAULT_SCENARIO}". Known: ${SCENARIO_IDS.join(', ')}`)
+  return {
+    scenario: option('scenario', SCENARIO_IDS) ?? DEFAULT_SCENARIO,
+    theme: option('theme', ['light', 'dark']) as DevTheme | undefined,
+    platform: option('platform', ['ios', 'android', 'tdesktop']) as DevPlatform | undefined,
+    lang: option('lang', ['en', 'ru', 'uk']) as DevOptions['lang'],
+    viewport: vp && /^\d{3,4}x\d{3,4}$/.test(vp) ? vp : undefined,
+    panel: option('panel') !== '0',
+    latency: option('latency', ['fixed']) as 'fixed' | undefined,
+  }
+}
+
+const devOptions: DevOptions = import.meta.env.DEV
+  ? readDevOptions()
+  : { scenario: DEFAULT_SCENARIO, panel: false }
+
+/**
+ * CloudStorage lives in localStorage under this prefix. Mock mode keeps one store
+ * per scenario, so scenarios never overwrite each other or the browser-mode wallet.
+ */
+export const STORAGE_PREFIX = import.meta.env.MODE === 'mock'
+  ? `tma-mock-cloud:mock:${devOptions.scenario}:`
+  : 'tma-mock-cloud:'
+
+/** Phone-sized frame: a transformed <body> becomes the containing block of fixed elements. */
+function applyViewportFrame(viewport: string | undefined) {
+  if (!viewport)
+    return
+  const [width, height] = viewport.split('x').map(Number)
+  const style = document.createElement('style')
+  style.id = 'gasless-dev-viewport'
+  style.textContent = `html{background:#7a7a80;height:100%}body{width:${width}px!important;height:${height}px!important;min-height:0!important;margin:16px auto!important;position:relative;transform:translateZ(0);overflow:auto;box-shadow:0 0 0 1px #0006,0 12px 40px #0008;border-radius:12px}`
+  document.head.appendChild(style)
+}
+
+function frameSize(): { width: number, height: number } {
+  const [width, height] = devOptions.viewport?.split('x').map(Number) ?? [window.innerWidth, window.innerHeight]
+  return { width, height }
+}
 
 /**
  * Real Telegram clients either inject TelegramWebviewProxy (mobile, desktop),
@@ -53,6 +135,8 @@ function isInsideTelegram(): boolean {
 }
 
 function mockPlatform(): 'ios' | 'android' | 'tdesktop' {
+  if (devOptions.platform)
+    return devOptions.platform
   const ua = navigator.userAgent
   if (/android/i.test(ua))
     return 'android'
@@ -147,6 +231,9 @@ function renderBottomBar() {
     button.type = 'button'
     button.textContent = state.is_progress_visible ? '…' : (state.text ?? '')
     button.setAttribute('data-tma-mock-button', event === 'main_button_pressed' ? 'main' : 'secondary')
+    // Tests and screen readers can tell an inactive native button from an active one.
+    button.setAttribute('data-active', String(state.is_active !== false && !state.is_progress_visible))
+    button.setAttribute('aria-disabled', String(state.is_active === false))
     Object.assign(button.style, {
       flex: '1',
       border: '0',
@@ -182,8 +269,8 @@ function renderBottomBar() {
 
 function viewportPayload() {
   return {
-    height: window.innerHeight - (bar.main.is_visible || bar.secondary.is_visible ? BAR_HEIGHT : 0),
-    width: window.innerWidth,
+    height: frameSize().height - (bar.main.is_visible || bar.secondary.is_visible ? BAR_HEIGHT : 0),
+    width: frameSize().width,
     is_expanded: true,
     is_state_stable: true,
   }
@@ -270,7 +357,7 @@ function handleMethod(name: string, params: any, themeParams: Record<string, str
 }
 
 function unsignedInitData(): string {
-  const user = { id: 99999999, first_name: 'Dev', username: 'gasless_dev', language_code: 'en' }
+  const user = { id: 99999999, first_name: 'Dev', username: 'gasless_dev', language_code: devOptions.lang ?? 'en' }
   return new URLSearchParams({
     user: JSON.stringify(user),
     auth_date: String(Math.floor(Date.now() / 1000)),
@@ -296,14 +383,18 @@ if (import.meta.env.DEV && !isInsideTelegram() && inIframe()) {
 }
 else if (import.meta.env.DEV && !isInsideTelegram()) {
   const signed = window.__GASLESS_DEV_INIT_DATA__
-  if (!signed) {
+  // Mock mode needs no signature: the mock API accepts any initData.
+  if (!signed && import.meta.env.MODE !== 'mock') {
     console.warn('[tma-mock] DEV_BOT_TOKEN is not set for the Vite dev server: initData is unsigned and the backend will answer 403. See docs/dev-setup.md.')
   }
 
   window.__GASLESS_TMA_MOCKED__ = true
   sessionStorage.setItem(MOCK_MARKER, '1')
 
-  const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches
+  const dark = devOptions.theme
+    ? devOptions.theme === 'dark'
+    : window.matchMedia?.('(prefers-color-scheme: dark)').matches
+  applyViewportFrame(devOptions.viewport)
   const themeParams: Record<string, string> = dark
     ? { bg_color: '#000000', text_color: '#ffffff', hint_color: '#8e8e93', button_color: '#2ea6ff', button_text_color: '#ffffff', secondary_bg_color: '#1c1c1e', link_color: '#2ea6ff', header_bg_color: '#000000', bottom_bar_bg_color: '#000000' }
     : { bg_color: '#ffffff', text_color: '#000000', hint_color: '#8e8e93', button_color: '#2ea6ff', button_text_color: '#ffffff', secondary_bg_color: '#f2f2f7', link_color: '#2ea6ff', header_bg_color: '#ffffff', bottom_bar_bg_color: '#ffffff' }

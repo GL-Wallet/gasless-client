@@ -5,17 +5,22 @@
   "private": true,
   "scripts": {
     "dev": "vite",
+    "dev:mock": "vite --mode mock",
     "dev:browser": "vite --mode browser",
     "dev:tunnel": "DEV_TUNNEL=1 vite --mode browser",
     "tunnel": "cloudflared tunnel --url https://localhost:5173 --no-tls-verify",
     "dev:tg": "node scripts/dev-tg.mjs",
     "dev:tg:local": "node scripts/dev-tg.mjs --local",
+    "preview:branches": "node scripts/preview-branches.mjs",
+    "doctor": "node scripts/doctor.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint --fix",
     "lint:types": "tsc --noEmit",
     "format": "prettier --write . --ignore-path .gitignore",
     "find-deadcode": "ts-prune",
-    "preview": "vite preview --port 5173"
+    "preview": "vite preview --port 5173",
+    "test:e2e": "playwright test",
+    "ui:score": "node scripts/ui-score.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
@@ -72,8 +77,11 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "^4.12.0",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint-react/eslint-plugin": "^1.43.0",
+    "@mswjs/interceptors": "^0.41.9",
     "@piplup/vite-plugin-cache-buster": "^1.2.0",
+    "@playwright/test": "^1.65.2",
     "@sentry/vite-plugin": "^3.5.0",
     "@types/canvas-confetti": "^1.9.0",
     "@types/crypto-js": "^4.2.2",
@@ -91,6 +99,7 @@
     "eslint": "^9.25.1",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
+    "msw": "^2.15.0",
     "postcss": "^8.4.40",
     "prettier": "^3.3.3",
     "rollup-obfuscator": "^4.1.1",
