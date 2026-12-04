@@ -128,3 +128,18 @@ For full devtools:
 - `vite/dev-init-data.ts`: dev-server plugin that signs initData
 - `scripts/dev-tg.mjs`: `npm run dev:tg`
 - `.env.browser.example`: template for `.env.browser.local`
+
+## Real Telegram on this computer, no tunnel (`npm run dev:tg:local`)
+
+Telegram Desktop, Telegram for macOS and Telegram Web on the same computer can open a Mini App
+served from `https://127.0.0.1`. Telegram refuses `localhost` as a menu-button URL, but accepts
+`127.0.0.1`. The certificate must be trusted by the computer, so this mode uses mkcert:
+
+```bash
+brew install mkcert
+mkcert -install          # once: adds a local CA to the system keychain (asks for your password)
+npm run dev:tg:local     # creates .dev-certs/, starts Vite on https://127.0.0.1:5173, sets the dev bot's menu button
+```
+
+Open the dev bot in Telegram Desktop or macOS and tap "Open dev". Hot reload works. Phones cannot
+reach `127.0.0.1` on your computer: use `npm run dev:tg` (tunnel) for iOS and Android.

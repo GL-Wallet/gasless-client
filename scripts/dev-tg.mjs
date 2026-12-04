@@ -9,11 +9,15 @@
  * 4. Points the dev bot's menu button at the tunnel (setChatMenuButton) and prints the t.me link.
  * 5. On Ctrl+C resets that menu button to the default and stops everything.
  *
+ * `--local` (npm run dev:tg:local): no tunnel. Serves https://127.0.0.1:<port> with an mkcert
+ * certificate trusted by this computer, so Telegram Desktop / macOS / Web on THIS computer can open
+ * it. Phones can't reach 127.0.0.1: use the tunnel mode for them.
+ *
  * Only the DEV bot is ever touched. The token is read from .env.browser.local, never printed.
  * See docs/specs/006-real-telegram-dev.md.
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import process from 'node:process'
@@ -58,6 +62,10 @@ if (menuChatId && !/^-?\d+$/.test(menuChatId))
   fail('DEV_TG_MENU_CHAT_ID must be a numeric Telegram user id (or empty).')
 const menuScope = menuChatId ? { chat_id: Number(menuChatId) } : {}
 const port = Number(env.DEV_PORT) || 5173
+const local = process.argv.includes('--local')
+const certDir = resolve(root, '.dev-certs')
+const certFile = resolve(certDir, 'cert.pem')
+const keyFile = resolve(certDir, 'key.pem')
 
 async function botApi(method, body) {
   // The URL contains the token: never log it, and never surface fetch's own error text (it can quote the URL).
@@ -127,11 +135,25 @@ log(`dev bot: @${me.username}${testEnv ? ' (Telegram test server)' : ''}`)
 if (!env.DEV_API_PROXY_TARGET)
   log('DEV_API_PROXY_TARGET is empty: /api will answer 502 (UI only). Start the backend with `npm run dev:safe`.')
 
+// --- 1b. Local certificate (--local) ---------------------------------------------------------
+if (local && !(existsSync(certFile) && existsSync(keyFile))) {
+  if (spawnSync('mkcert', ['-help'], { stdio: 'ignore' }).status !== 0)
+    fail('mkcert not found. Run once: brew install mkcert && mkcert -install')
+  mkdirSync(certDir, { recursive: true })
+  const made = spawnSync('mkcert', ['-cert-file', certFile, '-key-file', keyFile, '127.0.0.1', 'localhost', '::1'], { stdio: 'inherit' })
+  if (made.status !== 0)
+    fail('mkcert could not create the certificate. Did you run `mkcert -install` once?')
+}
+
 // --- 2. Vite --------------------------------------------------------------------------------
 const vite = spawn(resolve(root, 'node_modules/.bin/vite'), ['--mode', 'browser'], {
   cwd: root,
   // node_modules/.bin on PATH as under `npm run` (the cache-buster plugin spawns its own bin).
-  env: { ...process.env, DEV_TUNNEL: '1', PATH: `${resolve(root, 'node_modules/.bin')}:${process.env.PATH}` },
+  env: {
+    ...process.env,
+    ...(local ? { DEV_LOCAL_TG: '1', DEV_TLS_CERT: certFile, DEV_TLS_KEY: keyFile } : { DEV_TUNNEL: '1' }),
+    PATH: `${resolve(root, 'node_modules/.bin')}:${process.env.PATH}`,
+  },
   stdio: 'inherit',
 })
 children.push(vite)
@@ -192,12 +214,12 @@ async function waitReachable(url) {
 
 let url
 try {
-  url = await startTunnel()
+  url = local ? `https://127.0.0.1:${port}` : await startTunnel()
 }
 catch (error) {
   fail(`tunnel failed: ${error.message}`)
 }
-log(`tunnel: ${url}`)
+log(local ? `local: ${url} (Telegram Desktop / macOS / Web on this computer only)` : `tunnel: ${url}`)
 if (!await waitReachable(url))
   log('tunnel not reachable yet (DNS can lag). Setting the menu button anyway.')
 
