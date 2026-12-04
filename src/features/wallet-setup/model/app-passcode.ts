@@ -14,8 +14,10 @@ type Authenticate = (params?: AuthParams) => Promise<string>
  * - A passcode exists, locked: the unlock screen (never setup).
  * - No passcode yet: setup (first wallet).
  * `redirectTo` is where the flow continues once the passcode is known.
+ * Back on the passcode screen rejects with AuthCancelledError after `onCancel`
+ * ran; nothing is stored.
  */
-export async function obtainAppPasscode(authenticate: Authenticate, redirectTo?: string): Promise<string> {
+export async function obtainAppPasscode(authenticate: Authenticate, redirectTo?: string, onCancel?: () => void): Promise<string> {
   const { passcodeRead } = useAuthStore.getState()
   const session = getPasscode()
   if (passcodeRead === 'found' && session) {
@@ -24,7 +26,7 @@ export async function obtainAppPasscode(authenticate: Authenticate, redirectTo?:
     return session
   }
   // The kernel turns "setup" into "enter your passcode" whenever one exists.
-  return authenticate({ actionType: 'setup', redirectTo })
+  return authenticate({ actionType: 'setup', redirectTo, onCancel })
 }
 
 /**

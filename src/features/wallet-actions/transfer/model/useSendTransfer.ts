@@ -7,6 +7,7 @@ import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { useAddressBookStore } from '@/features/social/model/address-book'
 import { rememberSentTransfer } from '@/features/social/model/sent-transfers'
 import { api } from '@/kernel/api'
+import { isAuthCancelled } from '@/kernel/auth'
 import { isSignerError } from '@/kernel/signer'
 import { isAccountActivated } from '@/kernel/tron'
 import { FLAGS, isFlagOn } from '@/shared/config/flags'
@@ -565,6 +566,9 @@ export function useSendTransfer() {
         signer = await obtainSigner().finally(() => setPasscodeReason(undefined))
       }
       catch (error) {
+        // Back on the passcode screen: the form is back as it was, nothing was sent.
+        if (isAuthCancelled(error))
+          return
         if (isSignerError(error) && error.code === 'WALLET_NOT_CONNECTED' && isExternalWallet(wallet)) {
           toast.error(t('ownWallet.error.reconnect', { defaultValue: 'Reconnect your wallet to continue.' }))
           navigate(`${ROUTES.CONNECT_WALLET}?reconnect=${wallet.kind}&address=${wallet.address}`)

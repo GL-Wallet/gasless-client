@@ -32,6 +32,12 @@ export const DIRECT_FEE_LIMIT_SUN = 150_000_000
  * (TRON allows 24 h); the relay only needs enough time left.
  */
 export const EXTERNAL_EXPIRATION_MS = 15 * 60 * 1000
+/**
+ * In-app wallet txs the backend relays (USDT transfer, its fee tx, the exchange
+ * deposit). The backend refuses anything under 2 min left (TX_EXPIRES_SOON), and
+ * TronWeb's 60 s default never passed it (owner on staging, 2026-12-04).
+ */
+export const RELAY_EXPIRATION_MS = 10 * 60 * 1000
 
 export function createReadOnlyTronWeb(address?: string): TronWeb {
   const tronWeb = new TronWeb({

@@ -109,9 +109,7 @@ test('a wallet not backed up: "Back up first"; "Sign out anyway" needs the check
   expect(await storageKeys(page)).toContain('wallet-storage')
 })
 
-// Where Back lands (More) is the passcode screen's own Back handling (AuthProvider);
-// here: Back leaves the passcode page and signs nothing out.
-test('Back on the sign-out passcode page: nothing changed', async ({ page }) => {
+test('Back on the sign-out passcode page: back to More, nothing changed', async ({ page }) => {
   await openScenario(page, 'funded', 'dark')
   await enterPin(page)
   await go(page, '/app-settings')
@@ -128,7 +126,7 @@ test('Back on the sign-out passcode page: nothing changed', async ({ page }) => 
   await expect(page).toHaveURL(/passcode-request/)
   await tgBack(page)
   await expect(page).not.toHaveURL(/passcode-/)
-  await page.waitForTimeout(500)
+  await expect(page.getByTestId('more-sign-out')).toBeVisible()
   expect(await vault()).toEqual(before)
   await expect(page.getByRole('button', { name: 'Create new wallet' })).toHaveCount(0)
   // Reaching the passcode page again some other way and entering the passcode

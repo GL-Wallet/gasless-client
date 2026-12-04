@@ -5,7 +5,8 @@ import { changePasscode } from '@/features/wallet-setup/model/changePasscode'
 import { PasscodeUpdate, useAuth } from '@/kernel/auth'
 import { useBiometry } from '@/shared/hooks/useBiometry'
 import { navigateBack } from '@/shared/lib/motion'
-import { useRef } from 'react'
+import { holdBackWhile } from '@/shared/lib/nav-stack'
+import { useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 
@@ -24,15 +25,20 @@ export function PasscodeUpdatePage() {
   }))
   // Once: the setup view may report the same passcode again on a re-render.
   const started = useRef(false)
+  // Re-encrypting every wallet: Back waits until it ends (then the page leaves itself).
+  const changing = useRef(false)
+  useEffect(() => holdBackWhile(() => changing.current), [])
 
   const onChanged = async (next: string | null, current: string) => {
     if (!next || started.current)
       return
     started.current = true
+    changing.current = true
     try {
       await changePasscode(current, next)
     }
     catch (error) {
+      changing.current = false
       // Wrong current passcode: nothing written. Anything else: every wallet
       // still opens with one of the two passcodes (see changePasscode).
       if (error instanceof VaultError)
@@ -50,6 +56,7 @@ export function PasscodeUpdatePage() {
         void biometry.updateToken(null)
       }
     }
+    changing.current = false
     _onPasscodeSuccess(next)
   }
 

@@ -2,9 +2,12 @@ import { axiosInstance } from '@/shared/lib/axios'
 
 export interface PaymentRequest {
   id: string
-  amount: number
-  address: string
+  /** null: an open request, the payer chooses the amount. */
+  amount: number | null
+  /** null once the request expired (the server hides who asked and where to pay). */
+  address: string | null
   note: string | null
+  /** An @username, or null (never a first name). */
   requesterName: string | null
   expired: boolean
   createdAt: string
@@ -14,7 +17,8 @@ export interface PaymentRequest {
 
 export interface CreatedPaymentRequest {
   id: string
-  amount: number
+  /** null: an open request, the payer chooses the amount. */
+  amount: number | null
   address: string
   note: string | null
   link: string | null
@@ -42,11 +46,23 @@ export interface IncomingInvite {
   createdAt: string
 }
 
+/** A Telegram @username (5 to 32 characters): the only requester name the payer sees. */
+const USERNAME = /^@\w{5,32}$/
+
+/**
+ * Defence in depth against a spoofed requester: the server sends an @username
+ * or null; anything else (a first name, an old server) shows as no name.
+ */
+export function normaliseRequest(request: PaymentRequest): PaymentRequest {
+  const name = typeof request.requesterName === 'string' ? request.requesterName.trim() : null
+  return { ...request, requesterName: name && USERNAME.test(name) ? name : null }
+}
+
 export const socialApi = {
-  createRequest: async (data: { amount: number, address: string, note?: string }) =>
+  createRequest: async (data: { amount?: number, address: string, note?: string }) =>
     (await axiosInstance.post('/social/requests', data)).data as CreatedPaymentRequest,
   getRequest: async (id: string) =>
-    (await axiosInstance.get(`/social/requests/${id}`)).data as PaymentRequest,
+    normaliseRequest((await axiosInstance.get(`/social/requests/${encodeURIComponent(id)}`)).data as PaymentRequest),
 
   createReceipt: async (txid: string) =>
     (await axiosInstance.post('/social/receipts', { txid })).data as Receipt,

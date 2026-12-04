@@ -4,21 +4,12 @@ import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { walletKindLabel } from '@/features/wallet-connect/model/wallets'
 import { useWalletSetupEntry } from '@/features/wallet-setup/model/setupStatus'
 import { ROUTES } from '@/shared/constants/routes'
-import { navigateForward, SPRING } from '@/shared/lib/motion'
+import { navigateForward } from '@/shared/lib/motion'
 import { getTelegramUser, hapticSelection } from '@/shared/lib/telegram'
 import { Subheadline, Tappable, Text, Title } from '@telegram-apps/telegram-ui'
 import { CircleAlert, CircleCheck, Link2, Lock } from 'lucide-react'
-import { m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-
-function rise(delay: number) {
-  return {
-    initial: { opacity: 0, y: 8 },
-    animate: { opacity: 1, y: 0 },
-    transition: { ...SPRING.layout, delay },
-  }
-}
 
 interface Chip { tone: 'success' | 'warning' | 'neutral', icon: ReactNode, label: string, go?: string, testId: string }
 
@@ -72,13 +63,14 @@ export function ProfileHeader() {
 
   return (
     <header className="ml-profile" data-testid="more-profile">
-      <m.div className="flex flex-col items-center" {...rise(0.04)}>
+      {/* Static (owner: "the content jumps when I open a page"): the tab crossfades already. */}
+      <div className="flex flex-col items-center">
         <Title level="2" weight="1" Component="h1" className="text-ds-text">{name}</Title>
         {user?.username && <Text className="text-ds-text-secondary">{`@${user.username}`}</Text>}
-      </m.div>
-      <m.div className="ml-chips" {...rise(0.12)}>
+      </div>
+      <div className="ml-chips">
         {chips.map(c => <StatusChip key={c.testId} chip={c} />)}
-      </m.div>
+      </div>
     </header>
   )
 }

@@ -2,6 +2,7 @@ import { useAppSettingsStore } from '@/entities/app-settings'
 import { PinPad, useAuth } from '@/kernel/auth'
 import { PASSCODE_LENGTH } from '@/kernel/auth/constants'
 import { useBiometry } from '@/shared/hooks/useBiometry'
+import { holdBackWhile } from '@/shared/lib/nav-stack'
 import { hapticImpact, hapticNotify, useMainButton } from '@/shared/lib/telegram'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { FaceIdGlyph, StepHero } from '@/shared/ui/illustration'
@@ -65,6 +66,9 @@ export function PasscodeSetupPage() {
   const overflow = useRef('')
   // Set once the second entry matched: the keypad is done, whatever comes next.
   const confirming = useRef(false)
+  // Confirmed and saving (a biometry token, then the hash): Back waits. On
+  // the biometry step itself Back still cancels, except while Telegram asks.
+  useEffect(() => holdBackWhile(() => confirming.current && (step !== 'biometry' || bioBusy)), [step, bioBusy])
   // Matched before useBiometry finished mounting: decide once it knows.
   const [bioPending, setBioPending] = useState(false)
 
