@@ -2,6 +2,7 @@ import { useAppSettingsStore } from '@/entities/app-settings'
 import { useUserStore } from '@/entities/user'
 import { archiveAllWalletBlobs, isExternalWallet, useWalletStore } from '@/entities/wallet'
 import { WALLET_ARCHIVE_PREFIX } from '@/entities/wallet/constants'
+import { useAuthStore } from '@/kernel/auth'
 import { cloudStorageService } from '@/kernel/cloud-storage'
 import { disconnectWallet, isExternalKind } from '@/kernel/signer'
 import { clearWebSession } from '@/kernel/web-auth'
@@ -33,6 +34,9 @@ export function useSignOut() {
     // them would make unclaimed checks impossible to reclaim. Keep them.
     // Wallet archives (encrypted phrases) are kept for the same reason.
     await cloudStorageService.reset(key => !key.startsWith('chk_') && !key.startsWith(WALLET_ARCHIVE_PREFIX))
+    // The passcode hash is gone: forget the session passcode too, or a wallet
+    // created next would be encrypted with it while no hash is stored.
+    useAuthStore.getState().set({ passcode: null, hashedPasscode: null, isAuthenticated: false, passcodeRead: 'none', requiresSetup: true })
   }
 
   return {

@@ -437,6 +437,15 @@ export function walletArchiveKey(address: string) {
 
 const ARCHIVE_MAX_CHARS = 4000
 
+/**
+ * Addresses with an archive key (strict: throws when storage can't be listed).
+ * After a sign-out these are the wallets "Restore a previous wallet" offers.
+ */
+export async function listArchivedAddresses(): Promise<string[]> {
+  const keys = await cloudStorageService.backend.getKeys()
+  return keys.filter(k => k.startsWith(WALLET_ARCHIVE_PREFIX)).map(k => k.slice(WALLET_ARCHIVE_PREFIX.length))
+}
+
 /** Blobs archived for `address`, oldest first. Throws when storage can't be read. */
 export async function readWalletArchive(address: string): Promise<string[]> {
   const raw = await cloudStorageService.backend.getItem(walletArchiveKey(address))

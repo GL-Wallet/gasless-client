@@ -1305,6 +1305,13 @@
       "anyPhraseSub": "From TronLink, Trust Wallet, TokenPocket and others.",
       "stays": "Only you can unlock it",
       "staysSub": "Encrypted with your passcode before it’s saved."
+    },
+    "restore": {
+      "title": "Restore a previous wallet",
+      "sub": "Unlock it with the passcode it used",
+      "lead": "These wallets were on this account before. Pick one and enter the passcode it used.",
+      "enterPasscode": "Enter the passcode this wallet used",
+      "done": "Wallet restored."
     }
   },
   "addToHome": {
@@ -2152,6 +2159,22 @@
     "share": {
       "title": "Share Gasless with friends",
       "text": "Gasless: a USDT wallet right in Telegram."
+    },
+    "signOut": {
+      "button": "Sign out",
+      "footer": "Removes every wallet from this app. Restore them with their recovery phrases.",
+      "title": "Sign out of all wallets?",
+      "lead": "You can restore every wallet later with its recovery phrase.",
+      "leadRisk": "Wallets you haven’t backed up can’t be restored without their recovery phrase. Back them up first.",
+      "backedUp": "Backed up",
+      "notBackedUp": "Not backed up",
+      "connected": "Connected: keys stay in your wallet app",
+      "backUpFirst": "Back up first",
+      "anyway": "Sign out anyway",
+      "saved": "I saved my recovery phrases",
+      "confirmed": "Passcode confirmed",
+      "enterPasscode": "Enter your passcode to sign out",
+      "tickToContinue": "Tick the box to confirm you saved your recovery phrases."
     }
   },
   "payroll": {
