@@ -61,9 +61,6 @@ export function FeeFuel({ placement }: { placement: 'notice' | 'block' }) {
     return null
   const perTransfer = feePerTransfer(range)
   const low = n < FUEL_LOW
-  // On Home the healthy state is noise; the block speaks only when fuel runs low.
-  if (placement === 'block' && !low)
-    return null
   const fmt = (v: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(Math.ceil(v * 10) / 10)
   // About two transfers' worth of TRX, in USDT, rounded up to a whole dollar (plus 1 for the swap fee).
   const swapUsdt = trxUsd ? String(Math.ceil(2 * perTransfer * trxUsd) + 1) : undefined
@@ -182,11 +179,8 @@ export function SavedThisMonth() {
 export function RewardsMini() {
   const { t, i18n } = useTranslation()
   const user = useUser()
-  const summary = useReferralSummary(user?.id)
-  const reward = summary.reward.data
-  const min = summary.limit.data
-  // Only when the user can actually claim: the server's minimum (GET /referral/limit).
-  if (!reward || reward <= 0 || min === undefined || reward < min)
+  const reward = useReferralSummary(user?.id).reward.data
+  if (!reward || reward <= 0)
     return null
   return (
     <Tappable Component="button" type="button" className="w-full rounded-card text-left outline-none focus-visible:ring-2 focus-visible:ring-ds-accent" onClick={() => navigateForward(ROUTES.REFERRAL)}>
@@ -206,13 +200,10 @@ export function RewardsMini() {
   )
 }
 
-/**
- * The Home blocks, each rendered only when it has something to say, and at most ONE at a time
- * (owner, 2026-12-04: Home felt overloaded). Priority is the child order; `.hl-one` hides the rest.
- */
+/** The Home blocks, each rendered only when it has something to say. */
 export function HomeBlocks() {
   return (
-    <div className="hl-one flex flex-col gap-3 empty:hidden" data-testid="home-blocks">
+    <div className="flex flex-col gap-3 empty:hidden" data-testid="home-blocks">
       <RewardsMini />
       <FeeFuel placement="block" />
       <QuickSend />
