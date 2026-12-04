@@ -1,7 +1,7 @@
 import { useReducedMotion } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
 import { animate } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 /**
  * Setup progress ring (Telegram Wallet "finish setup"). TGUI has no ring.
@@ -9,8 +9,8 @@ import { useEffect, useRef, useState } from 'react'
  *
  * - Small rings (Home's row): a full circle, 11 pt label.
  * - `gauge` (the checklist page, Walt): a 270 degree gauge open at the
- *   bottom, an 8 pt stroke and a 30 pt semibold accent label. It sweeps from
- *   `from` to `value` once on mount (600 ms ease-out) and the label counts
+ *   bottom, an 8 pt gradient stroke and a 32 pt semibold accent label. It sweeps from
+ *   `from` to `value` once on mount (700 ms ease-out) and the label counts
  *   along with it.
  */
 export function ProgressRing({ value, from, size = 40, gauge = false, bare = false, className }: {
@@ -23,6 +23,7 @@ export function ProgressRing({ value, from, size = 40, gauge = false, bare = fal
   gauge?: boolean
   className?: string
 }) {
+  const gradId = `ring-${useId().replace(/:/g, '')}`
   const clamped = Math.min(1, Math.max(0, value))
   const reduced = useReducedMotion()
   const start = gauge && !reduced ? Math.min(1, Math.max(0, from ?? 0)) : clamped
@@ -35,7 +36,7 @@ export function ProgressRing({ value, from, size = 40, gauge = false, bare = fal
       return
     }
     const controls = animate(shownRef.current, clamped, {
-      duration: 0.6,
+      duration: 0.7,
       delay: 0.15,
       ease: [0, 0, 0.2, 1],
       onUpdate: (v) => {
@@ -60,6 +61,13 @@ export function ProgressRing({ value, from, size = 40, gauge = false, bare = fal
     return (
       <span aria-hidden className={cn('relative inline-flex shrink-0 items-center justify-center', className)} style={{ width: size, height: size }}>
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+          {/* Walt's gauge: a 2-stop accent gradient along the arc. */}
+          <defs>
+            <linearGradient id={gradId} x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stopColor="color-mix(in srgb, var(--ds-accent) 55%, #fff)" />
+              <stop offset="1" stopColor="var(--ds-accent)" />
+            </linearGradient>
+          </defs>
           <path d={d} fill="none" strokeWidth={stroke} strokeLinecap="round" className="stroke-ds-fill-strong" />
           <path
             d={d}
@@ -68,10 +76,10 @@ export function ProgressRing({ value, from, size = 40, gauge = false, bare = fal
             strokeLinecap="round"
             strokeDasharray={arc}
             strokeDashoffset={arc * (1 - shown)}
-            className="stroke-ds-accent"
+            stroke={`url(#${gradId})`}
           />
         </svg>
-        <span className="tabular absolute text-[30px] font-semibold leading-none text-ds-link">
+        <span className="tabular absolute text-[32px] font-semibold leading-none text-ds-link">
           {Math.round(shown * 100)}
           %
         </span>
