@@ -8,12 +8,14 @@ import { useEffect, useRef, useState } from 'react'
  *
  * - Small rings (Home's row): a full circle, 11 pt label.
  * - `gauge` (the checklist page, Walt): a 270 degree gauge open at the
- *   bottom, a 6 pt stroke and a 28 pt bold accent label. It sweeps from
+ *   bottom, an 8 pt stroke and a 30 pt semibold accent label. It sweeps from
  *   `from` to `value` once on mount (600 ms ease-out) and the label counts
  *   along with it.
  */
-export function ProgressRing({ value, from, size = 40, gauge = false, className }: {
+export function ProgressRing({ value, from, size = 40, gauge = false, bare = false, className }: {
   value: number
+  /** Ring only, no % label (inline next to text that states the progress). */
+  bare?: boolean
   /** Gauge only: where the sweep starts (the previous progress). Default 0. */
   from?: number
   size?: number
@@ -44,7 +46,7 @@ export function ProgressRing({ value, from, size = 40, gauge = false, className 
   }, [clamped, gauge, reduced])
 
   if (gauge) {
-    const stroke = 6
+    const stroke = 8
     const r = (size - stroke) / 2
     const arc = 2 * Math.PI * r * 0.75
     const c = size / 2
@@ -68,7 +70,7 @@ export function ProgressRing({ value, from, size = 40, gauge = false, className 
             className="stroke-ds-accent"
           />
         </svg>
-        <span className="tabular absolute text-[28px] font-bold leading-none text-ds-link">
+        <span className="tabular absolute text-[30px] font-semibold leading-none text-ds-link">
           {Math.round(shown * 100)}
           %
         </span>
@@ -76,7 +78,7 @@ export function ProgressRing({ value, from, size = 40, gauge = false, className 
     )
   }
 
-  const stroke = size >= 56 ? 5 : 3.5
+  const stroke = size >= 56 ? 5 : size <= 24 ? 2.5 : 3.5
   const r = (size - stroke) / 2
   const length = 2 * Math.PI * r
   return (
@@ -95,10 +97,12 @@ export function ProgressRing({ value, from, size = 40, gauge = false, className 
           className="stroke-ds-accent motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300"
         />
       </svg>
-      <span className="tabular absolute text-[11px] font-semibold text-ds-link">
-        {Math.round(clamped * 100)}
-        %
-      </span>
+      {!bare && (
+        <span className="tabular absolute text-[11px] font-semibold text-ds-link">
+          {Math.round(clamped * 100)}
+          %
+        </span>
+      )}
     </span>
   )
 }

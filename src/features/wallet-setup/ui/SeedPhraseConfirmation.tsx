@@ -3,8 +3,7 @@ import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { shuffle } from '@/shared/utils/shuffle'
 import { Caption, Chip, Subheadline, Text } from '@telegram-apps/telegram-ui'
-import { Check } from 'lucide-react'
-import { AnimatePresence, m, useReducedMotion } from 'motion/react'
+import { AnimatePresence, m, useAnimate, useReducedMotion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -12,7 +11,7 @@ import { generateUniqueRandomNumbers } from '../helpers/generateUniqueRandomNumb
 
 const WORDS_TO_CHECK = 3
 /** A wrong pick stays red this long, then the grid is calm again. */
-const WRONG_CLEAR_MS = 800
+const WRONG_CLEAR_MS = 900
 /** The picked word flies from the grid into its slot. */
 const FLY_S = 0.25
 
@@ -32,10 +31,13 @@ interface Props {
 /**
  * Asks for WORDS_TO_CHECK words by position ("Select word #3"), in ascending
  * order, from a shuffled grid. A right pick flies into its slot; a wrong one
- * shakes red for a moment and changes nothing. All right: `onDone`.
+ * shakes the chip and the open slot (300 ms, error haptic), stays red for
+ * 900 ms and changes nothing. All right: `onDone`.
  *
- * Layout (Walt keypad rhythm): the three 56 pt slots under the title, the
- * prompt, then the word grid anchored at the bottom in the thumb zone.
+ * Layout (Walt keypad rhythm): everything sits in the thumb zone at the
+ * bottom: three 64 pt slots, the prompt, then 24 pt lower the word grid
+ * (48 pt chips, 12 pt radius, 8 pt gaps). Placed words stay in the grid at
+ * 30%, so they read as used, not as holes.
  */
 export function SeedPhraseConfirmation({
   className,
@@ -66,6 +68,11 @@ export function SeedPhraseConfirmation({
   const [flight, setFlight] = useState<Flight | null>(null)
   const slotRefs = useRef<Array<HTMLDivElement | null>>([])
   const optionRefs = useRef<Array<HTMLDivElement | null>>([])
+  const [, animate] = useAnimate()
+  const shake = (el: Element | null | undefined) => {
+    if (el && !reduced)
+      void animate(el, { x: [0, -8, 8, -6, 6, -3, 0] }, { duration: 0.3, ease: 'easeOut' })
+  }
 
   const step = filled.length
   const isDone = step === positions.length
@@ -102,12 +109,14 @@ export function SeedPhraseConfirmation({
       hapticNotify('error')
       setWrongOption(optionIdx)
       setWrongCount(n => n + 1)
+      shake(optionRefs.current[optionIdx])
+      shake(slotRefs.current[step])
     }
   }
 
   return (
     <div className={cn('flex w-full flex-1 flex-col', className)}>
-      <div role="list" className="grid grid-cols-3 gap-2.5" aria-label={t('onboarding.seed.check', 'Words to check')}>
+      <div role="list" className="mt-auto grid grid-cols-3 gap-2" aria-label={t('onboarding.seed.check', 'Words to check')}>
         {positions.map((position, idx) => {
           const word = filled[idx]
           const current = idx === step
@@ -121,20 +130,20 @@ export function SeedPhraseConfirmation({
               }}
               aria-current={current ? 'step' : undefined}
               className={cn(
-                'flex h-14 flex-col items-center justify-center rounded-xl border-[1.5px] bg-ds-surface px-2 transition-colors duration-200',
-                current ? 'border-ds-accent' : word ? 'border-transparent' : 'border-transparent',
+                'flex h-16 flex-col items-center justify-center gap-0.5 rounded-xl border-2 bg-ds-surface px-2 transition-[border-color,box-shadow] duration-200',
+                current
+                  ? (wrongOption !== null ? 'border-ds-destructive' : 'border-ds-accent shadow-[0_0_0_4px_color-mix(in_srgb,var(--ds-accent)_18%,transparent),0_0_16px_color-mix(in_srgb,var(--ds-accent)_25%,transparent)]')
+                  : 'border-transparent',
               )}
             >
               <Caption level="1" className="tabular text-ds-text-secondary">
                 #
                 {position + 1}
               </Caption>
-              {word && (
-                // Hidden while its flying copy is on the way, so it never shows twice.
-                <span className={cn('block max-w-full truncate', landing && 'opacity-0')}>
-                  <Text weight="2" className="text-ds-text">{word}</Text>
-                </span>
-              )}
+              {/* The word line is always there (an empty line until filled), so the slot never jumps. */}
+              <span className={cn('block min-h-[22px] max-w-full truncate', landing && 'opacity-0')}>
+                {word && <Text weight="2" className="text-ds-text">{word}</Text>}
+              </span>
             </div>
           )
         })}
@@ -143,7 +152,7 @@ export function SeedPhraseConfirmation({
       <Subheadline
         level="2"
         Component="p"
-        className={cn('mt-5 min-h-6 text-center', wrongOption !== null ? 'text-ds-destructive' : 'text-ds-text-secondary')}
+        className={cn('mt-3 min-h-6 text-center', wrongOption !== null ? 'text-ds-destructive' : 'text-ds-text-secondary')}
         aria-live="polite"
       >
         {isDone
@@ -154,7 +163,7 @@ export function SeedPhraseConfirmation({
       </Subheadline>
 
       {/* Thumb zone: the grid sits at the bottom, like a keypad. */}
-      <div className="mt-auto grid grid-cols-3 gap-2.5 pt-6">
+      <div className="mt-6 grid grid-cols-3 gap-2">
         {options.map(({ word, idx }, optionIdx) => {
           const isUsed = positions.slice(0, step).includes(idx)
           const isWrong = wrongOption === optionIdx
@@ -163,10 +172,7 @@ export function SeedPhraseConfirmation({
               ref={(el: HTMLDivElement | null) => {
                 optionRefs.current[optionIdx] = el
               }}
-              // A new key per wrong tap replays the shake on the same word.
-              key={isWrong ? `${idx}-${wrongCount}` : idx}
-              animate={isWrong && !reduced ? { x: [0, -8, 8, -6, 6, -3, 0] } : { x: 0 }}
-              transition={{ duration: 0.3, ease: 'easeOut' }}
+              key={idx}
             >
               <Chip
                 Component="button"
@@ -175,13 +181,14 @@ export function SeedPhraseConfirmation({
                 disabled={isUsed || isDone}
                 onClick={() => handlePick(optionIdx)}
                 className={cn(
-                  'h-12 w-full !rounded-xl !bg-ds-surface !px-1 !shadow-none border-[1.5px] outline-none transition-[opacity,border-color] duration-200 focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-40 active:opacity-70',
+                  'h-12 w-full !rounded-xl !bg-ds-surface !px-1 !shadow-none border outline-none transition-[opacity,border-color] duration-200 focus-visible:ring-2 focus-visible:ring-ds-accent disabled:opacity-30 active:opacity-70',
                   // BIP-39 words run to 8 letters: never ellipsize them.
                   '[&>*]:!overflow-visible [&>*]:!text-callout [&>*]:!text-ds-text',
-                  isWrong ? '!bg-ds-danger-bg border-ds-destructive' : 'border-transparent',
+                  // Light: a hairline lifts the chip off the white page (Walt's light pattern).
+                  isWrong ? '!bg-ds-danger-bg !border-ds-destructive' : 'border-ds-separator dark:border-transparent',
                 )}
               >
-                {isUsed ? <Check aria-label={word} className="mx-auto size-5 text-ds-success" /> : word}
+                {word}
               </Chip>
             </m.div>
           )

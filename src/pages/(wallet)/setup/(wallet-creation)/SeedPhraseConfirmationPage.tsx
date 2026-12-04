@@ -6,16 +6,19 @@ import {
 } from '@/features/wallet-setup'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
+import { celebrate } from '@/shared/lib/celebrate'
 import { navigateBack, withPageTransition } from '@/shared/lib/motion'
 import { useMainButton } from '@/shared/lib/telegram'
 import { Illustration, StepHero } from '@/shared/ui/illustration'
+import { ProgressRing } from '@/shared/ui/progress-ring'
 import { StepActions } from '@/shared/ui/step-actions'
-import { Button } from '@telegram-apps/telegram-ui'
+import { Button, Caption } from '@telegram-apps/telegram-ui'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearch } from 'wouter'
 import { navigate } from 'wouter/use-browser-location'
+import { useSetupSteps } from '../useSetupSteps'
 
 /** Out 90 ms, then in 150 ms: the check and the success never overlap. */
 const swap = {
@@ -41,6 +44,8 @@ export function SeedPhraseConfirmationPage() {
 
   const { t } = useTranslation()
   const [done, setDone] = useState(false)
+  const steps = useSetupSteps()
+  const doneCount = steps.filter(s => s.done).length
 
   useEffect(() => {
     if (!seedPhrase && !done)
@@ -58,6 +63,8 @@ export function SeedPhraseConfirmationPage() {
       markBackupDone(wallet.address)
     track('seed_backup_confirmed')
     setDone(true)
+    // The success moment: success haptic and one short confetti burst.
+    void celebrate()
   }
 
   const goOn = () => withPageTransition(() => navigate(fromHome ? ROUTES.HOME : `${ROUTES.SETUP_CHECKLIST}?step=backup`))
@@ -68,24 +75,36 @@ export function SeedPhraseConfirmationPage() {
         {done
           ? (
               <m.div key="done" {...swap} className="col-start-1 row-start-1 flex min-h-0 flex-col">
-                {/* Optically at ~42% of the screen: a little above the middle. */}
+                {/* Optically at ~42% of the screen: a little above the middle.
+                    The check draws itself (the sticker plays once) while the
+                    confetti bursts; the progress line points to what is next. */}
                 <StepHero
                   center
-                  className="!pb-[8svh] !pt-0"
-                  artNode={<Illustration name="seed-done" size={120} glow="success" />}
-                  artSize={120}
+                  className="!pb-[8svh] !px-6 !pt-0"
+                  artNode={<Illustration name="seed-done" size={104} />}
+                  artSize={104}
                   title={t('onboarding.seed.doneTitle', 'Phrase backed up')}
-                  lead={t('onboarding.seed.doneLead', 'Keep the paper somewhere safe and private.')}
+                  lead={(
+                    <>
+                      {t('onboarding.seed.doneLead', 'Keep the paper somewhere safe and private.')}
+                      <Caption level="1" Component="span" className="mt-4 flex items-center justify-center gap-2 text-ds-text-secondary">
+                        <ProgressRing value={doneCount / steps.length} size={20} bare />
+                        {t('onboarding.seed.progress', { defaultValue: '{{done}} of {{total}} setup steps done', done: doneCount, total: steps.length })}
+                      </Caption>
+                    </>
+                  )}
                 />
                 <StepActions primary={{ label: t('onboarding.seed.continue', 'Continue'), onClick: goOn }} />
               </m.div>
             )
           : (
               <m.div key="check" {...swap} className="col-start-1 row-start-1 flex min-h-0 flex-col">
-                {/* List-heavy step: no art, a 24 pt title, so the slots start high. */}
+                {/* A 72 pt sticker and the title at the top; slots, prompt and
+                    words sit together in the thumb zone below. */}
                 <StepHero
-                  compact
-                  className="!pt-4"
+                  art="seed-check"
+                  artSize={72}
+                  className="!pt-6"
                   title={t('wallet.setup.confirmSeedPhrase.heading')}
                   lead={t('wallet.setup.confirmSeedPhrase.lead')}
                 />
