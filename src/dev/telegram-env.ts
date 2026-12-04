@@ -338,12 +338,22 @@ function handleMethod(name: string, params: any, themeParams: Record<string, str
     ((window as any).__tmaColorEvents ??= []).push(`${name.replace('web_app_set_', '')} ${JSON.stringify(params)}`)
   switch (name) {
     case 'web_app_invoke_custom_method': {
-      try {
-        emit('custom_method_invoked', { req_id: params.req_id, result: invokeCustomMethod(params.method, params.params) })
+      const answer = () => {
+        try {
+          emit('custom_method_invoked', { req_id: params.req_id, result: invokeCustomMethod(params.method, params.params) })
+        }
+        catch (error) {
+          emit('custom_method_invoked', { req_id: params.req_id, error: String(error) })
+        }
       }
-      catch (error) {
-        emit('custom_method_invoked', { req_id: params.req_id, error: String(error) })
-      }
+      // QA knob: localStorage 'tma-mock:storage-delay:<key>' = ms delays a read
+      // of that CloudStorage key (a slow client on a cold start).
+      const keys: string[] = params.method === 'getStorageValues' ? (params.params?.keys ?? []) : []
+      const delay = Math.max(0, ...keys.map(k => Number(localStorage.getItem(`tma-mock:storage-delay:${k}`)) || 0))
+      if (delay)
+        setTimeout(answer, delay)
+      else
+        answer()
       return
     }
     case 'web_app_request_theme':
@@ -377,8 +387,23 @@ function handleMethod(name: string, params: any, themeParams: Record<string, str
       emit('biometry_info_received', { available: false })
       return
     case 'web_app_biometry_request_auth': {
+      // Count of prompts shown (tests: a double mount must not prompt twice).
+      ;(window as any).__tmaBiometryPrompts = ((window as any).__tmaBiometryPrompts ?? 0) + 1
       const token = localStorage.getItem('tma-mock:biometry-token')
-      emit('biometry_auth_requested', token ? { status: 'authorized', token } : { status: 'failed' })
+      // QA knobs: 'tma-mock:biometry-auth' = 'cancel' answers failed (the user
+      // cancelled); 'tma-mock:biometry-delay' = ms before the answer (Face ID
+      // takes a moment). A device with biometry on and no token answers
+      // authorized with an empty token, as the real clients do.
+      const outcome = localStorage.getItem('tma-mock:biometry-auth') === 'cancel'
+        ? { status: 'failed' }
+        : token
+          ? { status: 'authorized', token }
+          : localStorage.getItem('tma-mock:biometry') === '1' ? { status: 'authorized', token: '' } : { status: 'failed' }
+      const delay = Number(localStorage.getItem('tma-mock:biometry-delay')) || 0
+      if (delay)
+        setTimeout(() => emit('biometry_auth_requested', outcome), delay)
+      else
+        emit('biometry_auth_requested', outcome)
       return
     }
     case 'web_app_biometry_update_token':

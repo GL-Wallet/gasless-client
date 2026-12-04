@@ -1,3 +1,4 @@
+export { healBiometryToken } from './model/healBiometry'
 export { useWalletSetupEntry, useWalletSetupStatus } from './model/setupStatus'
 export type { SeedBackup, WalletOrigin, WalletSetupEntry } from './model/setupStatus'
 export { useCreateWallet } from './model/useCreateWallet'

@@ -17,7 +17,24 @@ export const TOP_INSET = '(var(--ds-safe-top) + var(--ds-content-safe-top) + 12p
 export function referralShareUrl(userId: string | undefined) {
   // Unset in mock/dev builds: the production bot link (.env.example), never "undefined?startapp=".
   const base = (import.meta.env.VITE_APP_SHARE_LINK as string | undefined) || 'https://t.me/GaslessWalletBot/wallet'
-  return `${base}?startapp=${userId}`
+  return telegramStartLink(base, userId ?? '')
+}
+
+/**
+ * `t.me/<bot>/<app>` (a named Mini App): `?startapp=`, which Telegram hands to the app. A bare
+ * `t.me/<bot>` (no Main Mini App, e.g. the staging bot) drops `startapp`, so it gets `?start=`:
+ * the bot's /start records the referral (same rule as the backend's telegramDeepLink).
+ */
+export function telegramStartLink(base: string, param: string): string {
+  try {
+    const url = new URL(base)
+    const segments = url.pathname.split('/').filter(Boolean)
+    url.searchParams.set(segments.length >= 2 ? 'startapp' : 'start', param)
+    return url.toString()
+  }
+  catch {
+    return `${base}?startapp=${param}`
+  }
 }
 
 /**
