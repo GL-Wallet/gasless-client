@@ -81,39 +81,36 @@ export function TabBar() {
   }
 
   return (
-    <>
-      {/* Scroll edge: content fades out under the floating pill instead of showing through it. */}
-      <div aria-hidden data-tabbar className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(var(--ds-safe-bottom)+112px)] bg-gradient-to-t from-ds-bg from-45% to-transparent" />
-      <nav
-        data-tabbar
-        aria-label={t('tabs.label', 'Main')}
-        className="fixed inset-x-0 z-40 flex justify-center px-4"
-        style={{ bottom: 'calc(var(--ds-safe-bottom) + 8px)' }}
-      >
-        <div role="list" className="flex w-full max-w-[420px] items-stretch justify-between rounded-[28px] bg-ds-surface/90 p-1 shadow-e2 backdrop-blur-md">
-          {/* Rewards needs a Telegram user: not on the plain web (spec 007). */}
-          {TABS.filter(tab => isTelegramRuntime() || tab.path !== ROUTES.REFERRAL).map(({ path, icon: Icon, labelKey, label }) => {
-            const active = path === pathname
-            return (
-              <div role="listitem" key={path} className="flex-1">
-                {/* TGUI Tabbar.Item (icon + Caption, link colour when selected) inside the floating Walt pill. */}
-                <Tabbar.Item
-                  selected={active}
-                  aria-current={active ? 'page' : undefined}
-                  text={t(labelKey, label)}
-                  onClick={() => onSelect(path)}
-                  className={cn(
-                    '!min-h-14 !w-full !gap-0.5 !rounded-3xl !p-0 outline-none [&>div]:!bg-transparent [&>div]:!p-0 focus-visible:ring-2 focus-visible:ring-ds-accent',
-                    active ? '!bg-ds-accent-tint !text-ds-link-strong' : '!text-ds-text-secondary',
-                  )}
-                >
-                  <Icon className="size-6" aria-hidden strokeWidth={active ? 2.25 : 1.75} />
-                </Tabbar.Item>
-              </div>
-            )
-          })}
-        </div>
-      </nav>
-    </>
+    <nav
+      data-tabbar
+      aria-label={t('tabs.label', 'Main')}
+      className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4"
+      style={{ bottom: 'calc(var(--ds-safe-bottom) + 8px)' }}
+    >
+      {/* A floating glass capsule (GLASS-AND-LIFE A): 60 tall, radius 30, 4 pt inner gap. */}
+      <div role="list" className="glass pointer-events-auto flex h-[60px] w-full max-w-[420px] items-stretch justify-between rounded-pill p-1">
+        {/* Rewards needs a Telegram user: not on the plain web (spec 007). */}
+        {TABS.filter(tab => isTelegramRuntime() || tab.path !== ROUTES.REFERRAL).map(({ path, icon: Icon, labelKey, label }) => {
+          const active = path === pathname
+          return (
+            <div role="listitem" key={path} className="flex-1">
+              {/* TGUI Tabbar.Item (icon + Caption, link colour when selected) inside the floating Walt pill. */}
+              <Tabbar.Item
+                selected={active}
+                aria-current={active ? 'page' : undefined}
+                text={t(labelKey, label)}
+                onClick={() => onSelect(path)}
+                className={cn(
+                  '!h-[52px] !min-h-0 !w-full !gap-0.5 !p-0 outline-none [&>div]:!bg-transparent [&>div]:!p-0 focus-visible:ring-2 focus-visible:ring-ds-accent',
+                  active ? 'ds-tab-active !text-ds-link-strong' : 'ds-tab-idle',
+                )}
+              >
+                <Icon className="size-6" aria-hidden strokeWidth={active ? 2.25 : 1.75} />
+              </Tabbar.Item>
+            </div>
+          )
+        })}
+      </div>
+    </nav>
   )
 }

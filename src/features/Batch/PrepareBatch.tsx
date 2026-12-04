@@ -2,10 +2,10 @@ import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { hapticImpact, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { ModalHeader } from '@/shared/ui/modal-header'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { InlineStatus } from '@/shared/ui/status'
 import { formatToken } from '@/widgets/wallet-home'
-import { Button, Caption, Cell, Modal, Navigation, Section, Subheadline } from '@telegram-apps/telegram-ui'
+import { Button, Caption, Cell, Navigation, Section, Subheadline } from '@telegram-apps/telegram-ui'
 import { BookOpen, Check, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -135,11 +135,11 @@ export function PrepareBatch() {
         </Button>
       )}
 
-      <Modal
+      <FloatingSheet
         className="!bg-ds-bg"
         open={exampleOpen}
         onOpenChange={setExampleOpen}
-        header={<ModalHeader>{t('batch.example.title', 'Input format example')}</ModalHeader>}
+        title={t('batch.example.title', 'Input format example')}
       >
         <Subheadline level="1" Component="div" className="flex flex-col gap-4 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-1 text-ds-text">
           <p>{t('payroll.example.lead', 'One transfer per line: the TRON address, a space, then the USDT amount.')}</p>
@@ -150,7 +150,7 @@ export function PrepareBatch() {
             <li>{rangeText}</li>
           </ul>
         </Subheadline>
-      </Modal>
+      </FloatingSheet>
     </div>
   )
 }

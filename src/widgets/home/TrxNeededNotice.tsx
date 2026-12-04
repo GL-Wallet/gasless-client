@@ -17,7 +17,7 @@ export function TrxNeededNotice({
   return (
     <Banner
       type="inline"
-      className={cn('!rounded-2xl !bg-tg-section', className)}
+      className={cn('!rounded-card !bg-tg-section', className)}
       before={(
         <IconContainer className="!bg-ds-warning-bg !text-ds-warning">
           <TriangleAlert className="size-5" aria-hidden />

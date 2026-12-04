@@ -1035,7 +1035,8 @@
       "terms": "Продовжуючи, ви приймаєте <terms>Умови використання</terms> та <privacy>Політику конфіденційності</privacy>.",
       "title2": "Надсилайте USDT у мережі TRON просто в Telegram — приблизно за $1",
       "haveWallet": "У мене вже є гаманець",
-      "title3": "Перекази USDT у Telegram приблизно за $1"
+      "title3": "Перекази USDT у Telegram приблизно за $1",
+      "subtitle": "Надсилайте USDT приблизно за $1. Ключі залишаються на вашому пристрої."
     },
     "choose": {
       "title": "Ваш власний TRON-гаманець",
@@ -1164,7 +1165,8 @@
       "title": "Перевірте переказ",
       "to": "Кому",
       "total": "Разом",
-      "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX"
+      "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX",
+      "showAddress": "Адреса {{address}}. Показати й скопіювати"
     },
     "contact": {
       "name": "Ім'я контакту",

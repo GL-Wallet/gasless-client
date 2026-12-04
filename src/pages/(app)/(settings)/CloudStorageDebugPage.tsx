@@ -3,6 +3,7 @@ import { useAuthStore } from '@/kernel/auth'
 import { cloudStorageService } from '@/kernel/cloud-storage/service'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { decrypt } from '@/shared/lib/crypto-js'
+// kit-exception: internal debug page (CloudStorage inspector), not a user screen
 import { Button } from '@/shared/ui/button'
 import { PageHeader } from '@/shared/ui/page-header'
 import {
@@ -379,7 +380,7 @@ export function CloudStorageDebugPage() {
       />
 
       {/* Diagnostic Checklist */}
-      <div className="border rounded-md overflow-hidden">
+      <div className="border rounded-icon overflow-hidden">
         <div className="px-4 py-3 border-b bg-secondary/30">
           <h3 className="text-sm font-semibold">Diagnostic Checklist</h3>
         </div>
@@ -412,7 +413,7 @@ export function CloudStorageDebugPage() {
       </div>
 
       {/* Logs */}
-      <div className="border rounded-md overflow-hidden">
+      <div className="border rounded-icon overflow-hidden">
         <button
           type="button"
           onClick={() => setShowLogs(prev => !prev)}
@@ -482,7 +483,8 @@ export function CloudStorageDebugPage() {
           {decryptedWallets.map(wallet => (
             <div
               key={wallet.address}
-              className="border border-destructive/30 rounded-md p-4 space-y-2"
+              // kit-exception: internal debug page (CloudStorage inspector), not a user screen
+              className="border border-destructive/30 rounded-icon p-4 space-y-2"
             >
               <div className="flex items-center space-x-2">
                 <KeyRound className="size-4 shrink-0 text-destructive" />
@@ -540,7 +542,11 @@ export function CloudStorageDebugPage() {
 
       <div className="space-y-2 pb-4">
         {entries.map(([key, value]) => (
-          <div key={key} className="border rounded-md overflow-hidden">
+          <div
+            key={key}
+            // kit-exception: internal debug page (CloudStorage inspector), not a user screen
+            className="border rounded-icon overflow-hidden"
+          >
             <button
               type="button"
               onClick={() => toggleKey(key)}

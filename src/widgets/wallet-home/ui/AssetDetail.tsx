@@ -66,7 +66,7 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
         <CoinIcon token={token} size={56} />
         <div className="mt-3 flex items-center gap-2">
           <Title level="3" weight="2" Component="h1" className="text-ds-text">{name}</Title>
-          <Caption level="1" weight="2" className="rounded-md bg-ds-fill px-1.5 py-0.5 text-ds-text-secondary">
+          <Caption level="1" weight="2" className="rounded-icon bg-ds-fill px-1.5 py-0.5 text-ds-text-secondary">
             {t('wallet.asset.chip', { defaultValue: '{{token}} · TRC-20', token })}
           </Caption>
         </div>
@@ -104,7 +104,7 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
           )}
         >
           {hasUsd
-            ? <HiddenAmount className="rounded-xl"><BalanceHeadline size="s" value={price !== undefined ? balance * price : undefined} loading={prices.isLoading} /></HiddenAmount>
+            ? <HiddenAmount className="rounded-input"><BalanceHeadline size="s" value={price !== undefined ? balance * price : undefined} loading={prices.isLoading} /></HiddenAmount>
             : <HiddenAmount><FlowAmount value={balance} suffix={token} className="walt-amount walt-amount--s" /></HiddenAmount>}
         </Cell>
       </Section>

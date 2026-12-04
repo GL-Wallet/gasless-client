@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { SigningSheet, useSignButtonText, useSigningProgress } from '@/features/wallet-actions'
+import { SigningSheet } from '@/features/wallet-actions'
 import {
   formatAmountInput,
   normalizeLinkAmount,
@@ -83,8 +83,6 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
   const [confirmFor, setConfirmFor] = useState<'amount' | 'to'>()
   // The sheet belongs to the step it was opened on: Back closes it with the step.
   const confirmOpen = confirmFor === step
-  const signButtonText = useSignButtonText()
-  const signRequestOpen = useSigningProgress(p => !!p.request)
 
   // Leaving Send (Back to Home, a fix link) starts the next Send empty.
   // The check waits a tick: on unmount the router may not have committed the new path yet.
@@ -157,15 +155,15 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
     onClick: () => (recipientReady ? openConfirm() : goToRecipient()),
     enabled: amountReady && !(recipientReady && s.feeIssue),
   }
-  // Connected wallet: the SigningSheet has its own Cancel / Try again while a
-  // request is open or an error shows, so the native button steps aside then.
-  const main = inFlight || (confirmOpen && s.external && (s.signError || signRequestOpen))
+  // The review sheet carries its own CTA inside it (FloatingSheet actions; owner:
+  // never the native button outside a floating sheet). A connected wallet signs
+  // with the SigningSheet's own pills. The page pill is for the recipient step.
+  const confirmAction = confirmOpen && s.confirmValues && !inFlight
+    ? { label: confirmText, onClick: confirmAndSign, disabled: !s.canSign, loading: s.isSigning || pressing, haptic: 'medium' as const }
+    : null
+  const main = inFlight || confirmOpen || step === 'amount'
     ? null
-    : confirmOpen && s.confirmValues
-      ? { text: s.external ? signButtonText : confirmText, onClick: confirmAndSign, enabled: s.canSign, loading: s.isSigning || pressing, haptic: 'medium' as const }
-      : step === 'amount'
-        ? null
-        : { text: t('send.continue', 'Continue'), onClick: openConfirm, enabled: !s.blocker }
+    : { text: t('send.continue', 'Continue'), onClick: openConfirm, enabled: !s.blocker }
   const isNative = useMainButton(main)
 
   // In-app wallet: signing happens behind the passcode screen, so a remount
@@ -233,7 +231,7 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
           signing={s.isSigning}
           error={s.signError}
           onDismissError={s.dismissSignError}
-          nativeButton={isNative}
+          nativeButton={false}
         />
       )}
       <SendConfirmSheet
@@ -245,9 +243,7 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
         usdPerTrx={s.usdPerTrx}
         signingNotice={signingNotice}
         externalSignatures={externalSignatures}
-        fallbackButton={isNative
-          ? undefined
-          : { text: s.external ? signButtonText : confirmText, onClick: confirmAndSign, loading: s.isSigning || pressing, disabled: !s.canSign }}
+        action={confirmAction}
       />
     </div>
   )

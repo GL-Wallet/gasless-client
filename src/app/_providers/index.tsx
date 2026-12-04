@@ -6,6 +6,7 @@ import { supportsViewTransitions } from '@/shared/lib/motion'
 import { queryClient } from '@/shared/lib/react-query'
 import { getTguiPlatform } from '@/shared/lib/telegram'
 import { AlertProvider } from '@/shared/ui/alert/Alert'
+import { BottomActions } from '@/shared/ui/bottom-actions'
 import { ThemeProvider, useTheme } from '@/shared/ui/theme-provider'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { AppRoot } from '@telegram-apps/telegram-ui'
@@ -32,6 +33,7 @@ export function Providers(props: PropsWithChildren) {
               <AuthProvider>
                 <AlertProvider>{props.children}</AlertProvider>
                 <ControlledDialogEmitter />
+                <BottomActions />
                 <AnalyticsBridge />
               </AuthProvider>
             </QueryClientProvider>

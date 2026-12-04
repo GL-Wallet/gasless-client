@@ -129,8 +129,9 @@ export function SeedPhraseConfirmation({
                 slotRefs.current[idx] = el
               }}
               aria-current={current ? 'step' : undefined}
+              // kit-exception: the word-check slots, not list rows; the ring marks the slot being filled
               className={cn(
-                'flex h-14 flex-col items-center justify-center rounded-xl border-2 bg-ds-surface px-2 transition-[border-color,box-shadow] duration-200',
+                'flex h-14 flex-col items-center justify-center rounded-input border-2 bg-ds-surface px-2 transition-[border-color,box-shadow] duration-200',
                 current
                   ? (wrongOption !== null ? 'border-ds-destructive' : 'border-ds-accent shadow-[0_0_0_4px_color-mix(in_srgb,var(--ds-accent)_18%,transparent),0_0_16px_color-mix(in_srgb,var(--ds-accent)_25%,transparent)]')
                   : 'border-transparent',
@@ -183,7 +184,7 @@ export function SeedPhraseConfirmation({
                 disabled={isUsed || isDone}
                 onClick={() => handlePick(optionIdx)}
                 className={cn(
-                  'h-11 w-full !rounded-xl !bg-ds-surface !px-1 !shadow-none border outline-none transition-[opacity,border-color,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ds-accent active:opacity-70',
+                  'h-11 w-full !rounded-input !bg-ds-surface !px-1 !shadow-none border outline-none transition-[opacity,border-color,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ds-accent active:opacity-70',
                   // A used word leaves a dashed ghost where it was (it flew to its slot).
                   isUsed && '!border-dashed !border-ds-text-secondary !bg-transparent opacity-35 [&>*]:!text-transparent',
                   // BIP-39 words run to 8 letters: never ellipsize them.

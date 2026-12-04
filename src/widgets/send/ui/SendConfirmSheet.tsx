@@ -1,10 +1,14 @@
 import type { ConfirmValues, FeeView } from '@/features/wallet-actions/transfer'
+import type { SheetAction } from '@/shared/ui/floating-sheet'
 import type { ReactNode } from 'react'
 import { formatAmountInput, formatFee, numberToUnits, toUnits, unitsToAmount } from '@/features/wallet-actions/transfer'
-import { SheetHeader, SheetOverlay } from '@/shared/ui/sheet'
+import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { InlineStatus } from '@/shared/ui/status'
 import { formatUsd, TOKENS } from '@/widgets/wallet-home'
-import { Avatar, Button, Caption, Cell, LargeTitle, Modal, Section, Text } from '@telegram-apps/telegram-ui'
+import { Avatar, Caption, Cell, LargeTitle, Section, Tappable, Text } from '@telegram-apps/telegram-ui'
+import { Check, Copy } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FeeCell, useFeeNote } from './FeeRow'
 import { AddressText } from './RecipientIdentity'
@@ -24,8 +28,47 @@ export interface SendConfirmSheetProps {
   signingNotice?: ReactNode
   /** Number of signatures an external wallet will ask for (v2 quote `signaturesRequired`). */
   externalSignatures?: number
-  /** In-page confirm button, only when the native MainButton is not available. */
-  fallbackButton?: { text: string, onClick: () => void, loading: boolean, disabled: boolean }
+  /** "Confirm and send 120 USDT": the 56 pt pill pinned inside the sheet. */
+  action?: SheetAction | null
+}
+
+/**
+ * The recipient on one line: first 4 and last 4 characters in the label colour
+ * and semibold, a middle ellipsis. Tap to expand the full address (chunked, so
+ * it can be cross-checked) and copy it; tap again to fold it.
+ */
+function ToAddress({ address }: { address: string }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const { copy, isCopied } = useCopyToClipboard()
+  return (
+    <Tappable
+      Component="button"
+      type="button"
+      aria-expanded={open}
+      aria-label={open ? address : t('send.confirm.showAddress', { defaultValue: 'Address {{address}}. Show and copy', address })}
+      onClick={() => {
+        if (!open)
+          copy(address)
+        setOpen(!open)
+      }}
+      className="-m-1 flex items-center gap-1.5 rounded-badge p-1 text-right"
+      data-testid="confirm-to-address"
+    >
+      {open
+        ? <AddressText address={address} className="text-right" />
+        : (
+            <Text className="tabular whitespace-nowrap">
+              <Text weight="2" Component="span" className="text-ds-text">{address.slice(0, 4)}</Text>
+              <span className="text-ds-text-secondary">…</span>
+              <Text weight="2" Component="span" className="text-ds-text">{address.slice(-4)}</Text>
+            </Text>
+          )}
+      {isCopied
+        ? <Check aria-hidden className="size-4 shrink-0 text-ds-success" />
+        : <Copy aria-hidden className="size-4 shrink-0 text-ds-text-secondary" />}
+    </Tappable>
+  )
 }
 
 /** Row labels are secondary; the values carry the label colour (iOS grouped rows). */
@@ -39,10 +82,10 @@ function Label({ children }: { children: ReactNode }) {
  * amount, then one card of 44 pt rows (secondary labels, values in the label
  * colour): To (the full address on two lines), network, fee in TRX, and the
  * total as "≈ $26.37" with the token breakdown under it. The fee's explanation
- * is the card footer. The MainButton says "Confirm and send 120 USDT"; once
- * pressed it dims its label and spins (no double tap).
+ * is the card footer. The in-sheet pill says "Confirm and send 120 USDT"; once
+ * pressed it spins (no double tap, U6 relabel guard).
  */
-export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerTrx, signingNotice, externalSignatures, fallbackButton }: SendConfirmSheetProps) {
+export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerTrx, signingNotice, externalSignatures, action }: SendConfirmSheetProps) {
   const { t, i18n } = useTranslation()
   const lng = i18n.language
   const feeNote = useFeeNote(fee, usdPerTrx)
@@ -66,7 +109,7 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
     : ''
 
   return (
-    <Modal
+    <FloatingSheet
       // Hugs its content (header, hero, four rows, CTA): no void under the Total row.
       className="!bg-ds-bg"
       open={open}
@@ -74,11 +117,12 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
         if (!o)
           onClose()
       }}
-      overlayComponent={<SheetOverlay />}
-      header={<SheetHeader title={t('send.confirm.title', 'Review transfer')} closeLabel={t('send.close', 'Close')} />}
+      title={t('send.confirm.title', 'Review transfer')}
+      closeLabel={t('send.close', 'Close')}
+      actions={{ primary: action }}
     >
       {values && (
-        <div className="flex flex-col gap-5 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] [&>section]:!m-0">
+        <div className="flex flex-col gap-5 px-4 pb-2 [&>section]:!m-0">
           <div className="flex flex-col items-center gap-3 pt-1 text-center">
             <Avatar size={40} src={TOKENS[values.token].icon} alt="" />
             <LargeTitle weight="1" className="tabular !text-amount-m text-ds-text">
@@ -96,8 +140,8 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
             )}
           >
             {[
-              // The full address where people cross-check it (Walt shows all of it):
-              // two lines of 15 pt mono, the name above when there is one.
+              // Owner: one line, system font, first and last 4 bold with a middle
+              // ellipsis; tap expands the full address (and copies it).
               <Cell
                 key="to"
                 multiline
@@ -105,7 +149,7 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
                 after={(
                   <span className="flex max-w-[13.5rem] flex-col items-end gap-0.5 text-right">
                     {name && <Text weight="2" className="text-ds-text">{name}</Text>}
-                    <AddressText address={values.address} className="text-right" />
+                    <ToAddress address={values.address} />
                   </span>
                 )}
               >
@@ -142,20 +186,8 @@ export function SendConfirmSheet({ open, onClose, values, fee, usdPrice, usdPerT
               )
             : null)}
 
-          {fallbackButton && (
-            <Button
-              mode="filled"
-              size="l"
-              stretched
-              loading={fallbackButton.loading}
-              disabled={fallbackButton.disabled}
-              onClick={fallbackButton.onClick}
-            >
-              {fallbackButton.text}
-            </Button>
-          )}
         </div>
       )}
-    </Modal>
+    </FloatingSheet>
   )
 }

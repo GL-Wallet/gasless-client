@@ -17,12 +17,12 @@ import { navigateForward } from '@/shared/lib/motion'
 import { hapticNotify, hapticSelection, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
-import { ModalHeader } from '@/shared/ui/modal-header'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
 import { AmountDisplay, HeroBlock, InsetSection } from '@/shared/ui/walt'
 import { useQuery } from '@tanstack/react-query'
-import { Avatar, Button, Cell, Headline, Modal, Placeholder, Section, Subheadline, Switch } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, Cell, Headline, Placeholder, Section, Subheadline, Switch } from '@telegram-apps/telegram-ui'
 import { ArrowLeft, ExternalLink, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -42,7 +42,6 @@ import { isPaying, payRequest, payRequestSteps, usePayRequestSheet } from '../mo
 import { Amount } from './kit/Amount'
 import { PersonAvatar } from './kit/PersonAvatar'
 import { ResultSticker } from './kit/ResultSticker'
-import { sheetOverlay } from './kit/sheet-overlay'
 import { Steps } from './kit/Steps'
 import { ReceiptSheet, ShareReceiptButton } from './ShareReceiptButton'
 import './social.css'
@@ -77,16 +76,15 @@ export function PaySheet() {
   if (!FLAGS.paymentRequests)
     return null
   return (
-    <Modal
-      overlayComponent={sheetOverlay}
+    <FloatingSheet
       className="!bg-ds-bg"
       open={!!sheetId}
       // While the payment is being signed the sheet stays: closing it would hide the outcome.
       onOpenChange={open => !open && flow?.phase !== 'paying' && closeSheet()}
-      header={<ModalHeader visible>{receipt ? t('social.receipt.title', 'Receipt') : flow?.phase === 'sent' ? t('social.pay.sheetTitleSent', 'Payment') : t('social.pay.sheetTitle', 'Payment request')}</ModalHeader>}
+      title={receipt ? t('social.receipt.title', 'Receipt') : flow?.phase === 'sent' ? t('social.pay.sheetTitleSent', 'Payment') : t('social.pay.sheetTitle', 'Payment request')}
     >
       {sheetId && <PayRequestCheckout id={sheetId} inSheet onDone={closeSheet} />}
-    </Modal>
+    </FloatingSheet>
   )
 }
 
@@ -144,8 +142,8 @@ export function PayRequestCheckout({ id, inSheet = false, onDone }: { id: string
 function CheckoutSkeleton() {
   return (
     <div className="flex w-full flex-col gap-4" aria-busy>
-      <Skeleton className="h-[232px] w-full rounded-2xl" />
-      <Skeleton className="h-[220px] w-full rounded-2xl" />
+      <Skeleton className="h-[232px] w-full rounded-card" />
+      <Skeleton className="h-[220px] w-full rounded-card" />
     </div>
   )
 }

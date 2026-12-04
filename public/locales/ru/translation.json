@@ -1035,7 +1035,8 @@
       "terms": "Продолжая, вы принимаете <terms>Условия использования</terms> и <privacy>Политику конфиденциальности</privacy>.",
       "title2": "Переводите USDT в сети TRON прямо в Telegram — примерно за $1",
       "haveWallet": "У меня уже есть кошелёк",
-      "title3": "Переводы USDT в Telegram примерно за $1"
+      "title3": "Переводы USDT в Telegram примерно за $1",
+      "subtitle": "Отправляйте USDT примерно за $1. Ключи остаются на вашем устройстве."
     },
     "choose": {
       "title": "Ваш собственный TRON-кошелёк",
@@ -1164,7 +1165,8 @@
       "title": "Проверьте перевод",
       "to": "Кому",
       "total": "Итого",
-      "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX"
+      "totalPlusFee": "{{amount}} {{token}} + {{fee}} TRX",
+      "showAddress": "Адрес {{address}}. Показать и скопировать"
     },
     "contact": {
       "name": "Имя контакта",

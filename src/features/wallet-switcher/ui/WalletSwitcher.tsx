@@ -8,9 +8,9 @@ import { navigateForward } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
-import { ModalHeader, SHEET_OVERLAY } from '@/shared/ui/modal-header'
-import { Cell, Modal, Navigation, Section, Selectable, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
+import { Cell, Navigation, Section, Selectable, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
 import { ChevronDown, Link2, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -132,12 +132,11 @@ export function WalletSwitcherSheet({ open, onOpenChange, onSelect }: WalletSwit
   }
 
   return (
-    <Modal
+    <FloatingSheet
       className="ds-aa !bg-ds-bg"
-      overlayComponent={SHEET_OVERLAY}
       open={open}
       onOpenChange={onOpenChange}
-      header={<ModalHeader titleOnAndroid close>{t('wallet.manager.title', 'Wallets')}</ModalHeader>}
+      title={t('wallet.manager.title', 'Wallets')}
     >
       <div className="flex max-h-[80vh] flex-col gap-5 overflow-y-auto px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-1 [&>section]:!m-0" data-testid="wallet-switcher">
         <Section
@@ -213,7 +212,7 @@ export function WalletSwitcherSheet({ open, onOpenChange, onSelect }: WalletSwit
         onClose={() => setToRemove(undefined)}
         onConfirm={wallet => void confirmRemove(wallet)}
       />
-    </Modal>
+    </FloatingSheet>
   )
 }
 
@@ -253,7 +252,7 @@ export function WalletLabelPicker({ wallets, activeId, onSelect, children, class
         aria-label={t('ownWallet.switcher.triggerA11y', { name: active.name, defaultValue: '{{name}}. Switch wallet' })}
         className={cn(
           // 44 pt tall, no pill: the text sits where "Total balance" was.
-          '-my-3 inline-flex min-h-11 max-w-full items-center gap-1 rounded-lg px-2 text-subhead text-ds-text-secondary outline-none transition-opacity active:opacity-60 focus-visible:ring-2 focus-visible:ring-ds-accent motion-reduce:transition-none',
+          '-my-3 inline-flex min-h-11 max-w-full items-center gap-1 rounded-tile px-2 text-subhead text-ds-text-secondary outline-none transition-opacity active:opacity-60 focus-visible:ring-2 focus-visible:ring-ds-accent motion-reduce:transition-none',
           className,
         )}
         data-testid="wallet-label-picker"

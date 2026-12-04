@@ -143,7 +143,7 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
       </header>
 
       {/* Walt ref-16 / ref-18: the address (or the QR in its place), Copy + a round QR toggle. */}
-      <section aria-label={t('receive.page.addressLabel', 'Your TRON address')} className="overflow-hidden rounded-xl bg-ds-surface p-4">
+      <section aria-label={t('receive.page.addressLabel', 'Your TRON address')} className="overflow-hidden rounded-input bg-ds-surface p-4">
         <AnimatePresence initial={false}>
           {qrOpen && (
             <m.div
@@ -266,7 +266,7 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
                 mode={deposit.status === 'received' ? 'filled' : 'plain'}
                 size="l"
                 stretched
-                className="!h-[50px] !rounded-xl"
+                className="!h-[50px] !rounded-input"
                 onClick={() => {
                   document.getElementById('root')?.scrollTo(0, 0)
                   navigate(ROUTES.HOME)

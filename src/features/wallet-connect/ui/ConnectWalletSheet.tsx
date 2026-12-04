@@ -1,6 +1,5 @@
 import type { ConnectState } from '../model/useConnectWallet'
-import { ModalHeader, SHEET_OVERLAY } from '@/shared/ui/modal-header'
-import { Modal } from '@telegram-apps/telegram-ui'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { useTranslation } from 'react-i18next'
 import { ConnectMethods } from './ConnectMethods'
 
@@ -25,13 +24,12 @@ export interface ConnectWalletSheetProps {
 export function ConnectWalletSheet({ open, onOpenChange, entry, nested, onConnected, previewState }: ConnectWalletSheetProps) {
   const { t } = useTranslation()
   return (
-    <Modal
+    <FloatingSheet
       className="ds-aa !bg-ds-bg"
-      overlayComponent={SHEET_OVERLAY}
       open={open}
       onOpenChange={onOpenChange}
       nested={nested}
-      header={<ModalHeader titleOnAndroid close>{t('ownWallet.connect.sheetTitle', { defaultValue: 'Connect a wallet' })}</ModalHeader>}
+      title={t('ownWallet.connect.sheetTitle', { defaultValue: 'Connect a wallet' })}
     >
       <div className="max-h-[80vh] overflow-y-auto px-4 pb-[calc(var(--ds-safe-bottom)+16px)] [&_header:first-of-type]:!pt-0" data-testid="connect-wallet">
         {open && (
@@ -45,6 +43,6 @@ export function ConnectWalletSheet({ open, onOpenChange, entry, nested, onConnec
           />
         )}
       </div>
-    </Modal>
+    </FloatingSheet>
   )
 }

@@ -13,7 +13,8 @@
  */
 
 :root {
-  --walt-radius: 12px;
+  /* Cards: --r-lg (glass.css, radius scale B). */
+  --walt-radius: var(--r-lg, 20px);
   --walt-inset: 16px;
   --walt-section-gap: 22px;
   --walt-header-gap: 6px;
@@ -25,7 +26,7 @@
   --walt-button-h: 50px;
 }
 
-/* Section card: inset grouped, radius 12, section_bg, no border or shadow.
+/* Section card: inset grouped, radius 20 (--r-lg), section_bg, no border or shadow.
    The header lives OUTSIDE the card on both platforms. */
 .tgui-3dfa44f9f78f9a22 .tgui-db9be63c4fecf79b {
   background: transparent;
@@ -272,8 +273,8 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
   font-weight: 600;
   color: var(--tgui--hint_color);
 }
-/* Claim button inside a card: 50 tall, radius 12 (not a pill). */
-.walt-pill.walt-pill--card { border-radius: 12px !important; }
+/* Claim button inside a card: 50 tall, a full pill (owner: every button a pill). */
+.walt-pill.walt-pill--card { border-radius: var(--r-pill) !important; }
 /* FAQ rows (ref-27): 48 tall, 17 text, a small tertiary chevron. */
 .walt-faq .tgui-b8dfba0b5c3d054c { min-height: 48px; --tgui--cell--middle--padding: 13px 0; }
 .walt-faq .tgui-b8dfba0b5c3d054c svg { width: 12px; height: 12px; color: var(--tgui--hint_color); opacity: 0.6; }
