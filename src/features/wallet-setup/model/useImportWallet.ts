@@ -1,5 +1,5 @@
 import { encryptVerified, isMnemonicWallet, planRestoreWithPhrase, tryDecrypt, useWalletStore } from '@/entities/wallet'
-import { useAuth } from '@/kernel/auth'
+import { isAuthCancelled, useAuth } from '@/kernel/auth'
 import { tronService } from '@/kernel/tron'
 
 import { ROUTES } from '@/shared/constants/routes'
@@ -65,6 +65,9 @@ export function useImportWallet() {
       return result
     }
     catch (error) {
+      // Back on the passcode screen: the phrase form is back, nothing was saved.
+      if (isAuthCancelled(error))
+        return 'failed'
       toastAddWalletError(error)
       navigate(ROUTES.HOME)
       return 'failed'

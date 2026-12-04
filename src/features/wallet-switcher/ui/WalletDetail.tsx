@@ -2,7 +2,7 @@ import type { Wallet } from '@/entities/wallet'
 import { isExternalWallet, isMnemonicWallet, useLockedWallets, useWalletStore } from '@/entities/wallet'
 import { walletKindLabel } from '@/features/wallet-connect/model/wallets'
 import { useWalletSetupEntry } from '@/features/wallet-setup/model/setupStatus'
-import { useAuth } from '@/kernel/auth'
+import { ignoreAuthCancel, useAuth } from '@/kernel/auth'
 import { ROUTES } from '@/shared/constants/routes'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { navigateBack, navigateForward, SPRING } from '@/shared/lib/motion'
@@ -78,7 +78,7 @@ export function WalletDetail({ id }: { id: string }) {
 
   const backup = (to: string) => () => {
     makeActive()
-    authenticate({ redirectTo: to })
+    authenticate({ redirectTo: to }).catch(ignoreAuthCancel)
   }
 
   const confirmRemove = async (w: Wallet) => {

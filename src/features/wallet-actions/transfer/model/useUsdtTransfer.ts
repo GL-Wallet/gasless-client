@@ -10,6 +10,7 @@ import {
   DIRECT_FEE_LIMIT_SUN,
   EXTERNAL_EXPIRATION_MS,
   EXTERNAL_FEE_LIMIT_SUN,
+  RELAY_EXPIRATION_MS,
   RELAY_FEE_LIMIT_SUN,
   toSun,
   tronService,
@@ -35,7 +36,7 @@ interface TransferTrc20Props {
 function usdtBuildOptions(signer: Signer, feeLimitSun: number) {
   return signer.external
     ? { feeLimitSun: EXTERNAL_FEE_LIMIT_SUN, expirationMs: EXTERNAL_EXPIRATION_MS, local: true }
-    : { feeLimitSun }
+    : { feeLimitSun, expirationMs: RELAY_EXPIRATION_MS, local: true }
 }
 
 /**
@@ -128,7 +129,7 @@ export async function executeUsdtTransfer(
       signer.address,
       depositAddress,
       toSun(transactionFee),
-      signer.external ? { expirationMs: EXTERNAL_EXPIRATION_MS, local: true } : {},
+      signer.external ? { expirationMs: EXTERNAL_EXPIRATION_MS, local: true } : { expirationMs: RELAY_EXPIRATION_MS, local: true },
     )
     // Same batch call a /v2 adapter will use with the server's unsigned[].
     const [signedUsdtTransaction, signedTrxTransaction] = await signBatch(signer, [

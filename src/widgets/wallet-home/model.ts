@@ -132,6 +132,14 @@ export function usePrefetchAssetHistory(walletAddress: string | undefined) {
   }, [client, walletAddress])
 }
 
+/**
+ * Newest first, then by tx id: rows with the same timestamp (a USDT and a TRX transfer in
+ * one block) keep one order whichever query answers first (owner: rows "redraw").
+ */
+function newestFirst(a: TransactionItem, b: TransactionItem) {
+  return b.timestamp - a.timestamp || (a.txid < b.txid ? -1 : a.txid > b.txid ? 1 : 0)
+}
+
 const PAGE_SIZE = 20
 
 /** Full history with TronGrid cursor paging ("Show more"). */
@@ -187,7 +195,7 @@ export function useActivity(walletAddress: string) {
     .filter(s => s.hasNextPage && s.data?.oldest !== undefined)
     .map(s => s.data!.oldest!))
   const items = streams.some(s => s.data)
-    ? streams.flatMap(s => s.data?.items ?? []).filter(tx => tx.timestamp >= cutoff).sort((a, b) => b.timestamp - a.timestamp)
+    ? streams.flatMap(s => s.data?.items ?? []).filter(tx => tx.timestamp >= cutoff).sort(newestFirst)
     : undefined
   return {
     items,
@@ -209,7 +217,7 @@ export function useRecentActivity(walletAddress: string, limit: number) {
   const usdt = useRecentHistory(walletAddress, AVAILABLE_TOKENS.USDT, limit)
   const trx = useRecentHistory(walletAddress, AVAILABLE_TOKENS.TRX, limit)
   const items = usdt.data || trx.data
-    ? [...(usdt.data ?? []), ...(trx.data ?? [])].sort((a, b) => b.timestamp - a.timestamp).slice(0, limit)
+    ? [...(usdt.data ?? []), ...(trx.data ?? [])].sort(newestFirst).slice(0, limit)
     : undefined
   return {
     items,

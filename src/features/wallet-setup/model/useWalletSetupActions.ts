@@ -33,8 +33,12 @@ export function useCreateWalletAndTrack() {
   return { isLoading, create }
 }
 
-/** Create / Import entry points shared by onboarding and the setup screen. */
-export function useWalletSetupActions() {
+/**
+ * Create / Import entry points shared by onboarding and the setup screen.
+ * `onCancel`: Back on the passcode screen (before the screen that asked comes
+ * back); the welcome uses it to show itself again.
+ */
+export function useWalletSetupActions({ onCancel }: { onCancel?: () => void } = {}) {
   const { authenticate } = useAuth()
   const { create } = useCreateWalletAndTrack()
   const [isBusy, setIsBusy] = useState(false)
@@ -50,8 +54,10 @@ export function useWalletSetupActions() {
       // (create shows its own toast), go back to the setup screen to retry.
       // ONE app passcode: setup only for the first wallet; otherwise the
       // unlocked session passcode or the unlock screen (verified in create).
-      // A setup whose passcode could not be saved rejects (it showed a toast).
-      const passcode = await obtainAppPasscode(authenticate, ROUTES.SEED_PHRASE).catch(() => null)
+      // A setup whose passcode could not be saved rejects (it showed a toast);
+      // Back on the passcode screen rejects too (nothing created, no message).
+      // The phrase is generated only after this, so a cancel leaves none behind.
+      const passcode = await obtainAppPasscode(authenticate, ROUTES.SEED_PHRASE, onCancel).catch(() => null)
       if (!passcode)
         return
       let created = false
@@ -73,7 +79,7 @@ export function useWalletSetupActions() {
       return
     setIsBusy(true)
     try {
-      await obtainAppPasscode(authenticate, ROUTES.WALLET_IMPORT).catch(() => null)
+      await obtainAppPasscode(authenticate, ROUTES.WALLET_IMPORT, onCancel).catch(() => null)
     }
     finally {
       setIsBusy(false)

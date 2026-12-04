@@ -47,16 +47,16 @@ function TopFriendRow({ friend }: { friend: UserData }) {
   )
 }
 
-function SkeletonRows({ rows }: { rows: number }) {
-  return (
-    <>
-      {Array.from({ length: rows }, (_, i) => (
-        <Cell key={i} aria-hidden before={<Skeleton visible className="size-10 overflow-hidden rounded-full" />} subtitle={<Skeleton visible className="mt-1 h-4 w-28 overflow-hidden rounded-icon" />} after={<Skeleton visible className="h-5 w-16 overflow-hidden rounded-icon" />}>
-          <Skeleton visible className="h-5 w-24 overflow-hidden rounded-icon" />
-        </Cell>
-      ))}
-    </>
-  )
+/**
+ * Skeleton cells as a plain array (no fragment): the Section then puts its dividers
+ * between them as between real rows, so the swap to the list moves nothing below.
+ */
+function skeletonRows(rows: number) {
+  return Array.from({ length: rows }, (_, i) => (
+    <Cell key={i} aria-hidden before={<Skeleton visible className="size-10 overflow-hidden rounded-full" />} subtitle={<Skeleton visible className="mt-1 h-4 w-28 overflow-hidden rounded-icon" />} after={<Skeleton visible className="h-5 w-16 overflow-hidden rounded-icon" />}>
+      <Skeleton visible className="h-5 w-24 overflow-hidden rounded-icon" />
+    </Cell>
+  ))
 }
 
 /**
@@ -110,7 +110,7 @@ export function RewardsTopFriends({ friends, total, error, onRetry }: {
 
   return (
     <InsetSection header={header} action={seeAll || undefined} data-testid="rewards-friends">
-      {top ? top.map(f => <TopFriendRow key={f.id} friend={f} />) : <SkeletonRows rows={Math.min(count ?? 3, TOP_FRIENDS)} />}
+      {top ? top.map(f => <TopFriendRow key={f.id} friend={f} />) : skeletonRows(Math.min(count ?? 3, TOP_FRIENDS))}
     </InsetSection>
   )
 }
@@ -304,8 +304,8 @@ export function AllFriends({ friends, error, onRetry, userId }: { friends: UserD
                       <FriendRow friend={f} nudge={sort === 'inactive'} userId={userId} />
                     </m.div>
                   ))
-                : <SkeletonRows rows={8} />}
-              {more && <div ref={sentinel} data-testid="friends-more"><SkeletonRows rows={3} /></div>}
+                : skeletonRows(8)}
+              {more && <div ref={sentinel} data-testid="friends-more">{skeletonRows(3)}</div>}
             </InsetSection>
           )}
     </div>

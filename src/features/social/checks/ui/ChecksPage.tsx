@@ -3,7 +3,7 @@ import type { ChecksNotice } from '../model/notice'
 import type { StoredCheck } from '../model/store'
 import { useUser } from '@/entities/user'
 import { useWallet } from '@/entities/wallet'
-import { useAuth } from '@/kernel/auth'
+import { isAuthCancelled, useAuth } from '@/kernel/auth'
 import { ROUTES } from '@/shared/constants/routes'
 import { listStagger, navigateForward } from '@/shared/lib/motion'
 import { hapticImpact, hapticNotify, shareURL, useMainButton } from '@/shared/lib/telegram'
@@ -271,7 +271,10 @@ function CheckDetail({ check, onDone }: { check: StoredCheck, onDone: () => void
       if (passcode)
         await fn(decryptCheckKey(check, passcode))
     }
-    catch {
+    catch (error) {
+      // Back on the passcode screen: nothing to say.
+      if (isAuthCancelled(error))
+        return
       hapticNotify('error')
       notify(t('social.checks.keyError', 'Could not unlock this check. It was created with another passcode.'), { tone: 'error' })
     }

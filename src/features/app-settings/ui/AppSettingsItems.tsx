@@ -4,7 +4,7 @@ import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { useNotificationsPrompt } from '@/features/notifications'
 import { SignOutCard } from '@/features/wallet-setup'
 import { useWalletSetupEntry } from '@/features/wallet-setup/model/setupStatus'
-import { useAuth } from '@/kernel/auth'
+import { ignoreAuthCancel, useAuth } from '@/kernel/auth'
 import { isFlagOn } from '@/shared/config/flags'
 import { LINKS } from '@/shared/config/links'
 import { supportedLanguages } from '@/shared/constants/languages'
@@ -158,7 +158,7 @@ export function AppSettingsItems({ children }: { children?: ReactNode }) {
               value={backupPending ? t('more.backup.pending', 'Not saved') : undefined}
               onClick={backupPending
                 ? go(`${ROUTES.SEED_PHRASE}?from=home`)
-                : () => authenticate({ redirectTo: ROUTES.BACKUP_MNEMONIC })}
+                : () => authenticate({ redirectTo: ROUTES.BACKUP_MNEMONIC }).catch(ignoreAuthCancel)}
               testId="more-backup"
             >
               {t('more.backup.title', 'Recovery phrase')}

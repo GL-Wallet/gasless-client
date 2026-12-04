@@ -83,9 +83,6 @@ function TotalBalance({ loading, refreshing, label }: { loading: boolean, refres
 
 const MotionCell = m.create(Cell)
 
-/** Asset rows stagger in once per app session (first paint, M5). */
-let assetsStaggered = false
-
 /**
  * Asset cards (Walt ref-04/05): one r20 group, 40 pt coin, 16 regular name over a
  * 14 hint "1,250.75 USDT · $1.00", the dollar value on the right. Empty wallet
@@ -146,12 +143,10 @@ function AssetList({ loading, refreshing }: { loading: boolean, refreshing: bool
   return (
     <m.div
       className="flex flex-col gap-3"
-      initial={assetsStaggered || loading ? false : 'hidden'}
+      // In place, never staggered in (owner 2026-12-04: "reads as a jump"; KEEP-LIST M5).
+      initial={false}
       animate="show"
       variants={listStagger.container}
-      onAnimationComplete={() => {
-        assetsStaggered = true
-      }}
     >
       {empty
         ? (
