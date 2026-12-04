@@ -1,6 +1,6 @@
 import { getErrorInfo } from '@/shared/lib/api-error'
-import { Button } from '@/shared/ui/button'
 import { ErrorState } from '@/shared/ui/error-state'
+import { Button } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 
 interface Props {
@@ -19,7 +19,7 @@ function toErrorInfo(error: unknown) {
   return getErrorInfo(error)
 }
 
-/** Batch step failure: what happened, what to do, error id and Retry. */
+/** Batch step failure: what happened, what to do, error id and Try again. */
 export function BatchStepError({ titleKey, description, descriptionKey, error, onRetry }: Props) {
   const { t } = useTranslation()
 
@@ -29,8 +29,8 @@ export function BatchStepError({ titleKey, description, descriptionKey, error, o
       description={description ?? t(descriptionKey)}
       error={toErrorInfo(error)}
       actions={(
-        <Button type="button" size="sm" variant="outline" onClick={onRetry}>
-          {t('batch.button.retry')}
+        <Button type="button" mode="bezeled" size="m" onClick={onRetry}>
+          {t('shared.error.retry', 'Try again')}
         </Button>
       )}
     />

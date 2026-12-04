@@ -2,13 +2,12 @@ import type { BatchTypesDto } from '@/shared/api/batch'
 import { getPrivateKey, useWallet } from '@/entities/wallet'
 import { tronService } from '@/kernel/tron'
 import { ROUTES } from '@/shared/constants/routes'
+import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { getErrorInfo } from '@/shared/lib/api-error'
-import ShinyButton from '@/shared/magicui/shiny-button'
-import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
-import { Button } from '@/shared/ui/button'
+import { useMainButton } from '@/shared/lib/telegram'
 import { ErrorState } from '@/shared/ui/error-state'
-import { CircularProgress } from '@/shared/ui/progress'
-import { AlertCircle, LucideLoader2 } from 'lucide-react'
+import { formatToken } from '@/widgets/wallet-home'
+import { Button, ButtonCell, Caption, Section, Spinner, Subheadline } from '@telegram-apps/telegram-ui'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +15,7 @@ import { navigate } from 'wouter/use-browser-location'
 import { BatchStepError } from './Batch.components/BatchStepError'
 import { BatchSummary } from './Batch.components/BatchSummary'
 import { BatchTxList } from './Batch.components/BatchTxList'
+import { PayrollSteps } from './Batch.components/PayrollSteps'
 import {
   StepAlert,
   stepAlertContentMap,
@@ -35,8 +35,12 @@ interface BatchProps {
 
 // Todo: sign trx fee tx
 
+/** Recipients shown before "Show all" on the review. */
+const PREVIEW_ROWS = 5
+
 export function CreateBatch({ id, txs }: BatchProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const [showAll, setShowAll] = useState(false)
 
   const [isLoading, setIsLoading] = useState(false)
   const [submitError, setSubmitError] = useState<unknown>(null)
@@ -136,19 +140,37 @@ export function CreateBatch({ id, txs }: BatchProps) {
     }
   }, [currentProcessingStep, lastError, steps])
 
+  // One primary action per state, on Telegram's MainButton (in-page fallback below).
+  const isReview = currentProcessingStep === EBatchStep.TransactionConfirmation
+    && [EStepStatus.WaitingForUserInput, EStepStatus.Pending, EStepStatus.Error].includes(steps[EBatchStep.TransactionConfirmation].status)
+  // While the sign sheet is open it holds the action: the native button steps aside.
+  const signSheetOpen = isReview && steps[EBatchStep.TransactionConfirmation].status === EStepStatus.Pending
+  const succeeded = workflowStatus === EWorkflowStatus.Succeeded
+  const sendText = t('payroll.review.send', { defaultValue: 'Send {{amount}}', amount: formatToken(totalAmount, AVAILABLE_TOKENS.USDT, i18n.language) })
+  const viewText = t('payroll.done.view', 'View batch transfers')
+  const goToList = () => navigate(ROUTES.BATCH, { replace: true })
+  const mainParams = (!id && !txs?.length)
+    ? null
+    : isReview && !signSheetOpen
+      ? { text: sendText, onClick: handleSubmit, loading: isLoading, enabled: !(isLoading || currentProcessingStep !== EBatchStep.TransactionConfirmation) }
+      : succeeded
+        ? { text: viewText, onClick: goToList }
+        : null
+  const native = useMainButton(mainParams)
+
   // Opened without a batch id or transfers (e.g. a reload lost the list):
   // say what to do instead of a raw initialization error.
   if (!id && !txs?.length) {
     return (
-      <div className="flex-1 flex flex-col space-y-8">
+      <div className="flex flex-1 flex-col">
         <ErrorState
           title={t('batch.stepError.emptyTitle')}
           description={t('batch.stepError.emptyDescription')}
           actions={(
             <Button
               type="button"
-              size="sm"
-              variant="outline"
+              mode="bezeled"
+              size="m"
               onClick={() => navigate(ROUTES.WALLET_TRANSFER, { replace: true })}
             >
               {t('batch.stepError.emptyButton')}
@@ -159,101 +181,70 @@ export function CreateBatch({ id, txs }: BatchProps) {
     )
   }
 
+  const at = (step: EBatchStep, status: EStepStatus) =>
+    currentProcessingStep === step && steps[step].status === status
+  const recipients = rawTransactions as BatchTypesDto.BatchTxDto[]
+  const visibleRecipients = showAll ? recipients : recipients.slice(0, PREVIEW_ROWS)
+
   return (
-    <div className="flex-1 flex flex-col justify-between space-y-8">
-      {/* Initialization - Idle */}
-      {[
-        currentProcessingStep === EBatchStep.Initialization,
-        steps[EBatchStep.Initialization].status === EStepStatus.Idle,
-      ].every(Boolean) && (
-        <>
-          <StepAlert {...stepAlertContentMap.Initialization.idle!} />
-          <Loader />
-        </>
+    <div className="flex flex-1 flex-col gap-5 [&_section]:!m-0">
+      <PayrollSteps step={succeeded || steps[EBatchStep.TransactionConfirmation].status === EStepStatus.Success ? 3 : 2} />
+      {/* Initialization */}
+      {at(EBatchStep.Initialization, EStepStatus.Idle) && <StepAlert {...stepAlertContentMap.Initialization.idle!} />}
+      {at(EBatchStep.Initialization, EStepStatus.Pending) && <StepAlert {...stepAlertContentMap.Initialization.pending!} />}
+      {at(EBatchStep.Initialization, EStepStatus.Error) && (
+        <BatchStepError
+          {...stepAlertContentMap.Initialization.error!}
+          description={t('batch.stepError.initDescription')}
+          error={steps[EBatchStep.Initialization].error}
+          onRetry={() => retryStep(EBatchStep.Initialization)}
+        />
       )}
 
-      {/* Initialization - Pending */}
-      {[
-        currentProcessingStep === EBatchStep.Initialization,
-        steps[EBatchStep.Initialization].status === EStepStatus.Pending,
-      ].every(Boolean) && (
-        <>
-          <StepAlert {...stepAlertContentMap.Initialization.pending!} />
-        </>
+      {/* FeeLoading */}
+      {at(EBatchStep.FeeLoading, EStepStatus.Pending) && <StepAlert {...stepAlertContentMap.FeeLoading.pending!} />}
+      {at(EBatchStep.FeeLoading, EStepStatus.Error) && (
+        <BatchStepError
+          {...stepAlertContentMap.FeeLoading.error!}
+          error={steps[EBatchStep.FeeLoading].error}
+          onRetry={() => retryStep(EBatchStep.FeeLoading)}
+        />
       )}
 
-      {/* Initialization - Error */}
-      {[
-        currentProcessingStep === EBatchStep.Initialization,
-        steps[EBatchStep.Initialization].status === EStepStatus.Error,
-      ].every(Boolean) && (
+      {/* TransactionConfirmation - WaitingForUserInput, Pending, Error: the review */}
+      {isReview && (
         <>
-          <BatchStepError
-            {...stepAlertContentMap.Initialization.error!}
-            description={t('batch.stepError.initDescription')}
-            error={steps[EBatchStep.Initialization].error}
-            onRetry={() => retryStep(EBatchStep.Initialization)}
+          <div className="flex flex-col items-center gap-1 pt-2 text-center">
+            <Subheadline level="1" className="text-ds-text-secondary">{t('payroll.review.lead', 'You send')}</Subheadline>
+            <span className="tabular text-[40px] font-bold leading-[48px] tracking-tight text-ds-text">
+              {formatToken(totalAmount, AVAILABLE_TOKENS.USDT, i18n.language)}
+            </span>
+            <Subheadline level="1" className="text-ds-text-secondary">
+              {t('payroll.review.to', { defaultValue: 'to {{count}} addresses', count: recipients.length })}
+            </Subheadline>
+          </div>
+
+          <BatchSummary
+            balance={balance}
+            totalAmount={totalAmount}
+            estimatedFee={totalEstimatedFee}
+            additionalFee={additionalFee}
+            totalFee={totalFee}
           />
-        </>
-      )}
 
-      {/* FeeLoading - Pending */}
-      {[
-        currentProcessingStep === EBatchStep.FeeLoading,
-        steps[EBatchStep.FeeLoading].status === EStepStatus.Pending,
-      ].every(Boolean) && (
-        <>
-          <StepAlert {...stepAlertContentMap.FeeLoading.pending!} />
-        </>
-      )}
-
-      {/* FeeLoading - Error */}
-      {[
-        currentProcessingStep === EBatchStep.FeeLoading,
-        steps[EBatchStep.FeeLoading].status === EStepStatus.Error,
-      ].every(Boolean) && (
-        <>
-          <BatchStepError
-            {...stepAlertContentMap.FeeLoading.error!}
-            error={steps[EBatchStep.FeeLoading].error}
-            onRetry={() => retryStep(EBatchStep.FeeLoading)}
-          />
-        </>
-      )}
-
-      {/* TransactionConfirmation - WaitingForUserInput, Pending, Error */}
-      {[
-        currentProcessingStep === EBatchStep.TransactionConfirmation,
-        [
-          EStepStatus.WaitingForUserInput,
-          EStepStatus.Pending,
-          EStepStatus.Error,
-        ].includes(steps[EBatchStep.TransactionConfirmation].status),
-      ].every(Boolean) && (
-        <>
-          <div className="space-y-4">
+          <div className="flex flex-col">
             <BatchTxList
-              data={rawTransactions as BatchTypesDto.BatchTxDto[]}
+              data={visibleRecipients}
               withStatus={false}
+              header={t('payroll.review.recipients', { defaultValue: 'Recipients · {{count}}', count: recipients.length })}
             />
-
-            <Alert>
-              <AlertCircle className="h-4 w-4" />
-              <AlertTitle className="text-sm">
-                {t('batch.fee.policy.title')}
-              </AlertTitle>
-              <AlertDescription className="text-xs">
-                {t('batch.fee.policy.description')}
-              </AlertDescription>
-            </Alert>
-
-            <BatchSummary
-              balance={balance}
-              totalAmount={totalAmount}
-              estimatedFee={totalEstimatedFee}
-              additionalFee={additionalFee}
-              totalFee={totalFee}
-            />
+            {recipients.length > PREVIEW_ROWS && !showAll && (
+              <Section className="-mt-px">
+                <ButtonCell className="justify-center" onClick={() => setShowAll(true)}>
+                  {t('payroll.review.showAll', { defaultValue: 'Show all {{count}}', count: recipients.length })}
+                </ButtonCell>
+              </Section>
+            )}
           </div>
 
           {submitError !== null && (
@@ -263,121 +254,80 @@ export function CreateBatch({ id, txs }: BatchProps) {
             />
           )}
 
-          <ShinyButton
-            text={t('batch.button.confirm')}
-            onClick={handleSubmit}
-            disabled={
-              isLoading
-              || currentProcessingStep !== EBatchStep.TransactionConfirmation
-            }
-            className="w-full"
-          />
+          {!native && (
+            <Button
+              mode="filled"
+              size="l"
+              stretched
+              loading={isLoading}
+              onClick={handleSubmit}
+              disabled={isLoading || currentProcessingStep !== EBatchStep.TransactionConfirmation}
+            >
+              {sendText}
+            </Button>
+          )}
         </>
       )}
 
-      {/* TransactionPreparation - Pending */}
-      {[
-        currentProcessingStep === EBatchStep.TransactionPreparation,
-        steps[EBatchStep.TransactionPreparation].status === EStepStatus.Pending,
-      ].every(Boolean) && (
+      {/* TransactionPreparation */}
+      {at(EBatchStep.TransactionPreparation, EStepStatus.Pending) && (
         <>
           <StepAlert {...stepAlertContentMap.TransactionPreparation.pending!} />
-          <CircleLoader
-            progress={steps[EBatchStep.TransactionPreparation].progress}
-          />
+          <ProgressBar progress={steps[EBatchStep.TransactionPreparation].progress} />
           <Button
             type="button"
+            mode="gray"
+            size="l"
+            stretched
             onClick={cancel}
             disabled={workflowStatus !== EWorkflowStatus.Running}
           >
-            {t('batch.button.cancel')}
+            {t('batch.button.cancel', 'Cancel')}
           </Button>
         </>
       )}
-
-      {/* TransactionPreparation - Error */}
-      {[
-        currentProcessingStep === EBatchStep.TransactionPreparation,
-        steps[EBatchStep.TransactionPreparation].status === EStepStatus.Error,
-      ].every(Boolean) && (
-        <>
-          <BatchStepError
-            {...stepAlertContentMap.TransactionPreparation.error!}
-            error={steps[EBatchStep.TransactionPreparation].error}
-            onRetry={() => retryStep(EBatchStep.TransactionPreparation)}
-          />
-        </>
+      {at(EBatchStep.TransactionPreparation, EStepStatus.Error) && (
+        <BatchStepError
+          {...stepAlertContentMap.TransactionPreparation.error!}
+          error={steps[EBatchStep.TransactionPreparation].error}
+          onRetry={() => retryStep(EBatchStep.TransactionPreparation)}
+        />
       )}
 
-      {/* FeeTransactionPreparation - Pending */}
-      {[
-        currentProcessingStep === EBatchStep.FeeTransactionPreparation,
-        steps[EBatchStep.FeeTransactionPreparation].status
-        === EStepStatus.Pending,
-      ].every(Boolean) && (
-        <>
-          <StepAlert
-            {...stepAlertContentMap.FeeTransactionPreparation.pending!}
-          />
-        </>
+      {/* FeeTransactionPreparation */}
+      {at(EBatchStep.FeeTransactionPreparation, EStepStatus.Pending) && <StepAlert {...stepAlertContentMap.FeeTransactionPreparation.pending!} />}
+      {at(EBatchStep.FeeTransactionPreparation, EStepStatus.Error) && (
+        <BatchStepError
+          {...stepAlertContentMap.FeeTransactionPreparation.error!}
+          description={insufficientFeeText(steps[EBatchStep.FeeTransactionPreparation].error)}
+          error={steps[EBatchStep.FeeTransactionPreparation].error}
+          onRetry={() => retryStep(EBatchStep.FeeTransactionPreparation)}
+        />
       )}
 
-      {/* FeeTransactionPreparation - Error */}
-      {[
-        currentProcessingStep === EBatchStep.FeeTransactionPreparation,
-        steps[EBatchStep.FeeTransactionPreparation].status
-        === EStepStatus.Error,
-      ].every(Boolean) && (
-        <>
-          <BatchStepError
-            {...stepAlertContentMap.FeeTransactionPreparation.error!}
-            description={insufficientFeeText(
-              steps[EBatchStep.FeeTransactionPreparation].error,
-            )}
-            error={steps[EBatchStep.FeeTransactionPreparation].error}
-            onRetry={() => retryStep(EBatchStep.FeeTransactionPreparation)}
-          />
-        </>
-      )}
-
-      {/* TransactionSending - Pending */}
-      {[
-        currentProcessingStep === EBatchStep.TransactionSending,
-        steps[EBatchStep.TransactionSending].status === EStepStatus.Pending,
-      ].every(Boolean) && (
-        <>
-          <StepAlert {...stepAlertContentMap.TransactionSending.pending!} />
-        </>
-      )}
-
-      {/* TransactionSending - Error */}
-      {[
-        currentProcessingStep === EBatchStep.TransactionSending,
-        steps[EBatchStep.TransactionSending].status === EStepStatus.Error,
-      ].every(Boolean) && (
-        <>
-          <BatchStepError
-            {...stepAlertContentMap.TransactionSending.error!}
-            description={
-              insufficientFeeText(steps[EBatchStep.TransactionSending].error)
-              ?? t('batch.stepError.sendingDescription')
-            }
-            error={steps[EBatchStep.TransactionSending].error}
-            onRetry={() => retryStep(EBatchStep.TransactionSending)}
-          />
-        </>
+      {/* TransactionSending */}
+      {at(EBatchStep.TransactionSending, EStepStatus.Pending) && <StepAlert {...stepAlertContentMap.TransactionSending.pending!} />}
+      {at(EBatchStep.TransactionSending, EStepStatus.Error) && (
+        <BatchStepError
+          {...stepAlertContentMap.TransactionSending.error!}
+          description={
+            insufficientFeeText(steps[EBatchStep.TransactionSending].error)
+            ?? t('batch.stepError.sendingDescription')
+          }
+          error={steps[EBatchStep.TransactionSending].error}
+          onRetry={() => retryStep(EBatchStep.TransactionSending)}
+        />
       )}
 
       {/* Workflow Status - Succeeded */}
-      {[workflowStatus === EWorkflowStatus.Succeeded].every(Boolean) && (
+      {succeeded && (
         <>
           <StepAlert {...workflowAlertContentMap.succeeded!} />
-          <Button
-            type="button"
-            onClick={() => navigate(ROUTES.BATCH, { replace: true })}
-          >
-            {t('batch.button.overview')}
-          </Button>
+          {!native && (
+            <Button mode="filled" size="l" stretched onClick={goToList}>
+              {viewText}
+            </Button>
+          )}
         </>
       )}
     </div>
@@ -386,25 +336,38 @@ export function CreateBatch({ id, txs }: BatchProps) {
 
 export function Loader() {
   return (
-    <div className="flex-1 flex justify-center items-center">
-      <LucideLoader2 className="size-14 animate-spin" />
+    <div className="flex flex-1 items-center justify-center">
+      <Spinner size="l" />
     </div>
   )
 }
 
-export function CircleLoader({ progress }: { progress: number }) {
+/** Determinate progress (transform only; the bar does not animate width). */
+export function ProgressBar({ progress }: { progress: number }) {
+  const { t } = useTranslation()
+  const value = Math.max(0, Math.min(100, Math.round(progress)))
   return (
-    <div className="flex-1 flex flex-col justify-center items-center">
-      <CircularProgress
-        value={Math.round(progress)}
-        size={120}
-        strokeWidth={10}
-        showLabel
-        labelClassName="text-xl font-bold"
-      />
+    <div className="flex flex-col items-center gap-2 px-4">
+      <div
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={value}
+        aria-label={t('payroll.progress', 'Preparing transfers')}
+        className="h-1.5 w-full overflow-hidden rounded-full bg-ds-fill-strong"
+      >
+        <div
+          className="h-full w-full origin-left rounded-full bg-ds-accent transition-transform duration-200 ease-out motion-reduce:transition-none"
+          style={{ transform: `scaleX(${value / 100})` }}
+        />
+      </div>
+      <Caption level="1" className="tabular text-ds-text-secondary">{`${value}%`}</Caption>
     </div>
   )
 }
+
+/** @deprecated kept for imports elsewhere; use ProgressBar. */
+export const CircleLoader = ProgressBar
 
 /**
  * Extracts error details from API errors, specifically for InsufficientFeeError
