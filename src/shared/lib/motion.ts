@@ -7,6 +7,7 @@
 import type { Transition } from 'motion/react'
 import { flushSync } from 'react-dom'
 import { navigate } from 'wouter/use-browser-location'
+import { resolveBack, runBeforeBack } from './nav-stack'
 
 /** iOS-like curve: fast start, long soft landing. */
 export const EASE_IOS = [0.32, 0.72, 0, 1] as const
@@ -134,8 +135,13 @@ export function withPageTransition(update: () => void) {
 }
 
 /**
- * Pop navigation (Telegram BackButton) inside a view transition.
- * - No fallback: history.back(), and the snapshot waits for popstate (async).
+ * Pop navigation (Telegram BackButton, the iOS edge swipe, in-page "back")
+ * inside a view transition.
+ * - No fallback: the in-app Back decision (nav-stack resolveBack): a screen
+ *   that owns Back (the passcode screens cancel), a flow end (Home), a pop of
+ *   the in-app parent, or the synthetic parent when there is none (a deep link,
+ *   a replaced way in). Never history.back() into nothing or out of the app.
+ * - A pop: history.back(), and the snapshot waits for popstate (async).
  * - With a fallback (a pushState navigation, no popstate): it is committed with
  *   flushSync and the callback resolves at once, so the page never freezes for
  *   the 400 ms safety timeout.
@@ -146,6 +152,18 @@ export function navigateBack(fallback?: () => void) {
     withViewTransition('back', () => {
       // eslint-disable-next-line react-dom/no-flush-sync
       flushSync(fallback)
+    }, style)
+    return
+  }
+  const action = resolveBack()
+  if (action.kind === 'handled')
+    return
+  runBeforeBack(action.to)
+  if (action.kind === 'replace') {
+    const to = action.to
+    withViewTransition('back', () => {
+      // eslint-disable-next-line react-dom/no-flush-sync
+      flushSync(() => navigate(to, { replace: true }))
     }, style)
     return
   }

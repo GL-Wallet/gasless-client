@@ -203,6 +203,8 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
       return
     sheet.setSigning(false)
     switch (step.kind) {
+      case 'authCancelled':
+        return
       case 'cancelled':
         toast(t('ownWallet.cancelled', { defaultValue: 'Cancelled. Nothing was sent.' }))
         return

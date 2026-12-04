@@ -1,4 +1,5 @@
 export { withAuth } from './hocs/withAuth'
+export { AuthCancelledError, ignoreAuthCancel, isAuthCancelled } from './model/errors'
 export { passcodeAction, successWritesHash } from './model/policy'
 export { getPasscode, useAuthStore } from './model/store'
 export type { AuthParams } from './model/types'

@@ -1,7 +1,7 @@
 import type { Wallet } from '@/entities/wallet'
 import type { NotificationSettings } from '../api/notifications.api'
 import { isMnemonicWallet, useWalletStore } from '@/entities/wallet'
-import { getPasscode, useAuth } from '@/kernel/auth'
+import { getPasscode, isAuthCancelled, useAuth } from '@/kernel/auth'
 import { decryptAndGetWallet, signMessageV2 } from '@/kernel/tron'
 import { track } from '@/shared/lib/analytics'
 import { canRequestWriteAccess, getTelegramUser, requestWriteAccess } from '@/shared/lib/telegram'
@@ -186,8 +186,9 @@ export function useNotificationsPrompt() {
       track('notifications_enabled')
       setPhase('enabled')
     }
-    catch {
-      setPhase('error')
+    catch (error) {
+      // Back on the passcode screen: as before the tap, no error.
+      setPhase(isAuthCancelled(error) ? 'idle' : 'error')
     }
   }, [supported, alreadyAllowed, telegramId, authenticate, addresses, addressesKey])
 

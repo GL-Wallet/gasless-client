@@ -5,6 +5,7 @@ import { ConnectWalletSheet } from '@/features/wallet-connect/ui/ConnectWalletSh
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { navigateForward } from '@/shared/lib/motion'
+import { rememberSheet, takeSheetToReopen } from '@/shared/lib/nav-stack'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
@@ -12,7 +13,7 @@ import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { Cell, Navigation, Section, Selectable, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
 import { ChevronDown, Link2, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
 import { useLongPress } from '../model/useLongPress'
@@ -21,6 +22,8 @@ import { shortAddress, walletId } from '../model/walletId'
 import { RemoveWalletModal } from './RemoveWalletModal'
 import { WalletActionsModal } from './WalletActionsModal'
 import { WalletIdentity } from './WalletIdentity'
+
+const WALLETS_SHEET = 'wallets'
 
 function usd(value: number, locale: string) {
   return new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)
@@ -169,6 +172,8 @@ export function WalletSwitcherSheet({ open, onOpenChange, onSelect }: WalletSwit
                 after={<Navigation />}
                 onClick={() => {
                   onOpenChange(false)
+                  // Back from the setup page opens this sheet again (U13).
+                  rememberSheet(WALLETS_SHEET)
                   navigateForward(ROUTES.WALLET_SETUP)
                 }}
                 data-testid="wallet-add-create"
@@ -249,6 +254,11 @@ export interface WalletLabelPickerProps {
 export function WalletLabelPicker({ wallets, activeId, onSelect, children, always = false, className }: WalletLabelPickerProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  // Back from a page this sheet opened: the sheet comes back.
+  useEffect(() => {
+    if (takeSheetToReopen(WALLETS_SHEET))
+      setOpen(true)
+  }, [])
   const active = wallets.find(w => walletId(w) === activeId) ?? wallets[0]
   const connected = !!active && active.kind !== 'mnemonic'
   if (!active)

@@ -26,6 +26,8 @@ declare global {
     __GASLESS_DEV_INIT_DATA__?: string
     /** Set when this mock is active, so dev tools can tell mock from real Telegram. */
     __GASLESS_TMA_MOCKED__?: boolean
+    /** Mock only: press Telegram's BackButton. */
+    __GASLESS_PRESS_BACK__?: () => void
     TelegramWebviewProxy?: { postEvent: (eventType: string, eventData?: string) => void }
   }
 }
@@ -422,6 +424,11 @@ function handleMethod(name: string, params: any, themeParams: Record<string, str
     case 'web_app_secure_storage_clear':
       emit('secure_storage_failed', { req_id: params?.req_id, error: 'UNSUPPORTED' })
       return
+    // Telegram's BackButton: its visibility on <html data-tg-back> for e2e
+    // (U13); press it with window.__GASLESS_PRESS_BACK__() or the dev panel.
+    case 'web_app_setup_back_button':
+      document.documentElement.dataset.tgBack = (params as { is_visible?: boolean } | undefined)?.is_visible ? '1' : '0'
+      return
     case 'web_app_setup_main_button':
       bar.main = params ?? {}
       renderBottomBar()
@@ -493,6 +500,8 @@ else if (import.meta.env.DEV && !isInsideTelegram()) {
   }
 
   window.__GASLESS_TMA_MOCKED__ = true
+  // Telegram's BackButton press (the header Back, Android's system Back).
+  window.__GASLESS_PRESS_BACK__ = () => emit('back_button_pressed')
   sessionStorage.setItem(MOCK_MARKER, '1')
 
   const dark = devOptions.theme

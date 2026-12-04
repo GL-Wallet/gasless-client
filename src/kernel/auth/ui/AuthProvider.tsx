@@ -5,12 +5,14 @@ import { ROUTES } from '@/shared/constants/routes'
 
 import { useEffectOnce } from '@/shared/hooks/useEffectOnce'
 import i18n from '@/shared/lib/i18n'
+import { setBackInterceptor } from '@/shared/lib/nav-stack'
 
 import { md5 } from 'js-md5'
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { navigate } from 'wouter/use-browser-location'
 import { authContext } from '../model/auth-context'
+import { cancelPendingAuth } from '../model/cancel'
 import { passcodeAction, successWritesHash } from '../model/policy'
 import { useAuthStore } from '../model/store'
 import { readStoredPasscode } from '../utils/readStoredPasscode'
@@ -35,6 +37,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const authRejectRef = useRef<(error: Error) => void>()
   const authConfigRef = useRef<AuthParams>({})
   const returnPathRef = useRef<string>(location.pathname)
+  // The full URL (with ?step=…) of the screen that asked: Back returns to it.
+  const returnUrlRef = useRef<string>(location.pathname + location.search)
+  // A success is being saved: Back must not cancel it half-way.
+  const settlingRef = useRef(false)
 
   // Settles once the first stored-passcode read ended (found, none or unreadable).
   const firstRead = useRef<{ promise: Promise<void>, resolve: () => void }>()
@@ -47,13 +53,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }
 
   const authenticate = useCallback(
-    ({ actionType = 'request', redirectTo }: AuthParams = {}) => {
+    ({ actionType = 'request', redirectTo, onCancel }: AuthParams = {}) => {
       const read = useAuthStore.getState().passcodeRead
       // One app passcode: setup only when none exists (see passcodeAction).
       const targetPath = `/passcode-${passcodeAction(read, actionType)}`
 
       returnPathRef.current = location.pathname
-      authConfigRef.current = { redirectTo }
+      returnUrlRef.current = location.pathname + location.search
+      authConfigRef.current = { redirectTo, onCancel }
 
       navigate(targetPath, { replace: true })
 
@@ -73,8 +80,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     [],
   )
 
-  const handlePasscodeSuccess = useCallback(
-    async (enteredPasscode: string) => {
+  const settle = useCallback(
+    async (enteredPasscode: string, pending: AuthPromiseCallback | undefined) => {
       // Setup writes a new hash. Never over an existing one (the phrase is
       // encrypted under it): read again, strictly, right before writing.
       const writesHash = successWritesHash(location.pathname)
@@ -103,6 +110,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
           return
         }
       }
+      if (authPromiseRef.current !== pending)
+        return
 
       try {
         setAuthStore({
@@ -122,7 +131,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
             : returnPathRef.current),
           { replace: true },
         )
-        authPromiseRef.current?.(enteredPasscode)
+        authPromiseRef.current = undefined
+        authRejectRef.current = undefined
+        pending?.(enteredPasscode)
       }
       catch (error) {
         console.error('Error saving passcode:', error)
@@ -130,6 +141,33 @@ export function AuthProvider({ children }: PropsWithChildren) {
     },
     [setAuthStore],
   )
+
+  const handlePasscodeSuccess = useCallback(
+    async (enteredPasscode: string) => {
+      // Back already cancelled this screen (it navigated away): a late call
+      // from the leaving screen writes nothing.
+      if (!location.pathname.startsWith('/passcode-'))
+        return
+      settlingRef.current = true
+      try {
+        await settle(enteredPasscode, authPromiseRef.current)
+      }
+      finally {
+        settlingRef.current = false
+      }
+    },
+    [settle],
+  )
+
+  // Back on the setup / request screen (model/cancel.ts): writes nothing.
+  const cancelAuth = useCallback(() => cancelPendingAuth(
+    { resolve: authPromiseRef, reject: authRejectRef, config: authConfigRef, returnUrl: returnUrlRef, settling: settlingRef },
+    location.pathname,
+    to => navigate(to, { replace: true }),
+    ROUTES.HOME,
+  ), [])
+
+  useEffect(() => setBackInterceptor(cancelAuth), [cancelAuth])
 
   const initializePasscode = useCallback(async () => {
     const stored = await readStoredPasscode()
@@ -160,6 +198,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       _passcodeHash: passcodeHash,
       _onPasscodeSuccess: handlePasscodeSuccess,
       _retryPasscodeRead: retryPasscodeRead,
+      _cancelAuth: cancelAuth,
     }),
     [
       authenticate,
@@ -169,6 +208,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       passcodeHash,
       handlePasscodeSuccess,
       retryPasscodeRead,
+      cancelAuth,
     ],
   )
 

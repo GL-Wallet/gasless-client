@@ -11,6 +11,7 @@ import type { AppErrorInfo } from '@/shared/lib/api-error'
 import type { PaymentRequest } from './api'
 import { numberToUnits } from '@/features/wallet-actions/transfer/model/amount'
 import { isQuoteFresh } from '@/features/wallet-actions/transfer/model/quote'
+import { isAuthCancelled } from '@/kernel/auth'
 import { isSignerError } from '@/kernel/signer'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { AppError, getErrorInfo } from '@/shared/lib/api-error'
@@ -24,6 +25,8 @@ export type PayStep =
   | { kind: 'busy' }
   /** The user cancelled in the wallet: nothing was sent, back to the review. */
   | { kind: 'cancelled' }
+  /** The user left the passcode screen with Back: nothing was sent, no message. */
+  | { kind: 'authCancelled' }
   /** In-app path: a connected wallet's session ended; go to reconnect. */
   | { kind: 'reconnect' }
   /** Connected wallet: a signing error shown in the SigningSheet (nothing was sent). */
@@ -70,6 +73,8 @@ export function isPaying(id: string): boolean {
 }
 
 function signerStep(error: unknown, external: boolean): PayStep | null {
+  if (isAuthCancelled(error))
+    return { kind: 'authCancelled' }
   if (!isSignerError(error))
     return null
   if (error.code === 'WALLET_CANCELLED')

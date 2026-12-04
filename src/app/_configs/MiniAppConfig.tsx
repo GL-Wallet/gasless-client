@@ -1,8 +1,12 @@
 import type { PropsWithChildren } from 'react'
+import { useAppSettingsStore } from '@/entities/app-settings'
+import { useWalletStore } from '@/entities/wallet'
 import { useAuth } from '@/kernel/auth'
 
 import { PLAIN_PAGE_ROUTES, ROUTES } from '@/shared/constants/routes'
+import { hasLeftWelcome } from '@/shared/lib/first-run'
 import { navigateBack } from '@/shared/lib/motion'
+import { isRootRoute, setBeforeBack } from '@/shared/lib/nav-stack'
 import { backButton, setBottomButtonColors, setChromeColors, settingsButton } from '@/shared/lib/telegram'
 import { useTheme } from '@/shared/ui/theme-provider'
 import { useEffect, useLayoutEffect } from 'react'
@@ -10,60 +14,6 @@ import { navigate, usePathname, useSearch } from 'wouter/use-browser-location'
 
 // Startup setup (main button hidden, settings button shown, vertical swipes
 // off, expand, ready) moved to initTelegram() in src/shared/lib/telegram/init.ts.
-
-const BackButtonVisibleConfig: Record<ROUTES, boolean> = {
-  [ROUTES.HOME]: false,
-  [ROUTES.APP_SETTINGS]: false,
-  [ROUTES.SETTINGS_LANGUAGE]: true,
-  [ROUTES.SETTINGS_NOTIFICATIONS]: true,
-  [ROUTES.SETTINGS_SECURITY]: true,
-  [ROUTES.SETTINGS_CURRENCY]: true,
-  [ROUTES.SETTINGS_WALLET]: true,
-  [ROUTES.SETTINGS_WALLET_DETAIL]: true,
-  [ROUTES.ACTIVITY]: false,
-  [ROUTES.WALLET_IMPORT]: true,
-  [ROUTES.RECEIVE]: true,
-  [ROUTES.WALLET_SETUP]: false,
-  [ROUTES.WALLET_UPDATE]: true,
-  [ROUTES.WALLET_CUSTOMIZATION]: true,
-  [ROUTES.WALLET_CREATION_SUCCESS]: false,
-  [ROUTES.CONNECT_WALLET]: true,
-  [ROUTES.SETUP_CHECKLIST]: false,
-  [ROUTES.ADD_TO_HOME]: false,
-  [ROUTES.SEED_PHRASE]: true,
-  [ROUTES.SEED_PHRASE_CONFIRMATION]: false,
-  [ROUTES.PASSCODE_STARTUP]: false,
-  [ROUTES.PASSCODE_REQUEST]: true,
-  [ROUTES.PASSCODE_SETUP]: true,
-  [ROUTES.PASSCODE_UPDATE]: true,
-  [ROUTES.WALLET_TRANSFER]: true,
-  [ROUTES.WALLET_EXCHANGE]: true,
-  [ROUTES.WALLET_TRANSFER_PARAMS]: true,
-  [ROUTES.TRANSACTION]: true,
-  [ROUTES.TRANSACTION_PARAMS]: true,
-  [ROUTES.TRANSACTIONS]: true,
-  [ROUTES.TRANSACTIONS_PARAMS]: true,
-  [ROUTES.TRANSACTION_RESULT]: false,
-  [ROUTES.TRANSACTION_RESULT_PARAMS]: false,
-  [ROUTES.TRANSACTION_IN_PROGRESS]: false,
-  [ROUTES.REFERRAL]: false,
-  [ROUTES.REFERRAL_FRIENDS]: true,
-  [ROUTES.BACKUP_MNEMONIC]: true,
-  [ROUTES.BACKUP_PRIVATE_KEY]: true,
-  [ROUTES.CLOUD_STORAGE_DEBUG]: true,
-  [ROUTES.BATCH]: true,
-  [ROUTES.BATCH_PARAMS]: true,
-  [ROUTES.CREATE_BATCH]: true,
-  [ROUTES.UPDATE_BATCH]: true,
-  [ROUTES.PREPARE_BATCH]: true,
-  [ROUTES.UPDATE_BATCH_PARAMS]: true,
-  [ROUTES.PAYMENT_REQUEST]: true,
-  [ROUTES.CHECKS]: true,
-  [ROUTES.CLAIM_CHECK]: true,
-  [ROUTES.PAY_REQUEST_PARAMS]: true,
-  [ROUTES.CHECKS_NEW]: true,
-  [ROUTES.FIND_BY_USERNAME]: true,
-}
 
 function safeCall(fn: () => void) {
   try {
@@ -74,19 +24,15 @@ function safeCall(fn: () => void) {
   }
 }
 
-function isBackButtonVisible(pathname: string, search: string): boolean {
-  // The post-setup Receive route doubles as the Receive page: from Home or an
-  // asset it is a normal push and needs Back; right after setup it does not.
-  if (pathname === ROUTES.WALLET_CREATION_SUCCESS) {
-    const source = new URLSearchParams(search).get('source')
-    return !!source && source !== 'post_create' && source !== 'post_import'
-  }
-  return BackButtonVisibleConfig[pathname as ROUTES]
-    // More sub-pages, including a wallet's own page (/settings/wallet/:id).
-    || pathname.startsWith('/settings/')
-    || pathname
-      .split('/')
-      .some(path => BackButtonVisibleConfig[`/${path}` as ROUTES])
+/**
+ * Back everywhere (KEEP-LIST U13): every screen shows Telegram's BackButton
+ * except the roots (the tabs, the app lock, the first-run welcome and, while
+ * there is no wallet, the wallet chooser). A new route gets Back by default.
+ * Where Back goes is decided in one place (nav-stack resolveBack via
+ * navigateBack), shared with the iOS edge swipe and in-page back buttons.
+ */
+function isBackButtonVisible(pathname: string, ctx: { hasWallet: boolean }): boolean {
+  return !isRootRoute(pathname, ctx)
 }
 
 export function MiniAppConfig(props: PropsWithChildren) {
@@ -114,27 +60,24 @@ export function MiniAppConfig(props: PropsWithChildren) {
     setBottomButtonColors()
   }, [theme, isPlain])
 
+  const hasWallet = useWalletStore(store => store.addresses.length > 0)
   useEffect(() => {
-    const handleClick = () => {
-      const path = window.history.state?.path
-
-      if (path) {
-        return navigateBack(() => navigate(path))
-      }
-
-      if (window.history.length > 1) {
-        navigateBack()
-      }
-    }
-
-    safeCall(() => (isBackButtonVisible(pathname, search) ? backButton.show() : backButton.hide()))
+    safeCall(() => (isBackButtonVisible(pathname, { hasWallet }) ? backButton.show() : backButton.hide()))
 
     let off: VoidFunction | undefined
     safeCall(() => {
-      off = backButton.onClick(handleClick)
+      off = backButton.onClick(() => navigateBack())
     })
     return () => off?.()
-  }, [pathname, search])
+  }, [pathname, search, hasWallet])
+
+  // First run, no wallet yet: Back to "/" shows the welcome again, not the
+  // wallet chooser "/" would redirect to.
+  useEffect(() => setBeforeBack((to) => {
+    const path = to.split(/[?#]/)[0]
+    if (path === ROUTES.HOME && hasLeftWelcome() && !useWalletStore.getState().addresses.length)
+      useAppSettingsStore.getState().updateSettings({ isNewest: true })
+  }), [])
 
   useEffect(() => {
     const handleClick = () => {
