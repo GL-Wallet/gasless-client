@@ -48,7 +48,7 @@ export function SeedPhrasePage() {
 
   const backUpLater = () => {
     setLaterOpen(false)
-    navigate(fromHome ? ROUTES.HOME : ROUTES.SETUP_CHECKLIST, { replace: true })
+    navigate(fromHome ? ROUTES.HOME : `${ROUTES.SETUP_CHECKLIST}?source=post_create`, { replace: true })
   }
 
   // "I wrote it down" stays dimmed until the words were shown and had a moment

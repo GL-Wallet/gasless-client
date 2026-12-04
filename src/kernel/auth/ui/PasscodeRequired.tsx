@@ -5,13 +5,11 @@ import { useEffectOnce } from '@/shared/hooks/useEffectOnce'
 import { getTguiPlatform, hapticNotify } from '@/shared/lib/telegram'
 import { SheetHeader, SheetOverlay } from '@/shared/ui/sheet'
 
-import { isDesktop } from '@/shared/utils/isDesktop'
 import { Button, Modal, Text } from '@telegram-apps/telegram-ui'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PASSCODE_LENGTH } from '../constants'
 import { getHashedPasscode } from '../utils/getHashedPasscode'
-import { PasscodeInput } from './PasscodeInput'
 import { PinPad } from './PinPad'
 
 interface Props {
@@ -83,68 +81,49 @@ export function PasscodeRequired({
 
   const title = useMemo(() => t('auth.required.title'), [t])
 
-  const MemoizedPasscodeInput = React.memo(PasscodeInput)
-
-  // Phones: our iOS-lock-screen pad (TGUI PinInput showed no progress: entered
-  // digits did not fill, only an accent ring moved along the row).
-  if (!isDesktop()) {
-    return (
-      <>
-        <PinPad
-          title={title}
-          subtitle={subtitle}
-          length={PASSCODE_LENGTH}
-          value={enteredPasscode ?? ''}
-          errorTick={errorTick}
-          disabled={checking}
-          backspaceLabel={t('send.delete', 'Delete')}
-          onDigit={digit => setEnteredPasscode(prev => ((prev ?? '').length < PASSCODE_LENGTH ? (prev ?? '') + digit : prev))}
-          onBackspace={() => setEnteredPasscode(prev => (prev && prev.length > 1 ? prev.slice(0, -1) : null))}
-          footer={isBiometryEnabled
-            ? (
-                <Button mode="plain" size="m" onClick={requestBiometry}>
-                  {getTguiPlatform() === 'ios' ? t('auth.required.useFaceId', 'Use Face ID') : t('auth.required.useBiometry', 'Use fingerprint')}
-                </Button>
-              )
-            : (
-                <Button mode="plain" size="m" onClick={() => setForgotOpen(true)}>
-                  {t('auth.required.forgot', 'Forgot passcode?')}
-                </Button>
-              )}
-        />
-        <Modal
-          className="!bg-ds-bg"
-          open={forgotOpen}
-          onOpenChange={setForgotOpen}
-          overlayComponent={<SheetOverlay />}
-          header={<SheetHeader title={t('auth.required.forgotTitle', 'Forgot your passcode?')} closeLabel={t('send.close', 'Close')} />}
-        >
-          <div className="flex flex-col gap-5 px-6 pb-[calc(var(--ds-safe-bottom)+16px)] text-center">
-            <Text className="text-ds-text-secondary">
-              {t('auth.required.forgotText', 'A passcode can’t be recovered: it never leaves this device. Sign out, then restore the wallet with its 12-word recovery phrase and choose a new passcode.')}
-            </Text>
-            <Button mode="filled" size="l" stretched className="!rounded-full" onClick={() => setForgotOpen(false)}>
-              {t('auth.required.forgotOk', 'Got it')}
-            </Button>
-          </div>
-        </Modal>
-      </>
-    )
-  }
-
+  // Every platform: our iOS-lock-screen pad (TGUI PinInput showed no progress:
+  // entered digits did not fill). Desktop types digits and Backspace on the
+  // physical keyboard into the same pad (Keypad captureKeyboard).
   return (
-    <div className="grow flex flex-col justify-center items-center space-y-8">
-      <header className="flex w-full flex-col items-center gap-3 text-center">
-        <h1 className="text-title2 text-ds-text">{title}</h1>
-        {subtitle && <p className="tabular max-w-80 text-subhead text-ds-text-secondary">{subtitle}</p>}
-      </header>
-
-      <MemoizedPasscodeInput
-        passcode={enteredPasscode}
-        setPasscode={setEnteredPasscode}
-        isBiometryEnabled={isBiometryEnabled}
-        handleBiometry={requestBiometry}
+    <>
+      <PinPad
+        title={title}
+        subtitle={subtitle}
+        length={PASSCODE_LENGTH}
+        value={enteredPasscode ?? ''}
+        errorTick={errorTick}
+        disabled={checking}
+        backspaceLabel={t('send.delete', 'Delete')}
+        onDigit={digit => setEnteredPasscode(prev => ((prev ?? '').length < PASSCODE_LENGTH ? (prev ?? '') + digit : prev))}
+        onBackspace={() => setEnteredPasscode(prev => (prev && prev.length > 1 ? prev.slice(0, -1) : null))}
+        footer={isBiometryEnabled
+          ? (
+              <Button mode="plain" size="m" onClick={requestBiometry}>
+                {getTguiPlatform() === 'ios' ? t('auth.required.useFaceId', 'Use Face ID') : t('auth.required.useBiometry', 'Use fingerprint')}
+              </Button>
+            )
+          : (
+              <Button mode="plain" size="m" onClick={() => setForgotOpen(true)}>
+                {t('auth.required.forgot', 'Forgot passcode?')}
+              </Button>
+            )}
       />
-    </div>
+      <Modal
+        className="!bg-ds-bg"
+        open={forgotOpen}
+        onOpenChange={setForgotOpen}
+        overlayComponent={<SheetOverlay />}
+        header={<SheetHeader title={t('auth.required.forgotTitle', 'Forgot your passcode?')} closeLabel={t('send.close', 'Close')} />}
+      >
+        <div className="flex flex-col gap-5 px-6 pb-[calc(var(--ds-safe-bottom)+16px)] text-center">
+          <Text className="text-ds-text-secondary">
+            {t('auth.required.forgotText', 'A passcode can’t be recovered: it never leaves this device. Sign out, then restore the wallet with its 12-word recovery phrase and choose a new passcode.')}
+          </Text>
+          <Button mode="filled" size="l" stretched className="!rounded-full" onClick={() => setForgotOpen(false)}>
+            {t('auth.required.forgotOk', 'Got it')}
+          </Button>
+        </div>
+      </Modal>
+    </>
   )
 }

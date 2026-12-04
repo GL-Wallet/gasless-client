@@ -18,19 +18,19 @@ export async function openScenario(page: Page, scenario: string, theme: Theme, e
 }
 
 export async function enterPin(page: Page) {
-  // Desktop platforms render an input-otp field; iOS/Android render a number pad.
-  // Language-independent on purpose.
-  const otp = page.locator('input[data-input-otp]')
-  const pad = page.locator('.grid.grid-cols-3 > button')
-  await expect(otp.or(pad.first()).first()).toBeAttached()
-  if (await otp.count()) {
-    await expect(otp).toHaveValue('')
-    await otp.focus()
-    await page.keyboard.type(MOCK_PIN)
-    return
-  }
+  // Every platform renders the shared number pad (desktop too, which also takes
+  // keyboard digits). Language-independent on purpose.
+  // PIN keys carry letters ("2 ABC"): their accessible name is the digit alone.
+  const pad = page.locator('.grid.grid-cols-3').first()
+  await expect(pad).toBeAttached()
   for (const digit of MOCK_PIN)
-    await pad.filter({ hasText: new RegExp(`^${digit}$`) }).click()
+    await pad.getByRole('button', { name: digit, exact: true }).click()
+}
+
+/** Desktop: the passcode typed on the physical keyboard into the same pad. */
+export async function typePin(page: Page) {
+  await expect(page.locator('.grid.grid-cols-3 > button').first()).toBeAttached()
+  await page.keyboard.type(MOCK_PIN, { delay: 30 })
 }
 
 /** Telegram's MainButton, drawn by the dev Telegram mock as a fake bottom bar. */
