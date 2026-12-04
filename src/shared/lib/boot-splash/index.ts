@@ -1,17 +1,14 @@
 /**
- * The boot splash (index.html #gl-boot, painted before any JS) and its React
- * twin (SplashPage) read one CSS variable for the upload ring: --gl-p, 0..1.
- * Startup moves it forward with the real boot steps; `dismissBootSplash`
- * fades the pre-JS copy out (250 ms, the logo scales down) over the app.
+ * The boot splash: index.html paints it (#gl-boot) before any JS, over the
+ * app. SplashPage renders the same markup under it (`BOOT_SPLASH_HTML`, read
+ * once when the bundle starts, so there is one source), and
+ * `dismissBootSplash` crossfades the pre-JS copy into the app (200 ms).
  */
 
-let progress = 0
-
-/** Advances the ring (never backwards unless `reset`, which a Retry uses). */
-export function setBootProgress(value: number, reset = false) {
-  progress = reset ? value : Math.max(progress, value)
-  document.documentElement.style.setProperty('--gl-p', String(Math.min(1, progress)))
-}
+/** Inner markup of the pre-JS splash (our own static index.html). */
+export const BOOT_SPLASH_HTML = typeof document === 'undefined'
+  ? ''
+  : document.getElementById('gl-boot')?.innerHTML ?? ''
 
 /** Fades the pre-JS splash out and removes it. Safe to call more than once. */
 export function dismissBootSplash() {
