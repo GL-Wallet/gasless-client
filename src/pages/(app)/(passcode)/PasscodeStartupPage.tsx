@@ -26,8 +26,8 @@ export function PasscodeStartupPage() {
       await signOut()
     }
     catch {
-      // Nothing was deleted (the phrases could not be archived first).
-      toast.error(t('auth.signOutFailed', 'Couldn’t sign out safely. Nothing was deleted. Try again.'))
+      // The phrases are archived first; a failed wipe keeps them too.
+      toast.error(t('auth.signOutFailed2', 'Couldn’t finish signing out. Your recovery phrases are kept. Try again.'))
       return
     }
     navigate(ROUTES.WALLET_SETUP)
