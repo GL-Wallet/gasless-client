@@ -4,10 +4,12 @@ import { formatDate, getTronscanLink, useTransactionReceipt } from '@/entities/t
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { hapticNotify, openExternalLink } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
+import { RoundAction, RoundActions } from '@/shared/ui/round-action'
 import { InsetSection } from '@/shared/ui/walt'
 import NumberFlow from '@number-flow/react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Caption, Cell, Skeleton, Subheadline, Timeline } from '@telegram-apps/telegram-ui'
-import { Check, Copy, ExternalLink } from 'lucide-react'
+import { ArrowLeftRight, Check, Copy, ExternalLink, Repeat, Share } from 'lucide-react'
 import { m } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -128,6 +130,31 @@ export interface TxDetailProps {
   avatar: ReactNode
   /** "$25.00", when the price is known. */
   usd?: string
+  /** Send again (outgoing) / Exchange again; null for incoming transfers. */
+  again: { kind: 'send' | 'exchange', run: () => void } | null
+  /** Shares the receipt link with a short text. */
+  onShare: () => void
+}
+
+/** History rows older than this are already in a block: the receipt is final enough to share before the status call lands. */
+const SETTLED_MS = 15 * 60_000
+
+type ShareSlot = 'show' | 'wait' | 'hide'
+
+/**
+ * Decided once, before the first paint, so the action row never jumps: a cached
+ * confirmed status or an old history row shows Share at once; a cached pending or
+ * failed status leaves it out; a fresh row keeps the slot (disabled) until confirmed.
+ */
+function useShareSlot(tx: TransactionItem): ShareSlot {
+  const qc = useQueryClient()
+  const [slot] = useState<ShareSlot>(() => {
+    const cached = qc.getQueryData<OnChainReceipt>(['tx-receipt', tx.txid])?.status
+    if (cached)
+      return cached === 'confirmed' ? 'show' : 'hide'
+    return Date.now() - tx.timestamp > SETTLED_MS ? 'show' : 'wait'
+  })
+  return slot
 }
 
 /**
@@ -135,11 +162,11 @@ export interface TxDetailProps {
  * "Sent to …", the amount rolling in, its dollar value and a status pill; the
  * on-chain Timeline (sent to the network → confirmed / failed / still waiting);
  * the details card (counterparty, network, fee, date, block, hash; tap copies)
- * with a Tronscan link row. The sheet's pills (Send again, Share receipt) are
- * set by TxDetailSheet.
+ * and compact round actions under the amount (Send again, Share, Tronscan).
  */
-export function TxDetail({ tx, sent, isExchange, title, contactName, avatar, usd }: TxDetailProps) {
+export function TxDetail({ tx, sent, isExchange, title, contactName, avatar, usd, again, onShare }: TxDetailProps) {
   const { t, i18n } = useTranslation()
+  const shareSlot = useShareSlot(tx)
   // A transfer that never lands stops polling after half an hour (the copy already says: check Tronscan).
   const receipt = useTransactionReceipt(tx.txid, { pollUntil: tx.timestamp + 3 * SLOW_PENDING_MS })
   const state = txState(receipt)
@@ -157,10 +184,14 @@ export function TxDetail({ tx, sent, isExchange, title, contactName, avatar, usd
       : [t('activity.detail.waiting', 'Waiting for confirmation'), t('activity.detail.waitingText', 'Usually under a minute.')],
   } as const
   const [finalHeader, finalText] = state ? final[state] : final.pending
-  const fee = receipt.data?.feeSun && sent ? `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(receipt.data.feeSun / 1e6)} TRX` : undefined
+  const fee = receipt.data?.feeSun ? `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(receipt.data.feeSun / 1e6)} TRX` : undefined
+  // Rows that wait for the receipt hold their place with a skeleton value (no jump).
+  const pendingValue = <Skeleton visible className="h-4 w-16 rounded-pill" />
+  // Never "I sent" for a failed or open transfer: a shown slot greys out if the chain says failed.
+  const shareEnabled = shareSlot === 'show' ? state !== 'failed' : state === 'confirmed'
 
   return (
-    <div className="flex flex-col gap-5 px-4 pb-4 [&_section]:!m-0">
+    <div className="flex flex-col gap-4 px-4 pb-4 [&_section]:!m-0">
       <m.div
         className="flex flex-col items-center pt-1 text-center"
         initial={{ opacity: 0, y: 8 }}
@@ -180,8 +211,28 @@ export function TxDetail({ tx, sent, isExchange, title, contactName, avatar, usd
         </span>
       </m.div>
 
-      <InsetSection header={t('transaction.status', 'Status')}>
-        <div className={cn('walt-timeline [&>*]:!gap-5 [&>*]:!px-4 [&>*]:!py-4', state === 'failed' && '[&_li:last-child_h6]:!text-ds-danger')} data-testid="tx-timeline">
+      {/* Compact round actions under the amount (Telegram Wallet / Home actions), not full-width pills. */}
+      <m.div
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1], delay: 0.06 }}
+        data-testid="tx-detail-actions"
+      >
+        <RoundActions className="!justify-center !gap-1">
+          {[
+            ...(again
+              ? [<RoundAction key="again" className="!w-[96px]" icon={again.kind === 'exchange' ? <ArrowLeftRight /> : <Repeat />} label={again.kind === 'exchange' ? t('activity.detail.exchangeAgain', 'Exchange again') : state === 'failed' ? t('shared.error.retry', 'Try again') : t('activity.detail.sendAgain', 'Send again')} onClick={again.run} />]
+              : []),
+            ...(shareSlot !== 'hide'
+              ? [<RoundAction key="share" className="!w-[96px]" icon={<Share />} label={t('activity.detail.actShare', 'Share')} disabled={!shareEnabled} onClick={onShare} />]
+              : []),
+            <RoundAction key="tronscan" className="!w-[96px]" icon={<ExternalLink />} label={t('activity.detail.actTronscan', 'Tronscan')} onClick={() => openExternalLink(getTronscanLink(tx.txid))} />,
+          ]}
+        </RoundActions>
+      </m.div>
+
+      <InsetSection>
+        <div className={cn('walt-timeline [&>*]:!gap-3 [&>*]:!px-4 [&>*]:!py-3', state === 'failed' && '[&_li:last-child_h6]:!text-ds-danger')} data-testid="tx-timeline">
           <Timeline active={state === 'confirmed' || state === 'failed' ? 1 : 0}>
             <Timeline.Item header={t('activity.detail.broadcast', 'Sent to the network')}>{when}</Timeline.Item>
             <Timeline.Item header={finalHeader}>{finalText}</Timeline.Item>
@@ -196,19 +247,9 @@ export function TxDetail({ tx, sent, isExchange, title, contactName, avatar, usd
           display={contactName ? `${contactName} · ${counterparty.slice(0, 4)}…${counterparty.slice(-4)}` : short}
         />
         <InfoCell label={t('activity.detail.network', 'Network')}>{t('activity.detail.networkValue', { defaultValue: 'TRON ({{standard}})', standard: tx.token === 'TRX' ? 'TRX' : 'TRC-20' })}</InfoCell>
-        {fee && <InfoCell label={t('activity.detail.fee', 'Network fee')}>{fee}</InfoCell>}
-        <InfoCell label={t('transaction.date', 'Date')}>{when}</InfoCell>
-        {receipt.data?.block && <InfoCell label={t('activity.detail.block', 'Block')}>{`#${new Intl.NumberFormat(i18n.language).format(receipt.data.block)}`}</InfoCell>}
+        {sent && <InfoCell label={t('activity.detail.fee', 'Network fee')}>{receipt.data ? fee ?? '—' : receipt.isError ? '—' : pendingValue}</InfoCell>}
+        <InfoCell label={t('activity.detail.block', 'Block')}>{receipt.data?.block ? `#${new Intl.NumberFormat(i18n.language).format(receipt.data.block)}` : receipt.data || receipt.isError ? '—' : pendingValue}</InfoCell>
         <CopyCell label={t('activity.detail.hash', 'Transaction hash')} value={tx.txid} display={`${tx.txid.slice(0, 6)}…${tx.txid.slice(-6)}`} />
-        <Cell
-          Component="button"
-          type="button"
-          className="w-full !min-h-11 text-left"
-          after={<ExternalLink className="size-[18px] text-ds-link" aria-hidden />}
-          onClick={() => openExternalLink(getTronscanLink(tx.txid))}
-        >
-          <Subheadline level="1" className="text-ds-link">{t('activity.detail.tronscan', 'View on Tronscan')}</Subheadline>
-        </Cell>
       </InsetSection>
     </div>
   )

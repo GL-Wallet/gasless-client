@@ -2,22 +2,16 @@ import type { ReactNode } from 'react'
 import { useUser } from '@/entities/user'
 import { useWallet } from '@/entities/wallet'
 import { useReferralSummary } from '@/features/referral'
-import { sendPath, useQuickSend } from '@/features/wallet-actions/transfer'
 import { feeIsInTrx } from '@/shared/config/flags'
 import { exchangePath, ROUTES } from '@/shared/constants/routes'
-import { shortAddress } from '@/shared/lib/contacts'
 import { navigateForward } from '@/shared/lib/motion'
-import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import NumberFlow from '@number-flow/react'
 import { Button, Tappable } from '@telegram-apps/telegram-ui'
-import { ChevronRight, Fuel, Plus } from 'lucide-react'
+import { ChevronRight, Fuel } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { feePerTransfer, FUEL_FULL, FUEL_LOW, fuelTransfers, monthSavingsTrx, useFeeRange } from '../blocks'
-import { useExchangeAddress, useRecentActivity, useUsdPrices } from '../model'
-import { AddressAvatar } from './shared'
+import { claimableReward, feePerTransfer, FUEL_FULL, FUEL_LOW, fuelTransfers, useFeeRange } from '../blocks'
+import { useUsdPrices } from '../model'
 
 /** One Home block: a radius-20 card with a 40 pt sticker or icon, a title and a line. */
 function Block({ icon, title, text, action, children, testId, tone }: { icon: ReactNode, title: ReactNode, text?: ReactNode, action?: ReactNode, children?: ReactNode, testId: string, tone?: 'warn' }) {
@@ -41,8 +35,9 @@ function Block({ icon, title, text, action, children, testId, tone }: { icon: Re
  * - empty/low (TRX below one transfer while USDT is there): "Add TRX to send USDT",
  *   an empty orange bar and "Swap USDT → TRX", prefilled for about two transfers
  *   (the swap itself needs no TRX). It sits with the notices, under the actions.
- * - OK: "Your TRX covers about N transfers" with an accent bar (orange under 3),
- *   and "Top up TRX". It sits with the Home blocks.
+ * - low (1 to FUEL_LOW - 1 transfers): "Your TRX covers about N transfers" with an
+ *   orange bar and "Top up TRX". It is Home's one contextual card (HomeBlocks)
+ *   unless rewards are claimable. With enough TRX there is no card.
  * Fees use the highest relay fee plus bandwidth (conservative).
  */
 export function FeeFuel({ placement }: { placement: 'notice' | 'block' }) {
@@ -59,8 +54,11 @@ export function FeeFuel({ placement }: { placement: 'notice' | 'block' }) {
   // Empty is only a problem when there is USDT to send.
   if (empty && wallet.balances.USDT <= 0)
     return null
-  const perTransfer = feePerTransfer(range)
   const low = n < FUEL_LOW
+  // On Home the OK state says nothing new: the block shows only when fuel runs low.
+  if (placement === 'block' && !low)
+    return null
+  const perTransfer = feePerTransfer(range)
   const fmt = (v: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(Math.ceil(v * 10) / 10)
   // About two transfers' worth of TRX, in USDT, rounded up to a whole dollar (plus 1 for the swap fee).
   const swapUsdt = trxUsd ? String(Math.ceil(2 * perTransfer * trxUsd) + 1) : undefined
@@ -107,81 +105,9 @@ export function FeeFuel({ placement }: { placement: 'notice' | 'block' }) {
   )
 }
 
-/** Quick send: up to 8 recent recipients, one tap to Send with the address filled in. */
-export function QuickSend() {
-  const { t } = useTranslation()
-  const { recipients, open } = useQuickSend(8)
-  if (!recipients.length)
-    return null
-  return (
-    <Block testId="home-quick-send" icon={<Sticker name={STICKER_FOR.sendAmount} size={40} loop="once" />} title={t('home.quick.title', 'Quick send')} text={t('home.quick.text', 'Send again in two taps')}>
-      <div className="hl-quick -mx-4 mt-3 flex gap-3 overflow-x-auto px-4">
-        <Tappable Component="button" type="button" className="hl-quick-item" onClick={() => navigateForward(sendPath())}>
-          <span aria-hidden className="hl-quick-new"><Plus className="size-5" /></span>
-          <span className="hl-quick-name">{t('home.quick.new', 'New')}</span>
-        </Tappable>
-        {recipients.map(r => (
-          <Tappable
-            key={r.address}
-            Component="button"
-            type="button"
-            className="hl-quick-item"
-            aria-label={t('home.quick.to', { defaultValue: 'Send to {{name}}', name: r.label ?? r.username ?? shortAddress(r.address) })}
-            onClick={() => {
-              hapticImpact('light')
-              open(r)
-            }}
-          >
-            <AddressAvatar address={r.address} size={48} />
-            <span className="hl-quick-name">{r.label ?? (r.username ? `@${r.username}` : `…${r.address.slice(-4)}`)}</span>
-          </Tappable>
-        ))}
-      </div>
-    </Block>
-  )
-}
-
-/**
- * "You saved $X on fees this month": USDT transfers sent this month × (average plain
- * network fee − average Gasless fee) from /fees/range, in dollars at the TRX price.
- */
-export function SavedThisMonth() {
-  const { t, i18n } = useTranslation()
-  const wallet = useWallet()
-  const range = useFeeRange().data
-  const recent = useRecentActivity(wallet.address, 30)
-  const exchangeAddress = useExchangeAddress()
-  const trxUsd = useUsdPrices().TRX
-  if (!range || !recent.items || trxUsd === undefined)
-    return null
-  const saved = monthSavingsTrx(recent.items, wallet.address, range, new Date(), exchangeAddress)
-  if (!saved || saved.transfers === 0 || saved.trx <= 0)
-    return null
-  return (
-    <Block
-      testId="home-saved"
-      icon={<Sticker name={STICKER_FOR.depositReceived} size={40} loop="once" />}
-      title={(
-        <>
-          {t('home.saved.prefix', 'You saved ')}
-          <HiddenAmount>
-            <NumberFlow value={saved.trx * trxUsd} locales={i18n.language} format={{ style: 'currency', currency: 'USD', maximumFractionDigits: 2 }} respectMotionPreference className="hl-saved" />
-          </HiddenAmount>
-          {t('home.saved.suffix', ' on fees this month')}
-        </>
-      )}
-      text={t('home.saved.text', { count: saved.transfers, defaultValue_one: 'vs the standard network fee, {{count}} transfer', defaultValue_other: 'vs the standard network fee, {{count}} transfers' })}
-    />
-  )
-}
-
 /** Claimable referral rewards: "8.3 TRX to claim · Claim ›". */
-export function RewardsMini() {
+function RewardsMini({ reward }: { reward: number }) {
   const { t, i18n } = useTranslation()
-  const user = useUser()
-  const reward = useReferralSummary(user?.id).reward.data
-  if (!reward || reward <= 0)
-    return null
   return (
     <Tappable Component="button" type="button" className="w-full rounded-card text-left outline-none focus-visible:ring-2 focus-visible:ring-ds-accent" onClick={() => navigateForward(ROUTES.REFERRAL)}>
       <Block
@@ -200,14 +126,19 @@ export function RewardsMini() {
   )
 }
 
-/** The Home blocks, each rendered only when it has something to say. */
+/**
+ * AT MOST ONE contextual card on Home (owner 2026-12-04, "Home feels overloaded"):
+ * (a) claimable rewards, else (b) fee fuel only when it runs low. Empty fuel is
+ * not here: it stays in the notice slot under the actions. Quick send lives on
+ * the Send recipient step ("Recent").
+ */
 export function HomeBlocks() {
+  const user = useUser()
+  const { reward, limit } = useReferralSummary(user?.id)
+  const claimable = claimableReward(reward.data, limit.data)
   return (
     <div className="flex flex-col gap-3 empty:hidden" data-testid="home-blocks">
-      <RewardsMini />
-      <FeeFuel placement="block" />
-      <QuickSend />
-      <SavedThisMonth />
+      {claimable !== undefined ? <RewardsMini reward={claimable} /> : <FeeFuel placement="block" />}
     </div>
   )
 }

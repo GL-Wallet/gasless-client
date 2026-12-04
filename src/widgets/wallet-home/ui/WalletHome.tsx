@@ -51,7 +51,7 @@ function TotalBalance({ loading, refreshing, label }: { loading: boolean, refres
               {t('wallet.balance.updating', 'Updating')}
             </span>
           )
-        // U7: "Total Balance" with one wallet; the wallet picker label with two or more.
+        // U7: the wallet picker label, always (owner 2026-12-04); "Total Balance" only without one.
         : <div aria-live="polite" className="hl-balance-label flex items-center">{label ?? t('wallet.balance.totalTitle', 'Total Balance')}</div>}
       <div className="hl-balance-row flex items-center">
         <Tappable
@@ -183,14 +183,14 @@ function CryptoHeader() {
  * Wallet tab (GLASS-AND-LIFE C + F, Walt ref-04/44). Job: "how much do I have,
  * and what can I do with it?" Order: balance on an ambient glow (eye toggle,
  * wallet picker label, "Updating" shimmer), the setup pill, four action tiles,
- * notices, the promo carousel, the asset group, a 3-row "Recent activity", then the
- * blocks (rewards, fee fuel, quick send, saved this month) that keep Home useful.
+ * notices, the promo carousel, the asset group, a 3-row "Recent activity", and AT
+ * MOST ONE contextual card (claimable rewards, else low fee fuel; HomeBlocks).
  */
 export function WalletHome({ loading, refreshing = false, header, balanceLabel, setup, notices, backupPending = false, className }: {
   loading: boolean
   refreshing?: boolean
   header?: ReactNode
-  /** Replaces "Total Balance" above the balance (wallet picker label with 2+ wallets). */
+  /** Replaces "Total Balance" above the balance (the wallet picker label, KEEP U7). */
   balanceLabel?: ReactNode
   /** Setup progress pill, under the balance (Walt ref-04). */
   setup?: ReactNode

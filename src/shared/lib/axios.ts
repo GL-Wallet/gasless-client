@@ -7,7 +7,7 @@ import axios from 'axios'
 
 import { urlJoin } from '../utils/urlJoin'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 
 const initDataRaw = getInitDataRaw()
 

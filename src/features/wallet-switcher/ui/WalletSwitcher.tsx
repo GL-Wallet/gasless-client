@@ -233,8 +233,10 @@ export interface WalletLabelPickerProps {
   activeId: string
   /** Called with the chosen wallet's id; the caller makes it active. */
   onSelect: (id: string) => void
-  /** Shown instead when there is only one wallet (Home's "Total balance"). */
+  /** Shown instead when there is only one wallet (unless `always`). */
   children?: ReactNode
+  /** The picker even with one wallet (Home, owner 2026-12-04: the name is always tappable). */
+  always?: boolean
   className?: string
 }
 
@@ -244,12 +246,14 @@ export interface WalletLabelPickerProps {
  * more, the label is the active wallet's name and a chevron, in the same
  * hint-colour Subheadline, with a 44 pt hit area; tap opens "Wallets".
  */
-export function WalletLabelPicker({ wallets, activeId, onSelect, children, className }: WalletLabelPickerProps) {
+export function WalletLabelPicker({ wallets, activeId, onSelect, children, always = false, className }: WalletLabelPickerProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const active = wallets.find(w => walletId(w) === activeId) ?? wallets[0]
   const connected = !!active && active.kind !== 'mnemonic'
-  if (wallets.length < 2) {
+  if (!active)
+    return <>{children ?? null}</>
+  if (wallets.length < 2 && !always) {
     // One connected wallet: its name with the app's logo in a thin-glass pill (no picker).
     if (connected) {
       return (
@@ -297,9 +301,9 @@ export function WalletLabelPicker({ wallets, activeId, onSelect, children, class
 }
 
 /**
- * WalletLabelPicker bound to the wallet store, for pages that only need "the
- * picker" (the send form header). Renders nothing with one wallet.
- * WalletManagerDrawer is the old name for it.
+ * WalletLabelPicker bound to the wallet store (Home's balance label): always the
+ * active wallet's name with a chevron, opening the Wallets sheet, even with one
+ * wallet. WalletManagerDrawer is the old name for it.
  */
 export function WalletSwitcher({ className, children }: { className?: string, children?: ReactNode }) {
   const addresses = useWalletStore(s => s.addresses)
@@ -313,6 +317,7 @@ export function WalletSwitcher({ className, children }: { className?: string, ch
         if (index >= 0)
           useWalletStore.getState().setActiveWallet(index)
       }}
+      always
       className={className}
     >
       {children}

@@ -3,7 +3,7 @@
  * Each scenario keeps its own CloudStorage (see STORAGE_PREFIX in telegram-env.ts).
  */
 /** Keep in sync with SCENARIO_IDS in src/dev/telegram-env.ts. */
-export type ScenarioId = 'new-user' | 'funded' | 'empty' | 'errors-network' | 'outcome-unknown' | 'low-trx'
+export type ScenarioId = 'new-user' | 'funded' | 'empty' | 'errors-network' | 'outcome-unknown' | 'low-trx' | 'low-fuel'
 
 export interface Scenario {
   id: ScenarioId
@@ -45,6 +45,8 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
   'errors-network': { ...base, id: 'errors-network', label: 'Network errors', apiDown: true, chainDown: true },
   'outcome-unknown': { ...base, id: 'outcome-unknown', label: 'Send: outcome unknown', outcomeUnknown: true },
   'low-trx': { ...base, id: 'low-trx', label: 'Low TRX', balances: { USDT: 300, TRX: 0.4 } },
+  // TRX for 2 transfers (2.8 + 0.345 each): Home's fee fuel card in its low state.
+  'low-fuel': { ...base, id: 'low-fuel', label: 'Low fee fuel', balances: { USDT: 300, TRX: 7 }, referrals: false },
 }
 
 export function getScenario(id: string): Scenario {

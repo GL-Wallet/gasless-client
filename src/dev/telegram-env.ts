@@ -66,7 +66,7 @@ type OptionKey = 'scenario' | 'theme' | 'platform' | 'lang' | 'vp' | 'panel' | '
 const OPTION_PREFIX = 'gasless-dev:'
 export const DEFAULT_SCENARIO = 'funded'
 /** Must match SCENARIOS in src/dev/mock/scenarios.ts (a typo must not get its own storage). */
-const SCENARIO_IDS = ['new-user', 'funded', 'empty', 'errors-network', 'outcome-unknown', 'low-trx'] as const
+const SCENARIO_IDS = ['new-user', 'funded', 'empty', 'errors-network', 'outcome-unknown', 'low-trx', 'low-fuel'] as const
 
 function option(key: OptionKey, allowed?: readonly string[]): string | undefined {
   const fromUrl = new URLSearchParams(window.location.search).get(key)

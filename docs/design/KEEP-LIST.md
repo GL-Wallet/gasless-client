@@ -30,7 +30,7 @@ Rule: a rebuild or merge may restyle a screen, but it must KEEP every item below
 | U4 | Amount paste "1,000" is refused, not read as 1; Sign re-checks the live balance | unit (ui/send d8a5fe2) |
 | U5 | Analytics are lazy: the app renders when blockers block analytics | e2e (dx smoke) |
 | U6 | MainButton relabel guard of 400 ms (no ignored Sign tap) | unit |
-| U7 | Wallet picker = the balance label with 2+ wallets, no pill | e2e |
+| U7 | Wallet picker = balance label, always (owner 2026-12-04) | e2e |
 | U8 | Address copy toast, QR toggle on Receive | e2e |
 | U9 | **Smart paste** on the Send recipient step: a quiet clipboard read (TMA, else the browser only when already granted, 1.5 s cap); a checksum-valid address that is not ours shows the glass "Paste T…" chip | e2e/delight.spec.ts + unit delight.test.ts |
 | U10 | **Amount chips** "10 · 50 · 100 · Max" above the keypad on Send and Exchange; presets over the Max are hidden; Max is the screen's own Max (U3 reserve) | e2e + unit amount-chips.test.ts |

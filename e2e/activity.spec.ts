@@ -1,6 +1,6 @@
 /**
- * Activity tab (WALT-SYSTEM 12): infinite scroll over paged history, the sticky
- * filter bar, the inline Retry for a failed page, and the detail sheet states.
+ * Activity tab (WALT-SYSTEM 12): infinite scroll over paged history, filters
+ * that scroll with the list (nothing sticks), the inline Retry for a failed page, and the detail sheet states.
  * Mock mode pages TronGrid trc20 history 20 rows at a time (36 rows: 2 pages).
  */
 import type { Page } from '@playwright/test'
@@ -47,27 +47,38 @@ test('a failed page shows "Couldn\'t load more" with Retry, and never retries on
   await expect.poll(async () => rows(page).count()).toBeGreaterThan(before)
 })
 
-test('the filter bar sticks to the top and the title collapses into it', async ({ page }) => {
+test('nothing sticks: the filters scroll away with the list, and there is no month summary', async ({ page }) => {
   await openActivity(page)
+  await expect(page.getByTestId('month-in')).toHaveCount(0)
+  await expect(page.getByText(/^(Received|Sent) in /)).toHaveCount(0)
   const bar = page.getByTestId('activity-bar')
-  await expect(bar).not.toHaveAttribute('data-stuck')
-  await page.evaluate(() => document.getElementById('root')!.scrollBy(0, 800))
-  await expect(bar).toHaveAttribute('data-stuck', 'true')
-  const box = await bar.boundingBox()
-  expect(box!.y).toBeLessThan(2)
   await expect(bar.getByText('Sent', { exact: true })).toBeInViewport()
+  await page.evaluate(() => document.getElementById('root')!.scrollBy(0, 800))
+  await expect(bar.getByText('Sent', { exact: true })).not.toBeInViewport()
+  await expect(bar).not.toHaveAttribute('data-stuck')
 })
 
-test('detail sheet: outcome unknown is never "Failed"; Send again lives in the sheet, no receipt until confirmed', async ({ page }) => {
+test('detail sheet: outcome unknown is never "Failed"; compact actions, no receipt until confirmed', async ({ page }) => {
   await openActivity(page, 'outcome-unknown')
   await page.getByTestId('activity-list').getByRole('button', { name: /^Sent/ }).first().click()
   const sheet = page.getByRole('dialog')
   await expect(sheet.getByTestId('tx-timeline')).toBeVisible()
   await expect(sheet.locator('[data-tx-state="pending"]')).toBeVisible()
   await expect(sheet.getByText(/failed/i)).toHaveCount(0)
-  await expect(sheet.getByTestId('sheet-actions').getByRole('button', { name: 'Send again' })).toBeVisible()
-  // "I sent …" is only shared for a confirmed transfer.
-  await expect(sheet.getByRole('button', { name: 'Share receipt' })).toHaveCount(0)
+  const actions = sheet.getByTestId('tx-detail-actions')
+  await expect(actions.getByRole('button', { name: 'Send again' })).toBeVisible()
+  await expect(actions.getByRole('button', { name: 'Tronscan' })).toBeVisible()
+  // "I sent …" is only shared for a confirmed transfer: absent or disabled while pending.
+  await expect(actions.getByRole('button', { name: 'Share' }).and(page.locator(':enabled'))).toHaveCount(0)
+  // No full-width pills in this sheet.
+  await expect(sheet.getByTestId('sheet-actions')).toHaveCount(0)
+})
+
+test('detail sheet: an old confirmed transfer shows Share from the first frame', async ({ page }) => {
+  await openActivity(page)
+  await page.getByTestId('activity-list').getByRole('button', { name: /^Received/ }).nth(1).click()
+  const share = page.getByRole('dialog').getByTestId('tx-detail-actions').getByRole('button', { name: 'Share' })
+  await expect(share).toBeEnabled({ timeout: 1000 })
 })
 
 test('the scroll position survives leaving the tab and coming back', async ({ page }) => {

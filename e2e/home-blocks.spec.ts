@@ -1,24 +1,61 @@
 /**
- * Home blocks (owner ask: Home must not look empty below): rewards, fee fuel,
- * quick send and "saved this month" render in the funded scenario, and closing
- * every promo leaves no gap between the actions and the assets.
+ * Home blocks (owner 2026-12-04, "Home feels overloaded"): AT MOST ONE contextual
+ * card, claimable rewards (only from the server minimum) first, else fee fuel
+ * only when low. Quick send lives on the Send recipient step ("Recent"), and there
+ * is no "saved this month". Closing every promo leaves no gap.
  */
+import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { enterPin, openScenario } from './helpers'
 
-test('funded Home renders the blocks', async ({ page }) => {
+const CARDS = ['home-rewards', 'home-fuel', 'home-quick-send', 'home-saved']
+
+async function cardsShown(page: Page) {
+  // Let the history, rewards and fee range load first.
+  await expect(page.getByText('Recent activity')).toBeVisible()
+  await page.waitForTimeout(800)
+  const shown: string[] = []
+  for (const id of CARDS) {
+    if (await page.getByTestId(id).count())
+      shown.push(id)
+  }
+  return shown
+}
+
+test('claimable rewards are the one card', async ({ page }) => {
   await openScenario(page, 'funded', 'dark')
   await enterPin(page)
-  for (const id of ['home-rewards', 'home-fuel', 'home-quick-send', 'home-saved']) {
-    const block = page.getByTestId(id)
-    // The blocks move below "Recent activity" once history loads: retry the scroll.
-    await expect(async () => {
-      await block.scrollIntoViewIfNeeded({ timeout: 2000 })
-      await expect(block, id).toBeInViewport({ timeout: 1000 })
-    }).toPass({ timeout: 15_000 })
-  }
-  await expect(page.getByTestId('home-fuel')).toContainText(/covers about \d+ transfers/)
-  await expect(page.getByTestId('home-saved')).toContainText('on fees this month')
+  await expect(page.getByTestId('home-rewards')).toContainText('8.3 TRX to claim')
+  expect(await cardsShown(page)).toEqual(['home-rewards'])
+})
+
+test('rewards under the server minimum and enough TRX: no card', async ({ page }) => {
+  await openScenario(page, 'funded', 'dark', { reward: '3.2' })
+  await enterPin(page)
+  expect(await cardsShown(page)).toEqual([])
+})
+
+test('low fee fuel is the one card', async ({ page }) => {
+  await openScenario(page, 'low-fuel', 'dark')
+  await enterPin(page)
+  await expect(page.getByTestId('home-fuel')).toContainText('covers about 2 transfers')
+  expect(await cardsShown(page)).toEqual(['home-fuel'])
+})
+
+test('Send shows the recent recipients as a row; a tap fills the recipient', async ({ page }) => {
+  await openScenario(page, 'funded', 'dark')
+  await enterPin(page)
+  await expect(page.getByText('1,250.75 USDT')).toBeVisible()
+  await page.getByRole('button', { name: 'Send', exact: true }).first().click()
+  await page.getByText('A TRON address').click()
+  await page.getByRole('group').getByRole('button', { name: '5', exact: true }).click()
+  await page.getByRole('button', { name: 'Choose recipient' }).click()
+  await expect(page).toHaveURL(/step=to/)
+  const recent = page.getByTestId('send-recent')
+  await expect(recent).toBeVisible()
+  const first = recent.getByRole('button').first()
+  await first.click()
+  await expect(page.getByText('Valid TRON address')).toBeVisible()
 })
 
 test('closing every promo leaves no gap', async ({ page }) => {
@@ -33,8 +70,12 @@ test('closing every promo leaves no gap', async ({ page }) => {
     await expect(slides).toHaveCount(n - 1)
   }
   await expect(track).toHaveCount(0)
-  const actions = await page.getByRole('navigation', { name: 'Actions' }).boundingBox()
-  const assets = await page.getByRole('button', { name: /^Dollars, / }).boundingBox()
+  const card = page.locator('.hl-card').filter({ has: page.getByRole('button', { name: /^Dollars, / }) })
   // The actions' own 5 px bottom margin plus the 12 px stack gap: nothing left of the 112 pt card.
-  expect(assets!.y - (actions!.y + actions!.height)).toBeLessThan(24)
+  // Polled: the carousel's slot collapses for a moment after its last slide leaves.
+  await expect.poll(async () => {
+    const actions = await page.getByRole('navigation', { name: 'Actions' }).boundingBox()
+    const assets = await card.boundingBox()
+    return assets!.y - (actions!.y + actions!.height)
+  }).toBeLessThan(24)
 })

@@ -981,16 +981,8 @@
       "topUp": "Top up TRX"
     },
     "quick": {
-      "title": "Quick send",
-      "text": "Send again in two taps",
       "new": "New",
       "to": "Send to {{name}}"
-    },
-    "saved": {
-      "prefix": "You saved ",
-      "suffix": " on fees this month",
-      "text_one": "vs the standard network fee, {{count}} transfer",
-      "text_other": "vs the standard network fee, {{count}} transfers"
     },
     "rewards": {
       "title": "{{amount}} TRX to claim",
@@ -1074,7 +1066,9 @@
       "shareSent": "I sent {{amount}} on TRON",
       "shareReceived": "I received {{amount}} on TRON",
       "exchangeAgain": "Exchange again",
-      "sendAgain": "Send again"
+      "sendAgain": "Send again",
+      "actShare": "Share",
+      "actTronscan": "Tronscan"
     },
     "showAll": "Show all",
     "summary": {
@@ -1489,7 +1483,7 @@
     "pasteChip": "Paste {{address}}",
     "quickAmounts": "Quick amounts",
     "saved": {
-      "fees": "Fee {{fee}} TRX · typical wallet ≈ {{typical}} TRX",
+      "fees": "Fee {{fee}} TRX · usual fee ≈ {{typical}} TRX",
       "label": "You saved ≈"
     }
   },

@@ -33,13 +33,20 @@ test('U5: analytics load lazily; the app renders when they are blocked', async (
   await expect(page.getByText(/passcode/i).first()).toBeVisible()
 })
 
-test('U7: no wallet pill; the balance label is the wallet picker (2+ wallets)', async ({ page }) => {
+test('U7: wallet picker = balance label, always (owner 2026-12-04)', async ({ page }) => {
   await openScenario(page, 'funded', 'light')
   await enterPin(page)
-  // One wallet: the plain label, no picker and no pill.
-  await expect(page.getByText('Total Balance', { exact: true })).toBeVisible()
-  await expect(page.locator('[data-testid="wallet-label-picker"]')).toHaveCount(0)
-  // The label slot is wired to own-wallet's picker.
+  // One wallet: still the active wallet's name with a chevron, no pill, no "Total Balance".
+  const picker = page.getByTestId('wallet-label-picker')
+  await expect(picker).toBeVisible()
+  await expect(page.getByText('Total Balance', { exact: true })).toHaveCount(0)
+  await expect(picker.locator('svg')).toHaveCount(1)
+  // It opens the Wallets sheet with the ways to add one.
+  await picker.click()
+  await expect(page.getByText('Add or import wallet')).toBeVisible()
+  await page.keyboard.press('Escape')
+  // Hiding the balance is a tap on the number, not on the label.
+  await expect(page.locator('[aria-describedby="balance-hide-hint"]')).toHaveAttribute('aria-pressed', 'false')
   expect(readFileSync('src/pages/(app)/HomePage.tsx', 'utf8')).toMatch(/balanceLabel=\{<WalletLabel \/>\}/)
   expect(readFileSync('src/widgets/home/WalletLabel.tsx', 'utf8')).toContain('WalletSwitcher')
   expect(readFileSync('src/pages/(app)/HomePage.tsx', 'utf8')).not.toContain('WalletManagerDrawer')
