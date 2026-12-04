@@ -905,7 +905,16 @@
       "retry": "Try again"
     },
     "signOutFailed": "Couldn’t sign out safely. Nothing was deleted. Try again.",
-    "signOutFailed2": "Couldn’t finish signing out. Your recovery phrases are kept. Try again."
+    "signOutFailed2": "Couldn’t finish signing out. Your recovery phrases are kept. Try again.",
+    "biometry": {
+      "faceId": "Face ID",
+      "fingerprint": "Fingerprint",
+      "reenroll": "{{method}} needs to be set up again: enter your passcode once",
+      "failed": "{{method}} didn’t work. Enter your passcode.",
+      "unavailable": "{{method}} isn’t available right now. Enter your passcode.",
+      "reenrollLater": "{{method}} needs to be set up again. Enter your passcode; it’s renewed the next time you unlock the app.",
+      "turnOnFailed": "Couldn’t turn on biometrics. Nothing was changed. Try again."
+    }
   },
   "shared": {
     "copyToClipbard": "Copy to clipboard",
@@ -2224,7 +2233,10 @@
       "enterPasscode": "Enter your passcode to sign out",
       "tickToContinue": "Tick the box to confirm you saved your recovery phrases.",
       "blocked": "Couldn’t read your wallets right now. Nothing was changed. Try again later.",
-      "lead2": "You can restore every wallet later with its recovery phrase. An encrypted copy also stays in your Telegram storage, opened only with its passcode."
+      "lead2": "You can restore every wallet later with its recovery phrase. An encrypted copy also stays in your Telegram storage, opened only with its passcode.",
+      "signingOut": "Signing out…",
+      "passcodeTitle": "Confirm sign out",
+      "passcodeLine": "This removes all wallets from this device"
     }
   },
   "payroll": {

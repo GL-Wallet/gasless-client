@@ -473,6 +473,22 @@ describe('review findings', () => {
   })
 })
 
+describe('re-encryption never drops a blob another device changed', () => {
+  it('a wallet outside the plan whose stored blob changed meanwhile: that blob is archived before the list is written', async () => {
+    await seed([{ phrase: PHRASE_A, passcode: P1 }, { phrase: PHRASE_B, passcode: P2 }], P2)
+    // Another device re-encrypted wallet B meanwhile (a blob this session never saw).
+    const list = JSON.parse(storage.data.get(WALLETS)!)
+    const otherDevice = encrypt(PHRASE_B, '333333')
+    list.addresses[1].encryptedMnemonic = otherDevice
+    storage.data.set(WALLETS, JSON.stringify(list))
+    const a = useWalletStore.getState().addresses[0]
+    await useWalletStore.getState().rekeyWallets([planUnlockWithOldPasscode(a as never, P1, P2)!])
+    expect(archiveOf(addressOf(PHRASE_B))).toContain(otherDevice)
+    // And the newer blob stays in the list (not rolled back to this session's).
+    expect(storedWallets().find(w => w.address === addressOf(PHRASE_B))!.encryptedMnemonic).toBe(otherDevice)
+  })
+})
+
 describe('review round 2', () => {
   it('an edit queued during a strict add never writes an older list over it', async () => {
     await seed([{ phrase: PHRASE_A, passcode: P1 }], P1)
