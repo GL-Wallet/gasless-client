@@ -20,8 +20,10 @@ export const DURATION = {
 } as const
 
 export const SPRING = {
-  /** press scale back to rest */
-  press: { type: 'spring', stiffness: 700, damping: 30 },
+  /** press scale back to rest: fast, no visible overshoot */
+  press: { type: 'spring', stiffness: 700, damping: 45 },
+  /** a status icon popping in (result check): one small overshoot */
+  pop: { type: 'spring', stiffness: 500, damping: 22 },
   /** bottom sheets and modals */
   sheet: { type: 'spring', stiffness: 420, damping: 40, mass: 0.9 },
   /** layout/shared-element moves inside a page */

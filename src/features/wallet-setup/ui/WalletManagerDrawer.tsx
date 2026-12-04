@@ -46,8 +46,9 @@ export function WalletManagerDrawer() {
 
   const MemoizedDrawerTrigger = React.memo(
     ({ onClick, walletName }: { onClick: () => void, walletName: string }) => (
-      <DrawerTrigger onClick={onClick} className="outline-none w-fit">
-        <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ds-fill-strong px-3.5 text-subhead font-semibold text-ds-text transition-opacity active:opacity-70">
+      <DrawerTrigger onClick={onClick} className="w-fit rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ds-accent">
+        {/* 44 px tall: the minimum tap target. */}
+        <span className="inline-flex h-11 items-center gap-1.5 rounded-full bg-ds-fill-strong px-3.5 text-subhead font-semibold text-ds-text transition-opacity active:opacity-70">
           <Wallet2 className="size-4 text-ds-text-secondary" />
           <span className="max-w-40 truncate">{walletName}</span>
           <ChevronDown className="size-4 text-ds-text-secondary" />
@@ -63,7 +64,7 @@ export function WalletManagerDrawer() {
         walletName={memoizedWalletName!}
       />
 
-      <DrawerContent className="min-h-[50%] px-4 pb-8#37373790">
+      <DrawerContent className="min-h-[50%] px-4 pb-8">
         <DrawerClose
           className="absolute top-4 right-4"
           asChild
