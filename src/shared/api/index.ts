@@ -3,14 +3,15 @@ import { watchSession } from '@/shared/lib/net/session'
 import { installTimeouts } from '@/shared/lib/net/timeouts'
 
 import { getInitDataRaw } from '@/shared/lib/telegram/launch'
+import { urlJoin } from '@/shared/utils/urlJoin'
 import axios from 'axios'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 
 const initDataRaw = getInitDataRaw()
 
 export const api = axios.create({
-  baseURL: `${API_BASE_URL}/api`,
+  baseURL: urlJoin(API_BASE_URL, 'api'),
   headers: {
     Authorization: `tma ${initDataRaw}`,
   },
