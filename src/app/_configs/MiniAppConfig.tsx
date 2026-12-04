@@ -4,10 +4,11 @@ import { useWalletStore } from '@/entities/wallet'
 import { useAuth } from '@/kernel/auth'
 
 import { PLAIN_PAGE_ROUTES, ROUTES } from '@/shared/constants/routes'
+import { installEdgeSwipeBack } from '@/shared/lib/edge-swipe'
 import { hasLeftWelcome } from '@/shared/lib/first-run'
-import { navigateBack } from '@/shared/lib/motion'
+import { goBack, goBackInteractive } from '@/shared/lib/motion'
 import { isRootRoute, setBeforeBack } from '@/shared/lib/nav-stack'
-import { backButton, setBottomButtonColors, setChromeColors, settingsButton } from '@/shared/lib/telegram'
+import { backButton, hapticSelection, setBottomButtonColors, setChromeColors, settingsButton } from '@/shared/lib/telegram'
 import { useTheme } from '@/shared/ui/theme-provider'
 import { useEffect, useLayoutEffect } from 'react'
 import { navigate, usePathname, useSearch } from 'wouter/use-browser-location'
@@ -26,10 +27,9 @@ function safeCall(fn: () => void) {
 
 /**
  * Back everywhere (KEEP-LIST U13): every screen shows Telegram's BackButton
- * except the roots (the tabs, the app lock, the first-run welcome and, while
- * there is no wallet, the wallet chooser). A new route gets Back by default.
- * Where Back goes is decided in one place (nav-stack resolveBack via
- * navigateBack), shared with the iOS edge swipe and in-page back buttons.
+ * (and takes the iOS edge swipe) except the roots: the tabs, the app lock, the
+ * first-run welcome and, while there is no wallet, the wallet chooser. A new
+ * route gets Back by default. Where Back goes: goBack (motion.ts).
  */
 function isBackButtonVisible(pathname: string, ctx: { hasWallet: boolean }): boolean {
   return !isRootRoute(pathname, ctx)
@@ -55,7 +55,16 @@ export function MiniAppConfig(props: PropsWithChildren) {
       delete root.dataset.pageBg
   }, [isPlain])
 
-  useEffect(() => {
+  // iOS edge swipe back: wherever the Telegram BackButton shows (never on tab roots).
+  useEffect(() => installEdgeSwipeBack({
+    enabled: () => isBackButtonVisible(window.location.pathname, { hasWallet: useWalletStore.getState().addresses.length > 0 }),
+    onBack: goBackInteractive,
+    onCommit: hapticSelection,
+  }), [])
+
+  // Layout effect: the Telegram header takes the new page's colour in the same frame as
+  // the page (owner bug: the header "jumps" when a page opens).
+  useLayoutEffect(() => {
     setChromeColors(isPlain ? 'bg_color' : 'secondary_bg_color')
     setBottomButtonColors()
   }, [theme, isPlain])
@@ -66,7 +75,9 @@ export function MiniAppConfig(props: PropsWithChildren) {
 
     let off: VoidFunction | undefined
     safeCall(() => {
-      off = backButton.onClick(() => navigateBack())
+      off = backButton.onClick(() => {
+        goBack()
+      })
     })
     return () => off?.()
   }, [pathname, search, hasWallet])

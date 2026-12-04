@@ -13,6 +13,7 @@ import toast from 'react-hot-toast'
 import { navigate } from 'wouter/use-browser-location'
 import { authContext } from '../model/auth-context'
 import { cancelPendingAuth } from '../model/cancel'
+import { AuthCancelledError } from '../model/errors'
 import { passcodeAction, successWritesHash } from '../model/policy'
 import { useAuthStore } from '../model/store'
 import { readStoredPasscode } from '../utils/readStoredPasscode'
@@ -41,6 +42,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const returnUrlRef = useRef<string>(location.pathname + location.search)
   // A success is being saved: Back must not cancel it half-way.
   const settlingRef = useRef(false)
+  // The last request was cancelled with Back: a late success from the
+  // leaving screen is ignored (until the next authenticate()).
+  const cancelledRef = useRef(false)
 
   // Settles once the first stored-passcode read ended (found, none or unreadable).
   const firstRead = useRef<{ promise: Promise<void>, resolve: () => void }>()
@@ -58,6 +62,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       // One app passcode: setup only when none exists (see passcodeAction).
       const targetPath = `/passcode-${passcodeAction(read, actionType)}`
 
+      cancelledRef.current = false
       returnPathRef.current = location.pathname
       returnUrlRef.current = location.pathname + location.search
       authConfigRef.current = { redirectTo, onCancel }
@@ -81,7 +86,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   )
 
   const settle = useCallback(
-    async (enteredPasscode: string, pending: AuthPromiseCallback | undefined) => {
+    async (enteredPasscode: string, pending: AuthPromiseCallback | undefined, rejectStale: ((error: Error) => void) | undefined) => {
       // Setup writes a new hash. Never over an existing one (the phrase is
       // encrypted under it): read again, strictly, right before writing.
       const writesHash = successWritesHash(location.pathname)
@@ -106,12 +111,22 @@ export function AuthProvider({ children }: PropsWithChildren) {
           toast.error(i18n.t('auth.setup.saveFailed', 'Couldn’t save the passcode. Nothing was created. Try again.'))
           navigate(returnPathRef.current && !actions.includes(returnPathRef.current) ? returnPathRef.current : ROUTES.HOME, { replace: true })
           // The caller stops (its buttons work again); nothing was encrypted.
-          authRejectRef.current?.(new Error('Passcode not saved'))
+          const reject = authRejectRef.current
+          authPromiseRef.current = undefined
+          authRejectRef.current = undefined
+          authConfigRef.current = {}
+          reject?.(new Error('Passcode not saved'))
           return
         }
+        // Stored: memory follows at once, whatever happens to the request.
+        setAuthStore({ requiresSetup: false, passcodeRead: 'found', hashedPasscode: md5(enteredPasscode) })
       }
-      if (authPromiseRef.current !== pending)
+      // A newer authenticate() took over while this one was saving: the old
+      // caller stops (nothing of it is encrypted), the new one carries on.
+      if (authPromiseRef.current !== pending) {
+        rejectStale?.(new AuthCancelledError())
         return
+      }
 
       try {
         setAuthStore({
@@ -145,12 +160,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const handlePasscodeSuccess = useCallback(
     async (enteredPasscode: string) => {
       // Back already cancelled this screen (it navigated away): a late call
-      // from the leaving screen writes nothing.
-      if (!location.pathname.startsWith('/passcode-'))
+      // from the leaving screen writes nothing. Only after a cancel: the
+      // passcode change calls in after its own long save, wherever it is.
+      if (cancelledRef.current && !location.pathname.startsWith('/passcode-'))
         return
       settlingRef.current = true
       try {
-        await settle(enteredPasscode, authPromiseRef.current)
+        await settle(enteredPasscode, authPromiseRef.current, authRejectRef.current)
       }
       finally {
         settlingRef.current = false
@@ -160,12 +176,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
   )
 
   // Back on the setup / request screen (model/cancel.ts): writes nothing.
-  const cancelAuth = useCallback(() => cancelPendingAuth(
-    { resolve: authPromiseRef, reject: authRejectRef, config: authConfigRef, returnUrl: returnUrlRef, settling: settlingRef },
-    location.pathname,
-    to => navigate(to, { replace: true }),
-    ROUTES.HOME,
-  ), [])
+  const cancelAuth = useCallback(() => {
+    const pending = authPromiseRef.current
+    const handled = cancelPendingAuth(
+      { resolve: authPromiseRef, reject: authRejectRef, config: authConfigRef, returnUrl: returnUrlRef, settling: settlingRef },
+      location.pathname,
+      to => navigate(to, { replace: true }),
+      ROUTES.HOME,
+    )
+    if (handled && pending && !authPromiseRef.current)
+      cancelledRef.current = true
+    return handled
+  }, [])
 
   useEffect(() => setBackInterceptor(cancelAuth), [cancelAuth])
 

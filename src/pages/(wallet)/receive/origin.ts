@@ -1,5 +1,6 @@
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
+import { backDepth } from '@/shared/lib/nav-stack'
 
 /**
  * "Done" after a deposit: back to the page Receive was opened from. `depth` is
@@ -10,7 +11,9 @@ import { navigateForward } from '@/shared/lib/motion'
  */
 export function returnToOrigin(back: string | null, depth: 1 | 2) {
   const toChecklist = !!back && back.startsWith(ROUTES.SETUP_CHECKLIST)
-  if (back && window.history.length > depth) {
+  // In-app entries only (history.length counts entries from before a reload
+  // and never grows on replace, U13).
+  if (back && backDepth() >= depth) {
     if (toChecklist) {
       const onPop = () => {
         window.removeEventListener('popstate', onPop)

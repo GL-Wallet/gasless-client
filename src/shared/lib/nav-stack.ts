@@ -149,16 +149,23 @@ export function parentOf(pathname: string): string {
 
 /**
  * Intercepts Back while a screen owns it (the passcode screens cancel the
- * pending authenticate()). Returns true when it handled Back.
+ * pending authenticate(); a screen saving keys swallows Back). Returns true
+ * when it handled Back. The latest registered is asked first.
  */
 type BackInterceptor = () => boolean
-let interceptor: BackInterceptor | null = null
-export function setBackInterceptor(next: BackInterceptor | null): () => void {
-  interceptor = next
+const interceptors: BackInterceptor[] = []
+export function setBackInterceptor(next: BackInterceptor): () => void {
+  interceptors.push(next)
   return () => {
-    if (interceptor === next)
-      interceptor = null
+    const i = interceptors.lastIndexOf(next)
+    if (i >= 0)
+      interceptors.splice(i, 1)
   }
+}
+
+/** Swallows Back while `busy()` (e.g. keys being re-encrypted or saved). */
+export function holdBackWhile(busy: () => boolean): () => void {
+  return setBackInterceptor(busy)
 }
 
 export type BackAction
@@ -168,8 +175,10 @@ export type BackAction
 
 /** Decides what Back does on the current screen (no side effect except an interceptor's). */
 export function resolveBack(): BackAction {
-  if (interceptor?.())
-    return { kind: 'handled' }
+  for (let i = interceptors.length - 1; i >= 0; i--) {
+    if (interceptors[i]())
+      return { kind: 'handled' }
+  }
   const end = flowEndTarget(window.location.pathname, window.location.search)
   if (end)
     return { kind: 'replace', to: end }

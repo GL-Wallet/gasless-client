@@ -117,6 +117,24 @@ describe('nav stack', () => {
     expect(back().kind).not.toBe('handled')
   })
 
+  it('a screen saving keys holds Back before the cancel is asked', () => {
+    navigate('/passcode-setup', { replace: true })
+    let cancels = 0
+    let busy = true
+    const offCancel = nav.setBackInterceptor(() => {
+      cancels++
+      return true
+    })
+    const offHold = nav.holdBackWhile(() => busy)
+    expect(back()).toEqual({ kind: 'handled' })
+    expect(cancels).toBe(0)
+    busy = false
+    expect(back()).toEqual({ kind: 'handled' })
+    expect(cancels).toBe(1)
+    offHold()
+    offCancel()
+  })
+
   it('flow ends leave the flow', () => {
     navigate('/', { replace: true })
     nav.resetNavStack()
