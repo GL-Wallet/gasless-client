@@ -1,12 +1,11 @@
 import { useWallet, useWalletStore } from '@/entities/wallet'
-import { BatchLink } from '@/features/Batch'
-import { ReferralLink } from '@/features/referral'
 import { useWalletSetupEntry, WalletManagerDrawer } from '@/features/wallet-setup'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import {
   HomeEmptyState,
   HomeFinishSetup,
+  HomeMoreLinks,
   TrxNeededNotice,
   useDepositDetection,
   useHomeBalanceState,
@@ -19,8 +18,6 @@ import { useTranslation } from 'react-i18next'
 import PullToRefresh from 'react-simple-pull-to-refresh'
 
 const MemoizedWalletManagerDrawer = memo(WalletManagerDrawer)
-const MemoizedReferralLink = memo(ReferralLink)
-const MemoizedBatchLink = memo(BatchLink)
 
 /** Home, Telegram Wallet style (spec 005), on the sprint1 balance logic. */
 export function HomePage() {
@@ -76,14 +73,11 @@ export function HomePage() {
           </header>
         )}
         footer={(
-          <div className="flex flex-col gap-4 pb-6">
+          <div className="flex flex-col gap-4 pb-6 [&>section]:m-0">
             {isEmpty && !isFirstLoad && <HomeEmptyState />}
             {needsTrx && minTrx !== undefined && <TrxNeededNotice minTrx={minTrx} />}
             <HomeFinishSetup backupPending={entry?.backup === 'pending'} />
-            <div className="flex flex-col gap-2">
-              <MemoizedReferralLink />
-              <MemoizedBatchLink className="mt-0" />
-            </div>
+            <HomeMoreLinks />
           </div>
         )}
       />
