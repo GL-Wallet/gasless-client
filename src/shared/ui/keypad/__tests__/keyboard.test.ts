@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { keypadKeyFromKeyboard } from '../keyboard'
+import { isCoveredByDialog, keypadKeyFromKeyboard } from '../keyboard'
 
 describe('keypadKeyFromKeyboard (desktop passcode and amount entry)', () => {
   it('maps digits, including the numpad', () => {
@@ -24,4 +24,13 @@ describe('keypadKeyFromKeyboard (desktop passcode and amount entry)', () => {
     expect(keypadKeyFromKeyboard({ key: 'a' }, false)).toBeNull()
     expect(keypadKeyFromKeyboard({ key: 'Enter' }, false)).toBeNull()
   })
+})
+
+describe('isCoveredByDialog (digits never reach a PIN behind a sheet)', () => {
+  const pad = { id: 'pad' } as unknown as Element
+  const dialog = (contains: boolean) => ({ contains: (el: Element) => contains && el === pad }) as unknown as Element
+  const doc = (...dialogs: Element[]) => ({ querySelectorAll: () => dialogs }) as unknown as Document
+  it('no dialog: the pad has the keyboard', () => expect(isCoveredByDialog(pad, doc())).toBe(false))
+  it('a dialog over the pad takes it', () => expect(isCoveredByDialog(pad, doc(dialog(false)))).toBe(true))
+  it('a pad inside the dialog keeps it', () => expect(isCoveredByDialog(pad, doc(dialog(true)))).toBe(false))
 })

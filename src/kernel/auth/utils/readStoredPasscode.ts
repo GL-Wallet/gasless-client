@@ -19,8 +19,28 @@ export type StoredPasscode =
  * existing user to passcode setup and overwrote the hash their phrase is
  * encrypted under. Retries with backoff before giving up.
  */
+/**
+ * The stored hash, strictly: null only when nothing is stored. A value that is
+ * neither JSON nor a bare md5 hex is damaged and throws (unreadable), so it is
+ * never mistaken for "no passcode" and overwritten by setup.
+ */
+export async function readPasscodeHashStrict(getItem: (key: string) => Promise<string | null | undefined> = key => cloudStorageService.backend.getItem(key)): Promise<string | null> {
+  const raw = await getItem(AUTH_STORAGE_KEY)
+  if (raw === null || raw === undefined || raw === '' || raw === 'undefined' || raw === 'null')
+    return null
+  try {
+    const value = JSON.parse(raw) as unknown
+    if (typeof value === 'string')
+      return value
+  }
+  catch {}
+  if (/^[0-9a-f]{32}$/i.test(raw))
+    return raw
+  throw new Error('Stored passcode hash is damaged')
+}
+
 export async function readStoredPasscode(
-  read: () => Promise<string | null> = () => cloudStorageService.getStrict<string>(AUTH_STORAGE_KEY),
+  read: () => Promise<string | null> = () => readPasscodeHashStrict(),
   wait: (ms: number) => Promise<void> = ms => new Promise(resolve => setTimeout(resolve, ms)),
 ): Promise<StoredPasscode> {
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {

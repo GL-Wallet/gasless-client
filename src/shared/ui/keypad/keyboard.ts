@@ -25,3 +25,16 @@ export function keypadKeyFromKeyboard(e: KeyboardLike, hasDecimal: boolean): Key
     return 'backspace'
   return null
 }
+
+/**
+ * True while a dialog (modal, sheet, alert) that does not contain the keypad
+ * is open: digits typed then belong to the dialog, never to the PIN behind it.
+ */
+export function isCoveredByDialog(keypad: Element | null, doc: Pick<Document, 'querySelectorAll'> = document): boolean {
+  const dialogs = doc.querySelectorAll('[role="dialog"], [role="alertdialog"], [aria-modal="true"]')
+  for (const dialog of Array.from(dialogs)) {
+    if (!keypad || !dialog.contains(keypad))
+      return true
+  }
+  return false
+}

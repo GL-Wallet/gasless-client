@@ -5,10 +5,12 @@ import { useEffectOnce } from '@/shared/hooks/useEffectOnce'
 import { getTguiPlatform, hapticNotify } from '@/shared/lib/telegram'
 import { SheetHeader, SheetOverlay } from '@/shared/ui/sheet'
 
-import { Button, Modal, Text } from '@telegram-apps/telegram-ui'
+import { Button, Modal, Placeholder, Text } from '@telegram-apps/telegram-ui'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PASSCODE_LENGTH } from '../constants'
+import { useAuthStore } from '../model/store'
+import { useAuth } from '../model/useAuth'
 import { getHashedPasscode } from '../utils/getHashedPasscode'
 import { PinPad } from './PinPad'
 
@@ -80,6 +82,35 @@ export function PasscodeRequired({
   }, [enteredPasscode])
 
   const title = useMemo(() => t('auth.required.title'), [t])
+  // The stored hash is still being read, or could not be read (spec: a read
+  // error must never look like "no passcode" nor reject every code).
+  const passcodeRead = useAuthStore(s => s.passcodeRead)
+  const { _retryPasscodeRead } = useAuth()
+  const [retrying, setRetrying] = useState(false)
+
+  if (passcodeRead === 'unreadable') {
+    return (
+      <Placeholder
+        className="flex-1"
+        header={t('auth.unreadable.title', 'Couldn’t read your passcode')}
+        description={t('auth.unreadable.text', 'Telegram storage did not answer. Your wallet is safe; nothing was changed. Try again.')}
+        action={(
+          <Button
+            mode="filled"
+            size="l"
+            stretched
+            loading={retrying}
+            onClick={() => {
+              setRetrying(true)
+              void _retryPasscodeRead().finally(() => setRetrying(false))
+            }}
+          >
+            {t('auth.unreadable.retry', 'Try again')}
+          </Button>
+        )}
+      />
+    )
+  }
 
   // Every platform: our iOS-lock-screen pad (TGUI PinInput showed no progress:
   // entered digits did not fill). Desktop types digits and Backspace on the
@@ -92,7 +123,7 @@ export function PasscodeRequired({
         length={PASSCODE_LENGTH}
         value={enteredPasscode ?? ''}
         errorTick={errorTick}
-        disabled={checking}
+        disabled={checking || passcodeRead === 'pending'}
         backspaceLabel={t('send.delete', 'Delete')}
         onDigit={digit => setEnteredPasscode(prev => ((prev ?? '').length < PASSCODE_LENGTH ? (prev ?? '') + digit : prev))}
         onBackspace={() => setEnteredPasscode(prev => (prev && prev.length > 1 ? prev.slice(0, -1) : null))}
