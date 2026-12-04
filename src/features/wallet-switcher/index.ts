@@ -1,4 +1,5 @@
 export { walletId } from './model/walletId'
+export { LockedWalletsNotice } from './ui/LockedWalletsNotice'
 export { WalletAvatar } from './ui/WalletAvatar'
 export { WalletDetail } from './ui/WalletDetail'
 export { WalletIdentity } from './ui/WalletIdentity'

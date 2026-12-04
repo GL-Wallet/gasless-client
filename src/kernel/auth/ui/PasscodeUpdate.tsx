@@ -11,7 +11,8 @@ import { PasscodeSetup } from './PasscodeSetup'
 
 interface Props {
   passcodeHash: string | null
-  onPasscodeSuccess: (newPasscode: Passcode) => void
+  /** The new passcode, plus the current one the user just confirmed (to re-encrypt the wallets). */
+  onPasscodeSuccess: (newPasscode: Passcode, currentPasscode: string) => void
 }
 
 export function PasscodeUpdate({ passcodeHash, onPasscodeSuccess }: Props) {
@@ -40,6 +41,6 @@ export function PasscodeUpdate({ passcodeHash, onPasscodeSuccess }: Props) {
         </div>
       )
     : (
-        <PasscodeSetup onPasscodeSuccess={onPasscodeSuccess} />
+        <PasscodeSetup onPasscodeSuccess={next => onPasscodeSuccess(next, enteredPasscode!)} />
       )
 }

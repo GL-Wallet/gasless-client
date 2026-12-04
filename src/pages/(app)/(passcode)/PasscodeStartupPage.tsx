@@ -3,6 +3,8 @@ import { useSignOut } from '@/features/wallet-setup'
 import { PasscodeRequired, useAuth } from '@/kernel/auth'
 
 import { ROUTES } from '@/shared/constants/routes'
+import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
 
 /**
@@ -17,9 +19,17 @@ export function PasscodeStartupPage() {
   )
   const { _passcodeHash, _onPasscodeSuccess } = useAuth()
   const { signOut } = useSignOut()
+  const { t } = useTranslation()
 
-  const handleReset = () => {
-    signOut()
+  const handleReset = async () => {
+    try {
+      await signOut()
+    }
+    catch {
+      // Nothing was deleted (the phrases could not be archived first).
+      toast.error(t('auth.signOutFailed', 'Couldn’t sign out safely. Nothing was deleted. Try again.'))
+      return
+    }
     navigate(ROUTES.WALLET_SETUP)
   }
 
@@ -29,7 +39,7 @@ export function PasscodeStartupPage() {
         isBiometryEnabled={isBiometryEnabled}
         passcodeHash={_passcodeHash}
         onPasscodeSuccess={passcode => _onPasscodeSuccess(passcode)}
-        onSignOut={handleReset}
+        onSignOut={() => void handleReset()}
       />
     </div>
   )

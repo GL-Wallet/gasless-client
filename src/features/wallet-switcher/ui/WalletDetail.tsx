@@ -1,5 +1,5 @@
 import type { Wallet } from '@/entities/wallet'
-import { isExternalWallet, useWalletStore } from '@/entities/wallet'
+import { isExternalWallet, isMnemonicWallet, useLockedWallets, useWalletStore } from '@/entities/wallet'
 import { walletKindLabel } from '@/features/wallet-connect/model/wallets'
 import { useWalletSetupEntry } from '@/features/wallet-setup/model/setupStatus'
 import { useAuth } from '@/kernel/auth'
@@ -19,6 +19,7 @@ import { navigate } from 'wouter/use-browser-location'
 import { useRemoveWallet } from '../model/useRemoveWallet'
 import { shortAddress, walletId } from '../model/walletId'
 import { RemoveWalletModal } from './RemoveWalletModal'
+import { UnlockWithOldPasscode } from './UnlockWithOldPasscode'
 import { WalletActionsModal } from './WalletActionsModal'
 import { WalletAvatar } from './WalletAvatar'
 import { usd } from './WalletsManagement'
@@ -46,6 +47,9 @@ export function WalletDetail({ id }: { id: string }) {
   const removeWallet = useRemoveWallet()
   const [renaming, setRenaming] = useState<Wallet>()
   const [toRemove, setToRemove] = useState<Wallet>()
+  const [unlockOld, setUnlockOld] = useState(false)
+  // Encrypted with a previous passcode: kept as is, offered recovery (never removed).
+  const locked = useLockedWallets().includes(wallet?.address ?? '') && isMnemonicWallet(wallet)
 
   // Removed elsewhere (or a stale link): back to the list.
   useEffect(() => {
@@ -156,7 +160,42 @@ export function WalletDetail({ id }: { id: string }) {
         ].filter(Boolean)}
       </InsetSection>
 
-      {!external && (
+      {locked && (
+        <InsetSection
+          header={t('wallet.vault.locked.header', 'Locked with a previous passcode')}
+          footer={t('wallet.vault.locked.footer', 'This wallet was saved with an older passcode. It is safe and nothing was removed. Unlock it with that passcode, or restore it with its 12 words.')}
+          data-testid="wallet-detail-locked"
+        >
+          <NavCell
+            Component="button"
+            type="button"
+            className="w-full text-left"
+            before={<SettingsIcon color="green"><KeyGlyph /></SettingsIcon>}
+            onClick={() => {
+              hapticImpact('light')
+              setUnlockOld(true)
+            }}
+            data-testid="wallet-detail-unlock-old"
+          >
+            {t('wallet.vault.locked.unlockOld', 'Unlock with old passcode')}
+          </NavCell>
+          <NavCell
+            Component="button"
+            type="button"
+            className="w-full text-left"
+            before={<SettingsIcon color="orange"><DocumentGlyph /></SettingsIcon>}
+            onClick={() => {
+              hapticImpact('light')
+              navigateForward(ROUTES.WALLET_IMPORT)
+            }}
+            data-testid="wallet-detail-restore-phrase"
+          >
+            {t('wallet.vault.locked.restorePhrase', 'Restore with recovery phrase')}
+          </NavCell>
+        </InsetSection>
+      )}
+
+      {!external && !locked && (
         <InsetSection
           header={t('more.wallet.backup', 'Backup')}
           footer={t('setting.section.securityFooter', 'Anyone with your recovery phrase or private key controls your wallet. Never share them.')}
@@ -187,19 +226,23 @@ export function WalletDetail({ id }: { id: string }) {
         </InsetSection>
       )}
 
-      <InsetSection
-        footer={external
-          ? t('ownWallet.disconnect.footer', { defaultValue: 'Gasless forgets this address. Your funds stay in {{wallet}}; connect it again at any time.', wallet: walletKindLabel(wallet) })
-          : t('setting.remove.footer', 'Removes this wallet from this device only. You can restore it later with its recovery phrase.')}
-      >
-        <ButtonCell mode="destructive" className="walt-row-44" onClick={() => setToRemove(wallet)} data-testid="wallet-detail-remove">
-          {external
-            ? t('more.wallet.disconnect', 'Disconnect wallet')
-            : t('setting.remove.confirmButton', 'Remove wallet')}
-        </ButtonCell>
-      </InsetSection>
+      {/* A locked wallet can't be backed up yet: no Remove until it is unlocked (zero key loss). */}
+      {!locked && (
+        <InsetSection
+          footer={external
+            ? t('ownWallet.disconnect.footer', { defaultValue: 'Gasless forgets this address. Your funds stay in {{wallet}}; connect it again at any time.', wallet: walletKindLabel(wallet) })
+            : t('setting.remove.footer', 'Removes this wallet from this device only. You can restore it later with its recovery phrase.')}
+        >
+          <ButtonCell mode="destructive" className="walt-row-44" onClick={() => setToRemove(wallet)} data-testid="wallet-detail-remove">
+            {external
+              ? t('more.wallet.disconnect', 'Disconnect wallet')
+              : t('setting.remove.confirmButton', 'Remove wallet')}
+          </ButtonCell>
+        </InsetSection>
+      )}
 
       <WalletActionsModal wallet={renaming} renameOnly nested={false} onClose={() => setRenaming(undefined)} />
+      {unlockOld && isMnemonicWallet(wallet) && <UnlockWithOldPasscode wallet={wallet} onClose={() => setUnlockOld(false)} />}
       <RemoveWalletModal wallet={toRemove} onClose={() => setToRemove(undefined)} onConfirm={w => void confirmRemove(w)} />
     </>
   )

@@ -1,3 +1,4 @@
+import { LockedWalletsNotice } from '@/features/wallet-switcher'
 import { MainLayout } from '@/pages/(layouts)/MainLayout'
 
 import { PageLoader } from '@/shared/ui/page-loader'
@@ -54,6 +55,7 @@ export function App() {
               <Configs>
                 <Loaders>
                   <Routes />
+                  <LockedWalletsNotice />
                 </Loaders>
               </Configs>
             </Providers>
