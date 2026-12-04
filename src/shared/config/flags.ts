@@ -9,12 +9,14 @@ export type FlagName =
   | 'ownWallet' // connect TronLink / WalletConnect (proto/own-wallet)
   | 'v2Fees' // fee in USDT, fee credits (feat/v2-api)
   | 'paymentLinks' // /pay/<id>, web send
+  | 'stickers' // Telegram animated emoji on result states (proto/visual, approval pending; on in dev:mock)
 
 const ENV: Record<FlagName, string | undefined> = {
   socialPayments: import.meta.env.VITE_FLAG_SOCIAL_PAYMENTS,
   ownWallet: import.meta.env.VITE_FLAG_OWN_WALLET,
   v2Fees: import.meta.env.VITE_FLAG_V2_FEES,
   paymentLinks: import.meta.env.VITE_FLAG_PAYMENT_LINKS,
+  stickers: import.meta.env.VITE_FLAG_STICKERS,
 }
 
 export function isFlagOn(name: FlagName): boolean {

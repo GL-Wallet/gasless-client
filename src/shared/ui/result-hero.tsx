@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react'
+import type { StickerName } from './illustrations/sticker-registry'
+import { isFlagOn } from '@/shared/config/flags'
 import { SPRING } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
-import { Caption, LargeTitle, Section, Spinner, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
+import { Caption, LargeTitle, Spinner, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
 import { Check, TriangleAlert, X } from 'lucide-react'
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
+import { Sticker } from './illustrations/Sticker'
+import { STICKER_FOR } from './illustrations/sticker-registry'
 
 export type ResultTone = 'pending' | 'success' | 'warning' | 'danger'
 
@@ -14,35 +18,56 @@ const TINTS: Record<ResultTone, string> = {
   danger: 'bg-ds-danger-bg text-ds-danger',
 }
 
+/** Animated art per state (Walt uses animated art on every result). Failed keeps the plain icon. */
+const STICKER: Partial<Record<ResultTone, StickerName>> = {
+  pending: STICKER_FOR.sending,
+  success: STICKER_FOR.sent,
+  warning: STICKER_FOR.unsure,
+}
+
+/** The art box: one size for every state, so nothing under it moves. */
+const ART = 112
+
 function ToneIcon({ tone }: { tone: ResultTone }) {
   switch (tone) {
     case 'pending':
       return <Spinner size="m" />
     case 'success':
-      return <Check className="size-9" strokeWidth={2.6} aria-hidden />
+      return <Check className="size-10" strokeWidth={2.6} aria-hidden />
     case 'warning':
-      return <TriangleAlert className="size-8" strokeWidth={2.2} aria-hidden />
+      return <TriangleAlert className="size-9" strokeWidth={2.2} aria-hidden />
     case 'danger':
-      return <X className="size-9" strokeWidth={2.6} aria-hidden />
+      return <X className="size-10" strokeWidth={2.6} aria-hidden />
   }
 }
 
+function Art({ tone }: { tone: ResultTone }) {
+  const sticker = isFlagOn('stickers') ? STICKER[tone] : undefined
+  if (sticker)
+    return <Sticker name={sticker} size={ART} loop={tone === 'pending' ? 'gentle' : 'once'} />
+  return (
+    <span className={cn('flex size-20 items-center justify-center rounded-full', TINTS[tone])}>
+      <ToneIcon tone={tone} />
+    </span>
+  )
+}
+
 /**
- * Result hero with one fixed geometry for every state (Walt modals keep the
- * title at a fixed y; only the icon and its tint change). A 72 pt icon at the
- * top, the status title (Title 2, always there), the amount (34 pt), one line
- * of detail. Changing state swaps the icon in place: nothing below it moves.
- * Used by the in-progress screen and the result page, so the hand-over from
- * "Sending…" to "Sent" is the same pixels.
+ * Result hero with one fixed geometry for every state (Walt keeps the hero at a
+ * fixed y; only the art changes). A 112 pt art box (animated sticker, or a
+ * tinted 80 pt icon), the status as a 17 pt semibold line, the amount as the
+ * only big number (40 pt), then one 15 pt line. A state change cross-fades the
+ * art in place. Used by the in-progress screen and the result page, so the
+ * hand-over from "Sending…" to "Sent" is the same pixels.
  */
 export function ResultHero({ tone, title, amount, detail, children, live, className }: {
   tone: ResultTone
   title: string
-  /** "25.5 USDT"; omitted for flows without a summary. */
+  /** "25.5 USDT"; omitted for flows without a summary (the title is then the hero). */
   amount?: string
-  /** One line under the amount ("to Alice · TSeJ…NQZK"). */
+  /** One line under the amount ("Sent to Alice · TSeJ…NQZK"). */
   detail?: ReactNode
-  /** Small print under the detail (support id, server message). */
+  /** Small print under the detail. */
   children?: ReactNode
   live?: boolean
   className?: string
@@ -54,25 +79,29 @@ export function ResultHero({ tone, title, amount, detail, children, live, classN
       role={tone === 'danger' ? 'alert' : 'status'}
       aria-live={live ? 'polite' : undefined}
     >
-      <span className={cn('relative flex size-[72px] items-center justify-center overflow-hidden rounded-full transition-colors duration-200', TINTS[tone])}>
-        <AnimatePresence initial={false} mode="popLayout">
+      <span className="relative flex items-center justify-center" style={{ width: ART, height: ART }}>
+        <AnimatePresence initial={false}>
           <m.span
             key={tone}
-            className="flex items-center justify-center"
-            initial={reduced ? { opacity: 0 } : { scale: 0.5, opacity: 0 }}
+            className="absolute inset-0 flex items-center justify-center"
+            initial={reduced ? { opacity: 0 } : { scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.8, opacity: 0, transition: { duration: 0.12 } }}
-            transition={tone === 'success' ? SPRING.pop : { duration: 0.18 }}
+            exit={{ opacity: 0, transition: { duration: 0.16 } }}
+            transition={tone === 'success' ? SPRING.pop : { duration: 0.2 }}
           >
-            <ToneIcon tone={tone} />
+            <Art tone={tone} />
           </m.span>
         </AnimatePresence>
       </span>
-      <Title level="2" weight="1" Component="h1" className="mt-5 text-ds-text">{title}</Title>
-      {amount && (
-        <LargeTitle Component="p" weight="1" className="tabular mt-1 text-ds-text">{amount}</LargeTitle>
-      )}
-      {detail && <Text Component="div" className="tabular mt-2 max-w-80 text-ds-text-secondary">{detail}</Text>}
+      {amount
+        ? (
+            <>
+              <Text weight="2" Component="h1" className="mt-5 text-ds-text">{title}</Text>
+              <LargeTitle Component="p" weight="1" className="tabular mt-3 !text-amount-m text-ds-text">{amount}</LargeTitle>
+            </>
+          )
+        : <Title level="2" weight="1" Component="h1" className="mt-5 text-ds-text">{title}</Title>}
+      {detail && <Subheadline level="2" Component="div" className="tabular mt-4 max-w-80 text-ds-text-secondary">{detail}</Subheadline>}
       {children && <div className="mt-2 flex flex-col items-center gap-1">{children}</div>}
     </div>
   )
@@ -85,44 +114,40 @@ export interface ResultStep {
 }
 
 /**
- * A light status list (Walt ref-16/17 info rows): 10 pt dots on a 2 pt rail,
- * 15 pt regular labels, notes as captions. Done = accent, waiting = hint at 30%.
+ * A light status list (Walt history rows): no card, no rail. An 8 pt dot,
+ * a 15 pt label, the note as 13 pt secondary on the right. Done = accent,
+ * the step in progress = grey with an accent pulse ring (1.2 s), waiting =
+ * grey, so "Confirmed on TRON" never looks done before it is.
  */
 export function ResultSteps({ steps, label }: { steps: ResultStep[], label?: string }) {
+  const reduced = useReducedMotion()
   const dot = (state: ResultStep['state']) => state === 'error'
     ? 'bg-ds-danger'
-    : state === 'pending'
-      ? 'bg-ds-text-tertiary/30'
-      : 'bg-ds-accent'
+    : state === 'done'
+      ? 'bg-ds-accent'
+      : 'bg-ds-text-tertiary/50'
   return (
-    <Section className="w-full text-left">
-      <ol aria-label={label} className="m-0 flex list-none flex-col px-4 py-3">
-        {steps.map((step, i) => {
-          const next = steps[i + 1]
-          return (
-            <li key={step.label} className="relative flex gap-3 pb-3 last:pb-0" aria-current={step.state === 'current' ? 'step' : undefined}>
-              <span className="relative flex w-2.5 shrink-0 justify-center pt-[5px]">
-                <span className={cn('relative z-[1] size-2.5 rounded-full transition-colors duration-200', dot(step.state))}>
-                  {step.state === 'current' && <span className="absolute inset-0 animate-ping rounded-full bg-ds-accent opacity-40 motion-reduce:hidden" />}
-                </span>
-                {next && (
-                  <span
-                    aria-hidden
-                    className={cn(
-                      'absolute left-1/2 top-[17px] h-[calc(100%-2px)] w-0.5 -translate-x-1/2 rounded-full',
-                      next.state === 'done' || next.state === 'current' ? 'bg-ds-accent' : 'bg-ds-text-tertiary/30',
-                    )}
-                  />
-                )}
-              </span>
-              <span className="flex min-w-0 flex-col">
-                <Subheadline level="1" className={step.state === 'pending' ? 'text-ds-text-secondary' : 'text-ds-text'}>{step.label}</Subheadline>
-                {step.note && <Caption level="1" className="text-ds-text-secondary">{step.note}</Caption>}
-              </span>
-            </li>
-          )
-        })}
-      </ol>
-    </Section>
+    <ol aria-label={label} className="m-0 flex w-full list-none flex-col px-4">
+      {steps.map(step => (
+        <li key={step.label} className="flex min-h-9 items-center gap-3" aria-current={step.state === 'current' ? 'step' : undefined}>
+          <span className="relative flex size-2 shrink-0">
+            {step.state === 'current' && !reduced && (
+              <m.span
+                aria-hidden
+                className="absolute inset-0 rounded-full bg-ds-accent"
+                initial={{ scale: 1, opacity: 0.55 }}
+                animate={{ scale: 2.6, opacity: 0 }}
+                transition={{ duration: 1.2, repeat: Infinity, ease: 'easeOut' }}
+              />
+            )}
+            <span className={cn('relative size-2 rounded-full transition-colors duration-200', dot(step.state))} />
+          </span>
+          <Subheadline level="2" className={cn('min-w-0 flex-1 text-left', step.state === 'done' || step.state === 'error' ? 'text-ds-text' : 'text-ds-text-secondary')}>
+            {step.label}
+          </Subheadline>
+          {step.note && <Caption level="1" className="shrink-0 text-right text-ds-text-secondary">{step.note}</Caption>}
+        </li>
+      ))}
+    </ol>
   )
 }
