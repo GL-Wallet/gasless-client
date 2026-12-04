@@ -27,6 +27,38 @@ export const TABS: Tab[] = [
 
 export const TAB_PATHS: string[] = TABS.map(t => t.path)
 
+/**
+ * Sub-routes that belong to a tab (the asset page counts as Wallet, a tx
+ * detail as Activity, settings sub-pages as More).
+ */
+const TAB_PREFIXES: [string, string[]][] = [
+  [ROUTES.ACTIVITY, [ROUTES.ACTIVITY, `${ROUTES.TRANSACTION}/`]],
+  [ROUTES.REFERRAL, [ROUTES.REFERRAL]],
+  [ROUTES.APP_SETTINGS, [ROUTES.APP_SETTINGS, '/settings']],
+  [ROUTES.HOME, [`${ROUTES.TRANSACTIONS}/`]],
+]
+
+/**
+ * The tab a location belongs to, or null. wouter matches routes
+ * case-insensitively with an optional trailing slash ("/activity/" renders
+ * Activity), so a strict `path === pathname` left the bar with no tab lit.
+ * Strips the query, the hash, trailing slashes and "/index.html".
+ */
+export function tabForPath(location: string): string | null {
+  let path = location.split(/[?#]/)[0].toLowerCase().replace(/\/index\.html$/, '/').replace(/\/{2,}/g, '/')
+  if (path.length > 1)
+    path = path.replace(/\/+$/, '')
+  if (!path)
+    path = '/'
+  if (path === ROUTES.HOME)
+    return ROUTES.HOME
+  for (const [tab, prefixes] of TAB_PREFIXES) {
+    if (prefixes.some(p => path === p || path.startsWith(p.endsWith('/') ? p : `${p}/`)))
+      return tab
+  }
+  return null
+}
+
 // Each tab keeps its scroll position (module scope: survives the page unmount).
 const scrollByTab = new Map<string, number>()
 
@@ -44,6 +76,7 @@ function scroller(): HTMLElement | null {
 export function TabBar() {
   const { t } = useTranslation()
   const [pathname] = useLocation()
+  const activeTab = tabForPath(pathname)
   const bottomButtons = useBottomButtonsVisible()
   const visible = !bottomButtons
 
@@ -74,7 +107,7 @@ export function TabBar() {
 
   const onSelect = (path: string) => {
     const el = scroller()
-    if (path === pathname) {
+    if (path === activeTab) {
       el?.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
       return
     }
@@ -95,7 +128,7 @@ export function TabBar() {
       <div role="list" className="glass pointer-events-auto flex h-[60px] w-full max-w-[420px] items-stretch justify-between rounded-pill py-1">
         {/* Rewards needs a Telegram user: not on the plain web (spec 007). */}
         {TABS.filter(tab => isTelegramRuntime() || tab.path !== ROUTES.REFERRAL).map(({ path, icon: Icon, labelKey, label }) => {
-          const active = path === pathname
+          const active = path === activeTab
           return (
             <div role="listitem" key={path} className="flex-1 px-1">
               {/* TGUI Tabbar.Item (icon + Caption, link colour when selected) inside the floating Walt pill. */}
