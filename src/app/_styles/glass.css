@@ -240,7 +240,7 @@ html.dark .ds-floating-sheet { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1), v
   background: var(--ds-scrim, rgb(0 0 0 / 0.4)) !important;
 }
 [data-ambient] { transition: filter 0.5s ease; }
-html:has(.ds-floating-sheet[data-state="open"]) [data-ambient] { filter: hue-rotate(34deg) saturate(1.1); }
+html[data-sheet="open"] [data-ambient] { filter: hue-rotate(34deg) saturate(1.1); }
 
 /* ---- Welcome mesh (H) ---- */
 :root {

@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/utils'
 import { IconButton, Modal } from '@telegram-apps/telegram-ui'
 import { Drawer } from '@xelene/vaul-with-scroll-fix'
 import { X } from 'lucide-react'
-import { forwardRef, useEffect } from 'react'
+import { forwardRef, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PillActions, toPillAction } from './bottom-actions'
 
@@ -77,7 +77,29 @@ function FloatingSheetHeader({ title, titleHidden, after, hideClose, closeLabel 
   )
 }
 
-export const FloatingSheet = forwardRef<HTMLDivElement, FloatingSheetProps>(({
+/**
+ * Open sheets on screen, mirrored to `html[data-sheet]` (perf): the tab bar steps aside
+ * and the ambient hue shifts through that attribute instead of `body:has([vaul-drawer])`
+ * / `html:has(...)`, which made the browser re-match the whole document on every DOM
+ * change. "open" while any sheet is open, then "closing" until the 0.5 s close spring has ended.
+ */
+let openSheets = 0
+let clearTimer: ReturnType<typeof setTimeout> | undefined
+const CLOSE_MS = 520
+function markSheet(delta: 1 | -1) {
+  openSheets = Math.max(0, openSheets + delta)
+  clearTimeout(clearTimer)
+  const root = document.documentElement
+  if (openSheets > 0) {
+    root.dataset.sheet = 'open'
+  }
+  else if (root.dataset.sheet) {
+    root.dataset.sheet = 'closing'
+    clearTimer = setTimeout(() => delete root.dataset.sheet, CLOSE_MS)
+  }
+}
+
+const FloatingSheetImpl = forwardRef<HTMLDivElement, FloatingSheetProps>(({
   title,
   titleHidden,
   after,
@@ -91,6 +113,12 @@ export const FloatingSheet = forwardRef<HTMLDivElement, FloatingSheetProps>(({
 }, ref) => {
   useSuppressBottomButtons(!!open)
   useDimChrome(!!open)
+  useEffect(() => {
+    if (!open)
+      return
+    markSheet(1)
+    return () => markSheet(-1)
+  }, [open])
   const scope = useBottomButtonsStore()
   const scopedMain = useBottomSlot(scope, 'main')
   const scopedSecondary = useBottomSlot(scope, 'secondary')
@@ -113,6 +141,22 @@ export const FloatingSheet = forwardRef<HTMLDivElement, FloatingSheetProps>(({
       )}
     </Modal>
   )
+})
+FloatingSheetImpl.displayName = 'FloatingSheetImpl'
+
+/**
+ * Mounted on the first open only (perf): a closed sheet renders nothing, so lists with a
+ * sheet per row (long-press actions) and pages with several sheets no longer render the
+ * whole Modal/Drawer tree for every closed one. Once opened it stays mounted, so the close
+ * spring plays and the next open is instant.
+ */
+export const FloatingSheet = forwardRef<HTMLDivElement, FloatingSheetProps>((props, ref) => {
+  const [mounted, setMounted] = useState(!!props.open)
+  if (props.open && !mounted)
+    setMounted(true)
+  if (!mounted)
+    return null
+  return <FloatingSheetImpl ref={ref} {...props} />
 })
 FloatingSheet.displayName = 'FloatingSheet'
 

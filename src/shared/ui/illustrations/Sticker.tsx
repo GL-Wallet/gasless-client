@@ -25,6 +25,31 @@ interface StickerProps {
   className?: string
 }
 
+/**
+ * Perf budget: at most this many stickers animate at once; the rest keep their still
+ * frame and start when a slot frees up (each animated WebP decodes every frame).
+ */
+const MAX_PLAYING = 2
+/** A 'gentle' loop rests on its still after this many plays, until it re-enters the screen. */
+const MAX_GENTLE_PLAYS = 3
+let playingNow = 0
+const waiting = new Set<() => void>()
+function acquireSlot() {
+  if (playingNow >= MAX_PLAYING)
+    return false
+  playingNow++
+  return true
+}
+function releaseSlot() {
+  playingNow = Math.max(0, playingNow - 1)
+  for (const wake of [...waiting]) {
+    if (playingNow >= MAX_PLAYING)
+      break
+    waiting.delete(wake)
+    wake()
+  }
+}
+
 /** One download per file per session; a failed fetch is dropped so a later play retries. */
 const blobCache = new Map<string, Promise<Blob>>()
 function getBlob(src: string) {
@@ -80,10 +105,16 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
     let done = false // 'once' has played
     let url: string | null = null
     let timer: ReturnType<typeof setTimeout> | undefined
+    let slot = false // holds one of the MAX_PLAYING slots
+    let plays = 0
 
     const canPlay = () => inView && document.visibilityState === 'visible' && !prefersReducedMotion() && !done
 
     function hide() {
+      if (slot) {
+        slot = false
+        releaseSlot()
+      }
       if (url) {
         URL.revokeObjectURL(url)
         url = null
@@ -103,6 +134,14 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
     }
 
     function play() {
+      if (!slot) {
+        if (!acquireSlot()) {
+          waiting.add(sync)
+          return
+        }
+        slot = true
+        waiting.delete(sync)
+      }
       playing = true
       const id = ++gen
       getBlob(spec.src).then((b) => {
@@ -118,6 +157,10 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
         setFrameUrl(url)
       }).catch((error) => {
         playing = false
+        if (slot) {
+          slot = false
+          releaseSlot()
+        }
         // A missing sticker never breaks the screen: the still stays.
         console.warn('[sticker] could not load', spec.src, error)
       })
@@ -134,7 +177,8 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
       clearTimeout(timer)
       timer = setTimeout(() => {
         hide()
-        if (loop === 'once') {
+        plays++
+        if (loop === 'once' || plays >= MAX_GENTLE_PLAYS) {
           done = true
           playing = false
           return
@@ -154,13 +198,24 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
     }
 
     const observer = new IntersectionObserver((entries) => {
+      const wasInView = inView
       inView = entries[entries.length - 1].isIntersecting // the latest state wins
+      // Back on screen: a rested gentle loop plays again.
+      if (inView && !wasInView && loop === 'gentle' && done) {
+        done = false
+        plays = 0
+      }
       sync()
     })
     observer.observe(box)
     document.addEventListener('visibilitychange', sync)
     return () => {
       cancelled = true
+      waiting.delete(sync)
+      if (slot) {
+        slot = false
+        releaseSlot()
+      }
       observer.disconnect()
       document.removeEventListener('visibilitychange', sync)
       clearTimeout(timer)
