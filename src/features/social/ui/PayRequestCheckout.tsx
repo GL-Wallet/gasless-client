@@ -192,18 +192,6 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
     return false
   }
 
-  const pay = async () => {
-    if (!canPay || !info.data || payingRef.current)
-      return
-    payingRef.current = true
-    try {
-      await payOnce(info.data)
-    }
-    finally {
-      payingRef.current = false
-    }
-  }
-
   const payOnce = async (fee: NonNullable<typeof info.data>) => {
     // In-app wallet: passcode; a connected wallet signs in its own app (spec 007).
     const signer = await obtainSigner().catch((error: unknown) => {
@@ -255,6 +243,18 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
       txid: outcome.status === 'indeterminate' ? outcome.txid : undefined,
       error: getErrorInfo(outcome.error),
     })
+  }
+
+  const pay = async () => {
+    if (!canPay || !info.data || payingRef.current)
+      return
+    payingRef.current = true
+    try {
+      await payOnce(info.data)
+    }
+    finally {
+      payingRef.current = false
+    }
   }
 
   const isNative = useMainButton(blocked

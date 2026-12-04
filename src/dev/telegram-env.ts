@@ -207,10 +207,9 @@ function renderBottomBar() {
       height: `${BAR_HEIGHT}px`,
       display: 'flex',
       gap: '8px',
-      padding: '8px 12px',
+      padding: '8px 16px',
       boxSizing: 'border-box',
       background: 'var(--tg-bottom-bar-color, #111)',
-      borderTop: '1px dashed rgba(128,128,128,.5)',
       zIndex: '2147483647',
       // Modal dialogs set pointer-events: none on <body>; the real bar is outside the page.
       pointerEvents: 'auto',
@@ -245,8 +244,8 @@ function renderBottomBar() {
     Object.assign(button.style, {
       flex: '1',
       border: '0',
-      borderRadius: '10px',
-      font: '600 15px/1 system-ui, sans-serif',
+      borderRadius: '12px',
+      font: '600 17px/1 system-ui, sans-serif',
       // Like Telegram: an inactive button turns grey with hint text (not a faded blue),
       // and the SecondaryButton defaults to a tinted, not a filled, button.
       ...(state.is_active === false
@@ -455,8 +454,9 @@ else if (import.meta.env.DEV && !isInsideTelegram()) {
     : window.matchMedia?.('(prefers-color-scheme: dark)').matches
   applyViewportFrame(devOptions.viewport)
   const themeParams: Record<string, string> = dark
-    ? { bg_color: '#000000', text_color: '#ffffff', hint_color: '#8e8e93', button_color: '#2ea6ff', button_text_color: '#ffffff', secondary_bg_color: '#1c1c1e', link_color: '#2ea6ff', header_bg_color: '#000000', bottom_bar_bg_color: '#000000' }
-    : { bg_color: '#ffffff', text_color: '#000000', hint_color: '#8e8e93', button_color: '#2ea6ff', button_text_color: '#ffffff', secondary_bg_color: '#f2f2f7', link_color: '#2ea6ff', header_bg_color: '#ffffff', bottom_bar_bg_color: '#ffffff' }
+    // Telegram iOS theme params (section, separator, destructive and subtitle too).
+    ? { bg_color: '#000000', text_color: '#ffffff', hint_color: '#8e8e93', button_color: '#2ea6ff', button_text_color: '#ffffff', secondary_bg_color: '#1c1c1e', section_bg_color: '#2c2c2e', section_separator_color: '#3d3d40', section_header_text_color: '#8d8e93', subtitle_text_color: '#98989e', destructive_text_color: '#eb5545', accent_text_color: '#2ea6ff', link_color: '#2ea6ff', header_bg_color: '#000000', bottom_bar_bg_color: '#000000' }
+    : { bg_color: '#ffffff', text_color: '#000000', hint_color: '#8e8e93', button_color: '#2ea6ff', button_text_color: '#ffffff', secondary_bg_color: '#f2f2f7', section_bg_color: '#ffffff', section_separator_color: '#c8c7cc', section_header_text_color: '#6d6d72', subtitle_text_color: '#8e8e93', destructive_text_color: '#ff3b30', accent_text_color: '#2ea6ff', link_color: '#2ea6ff', header_bg_color: '#ffffff', bottom_bar_bg_color: '#ffffff' }
 
   mockTelegramEnv({
     launchParams: {

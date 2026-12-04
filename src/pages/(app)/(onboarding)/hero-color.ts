@@ -1,8 +1,8 @@
 import { setChromeColor, setChromeColors } from '@/shared/lib/telegram'
 
 /** Keep in step with --gl-welcome-top / --gl-welcome-bottom (tokens.css). */
-const HERO_TOP = '#5cc0ff'
-const HERO_BOTTOM = '#7fd0ff'
+const HERO_TOP = '#2f8ff0'
+const HERO_BOTTOM = '#6cc0fa'
 
 /**
  * Paints Telegram's header with the welcome hero's top colour and the

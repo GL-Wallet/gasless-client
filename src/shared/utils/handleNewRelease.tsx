@@ -1,10 +1,5 @@
 /* eslint-disable ts/ban-ts-comment */
 /* eslint-disable no-console */
-import { RefreshCw } from 'lucide-react'
-import toast from 'react-hot-toast'
-
-import i18n from '../lib/i18n'
-
 const FILENAME = 'RELEASE'
 /** Release id we already reloaded for in this tab: stops a reload loop when localStorage does not persist. */
 const RELOADED_FOR_KEY = 'RELEASE_RELOADED_FOR'
@@ -30,7 +25,7 @@ function safeSet(storage: Storage, key: string, value: string): boolean {
 }
 
 /**
- * Reloads the page once when a new deploy is detected. Never blocks startup for long:
+ * Reloads the page once when a new deploy is detected (never on the first launch). Never blocks startup for long:
  * the request has a timeout, failures are ignored, and it reloads at most once per release per tab.
  */
 export async function handleNewRelease() {
@@ -57,18 +52,16 @@ export async function handleNewRelease() {
     }
 
     const stored = safeSet(localStorage, FILENAME, releaseId)
+    // First launch on this device: this page already is the latest release.
+    // Reloading would only flash an "Updating" toast over the welcome.
+    if (releaseIdFromStorage === null)
+      return
     const alreadyReloaded = safeGet(sessionStorage, RELOADED_FOR_KEY) === releaseId
     if (!stored || alreadyReloaded)
       return
     safeSet(sessionStorage, RELOADED_FOR_KEY, releaseId)
 
-    toast(i18n.t('shared.toast.newVersion'), {
-      className: 'text-sm border',
-      icon: <RefreshCw className="size-4 text-green-400 animate-spin" />,
-    })
-
-    await new Promise(resolve => setTimeout(resolve, 1000))
-
+    // Silent: this runs behind the splash, so a toast and a wait only add time.
     console.log('New release detected. Reloading page')
 
     window.location.reload(

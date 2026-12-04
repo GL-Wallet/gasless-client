@@ -34,11 +34,22 @@ const TONES: Record<IconTileTone, string> = {
  * Telegram Settings icon tile: TGUI IconContainer filled with a tile colour,
  * white glyph (Walt ref-38). Decorative (aria-hidden): the row label carries the meaning.
  */
-export function IconTile({ children, tone = 'accent' }: { children: ReactNode, tone?: IconTileTone }) {
+export function IconTile({ children, tone = 'accent', size = 'm', className }: {
+  children: ReactNode
+  tone?: IconTileTone
+  /** 'm': 30 pt settings tile; 'l': 40 pt choice-card tile (wallet chooser). */
+  size?: 'm' | 'l'
+  className?: string
+}) {
   return (
     <IconContainer
       aria-hidden
-      className={cn('flex size-[30px] shrink-0 items-center justify-center rounded-[8px] [&_svg]:size-[18px] [&_svg]:stroke-[2.25]', TONES[tone])}
+      className={cn(
+        'flex shrink-0 items-center justify-center',
+        size === 'l' ? 'size-10 rounded-[11px] [&_svg]:size-[22px]' : 'size-[30px] rounded-[8px] [&_svg]:size-[18px] [&_svg]:stroke-[2.25]',
+        TONES[tone],
+        className,
+      )}
     >
       {children}
     </IconContainer>

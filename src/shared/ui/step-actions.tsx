@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/utils'
-import { Button, Caption } from '@telegram-apps/telegram-ui'
+import { Button, Subheadline } from '@telegram-apps/telegram-ui'
 
 export interface StepAction {
   label: ReactNode
@@ -16,7 +16,7 @@ export interface StepAction {
 /**
  * Bottom actions of an onboarding step (Walt pattern, spec 012 round 1):
  * a 48 pt capsule, 296 pt wide and centred, an optional tinted capsule 8 pt
- * under it, and a 13 pt hint line right under the buttons. Sits at the bottom
+ * under it, and a 15 pt hint line 16 pt under the buttons. Sits at the bottom
  * of the page column (`mt-auto`), above the safe area MainLayout keeps.
  *
  * Used instead of Telegram's MainButton on intro-type steps, where a full-width
@@ -39,7 +39,8 @@ export function StepActions({ primary, secondary, link, hint, tone = 'filled', c
       a.onClick()
   }
   return (
-    <div className={cn('mt-auto flex w-full flex-none flex-col items-center pt-6', className)}>
+    // -mb-2: the stack ends 16 pt above the safe area (MainLayout keeps 24).
+    <div className={cn('-mb-2 mt-auto flex w-full flex-none flex-col items-center pt-6', className)}>
       <div className="flex w-full max-w-[var(--gl-pill-width)] flex-col gap-2">
         {primary && (
           <Button
@@ -61,7 +62,7 @@ export function StepActions({ primary, secondary, link, hint, tone = 'filled', c
             stretched
             loading={secondary.loading}
             aria-disabled={secondary.disabled || undefined}
-            className={cn('gl-pill', secondary.disabled && 'gl-pill--off')}
+            className={cn('gl-pill gl-pill--tinted', secondary.disabled && 'gl-pill--off')}
             onClick={press(secondary)}
           >
             {secondary.label}
@@ -81,9 +82,9 @@ export function StepActions({ primary, secondary, link, hint, tone = 'filled', c
         )}
       </div>
       {hint && (
-        <Caption level="1" Component="p" className={cn('mt-3 max-w-[260px] text-balance text-center', tone === 'white' ? 'text-white/70' : 'text-ds-hint')}>
+        <Subheadline level="2" Component="p" className={cn('mt-4 max-w-[280px] text-balance text-center', tone === 'white' ? 'text-white/75' : 'text-ds-text-secondary')}>
           {hint}
-        </Caption>
+        </Subheadline>
       )}
     </div>
   )

@@ -27,6 +27,9 @@
 
   html {
     overscroll-behavior: none;
+    /* Wins over index.html's pre-JS inline colour once the theme is known: the
+       page crossfade dips through this colour, so it must be the page's own. */
+    background-color: var(--ds-bg) !important;
   }
 
   #root {
@@ -99,11 +102,13 @@ body:has([vaul-drawer]) [data-tabbar] {
     animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
+  /* Crossfade with a slight dip (Walt): the old page is gone before the new one
+     is half in, so two screens never show at 50% each (no ghost text). */
   html[data-nav-style="fade"]::view-transition-old(root) {
-    animation: 160ms cubic-bezier(0.32, 0.72, 0, 1) both vt-fade-out;
+    animation: 90ms cubic-bezier(0.4, 0, 1, 1) both vt-fade-out;
   }
   html[data-nav-style="fade"]::view-transition-new(root) {
-    animation: 160ms cubic-bezier(0.32, 0.72, 0, 1) both vt-fade-in;
+    animation: 150ms cubic-bezier(0, 0, 0.2, 1) 60ms both vt-fade-in;
   }
 
   html[data-nav-style="slide"][data-nav="forward"]::view-transition-old(root) {
@@ -235,6 +240,13 @@ html:not(.dark) .ds-aa {
 .gl-pill--white {
   color: #000 !important;
   box-shadow: none !important;
+}
+.gl-pill--tinted {
+  /* Walt 'Maybe later': the accent ~12% over the page (light was too faint). */
+  background-color: color-mix(in srgb, var(--ds-accent) 13%, var(--ds-plain-bg)) !important;
+}
+.dark .gl-pill--tinted {
+  background-color: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-plain-bg)) !important;
 }
 .gl-pill--off {
   opacity: 0.4;

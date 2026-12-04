@@ -160,9 +160,8 @@ html[data-page-bg="plain"] {
   --ds-bg: var(--ds-plain-bg);
   --ds-surface: var(--tg-theme-secondary-bg-color, var(--ds-fb-secondary-bg));
 }
-html.dark[data-page-bg="plain"] {
-  --ds-surface: var(--tg-theme-section-bg-color, color-mix(in srgb, var(--ds-text) 11%, var(--ds-plain-bg)));
-}
+/* Walt on #000: cards, word cells and chips are #1c1c1e (secondary_bg), not
+   the lighter section colour used for cards on the grey list pages. */
 
 :root,
 .dark {
@@ -174,12 +173,12 @@ html.dark[data-page-bg="plain"] {
   /* Onboarding pills (Walt: 48.7 pt capsules, 296 pt wide). */
   --gl-radius-pill: 24px;
   --gl-pill-width: 296px;
-  /* Welcome hero (Walt: luminous sky, lighter behind the CTA). Fixed hues: the
-     title sits on a soft deeper glow so white stays readable. */
-  --gl-welcome-top: #5cc0ff;
-  --gl-welcome-mid: #2ea6ff;
-  --gl-welcome-bottom: #7fd0ff;
-  --gl-welcome-grad: linear-gradient(180deg, var(--gl-welcome-top) 0%, var(--gl-welcome-mid) 46%, #45b2ff 72%, var(--gl-welcome-bottom) 100%);
+  /* Welcome hero (Walt: deeper sky at the top, lighter towards the buttons, a
+     soft glow behind the title). Fixed hues; white 28 pt bold title >= 3:1. */
+  --gl-welcome-top: #2f8ff0;
+  --gl-welcome-mid: #45a6f6;
+  --gl-welcome-bottom: #6cc0fa;
+  --gl-welcome-grad: linear-gradient(180deg, var(--gl-welcome-top) 0%, var(--gl-welcome-mid) 50%, var(--gl-welcome-bottom) 100%);
 }
 .dark {
   --ds-success-fill: #30d158;
