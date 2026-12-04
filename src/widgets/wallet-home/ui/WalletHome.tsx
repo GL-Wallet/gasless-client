@@ -76,12 +76,12 @@ function TotalBalance({ loading, refreshing, onReceive, label }: { loading: bool
             hapticSelection()
             setBalanceHidden(!hidden)
           }}
-          className="rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
+          className="rounded-card outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
         >
           <span id="balance-hide-hint" className="sr-only">
             {hidden ? t('wallet.balance.hiddenLabel', 'Balance hidden. Tap to show.') : t('wallet.balance.hideLabel', 'Total balance. Tap to hide.')}
           </span>
-          <HiddenAmount className="rounded-xl">
+          <HiddenAmount className="rounded-input">
             <BalanceHeadline value={total} loading={loading} dim={refreshing} />
           </HiddenAmount>
         </Tappable>

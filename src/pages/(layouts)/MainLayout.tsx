@@ -33,6 +33,7 @@ export function MainLayout(props: PropsWithChildren) {
 
   return (
     <>
+      {/* kit-exception: the page colour behind every route (not an overlay) */}
       <div className="fixed inset-0 -z-10 bg-ds-bg" />
 
       <main className={cn('relative flex min-h-svh text-ds-text', web ? 'mx-auto w-full max-w-[480px]' : 'min-w-svw')} style={safeAreaPadding}>

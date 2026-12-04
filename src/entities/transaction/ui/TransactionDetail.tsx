@@ -96,7 +96,7 @@ export function TransactionDetail({ tx, sent, title, avatar }: { tx: Transaction
         <div className={cn('walt-timeline [&>*]:!gap-5 [&>*]:!px-4 [&>*]:!py-4', failed && '[&_li:last-child_h6]:!text-ds-danger')}>
           {status.isLoading
             ? (
-                <Skeleton visible className="m-4 overflow-hidden rounded-md">
+                <Skeleton visible className="m-4 overflow-hidden rounded-icon">
                   <Text>{t('activity.detail.waiting', 'Waiting for confirmation')}</Text>
                 </Skeleton>
               )

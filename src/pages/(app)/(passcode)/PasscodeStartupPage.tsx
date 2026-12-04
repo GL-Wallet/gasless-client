@@ -3,9 +3,8 @@ import { useSignOut } from '@/features/wallet-setup'
 import { PasscodeRequired, useAuth, useAuthStore } from '@/kernel/auth'
 
 import { ROUTES } from '@/shared/constants/routes'
-import { FloatingSheet } from '@/shared/ui/floating-sheet'
+import { FloatingSheet, SheetDescription } from '@/shared/ui/floating-sheet'
 import { Button, Subheadline } from '@telegram-apps/telegram-ui'
-import { Drawer } from '@xelene/vaul-with-scroll-fix'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
@@ -50,11 +49,11 @@ export function PasscodeStartupPage() {
           </Button>
           <FloatingSheet className="!bg-ds-bg" open={confirmOpen} onOpenChange={setConfirmOpen} title={t('setting.signOut.modal.title')}>
             <div className="flex flex-col gap-5 px-4 pb-4">
-              <Drawer.Description asChild>
+              <SheetDescription asChild>
                 <Subheadline level="1" Component="p" className="text-center text-ds-text-secondary">
                   {t('setting.signOut.modal.description')}
                 </Subheadline>
-              </Drawer.Description>
+              </SheetDescription>
               <div className="flex flex-col gap-2">
                 <Button mode="filled" size="l" stretched className="!bg-ds-danger-solid" onClick={() => handleReset()}>
                   {t('setting.signOut.modal.button.signOut.initial')}

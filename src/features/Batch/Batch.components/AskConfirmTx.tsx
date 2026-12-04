@@ -1,9 +1,9 @@
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { createDialogPromiser } from '@/shared/lib/dialog-promise'
+import { SheetDescription } from '@/shared/ui/floating-sheet'
 import { SheetTitle } from '@/shared/ui/modal-header'
 import { formatToken } from '@/widgets/wallet-home'
 import { Button, Subheadline, Title } from '@telegram-apps/telegram-ui'
-import { Drawer } from '@xelene/vaul-with-scroll-fix'
 import { useTranslation } from 'react-i18next'
 import { useCreateBatchStore } from '../Batch.stores/store'
 
@@ -25,7 +25,7 @@ export const AskConfirmTx = createDialogPromiser({
           <SheetTitle>
             <Title level="3" weight="2" Component="span" className="text-ds-text">{t('payroll.sign.title', 'Sign the batch?')}</Title>
           </SheetTitle>
-          <Drawer.Description asChild>
+          <SheetDescription asChild>
             <Subheadline level="1" Component="p" className="text-ds-text-secondary">
               {t('payroll.sign.text', {
                 defaultValue: 'You send {{amount}} to {{count}} addresses. Signed transfers can\'t be cancelled.',
@@ -33,7 +33,7 @@ export const AskConfirmTx = createDialogPromiser({
                 count: txs.length,
               })}
             </Subheadline>
-          </Drawer.Description>
+          </SheetDescription>
         </div>
         <div className="flex flex-col gap-2">
           <Button mode="filled" size="l" stretched onClick={() => resolve()}>

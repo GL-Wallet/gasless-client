@@ -142,8 +142,8 @@ export function PayRequestCheckout({ id, inSheet = false, onDone }: { id: string
 function CheckoutSkeleton() {
   return (
     <div className="flex w-full flex-col gap-4" aria-busy>
-      <Skeleton className="h-[232px] w-full rounded-2xl" />
-      <Skeleton className="h-[220px] w-full rounded-2xl" />
+      <Skeleton className="h-[232px] w-full rounded-card" />
+      <Skeleton className="h-[220px] w-full rounded-card" />
     </div>
   )
 }

@@ -33,15 +33,15 @@ function DetailSkeleton() {
   return (
     <div aria-busy className="flex flex-col gap-5">
       <div className="flex flex-col items-center gap-2 py-2">
-        <Skeleton visible className="overflow-hidden rounded-md h-4 w-24" />
-        <Skeleton visible className="overflow-hidden h-10 w-44 rounded-xl" />
-        <Skeleton visible className="overflow-hidden rounded-md h-4 w-32" />
+        <Skeleton visible className="overflow-hidden rounded-icon h-4 w-24" />
+        <Skeleton visible className="overflow-hidden h-10 w-44 rounded-input" />
+        <Skeleton visible className="overflow-hidden rounded-icon h-4 w-32" />
       </div>
       <Skeleton visible className="overflow-hidden h-11 w-full rounded-full" />
-      <div className="overflow-hidden rounded-xl bg-tg-section">
+      <div className="overflow-hidden rounded-input bg-tg-section">
         {[0, 1, 2, 3].map(i => (
-          <Cell key={i} before={<Skeleton visible className="overflow-hidden size-10 rounded-full" />} subtitle={<Skeleton visible className="overflow-hidden rounded-md mt-1 h-4 w-16" />} after={<Skeleton visible className="overflow-hidden rounded-md h-5 w-20" />}>
-            <Skeleton visible className="overflow-hidden rounded-md h-5 w-28" />
+          <Cell key={i} before={<Skeleton visible className="overflow-hidden size-10 rounded-full" />} subtitle={<Skeleton visible className="overflow-hidden rounded-icon mt-1 h-4 w-16" />} after={<Skeleton visible className="overflow-hidden rounded-icon h-5 w-20" />}>
+            <Skeleton visible className="overflow-hidden rounded-icon h-5 w-28" />
           </Cell>
         ))}
       </div>

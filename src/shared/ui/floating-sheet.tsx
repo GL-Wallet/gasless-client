@@ -113,3 +113,9 @@ export const FloatingSheet = forwardRef<HTMLDivElement, FloatingSheetProps>(({
   )
 })
 FloatingSheet.displayName = 'FloatingSheet'
+
+/** Closes the enclosing FloatingSheet (wrap a button with it). */
+export const SheetClose = Modal.Close
+
+/** The sheet's accessible description (Radix Dialog.Description via vaul). */
+export const SheetDescription = Drawer.Description

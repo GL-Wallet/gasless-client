@@ -227,7 +227,7 @@ export function WalletExchangeForm() {
             )
           : rateText
             ? (
-                <Tappable Component="button" type="button" data-testid="exchange-rate" onClick={() => setRateOpen(true)} className="walt-rate-line inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2">
+                <Tappable Component="button" type="button" data-testid="exchange-rate" onClick={() => setRateOpen(true)} className="walt-rate-line inline-flex min-h-11 items-center gap-1.5 rounded-tile px-2">
                   {rateText}
                   <Info aria-hidden className="size-4" />
                 </Tappable>

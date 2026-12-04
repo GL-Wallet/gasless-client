@@ -13,7 +13,7 @@
 
   /* Fallbacks for Telegram theme params (light). */
   --ds-fb-bg: #ffffff;
-  --ds-fb-secondary-bg: #f2f2f7;
+  --ds-fb-secondary-bg: #efeff4;
   --ds-fb-text: #000000;
   --ds-fb-hint: #8e8e93;
   --ds-fb-link: #007aff;
@@ -55,7 +55,7 @@
 }
 
 .dark {
-  --ds-fb-bg: #1c1c1e;
+  --ds-fb-bg: #000000;
   --ds-fb-secondary-bg: #000000;
   --ds-fb-text: #ffffff;
   --ds-fb-hint: #98989e;
@@ -72,7 +72,7 @@
   --ds-tint-amount: 16%;
   /* Clients without section_bg_color send bg darker than secondary_bg in dark
      mode; raise cards off the page instead of falling back to pure black. */
-  --ds-surface: var(--tg-theme-section-bg-color, color-mix(in srgb, var(--ds-text) 9%, var(--ds-bg)));
+  --ds-surface: var(--tg-theme-section-bg-color, #1c1c1d);
 
   --ds-e1: none;
   --ds-e2: 0 8px 28px rgb(0 0 0 / 0.5);
@@ -168,8 +168,12 @@
  * fill. Set by usePlainPage() (shared/lib/telegram/theme.ts) on <html>.
  */
 html[data-page-bg="plain"] {
-  --ds-bg: var(--ds-plain-bg);
-  --ds-surface: var(--tg-theme-secondary-bg-color, var(--ds-fb-secondary-bg));
+  /* Owner (tg-wallet-home refs): one layering everywhere. The page is
+     secondary_bg (light #EFEFF4 grey, dark near-black), cards are section_bg
+     (white / #1C1C1D). Plain pages no longer invert it (a white page with grey
+     cards); the attribute is kept for the chrome helpers. */
+  --ds-bg: var(--tg-theme-secondary-bg-color, var(--ds-fb-secondary-bg));
+  --ds-surface: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, var(--ds-fb-bg)));
 }
 /* Walt on #000: cards, word cells and chips are #1c1c1e (secondary_bg), not
    the lighter section colour used for cards on the grey list pages. */

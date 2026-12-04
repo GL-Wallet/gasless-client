@@ -125,14 +125,14 @@ export function ReceiptSheet({ txid, embedded = false, toName }: { txid: string,
   return (
     <div className={cn('social-ink flex flex-col gap-4', !embedded && 'px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2')} data-testid="receipt-sheet">
       {receipt.isLoading
-        ? <Skeleton className="h-[360px] w-full rounded-2xl" />
+        ? <Skeleton className="h-[360px] w-full rounded-card" />
         : (
             <m.article
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={SPRING.layout}
               data-testid="receipt-card"
-              className="relative overflow-hidden rounded-2xl bg-[var(--tgui--bg_color)]"
+              className="relative overflow-hidden rounded-card bg-[var(--tgui--bg_color)]"
             >
               <div className="flex flex-col items-center gap-1 px-5 pb-4 pt-5 text-center">
                 <Illustration name="receipt" size={64} />

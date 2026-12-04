@@ -7,9 +7,8 @@ import type {
 } from 'react'
 import { Button, Subheadline } from '@telegram-apps/telegram-ui'
 
-import { Drawer } from '@xelene/vaul-with-scroll-fix'
 import { createContext, memo, useContext, useState } from 'react'
-import { FloatingSheet } from '../floating-sheet'
+import { FloatingSheet, SheetDescription } from '../floating-sheet'
 
 interface AlertState {
   title: ReactNode
@@ -54,9 +53,9 @@ export const AlertProvider = memo(({ children }: PropsWithChildren) => {
     >
       <FloatingSheet className="!bg-ds-bg" open={isOpen} onOpenChange={setIsOpen} title={state.title}>
         <div className="flex flex-col gap-5 px-4 pb-4">
-          <Drawer.Description asChild>
+          <SheetDescription asChild>
             <Subheadline level="1" Component="p" className="text-center text-ds-text-secondary">{state.description}</Subheadline>
-          </Drawer.Description>
+          </SheetDescription>
           <div className="flex gap-2">
             <Button mode="bezeled" size="l" stretched onClick={handleCancel}>Cancel</Button>
             <Button mode="filled" size="l" stretched onClick={handleContinue}>Continue</Button>

@@ -36,7 +36,7 @@ export function BalanceHeadline({ value, loading, size = 'xl', dim }: { value: n
   const text = size === 'xl' ? 'walt-amount--hero' : size === 'm' ? 'walt-amount--m' : 'walt-amount--s'
   const digits = size === 'xl' || value === undefined ? 2 : moneyDigits(value)
   if (loading || value === undefined)
-    return <Skeleton className={cn('my-1 rounded-xl', size === 'xl' ? 'h-14 w-44' : 'h-10 w-36')} />
+    return <Skeleton className={cn('my-1 rounded-input', size === 'xl' ? 'h-14 w-44' : 'h-10 w-36')} />
   return (
     <span className={cn('walt-amount tabular inline-flex items-baseline tracking-tight', text, dim && 'walt-amount--dim')}>
       <span className="text-ds-text-secondary">$</span>
@@ -326,7 +326,7 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
   return (
     // The sheet runs to the screen bottom, behind the tab bar: it cancels the page's
     // bottom padding (MainLayout) and carries it inside instead, so no page-colour band shows.
-    <div className="-mx-4 -mb-[calc(var(--ds-safe-bottom)+24px+var(--ds-tabbar-space,0px))] min-h-40 flex-1 rounded-t-[20px] bg-tg-section pb-[calc(var(--ds-safe-bottom)+40px+var(--ds-tabbar-space,0px))] pt-1">
+    <div className="-mx-4 -mb-[calc(var(--ds-safe-bottom)+24px+var(--ds-tabbar-space,0px))] min-h-40 flex-1 rounded-t-card bg-tg-section pb-[calc(var(--ds-safe-bottom)+40px+var(--ds-tabbar-space,0px))] pt-1">
       <HistoryStagger skip={isLoading}>
         {groups.length > 0
           ? (

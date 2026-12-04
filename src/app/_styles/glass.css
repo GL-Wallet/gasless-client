@@ -275,3 +275,11 @@ html:has(.ds-floating-sheet[data-state="open"]) [data-ambient] { filter: hue-rot
    IconButton is a circle (TGUI ships 12 pt rectangles for both). */
 .tgui-c5545e0bc6105e48 { border-radius: var(--r-pill) !important; }
 .tgui-dda0e80fdf796ba5 { border-radius: 50% !important; }
+
+/* Layering (owner, tg-wallet-home refs): inputs are card-coloured (section_bg),
+   never the page colour or black on a grey card. */
+.tgui-0f5050defacbf813,
+.tgui-7707c5d942b7b9af .tgui-0f5050defacbf813,
+.tgui-8ca550c2fc85eff5 .tgui-0f5050defacbf813 { background: var(--tgui--section_bg_color, var(--ds-surface)) !important; }
+.tgui-8ca550c2fc85eff5 { background: transparent; }
+.tgui-8ca550c2fc85eff5 .tgui-9f9a52f695b85cc9 { background: var(--tgui--section_bg_color, var(--ds-surface)); }

@@ -171,7 +171,7 @@ export function WalletImportForm(props: PropsWithClassname<{
       }}
       className={cn('flex grow flex-col gap-3', props.className)}
     >
-      <div className={cn('overflow-hidden rounded-xl border bg-ds-surface transition-colors duration-150', status.error ? 'border-ds-destructive' : 'border-transparent focus-within:border-[color-mix(in_srgb,var(--ds-accent)_60%,transparent)]')}>
+      <div className={cn('overflow-hidden rounded-input border bg-ds-surface transition-colors duration-150', status.error ? 'border-ds-destructive' : 'border-transparent focus-within:border-[color-mix(in_srgb,var(--ds-accent)_60%,transparent)]')}>
         <VisuallyHidden Component="label" htmlFor={`${statusId}-field`}>{t('wallet.setup.import.fieldLabel')}</VisuallyHidden>
         {/* kit-exception: TGUI Textarea can't host the word counter, Paste and Scan inside its own frame */}
         <textarea
@@ -236,7 +236,7 @@ export function WalletImportForm(props: PropsWithClassname<{
               // Keep the keyboard up: don't move focus off the field.
               onPointerDown={e => e.preventDefault()}
               onClick={() => pickSuggestion(word)}
-              className="!h-9 shrink-0 !rounded-xl !bg-ds-surface !px-4 !shadow-none outline-none active:opacity-70 focus-visible:ring-2 focus-visible:ring-ds-accent [&>*]:!text-ds-text"
+              className="!h-9 shrink-0 !rounded-input !bg-ds-surface !px-4 !shadow-none outline-none active:opacity-70 focus-visible:ring-2 focus-visible:ring-ds-accent [&>*]:!text-ds-text"
             >
               {word}
             </Chip>

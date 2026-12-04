@@ -89,7 +89,7 @@ export function RecipientChip({ address, label, username, onClick, selected }: {
       onClick={onClick}
       aria-pressed={selected}
       aria-label={t('send.identity.sendTo', { defaultValue: 'Send to {{name}}', name: name ? `${name}, ${shortAddress(address)}` : address })}
-      className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-2xl py-1 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ds-accent active:opacity-70"
+      className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-card py-1 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ds-accent active:opacity-70"
     >
       <ContactAvatar address={address} label={name} size={48} />
       <span className="w-full truncate text-center text-footnote text-ds-text">{name ?? shortAddress(address, 3, 3)}</span>

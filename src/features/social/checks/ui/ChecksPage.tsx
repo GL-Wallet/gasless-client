@@ -128,7 +128,7 @@ export function ChecksPage() {
         lead={t('social.checks.lead', 'Send USDT as a link. Your friend claims it into their own Gasless wallet.')}
       />
 
-      {checks.isLoading && <Skeleton className="h-[136px] rounded-xl" />}
+      {checks.isLoading && <Skeleton className="h-[136px] rounded-input" />}
 
       {checks.isError && (
         <ErrorState title={t('social.checks.listFailed', 'Could not load your checks')} actions={<Button mode="bezeled" size="m" onClick={() => checks.refetch()}>{t('social.common.retry', 'Try again')}</Button>} />
