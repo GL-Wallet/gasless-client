@@ -177,6 +177,8 @@ export function createHandlers(scenario: Scenario) {
       { id: 'mock-batch-2', status: 'PARTIALLY_COMPLETED', txs: contacts.map((address, i) => ({ id: `mock-btx2-${i}`, address, amount: 5, status: i === 2 ? 'FAILED' : 'SUCCESS' })) },
     ])),
     http.get('*/api/batch/retryable/:id', ({ params }) => HttpResponse.json({ id: params.id, status: 'FAILED', txs: [{ id: 'mock-btx2-2', address: contacts[2], amount: 5, status: 'FAILED' }] })),
+    // The partly sent list entry keeps its state (retry and export e2e); other ids are in flight.
+    http.get('*/api/batch/mock-batch-2', () => HttpResponse.json({ id: 'mock-batch-2', status: 'PARTIALLY_COMPLETED', txs: contacts.map((address, i) => ({ id: `mock-btx2-${i}`, address, amount: 5, status: i === 2 ? 'FAILED' : 'SUCCESS' })) })),
     http.get('*/api/batch/:id', ({ params }) => HttpResponse.json({ id: params.id, status: 'PENDING', txs: contacts.map((address, i) => ({ id: `mock-btx-${i}`, address, amount: 10, status: i ? 'PENDING' : 'SUCCESS' })) })),
     http.post('*/api/batch', () => injectedFailure(randomTxid()) ?? (scenario.outcomeUnknown ? outcomeUnknown() : HttpResponse.json({ success: true, batchId: 'mock-batch-3', operationId: crypto.randomUUID() }, { status: 201 }))),
     http.post('*/api/batch/:id', ({ params }) => HttpResponse.json({ success: true, batchId: params.id, status: 'PENDING', retried: 1, rechecked: 0, operationId: crypto.randomUUID(), message: 'Retry started' })),
@@ -273,6 +275,14 @@ export function createHandlers(scenario: Scenario) {
       transaction.txID = tronUtils.transaction.txPbToTxID(pb).replace(/^0x/, '')
       transaction.raw_data_hex = tronUtils.transaction.txPbToRawDataHex(pb).toLowerCase()
       return HttpResponse.json({ result: { result: true }, transaction })
+    }),
+    // extendExpiration (batch transfers sign with a 6 h expiry) asks the node for the new txID.
+    http.post(`${node}/wallet/getsignweight`, async ({ request }) => {
+      const transaction = await request.json() as { txID?: string, raw_data_hex?: string, raw_data: unknown }
+      const pb = tronUtils.transaction.txJsonToPb(transaction as never)
+      transaction.txID = tronUtils.transaction.txPbToTxID(pb).replace(/^0x/, '')
+      transaction.raw_data_hex = tronUtils.transaction.txPbToRawDataHex(pb).toLowerCase()
+      return HttpResponse.json({ result: {}, permission: {}, transaction: { result: { result: true }, transaction } })
     }),
     http.post(`${node}/wallet/getaccountresource`, () => HttpResponse.json({ freeNetLimit: 600, NetLimit: 0, EnergyLimit: 0, TotalEnergyLimit: 90_000_000_000 })),
     http.post(`${node}/wallet/getaccountnet`, () => HttpResponse.json({ freeNetLimit: 600, freeNetUsed: 0 })),

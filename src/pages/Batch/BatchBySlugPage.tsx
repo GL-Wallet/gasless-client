@@ -1,16 +1,22 @@
 import type { BatchTypesDto } from '@/shared/api/batch'
-import { batchStatusLook, batchTotal, BatchTxList } from '@/features/Batch'
+import { useWallet } from '@/entities/wallet'
+import { batchStatusLook, batchTotal, BatchTxList, saveTextFile, toCsv } from '@/features/Batch'
+import { tronscanAddressLink } from '@/features/social/model/format'
 import { batch } from '@/shared/api/batch'
 import { ROUTES } from '@/shared/constants/routes'
-import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { getErrorInfo } from '@/shared/lib/api-error'
+import { SPRING } from '@/shared/lib/motion'
 import { useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
 import { FilterChips } from '@/shared/ui/filter-chips'
-import { formatToken } from '@/widgets/wallet-home'
+import { AmountDisplay } from '@/shared/ui/walt'
+import NumberFlow from '@number-flow/react'
 import { Button, Cell, LargeTitle, Skeleton, Subheadline } from '@telegram-apps/telegram-ui'
+import { ExternalLink, FileDown, Repeat } from 'lucide-react'
+import { m } from 'motion/react'
 import { useState } from 'react'
+import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { Redirect, useParams } from 'wouter'
 import { navigate } from 'wouter/use-browser-location'
@@ -62,6 +68,15 @@ export function BatchBySlugPage() {
     refetchInterval: 5 * 1000,
   })
 
+  const wallet = useWallet()
+  const exportReport = (b: BatchTypesDto.BatchDto) => {
+    const csv = toCsv(['address', 'amount', 'status'], b.txs.map(tx => [tx.address, String(tx.amount), tx.status ?? 'IDLE']))
+    const ok = saveTextFile(`gasless-batch-${b.id}.csv`, csv)
+    if (!ok) {
+      void navigator.clipboard?.writeText(csv)
+      toast(t('payroll.detail.exportCopied', 'Report copied as CSV. Paste it into a sheet.'))
+    }
+  }
   const canRetry = data?.status === 'FAILED' || data?.status === 'PARTIALLY_COMPLETED'
   const retryText = t('payroll.detail.retry', 'Retry failed transfers')
   const retry = () => navigate(ROUTES.UPDATE_BATCH.concat(`/${id}`))
@@ -84,15 +99,24 @@ export function BatchBySlugPage() {
     const look = batchStatusLook(data.status, t)
     body = (
       <>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <Subheadline level="1" weight="2" className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1', look.tile)}>
+        <m.div
+          initial={{ opacity: 0, scale: 0.96, y: 8 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={SPRING.layout}
+          className="walt-card flex flex-col items-center px-4 pb-4 pt-5 text-center"
+          data-testid="batch-detail-hero"
+        >
+          <Subheadline level="1" weight="2" className={cn('inline-flex items-center gap-1.5 rounded-pill px-3 py-1', look.tile)}>
             <look.Icon className="size-4" aria-hidden />
             {look.label}
           </Subheadline>
-          <span className="tabular mt-1 text-[40px] font-bold leading-[48px] tracking-tight text-ds-text">
-            {formatToken(batchTotal(data), AVAILABLE_TOKENS.USDT, i18n.language)}
-          </span>
-          <Subheadline level="1" className="text-ds-text-secondary">
+          <AmountDisplay
+            size="r"
+            className="mt-2"
+            unit="USDT"
+            value={<NumberFlow value={batchTotal(data)} locales={i18n.language} format={{ maximumFractionDigits: 6 }} />}
+          />
+          <Subheadline level="1" className="mt-1 text-ds-text-secondary">
             {t('payroll.detail.counts', {
               defaultValue: '{{sent}} sent · {{waiting}} waiting · {{failed}} failed',
               sent: count(EBatchTxTabs.Success),
@@ -100,7 +124,18 @@ export function BatchBySlugPage() {
               failed: count(EBatchTxTabs.Failed),
             })}
           </Subheadline>
-        </div>
+          <div className="mt-3 flex flex-wrap justify-center gap-1">
+            <Button mode="plain" size="s" before={<FileDown className="size-4" aria-hidden />} data-testid="batch-export" onClick={() => exportReport(data)}>
+              {t('payroll.detail.export', 'Export report')}
+            </Button>
+            <Button mode="plain" size="s" before={<Repeat className="size-4" aria-hidden />} data-testid="batch-repeat" onClick={() => navigate(ROUTES.PREPARE_BATCH, { state: { repeat: data.txs.map(tx => ({ address: tx.address, amount: tx.amount })) } })}>
+              {t('payroll.detail.repeat', 'Repeat')}
+            </Button>
+            <Button mode="plain" size="s" before={<ExternalLink className="size-4" aria-hidden />} Component="a" href={tronscanAddressLink(wallet.address)} target="_blank" rel="noreferrer">
+              {t('payroll.detail.explorer', 'On Tronscan')}
+            </Button>
+          </div>
+        </m.div>
 
         <FilterChips
           label={t('activity.filter.label', 'Filter')}

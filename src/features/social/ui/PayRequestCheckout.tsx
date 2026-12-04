@@ -282,13 +282,13 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
           unit="USDT"
         />
         {request.note && <Subheadline level="1" Component="p" className="mt-1 text-balance !text-ds-text">{request.note}</Subheadline>}
-        <span className={cn('walt-chip mt-3 inline-flex h-7 items-center rounded-pill px-3 text-[13px] font-medium', expired ? 'bg-ds-danger/15 text-ds-danger' : 'bg-ds-fill text-ds-text-secondary')}>
+        <Subheadline level="2" weight="3" Component="span" className={cn('mt-3 inline-flex h-7 items-center rounded-pill px-3', expired ? 'bg-ds-danger/15 text-ds-danger' : 'bg-ds-fill text-ds-text-secondary')}>
           {expired
             ? t('social.pay.expired', 'This request has expired')
             : request.expiresAt
               ? t('social.pay.validUntil', { defaultValue: 'Valid until {{date}}', date: f.date(request.expiresAt) })
               : t('social.pay.created', { defaultValue: 'Requested {{date}}', date: f.date(request.createdAt) })}
-        </span>
+        </Subheadline>
       </m.div>
 
       {/* Walt info banner: neutral card, a tinted warning tile, 15 pt text (ref-16 "Important to know"). */}

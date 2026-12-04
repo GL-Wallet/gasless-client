@@ -115,25 +115,27 @@ export function FindByUsername() {
             </Subheadline>
           </div>
           <AnimatePresence mode="popLayout" initial={false}>
-            <m.span
+            <m.div
               key={asking ? 'asking' : findable ? 'on' : declined ? 'denied' : 'off'}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
               transition={SPRING.pop}
               className={cn(
-                'inline-flex h-7 shrink-0 items-center rounded-pill px-3 text-[13px] font-semibold',
+                'inline-flex h-7 shrink-0 items-center rounded-pill px-3',
                 asking ? 'bg-ds-accent/15 text-ds-link' : findable ? 'bg-ds-success/15 text-ds-success' : declined ? 'bg-ds-danger/15 text-ds-danger' : 'bg-ds-fill text-ds-text-secondary',
               )}
             >
-              {asking
-                ? t('social.findable.chipAsking', 'Waiting')
-                : findable
-                  ? t('social.findable.on', 'On')
-                  : declined
-                    ? t('social.findable.chipDenied', 'No permission')
-                    : t('social.findable.off', 'Off')}
-            </m.span>
+              <Subheadline level="2" weight="2" Component="span">
+                {asking
+                  ? t('social.findable.chipAsking', 'Waiting')
+                  : findable
+                    ? t('social.findable.on', 'On')
+                    : declined
+                      ? t('social.findable.chipDenied', 'No permission')
+                      : t('social.findable.off', 'Off')}
+              </Subheadline>
+            </m.div>
           </AnimatePresence>
         </m.div>
       )}
