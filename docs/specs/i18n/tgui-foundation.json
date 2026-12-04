@@ -35,33 +35,26 @@
       }
     },
     "wallet": {
-      "button": {
-        "scan": "Scan"
-      },
-      "kind": {
-        "gasless": "Gasless",
-        "watch": "Watch"
+      "button": {},
+      "balance": {
+        "totalTitle": "Total Balance",
+        "add": "Add money"
       }
     },
     "home": {
-      "scan": {
-        "hint": "Scan a TRON address or a payment QR",
-        "unavailable": "Scanning is not available here. Open the app in Telegram on your phone.",
-        "payLinkSoon": "Payment links open here soon. For now, send to the address in the request.",
-        "unknown": "This QR code has no TRON address."
+      "asset": {
+        "USDT": "Dollars",
+        "TRX": "TRON"
       },
-      "quickSend": {
-        "title": "Quick send",
-        "new": "Send to someone new",
-        "empty": "People you send to show up here."
-      },
-      "assets": {
-        "title": "Assets"
-      },
-      "scheduled": {
-        "title": "Scheduled payments",
-        "add": "Set a payment reminder",
-        "hint": "We remind you on the day; you confirm the payment."
+      "feature": {
+        "invite": {
+          "title": "Invite friends",
+          "subtitle": "Get 10% of their fees"
+        },
+        "connect": {
+          "title": "Connect your wallet",
+          "subtitle": "TronLink, OKX and more"
+        }
       }
     }
   },
@@ -101,33 +94,26 @@
       }
     },
     "wallet": {
-      "button": {
-        "scan": "Сканировать"
-      },
-      "kind": {
-        "gasless": "Gasless",
-        "watch": "Просмотр"
+      "button": {},
+      "balance": {
+        "totalTitle": "Общий баланс",
+        "add": "Пополнить"
       }
     },
     "home": {
-      "scan": {
-        "hint": "Отсканируйте адрес TRON или QR для оплаты",
-        "unavailable": "Сканирование здесь недоступно. Откройте приложение в Telegram на телефоне.",
-        "payLinkSoon": "Скоро ссылки на оплату будут открываться здесь. Пока отправьте на адрес из запроса.",
-        "unknown": "В этом QR-коде нет адреса TRON."
+      "asset": {
+        "USDT": "Доллары",
+        "TRX": "TRON"
       },
-      "quickSend": {
-        "title": "Быстрый перевод",
-        "new": "Отправить новому получателю",
-        "empty": "Здесь появятся те, кому вы отправляете."
-      },
-      "assets": {
-        "title": "Активы"
-      },
-      "scheduled": {
-        "title": "Запланированные платежи",
-        "add": "Создать напоминание о платеже",
-        "hint": "Мы напомним в нужный день, а вы подтвердите платёж."
+      "feature": {
+        "invite": {
+          "title": "Пригласите друзей",
+          "subtitle": "Получайте 10% их комиссий"
+        },
+        "connect": {
+          "title": "Подключите свой кошелёк",
+          "subtitle": "TronLink, OKX и другие"
+        }
       }
     }
   },
@@ -167,33 +153,26 @@
       }
     },
     "wallet": {
-      "button": {
-        "scan": "Сканувати"
-      },
-      "kind": {
-        "gasless": "Gasless",
-        "watch": "Перегляд"
+      "button": {},
+      "balance": {
+        "totalTitle": "Загальний баланс",
+        "add": "Поповнити"
       }
     },
     "home": {
-      "scan": {
-        "hint": "Відскануйте адресу TRON або QR для оплати",
-        "unavailable": "Сканування тут недоступне. Відкрийте застосунок у Telegram на телефоні.",
-        "payLinkSoon": "Незабаром посилання на оплату відкриватимуться тут. Поки надішліть на адресу із запиту.",
-        "unknown": "У цьому QR-коді немає адреси TRON."
+      "asset": {
+        "USDT": "Долари",
+        "TRX": "TRON"
       },
-      "quickSend": {
-        "title": "Швидкий переказ",
-        "new": "Надіслати новому отримувачу",
-        "empty": "Тут зʼявляться ті, кому ви надсилаєте."
-      },
-      "assets": {
-        "title": "Активи"
-      },
-      "scheduled": {
-        "title": "Заплановані платежі",
-        "add": "Створити нагадування про платіж",
-        "hint": "Ми нагадаємо в потрібний день, а ви підтвердите платіж."
+      "feature": {
+        "invite": {
+          "title": "Запросіть друзів",
+          "subtitle": "Отримуйте 10% їхніх комісій"
+        },
+        "connect": {
+          "title": "Підключіть свій гаманець",
+          "subtitle": "TronLink, OKX та інші"
+        }
       }
     }
   }

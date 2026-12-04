@@ -70,7 +70,7 @@ export function HomePage() {
             </header>
           )}
           notices={(
-            <div className="flex flex-col gap-4 pb-4 empty:hidden [&>section]:m-0">
+            <div className="flex flex-col gap-2 pb-2 empty:hidden [&>section]:!m-0">
               {feeIsInTrx() && needsTrx && minTrx !== undefined && <TrxNeededNotice minTrx={minTrx} />}
               <HomeFinishSetup backupPending={entry?.backup === 'pending'} hasFunds={!isEmpty || isFirstLoad} />
             </div>

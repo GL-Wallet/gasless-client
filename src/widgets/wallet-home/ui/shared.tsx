@@ -15,9 +15,9 @@ import { ModalHeader } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { truncateString } from '@/shared/utils/truncateString'
 import NumberFlow from '@number-flow/react'
-import { Button, ButtonCell, Cell, Modal, Placeholder, Section, Text } from '@telegram-apps/telegram-ui'
-import { History } from 'lucide-react'
-import { useState } from 'react'
+import { Avatar, Button, ButtonCell, Cell, Modal, Placeholder, Section, Text } from '@telegram-apps/telegram-ui'
+import { ArrowLeftRight, History } from 'lucide-react'
+import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatWalletDate, moneyDigits } from '../model'
 
@@ -63,17 +63,14 @@ export function AddressAvatar({ address, size = 40 }: { address: string, size?: 
   let h = 0
   for (const ch of address) h = (h * 31 + ch.charCodeAt(0)) % 360
   return (
-    <span
-      className={cn(
-        'flex shrink-0 items-center justify-center rounded-full font-semibold text-white',
-        size === 40 ? 'size-10 text-[15px]' : 'size-12 text-[17px]',
-      )}
+    <Avatar
+      size={size}
+      acronym={address.slice(1, 3).toUpperCase()}
+      className="shrink-0 [&_*]:!text-white"
       // Generated per address, so it cannot be a token. White text stays >= 3:1 (large, bold).
       style={{ background: `linear-gradient(135deg, hsl(${h} 60% 52%), hsl(${(h + 40) % 360} 65% 40%))` }}
       aria-hidden
-    >
-      {address.slice(1, 3).toUpperCase()}
-    </span>
+    />
   )
 }
 
@@ -94,7 +91,13 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen }: { tx: Trans
       type="button"
       className="w-full text-left"
       aria-label={`${hidden ? kind : `${kind} ${amount}`}, ${truncateString(counterparty, 8)}, ${formatWalletDate(tx.timestamp, t, i18n.language)}`}
-      before={<AddressAvatar address={counterparty} />}
+      before={isExchange
+        ? (
+            <Avatar size={48} aria-hidden className="shrink-0 !bg-ds-accent !text-ds-on-accent">
+              <ArrowLeftRight className="size-6" />
+            </Avatar>
+          )
+        : <AddressAvatar address={counterparty} size={48} />}
       subtitle={<span className="text-ds-text-secondary">{formatWalletDate(tx.timestamp, t, i18n.language)}</span>}
       after={(
         <span className="flex flex-col items-end">
@@ -114,7 +117,7 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen }: { tx: Trans
 
 function HistorySkeleton({ rows = 3 }: { rows?: number }) {
   return Array.from({ length: rows }, (_, i) => (
-    <Cell key={i} before={<Skeleton className="size-10 rounded-full" />} subtitle={<Skeleton className="mt-1 h-4 w-28" />} after={<Skeleton className="h-5 w-20" />}>
+    <Cell key={i} before={<Skeleton className="size-12 rounded-full" />} subtitle={<Skeleton className="mt-1 h-4 w-28" />} after={<Skeleton className="h-5 w-20" />}>
       <Skeleton className="h-5 w-24" />
     </Cell>
   ))
@@ -185,10 +188,11 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
       {/* No stagger: money rows render at once (Telegram Wallet; skill motion.md). */}
       <Section
         header={title === null ? undefined : <Section.Header className="[&_*]:!normal-case">{title ?? t('wallet.history.title', 'Transaction history')}</Section.Header>}
-        className="[&>div]:!bg-transparent [&>div]:!shadow-none [&>div>div]:!bg-transparent [&>div>div]:!shadow-none"
+        // Dividers start at the text column, after the 48 px avatar (Telegram Wallet).
+        className="[&>div]:!bg-transparent [&>div]:!shadow-none [&>div>div]:!bg-transparent [&>div>div]:!shadow-none [&_hr]:ml-[80px]"
       >
-        {toolbar}
-        {body}
+        {/* No null children: TGUI Section draws a divider after each child, even an empty one. */}
+        {toolbar ? [<Fragment key="toolbar">{toolbar}</Fragment>, ...(Array.isArray(body) ? body : [<Fragment key="body">{body}</Fragment>])] : body}
       </Section>
       {footer}
       <Modal

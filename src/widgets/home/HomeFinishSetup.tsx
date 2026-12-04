@@ -1,32 +1,20 @@
 import type { PropsWithClassname } from '@/shared/types/react'
-import type { ReactNode } from 'react'
 import { useSettingsItems } from '@/features/app-settings/model/useSettingsItems'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
+import { CARD_SECTION } from '@/shared/ui/card-section'
 import { ProgressRing } from '@/shared/ui/progress-ring'
-import { Cell, Navigation, Section } from '@telegram-apps/telegram-ui'
-import { ArrowDown, Fingerprint, ShieldAlert } from 'lucide-react'
+import { Cell, Navigation, Section, Text } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 
-function StepIcon({ children, tone = 'accent' }: { children: ReactNode, tone?: 'accent' | 'warning' }) {
-  return (
-    <span
-      aria-hidden
-      className={tone === 'accent'
-        ? 'flex size-8 items-center justify-center rounded-lg bg-ds-accent text-ds-on-accent [&_svg]:size-5'
-        : 'flex size-8 items-center justify-center rounded-lg bg-ds-warning-bg text-ds-warning [&_svg]:size-5'}
-    >
-      {children}
-    </span>
-  )
-}
-
 /**
- * Setup progress (Telegram Wallet "finish setup"). Job: "is my wallet safe and
- * ready?" A ring with the share of done steps, then only the open steps, the
- * biggest risk first: recovery phrase backup, biometrics, first deposit.
- * "Wallet created" and "Passcode set" count as done. Gone when all are done.
+ * Setup progress, one card (Telegram Wallet "Unlock 15% APY · Just one more step").
+ * Job: "is my wallet safe and ready?" The ring shows the share of done steps; the
+ * subtitle names the next step, biggest risk first (recovery phrase backup,
+ * biometrics, first deposit), and a tap starts it. "Wallet created" and
+ * "Passcode set" count as done. Gone when all are done.
  */
 export function HomeFinishSetup({
   backupPending,
@@ -42,87 +30,54 @@ export function HomeFinishSetup({
     {
       key: 'backup',
       done: !backupPending,
-      row: (
-        <Cell
-          key="backup"
-          Component="button"
-          type="button"
-          className="w-full text-left"
-          before={<StepIcon tone="warning"><ShieldAlert /></StepIcon>}
-          subtitle={<span className="text-ds-text-secondary">{t('home.finishSetup.backup.description')}</span>}
-          multiline
-          after={<Navigation />}
-          onClick={() => navigateForward(`${ROUTES.SEED_PHRASE}?from=home`)}
-        >
-          {t('home.finishSetup.backup.title')}
-        </Cell>
-      ),
+      title: t('home.finishSetup.backup.title'),
+      run: () => navigateForward(`${ROUTES.SEED_PHRASE}?from=home`),
     },
     // Only a step when this device has biometrics (never a step the user cannot finish).
     isBiometryAvailable && {
       key: 'biometry',
       done: isBiometryEnabled,
-      row: (
-        <Cell
-          key="biometry"
-          Component="button"
-          type="button"
-          className="w-full text-left"
-          before={<StepIcon><Fingerprint /></StepIcon>}
-          subtitle={<span className="text-ds-text-secondary">{t('home.finishSetup.biometry.description', 'Unlock with Face ID or a fingerprint.')}</span>}
-          multiline
-          after={<Navigation />}
-          onClick={() => {
-            hapticImpact('light')
-            void handleSwitchBiometry(true)
-          }}
-        >
-          {t('home.finishSetup.biometry.title', 'Turn on biometrics')}
-        </Cell>
-      ),
+      title: t('home.finishSetup.biometry.title', 'Turn on biometrics'),
+      run: () => void handleSwitchBiometry(true),
     },
     {
       key: 'deposit',
       done: hasFunds,
-      row: (
-        <Cell
-          key="deposit"
-          Component="button"
-          type="button"
-          className="w-full text-left"
-          before={<StepIcon><ArrowDown /></StepIcon>}
-          subtitle={<span className="text-ds-text-secondary">{t('home.finishSetup.deposit.description', 'Your TRON address is ready.')}</span>}
-          multiline
-          after={<Navigation />}
-          onClick={() => navigateForward(receivePath('home'))}
-        >
-          {t('home.finishSetup.deposit.title', 'Receive your first USDT')}
-        </Cell>
-      ),
+      title: t('home.finishSetup.deposit.title', 'Receive your first USDT'),
+      run: () => navigateForward(receivePath('home')),
     },
   ].filter(s => !!s)
 
   const open = steps.filter(s => !s.done)
-  if (!open.length)
+  const next = open[0]
+  if (!next?.run)
     return null
   const progress = (steps.length - open.length) / steps.length
 
   return (
-    <Section className={className}>
-      {[
-        <Cell
-          key="progress"
-          before={<ProgressRing value={progress} size={44} />}
-          subtitle={(
-            <span className="text-ds-text-secondary">
+    <Section className={cn(CARD_SECTION, className)}>
+      <Cell
+        Component="button"
+        type="button"
+        className="w-full text-left"
+        before={<ProgressRing value={progress} size={48} />}
+        subtitle={(
+          <>
+            {next.title}
+            <span className="sr-only">
+              {'. '}
               {t('home.finishSetup.stepsLeft', { count: open.length, defaultValue_one: '{{count}} step left', defaultValue_other: '{{count}} steps left' })}
             </span>
-          )}
-        >
-          <span className="font-semibold">{t('home.finishSetup.title')}</span>
-        </Cell>,
-        ...open.map(s => s.row),
-      ]}
+          </>
+        )}
+        after={<Navigation />}
+        onClick={() => {
+          hapticImpact('light')
+          next.run?.()
+        }}
+      >
+        <Text weight="2">{t('home.finishSetup.title')}</Text>
+      </Cell>
     </Section>
   )
 }
