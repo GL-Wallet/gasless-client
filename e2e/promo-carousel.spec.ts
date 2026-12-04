@@ -25,7 +25,7 @@ async function openHome(page: Page) {
 function pageScrollTop(page: Page) {
   return page.getByTestId('promo-track').evaluate((el) => {
     let p = el.parentElement
-    while (p && !(p.scrollHeight > p.clientHeight && /(auto|scroll)/.test(getComputedStyle(p).overflowY)))
+    while (p && !(p.scrollHeight > p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY)))
       p = p.parentElement
     return (p ?? document.scrollingElement!).scrollTop
   })
