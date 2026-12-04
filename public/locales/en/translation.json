@@ -134,7 +134,18 @@
       "yourBalance": "Your balance",
       "chip": "{{token}} · TRC-20",
       "onNetwork": "This asset is on the",
-      "networkName": "TRON network"
+      "networkName": "TRON network",
+      "emptyTitle": "No {{token}} transfers yet",
+      "history": "History",
+      "seeAll": "See all",
+      "about": "About {{name}}",
+      "aboutUsdt": "Tether (USDT) is a dollar stablecoin: 1 USDT aims to stay worth $1. Here it lives on TRON as a TRC-20 token.",
+      "aboutTrx": "TRX is TRON's own coin. Network fees on TRON are paid in TRX, including the fee for sending USDT.",
+      "price": "Price",
+      "contract": "Contract",
+      "role": "Used for",
+      "roleFees": "Network fees",
+      "chipNative": "{{token}} · TRON"
     },
     "history": {
       "title": "Transaction history",
@@ -965,9 +976,33 @@
       "hash": "Transaction hash",
       "sentTo": "Sent to {{name}}",
       "from": "Received from {{name}}",
-      "networkValue": "TRON ({{standard}})"
+      "networkValue": "TRON ({{standard}})",
+      "unknownChip": "Status unknown",
+      "slow": "Not confirmed yet",
+      "slowText": "It may still go through. Check Tronscan before you send it again.",
+      "exchange": "Exchange",
+      "fee": "Network fee",
+      "block": "Block",
+      "tronscan": "View on Tronscan",
+      "shareReceipt": "Share receipt",
+      "shareSent": "I sent {{amount}} on TRON",
+      "shareReceived": "I received {{amount}} on TRON",
+      "exchangeAgain": "Exchange again",
+      "sendAgain": "Send again"
     },
-    "showAll": "Show all"
+    "showAll": "Show all",
+    "summary": {
+      "received": "Received in {{month}}",
+      "sent": "Sent in {{month}}"
+    },
+    "loadMoreError": "Couldn't load more",
+    "loadMoreErrorText": "Your funds are safe. Check your connection.",
+    "end": "That's all. Every transfer since your first one.",
+    "search": "Search",
+    "searchPlaceholder": "Name, address, amount",
+    "searchEmptyTitle": "No matches",
+    "searchEmptyText": "Try a name, an address, an amount or a hash.",
+    "onlyToken": "Only {{token}}"
   },
   "hub": {
     "soon": "Soon",

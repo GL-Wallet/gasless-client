@@ -531,3 +531,74 @@ html.dark [vaul-drawer] {
 /* Send recipient: the one filled field (17/22 body, hint placeholder). */
 .send-to-field { font-size: 17px; line-height: 22px; }
 .send-to-field::placeholder { color: var(--tgui--hint_color); }
+
+/* ---------- Activity (WALT-SYSTEM 12, owner 2026-12-04: sticky categories) ---------- */
+/* The filter bar sticks to the top of #root. Its 36 pt top band overlaps the gap above
+   (negative margin), so the collapsed title costs no layout; the glass strip and the
+   title show only once stuck. */
+.act-bar {
+  position: sticky;
+  top: calc(var(--ds-safe-top, 0px) + var(--ds-content-safe-top, 0px));
+  /* Under the floating sheet (z 3) and the tab bar; over the sticky day headers (z 1). */
+  z-index: 2;
+  margin: -24px -16px 0;
+  padding: 36px 16px 10px;
+  pointer-events: none;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.act-bar > * { pointer-events: auto; }
+.act-bar--stuck {
+  background: color-mix(in srgb, var(--tgui--secondary_bg_color) 80%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: inset 0 -0.5px 0 var(--tgui--divider_color, rgb(128 128 128 / 0.2));
+}
+.act-bar__title {
+  position: absolute;
+  inset: 8px 0 auto;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none !important;
+}
+.act-bar--stuck .act-bar__title { opacity: 1; transform: none; }
+.act-search { margin-bottom: 10px; }
+.act-search .tgui-0f5050defacbf813, .act-search > div { border-radius: var(--r-pill) !important; }
+@supports not (backdrop-filter: blur(1px)) {
+  .act-bar--stuck { background: var(--tgui--secondary_bg_color); }
+}
+html[data-perf=low] .act-bar--stuck { background: var(--tgui--secondary_bg_color); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Day headers stick just under the bar; inside its own section, each one pushes the previous one up. */
+.act-day > div > header {
+  position: sticky;
+  top: calc(var(--ds-safe-top, 0px) + var(--ds-content-safe-top, 0px) + var(--act-bar-h, 0px));
+  z-index: 1;
+  background: var(--tgui--secondary_bg_color);
+}
+
+/* Pending pulse (GLASS-AND-LIFE C): an 8 pt accent dot, a ring 1 -> 2.2, .6 -> 0, 1.6 s. */
+.walt-pulse {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 9999px;
+  background: var(--tgui--link_color, var(--ds-accent));
+}
+.walt-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: walt-pulse 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes walt-pulse {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(2.2); opacity: 0; }
+}
+/* The detail sheet body is the page colour: in light the neutral glyph circle takes the card colour, or it vanishes. */
+html:not(.dark) .walt-sheet .walt-tx-glyph { background: var(--tgui--section_bg_color, #fff); }

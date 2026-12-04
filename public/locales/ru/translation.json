@@ -134,7 +134,18 @@
       "yourBalance": "Ваш баланс",
       "chip": "{{token}} · TRC-20",
       "onNetwork": "Этот актив в",
-      "networkName": "сети TRON"
+      "networkName": "сети TRON",
+      "emptyTitle": "Переводов {{token}} пока нет",
+      "history": "История",
+      "seeAll": "Все",
+      "about": "О токене {{name}}",
+      "aboutUsdt": "Tether (USDT) — долларовый стейблкоин: 1 USDT стремится стоить $1. Здесь он работает в сети TRON как токен TRC-20.",
+      "aboutTrx": "TRX — собственная монета сети TRON. Комиссии в TRON оплачиваются в TRX, в том числе за отправку USDT.",
+      "price": "Цена",
+      "contract": "Контракт",
+      "role": "Нужен для",
+      "roleFees": "Комиссий сети",
+      "chipNative": "{{token}} · TRON"
     },
     "history": {
       "title": "История транзакций",
@@ -969,9 +980,33 @@
       "hash": "Хеш транзакции",
       "sentTo": "Отправлено: {{name}}",
       "from": "Получено от {{name}}",
-      "networkValue": "TRON ({{standard}})"
+      "networkValue": "TRON ({{standard}})",
+      "unknownChip": "Статус неизвестен",
+      "slow": "Ещё не подтверждено",
+      "slowText": "Перевод ещё может пройти. Проверьте Tronscan, прежде чем отправлять снова.",
+      "exchange": "Обмен",
+      "fee": "Комиссия сети",
+      "block": "Блок",
+      "tronscan": "Открыть в Tronscan",
+      "shareReceipt": "Поделиться квитанцией",
+      "shareSent": "Я отправил {{amount}} в сети TRON",
+      "shareReceived": "Я получил {{amount}} в сети TRON",
+      "exchangeAgain": "Обменять ещё",
+      "sendAgain": "Отправить снова"
     },
-    "showAll": "Показать все"
+    "showAll": "Показать все",
+    "summary": {
+      "received": "Получено за {{month}}",
+      "sent": "Отправлено за {{month}}"
+    },
+    "loadMoreError": "Не удалось загрузить ещё",
+    "loadMoreErrorText": "Ваши средства в безопасности. Проверьте соединение.",
+    "end": "Это всё: здесь все переводы с самого первого.",
+    "search": "Поиск",
+    "searchPlaceholder": "Имя, адрес, сумма",
+    "searchEmptyTitle": "Ничего не найдено",
+    "searchEmptyText": "Попробуйте имя, адрес, сумму или хеш.",
+    "onlyToken": "Только {{token}}"
   },
   "hub": {
     "soon": "Скоро",
