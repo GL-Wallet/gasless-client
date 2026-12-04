@@ -1,15 +1,22 @@
-import { Wordmark } from '@/shared/ui/logo/wordmark'
+import { BOOT_SPLASH_HTML } from '@/shared/lib/boot-splash'
 import { memo } from 'react'
 
 /**
- * Startup screen while the stores load: the whole Gasless lockup, centred on
- * the page colour (never cropped, never a blank page). The welcome or Home
- * replaces it with the 160 ms page crossfade.
+ * Startup screen while the stores load: the original GAS|LESS logo with a
+ * few Telegram Stars around it. It is the pre-JS splash's own markup and CSS
+ * (index.html, `.glb*`), rendered under that copy, which stays on top until
+ * startup ends and then crossfades into the app (Loaders). So the hand-over
+ * never moves a pixel, and a Retry shows the same screen. Static under
+ * reduced motion.
  */
-export const SplashPage = memo(() => {
-  return (
-    <div aria-busy="true" className="flex flex-1 flex-col items-center justify-center text-ds-text">
-      <Wordmark size={36} title="Gasless" className="opacity-90" />
-    </div>
-  )
-})
+export const SplashPage = memo(() => (
+  <div
+    data-gl-splash
+    aria-busy="true"
+    aria-label="Gasless"
+    className="glb"
+    // Our own static index.html markup, read once at startup (shared/lib/boot-splash).
+    // eslint-disable-next-line react-dom/no-dangerously-set-innerhtml
+    dangerouslySetInnerHTML={{ __html: BOOT_SPLASH_HTML }}
+  />
+))
