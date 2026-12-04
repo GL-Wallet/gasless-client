@@ -436,8 +436,12 @@ html:not(.dark) .walt-empty-ghosts { opacity: 0.3; }
 .walt-history-sheet header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) { padding: 12px var(--walt-inset) 8px; }
 .walt-history-sheet header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde6 { font-size: 13px; line-height: 18px; }
 /* Activity filters: Walt segmented control, 32 tall, radius 9, 13 medium, 12 side padding. */
-.walt-segmented { height: 32px !important; padding: 2px; border-radius: 9px; }
-.walt-segmented button { min-height: 28px !important; border-radius: 7px !important; padding: 0 12px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important; }
+/* Concentric (owner 2026-12-04): track radius 20 with a 3 pt inset, thumb and
+   segments radius 17 (= 20 - 3), centred in the track. */
+.walt-segmented { height: 36px !important; padding: 3px !important; border-radius: 20px !important; }
+.walt-segmented > * { border-radius: 17px !important; }
+.walt-segmented .tgui-31f461ccfea23ec3 { border-radius: 17px !important; }
+.walt-segmented button { min-height: 30px !important; border-radius: 17px !important; padding: 0 12px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important; }
 .walt-segmented button * { font-size: inherit !important; font-weight: inherit !important; }
 
 /* Exchange (pattern 9, ref-23..25): two flat halves on the page background, a hairline

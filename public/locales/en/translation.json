@@ -1833,7 +1833,11 @@
     },
     "appearance": {
       "title": "Appearance",
-      "value": "Same as Telegram"
+      "value": "Same as Telegram",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "footer": "System follows your Telegram theme."
     },
     "currency": "Currency",
     "notifications": {

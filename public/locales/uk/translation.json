@@ -1841,7 +1841,11 @@
     },
     "appearance": {
       "title": "Вигляд",
-      "value": "Як у Telegram"
+      "value": "Як у Telegram",
+      "system": "Системний",
+      "light": "Світлий",
+      "dark": "Темний",
+      "footer": "«Системний» повторює тему Telegram."
     },
     "currency": "Валюта",
     "notifications": {

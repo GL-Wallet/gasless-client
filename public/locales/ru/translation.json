@@ -1841,7 +1841,11 @@
     },
     "appearance": {
       "title": "Оформление",
-      "value": "Как в Telegram"
+      "value": "Как в Telegram",
+      "system": "Системное",
+      "light": "Светлое",
+      "dark": "Тёмное",
+      "footer": "«Системное» повторяет тему Telegram."
     },
     "currency": "Валюта",
     "notifications": {

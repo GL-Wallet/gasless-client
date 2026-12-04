@@ -122,6 +122,14 @@ body:has([vaul-drawer]) [data-tabbar] {
 }
 
 
+/* Appearance switch (More ▸ Appearance): a 200 ms crossfade of the whole page. */
+html[data-theme-switch]::view-transition-group(*),
+html[data-theme-switch]::view-transition-old(*),
+html[data-theme-switch]::view-transition-new(*) {
+  animation-duration: 200ms !important;
+  animation-timing-function: ease !important;
+}
+
 @keyframes vt-fade-out {
   to { opacity: 0; }
 }

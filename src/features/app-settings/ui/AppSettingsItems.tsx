@@ -8,7 +8,9 @@ import { supportedLanguages } from '@/shared/constants/languages'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { openExternalLink } from '@/shared/lib/telegram'
+import { useTheme } from '@/shared/ui/theme-provider'
 import {
+  AppearanceGlyph,
   BellGlyph,
   ChatGlyph,
   DollarGlyph,
@@ -24,8 +26,10 @@ import {
   WalletGlyph,
 } from '@/shared/ui/walt'
 import { Caption, Cell, Section, Text } from '@telegram-apps/telegram-ui'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettingsItems } from '../model/useSettingsItems'
+import { AppearanceSheet, useAppearanceLabels } from './AppearanceSheet'
 import { AppVersion, StickerCredit } from './AppVersion'
 
 function Row({ icon, color, children, value, onClick }: {
@@ -62,6 +66,9 @@ export function AppSettingsItems({ children }: { children?: ReactNode }) {
   const langCode = t('shared.lang.code') as keyof typeof supportedLanguages
   const onOff = (on: boolean) => on ? t('more.value.on', 'On') : t('more.value.off', 'Off')
   const go = (to: string) => () => navigateForward(to)
+  const { appearance } = useTheme()
+  const appearanceLabels = useAppearanceLabels()
+  const [appearanceOpen, setAppearanceOpen] = useState(false)
   const link = (url: string | undefined) => url ? () => openExternalLink(url) : undefined
 
   const support = [
@@ -98,6 +105,9 @@ export function AppSettingsItems({ children }: { children?: ReactNode }) {
         <Row color="purple" icon={<GlobeGlyph />} value={supportedLanguages[langCode]} onClick={go(ROUTES.SETTINGS_LANGUAGE)}>
           {t('shared.lang.label', 'Language')}
         </Row>
+        <Row color="indigo" icon={<AppearanceGlyph />} value={appearanceLabels[appearance]} onClick={() => setAppearanceOpen(true)}>
+          {t('more.appearance.title', 'Appearance')}
+        </Row>
         <Row color="gray" icon={<DollarGlyph />} value="USD">
           {t('more.currency', 'Currency')}
         </Row>
@@ -121,6 +131,8 @@ export function AppSettingsItems({ children }: { children?: ReactNode }) {
           ),
         ].filter(Boolean)}
       </InsetSection>
+
+      <AppearanceSheet open={appearanceOpen} onOpenChange={setAppearanceOpen} />
 
       {children}
 

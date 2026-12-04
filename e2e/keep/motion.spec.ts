@@ -111,3 +111,44 @@ test('M3: the Home balance rolls with NumberFlow', async ({ page }) => {
   await expect(page.getByText('1,250.75 USDT')).toBeVisible()
   await expect(page.locator('number-flow-react').first()).toBeAttached()
 })
+
+/**
+ * M11 (owner 2026-12-04): the OS reduce-motion / reduce-transparency settings are
+ * ignored. The suite runs with reducedMotion: 'reduce' (playwright.config.ts);
+ * Chromium also gets prefers-reduced-transparency emulated. The tab bar must
+ * still be a blurred, rounded capsule, fully inside the viewport, with the
+ * concentric active pill.
+ */
+test('M11: tab bar is a glass capsule inside the viewport under OS reduce settings', async ({ page, browserName }) => {
+  if (browserName === 'chromium') {
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'prefers-reduced-transparency', value: 'reduce' }] })
+  }
+  for (const safe of [0, 34]) {
+    await openScenario(page, 'funded', 'dark')
+    if (safe)
+      await page.evaluate(s => document.documentElement.style.setProperty('--tg-viewport-safe-area-inset-bottom', `${s}px`), safe)
+    await enterPin(page)
+    const bar = page.locator('[data-tabbar] [role=list]')
+    await expect(bar).toBeVisible()
+    const style = await bar.evaluate((el) => {
+      const c = getComputedStyle(el)
+      return { radius: Number.parseFloat(c.borderTopLeftRadius), bottomRadius: Number.parseFloat(c.borderBottomRightRadius), blur: c.backdropFilter || c.getPropertyValue('-webkit-backdrop-filter') }
+    })
+    expect(style.radius).toBeGreaterThanOrEqual(24)
+    expect(style.bottomRadius).toBeGreaterThanOrEqual(24)
+    if (browserName === 'chromium')
+      expect(style.blur).not.toBe('none')
+    const box = (await bar.boundingBox())!
+    const vp = page.viewportSize()!
+    expect(box.x).toBeGreaterThanOrEqual(16)
+    expect(box.x + box.width).toBeLessThanOrEqual(vp.width - 16)
+    expect(box.height).toBe(60)
+    // Floats 8 above the safe area, all four corners on screen.
+    expect(Math.round(vp.height - (box.y + box.height))).toBe(8 + safe)
+    const pill = (await page.locator('.ds-tab-active').boundingBox())!
+    expect(pill.height).toBe(52)
+    expect(Math.round(pill.y - box.y)).toBe(4)
+    expect(Math.round(pill.x - box.x)).toBe(4)
+  }
+})

@@ -120,7 +120,28 @@ html[data-perf="low"] .ds-toast { background: var(--glass-solid) !important; -we
 /* The capsule's own radius is set here, not only by the `rounded-pill` utility: a
    Tailwind dev server started before the token existed generated no such class
    and left the bar square. 60 tall, radius 30. */
-[data-tabbar] [role="list"] { border-radius: 30px; }
+[data-tabbar] [role="list"] {
+  border-radius: 30px;
+  /* Denser than the generic glass (owner 2026-12-04): text scrolling under the bar
+     must turn into a soft blur, never legible letters colliding with the labels. */
+  --glass-blur: 32px;
+  --glass-sat: 190%;
+  background: color-mix(in srgb, var(--tgui--section_bg_color, var(--ds-surface)) 78%, transparent);
+}
+html[data-perf="average"] [data-tabbar] [role="list"] { --glass-blur: 20px; }
+html[data-perf="low"] [data-tabbar] [role="list"] { background: var(--glass-solid); }
+/* Content dissolves before it reaches the bar: the page colour fades in over the
+   24 pt above the capsule and stays solid down to the screen edge. */
+[data-tabbar]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -24px;
+  bottom: calc(-1 * (var(--ds-safe-bottom, 0px) + 8px));
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ds-bg) 0%, transparent) 0, var(--ds-bg) 24px);
+}
 [data-tabbar] [role="listitem"] > * { border-radius: 26px !important; }
 .ds-tab-active { background: color-mix(in srgb, var(--tgui--link_color, var(--ds-accent)) 14%, transparent) !important; }
 .ds-tab-idle { color: var(--glass-text-muted) !important; }

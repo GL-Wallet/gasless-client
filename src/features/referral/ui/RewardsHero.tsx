@@ -1,5 +1,5 @@
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
-import { hapticNotify, setChromeColors, setHeaderColor, shareURL } from '@/shared/lib/telegram'
+import { hapticNotify, setHeaderColor, shareURL } from '@/shared/lib/telegram'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { ActionPill, ActionRound, HeroBlock } from '@/shared/ui/walt'
 import { Check, Copy, Forward } from 'lucide-react'
@@ -32,7 +32,7 @@ export function RewardsHero({ userId }: { userId: string | undefined }) {
   // The band runs up under Telegram's header: paint the header the same colour, restore on leave.
   useEffect(() => {
     setHeaderColor(REWARDS_HERO_TOP)
-    return () => setChromeColors()
+    return () => setHeaderColor(null)
   }, [])
 
   const onShare = () => {

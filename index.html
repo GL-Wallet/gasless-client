@@ -22,6 +22,15 @@
           if (bg) document.documentElement.style.background = bg
           if (p.text_color) document.documentElement.style.color = p.text_color
         }
+        // Appearance override (More > Appearance, shared/lib/appearance.ts APPEARANCE_KEY):
+        // Telegram iOS page colours, so a Light/Dark choice never flashes the other theme.
+        var a = localStorage.getItem('gasless-appearance')
+        if (a === 'light' || a === 'dark') {
+          document.documentElement.style.background = a === 'dark' ? '#000000' : '#efeff4'
+          document.documentElement.style.color = a === 'dark' ? '#ffffff' : '#000000'
+          document.documentElement.style.colorScheme = a
+          document.documentElement.classList.add(a)
+        }
       } catch (e) {}
       // Glass budget (GLASS-AND-LIFE A.3): Telegram's Android UA ends with the
       // device performance class, e.g. "Telegram-Android/11.2 (...; LOW)".
