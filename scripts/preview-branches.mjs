@@ -158,14 +158,15 @@ function page() {
       ? `${SCENARIOS.map(s => `<a href="${base}/?scenario=${s}" target="_blank">${s}</a>`).join(' · ')
       } · <a href="${base}/?scenario=funded&vp=390x844" target="_blank">phone frame</a> · <a href="/logs/${i}" target="_blank">logs</a>`
       : esc(e.note)
-    return `<tr><td><b>${esc(e.branch)}</b><br><small>${esc(e.name)}${e.port ? ` · :${e.port}` : ''}</small></td>
+    const title = e.port ? `<a href="${base}/" target="_blank"><b>${esc(e.branch)}</b></a>` : `<b>${esc(e.branch)}</b>`
+    return `<tr><td>${title}<br><small>${esc(e.name)}${e.port ? ` · :${e.port}` : ''}</small></td>
       <td><span class="s" data-i="${i}">${esc(e.state)}</span></td>
       <td><small>${esc(e.commit)}</small></td><td>${links}</td></tr>`
   }).join('')
   return `<!doctype html><meta charset="utf-8"><title>Gasless branch previews</title>
 <style>body{font:14px system-ui,sans-serif;margin:24px;color:#111;background:#f5f5f7}table{border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;width:100%}
 td,th{padding:10px 12px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}a{color:#0a7cff}
-.s{font-weight:600;padding:2px 8px;border-radius:999px;background:#eee}.s.up{background:#d6f5dd;color:#0a6b1f}.s.down,.s.no-deps{background:#fde2e1;color:#a30d06}.s.starting{background:#fff3cd}
+.s{white-space:nowrap;font-weight:600;padding:2px 8px;border-radius:999px;background:#eee}.s.up{background:#d6f5dd;color:#0a6b1f}.s.down,.s.no-deps{background:#fde2e1;color:#a30d06}.s.starting{background:#fff3cd}
 @media (prefers-color-scheme:dark){body{background:#000;color:#eee}table{background:#1c1c1e}td,th{border-color:#333}.s{background:#333}}</style>
 <h1>Branch previews (mock mode)</h1>
 <p>Each branch runs <code>vite --mode mock</code>: no backend, no Telegram. PIN <code>111111</code>. The orange DEV pill switches scenario, theme, platform, language and viewport. Ctrl+C in the terminal stops all.</p>
@@ -175,6 +176,12 @@ td,th{padding:10px 12px;border-bottom:1px solid #eee;text-align:left;vertical-al
 }
 
 const hub = http.createServer((req, res) => {
+  // DNS rebinding: only answer pages opened as localhost.
+  if (!/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(req.headers.host ?? '')) {
+    res.statusCode = 403
+    res.end('Host not allowed')
+    return
+  }
   if (req.url === '/status.json') {
     res.setHeader('content-type', 'application/json')
     res.end(JSON.stringify(entries.map(e => ({ state: e.state, port: e.port }))))

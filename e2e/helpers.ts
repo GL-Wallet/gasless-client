@@ -13,6 +13,8 @@ export type Theme = 'light' | 'dark'
 export async function openScenario(page: Page, scenario: string, theme: Theme, extra: Record<string, string> = {}) {
   const params = new URLSearchParams({ scenario, theme, panel: '0', reset: '1', ...extra })
   await page.goto(`/?${params.toString()}`)
+  // Never drive a non-mock server that happens to listen on the test port.
+  await expect.poll(() => page.evaluate(() => !!window.__GASLESS_MOCK__), { message: 'not a mock-mode server (npm run dev:mock)' }).toBe(true)
 }
 
 export async function enterPin(page: Page) {

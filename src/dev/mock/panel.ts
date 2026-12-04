@@ -15,9 +15,9 @@ const CHOICES = {
   vp: [['', 'Full window'], ['390x844', 'iPhone 390×844'], ['360x780', 'Android 360×780'], ['412x915', 'Pixel 412×915'], ['320x568', 'Small 320×568']],
 } as const
 
-function select(name: string, value: string, options: ReadonlyArray<readonly [string, string]>) {
+function select(name: string, key: string, value: string, options: ReadonlyArray<readonly [string, string]>) {
   const opts = options.map(([v, label]) => `<option value="${v}"${v === value ? ' selected' : ''}>${label}</option>`).join('')
-  return `<label>${name}<select data-key="${name.toLowerCase()}">${opts}</select></label>`
+  return `<label>${name}<select data-key="${key}">${opts}</select></label>`
 }
 
 export function mountDevPanel(options: DevOptions, scenario: Scenario) {
@@ -48,11 +48,11 @@ export function mountDevPanel(options: DevOptions, scenario: Scenario) {
   <button class="pill" title="Mock mode dev panel (Alt+Shift+D)">DEV · ${scenario.id}</button>
   <div class="card" role="dialog" aria-label="Dev panel">
     <div class="head"><span>Mock mode</span><button class="b" data-act="close" style="flex:0 0 auto">×</button></div>
-    ${select('Scenario', scenario.id, scenarioOptions)}
-    ${select('Theme', options.theme ?? '', CHOICES.theme)}
-    ${select('Platform', options.platform ?? '', CHOICES.platform)}
-    ${select('Lang', options.lang ?? '', CHOICES.lang)}
-    ${select('Vp', options.viewport ?? '', CHOICES.vp)}
+    ${select('Scenario', 'scenario', scenario.id, scenarioOptions)}
+    ${select('Theme', 'theme', options.theme ?? '', CHOICES.theme)}
+    ${select('Platform', 'platform', options.platform ?? '', CHOICES.platform)}
+    ${select('Language', 'lang', options.lang ?? '', CHOICES.lang)}
+    ${select('Viewport', 'vp', options.viewport ?? '', CHOICES.vp)}
     <div>PIN <code>${MOCK_PIN}</code></div>
     <div class="row"><button class="b" data-act="reset" title="Clear this scenario's wallet and settings">Reset data</button><button class="b" data-act="hide" title="Hide until reload">Hide</button></div>
   </div>

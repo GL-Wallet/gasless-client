@@ -77,7 +77,7 @@ export default defineConfig(({ mode }) => {
       // https://www.npmjs.com/package/@vitejs/plugin-basic-ssl
       ...(useBasicSsl ? [basicSsl()] : []),
       devErrorOverlay(),
-      mockApiFallback(isMock),
+      mockApiFallback(isMock, process.env.VITE_API_BASE_URL),
       noMockInBuild(),
 
       // Dev only: signed initData for running outside Telegram. See docs/dev-setup.md.

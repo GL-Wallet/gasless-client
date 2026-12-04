@@ -12,7 +12,7 @@
  * - noMockInBuild: fails `vite build` if mock-API code or MSW reaches the bundle.
  */
 import type { Plugin } from 'vite'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
 export const MOCK_MODE = 'mock'
@@ -138,6 +138,17 @@ export function noMockInBuild(): Plugin {
       if (leaks.length)
         this.error(`Mock API code reached the production bundle (spec 017):\n  ${leaks.join('\n  ')}`)
     },
+    // Files copied from public/ are not bundle entries: scan the output folder too.
+    writeBundle(options) {
+      const dir = options.dir
+      if (!dir || !existsSync(dir))
+        return
+      const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true })
+        .flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]))
+      const workers = walk(dir).filter(f => /mockServiceWorker/i.test(path.basename(f)))
+      if (workers.length)
+        this.error(`MSW worker file in the build output (remove it from public/): ${workers.join(', ')}`)
+    },
   }
 }
 
@@ -145,10 +156,15 @@ export function noMockInBuild(): Plugin {
  * Mock mode: MSW answers /api inside the page. If it did not start, answer here with
  * a clear 503 instead of the SPA fallback (index.html with 200), and never proxy.
  */
-export function mockApiFallback(isMock: boolean): Plugin {
+export function mockApiFallback(isMock: boolean, apiBaseUrl?: string): Plugin {
   return {
     name: 'gasless:mock-api-fallback',
     apply: 'serve',
+    configResolved() {
+      // A shell variable or .env.mock.local beats .env.mock: refuse a real API base URL.
+      if (isMock && apiBaseUrl)
+        throw new Error(`Mock mode needs an empty VITE_API_BASE_URL, got "${apiBaseUrl}" (shell or .env.mock.local). See docs/specs/017-dx-preview.md.`)
+    },
     configureServer(server) {
       if (!isMock)
         return

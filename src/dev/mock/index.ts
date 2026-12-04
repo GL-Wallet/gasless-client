@@ -69,12 +69,7 @@ export async function startMockApi() {
   const options = readDevOptions()
   const scenario = getScenario(options.scenario)
 
-  if (new URLSearchParams(window.location.search).get('reset') === '1')
-    resetScenarioStorage()
-  seed(scenario, options.lang)
-  if (options.lang)
-    await i18n.changeLanguage(options.lang)
-
+  // Intercept first: nothing below may reach a real network.
   const handlers = createHandlers(scenario)
   const interceptor = new BatchInterceptor({
     name: 'gasless-mock-api',
@@ -90,6 +85,12 @@ export async function startMockApi() {
       controller.respondWith(response)
   })
   interceptor.apply()
+
+  if (new URLSearchParams(window.location.search).get('reset') === '1')
+    resetScenarioStorage()
+  seed(scenario, options.lang)
+  if (options.lang)
+    await i18n.changeLanguage(options.lang)
 
   window.__GASLESS_MOCK__ = {
     scenario,
