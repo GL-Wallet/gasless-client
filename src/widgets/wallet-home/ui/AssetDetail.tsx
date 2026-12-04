@@ -1,21 +1,22 @@
-/**
- * Asset detail, Walt ref-32 (WALT-SYSTEM pattern 5): a left-aligned head (56 pt coin
- * that morphs from the Home row, name plus a network chip, the value 34 bold, the
- * token amount), an info row with the network link, the token history, and a sticky
- * bottom bar of two pills (Receive, Send) plus a round Exchange button.
- * No price chart: USDT is pegged and we have no TRX price history.
- */
-import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useWallet } from '@/entities/wallet'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
+/**
+ * Asset detail, Walt ref-32 (WALT-SYSTEM pattern 5): a left-aligned head (56 pt coin
+ * that morphs from the Home row, name plus a network chip, the unit price 34 bold),
+ * the network line, a "Your balance" card (value 28 bold, token amount), the token
+ * history under date headers, and a sticky bottom bar of two 48 pt pills (Receive,
+ * Send) plus a round Exchange button over a 24 pt page-colour fade.
+ * No price chart: USDT is pegged and we have no TRX price history.
+ */
+import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { ActionPill, ActionRound } from '@/shared/ui/walt'
-import { Caption, Link, Spinner, Subheadline, Title } from '@telegram-apps/telegram-ui'
+import { Avatar, Caption, Cell, Link, Section, Spinner, Title } from '@telegram-apps/telegram-ui'
 import { ArrowLeftRight, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { HOME_NAME, useExchangeAddress, useHistoryPages, useUsdPrices } from '../model'
+import { formatUnitPrice, HOME_NAME, TOKENS, useExchangeAddress, useHistoryPages, useUsdPrices } from '../model'
 import { CoinIcon } from './CoinIcon'
 import { BalanceHeadline, FlowAmount, HistoryFooterButton, HistorySheet } from './shared'
 
@@ -34,6 +35,7 @@ function AssetHistory({ token }: { token: AVAILABLE_TOKENS }) {
       isError={history.isError}
       onRetry={() => history.refetch()}
       exchangeAddress={exchangeAddress}
+      title={null}
       groupByDay
       footer={history.hasNextPage
         ? (
@@ -51,7 +53,7 @@ function AssetHistory({ token }: { token: AVAILABLE_TOKENS }) {
 /** `token` must be a known token: the page redirects other values before rendering this. */
 export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
   const wallet = useWallet()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const prices = useUsdPrices()
   const balance = wallet.balances[token]
   const price = prices[token]
@@ -60,7 +62,7 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
 
   return (
     <div className="flex min-h-full w-full flex-col">
-      <div className="flex flex-col items-start px-1 pb-4 pt-2">
+      <div className="flex flex-col items-start px-1 pb-3 pt-2">
         <CoinIcon token={token} size={56} />
         <div className="mt-3 flex items-center gap-2">
           <Title level="3" weight="2" Component="h1" className="text-ds-text">{name}</Title>
@@ -68,20 +70,15 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
             {t('wallet.asset.chip', { defaultValue: '{{token}} · TRC-20', token })}
           </Caption>
         </div>
-        {hasUsd
-          ? <HiddenAmount className="rounded-xl"><BalanceHeadline size="m" value={price !== undefined ? balance * price : undefined} loading={prices.isLoading} /></HiddenAmount>
-          : null}
-        <HiddenAmount>
-          <FlowAmount
-            value={balance}
-            suffix={token}
-            className={hasUsd ? 'walt-amount-sub' : 'walt-amount walt-amount--m'}
-          />
-        </HiddenAmount>
+        {/* Walt's head figure is the asset's price; the holdings live in the card below. */}
+        {price !== undefined && (
+          <span className="walt-amount walt-amount--m tabular">{formatUnitPrice(price, i18n.language)}</span>
+        )}
       </div>
 
-      {/* Walt's "This asset is on the TON Blockchain ›": the link part is interactive, so accent. */}
-      <Subheadline level="2" className="flex items-center justify-center gap-1 pb-4 text-center text-ds-text-secondary">
+      {/* Walt "This asset is on the TON Blockchain ›": 16 pt chain icon, 13 pt hint, 16 pt to the card. */}
+      <Caption level="1" className="flex items-center justify-center gap-1 pb-4 text-center text-ds-text-secondary">
+        <Avatar size={20} src={TOKENS[AVAILABLE_TOKENS.TRX].icon} alt="" className="!size-4" />
         {t('wallet.asset.onNetwork', 'This asset is on the')}
         <Link
           href={`https://tronscan.org/#/address/${wallet.address}`}
@@ -92,9 +89,25 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
           className="inline-flex items-center"
         >
           {t('wallet.asset.networkName', 'TRON network')}
-          <ChevronRight className="size-4" aria-hidden />
+          <ChevronRight className="size-3.5" aria-hidden />
         </Link>
-      </Subheadline>
+      </Caption>
+
+      {/* Walt "Your portfolio": the value 28 bold over the token amount, in one card. */}
+      <Section header={<Section.Header>{t('wallet.asset.yourBalance', 'Your balance')}</Section.Header>} className="pb-4">
+        <Cell
+          multiline
+          subtitle={(
+            <HiddenAmount>
+              <FlowAmount value={balance} suffix={token} className="text-ds-text-secondary" />
+            </HiddenAmount>
+          )}
+        >
+          {hasUsd
+            ? <HiddenAmount className="rounded-xl"><BalanceHeadline size="s" value={price !== undefined ? balance * price : undefined} loading={prices.isLoading} /></HiddenAmount>
+            : <HiddenAmount><FlowAmount value={balance} suffix={token} className="walt-amount walt-amount--s" /></HiddenAmount>}
+        </Cell>
+      </Section>
 
       <AssetHistory token={token} />
 
