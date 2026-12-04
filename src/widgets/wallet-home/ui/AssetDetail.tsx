@@ -23,18 +23,20 @@ import { ArrowLeftRight, ExternalLink } from 'lucide-react'
 import { m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatUnitPrice, formatUsd, HOME_NAME, useExchangeAddress, useRecentHistory, useUsdPrices } from '../model'
+import { ASSET_HISTORY_ROWS, formatUnitPrice, formatUsd, HOME_NAME, useExchangeAddress, useRecentHistory, useUsdPrices } from '../model'
 import { CoinIcon } from './CoinIcon'
 import { FlowAmount, HistoryEmpty, HistoryRow, HistorySkeleton, HistoryStagger, TxDetailSheet } from './shared'
 import { CopyCell, InfoCell } from './TxDetail'
 
-const MINI_ROWS = 5
+const MINI_ROWS = ASSET_HISTORY_ROWS
 const EASE = [0.22, 1, 0.36, 1] as const
 
 /** The head's parts rise in one after another while the coin morphs in (M1 + enter stagger). */
 function Rise({ i, children, className }: { i: number, children: ReactNode, className?: string }) {
   return (
-    <m.div className={className} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE, delay: 0.06 + i * 0.05 }}>
+    // Opacity only (owner bug "the header jumps for a second"): the page already slides
+    // in with the stack push and the coin morphs; an extra 8 pt rise read as a jump.
+    <m.div className={className} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.32, ease: EASE, delay: 0.06 + i * 0.05 }}>
       {children}
     </m.div>
   )
@@ -50,7 +52,8 @@ function MiniHistory({ token }: { token: AVAILABLE_TOKENS }) {
 
   let body: ReactNode
   if (recent.isLoading) {
-    body = <HistorySkeleton rows={3} />
+    // As many skeleton rows as the list shows (no shift when it fills; Home prefetches it).
+    body = <HistorySkeleton rows={MINI_ROWS} />
   }
   else if (recent.isError && !items?.length) {
     body = (

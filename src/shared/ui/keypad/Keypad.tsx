@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { hapticImpact, hapticNotify, isDesktopPlatform } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Delete } from 'lucide-react'
-import { useCallback, useEffect, useRef } from 'react'
+import { memo, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isCoveredByDialog, keypadKeyFromKeyboard } from './keyboard'
 
@@ -92,7 +92,10 @@ function BackspaceGlyph() {
  * WebView, big 3x4 targets, instant press state (no animation: it is pressed
  * dozens of times per use).
  */
-export function Keypad({
+/** Memoised (perf): typing re-renders the amount, not the twelve keys. */
+export const Keypad = memo(KeypadImpl)
+
+function KeypadImpl({
   onKey,
   decimal = '.',
   extraKey,

@@ -33,3 +33,5 @@ TODO.md
 # Playwright (npm run test:e2e, npm run ui:score)
 test-results/
 playwright-report/
+dist-perf
+dist-perf-base

@@ -18,7 +18,7 @@ import { LoaderCircle } from 'lucide-react'
 import { m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatToken, formatUnitPrice, formatUsd, HOME_NAME, TOKENS, useRecentActivity, useUsdPrices } from '../model'
+import { formatToken, formatUnitPrice, formatUsd, HOME_NAME, TOKENS, usePrefetchAssetHistory, useRecentActivity, useUsdPrices } from '../model'
 import { CoinIcon } from './CoinIcon'
 import { HomeActions } from './HomeActions'
 import { HomeBlocks } from './HomeBlocks'
@@ -202,6 +202,7 @@ export function WalletHome({ loading, refreshing = false, header, balanceLabel, 
   const [hub, setHub] = useState<'send' | 'receive' | null>(null)
   const wallet = useWallet()
   const hasHistory = !!useRecentActivity(wallet.address, 30).items?.length
+  usePrefetchAssetHistory(wallet.address)
 
   return (
     <div className={cn('hl-home flex min-h-full w-full flex-col gap-3', className)}>

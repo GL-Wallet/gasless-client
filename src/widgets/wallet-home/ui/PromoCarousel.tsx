@@ -104,6 +104,18 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
     }
   }, [count])
 
+  // Perf: the shine sweep (an infinite animation) and the sticker parallax layer run
+  // only while the carousel is on screen; off screen the sweep is paused.
+  const [onScreen, setOnScreen] = useState(true)
+  useEffect(() => {
+    const el = track.current
+    if (!el || typeof IntersectionObserver === 'undefined')
+      return
+    const io = new IntersectionObserver(entries => setOnScreen(entries[entries.length - 1].isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [count])
+
   // A dismissed slide leaves the track: land on the same index without a jump.
   useLayoutEffect(() => {
     const el = track.current
@@ -125,9 +137,13 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
   const parallax = (el: HTMLElement) => {
     if (prefersReducedMotion())
       return
+    // Perf: the transform goes on the sticker itself. A custom property on the slide
+    // re-resolved the style of the whole slide subtree on every scroll frame.
     const slidesEls = el.querySelectorAll<HTMLElement>('.hl-promo')
     slidesEls.forEach((slide) => {
-      slide.style.setProperty('--hl-px', `${((slide.offsetLeft - el.scrollLeft) * 0.3).toFixed(1)}px`)
+      const art = slide.querySelector<HTMLElement>('.hl-promo-art')
+      if (art)
+        art.style.transform = `translateX(${((slide.offsetLeft - el.scrollLeft) * 0.3).toFixed(1)}px) rotate(-8deg)`
     })
   }
 
@@ -171,7 +187,7 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
         >
           <div
             ref={track}
-            className="hl-carousel"
+            className={cn('hl-carousel', !onScreen && 'hl-carousel--off')}
             data-testid="promo-track"
             // Native scroll-snap only: no JS drag, no preventDefault, so a vertical
             // swipe that starts here still scrolls the page.

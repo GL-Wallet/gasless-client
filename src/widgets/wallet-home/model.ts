@@ -8,7 +8,8 @@ import { fetchTransactionPage, isSentByWallet } from '@/entities/transaction'
 import { api } from '@/kernel/api'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { retryReads } from '@/shared/lib/net/retry'
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
 
 /** Home and asset-page names (Walt says "Dollars" for its USD stablecoin). */
 export const HOME_NAME: Record<AVAILABLE_TOKENS, string> = { USDT: 'Dollars', TRX: 'TRON' }
@@ -87,13 +88,48 @@ export function isVisibleTx(tx: TransactionItem) {
 }
 
 /** Latest transactions for the Home preview. */
+function recentHistoryQuery(walletAddress: string, token: AVAILABLE_TOKENS, limit: number) {
+  return {
+    queryKey: ['history', walletAddress, token, 'recent', limit],
+    queryFn: ({ signal }: { signal: AbortSignal }) => fetchTransactionPage(walletAddress, token, { limit: limit * 2, signal }),
+    retry: retryReads(1),
+  }
+}
+
 export function useRecentHistory(walletAddress: string, token: AVAILABLE_TOKENS, limit: number) {
   return useQuery({
-    queryKey: ['history', walletAddress, token, 'recent', limit],
-    queryFn: ({ signal }) => fetchTransactionPage(walletAddress, token, { limit: limit * 2, signal }),
+    ...recentHistoryQuery(walletAddress, token, limit),
     select: page => page.items.filter(isVisibleTx).slice(0, limit),
-    retry: retryReads(1),
   })
+}
+
+/** Rows on the asset page (AssetDetail MINI_ROWS). */
+export const ASSET_HISTORY_ROWS = 5
+
+/**
+ * Warms the asset pages' history while Home is idle (owner bug: the asset page "jumps"
+ * when its history arrives after the push): the page then opens with its rows.
+ */
+export function usePrefetchAssetHistory(walletAddress: string | undefined) {
+  const client = useQueryClient()
+  useEffect(() => {
+    if (!walletAddress)
+      return
+    const run = () => {
+      for (const token of Object.keys(TOKENS) as AVAILABLE_TOKENS[])
+        // Fresh for 30 s: a tab return to Home does not fetch it again.
+        void client.prefetchQuery({ ...recentHistoryQuery(walletAddress, token, ASSET_HISTORY_ROWS), staleTime: 30_000 })
+    }
+    const idle = (window as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback
+    const id = idle ? idle(run, { timeout: 2000 }) : window.setTimeout(run, 1200)
+    return () => {
+      const cancel = (window as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback
+      if (idle && cancel)
+        cancel(id)
+      else
+        window.clearTimeout(id)
+    }
+  }, [client, walletAddress])
 }
 
 const PAGE_SIZE = 20
