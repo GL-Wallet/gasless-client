@@ -23,7 +23,7 @@ import { m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
-import { formatToken, formatUsd, TOKENS, useExchangeAddress, useRecentActivity, useUsdPrices } from '../model'
+import { formatToken, formatUnitPrice, formatUsd, HOME_NAME, TOKENS, useExchangeAddress, useRecentActivity, useUsdPrices } from '../model'
 import { CoinIcon } from './CoinIcon'
 import { ReceiveHub } from './hubs/ReceiveHub'
 import { SendHub } from './hubs/SendHub'
@@ -94,7 +94,7 @@ function TotalBalance({ loading, refreshing, onReceive, label }: { loading: bool
 }
 
 /**
- * One Walt row card: a TGUI Section holding one Cell (48 px Avatar before,
+ * One Walt row card: a TGUI Section holding one Cell (40 px Avatar before,
  * title, subtitle, value after). Each card is its own rounded block, 8 px apart.
  */
 function RowCard({ icon, title, subtitle, after, onClick, label }: {
@@ -126,36 +126,20 @@ function RowCard({ icon, title, subtitle, after, onClick, label }: {
   )
 }
 
-/** Home names (Walt says "Dollars" for its USD stablecoin). */
-const HOME_NAME: Record<AVAILABLE_TOKENS, string> = { USDT: 'Dollars', TRX: 'TRON' }
-
 /**
  * One feature card above the assets (Walt's "TON Space · Start exploring TON").
  * Connect your wallet once that ships (flag ownWallet), else the invite promo.
  */
-function FeatureCard({ empty, onReceive }: { empty: boolean, onReceive: () => void }) {
+function FeatureCard() {
   const { t } = useTranslation()
   const connect = isFlagOn('ownWallet')
-  // A new, empty wallet has one job: get the first USDT in.
-  if (empty) {
-    return (
-      <RowCard
-        icon={(
-          <Avatar size={48} className="!bg-ds-accent !text-ds-on-accent">
-            <ArrowDown className="size-6" aria-hidden />
-          </Avatar>
-        )}
-        title={t('home.feature.receive.title', 'Receive your first USDT')}
-        subtitle={<span className="text-ds-link-strong">{t('home.feature.receive.subtitle', 'Your TRON address is ready')}</span>}
-        onClick={onReceive}
-      />
-    )
-  }
+  // An empty wallet already gets "Receive your first USDT" from the setup card above
+  // (Walt ref-04: setup card, then the promo), so this card never repeats it.
   return (
     <RowCard
       icon={(
-        <Avatar size={48} className="!bg-ds-accent !text-ds-on-accent">
-          {connect ? <Link2 className="size-6" aria-hidden /> : <Gift className="size-6" aria-hidden />}
+        <Avatar size={40} className="!bg-ds-accent !text-ds-on-accent">
+          {connect ? <Link2 className="size-5" aria-hidden /> : <Gift className="size-5" aria-hidden />}
         </Avatar>
       )}
       title={connect ? t('home.feature.connect.title', 'Connect your wallet') : t('home.feature.invite.title', 'Invite friends')}
@@ -176,7 +160,7 @@ function FeatureCard({ empty, onReceive }: { empty: boolean, onReceive: () => vo
 /** Asset rows stagger in once per app session (first paint, M5). */
 let assetsStaggered = false
 
-function AssetList({ loading, onReceive }: { loading: boolean, onReceive: () => void }) {
+function AssetList({ loading }: { loading: boolean }) {
   const wallet = useWallet()
   const prices = useUsdPrices()
   const hidden = useBalanceHidden()
@@ -194,7 +178,7 @@ function AssetList({ loading, onReceive }: { loading: boolean, onReceive: () => 
       }}
     >
       <List className="!p-0 [&>*:not(:last-child)]:!mb-2">
-        <FeatureCard empty={empty} onReceive={onReceive} />
+        <FeatureCard />
         {(Object.keys(TOKENS) as AVAILABLE_TOKENS[]).filter(token => !empty || token === AVAILABLE_TOKENS.USDT).map((token) => {
           const balance = wallet.balances[token]
           const price = prices[token]
@@ -205,9 +189,17 @@ function AssetList({ loading, onReceive }: { loading: boolean, onReceive: () => 
             <m.div key={token} variants={listStagger.item}>
               <RowCard
                 label={loading || hidden ? name : [name, amount, usd].filter(Boolean).join(', ')}
-                icon={<CoinIcon token={token} size={48} />}
+                icon={<CoinIcon token={token} size={40} />}
                 title={name}
-                subtitle={loading ? <Skeleton className="mt-1 h-4 w-20" /> : <span className="tabular"><HiddenAmount>{amount}</HiddenAmount></span>}
+                // Walt: "250.5 USDT · $1.00" (amount, then the unit price).
+                subtitle={loading
+                  ? <Skeleton className="mt-1 h-4 w-20" />
+                  : (
+                      <span className="tabular">
+                        <HiddenAmount>{amount}</HiddenAmount>
+                        {price !== undefined && ` · ${formatUnitPrice(price, i18n.language)}`}
+                      </span>
+                    )}
                 after={loading ? <Skeleton className="h-5 w-14" /> : <HiddenAmount>{usd ?? ''}</HiddenAmount>}
                 onClick={() => navigateForward(`${ROUTES.TRANSACTIONS}/${token}`)}
               />
@@ -287,7 +279,7 @@ export function WalletHome({ loading, refreshing = false, header, balanceLabel, 
         </RoundActions>
       </div>
       {notices}
-      <AssetList loading={loading} onReceive={() => setHub('receive')} />
+      <AssetList loading={loading} />
       <RecentHistory emptyAction={emptyAction} />
       <SendHub open={hub === 'send'} onOpenChange={o => setHub(o ? 'send' : null)} />
       <ReceiveHub open={hub === 'receive'} onOpenChange={o => setHub(o ? 'receive' : null)} />

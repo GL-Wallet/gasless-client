@@ -70,7 +70,7 @@ export function HomeFinishSetup({
         type="button"
         multiline
         className="w-full text-left"
-        before={<ProgressRing value={progress} size={48} />}
+        before={<ProgressRing value={progress} size={40} />}
         subtitle={(
           <>
             {next.title}

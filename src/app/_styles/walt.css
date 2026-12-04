@@ -143,6 +143,19 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 .walt-amount--m { font-size: 34px; line-height: 41px; }
 .walt-amount--l { font-size: 44px; line-height: 52px; }
 .walt-amount__unit { color: var(--tgui--hint_color); }
+/* Walt Home balance (ref-04, home-target-owner): 48 bold, the cents smaller. */
+.walt-amount--hero { font-size: 48px; line-height: 56px; }
+.walt-amount--hero number-flow-react::part(decimal),
+.walt-amount--hero number-flow-react::part(fraction) { font-size: 0.66em; }
+/* Asset detail hero icon (ref-32): 56 pt, TGUI Avatar has no 56 size. */
+.walt-coin-56 { width: 56px !important; height: 56px !important; }
+/* Sticky bottom action bar (ref-32): 2 pills plus a round button, over a page-colour fade. */
+.walt-bottom-bar {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 16px calc(12px + var(--tg-safe-area-inset-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, transparent, var(--tgui--secondary_bg_color) 28%);
+}
 
 /* Generated-gradient initials avatar (contacts, people): white semibold initials. */
 .walt-initials { color: #fff; font-weight: 600; font-size: 17px; line-height: 22px; }

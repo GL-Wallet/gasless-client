@@ -9,6 +9,9 @@ import { api } from '@/kernel/api'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 
+/** Home and asset-page names (Walt says "Dollars" for its USD stablecoin). */
+export const HOME_NAME: Record<AVAILABLE_TOKENS, string> = { USDT: 'Dollars', TRX: 'TRON' }
+
 export const TOKENS: Record<AVAILABLE_TOKENS, { name: string, icon: string }> = {
   USDT: { name: 'Tether USD', icon: '/icons/usdt.png' },
   TRX: { name: 'TRON', icon: '/icons/tron.png' },
@@ -30,6 +33,11 @@ export function moneyDigits(value: number) {
 export function formatUsd(value: number, locale?: string) {
   const d = moneyDigits(value)
   return new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', minimumFractionDigits: d, maximumFractionDigits: d }).format(value)
+}
+
+/** Unit price of a token: "$1.00", "$0.2764" (4 decimals under a dollar). */
+export function formatUnitPrice(value: number, locale?: string) {
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: value < 1 ? 4 : 2 }).format(value)
 }
 
 /** Token amount without trailing zeros ("250.5 USDT"), up to 4 decimals. */

@@ -18,22 +18,23 @@ import { ModalHeader } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { truncateString } from '@/shared/utils/truncateString'
 import NumberFlow from '@number-flow/react'
-import { Avatar, Button, ButtonCell, Cell, Modal, Placeholder, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, ButtonCell, Caption, Cell, Modal, Placeholder, Section, Text } from '@telegram-apps/telegram-ui'
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react'
 import { m } from 'motion/react'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatWalletDate, moneyDigits } from '../model'
+import { formatUsd, formatWalletDate, moneyDigits, useUsdPrices } from '../model'
 
 /**
  * Wallet-style money headline: hint-coloured "$", bold digits that roll when the
  * value changes (NumberFlow, static under reduced motion). Skeleton while loading.
  */
-export function BalanceHeadline({ value, loading, size = 'xl' }: { value: number | undefined, loading?: boolean, size?: 'xl' | 'l' }) {
+export function BalanceHeadline({ value, loading, size = 'xl' }: { value: number | undefined, loading?: boolean, size?: 'xl' | 'm' }) {
   const { i18n } = useTranslation()
-  const text = size === 'xl' ? undefined : 'walt-amount--l'
+  // xl: the Home balance (48, smaller cents); m: the asset detail value (34).
+  const text = size === 'xl' ? 'walt-amount--hero' : 'walt-amount--m'
   if (loading || value === undefined)
-    return <Skeleton className={cn('my-2 rounded-xl', size === 'xl' ? 'h-14 w-44' : 'h-11 w-36')} />
+    return <Skeleton className={cn('my-1 rounded-xl', size === 'xl' ? 'h-14 w-44' : 'h-10 w-36')} />
   return (
     <span className={cn('walt-amount tabular inline-flex items-baseline tracking-tight', text)}>
       <span className="text-ds-text-secondary">$</span>
@@ -91,6 +92,8 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: {
   const isExchange = !!exchangeAddress && counterparty === exchangeAddress
   const hidden = useBalanceHidden()
   const amount = `${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(tx.amount)} ${tx.token}`
+  const price = useUsdPrices()[tx.token as AVAILABLE_TOKENS]
+  const usd = price !== undefined ? formatUsd(tx.amount * price, i18n.language) : undefined
   const kind = isExchange
     ? t('wallet.history.exchange', 'Exchange')
     : sent ? t('wallet.history.sent', 'Sent') : t('wallet.history.received', 'Received')
@@ -112,11 +115,18 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: {
           {isExchange ? <ArrowLeftRight className="size-5" /> : sent ? <ArrowUpRight className="size-5" /> : <ArrowDownLeft className="size-5" />}
         </Avatar>
       )}
-      subtitle={<span className="text-ds-text-secondary">{timeOnly ? new Date(tx.timestamp).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' }) : formatWalletDate(tx.timestamp, t, i18n.language)}</span>}
+      // Walt (pattern 12): "Sent · 4:32 PM" under the name; the amount over its fiat value.
+      subtitle={(
+        <span className="text-ds-text-secondary">
+          {kind}
+          {' · '}
+          {timeOnly ? new Date(tx.timestamp).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' }) : formatWalletDate(tx.timestamp, t, i18n.language)}
+        </span>
+      )}
       after={(
         <span className="flex shrink-0 flex-col items-end whitespace-nowrap">
-          <Text className={cn('tabular', !sent && '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
-          <Subheadline className={sent ? '!text-ds-text-secondary' : '!text-ds-success'}>{kind}</Subheadline>
+          <Text weight="2" className={cn('tabular', !sent && '!text-ds-success')}><HiddenAmount>{amount}</HiddenAmount></Text>
+          {usd !== undefined && <Caption level="1" className="tabular !text-ds-text-secondary"><HiddenAmount>{usd}</HiddenAmount></Caption>}
         </span>
       )}
       onClick={() => {
