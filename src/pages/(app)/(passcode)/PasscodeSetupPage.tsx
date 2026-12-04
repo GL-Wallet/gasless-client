@@ -3,12 +3,13 @@ import { useAuth } from '@/kernel/auth'
 import { PASSCODE_LENGTH } from '@/kernel/auth/constants'
 import { useBiometry } from '@/shared/hooks/useBiometry'
 import { DURATION, EASE_IOS } from '@/shared/lib/motion'
-import { hapticNotify, useMainButton, useSecondaryButton } from '@/shared/lib/telegram'
+import { hapticNotify, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { StepHero } from '@/shared/ui/illustration'
 import { Keypad, PinDots } from '@/shared/ui/keypad'
 import { InlineStatus } from '@/shared/ui/status'
-import { Button } from '@telegram-apps/telegram-ui'
+import { StepActions } from '@/shared/ui/step-actions'
+import { Fingerprint, ScanFace } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,11 +21,16 @@ const ADVANCE_DELAY_MS = 160
 /** Red dots shake, then clear (PinDots shake is 420 ms). */
 const MISMATCH_CLEAR_MS = 480
 
+/**
+ * Steps crossfade in place (Walt: 160 ms, no blank frame between): old and new
+ * share one grid cell, so the new step is already there while the old fades.
+ */
 const fade = {
   initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: DURATION.fast, ease: EASE_IOS } },
-  exit: { opacity: 0, transition: { duration: DURATION.exit, ease: EASE_IOS } },
+  animate: { opacity: 1, transition: { duration: DURATION.swap, ease: EASE_IOS } },
+  exit: { opacity: 0, transition: { duration: DURATION.swap, ease: EASE_IOS } },
 }
+const cellStack = 'col-start-1 row-start-1 flex min-h-0 flex-col'
 
 /**
  * Passcode setup (spec 012), reached through `authenticate({ actionType: 'setup' })`.
@@ -204,18 +210,9 @@ export function PasscodeSetupPage() {
 
   const introLabel = t('onboarding.passcode.intro.button', 'Set passcode')
   const laterLabel = t('onboarding.biometry.later', 'Maybe later')
-  const isNativeMain = useMainButton(
-    step === 'intro'
-      ? { text: introLabel, onClick: () => setStep('create') }
-      : step === 'biometry'
-        ? { text: bioTitle, onClick: () => void turnOnBiometry(), loading: bioBusy }
-        : null,
-  )
-  const isNativeSecondary = useSecondaryButton(
-    step === 'biometry' && isNativeMain
-      ? { text: laterLabel, onClick: skipBiometry, enabled: !bioBusy, position: 'bottom' }
-      : null,
-  )
+  // Intro-type steps use in-page capsules (StepActions, Walt), not the native
+  // MainButton; the keypad steps have no button at all.
+  useMainButton(null)
 
   const isPin = step === 'create' || step === 'confirm'
   const pinTitle = step === 'create'
@@ -228,57 +225,57 @@ export function PasscodeSetupPage() {
       : t('onboarding.passcode.confirm.lead', { defaultValue: 'Enter the same {{count}} digits again.', count: PASSCODE_LENGTH })
   const showsError = mismatch || (step === 'create' && mismatchCount > 0 && digits.length === 0)
 
+  const BioGlyph = bioKind === 'finger' ? Fingerprint : ScanFace
+
   return (
-    <div className="flex flex-1 flex-col">
-      <AnimatePresence mode="wait" initial={false}>
+    <div className="grid flex-1 grid-cols-1 grid-rows-1">
+      <AnimatePresence initial={false}>
         {step === 'intro' && (
-          <m.div key="intro" {...fade} className="flex flex-1 flex-col text-center">
+          <m.div key="intro" {...fade} className={cellStack}>
             <StepHero
               center
               art="passcode"
               title={t('onboarding.passcode.intro.title', 'Protect your wallet with a passcode')}
               lead={t('onboarding.passcode.intro.lead', 'You’ll enter it to open Gasless and to approve every transfer.')}
             />
-            <p className="mx-auto max-w-[34ch] pb-3 pt-6 text-subhead text-ds-text-secondary">
-              {t('onboarding.passcode.intro.hint', 'Forgot it? You can restore the wallet with its recovery phrase.')}
-            </p>
-            {!isNativeMain && (
-              <Button mode="filled" size="l" stretched className="!flex-none" onClick={() => setStep('create')}>{introLabel}</Button>
-            )}
+            <StepActions
+              primary={{ label: introLabel, onClick: () => setStep('create') }}
+              hint={t('onboarding.passcode.intro.hint', 'Forgot it? You can restore the wallet with its recovery phrase.')}
+            />
           </m.div>
         )}
 
         {isPin && (
-          <m.div key="pin" {...fade} className="flex flex-1 flex-col">
+          <m.div key="pin" {...fade} className={cellStack}>
             <StepHero
               art="covers-eyes"
               playKey={mismatchCount}
               title={(
-                <AnimatePresence mode="wait" initial={false}>
-                  <m.span key={pinTitle} {...fade} className="block">{pinTitle}</m.span>
-                </AnimatePresence>
+                <span className="grid">
+                  <AnimatePresence initial={false}>
+                    <m.span key={pinTitle} {...fade} className="col-start-1 row-start-1">{pinTitle}</m.span>
+                  </AnimatePresence>
+                </span>
               )}
               lead={(
                 <p
                   role={showsError ? 'alert' : undefined}
                   aria-live="polite"
-                  className={cn('m-0', showsError && 'text-ds-danger')}
+                  className={cn('m-0 transition-colors duration-150', showsError && 'text-ds-destructive')}
                 >
                   {pinLead}
                 </p>
               )}
             />
-            <div className="min-h-4 flex-1" />
             <PinDots
-              className="self-center"
+              className="mt-8 self-center"
               length={PASSCODE_LENGTH}
               filled={digits.length}
               state={mismatch ? 'error' : 'idle'}
               errorKey={mismatchCount}
             />
-            <div className="min-h-6 flex-[1.4]" />
+            <div className="min-h-6 flex-1" />
             <Keypad
-              className="pb-2"
               variant="pin"
               letters
               label={pinTitle}
@@ -289,28 +286,23 @@ export function PasscodeSetupPage() {
         )}
 
         {step === 'biometry' && (
-          <m.div key="biometry" {...fade} className="flex flex-1 flex-col text-center">
-            <div className="flex flex-1 flex-col items-center">
-              <StepHero
-                center
-                art={bioKind === 'finger' ? 'biometry-finger' : 'biometry-face'}
-                title={bioTitle}
-                lead={t('onboarding.biometry.lead', 'Open the wallet and approve transfers without typing the passcode.')}
-              />
-              {bioDenied && (
-                <InlineStatus tone="warning" className="mt-2 w-full text-left">
-                  {t('onboarding.biometry.denied', 'Telegram couldn’t turn it on. Allow biometrics for Telegram in your phone’s settings, or continue with the passcode.')}
-                </InlineStatus>
-              )}
-            </div>
-            <div className="flex w-full flex-col gap-2 pt-6">
-              {!isNativeMain && (
-                <Button mode="filled" size="l" stretched className="!flex-none" loading={bioBusy} onClick={() => void turnOnBiometry()}>{bioTitle}</Button>
-              )}
-              {!isNativeSecondary && (
-                <Button mode="plain" size="l" stretched className="!flex-none" disabled={bioBusy} onClick={skipBiometry}>{laterLabel}</Button>
-              )}
-            </div>
+          <m.div key="biometry" {...fade} className={cellStack}>
+            <StepHero
+              center
+              artSize={72}
+              artNode={<BioGlyph aria-hidden className="size-[72px] text-ds-link" strokeWidth={1.6} />}
+              title={bioTitle}
+              lead={t('onboarding.biometry.lead', 'Open the wallet and approve transfers without typing the passcode.')}
+            />
+            {bioDenied && (
+              <InlineStatus tone="warning" className="mt-2 w-full text-left">
+                {t('onboarding.biometry.denied', 'Telegram couldn’t turn it on. Allow biometrics for Telegram in your phone’s settings, or continue with the passcode.')}
+              </InlineStatus>
+            )}
+            <StepActions
+              primary={{ label: bioTitle, loading: bioBusy, onClick: () => void turnOnBiometry() }}
+              secondary={{ label: laterLabel, disabled: bioBusy, onClick: skipBiometry }}
+            />
           </m.div>
         )}
       </AnimatePresence>
