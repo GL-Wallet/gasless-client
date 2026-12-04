@@ -1,92 +1,148 @@
-# 005: Design system on Telegram theme tokens
-Status: prototype (branch `proto/design-system`)
+# 005: Design system: Telegram UI (TGUI), Telegram Wallet look
+Status: decided (owner, 2026-12-04). Proof of concept on branch `proto/design-system`. Full migration on a new branch from `sprint1/trust`.
 Backlog: UX-REVIEW app-wide items (button hierarchy, "-" before data, low-contrast errors, not Telegram-native, theme toggle)
 Repos: gaslesswallet
+Skill: `.claude/skills/gasless-ui/` (load before building or changing any screen)
 
 ## Problem
 UX review score 4/10. Every button is an outlined box, so there is no primary action.
-The app ships its own black/white palette and a light/dark toggle that ignores the
-user's Telegram theme. Values render as "-" or a bare "USDT" before data arrives.
-Error red is `hsl(0 63% 31%)` on black (about 2.3:1). There is no type, radius or
-elevation scale: each screen picks its own `text-lg`, `rounded-md`, border colour.
+The app ships its own black/white palette and a theme toggle that ignores the user's
+Telegram theme. Values render as "-" or a bare "USDT" before data arrives. The error
+red is about 2.3:1 on black. There is no type, radius or elevation scale.
 
-## Options (checked 2026-12-04)
+## Decision
+`@telegram-apps/telegram-ui` (TGUI) with the Telegram Wallet layout
+(`docs/design/references/tg-wallet-*.png`). Tailwind stays for layout and for
+screens until they are migrated. shadcn/Radix parts stay only where TGUI has no
+equivalent (see Gaps).
 
-| Criterion | (a) shadcn/Radix + Telegram tokens | (b) TGUI `@telegram-apps/telegram-ui` | (c) Konsta UI `konsta` |
+The first commit on this branch (dca7f89) built option (a) instead: shadcn plus Telegram tokens.
+Its token layer (`tokens.css`, `telegram-theme.ts`) is kept. It gives unmigrated Tailwind
+screens the Telegram theme during the migration.
+
+### Options compared (checked 2026-12-04)
+| | TGUI 2.1.13 | shadcn + Telegram tokens | Konsta UI 5.6 |
 |---|---|---|---|
-| Telegram-native look | Good if we copy TGUI/iOS metrics (cells, sections, 17pt body). One look on all platforms. | Best: separate iOS and Material skins, matches Telegram's own UI. | Good iOS 26 / Material 2025 skins, but generic mobile, not Telegram. |
-| Light + dark from themeParams | Yes: plain `--tg-theme-*` CSS vars with fallbacks. | Yes, built in (`AppRoot` reads theme). | Manual: map theme vars into Konsta colours. |
-| Bundle | 0 new deps. Radix parts already shipped. | 2.6 MB unpacked, own CSS (~100 KB) plus `@floating-ui`, a vaul fork, `@twa-dev/types`. | 1.3 MB unpacked, tree-shaken Tailwind classes, small. |
-| Maintenance | shadcn pattern: we own the code. Radix active (react-slot 1.5.0, Oct 2026). | Semi-maintained: 875 stars, last commit 2025-10-14 (version bump), last npm 2.1.13 on 2025-12-05, 46 open issues. Under the old `@telegram-apps` scope, which tma.js has left for `@tma.js/*`. | Active: 4.3k stars, v5.6.0 on 2026-11-27, monthly releases. |
-| React 18 | Yes. | Yes (peer `^18.2`). | v5 targets the React 19 API. v3 supports React 18 but is frozen. |
-| Tailwind | Stays on 3.4. | Own CSS beside Tailwind: two styling systems, specificity clashes. | v5 needs Tailwind v4 (`@theme` config). Means a Tailwind 3 to 4 migration first. |
-| Migration cost | S–M, incremental: tokens re-skin every screen at once, then component swaps screen by screen. | L: rewrite every screen to TGUI components, keep Tailwind for layout. | L: Tailwind 4 + React 19, then rewrite screens. |
-| Fintech trust feel | We control it: tabular amounts, AA semantic colours, restrained accent. | Neutral, native. No amount/fee/status components. | Neutral. No fintech parts. |
+| Native look | iOS and Android ("base") skins, matches Telegram | Single look, built by hand | iOS 26 / Material, not Telegram |
+| Theme | Reads `--tg-theme-*` vars | Same vars (built) | Manual mapping |
+| Size (min+gz) | 29.8 KB JS for 20 components + 10.8 KB CSS | 0 new | about 1.3 MB unpacked |
+| Maintenance | 875 stars. Last commit 2025-10-14, last npm 2025-12-05, 46 open issues. Old `@telegram-apps` scope. | We own it | Active, monthly releases |
+| React | peer `^18.2` (blocks React 19) | any | v5 targets React 19 |
+| Tailwind | Separate CSS, works beside Tailwind 3 (see Gotchas) | Tailwind 3 | v5 needs Tailwind 4 |
+TGUI won on native look and owner preference. Its maintenance risk is accepted:
+pin 2.1.13, keep wrappers thin, and be ready to fork it if a React 19 move needs it.
 
-Not chosen, noted: Telegram Wallet itself uses a native-looking custom kit, not TGUI.
-Tonkeeper web uses its own styled-components kit. Neither is reusable.
+## Architecture
+- Theme: `src/shared/lib/telegram-theme.ts` is the only SDK touch point. It binds
+  `--tg-theme-*` (SDK v1 `bindThemeParamsCSSVars`; SDK 3 `themeParams.bindCssVars()`),
+  sets the `dark` class and returns the scheme. It also gives `getTelegramPlatform()`
+  (ios for iOS/macOS, base otherwise).
+- `AppRoot` (`src/app/_providers/index.tsx`) receives `appearance` and `platform`
+  explicitly. TGUI's own detection reads `window.Telegram.WebApp`, which we do not load.
+- CSS order (`globals.css`): TGUI `styles.css` comes first, then `tokens.css`, then the Tailwind
+  layers. This way Tailwind utilities passed as `className` win over TGUI rules.
+- Colours in Tailwind: `tg-*` (TGUI vars: `text-tg-hint`, `bg-tg-section`, ...) and
+  `ds-*` (status colours with AA contrast, fills). Never `text-[var(--tgui--x_y)]` (see Gotchas).
+- Motion: `src/shared/lib/motion.ts` (spec, `navigateForward`/`navigateBack` with View
+  Transitions), `telegram-haptics.ts`, `celebrate.ts`. The skill's `motion.md` has the numbers.
 
-## Recommendation: (a)
-Keep shadcn/Radix/Tailwind and rebuild the token layer on Telegram theme variables,
-borrowing TGUI's metrics (16 px insets, 12 px section radius, 44–56 px cells,
-iOS type ramp). Reasons:
-1. Zero new runtime deps and no second styling system. TGUI's own CSS would fight
-   Tailwind on every screen, and it has had no real commit in 14 months.
-2. Konsta's current major needs Tailwind 4 and React 19: two migrations before any UX gain.
-3. Tokens fix most of the review in one change (primary colour, contrast, dark/light
-   from Telegram). Components then move screen by screen without a freeze.
-4. The fintech pieces that matter (Amount, fee row, status, skeleton values) do not
-   exist in any kit. We would build them either way.
-Revisit (b) only if a native per-platform look becomes a hard requirement. A TGUI
-pilot on Settings could then reuse these same CSS variables.
+## Component mapping (src/shared/ui → TGUI)
+| Ours | TGUI | Notes |
+|---|---|---|
+| `button.tsx` (primary/secondary/ghost/destructive) | `Button` mode `filled` / `bezeled` / `plain` / `gray`, `size l`, `stretched`, `loading` | Destructive has no mode: use `filled` with a `bg-ds-danger-solid` class. The main CTA becomes the Telegram BottomButton (SDK branch). |
+| `round-action.tsx` (new) | none | Wallet round action: 44 px accent circle + caption. Keep ours (motion + haptics). |
+| `section.tsx` Section/Cell | `Section`, `Cell`, `ButtonCell`, `Navigation` (chevron), `List` | `Cell` props: `before`, `after`, `subtitle`, `description`, `multiline`, `Component` for links. |
+| `link-item.tsx`, `switch-item.tsx`, `action-item.tsx` | `Cell` + `Navigation` / `Switch` | Delete after migration. |
+| `input.tsx`, `textarea.tsx`, `label.tsx`, `form.tsx` | `Input` (`header`, `status`, `after`), `Textarea` | Keep react-hook-form `Form*` wrappers. Error text uses `ds-danger`. |
+| `input-otp.tsx`, passcode keypad | `PinInput` | PinInput has its own keypad. Check it against our passcode flow before swapping. |
+| `select.tsx`, token picker | `Select` (native) or `Modal` with `Cell` list | Native select is fine for the token picker. |
+| `tabs.tsx` (Single/Multiple) | `SegmentedControl` | |
+| `drawer.tsx` (vaul), `dialog.tsx` | `Modal` (+ `Modal.Header`) | Modal portals into AppRoot, so it keeps TGUI vars. vaul does not (Gotcha 2). |
+| `alert-dialog.tsx`, `alert/Alert` | `Modal` with two `Button`s | Keep the promise-based `useAlert` API and swap only the view. |
+| `skeleton.tsx` | ours (shimmer) | TGUI Skeleton is an opacity pulse that ignores reduced motion. |
+| `amount.tsx`, `formatted-number.tsx` | none | Keep: `Amount` plus NumberFlow `BalanceHeadline`/`FlowAmount` in the wallet-home widget. |
+| `status.tsx` InlineStatus / EmptyState, `error-state.tsx` | `Placeholder` (empty, error), `Banner` (inline notice), `Info` | Keep `ErrorState` logic (error id, copy) and render it inside `Placeholder`. |
+| `toaster.tsx` (react-hot-toast) | `Snackbar` | Snackbar is one-at-a-time and needs a small queue hook. Until then keep react-hot-toast on ds tokens. |
+| `avatar.tsx` | `Avatar` (sizes 20/24/28/40/48/96 only), `AvatarStack` | Address avatar: `AddressAvatar` in the widget. |
+| `badge.tsx` | `Badge` | |
+| `checkbox.tsx`, `switch.tsx` | `Checkbox`, `Switch` | |
+| `progress.tsx`, `page-loader`, `spinner-loader`, `pyramid-loader` | `Progress`, `Spinner`, `CircularProgress` | Drop the pyramid loader. |
+| `pagination.tsx` | `CompactPagination` or infinite list | |
+| `mask.tsx` (seed reveal) | `Spoiler` | Spoiler must not render the words until revealed (UX review S-finding). Check that before use. |
+| `page-header.tsx`, `responsive-page-header.tsx` | `Title` / `LargeTitle` | Telegram draws the native header, so keep only an in-page title. |
+| `copy-to-clipboard.tsx`, `qr-scanner-button.tsx` | `IconButton` mode `plain` | Keep the logic and swap the button. |
+| `card.tsx`, `surface`, `shiny-borders`, `magicui/*` | `Card` or `Section` | Delete the magicui effects (shiny text, box reveal): they are not native. |
+| `dropdown-menu.tsx` | `Modal` with Cells | |
+| `theme-provider.tsx`, `mode-toggle` (deleted) | `AppRoot appearance` | |
 
-## Token layer (independent of the SDK version)
-- Input: only plain CSS variables, the names that tma.js `themeParams.bindCssVars()`
-  and `viewport.bindCssVars()` produce: `--tg-theme-{bg,secondary-bg,section-bg,text,hint,subtitle-text,link,accent-text,button,button-text,destructive-text,section-header-text,section-separator,header-bg,bottom-bar-bg}-color` and
-  `--tg-viewport-{safe-area,content-safe-area}-inset-{top,bottom,left,right}`.
-  Every input has an iOS-default fallback for light and dark, so the browser dev mode and
-  old clients work.
-- Binding: one adapter, `src/shared/lib/telegram-theme.ts`, binds them with SDK v1
-  (`bindThemeParamsCSSVars`) and sets the `dark` class from `themeParams.isDark`. The
-  SDK 3 branch replaces this one file with `themeParams.bindCssVars()` /
-  `viewport.bindCssVars()`. No token or component reads the SDK.
-- Semantic tokens (`src/app/_styles/tokens.css`): `--ds-bg`, `--ds-surface`, `--ds-text`,
-  `--ds-text-secondary` (hint mixed 25% towards text: 5.4:1 light, 8:1 dark, where raw hint is
-  3.3:1 on white), `--ds-text-tertiary`, `--ds-accent`, `--ds-on-accent`, `--ds-link`,
-  `--ds-separator`, and `--ds-{success,warning,danger}` plus `-bg` tints. Status colours are
-  fixed, not taken from Telegram, because `destructive_text_color` (#ff3b30) is 3.6:1 on
-  white. Measured: light 7.4 / 6.9 / 6.9:1 on white and ≥5.7:1 on their tints; dark
-  ≥5.1:1 on tints over #1c1c1e. The filled danger button is white on #cf222e (5.4:1) or #da3633 (4.6:1).
-- The shadcn names (`--background`, `--primary`, `--card`, ...) are re-pointed at the
-  semantic tokens, so screens not yet migrated pick up the Telegram theme too.
-- Scales: type (`text-display` 40/44 amount, `title1` 28, `title2` 22, `title3` 20,
-  `headline` 17 semibold, `body` 17, `callout` 16, `subhead` 15, `footnote` 13,
-  `caption` 12), radius (`sm` 8, `md` 10, `lg` 12, `xl` 16, `2xl` 20), elevation
-  (`shadow-e1` cards in light, `shadow-e2` sheets), 4 px spacing grid (Tailwind default).
-- Known limit: Telegram's default accent pair (white on #2ea6ff) is 2.6:1. We keep the
-  user's `button_color` for native feel (Telegram's own MainButton uses the same pair).
+## Gaps (keep ours)
+Amount/NumberFlow money display, round actions, shimmer skeleton, InlineStatus with AA
+status colours, ErrorState (error id + support), react-hook-form wrappers, address avatar,
+QR view, receive address box, haptics, page transitions, toast queue (until Snackbar is wrapped).
 
-## Components (prototype)
-`Button` (primary filled / secondary tinted / ghost / destructive / plain, sizes, loading,
-`asChild`), `Section` + `Cell` (iOS inset grouped list), `Amount` (tabular figures,
-token suffix, skeleton while undefined), `Skeleton` (token colours, shimmer off under
-reduced motion), `EmptyState`, `InlineStatus` (info/success/warning/danger, icon + text,
-never colour alone) and toast styling on the same tokens.
+## Migration order and effort (from sprint1/trust)
+Shared first: S. Port this branch's `telegram-theme.ts`, providers (AppRoot),
+`globals.css` order, `tailwind.config.js` (`tg-*`, `ds-*`, type ramp, twMerge config),
+`motion.ts`, haptics, `round-action`, `skeleton`, and the `wallet-home` widget.
+| # | Screen | Effort | Note |
+|---|---|---|---|
+| 1 | Home | S | Widget exists. Re-apply sprint1 changes (empty state, Get TRX rule). |
+| 2 | Asset detail / history (`/transactions/:token`) | S | Widget exists. Row tap should open the tx detail Modal. |
+| 3 | Receive | S | Modal + QR + address Cell + copy. Sprint1 made it a page. |
+| 4 | Send (form) | M | Input, SegmentedControl, Section rows for fee/total, BottomButton (SDK branch). |
+| 5 | Send confirm + in progress + result | M | Modal, Placeholder with status icon, celebrate(). |
+| 6 | Exchange (Get TRX) | M | Same parts as Send. |
+| 7 | Settings, backup, wallet manager | S | Pure List/Cell/Switch. The best fit for TGUI. |
+| 8 | Onboarding, wallet setup | S | Sprint1 rewrote these. Placeholder + Button. |
+| 9 | Passcode | M | PinInput vs our keypad. Check biometrics flow. |
+| 10 | Seed phrase + confirm | M | Spoiler, Chip grid. Security review required. |
+| 11 | Referral | S | Section/Cell, Banner for the reward. |
+| 12 | Batch (5 pages) | L | Largest surface. Do it last. |
+| 13 | Cleanup | S | Remove magicui, shadcn leftovers, `framer-motion` users, unused deps. |
+Total: about 2–3 weeks for one developer. Steps 1–3 and 7 can ship first.
 
-Applied to Home, Send, Onboarding and Wallet setup. UI only, no logic changes. The theme
-toggle is removed from Home: the theme follows Telegram.
+## Gotchas found in the proof of concept
+1. TGUI detects appearance and platform from `window.Telegram.WebApp`, which this app does not load. Pass both to `AppRoot`.
+2. `--tgui--*` vars live on the AppRoot element, not on `:root`. Anything portaled to `body`
+   (vaul Drawer, Radix Dialog/Select/Dropdown, react-hot-toast) has no TGUI colours, so use
+   TGUI `Modal` or `ds-*` tokens there.
+3. Tailwind turns `_` into a space in arbitrary values, so `text-[var(--tgui--hint_color)]` becomes
+   `var(--tgui--hint color)` and silently does nothing. Use the `tg-*` colours. Also add a `color:`
+   type hint for any `text-[var(...)]`.
+4. TGUI CSS has no `@layer`. It must be imported before `@tailwind` so `className` utilities win.
+   Preflight element resets lose to TGUI classes by specificity, which is fine.
+5. tailwind-merge drops `text-ds-*` next to custom font sizes (`text-headline`) unless the size
+   groups are registered (`src/shared/lib/utils.ts`).
+6. `AppRoot` is a plain div: give it `flex flex-1 flex-col` or pages lose full height.
+7. `Section` adds dividers with `Children.map`, so a Fragment counts as one child. Pass arrays.
+8. TGUI typography sets its own colours (Subheadline = text colour). Section.Header is uppercase on
+   iOS. Override with `[&_*]:!normal-case`.
+9. TGUI Skeleton is an opacity pulse over `bg_color` and ignores reduced motion. Use ours.
+10. `Avatar` sizes are limited to 20/24/28/40/48/96.
+11. `react-simple-pull-to-refresh` clips overflow. Full-bleed sheets need the container to bleed (`-mx-4`).
+12. vaul `DrawerTrigger asChild` needs a ref-forwarding child (RoundAction forwards).
+13. **Build:** `rollup-obfuscator` (vite.config.ts) breaks dynamic `import()`. Production keeps a
+    bare `import("canvas-confetti")` that fails at runtime. With the obfuscator off, Rollup emits
+    the chunk correctly. Lazy loading and route code-splitting are blocked until the obfuscator's
+    `include`/`exclude` is fixed. This is why confetti is imported statically.
+14. `manualChunks` puts every node_modules module into `vendor`, so lazy-loaded libraries must be excluded there too.
+15. `motion` 14 (`motion/react`) is 50 KB gz, against 38 KB for framer-motion 11. Use `LazyMotion` + `m`
+    with `domAnimation` in the migration to cut it.
+16. TGUI peer is React `^18.2`. A React 19 upgrade needs a TGUI fork or update.
+17. View Transitions: Chromium 111+ (Android WebView, desktop) and Safari 18+ (iOS 18). Older
+    clients get instant navigation. The Telegram BackButton goes through `navigateBack`.
 
-## Out of scope
-Copy changes beyond button capitalisation, BottomButton/MainButton (SDK branch), the
-remaining screens, i18n of new strings (the prototype reuses existing keys and English
-fallbacks).
+## Bundle
+Added (min+gz, React external): TGUI 29.8 KB JS + 10.8 KB CSS, motion +12 KB over
+framer-motion, @number-flow/react 6.2 KB, canvas-confetti 4.3 KB: about 63 KB total.
+The vendor chunk is about 600 KB gz, mostly tronweb, so splitting tronweb matters more (blocked by gotcha 13).
 
-## Risks and rollout
-- `color-mix()` needs iOS 16.2+ or Chromium 111+. Older Telegram WebViews show
-  the fallback (no tint): check the Sentry user agents before merging.
-- Pages edited here overlap with sprint1/trust WS A/B (Home, Send, setup, onboarding).
-  Merge order: land the tokens and shared components first (no page edits), then
-  re-apply the page changes on top of sprint1.
+## Contrast decisions
+Received amounts use `ds-success` (#116329 light, 7.4:1 on white; #3fb950 dark) instead of
+Telegram Wallet's bright green (about 2.2:1). Accent button text keeps the user's Telegram
+pair (white on #2ea6ff is 2.6:1, the same as Telegram's own MainButton).
 
 ## Verification
-tsc, eslint and build pass. Before/after screenshots at iPhone 13 size in light and dark.
+tsc, eslint (0 errors) and build pass. Before/after screenshots at iPhone 13 size in light
+and dark, plus a Playwright video of the push/pop transitions:
+`/private/tmp/claude-501/s/527726672971/scratchpad/proto-design/`.
