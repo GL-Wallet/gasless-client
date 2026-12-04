@@ -1147,7 +1147,32 @@
       "title2": "Send USDT on TRON in Telegram for about $1",
       "haveWallet": "I already have a wallet",
       "title3": "Send USDT for about $1",
-      "subtitle": "Several times cheaper than a regular TRON transfer. Right in Telegram. Your keys, your money."
+      "subtitle": "Several times cheaper than a regular TRON transfer. Right in Telegram. Your keys, your money.",
+      "subtitle2": "Several times cheaper than a regular TRON transfer. Right in Telegram.",
+      "trust": "Your keys stay yours",
+      "notes": {
+        "now": "now",
+        "sent": {
+          "title": "💸 Sent 250 USDT to @anna",
+          "body": "Fee {{fee}}"
+        },
+        "received": {
+          "title": "✅ +500 USDT received",
+          "body": "From @max"
+        },
+        "reward": {
+          "title": "🎁 +2.1 TRX invite reward",
+          "body": "Your friend sent USDT"
+        },
+        "payroll": {
+          "title": "📋 Payroll sent",
+          "body": "12 people, one tap"
+        },
+        "backup": {
+          "title": "🔐 Wallet backed up",
+          "body": "Only you hold the keys"
+        }
+      }
     },
     "choose": {
       "title": "Your own TRON wallet",
