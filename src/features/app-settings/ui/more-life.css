@@ -87,41 +87,6 @@ button.ml-chip > svg:last-child { color: var(--tgui--hint_color); }
 /* More scrolls above the floating tab bar: room for the bar plus the safe area. */
 .ml-more { padding-bottom: calc(96px + var(--ds-safe-bottom, 0px)) !important; }
 
-/* --- Quick tiles: four shortcuts in one card (Walt hub style) --- */
-.ml-tiles {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 4px;
-  margin: 4px 0 0;
-  padding: 10px 6px;
-  border-radius: var(--r-lg);
-  background: var(--tgui--section_bg_color);
-}
-.ml-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 2px;
-  border-radius: var(--r-md);
-  color: var(--tgui--text_color);
-  transition: transform 0.12s ease;
-}
-.ml-tile:active { transform: scale(0.94); }
-.ml-tile__icon {
-  display: flex;
-  width: 40px;
-  height: 40px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-  color: #fff;
-}
-.ml-tile__icon > svg { width: 20px; height: 20px; stroke-width: 2.4; }
-.ml-tile__label { color: var(--tgui--text_color); }
-.ml-tile__value { color: var(--tgui--hint_color); margin-top: -4px; }
-
 /* --- Footer: logo, version, "Made for Telegram" --- */
 .ml-footer {
   display: flex;
@@ -132,3 +97,4 @@ button.ml-chip > svg:last-child { color: var(--tgui--hint_color); }
   text-align: center;
   color: var(--tgui--hint_color);
 }
+.ml-footer__logo { width: 120px; height: 120px; margin: -28px 0 -32px; }
