@@ -10,7 +10,7 @@ import { useCallback, useMemo, useRef } from 'react'
 import { navigate } from 'wouter/use-browser-location'
 import { authContext } from '../model/auth-context'
 import { useAuthStore } from '../model/store'
-import { getHashedPasscodeFromStorage } from '../utils/getHashedPasscodeFromStorage'
+import { readStoredPasscode } from '../utils/readStoredPasscode'
 import { saveHashedPasscodeToStorage } from '../utils/savePasscodeHash'
 
 const actions = ['setup', 'startup', 'required', 'update'].map(
@@ -80,20 +80,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
   )
 
   const initializePasscode = useCallback(async () => {
-    try {
-      const hashedPasscode = await getHashedPasscodeFromStorage()
-
-      if (hashedPasscode) {
-        setAuthStore({ hashedPasscode, requiresSetup: false })
-      }
-      else {
-        setAuthStore({ requiresSetup: true })
-      }
-    }
-    catch (error) {
-      console.error('Error fetching passcode:', error)
+    const stored = await readStoredPasscode()
+    if (stored.state === 'found')
+      setAuthStore({ hashedPasscode: stored.hash, requiresSetup: false })
+    else if (stored.state === 'none')
       setAuthStore({ requiresSetup: true })
-    }
+    // Unreadable: never offer passcode setup, which would overwrite a hash that
+    // may exist. Passcode checks fail until the next launch reads it.
+    else
+      setAuthStore({ requiresSetup: false, hashedPasscode: null })
   }, [setAuthStore])
 
   useEffectOnce(initializePasscode)

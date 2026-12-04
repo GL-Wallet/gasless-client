@@ -84,7 +84,8 @@ describe('wallet storage (spec 007)', () => {
   it('never writes after a failed read (no wipe on a CloudStorage error)', async () => {
     storage.data.set(WALLET_STORAGE_KEY, JSON.stringify({ activeIndex: 0, addresses: [legacyWallet(1)] }))
     storage.failReads = true
-    await useWalletStore.getState().loadWallets()
+    // Startup shows Retry (Loaders) instead of an empty wallet list.
+    await expect(useWalletStore.getState().loadWallets()).rejects.toThrow('CloudStorage unavailable')
     expect(useWalletStore.getState().addresses).toEqual([])
     useWalletStore.getState().setActiveWallet(0)
     await flush()

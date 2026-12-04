@@ -72,10 +72,12 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
     }
     catch (error) {
       // Could not read storage: show nothing and never write, so a transient
-      // CloudStorage error cannot overwrite the stored wallets with [].
-      console.error('Failed to load wallets; storage writes are disabled for this session', error)
+      // CloudStorage error cannot overwrite the stored wallets with []. The
+      // error goes on to the startup loader, which offers Retry instead of
+      // showing an existing user the onboarding.
+      console.error('Failed to load wallets; storage writes are disabled for this session', (error as Error | null)?.name ?? 'Error')
       set(initialState)
-      return
+      throw error
     }
     keptLegacy = loaded.keptLegacy
     keptConnected = loaded.keptConnected
