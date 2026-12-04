@@ -42,16 +42,23 @@ function surfaceColor(): Hex | undefined {
 }
 
 /**
- * Colours per state (Walt ref-08): enabled main = accent; disabled main = a
- * neutral surface with a grey label ("waiting", not "broken": a dimmed accent
- * read as a fault); secondary = accent label on the surface.
+ * Colours per state (Walt ref-08, ref-16): enabled main = accent; disabled main =
+ * the same filled accent button at about 40% (mixed into the bottom bar colour,
+ * since the native button takes no opacity), so it still reads as the CTA;
+ * secondary = accent label on the surface.
  */
 function buttonColors(which: 'mainButton' | 'secondaryButton', enabled: boolean): { bgColor?: Hex, textColor?: Hex } {
   const surface = surfaceColor()
   if (which === 'secondaryButton')
     return { bgColor: surface, textColor: (themeParams.linkColor() ?? themeParams.buttonColor()) as Hex | undefined }
-  if (!enabled)
-    return { bgColor: surface, textColor: themeParams.hintColor() as Hex | undefined }
+  if (!enabled) {
+    const accent = themeParams.buttonColor() as Hex | undefined
+    const label = (themeParams.buttonTextColor() ?? '#ffffff') as Hex
+    const under = (themeParams.bottomBarBgColor() ?? themeParams.secondaryBgColor() ?? themeParams.bgColor()) as Hex | undefined
+    if (!accent || !under)
+      return { bgColor: surface, textColor: themeParams.hintColor() as Hex | undefined }
+    return { bgColor: mix(accent, under, 0.6), textColor: mix(label, under, 0.45) }
+  }
   return { bgColor: themeParams.buttonColor() as Hex | undefined, textColor: themeParams.buttonTextColor() as Hex | undefined }
 }
 

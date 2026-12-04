@@ -246,9 +246,9 @@ function renderBottomBar() {
       border: '0',
       borderRadius: '12px',
       font: '600 17px/1 system-ui, sans-serif',
-      // Like Telegram: an inactive button turns grey with hint text (not a faded blue),
+      // Like Telegram: an inactive button keeps the colour the app set (else grey with hint text),
       // and the SecondaryButton defaults to a tinted, not a filled, button.
-      ...(state.is_active === false
+      ...(state.is_active === false && !state.color
         ? { background: 'color-mix(in srgb, var(--tg-theme-hint-color, #8e8e93) 22%, var(--tg-theme-bg-color, #1c1c1e))', color: 'var(--tg-theme-hint-color, #8e8e93)' }
         : event === 'secondary_button_pressed' && !state.color
           ? { background: 'color-mix(in srgb, var(--tg-theme-button-color, #2ea6ff) 14%, transparent)', color: 'var(--tg-theme-button-color, #2ea6ff)' }
