@@ -117,7 +117,8 @@ export function usePrefetchAssetHistory(walletAddress: string | undefined) {
       return
     const run = () => {
       for (const token of Object.keys(TOKENS) as AVAILABLE_TOKENS[])
-        void client.prefetchQuery(recentHistoryQuery(walletAddress, token, ASSET_HISTORY_ROWS))
+        // Fresh for 30 s: a tab return to Home does not fetch it again.
+        void client.prefetchQuery({ ...recentHistoryQuery(walletAddress, token, ASSET_HISTORY_ROWS), staleTime: 30_000 })
     }
     const idle = (window as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback
     const id = idle ? idle(run, { timeout: 2000 }) : window.setTimeout(run, 1200)

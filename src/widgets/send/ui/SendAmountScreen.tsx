@@ -128,6 +128,7 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
   // no longer re-lays out the text on every frame of the spring.
   const fontScale = useMotionValue(1)
   const prevFont = useRef(fontPx)
+  const outputRef = useRef<HTMLOutputElement>(null)
   useLayoutEffect(() => {
     const from = prevFont.current / fontPx * fontScale.get()
     prevFont.current = fontPx
@@ -136,6 +137,10 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
       return
     }
     fontScale.set(from)
+    // Motion writes the scale on its next frame; the first paint must not show the new
+    // size at the old scale.
+    if (outputRef.current)
+      outputRef.current.style.transform = `scale(${from})`
     const controls = animate(fontScale, 1, SHRINK_SPRING)
     return () => controls.stop()
   }, [fontPx, fontScale, reduced])
@@ -177,6 +182,7 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
           className="flex max-w-full justify-center px-2"
         >
           <m.output
+            ref={outputRef}
             aria-live="polite"
             aria-label={t('send.amountLabel', { defaultValue: 'Amount: {{amount}} {{token}}', amount: display, token: s.token })}
             style={{ fontSize: `${fontPx}px`, scale: fontScale }}

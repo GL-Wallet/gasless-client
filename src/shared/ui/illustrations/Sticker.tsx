@@ -136,6 +136,8 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
     function play() {
       if (!slot) {
         if (!acquireSlot()) {
+          // Not playing until a slot frees up (sync() then starts it).
+          playing = false
           waiting.add(sync)
           return
         }
