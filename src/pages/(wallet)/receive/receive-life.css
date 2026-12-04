@@ -1,0 +1,76 @@
+/* Receive life layer (GLASS-AND-LIFE C "Receive", Walt ref-11/16/18): green ambient,
+   USDT + TRX coins with a breathing ring, the live "watching" dot, the celebration. */
+
+.rl-ambient {
+  position: absolute;
+  inset: -48px -16px auto;
+  height: 300px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(60% 55% at 50% 32%, color-mix(in srgb, var(--ds-success, #34c759) 24%, transparent), transparent 72%);
+}
+html:not(.dark) .rl-ambient { background: radial-gradient(60% 55% at 50% 32%, color-mix(in srgb, var(--ds-success, #34c759) 15%, transparent), transparent 72%); }
+html[data-perf='low'] .rl-ambient { display: none; }
+.rl-page > header { isolation: isolate; }
+
+/* Two coins: USDT in front, TRX tucked behind on the right. */
+.rl-coins { position: relative; display: inline-flex; width: 112px; height: 72px; justify-content: center; }
+.rl-coin { position: absolute; left: 0; width: 72px; height: 72px; border-radius: 9999px; z-index: 1; box-shadow: 0 0 0 3px var(--tgui--secondary_bg_color); }
+.rl-coin--back { left: 40px; z-index: 0; }
+.rl-coins[data-waiting]::before,
+.rl-coins[data-waiting]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 9999px;
+  border: 2px solid var(--ds-success, #34c759);
+  animation: rl-breathe 3s ease-out infinite;
+  pointer-events: none;
+}
+.rl-coins[data-waiting]::after { animation-delay: 1.5s; }
+@keyframes rl-breathe { 0% { transform: scale(1); opacity: 0.45; } 100% { transform: scale(1.45); opacity: 0; } }
+
+/* The network warning: one line, orange glyph, the network in bold. */
+.rl-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  text-align: left;
+  color: var(--tgui--text_color);
+  background: color-mix(in srgb, var(--ds-tile-orange, #ff9500) 14%, transparent);
+}
+.rl-warning > svg { color: var(--ds-tile-orange, #ff9500); }
+
+/* "TRON (TRC-20)" inside a step: the choice that matters. */
+.rl-net {
+  font-weight: 600;
+  color: var(--ds-tile-orange, #ff9500);
+}
+
+/* Live watching dot: a green dot with a ring that pings outward. */
+.rl-live { position: relative; display: inline-flex; width: 10px; height: 10px; margin-right: 4px; }
+.rl-live__dot, .rl-live::after { position: absolute; inset: 0; border-radius: 9999px; background: var(--ds-success, #34c759); }
+.rl-live::after { content: ''; animation: rl-ping 1.6s ease-out infinite; }
+@keyframes rl-ping { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.6); opacity: 0; } }
+
+/* Deposit landed. */
+.rl-celebrate {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px 16px 96px;
+  text-align: center;
+}
+.rl-celebrate .rl-ambient { top: 10%; height: 380px; }
+.rl-celebrate__amount { margin-top: 12px; font-size: 40px !important; line-height: 46px !important; letter-spacing: -0.02em; }

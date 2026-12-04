@@ -1,0 +1,134 @@
+/*
+ * More tab and its sub-pages: the life layer (docs/design/GLASS-AND-LIFE.md C "More",
+ * WALT-SYSTEM pattern 2, ref-37/38). Radii from the --r-* scale, glass from glass.css.
+ */
+
+/* --- Profile header: avatar 72 on the ambient glow, name, chips --- */
+.ml-profile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px 8px;
+  text-align: center;
+}
+.ml-ambient {
+  position: absolute;
+  inset: -40px -16px auto;
+  height: 260px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(60% 55% at 50% 30%, color-mix(in srgb, var(--ml-ambient, var(--tgui--link_color)) 26%, transparent), transparent 72%);
+}
+html:not(.dark) .ml-ambient {
+  background: radial-gradient(60% 55% at 50% 30%, color-mix(in srgb, var(--ml-ambient, var(--tgui--link_color)) 16%, transparent), transparent 72%);
+}
+html[data-perf='low'] .ml-ambient { display: none; }
+.ml-avatar {
+  display: inline-flex;
+  margin-bottom: 2px;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tgui--secondary_bg_color) 60%, transparent), 0 8px 24px rgb(0 0 0 / 0.25);
+}
+.ml-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.ml-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  color: var(--tgui--text_color);
+  transition: transform 0.12s ease;
+}
+.ml-chip:active { transform: scale(0.96); }
+.ml-chip > svg { width: 16px; height: 16px; flex: none; }
+button.ml-chip > svg:last-child { color: var(--tgui--hint_color); }
+.ml-chip--success { color: var(--ds-success, #34c759); background: color-mix(in srgb, var(--ds-success, #34c759) 14%, transparent); }
+.ml-chip--warning { color: var(--ds-tile-orange, #ff9500); background: color-mix(in srgb, var(--ds-tile-orange, #ff9500) 16%, transparent); }
+.ml-chip--neutral { color: var(--tgui--text_color); background: color-mix(in srgb, var(--tgui--text_color) 7%, transparent); }
+
+/* --- A red dot on a settings icon (backup not done) --- */
+.ml-badge-wrap { position: relative; display: inline-flex; }
+.ml-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--tgui--destructive_text_color);
+  box-shadow: 0 0 0 2px var(--tgui--section_bg_color);
+}
+.ml-badge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: ml-ping 1.6s ease-out infinite;
+}
+@keyframes ml-ping { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.2); opacity: 0; } }
+
+/* --- Hero on a sub-page (sticker, 22 title, 15 text) --- */
+.ml-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 32px 4px;
+  text-align: center;
+}
+
+/* More scrolls above the floating tab bar: room for the bar plus the safe area. */
+.ml-more { padding-bottom: calc(96px + var(--ds-safe-bottom, 0px)) !important; }
+
+/* --- Quick tiles: four shortcuts in one card (Walt hub style) --- */
+.ml-tiles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 10px 6px;
+  border-radius: var(--r-lg);
+  background: var(--tgui--section_bg_color);
+}
+.ml-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  border-radius: var(--r-md);
+  color: var(--tgui--text_color);
+  transition: transform 0.12s ease;
+}
+.ml-tile:active { transform: scale(0.94); }
+.ml-tile__icon {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: #fff;
+}
+.ml-tile__icon > svg { width: 20px; height: 20px; stroke-width: 2.4; }
+.ml-tile__label { color: var(--tgui--text_color); }
+.ml-tile__value { color: var(--tgui--hint_color); margin-top: -4px; }
+
+/* --- Footer: logo, version, "Made for Telegram" --- */
+.ml-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px 4px;
+  text-align: center;
+  color: var(--tgui--hint_color);
+}

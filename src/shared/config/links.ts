@@ -8,6 +8,8 @@ export const LINKS = {
   news: import.meta.env.VITE_NEWS_URL as string | undefined,
   terms: import.meta.env.VITE_TERMS_URL as string | undefined,
   privacy: import.meta.env.VITE_PRIVACY_URL as string | undefined,
+  /** Receive ▸ Buy USDT: an external "where to buy" page (no custodial claims). */
+  buy: import.meta.env.VITE_BUY_URL as string | undefined,
   referralTerms: (import.meta.env.VITE_REFERRAL_TERMS_URL ?? import.meta.env.VITE_TERMS_URL) as string | undefined,
 }
 

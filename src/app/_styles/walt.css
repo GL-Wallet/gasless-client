@@ -601,3 +601,21 @@ html.dark [vaul-drawer] {
 
 /* From glass.css: section footer in a floating sheet: 8 under the card, 16 in, 13 pt hint. */
 .ds-floating-sheet .tgui-dbb364e8ced00cc8:not(.tgui-8ebba379083b615a) { padding: 8px var(--walt-inset) 0; }
+/* Send recipient: the one filled field (17/22 body, hint placeholder). */
+.send-to-field { font-size: 17px; line-height: 22px; }
+.send-to-field::placeholder { color: var(--tgui--hint_color); }
+
+/* Sections rise one after another on first paint (More, its sub-pages, Receive). */
+.walt-stagger > :is(section, header, a, button, div:not([data-tabbar])) { animation: walt-rise 0.32s cubic-bezier(0.32, 0.72, 0, 1) both; }
+.walt-stagger > *:nth-child(2) { animation-delay: 0.03s; }
+.walt-stagger > *:nth-child(3) { animation-delay: 0.06s; }
+.walt-stagger > *:nth-child(4) { animation-delay: 0.09s; }
+.walt-stagger > *:nth-child(5) { animation-delay: 0.12s; }
+.walt-stagger > *:nth-child(6) { animation-delay: 0.15s; }
+.walt-stagger > *:nth-child(7) { animation-delay: 0.18s; }
+.walt-stagger > *:nth-child(n + 8) { animation-delay: 0.21s; }
+@keyframes walt-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+
+/* Pressed row highlight on the More cards (TGUI's own is faint on section_bg). */
+.ml-more .tgui-b8dfba0b5c3d054c:active { background: color-mix(in srgb, var(--tgui--text_color) 8%, transparent); }

@@ -550,7 +550,10 @@
       "warningShort": "Send only <b>{{token}}</b> on <b>TRON (TRC‑20)</b>. Anything else is lost.",
       "copiedToast": "Address copied to clipboard",
       "warningWalt": "Send only <b>{{token}}</b> in <b>TRON (TRC-20)</b>. Otherwise you might lose your funds.",
-      "copiedToastWalt": "Address copied to clipboard."
+      "copiedToastWalt": "Address copied to clipboard.",
+      "titleTron": "Your TRON address",
+      "subtitleTron": "Receive USDT and TRX on TRON (TRC‑20)",
+      "warningTron": "Send only on <b>TRON (TRC-20)</b>. Other networks lose the funds."
     },
     "facts": {
       "network": "Network",
@@ -584,9 +587,56 @@
       "waiting": "Waiting for your deposit",
       "waitingSub": "It shows up here when it arrives.",
       "received": "{{amount}} {{token}} received",
-      "receivedSub": "It is in your wallet now."
+      "receivedSub": "It is in your wallet now.",
+      "checking": "Checking every {{s}} seconds",
+      "live": "Watching",
+      "done": "Done",
+      "receivedTitle": "received"
     },
-    "hint": "Send only USDT (TRC-20) or TRX on the TRON network to this address."
+    "hint": "Send only USDT (TRC-20) or TRX on the TRON network to this address.",
+    "method": {
+      "question": "How do you want to get USDT?",
+      "lead": "Pick a way and we'll show you each step.",
+      "note": "One TRON address receives USDT and TRX",
+      "exchange": "From an exchange",
+      "exchangeSub": "Binance, Bybit, OKX and others · about 1 min",
+      "wallet": "From another wallet",
+      "walletSub": "Trust Wallet, TronLink and others · on TRON",
+      "friend": "Ask a friend",
+      "friendSub": "Share your address in Telegram",
+      "friendRequestSub": "Send a request in Telegram",
+      "buy": "Buy USDT",
+      "buySub": "On an exchange or P2P, then withdraw here"
+    },
+    "friend": {
+      "shareText": "Send me USDT on TRON (TRC-20) to this address:"
+    },
+    "steps": {
+      "exchangeTitle": "Withdraw from an exchange",
+      "copy": "Copy your address",
+      "copySub": "Tap Copy address above.",
+      "withdraw": "In the exchange, open Withdraw → USDT",
+      "network": "Choose the network <b>TRON (TRC-20)</b>. A wrong network loses the funds.",
+      "paste": "Paste the address and send",
+      "pasteSub": "Check the first and last characters first.",
+      "arrives": "It arrives in about 1 minute",
+      "arrivesSub": "This page updates by itself.",
+      "walletTitle": "Send from another wallet",
+      "scan": "Scan the QR or copy the address",
+      "send": "Send USDT or TRX",
+      "sendSub": "Make sure your wallet sends on <b>TRON (TRC-20)</b>.",
+      "friendTitle": "Ask a friend",
+      "share": "Share your address",
+      "shareSub": "Your friend gets it in Telegram.",
+      "shareButton": "Share",
+      "friendSends": "Your friend sends USDT",
+      "friendSendsSub": "On <b>TRON (TRC-20)</b>, from any wallet or exchange.",
+      "buyTitle": "Buy USDT",
+      "buy": "Buy USDT on an exchange or P2P",
+      "buySub": "Gasless does not sell crypto. Use an exchange you trust, such as Binance, Bybit or OKX.",
+      "buyWithdraw": "Withdraw it to this address",
+      "whereToBuy": "Where to buy USDT"
+    }
   },
   "transaction": {
     "date": "Date",
@@ -1836,7 +1886,10 @@
       "privacy": "Privacy policy",
       "terms": "Terms of use",
       "version": "Gasless {{version}}",
-      "stickers": "Stickers: Telegram animated emoji"
+      "stickers": "Stickers: Telegram animated emoji",
+      "agreement": "User Agreement",
+      "privacyPolicy": "Privacy Policy",
+      "madeFor": "Made for Telegram"
     },
     "appearance": {
       "title": "Appearance",
@@ -1853,7 +1906,10 @@
       "incomingText": "USDT received, transfers done",
       "title": "Notifications",
       "unsupported": "Open Gasless in the Telegram app to turn them on.",
-      "footerOff": "Turn them off at any time in the bot chat."
+      "footerOff": "Turn them off at any time in the bot chat.",
+      "hero": "Know when money lands",
+      "heroOn": "Notifications are on",
+      "heroText": "Gasless messages you in Telegram when USDT arrives or a transfer is done."
     },
     "paymentLinks": "Payment links",
     "payroll": "Payroll and batch transfers",
@@ -1872,7 +1928,10 @@
       "passcodeFooter": "Protects this wallet on this device. Forgot it? Restore the wallet with its recovery phrase.",
       "title": "Passcode & biometrics",
       "passcodeHeader": "Passcode",
-      "biometryHeader": "Biometrics"
+      "biometryHeader": "Biometrics",
+      "hero": "Your wallet is locked",
+      "heroBio": "Passcode and biometrics protect it on this device.",
+      "heroPass": "A passcode protects it on this device."
     },
     "support": {
       "contact": "Contact support",
@@ -1888,16 +1947,55 @@
       "create": "Create a new wallet",
       "import": "Import a wallet",
       "rename": "Rename {{name}}",
-      "title": "Wallets"
+      "title": "Wallets",
+      "yours": "Your wallets · {{count}}",
+      "total": "Together {{total}}. Tap a wallet to rename, back up or remove it.",
+      "tapHint": "Tap a wallet to rename, back up or remove it.",
+      "active": "Active",
+      "inApp": "In-app",
+      "add": "Add a wallet"
     },
     "wallet": {
       "current": "Current wallet",
       "all": "All wallets",
       "backup": "Backup",
-      "disconnect": "Disconnect wallet"
+      "disconnect": "Disconnect wallet",
+      "use": "Use this wallet"
     },
     "language": {
       "footer": "More languages are coming soon."
+    },
+    "profile": {
+      "connected": "Connected · {{wallet}}",
+      "notBackedUp": "Not backed up",
+      "backedUp": "Backed up",
+      "copyA11y": "Copy address {{address}}",
+      "backUpPhrase": "Back up your phrase",
+      "passcodeOn": "Passcode on"
+    },
+    "news": {
+      "title": "News and tips",
+      "text": "Updates and tips in our Telegram channel."
+    },
+    "backup": {
+      "title": "Recovery phrase",
+      "pending": "Not saved"
+    },
+    "currencyPage": {
+      "footer": "Balances show in US dollars: 1 USDT is about $1. More currencies are coming.",
+      "USD": "US dollar",
+      "selected": "Selected",
+      "preview": "How your balance shows"
+    },
+    "tiles": {
+      "receive": "Receive",
+      "rewards": "Rewards",
+      "payroll": "Payroll",
+      "scan": "Scan QR"
+    },
+    "share": {
+      "title": "Share Gasless with friends",
+      "text": "Gasless: a USDT wallet right in Telegram."
     }
   },
   "payroll": {
@@ -1980,7 +2078,17 @@
       "review": "Review and sign",
       "sending": "Sending",
       "caption": "Step {{step}} of 3 · {{label}}"
-    }
+    },
+    "how": {
+      "title": "How it works",
+      "list": "Paste a list",
+      "listSub": "Addresses and USDT amounts, one per line.",
+      "review": "Check the total and the fee",
+      "reviewSub": "You see the fee before you sign.",
+      "sign": "Sign once",
+      "signSub": "Gasless sends every transfer and shows each result."
+    },
+    "list": "Your batches"
   },
   "rewards": {
     "claimShort": "Claim",

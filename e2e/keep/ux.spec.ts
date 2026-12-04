@@ -50,7 +50,7 @@ test('U8: Receive copies the address with a toast and toggles the QR', async ({ 
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await openScenario(page, 'funded', 'light')
   await enterPin(page)
-  await page.goto('/receive?scenario=funded&panel=0')
+  await page.goto('/receive?scenario=funded&panel=0&method=exchange')
   await page.getByRole('button', { name: /copy/i }).first().click()
   await expect(page.getByText(/Address copied|Copied/).first()).toBeVisible()
   await page.getByRole('button', { name: 'Show QR code' }).click()

@@ -25,10 +25,13 @@ function ActionIcon({ danger, children }: { danger?: boolean, children: ReactNod
  * a connected wallet: Disconnect). Rename edits the name in place with a TGUI
  * Input; Remove hands over to the confirm modal.
  */
-export function WalletActionsModal({ wallet, onClose, onRemove }: {
+export function WalletActionsModal({ wallet, onClose, onRemove, renameOnly = false, nested = true }: {
   wallet: Wallet | undefined
   onClose: () => void
-  onRemove: (wallet: Wallet) => void
+  onRemove?: (wallet: Wallet) => void
+  /** Open straight on the name field (a wallet's own page has its own Remove card). */
+  renameOnly?: boolean
+  nested?: boolean
 }) {
   const { t } = useTranslation()
   const renameWallet = useWalletStore(s => s.renameWallet)
@@ -38,9 +41,9 @@ export function WalletActionsModal({ wallet, onClose, onRemove }: {
 
   // A new wallet (or closing) starts from the menu again.
   useEffect(() => {
-    setRenaming(false)
+    setRenaming(renameOnly)
     setDraft(wallet?.name ?? '')
-  }, [wallet])
+  }, [wallet, renameOnly])
 
   const save = () => {
     if (!wallet)
@@ -59,7 +62,7 @@ export function WalletActionsModal({ wallet, onClose, onRemove }: {
   return (
     <FloatingSheet
       className="ds-aa !bg-ds-bg"
-      nested
+      nested={nested}
       open={!!wallet}
       onOpenChange={open => !open && onClose()}
       title={renaming ? t('ownWallet.switcher.renameTitle', 'Rename wallet') : (wallet?.name ?? '')}
@@ -111,7 +114,7 @@ export function WalletActionsModal({ wallet, onClose, onRemove }: {
                   type="button"
                   className="w-full text-left [&_*]:!text-ds-danger"
                   before={<ActionIcon danger>{external ? <Link2Off /> : <Trash2 />}</ActionIcon>}
-                  onClick={() => wallet && onRemove(wallet)}
+                  onClick={() => wallet && onRemove?.(wallet)}
                   data-testid="wallet-action-remove"
                 >
                   {external
