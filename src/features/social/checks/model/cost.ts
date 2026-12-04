@@ -27,5 +27,5 @@ export function sweepNeedSun(feeTrx: number): number {
 export function checkCostTrx(emptyRecipientFee: number) {
   const reserveSun = Math.ceil(sweepNeedSun(emptyRecipientFee) * RESERVE_MARGIN)
   const totalSun = reserveSun + ACTIVATION_SUN + sweepNeedSun(emptyRecipientFee)
-  return { reserveSun, reserve: reserveSun / 1e6, total: totalSun / 1e6 }
+  return { reserveSun, totalSun, reserve: reserveSun / 1e6, total: totalSun / 1e6 }
 }
