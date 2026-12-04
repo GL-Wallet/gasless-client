@@ -36,6 +36,12 @@ export type AnalyticsEvent =
   | 'wallet_disconnected'
   | 'sign_requested'
   | 'sign_refused'
+  // Spec 015: wallet switcher. Props: wallet_type, count. Never the address or name.
+  | 'wallet_switched'
+  | 'wallet_renamed'
+  | 'wallet_reordered'
+  | 'wallet_removed'
+  | 'wallet_remove_undone'
 
 const KEY = (import.meta.env.VITE_POSTHOG_KEY as string | undefined)?.trim()
 const HOST = (import.meta.env.VITE_POSTHOG_HOST as string | undefined)?.trim() || 'https://eu.i.posthog.com'
