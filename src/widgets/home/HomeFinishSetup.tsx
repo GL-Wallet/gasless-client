@@ -112,6 +112,11 @@ export function HomeFinishSetup({
       {[
         <Cell
           key="progress"
+          Component="button"
+          type="button"
+          className="w-full text-left"
+          after={<Navigation />}
+          onClick={() => navigateForward(ROUTES.SETUP_CHECKLIST)}
           before={<ProgressRing value={progress} size={44} />}
           subtitle={(
             <span className="text-ds-text-secondary">
