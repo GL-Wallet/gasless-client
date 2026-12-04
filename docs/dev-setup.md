@@ -5,7 +5,7 @@ Three ways to run the Mini App, from fastest to most realistic.
 | Mode | Command | Runs in | Backend | Use for |
 |---|---|---|---|---|
 | Browser | `npm run dev:browser` | Chrome/Safari on your machine | local backend via Vite proxy | UI/UX work, most bug fixes |
-| Tunnel | `npm run dev:tunnel` + `npm run tunnel` | real Telegram on phone/desktop | local backend via Vite proxy | native features (haptics, back button, biometry, QR, safe areas), mobile webview bugs |
+| Real Telegram | `npm run dev:tg` | real Telegram on phone/desktop, via your dev bot | local backend via Vite proxy | native features (haptics, back button, biometry, QR, safe areas), mobile webview bugs |
 | Telegram (classic) | `npm run dev` | Telegram, HTTPS on your LAN | whatever `.env` points to | legacy flow, kept unchanged |
 
 ## 1. Browser mode
@@ -35,9 +35,12 @@ The mock does nothing inside a real Telegram client or in production builds.
 
 1. Create a **dev bot** with @BotFather (`/newbot`), for example `gasless_dev_<you>_bot`.
    Never use the production bot token for local work.
-2. Backend (`gasless-server-prod`): in its local `.env` set
-   `TELEGRAM_BOT_TOKEN=<dev bot token>`, check that `DATABASE_URL` is a local or dev
-   database (not production), and start it with `npm run dev`. It listens on `PORT` (default 3000).
+2. Backend (`gasless-server-prod`): use the safe profile, never `.env` (it holds the mainnet bank key):
+   ```bash
+   cp .env.dev.example .env.dev   # TELEGRAM_BOT_TOKEN=<dev bot token>
+   npm run dev:safe               # docker Postgres, migrations, no bank key, payout jobs off
+   ```
+   It listens on `PORT` (default 3000). See its `docs/specs/006-safe-local-dev.md`.
 3. Frontend:
    ```bash
    cp .env.browser.example .env.browser.local
@@ -69,26 +72,35 @@ browser's back button and the in-app links.
 If `DEV_BOT_TOKEN` is empty the app still opens, but initData is unsigned and API
 calls return 403. The browser console prints a warning.
 
-## 2. Tunnel mode (real Telegram)
+## 2. Real Telegram (`npm run dev:tg`)
 
 ```bash
 brew install cloudflared            # once
-npm run dev:tunnel                  # terminal 1: Vite with tunnel-friendly HMR
-npm run tunnel                      # terminal 2: prints https://<random>.trycloudflare.com
+npm run dev:tg
 ```
 
-In @BotFather for the **dev bot**: `/mybots` → bot → Bot Settings → Configure Mini App
-(or Menu Button) → paste the tunnel URL. Open the dev bot in Telegram and launch
-the app. Real Telegram provides real launch params, so the mock stays off. The
-backend must use the dev bot token, because Telegram signs initData with the bot
-that opened the app.
+`dev:tg` checks `DEV_BOT_TOKEN` (refuses production bots), starts Vite in tunnel mode and a cloudflared
+quick tunnel, points the **dev bot's** menu button at the tunnel URL and prints `https://t.me/<devbot>`.
+Open it, tap the menu button. Ctrl+C stops everything and resets the menu button. Real Telegram provides
+real launch params, so the mock stays off. The backend must use the same dev bot token, because Telegram
+signs initData with the bot that opened the app.
 
-The tunnel URL changes on each run. For a fixed URL, use a named Cloudflare tunnel
-or ngrok with a reserved domain.
+Options (in `.env.browser.local`, see `.env.browser.example` and `docs/specs/006-real-telegram-dev.md`):
+stable URL with a named tunnel (`DEV_TUNNEL_NAME`, `DEV_TUNNEL_HOST`), your own tunnel (`DEV_TUNNEL_URL`;
+also set `DEV_TUNNEL_HOST` unless it is `*.ngrok-free.app`), per-user menu button (`DEV_TG_MENU_CHAT_ID`),
+Telegram test server (`DEV_TG_TEST_ENV=1`), another port (`DEV_PORT`).
+
+The manual way still works: `npm run dev:tunnel` + `npm run tunnel`, then paste the URL in @BotFather
+(`/mybots` → bot → Bot Settings → Menu Button).
+
+Since Bot API 10.2 Telegram methods only work from the Mini App's own origin. A new quick tunnel is a new
+origin: close the Mini App and reopen it from the menu button after each restart.
 
 In tunnel mode the dev server injects no login: real Telegram supplies initData,
-and a stranger who opens the tunnel URL in a browser gets no session. Still, the
-tunnel exposes your dev server to the internet. Stop it when you are done.
+and a stranger who opens the tunnel URL in a browser gets no session (`/api` needs initData signed by the
+dev bot). Still, the tunnel exposes your dev server to the internet. Stop it when you are done.
+
+Device checklist (debugging on iOS, Android, Desktop): `docs/testing-in-telegram.md`.
 
 ### Debug console on a phone
 
@@ -111,10 +123,14 @@ For full devtools:
 | `DEV_BOT_TOKEN` | dev server only | dev bot token used to sign initData |
 | `DEV_TG_USER_ID`, `DEV_TG_USERNAME`, `DEV_TG_FIRST_NAME`, `DEV_TG_LANGUAGE` | dev server only | fake Telegram user |
 | `DEV_TG_START_PARAM` | dev server only | deep-link / referral start param |
-| `DEV_TUNNEL` | dev server only | `1` = HMR over port 443, tunnel hosts allowed, no injected login (set by `npm run dev:tunnel`) |
 | `VITE_POSTHOG_KEY` | bundle | PostHog project key. Empty = analytics off and posthog-js left out of the build. Use the dev project key locally |
 | `VITE_POSTHOG_HOST` | bundle | PostHog ingestion host or reverse proxy. Default `https://eu.i.posthog.com` |
 | `VITE_POSTHOG_REPLAY` | bundle | `1` = masked session replay on (all text and inputs masked, paused on seed/PIN/key screens). Default off |
+| `DEV_TUNNEL` | dev server only | `1` = HMR over port 443, tunnel hosts allowed, no injected login (set by `dev:tunnel` and `dev:tg`) |
+| `VITE_TRON_NETWORK` | bundle (dev only) | `shasta` (default) or `nile`; production builds are always mainnet. Match the backend's `TRON_NETWORK` |
+| `DEV_TUNNEL_NAME`, `DEV_TUNNEL_HOST`, `DEV_TUNNEL_URL` | `dev:tg` | named tunnel / fixed host / your own tunnel |
+| `DEV_TG_MENU_TEXT`, `DEV_TG_MENU_CHAT_ID`, `DEV_TG_KEEP_MENU`, `DEV_TG_TEST_ENV`, `DEV_FORBIDDEN_BOT_USERNAMES` | `dev:tg` | menu button text and scope, keep on exit, test server, refused bot usernames |
+| `DEV_PORT` | dev server only | port instead of 5173 |
 
 ## Files
 
@@ -122,4 +138,20 @@ For full devtools:
 - `src/shared/lib/telegram/`: the only module that calls the Telegram SDK
 - `src/dev/eruda.ts`: in-page console loader (dev only)
 - `vite/dev-init-data.ts`: dev-server plugin that signs initData
+- `scripts/dev-tg.mjs`: `npm run dev:tg`
 - `.env.browser.example`: template for `.env.browser.local`
+
+## Real Telegram on this computer, no tunnel (`npm run dev:tg:local`)
+
+Telegram Desktop, Telegram for macOS and Telegram Web on the same computer can open a Mini App
+served from `https://127.0.0.1`. Telegram refuses `localhost` as a menu-button URL, but accepts
+`127.0.0.1`. The certificate must be trusted by the computer, so this mode uses mkcert:
+
+```bash
+brew install mkcert
+mkcert -install          # once: adds a local CA to the system keychain (asks for your password)
+npm run dev:tg:local     # creates .dev-certs/, starts Vite on https://127.0.0.1:5173, sets the dev bot's menu button
+```
+
+Open the dev bot in Telegram Desktop or macOS and tap "Open dev". Hot reload works. Phones cannot
+reach `127.0.0.1` on your computer: use `npm run dev:tg` (tunnel) for iOS and Android.

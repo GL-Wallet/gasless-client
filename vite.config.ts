@@ -1,4 +1,5 @@
 /* eslint-disable node/prefer-global/process */
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { vitePluginCacheBuster } from '@piplup/vite-plugin-cache-buster'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
@@ -21,6 +22,12 @@ export default defineConfig(({ mode }) => {
   // Browser/tunnel modes listen on localhost only (cloudflared connects locally).
   // Classic `npm run dev` keeps LAN access for phones on the same network.
   const isBrowserMode = mode === 'browser'
+  // `npm run dev:tg:local`: real Telegram on this computer opens https://127.0.0.1 with a
+  // locally trusted (mkcert) certificate instead of a tunnel.
+  const isLocalTg = isTruthy(process.env.DEV_LOCAL_TG)
+  const localTls = isLocalTg && process.env.DEV_TLS_CERT && process.env.DEV_TLS_KEY
+    ? { cert: readFileSync(process.env.DEV_TLS_CERT), key: readFileSync(process.env.DEV_TLS_KEY) }
+    : undefined
 
   return {
     build: {
@@ -52,11 +59,11 @@ export default defineConfig(({ mode }) => {
       tsconfigPaths(),
       // Allows using self-signed certificates to run the dev server using HTTPS.
       // https://www.npmjs.com/package/@vitejs/plugin-basic-ssl
-      basicSsl(),
+      ...(localTls ? [] : [basicSsl()]),
 
       // Dev only: signed initData for running outside Telegram. See docs/dev-setup.md.
       devAccessGuard(devEnv, { isBrowserMode, isTunnel }),
-      devInitData(devEnv, isBrowserMode),
+      devInitData(devEnv, isBrowserMode && !isLocalTg),
       devApiGuard(devEnv, isBrowserMode, process.env.VITE_API_BASE_URL),
 
       vitePluginCacheBuster(),
@@ -156,14 +163,18 @@ export default defineConfig(({ mode }) => {
     preview: { proxy: undefined },
 
     server: {
-      host: isBrowserMode ? 'localhost' : true,
+      host: isLocalTg ? '127.0.0.1' : isBrowserMode ? 'localhost' : true,
+      ...(localTls ? { https: localTls } : {}),
       // Vite skips its own Host check under HTTPS; devAccessGuard enforces hosts.
-      allowedHosts: isTunnel ? ['.trycloudflare.com', '.ngrok-free.app'] : isBrowserMode ? undefined : ['.local'],
+      allowedHosts: isTunnel
+        ? ['.trycloudflare.com', '.ngrok-free.app', ...(devEnv.DEV_TUNNEL_HOST ? [devEnv.DEV_TUNNEL_HOST.trim()] : [])]
+        : isBrowserMode ? undefined : ['.local'],
       fs: {
         // Vite 5 default deny list plus repo internals the dev server must not serve.
         deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.claude/**'],
       },
-      port: 5173,
+      // DEV_PORT: run a second dev server (another worktree) next to one on 5173.
+      port: Number(devEnv.DEV_PORT) || 5173,
       strictPort: true,
       hmr: isTunnel ? { clientPort: 443 } : undefined,
       // Dev only: forward /api to a local backend so the browser and a tunnelled

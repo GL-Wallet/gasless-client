@@ -1,3 +1,5 @@
+import { TRONSCAN_BASE_URL } from '@/kernel/tron/config'
+
 export const TransactionListDateOptions: Intl.DateTimeFormatOptions = {
   year: 'numeric',
   month: '2-digit',
@@ -18,4 +20,4 @@ export const TransactionDateOptions: Intl.DateTimeFormatOptions = {
 }
 
 export const TRONSCAN_TRANSACTION_BASE_URL
-  = 'https://tronscan.org/#/transaction'
+  = `${TRONSCAN_BASE_URL}/#/transaction`

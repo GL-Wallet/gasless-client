@@ -27,3 +27,5 @@ TODO.md
 .env
 # Sentry Config File
 .env.sentry-build-plugin
+# mkcert certificates for npm run dev:tg:local
+.dev-certs/

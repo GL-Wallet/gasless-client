@@ -8,6 +8,8 @@
     "dev:browser": "vite --mode browser",
     "dev:tunnel": "DEV_TUNNEL=1 vite --mode browser",
     "tunnel": "cloudflared tunnel --url https://localhost:5173 --no-tls-verify",
+    "dev:tg": "node scripts/dev-tg.mjs",
+    "dev:tg:local": "node scripts/dev-tg.mjs --local",
     "build": "tsc -b && vite build",
     "lint": "eslint --fix",
     "lint:types": "tsc --noEmit",
