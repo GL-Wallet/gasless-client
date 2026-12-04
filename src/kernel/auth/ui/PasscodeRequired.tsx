@@ -76,7 +76,7 @@ export function PasscodeRequired({
       const timer = setTimeout(() => {
         setEnteredPasscode(null)
         setChecking(false)
-      }, 320)
+      }, 420)
       return () => clearTimeout(timer)
     }
   }, [enteredPasscode])
