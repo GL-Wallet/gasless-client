@@ -204,10 +204,10 @@ function renderBottomBar() {
       height: `${BAR_HEIGHT}px`,
       display: 'flex',
       gap: '8px',
-      padding: '8px 12px',
+      padding: '7px 16px',
       boxSizing: 'border-box',
-      background: 'var(--tg-bottom-bar-color, #111)',
-      borderTop: '1px dashed rgba(128,128,128,.5)',
+      // Like the real bottom bar: no rule above it, the page colour behind it.
+      background: 'var(--tg-bottom-bar-color, var(--tg-theme-bottom-bar-bg-color, var(--tg-theme-secondary-bg-color, #111)))',
       zIndex: '2147483647',
       // Modal dialogs set pointer-events: none on <body>; the real bar is outside the page.
       pointerEvents: 'auto',
@@ -229,19 +229,46 @@ function renderBottomBar() {
       continue
     const button = document.createElement('button')
     button.type = 'button'
-    button.textContent = state.is_progress_visible ? '…' : (state.text ?? '')
+    // The label stays and a spinner sits at its right edge while in progress (Telegram iOS, Walt ref-24).
+    button.textContent = state.text ?? ''
+    if (state.is_progress_visible) {
+      const spinner = document.createElement('span')
+      spinner.setAttribute('aria-hidden', 'true')
+      Object.assign(spinner.style, {
+        position: 'absolute',
+        right: '16px',
+        top: '50%',
+        width: '18px',
+        height: '18px',
+        marginTop: '-9px',
+        borderRadius: '50%',
+        border: '2px solid currentColor',
+        borderRightColor: 'transparent',
+        animation: 'tma-mock-spin 0.7s linear infinite',
+      })
+      button.appendChild(spinner)
+      if (!document.getElementById('tma-mock-spin')) {
+        const style = document.createElement('style')
+        style.id = 'tma-mock-spin'
+        style.textContent = '@keyframes tma-mock-spin{to{transform:rotate(360deg)}}'
+        document.head.appendChild(style)
+      }
+    }
     button.setAttribute('data-tma-mock-button', event === 'main_button_pressed' ? 'main' : 'secondary')
     // Tests and screen readers can tell an inactive native button from an active one.
     button.setAttribute('data-active', String(state.is_active !== false && !state.is_progress_visible))
     button.setAttribute('aria-disabled', String(state.is_active === false))
     Object.assign(button.style, {
       flex: '1',
+      position: 'relative',
       border: '0',
-      borderRadius: '10px',
-      font: '600 15px/1 system-ui, sans-serif',
+      borderRadius: '12px',
+      font: '600 17px/1 -apple-system, system-ui, sans-serif',
       background: state.color ?? '#2ea6ff',
       color: state.text_color ?? '#fff',
-      opacity: state.is_active === false ? '0.5' : '1',
+      // The app already sends neutral colours for an inactive button; no extra dimming.
+      opacity: '1',
+      transition: 'background-color 150ms ease',
       cursor: 'pointer',
     })
     // Telegram still reports presses on an inactive button; the app must ignore them.
