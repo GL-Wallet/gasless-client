@@ -127,10 +127,48 @@ export function getTelegramUser(): TelegramUser | undefined {
   }
 }
 
+/** Telegram's start_param charset and length. */
+const START_PARAM_RE = /^[\w-]{1,512}$/
+
+function validStartParam(value: string | null | undefined): string | undefined {
+  return value && START_PARAM_RE.test(value) ? value : undefined
+}
+
+/**
+ * `?startapp=` in the page URL. Inline web_app buttons open
+ * `<miniAppUrl>?startapp=<payload>` and Telegram sets no start_param for them.
+ * The navigation entry keeps the launch URL after in-app redirects (passcode)
+ * have dropped the query.
+ */
+function urlStartParam(): string | undefined {
+  const sources: Array<() => string | undefined> = [
+    () => window.location.search,
+    () => {
+      const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+      return entry ? new URL(entry.name).search : undefined
+    },
+  ]
+  for (const source of sources) {
+    try {
+      const search = source()
+      const value = search ? new URLSearchParams(search).get('startapp') : null
+      if (value)
+        return validStartParam(value)
+    }
+    catch {
+      // try the next source
+    }
+  }
+  return undefined
+}
+
+/** Telegram's start_param first (initData, then tgWebAppStartParam), else the URL's `?startapp=`. */
 export function getStartParam(): string | undefined {
-  return initDataParams().get('start_param')
+  const telegram = initDataParams().get('start_param')
     ?? getRawLaunchParams()?.get('tgWebAppStartParam')
-    ?? undefined
+  if (telegram)
+    return validStartParam(telegram)
+  return urlStartParam()
 }
 
 /**
