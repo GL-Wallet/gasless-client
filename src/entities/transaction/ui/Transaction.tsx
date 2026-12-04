@@ -1,101 +1,102 @@
 import type { Transaction as TransactionType } from '../model/types'
-import { getPrivateKey } from '@/entities/wallet'
-
-import { tronService } from '@/kernel/tron'
-import { FormattedNumber } from '@/shared/ui/formatted-number'
+import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
+import { hapticNotify, shareURL } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { capitalize } from '@/shared/utils/capitalize'
-import { truncateString } from '@/shared/utils/truncateString'
-import React, { useEffect, useState } from 'react' // Import React
-
+import { useQuery } from '@tanstack/react-query'
+import { ButtonCell, Cell, Section } from '@telegram-apps/telegram-ui'
+import { Check, Copy, ExternalLink, Share } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { TransactionDateOptions } from '../constants'
-import {
-  formatDate,
-  getTransactionLink,
-  getTronscanLink,
-  isSentByWallet,
-} from '../model/utils'
-import { TransactionLink } from './TransactionLink'
+import { fetchTransactionStatus } from '../model/queries'
+import { formatDate, getTransactionLink, getTronscanLink, isSentByWallet } from '../model/utils'
 
-// Wrap TransactionLink with React.memo
-const MemoizedTransactionLink = React.memo(TransactionLink)
-
-export function Transaction({ transaction }: { transaction: TransactionType }) {
-  const [status, setStatus] = useState<string | null>(null)
-
+function AddressRow({ label, address }: { label: string, address: string }) {
   const { t } = useTranslation()
+  const { copy, isCopied } = useCopyToClipboard()
+  return (
+    <Cell
+      Component="button"
+      type="button"
+      multiline
+      subhead={label}
+      after={isCopied ? <Check className="size-5 text-ds-success" aria-hidden /> : <Copy className="size-5 text-ds-text-secondary" aria-hidden />}
+      aria-label={`${label}: ${address}. ${t('shared.copyToClipbard', 'Copy')}`}
+      onClick={() => {
+        copy(address, 2000)
+        hapticNotify('success')
+      }}
+    >
+      <span className="tabular break-all text-[15px]">{address}</span>
+    </Cell>
+  )
+}
 
-  useEffect(() => {
-    const privateKey = getPrivateKey()
+/**
+ * Transaction details (opened from a history row): signed amount, on-chain
+ * status, date, both addresses (tap to copy), explorer and share.
+ */
+export function Transaction({ transaction, walletAddress }: { transaction: TransactionType, walletAddress: string }) {
+  const { t, i18n } = useTranslation()
+  const sent = isSentByWallet(transaction.from, walletAddress)
+  const status = useQuery({
+    queryKey: ['tx-status', transaction.txid],
+    queryFn: () => fetchTransactionStatus(transaction.txid),
+    staleTime: 30_000,
+    retry: 1,
+  })
 
-    if (!privateKey)
-      return
-
-    tronService
-      .getTransactionStatus(transaction.txid, privateKey)
-      .then(status => setStatus(status))
-  }, [transaction.txid])
-
-  const tronscanLink = getTronscanLink(transaction?.txid)
-  const transactionLink = getTransactionLink(transaction?.txid)
+  const statusText = status.data === 'confirmed'
+    ? t('transaction.state.confirmed', 'Confirmed')
+    : status.data === 'failed'
+      ? t('transaction.state.failed', 'Failed')
+      : status.data === 'pending'
+        ? t('transaction.state.pending', 'Pending')
+        : status.isError ? t('transaction.state.unavailable', 'Unavailable') : undefined
 
   return (
-    transaction && (
-      <div className="flex flex-col items-center pt-6">
-        <h2 className="primary-gradient text-center whitespace-pre-wrap text-3xl font-medium tracking-tighter">
-          {isSentByWallet(transaction.from, transaction.from) ? '-' : '+'}
-          <FormattedNumber number={transaction.amount} />
-          {' '}
-          <span className="text-2xl text-muted-foreground">
-            {transaction.token}
-          </span>
-        </h2>
-
-        <div className="w-full flex flex-col border dark:bg-card/60 p-4 rounded-md space-y-6 mt-20">
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">
-              {t('transaction.date')}
-            </span>
-            <span>
-              {formatDate(
-                new Date(transaction.timestamp),
-                TransactionDateOptions,
-              )}
-            </span>
-          </div>
-
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">
-              {t('transaction.status')}
-            </span>
-            {status
-              ? (
-                  <span>{capitalize(status)}</span>
-                )
-              : (
-                  <Skeleton className="h-6 w-20" />
-                )}
-          </div>
-
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">
-              {t('transaction.sender')}
-            </span>
-            <span>{truncateString(transaction.from, 10)}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">
-              {t('transaction.receiver')}
-            </span>
-            <span>{truncateString(transaction.to, 10)}</span>
-          </div>
-          <MemoizedTransactionLink
-            tronscanLink={tronscanLink}
-            transactionLink={transactionLink}
-          />
-        </div>
+    <div className="flex flex-col gap-4 pb-[calc(var(--ds-safe-bottom)+16px)]">
+      <div className="flex flex-col items-center px-4 pt-2 text-center">
+        <p className="text-subhead text-ds-text-secondary">
+          {sent ? t('wallet.history.sent', 'Sent') : t('wallet.history.received', 'Received')}
+        </p>
+        <p className={cn('tabular mt-1 text-[34px] font-bold leading-[40px]', !sent && 'text-ds-success')}>
+          {`${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(transaction.amount)} ${transaction.token}`}
+        </p>
       </div>
-    )
+
+      <Section>
+        <Cell
+          subhead={t('transaction.status', 'Status')}
+        >
+          {statusText
+            ? <span className={cn(status.data === 'failed' && 'text-ds-danger', status.data === 'confirmed' && 'text-ds-success')}>{statusText}</span>
+            : <Skeleton className="mt-1 h-5 w-24" />}
+        </Cell>
+        <Cell subhead={t('transaction.date', 'Date')}>
+          {formatDate(new Date(transaction.timestamp), TransactionDateOptions, i18n.language)}
+        </Cell>
+        <AddressRow label={t('transaction.sender', 'Sender')} address={transaction.from} />
+        <AddressRow label={t('transaction.receiver', 'Receiver')} address={transaction.to} />
+      </Section>
+
+      <Section>
+        <ButtonCell
+          Component="a"
+          href={getTronscanLink(transaction.txid)}
+          target="_blank"
+          rel="noreferrer"
+          before={<ExternalLink className="size-5" aria-hidden />}
+        >
+          {t('transaction.viewInExplorer', 'View in explorer')}
+        </ButtonCell>
+        <ButtonCell
+          before={<Share className="size-5" aria-hidden />}
+          onClick={() => shareURL(getTransactionLink(transaction.txid))}
+        >
+          {t('transaction.link', 'Share')}
+        </ButtonCell>
+      </Section>
+    </div>
   )
 }

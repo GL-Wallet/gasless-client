@@ -1,52 +1,81 @@
 /**
- * Asset detail, Telegram Wallet-style (docs/design/references/tg-wallet-asset-light.png):
+ * Asset detail, Telegram Wallet style (docs/design/references/tg-wallet-asset-light.png):
  * big coin icon (shared element from the Home row), "<Token> balance", USD
- * headline with the token amount below, round actions, history sheet.
+ * headline with the token amount below, round actions, and the full history of
+ * the token with paging. Rows open the transaction details.
  */
+import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useWallet } from '@/entities/wallet'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
-import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { navigateForward } from '@/shared/lib/motion'
 import { RoundAction } from '@/shared/ui/round-action'
-import { Subheadline } from '@telegram-apps/telegram-ui'
+import { Spinner } from '@telegram-apps/telegram-ui'
 import { ArrowDown, ArrowLeftRight, ArrowUp, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { BalanceHeadline, coinTransitionName, FlowAmount, HistorySheet, TOKENS, useUsdPrices } from './shared'
+import { coinTransitionName, TOKENS, useHistoryPages, useUsdPrices } from '../model'
+import { BalanceHeadline, FlowAmount, HistoryFooterButton, HistorySheet } from './shared'
 
-export function AssetDetail({ token: rawToken }: { token: string }) {
-  const token = (rawToken.toUpperCase() in TOKENS ? rawToken.toUpperCase() : AVAILABLE_TOKENS.USDT) as AVAILABLE_TOKENS
+function AssetHistory({ token }: { token: AVAILABLE_TOKENS }) {
+  const wallet = useWallet()
+  const { t } = useTranslation()
+  const history = useHistoryPages(wallet.address, token)
+
+  return (
+    <HistorySheet
+      walletAddress={wallet.address}
+      token={token}
+      items={history.data}
+      isLoading={history.isLoading}
+      isError={history.isError}
+      onRetry={() => history.refetch()}
+      footer={history.hasNextPage
+        ? (
+            <HistoryFooterButton onClick={() => history.fetchNextPage()} loading={history.isFetchingNextPage}>
+              {history.isFetchingNextPage
+                ? <Spinner size="s" />
+                : t('wallet.history.showMore', 'Show more')}
+            </HistoryFooterButton>
+          )
+        : null}
+    />
+  )
+}
+
+/** `token` must be a known token: the page redirects other values before rendering this. */
+export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
   const wallet = useWallet()
   const { t } = useTranslation()
   const prices = useUsdPrices()
   const balance = wallet.balances[token]
   const price = prices[token]
+  const hasUsd = price !== undefined || prices.isLoading
 
   return (
     <div className="flex min-h-full w-full flex-col">
       <div className="flex flex-col items-center pb-5 pt-6 text-center">
         <img src={TOKENS[token].icon} alt="" className="size-24 rounded-full" style={coinTransitionName(token)} />
-        <Subheadline level="1" className="mt-4">
+        <h1 className="mt-4 text-subhead text-ds-text-secondary">
           {t('wallet.asset.balance', { defaultValue: '{{name}} balance', name: TOKENS[token].name })}
-        </Subheadline>
-        {price !== undefined || prices.isLoading
+        </h1>
+        {hasUsd
           ? <BalanceHeadline size="l" value={price !== undefined ? balance * price : undefined} loading={prices.isLoading} />
-          : <span className="h-2" />}
+          : null}
         <FlowAmount
           value={balance}
           suffix={token}
-          className={price !== undefined || prices.isLoading ? 'text-[17px] text-tg-hint' : 'text-[44px] font-bold leading-[52px]'}
+          className={hasUsd ? 'text-[17px] text-ds-text-secondary' : 'text-[44px] font-bold leading-[52px] text-ds-text'}
         />
       </div>
 
-      <div className="flex justify-center gap-3 pb-6">
-        <RoundAction icon={<ArrowUp />} label={t('wallet.button.send')} onClick={() => navigateForward(`${ROUTES.WALLET_TRANSFER}/${token}`)} />
+      <div className="flex justify-center gap-4 pb-6">
+        <RoundAction icon={<ArrowUp />} label={t('wallet.button.send', 'Send')} onClick={() => navigateForward(`${ROUTES.WALLET_TRANSFER}/${token}`)} />
         <RoundAction icon={<ArrowDown />} label={t('wallet.button.receive', 'Receive')} onClick={() => navigateForward(receivePath('asset'))} />
-        {token === AVAILABLE_TOKENS.TRX
+        {token === 'TRX'
           ? <RoundAction icon={<Plus />} label={t('wallet.button.buy', 'Buy')} onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)} />
           : <RoundAction icon={<ArrowLeftRight />} label={t('wallet.button.exchange', 'Exchange')} onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)} />}
       </div>
 
-      <HistorySheet token={token} walletAddress={wallet.address} limit={30} />
+      <AssetHistory token={token} />
     </div>
   )
 }
