@@ -29,7 +29,7 @@ The measurements come from `references/walt/frames/ref-*.png` (iPhone, dark, 390
 1. **Referral / Rewards** (ref-26, ref-27)
    - Hero block across the full width at the top: a soft gradient from the accent colour to a darker shade, the sticker centred (about 120), a 2-line bold white title 28 ("Earn up to $X for inviting a friend"), a white 85% subtitle 17;
    - a white pill "Share link" (height 50) plus a 50 pt round translucent copy button.
-   - Then the "How it works" section: numbered cells (a 28 pt circle number, a title, an accent sub-line with the reward), the last row with a gift icon.
+   - Then the "How it works" section: numbered cells (a 36 pt circle with a 17 pt numeral, measured on ref-26; a title; a sub-line with the reward highlighted), the last row with a gift icon.
    - Then "Your friends" (Avatar 40, @name, subtitle "Earned 6.2 TRX", value on the right), then "Frequently asked" (chevron rows), then a Terms link.
    - The claim block goes in a card: "Available to claim 8.3 TRX" (title 17, value 28 bold), the min-limit footnote, and an accent "Claim" button full width when it's ≥ the minimum (disabled with an explanation otherwise).
 2. **More / Settings** (ref-37, ref-38)

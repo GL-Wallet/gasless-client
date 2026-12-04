@@ -20,9 +20,8 @@ import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 
 /**
- * Rewards tab (spec 014, Walt ref-26/27): the concrete reward and Share first,
- * then your numbers and the claim, how it works, friends, later rewards, FAQ
- * and terms. Claim, paging and data hooks are the same as before the redesign.
+ * Rewards tab (spec 014, Walt ref-26/27): the reward and Share first, then how
+ * it works, your numbers and the claim, friends, later rewards, FAQ and terms. Claim, paging and data hooks are the same as before the redesign.
  */
 export function ReferralPage() {
   const { t } = useTranslation()
@@ -87,8 +86,10 @@ export function ReferralPage() {
   }
 
   return (
-    <div className="flex w-full flex-col gap-6 [&>section]:!m-0">
+    <div className="walt-rewards flex w-full flex-col [&>section]:!m-0">
       <RewardsHero userId={user?.id} />
+
+      <RewardsSteps minClaim={minRewardLimit} />
 
       <RewardsStats
         invited={summary.count.data}
@@ -107,8 +108,6 @@ export function ReferralPage() {
         claiming={isClaimLoading}
         onClaim={handleClaimReward}
       />
-
-      <RewardsSteps minClaim={minRewardLimit} />
 
       <RewardsFriends
         friends={referralList}

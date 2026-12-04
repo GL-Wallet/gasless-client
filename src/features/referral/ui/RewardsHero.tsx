@@ -1,7 +1,7 @@
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { hapticNotify, shareURL } from '@/shared/lib/telegram'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { Button, IconButton, Text, Title } from '@telegram-apps/telegram-ui'
+import { ActionPill, ActionRound, HeroBlock } from '@/shared/ui/walt'
 import { Check, Copy, Forward } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -15,9 +15,9 @@ export function referralShareUrl(userId: string | undefined) {
 }
 
 /**
- * Rewards hero (Walt ref-26): illustration, the concrete reward as the title,
- * one line on how it is paid, then "Share link" (the one filled button on the
- * screen) and a copy icon button.
+ * Rewards hero (Walt ref-26): the accent band with the sticker, the reward as a
+ * 28 pt white title, a 17 pt subtitle, the white "Share link" pill and a round
+ * glass copy button.
  */
 export function RewardsHero({ userId }: { userId: string | undefined }) {
   const { t } = useTranslation()
@@ -39,40 +39,43 @@ export function RewardsHero({ userId }: { userId: string | undefined }) {
   return (
     <header
       aria-labelledby="rewards-title"
-      // Walt ref-26: the offer sits on its own tinted band, full bleed, fading into the page.
+      // Walt ref-26: the offer on a full-bleed accent band that runs up under Telegram's header.
       // Negative margins cancel MainLayout's insets so the band reaches the screen edges and top.
-      className="-mx-4 flex flex-col items-center gap-3 bg-gradient-to-b from-ds-accent-tint to-transparent px-6 pb-2 text-center"
-      style={{ marginTop: `calc(-1 * ${TOP_INSET})`, paddingTop: `calc(${TOP_INSET} + 8px)` }}
+      className="walt-hero walt-hero--referral -mx-4"
+      style={{ marginTop: `calc(-1 * ${TOP_INSET})`, paddingTop: `calc(${TOP_INSET} + 16px)` }}
     >
-      <Sticker name={STICKER_FOR.rewardEarned} size={96} />
-      <Title id="rewards-title" level="1" weight="1" Component="h1" className="mt-1 text-balance text-ds-text">
-        {t('rewards.title', { defaultValue: 'Get {{percent}}% of your friends\' fees', percent: REFERRAL_PERCENT })}
-      </Title>
-      <Text Component="p" className="max-w-[34ch] text-pretty text-ds-text-secondary">
-        {t('rewards.lead', { defaultValue: 'Invite friends to Gasless. Each time they send USDT, {{percent}}% of the network fee comes back to you in TRX.', percent: REFERRAL_PERCENT })}
-      </Text>
-      <div className="mt-2 flex w-full items-center gap-3">
-        <Button
-          mode="filled"
-          size="l"
-          stretched
-          disabled={!ready}
-          before={<Forward className="size-5" aria-hidden />}
-          onClick={onShare}
-        >
-          {t('rewards.share', 'Share link')}
-        </Button>
-        <IconButton
-          mode="bezeled"
-          size="l"
-          disabled={!ready}
-          aria-label={isCopied ? t('rewards.linkCopied', 'Invite link copied') : t('rewards.copyLink', 'Copy invite link')}
-          className="!size-[50px] shrink-0 !rounded-xl"
-          onClick={onCopy}
-        >
-          {isCopied ? <Check className="size-6" aria-hidden /> : <Copy className="size-6" aria-hidden />}
-        </IconButton>
-      </div>
+      <HeroBlock
+        tone="accent"
+        className="!bg-none !px-6 !pb-12 !pt-2"
+        media={<Sticker name={STICKER_FOR.rewardEarned} size={120} />}
+        titleAs="h1"
+        titleId="rewards-title"
+        title={<span className="block text-balance">{t('rewards.title', { defaultValue: 'Get {{percent}}% of your friends\' fees', percent: REFERRAL_PERCENT })}</span>}
+        subtitle={(
+          <span className="block text-pretty">
+            {t('rewards.lead', { defaultValue: 'Invite friends to Gasless. Each time they send USDT, {{percent}}% of the network fee comes back to you in TRX.', percent: REFERRAL_PERCENT })}
+          </span>
+        )}
+        actions={(
+          <>
+            <ActionPill
+              tone="white"
+              disabled={!ready}
+              before={<Forward fill="currentColor" aria-hidden />}
+              onClick={onShare}
+            >
+              {t('rewards.share', 'Share link')}
+            </ActionPill>
+            <ActionRound
+              glass
+              label={isCopied ? t('rewards.linkCopied', 'Invite link copied') : t('rewards.copyLink', 'Copy invite link')}
+              onClick={ready ? onCopy : undefined}
+            >
+              {isCopied ? <Check aria-hidden /> : <Copy aria-hidden />}
+            </ActionRound>
+          </>
+        )}
+      />
     </header>
   )
 }
