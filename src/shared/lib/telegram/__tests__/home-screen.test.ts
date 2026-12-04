@@ -14,7 +14,7 @@ vi.mock('@tma.js/sdk-react', () => ({
 
 const { getHomeScreenStatus, maybePromptAddToHomeScreen, requestAddToHomeScreen } = await import('../home-screen')
 
-function notInitialised() {
+function notInitialised(): boolean {
   throw new Error('SDK is not initialised')
 }
 
