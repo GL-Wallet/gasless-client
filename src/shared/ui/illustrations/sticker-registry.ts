@@ -88,7 +88,7 @@ export const STICKER_FOR = {
   exchangeDone: 'party-popper',
   // Activity
   activityEmpty: 'seedling',
-  activityEnd: 'check-mark',
+  activityEnd: 'seedling', // the first transfer: where it all started (owner: no check art)
   // Rewards
   inviteFriends: 'love-letter',
   rewardEarned: 'party-popper',
