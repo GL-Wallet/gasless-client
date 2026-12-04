@@ -1,5 +1,6 @@
 import type { AppErrorInfo } from '@/shared/lib/api-error'
 import type { ReactNode } from 'react'
+import { describeError } from '@/shared/lib/error-copy'
 import { cn } from '@/shared/lib/utils'
 import { AlertCircle, CheckCheck, Copy, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -40,7 +41,9 @@ const TONES = {
  */
 export function ErrorState({ title, description, error, actions, tone = 'danger', children, errorId, className }: ErrorStateProps) {
   const { t } = useTranslation()
-  const hint = description
+  // A backend code has its own message (spec 009 §4); the English server text is then noise.
+  const errorCopy = describeError(error, t)
+  const hint = description ?? errorCopy?.message
     ?? (error?.outcomeUnknown ? t('shared.error.outcomeUnknown') : t('shared.error.tryAgain'))
   const supportUrl = import.meta.env.VITE_SUPPORT_URL as string | undefined
   const { copy, isCopied } = useCopyToClipboard()
@@ -54,7 +57,7 @@ export function ErrorState({ title, description, error, actions, tone = 'danger'
         <div className="space-y-1 min-w-0">
           <p className={cn('font-semibold break-words', look.text)}>{title}</p>
           <p className="text-sm text-ds-text break-words whitespace-pre-wrap">{hint}</p>
-          {error?.serverMessage && (
+          {error?.serverMessage && !errorCopy?.known && (
             <p className="text-xs text-ds-text-secondary break-words">{error.serverMessage}</p>
           )}
         </div>

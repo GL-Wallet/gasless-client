@@ -439,7 +439,8 @@
       "readDescription": "Check your connection and try again.",
       "emptyTitle": "No transfers to send",
       "emptyDescription": "Add recipients on the Send screen, Multiple tab, then continue.",
-      "emptyButton": "Go to Send"
+      "emptyButton": "Go to Send",
+      "openList": "Open payouts"
     }
   },
   "exchange": {
@@ -1844,5 +1845,42 @@
     },
     "terms": "Referral program terms",
     "title": "Get {{percent}}% of your friends' fees"
+  },
+  "errors": {
+    "outcomeUnknown": "It may already be sent. Check your history before trying again.",
+    "code": {
+      "TX_INVALID": "The transaction is invalid. Sign it again.",
+      "TX_EXPIRED": "The transaction expired before it was sent. Nothing was charged; sign again.",
+      "TX_REJECTED": "The network refused the transaction. Nothing was sent.",
+      "RELAY_REJECTED": "The transaction was refused. Nothing was sent.",
+      "AMOUNT_INVALID": "Enter an amount greater than zero.",
+      "AMOUNT_TOO_LOW": "The amount is below the minimum of {{minAmount}}.",
+      "AMOUNT_TOO_LOW_short": "The amount is below the minimum.",
+      "FEE_INVALID": "The network fee transaction is invalid. Sign again.",
+      "FEE_TOO_LOW": "The fee changed to {{requiredFee}} TRX. Nothing was sent; confirm the new fee.",
+      "FEE_TOO_LOW_short": "The fee changed. Nothing was sent; confirm the new fee.",
+      "INSUFFICIENT_BALANCE": "Not enough balance for this payment.",
+      "BANK_EMPTY": "The exchange cannot pay this amount now. Try a smaller amount or later.",
+      "TX_EXPIRES_SOON": "The transaction expires too soon to be sent. Nothing was sent; sign again.",
+      "FEE_PAYER_MISMATCH": "Pay the fee from the same account that sends the USDT.",
+      "ALREADY_BROADCAST": "Your wallet already sent this transfer. No fee was taken.",
+      "RATE_LIMITED": "Too many attempts. Try again in {{retryAfterSeconds}} s.",
+      "RATE_LIMITED_short": "Too many attempts. Try again in a minute.",
+      "DUPLICATE": "This signed transaction was already used. Sign a new one.",
+      "BATCH_IN_PROGRESS": "This batch is still being processed. Wait for it to finish.",
+      "BATCH_CONFIRMING": "These payments are being confirmed on the network. Do not sign them again.",
+      "NOTHING_TO_RETRY": "There is nothing to retry in this batch.",
+      "VALIDATION_FAILED": "Some details are missing or invalid.",
+      "UNAUTHORIZED": "Session expired. Reopen the app.",
+      "NOT_FOUND": "Not found.",
+      "TX_REVERTED": "The payment failed on the network. No funds were moved.",
+      "IN_PROGRESS": "This payment is already being processed. Please wait.",
+      "OUTCOME_UNKNOWN": "Your payment is being confirmed. Do not send it again.",
+      "EXCHANGE_PENDING": "Your previous exchange is still being confirmed. Wait before exchanging again.",
+      "PAYOUT_UNKNOWN": "Your USDT arrived; the TRX payout is being checked. Do not send again.",
+      "FEE_UNAVAILABLE": "The fee is unavailable right now. Nothing was sent; try again shortly.",
+      "SERVICE_UNAVAILABLE": "The service is temporarily unavailable. Nothing was sent; try again shortly.",
+      "INTERNAL": "Something went wrong. Contact support with ID {{operationId}}."
+    }
   }
 }
