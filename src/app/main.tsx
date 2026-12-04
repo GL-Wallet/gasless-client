@@ -11,6 +11,7 @@ import { getWallet } from '@/entities/wallet'
 import { getInitDataRaw, initTelegram } from '@/shared/lib/telegram'
 import { installGlobalErrorHandlers } from '@/shared/lib/global-errors'
 import { scrubBreadcrumb, scrubSentryEvent } from '@/shared/lib/pii'
+import { TRON_NETWORK } from '@/kernel/tron/config'
 
 import * as Sentry from '@sentry/react'
 import { isCancel } from 'axios'
@@ -24,7 +25,8 @@ if (typeof globalThis.Buffer === 'undefined') {
   globalThis.Buffer = Buffer
 }
 
-if (import.meta.env.PROD) {
+// Testnet (staging) builds never report to the production Sentry project.
+if (import.meta.env.PROD && TRON_NETWORK === 'mainnet') {
   Sentry.init({
     dsn: 'https://1f49a6e04d591834453bd50acf107971@o4509326915141632.ingest.de.sentry.io/4509326917369936',
     integrations: [Sentry.replayIntegration()],

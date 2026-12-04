@@ -13,15 +13,17 @@ const NETWORKS: Record<TronNetwork, { node: string, usdt: string, tronscan: stri
 }
 
 /**
- * Production builds are always mainnet. Dev builds use VITE_TRON_NETWORK (shasta | nile),
- * default shasta as before. Must match the backend's TRON_NETWORK (docs/specs/006-real-telegram-dev.md).
+ * Production builds are mainnet unless VITE_TRON_NETWORK is explicitly shasta or nile (the staging
+ * build, see the backend's docs/runbooks/staging.md). Any other value in a production build is
+ * mainnet. Dev builds use VITE_TRON_NETWORK, default shasta as before. Must match the backend's
+ * network (docs/specs/006-real-telegram-dev.md).
  */
 function resolveNetwork(): TronNetwork {
-  if (import.meta.env.PROD)
-    return 'mainnet'
   const raw = String(import.meta.env.VITE_TRON_NETWORK ?? '').trim().toLowerCase()
   if (raw === 'shasta' || raw === 'nile')
     return raw
+  if (import.meta.env.PROD)
+    return 'mainnet'
   if (raw)
     console.warn(`[dev] VITE_TRON_NETWORK="${raw}" is not shasta|nile; using shasta.`)
   return 'shasta'
