@@ -1,14 +1,17 @@
 import type { OnChainStatus } from '@/entities/transaction'
 import type { OutcomeKind, OutcomeStatus } from '@/features/wallet-actions'
 import type { ResultTone } from '@/shared/ui/result-hero'
+import type { ReactNode } from 'react'
 import { fetchTransactionStatus, getTransactionLink, getTronscanLink } from '@/entities/transaction'
 import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { NotificationsPromptCard } from '@/features/notifications'
+import { findSentTransfer } from '@/features/social/model/sent-transfers'
 import { useSocialSheetStore } from '@/features/social/model/sheet'
-import { ShareReceiptButton } from '@/features/social/ui/ShareReceiptButton'
+import { ReceiptSheet } from '@/features/social/ui/ShareReceiptButton'
 import { getLastOutcome, isWalletErrorCode, useRelayResolution, WalletErrorState } from '@/features/wallet-actions'
 import { getSendSummary, shortAddress } from '@/features/wallet-actions/transfer'
 import { walletKindLabel } from '@/features/wallet-connect'
+import { FLAGS } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
@@ -17,10 +20,12 @@ import { describeError } from '@/shared/lib/error-copy'
 import { navigateForward } from '@/shared/lib/motion'
 import { canOfferAddToHome, hapticNotify, markAddToHomeOffered, shareURL, useMainButton, useSecondaryButton } from '@/shared/lib/telegram'
 import { ErrorState } from '@/shared/ui/error-state'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { ResultHero, ResultSteps } from '@/shared/ui/result-hero'
+import { InsetSection, NavCell, SettingsIcon } from '@/shared/ui/walt'
 import { useQuery } from '@tanstack/react-query'
 import { Button, Caption, Cell, Section, Snackbar, Subheadline } from '@telegram-apps/telegram-ui'
-import { CheckCheck, Copy, ExternalLink, Share } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeftRight, CheckCheck, Copy, ExternalLink, Share } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearch } from 'wouter'
@@ -81,7 +86,7 @@ function useOnChainStatus(txid: string | undefined) {
 }
 
 /** Two 44 pt tinted buttons in a row (Walt paired action chips), not bare links. */
-function ExplorerLinks({ txid }: { txid: string }) {
+function ExplorerLinks({ txid, share = true }: { txid: string, share?: boolean }) {
   const { t } = useTranslation()
   return (
     // Walt: small tonal pills (36 pt, secondary fill), 8 pt apart.
@@ -98,16 +103,68 @@ function ExplorerLinks({ txid }: { txid: string }) {
       >
         {t('transaction.explorerShort', 'Explorer')}
       </Button>
-      <Button
-        mode="gray"
-        size="s"
-        className="!rounded-full"
-        before={<Share className="size-4" aria-hidden />}
-        onClick={() => shareURL(getTransactionLink(txid))}
-      >
-        {t('transaction.link', 'Share')}
-      </Button>
+      {share && (
+        <Button
+          mode="gray"
+          size="s"
+          className="!rounded-full"
+          before={<Share className="size-4" aria-hidden />}
+          onClick={() => shareURL(getTransactionLink(txid))}
+        >
+          {t('transaction.link', 'Share')}
+        </Button>
+      )}
     </div>
+  )
+}
+
+/** Seconds left of a Retry-After, ticking down to undefined. */
+function useCountdown(seconds: number | undefined) {
+  const [end] = useState(() => (seconds ? Date.now() + seconds * 1000 : 0))
+  const [left, setLeft] = useState(seconds)
+  useEffect(() => {
+    if (!end)
+      return
+    const id = setInterval(() => {
+      const s = Math.ceil((end - Date.now()) / 1000)
+      setLeft(s > 0 ? s : undefined)
+      if (s <= 0)
+        clearInterval(id)
+    }, 1000)
+    return () => clearInterval(id)
+  }, [end])
+  return left
+}
+
+/**
+ * Not enough balance: the two ways out, as rows in a card (Walt method hub):
+ * get TRX for the network fee with USDT, or receive more of the token.
+ */
+function TopUpOptions({ token }: { token: string }) {
+  const { t } = useTranslation()
+  return (
+    <InsetSection header={t('send.result.topUpTitle', 'How to fix it')} className="w-full">
+      <NavCell
+        Component="button"
+        type="button"
+        className="w-full text-left"
+        before={<SettingsIcon color="purple"><ArrowLeftRight /></SettingsIcon>}
+        subtitle={<span className="text-ds-text-secondary">{t('send.result.topUpTrxText', 'The network fee is paid in TRX')}</span>}
+        onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)}
+      >
+        {t('send.result.topUpTrx', 'Get TRX with USDT')}
+      </NavCell>
+      <NavCell
+        Component="button"
+        type="button"
+        className="w-full text-left"
+        before={<SettingsIcon color="green"><ArrowDownLeft /></SettingsIcon>}
+        subtitle={<span className="text-ds-text-secondary">{t('send.result.topUpReceiveText', 'From an exchange or another wallet')}</span>}
+        onClick={() => navigateForward(ROUTES.RECEIVE)}
+      >
+        {t('send.result.topUpReceive', { defaultValue: 'Receive {{token}}', token })}
+      </NavCell>
+    </InsetSection>
   )
 }
 
@@ -188,7 +245,7 @@ function supportIdOf(error?: { code?: string, operationId?: string }) {
   return [error.code, error.operationId].filter(Boolean).join(' · ') || undefined
 }
 
-function ProblemResult({ tone, title, description, detail, token, kind, txid, supportId }: {
+function ProblemResult({ tone, title, description, detail, token, kind, txid, supportId, fix }: {
   tone: 'danger' | 'warning'
   title: string
   description: string
@@ -198,6 +255,8 @@ function ProblemResult({ tone, title, description, detail, token, kind, txid, su
   kind: OutcomeKind
   txid?: string
   supportId?: string
+  /** A way out under the steps (insufficient balance: get TRX / receive). */
+  fix?: ReactNode
 }) {
   const { t } = useTranslation()
   const state: ResultState = tone === 'danger' ? 'failed' : 'unknown'
@@ -221,6 +280,7 @@ function ProblemResult({ tone, title, description, detail, token, kind, txid, su
         {hero && <Subheadline level="2" className="max-w-80 text-ds-text-secondary">{sentence}</Subheadline>}
       </ResultHero>
       {kind === 'transfer' && <ResultSteps steps={steps} />}
+      {fix}
       {txid && <ExplorerLinks txid={txid} />}
       <SupportDetails id={supportId} message={detail} />
     </div>
@@ -275,9 +335,13 @@ function SubmittedResult({ txid, kind, token, status, timedOut }: { txid: string
         {hero && (timedOut || kind !== 'transfer') && <Caption level="1" className="max-w-80 text-ds-text-secondary">{description}</Caption>}
       </ResultHero>
       {kind === 'transfer' && <ResultSteps steps={steps} />}
-      <ExplorerLinks txid={txid} />
-      {/* Social payments (spec 016): receipt card, only for transfers sent in this session. */}
-      {confirmed && kind === 'transfer' && <ShareReceiptButton txid={txid} variant="plain" />}
+      {/* While it confirms, say what the user may do now; Done and Share receipt are the bottom pills. */}
+      {status === 'pending' && !timedOut && (
+        <Caption level="1" className="max-w-80 text-center text-ds-text-secondary">
+          {t('send.result.closeHint', 'You can close this. The transfer is already on the network.')}
+        </Caption>
+      )}
+      <ExplorerLinks txid={txid} share={!(confirmed && kind === 'transfer')} />
     </div>
   )
 }
@@ -342,19 +406,43 @@ export function TransactionResultPage({ txid }: { txid: string }) {
     navigate(ROUTES.HOME)
   }
 
+  // 429: "Try again" waits out Retry-After, counting down on the pill.
+  const waitFor = useCountdown(status === 'failed' && copy?.action === 'wait' ? error?.retryAfterSeconds : undefined)
   // One primary action per outcome, as the native BottomButton.
-  const primary = status === 'submitted' && !chainFailed
-    ? { text: t('transaction.result.done', 'Done'), onClick: done }
-    : (status === 'failed' && copy?.action !== 'history') || chainFailed
-        ? { text: t('transaction.outcome.failed.retryButton'), onClick: () => navigate(retryHref) }
-        : { text: t('transaction.outcome.unknown.historyButton'), onClick: () => navigate(historyHref) }
+  const primary = waitFor
+    ? { text: t('transaction.result.retryIn', { defaultValue: 'Try again in {{s}} s', s: waitFor }), onClick: () => {}, enabled: false }
+    : status === 'submitted' && !chainFailed
+      ? { text: t('transaction.result.done', 'Done'), onClick: done }
+      : (status === 'failed' && copy?.action !== 'history') || chainFailed
+          ? { text: t('transaction.outcome.failed.retryButton'), onClick: () => navigate(retryHref) }
+          : { text: t('transaction.outcome.unknown.historyButton'), onClick: () => navigate(historyHref) }
   // A social sheet (receipt) drives the bottom buttons while it is open.
   const sheetOpen = useSocialSheetStore(st => st.open)
   const isNativeButton = useMainButton(sheetOpen ? null : primary)
   const showHome = status !== 'submitted' || chainFailed
-  const isNativeSecondary = useSecondaryButton(showHome && !sheetOpen
-    ? { text: t('transaction.result.button'), onClick: () => navigate(ROUTES.HOME) }
-    : null)
+  // Confirmed transfer: "Share receipt" (the verified receipt card when receipts are on, else the Tronscan link).
+  const [receiptOpen, setReceiptOpen] = useState(false)
+  const setSocialSheet = useSocialSheetStore(st => st.setOpen)
+  const confirmedTransfer = status === 'submitted' && hasTxid && kind === 'transfer' && chain.status === 'confirmed'
+  const sent = confirmedTransfer ? findSentTransfer(txid) : undefined
+  const shareReceipt = () => {
+    if (FLAGS.receipts && sent) {
+      setReceiptOpen(true)
+      setSocialSheet(true)
+      return
+    }
+    const summary = getSendSummary(token)
+    shareURL(getTronscanLink(txid), summary
+      ? t('social.receipt.fallbackText', { defaultValue: 'Sent {{amount}} {{token}} to {{to}} with Gasless', amount: summary.amountText, token: summary.token, to: shortAddress(summary.address) })
+      : undefined)
+  }
+  const isNativeSecondary = useSecondaryButton(sheetOpen
+    ? null
+    : showHome
+      ? { text: t('transaction.result.button'), onClick: () => navigate(ROUTES.HOME) }
+      : confirmedTransfer
+        ? { text: t('social.receipt.share', 'Share receipt'), onClick: shareReceipt }
+        : null)
 
   return (
     <div
@@ -364,7 +452,7 @@ export function TransactionResultPage({ txid }: { txid: string }) {
       style={{ minHeight: 'calc(var(--tg-viewport-stable-height, 100svh) - var(--ds-safe-top) - var(--ds-content-safe-top) - var(--ds-safe-bottom) - 36px)', flex: 'none' }}
     >
       {/* Top-anchored, not centred: the hero sits at the same y in every state (the 120 pt sticker centred at about 30% of the height). */}
-      <div className="flex flex-1 flex-col items-center gap-6 pb-6 pt-[112px]">
+      <div className="flex flex-1 flex-col items-center gap-6 pb-6 pt-[56px]">
         {status === 'submitted' && hasTxid && (
           <>
             <SubmittedResult txid={txid} kind={kind} token={token} status={chain.status} timedOut={chain.timedOut} />
@@ -396,6 +484,7 @@ export function TransactionResultPage({ txid }: { txid: string }) {
             token={token}
             kind={kind}
             supportId={supportIdOf(error)}
+            fix={error?.code === 'INSUFFICIENT_BALANCE' ? <TopUpOptions token={token} /> : undefined}
           />
         )}
 
@@ -414,12 +503,6 @@ export function TransactionResultPage({ txid }: { txid: string }) {
       </div>
 
       <div className="flex flex-col gap-2 pb-4">
-        {/* While it confirms, say what the user may do now (16 pt above the button). */}
-        {status === 'submitted' && hasTxid && chain.status === 'pending' && (
-          <Caption level="1" className="pb-4 text-center text-ds-text-secondary">
-            {t('send.result.closeHint', 'You can close this. The transfer is already on the network.')}
-          </Caption>
-        )}
         {!isNativeButton && (
           <Button mode="filled" size="l" stretched onClick={primary.onClick}>
             {primary.text}
@@ -431,6 +514,19 @@ export function TransactionResultPage({ txid }: { txid: string }) {
           </Button>
         )}
       </div>
+      {sent && (
+        <FloatingSheet
+          className="!bg-ds-bg"
+          open={receiptOpen}
+          onOpenChange={(o) => {
+            setReceiptOpen(o)
+            setSocialSheet(o)
+          }}
+          title={t('social.receipt.title', 'Receipt')}
+        >
+          {receiptOpen && <ReceiptSheet txid={txid} />}
+        </FloatingSheet>
+      )}
     </div>
   )
 }

@@ -479,7 +479,8 @@ export function useSendTransfer() {
         ' ',
         createElement('br'),
         // The standard fee may not be loaded (query failed): ask without a figure.
-        prevFee !== undefined ? createElement('span', { className: 'text-md font-bold' }, `(~${prevFee} ${AVAILABLE_TOKENS.TRX})`) : null,
+        // No figure when the standard fee is unknown (or a meaningless 0).
+        prevFee ? createElement('span', { className: 'text-md font-bold' }, `(~${prevFee} ${AVAILABLE_TOKENS.TRX})`) : null,
         '?',
       ),
     })

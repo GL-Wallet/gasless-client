@@ -31,7 +31,7 @@ export function TransactionInProgress() {
   }
 
   return (
-    <div className="flex w-full flex-1 flex-col items-center gap-6 pt-[84px]">
+    <div className="flex w-full flex-1 flex-col items-center gap-6 pt-[56px]" data-testid="tx-progress">
       <ResultHero
         live
         exchange={!isSend}
