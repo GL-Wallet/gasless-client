@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { getTguiPlatform } from '@/shared/lib/telegram'
 import { Modal } from '@telegram-apps/telegram-ui'
 import { Drawer } from '@xelene/vaul-with-scroll-fix'
+import { X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 /**
  * TGUI Modal.Header whose text is the dialog's accessible title. TGUI's header
@@ -31,9 +33,38 @@ export function ModalHeader({ children }: { children: ReactNode }) {
 }
 
 /**
+ * Sheet header with only a 30 pt round close button on the right (Walt's
+ * sheets with a sticker): the title lives in the content, as `SheetTitle`.
+ */
+export function ModalCloseHeader() {
+  const { t } = useTranslation()
+  return (
+    <Modal.Header
+      className="[&>div:last-child]:!flex-none"
+      after={(
+        <Modal.Close>
+          <button
+            type="button"
+            aria-label={t('shared.close', 'Close')}
+            className="flex size-[30px] items-center justify-center rounded-full bg-ds-fill-strong text-ds-text-secondary outline-none focus-visible:ring-2 focus-visible:ring-ds-accent active:opacity-70"
+          >
+            <X className="size-[18px]" strokeWidth={2.4} aria-hidden />
+          </button>
+        </Modal.Close>
+      )}
+    />
+  )
+}
+
+/** The dialog's accessible title, for sheets that show it in the content. */
+export function SheetTitle({ children, className }: { children: ReactNode, className?: string }) {
+  return <Drawer.Title className={className}>{children}</Drawer.Title>
+}
+
+/**
  * Backdrop for sheets: a real dim (TGUI's default is faint), so the sheet reads
  * as a layer above the page. Pass as Modal `overlayComponent`.
  */
 export function ModalScrim() {
-  return <Modal.Overlay style={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }} />
+  return <Modal.Overlay style={{ backgroundColor: 'rgba(0, 0, 0, 0.4)' }} />
 }

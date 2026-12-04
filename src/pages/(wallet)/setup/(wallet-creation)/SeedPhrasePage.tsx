@@ -1,13 +1,12 @@
 import { SeedPhrase, useSeedPhrase } from '@/features/wallet-setup'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
-import { getTguiPlatform, hapticNotify, useMainButton } from '@/shared/lib/telegram'
-import { cn } from '@/shared/lib/utils'
-import { StepHero } from '@/shared/ui/illustration'
-import { ModalHeader, ModalScrim } from '@/shared/ui/modal-header'
+import { hapticNotify, useMainButton } from '@/shared/lib/telegram'
+import { Illustration, StepHero } from '@/shared/ui/illustration'
+import { ModalCloseHeader, ModalHeader, ModalScrim, SheetTitle } from '@/shared/ui/modal-header'
 import { StepActions } from '@/shared/ui/step-actions'
-import { Button, Caption, Cell, Modal, Section, Subheadline } from '@telegram-apps/telegram-ui'
-import { Lock } from 'lucide-react'
+import { Button, Caption, Cell, Modal, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
+import { EyeOff, Lock } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearch } from 'wouter'
@@ -73,8 +72,10 @@ export function SeedPhrasePage() {
 
   return (
     <div className="flex flex-1 flex-col">
+      {/* List-heavy step: no art, a 24 pt title, so the card starts high (Walt). */}
       <StepHero
-        art="seed-backup"
+        compact
+        className="!pt-4"
         title={t('wallet.setup.seedPhrase.heading')}
         lead={t('onboarding.seed.lead', 'The only way to restore your wallet.')}
       />
@@ -85,25 +86,38 @@ export function SeedPhrasePage() {
         revealed={isRevealed}
         onRevealedChange={setIsRevealed}
         concealed={laterOpen || whyOpen}
+        hideControl={false}
       />
 
-      {/* One calm line; the three rules live in the "Why?" sheet. */}
-      <Caption level="1" Component="p" className="flex items-center justify-center gap-1.5 text-center text-ds-text-secondary">
-        <Lock aria-hidden className="size-4 shrink-0" />
-        {t('onboarding.seed.hint', 'Paper only. Never share it.')}
-        <Button mode="plain" size="s" className="!-my-2 !min-w-0 !px-1" onClick={() => setWhyOpen(true)}>
-          {t('onboarding.seed.why', 'Why?')}
-        </Button>
-      </Caption>
+      {/* One calm row under the card, fixed height: the rule and "Why?" while
+          hidden, "Hide words" once shown. The three rules live in the sheet. */}
+      <div className="mt-2 flex h-11 items-center justify-center">
+        {isRevealed && !laterOpen && !whyOpen
+          ? (
+              <Button mode="plain" size="s" before={<EyeOff className="size-4" aria-hidden />} onClick={() => setIsRevealed(false)}>
+                {t('wallet.setup.seedPhrase.reveal.hide')}
+              </Button>
+            )
+          : (
+              <Caption level="1" Component="p" className="flex items-center justify-center gap-1.5 text-center text-ds-text-secondary">
+                <Lock aria-hidden className="size-4 shrink-0" />
+                {t('onboarding.seed.hint', 'Paper only. Never share it.')}
+                <Button mode="plain" size="s" className="!-my-2 !min-w-0 !px-1" onClick={() => setWhyOpen(true)}>
+                  {t('onboarding.seed.why', 'Why?')}
+                </Button>
+              </Caption>
+            )}
+      </div>
 
+      {/* Two capsules, always the same height: the reason sits inside the
+          dimmed one, so nothing under the card ever jumps. */}
       <StepActions
-        primary={{ label: nextLabel, onClick: handleContinue, disabled: !canContinue }}
+        primary={{
+          label: isRevealed ? nextLabel : t('onboarding.seed.revealFirst', 'Reveal the words first'),
+          onClick: handleContinue,
+          disabled: !canContinue,
+        }}
         secondary={{ label: laterLabel, onClick: openLater }}
-        hint={canContinue
-          ? undefined
-          : isRevealed
-            ? t('onboarding.seed.writeHint', 'Write the words down, then continue.')
-            : t('onboarding.seed.revealHint', 'Reveal the words to continue.')}
       />
 
       <Modal
@@ -136,18 +150,26 @@ export function SeedPhrasePage() {
         overlayComponent={<ModalScrim />}
         open={laterOpen}
         onOpenChange={setLaterOpen}
-        header={<ModalHeader>{t('onboarding.seed.laterTitle', 'Back up later?')}</ModalHeader>}
+        header={<ModalCloseHeader />}
       >
-        <div className="flex flex-col gap-3 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2">
-          <p className={cn('text-subhead text-ds-text-secondary', getTguiPlatform() === 'ios' && 'text-center')}>
+        {/* Walt's warning sheets: a sticker, a 24 pt title, the warning in
+            17 pt primary text (a fund-loss warning is never dimmed). */}
+        <div className="flex flex-col items-center px-4 pb-[calc(var(--ds-safe-bottom)+16px)] text-center">
+          <Illustration name="warning" size={80} />
+          <SheetTitle className="mt-4">
+            <Title level="2" weight="1" Component="span" className="text-ds-text">{t('onboarding.seed.laterTitle', 'Back up later?')}</Title>
+          </SheetTitle>
+          <Text Component="p" weight="3" className="mt-2.5 text-balance text-ds-text">
             {t('onboarding.seed.laterText', 'If you lose this phone or your Telegram account before you back up, the money in this wallet is gone. We’ll remind you on Home.')}
-          </p>
-          <Button mode="filled" size="l" stretched className="gl-pill" onClick={() => setLaterOpen(false)}>
-            {t('onboarding.seed.backUpNow', 'Back up now')}
-          </Button>
-          <Button mode="bezeled" size="l" stretched className="gl-pill" onClick={backUpLater}>
-            {t('onboarding.seed.laterConfirm', 'Remind me later')}
-          </Button>
+          </Text>
+          <div className="mt-6 flex w-full flex-col gap-2">
+            <Button mode="filled" size="l" stretched className="gl-pill" onClick={() => setLaterOpen(false)}>
+              {t('onboarding.seed.backUpNow', 'Back up now')}
+            </Button>
+            <Button mode="bezeled" size="l" stretched className="gl-pill gl-pill--tinted" onClick={backUpLater}>
+              {t('onboarding.seed.laterConfirm', 'Remind me later')}
+            </Button>
+          </div>
         </div>
       </Modal>
     </div>
