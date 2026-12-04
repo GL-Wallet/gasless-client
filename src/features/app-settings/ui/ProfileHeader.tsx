@@ -60,7 +60,6 @@ export function ProfileHeader() {
   const external = isExternalWallet(wallet)
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || wallet.name || ''
 
-
   const chips: Chip[] = external
     ? [{ tone: 'neutral', icon: <Link2 aria-hidden />, label: t('more.profile.connected', { defaultValue: 'Connected · {{wallet}}', wallet: walletKindLabel(wallet) }), testId: 'more-profile-backup' }]
     : [
