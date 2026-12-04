@@ -11,7 +11,7 @@ import { formatAmount } from '@/shared/ui/amount'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { InsetSection } from '@/shared/ui/walt'
 import { Avatar, Button, Cell, IconButton, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
-import { Check, CircleCheck, Copy, QrCode, Share } from 'lucide-react'
+import { CircleCheck, Copy, QrCode, Share } from 'lucide-react'
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -62,7 +62,7 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
   const wallet = useWallet()
   const source = useReceiveSource(fallbackSource)
   const isSetup = source === 'post_create' || source === 'post_import'
-  const { copy, isCopied } = useCopyToClipboard()
+  const { copy } = useCopyToClipboard()
   const { t } = useTranslation()
   const query = new URLSearchParams(useSearch())
   const token: ReceiveToken = query.get('token') === 'TRX' ? 'TRX' : 'USDT'
@@ -93,11 +93,13 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
   const handleCopy = () => {
     void copy(wallet.address, 2500)
     hapticNotify('success')
-    // Walt ref-17: a dark pill with the copy glyph, not a success check.
-    toast(t('receive.page.copiedToast', 'Address copied to clipboard'), {
+    // Walt ref-17: an elevated 48 pt card, 24 pt glyph, left-aligned 15 pt sentence.
+    // The button label stays as it is; the toast is the only confirmation.
+    toast(t('receive.page.copiedToastWalt', 'Address copied to clipboard.'), {
       id: 'address-copied',
-      icon: <Copy className="size-5 shrink-0" aria-hidden />,
-      style: { width: 'calc(100vw - 32px)', maxWidth: 'none', borderRadius: 12, justifyContent: 'flex-start' },
+      icon: <Copy className="size-6 shrink-0" aria-hidden />,
+      className: 'walt-toast',
+      style: { width: 'calc(100vw - 32px)', maxWidth: 'none', minHeight: 48, borderRadius: 14, padding: 12, justifyContent: 'flex-start', textAlign: 'left' },
     })
   }
 
@@ -117,7 +119,7 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
     // address card shrinks and clips its buttons.
     <div className="flex w-full flex-col gap-5 [&>*]:shrink-0">
       {/* Walt ref-16: 72 pt coin + 24 pt network badge, 28 bold title, 17 warning. */}
-      <header className="flex flex-col items-center gap-3 pt-6 text-center">
+      <header className="flex flex-col items-center gap-4 pt-6 text-center">
         {isSetup && (
           <Subheadline level="1" Component="p" className="inline-flex items-center gap-1 text-ds-success">
             <CircleCheck className="size-4" aria-hidden />
@@ -125,7 +127,7 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
           </Subheadline>
         )}
         <TokenNetworkBadge token={token} />
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-4">
           <Title level="1" weight="1" Component="h1" className="text-ds-text">
             {t('receive.page.titleToken', { defaultValue: 'Your {{token}} address', token })}
           </Title>
@@ -158,9 +160,9 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ delay: 0.08, duration: 0.12 }}
                 /* kit-exception: the QR quiet zone must stay white in both themes */
-                className="mb-4 rounded-xl bg-white p-3"
+                className="mb-1 rounded-2xl bg-white p-2.5"
               >
-                <QRCode value={wallet.address} size={232} aria-label={t('receive.page.qrLabel', 'QR code of your address')} />
+                <QRCode value={wallet.address} size={260} aria-label={t('receive.page.qrLabel', 'QR code of your address')} />
               </m.div>
             </m.div>
           )}
@@ -176,8 +178,8 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
             mode="filled"
             size="l"
             stretched
-            className="!h-[50px]"
-            before={isCopied ? <Check className="size-5" aria-hidden /> : <Copy className="size-5" aria-hidden />}
+            className="walt-copy-pill"
+            before={<Copy className="size-5" aria-hidden />}
             onClick={handleCopy}
           >
             {t('receive.page.copy', 'Copy address')}
@@ -185,7 +187,7 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
           <IconButton
             mode="bezeled"
             size="l"
-            className="!size-[50px] shrink-0 !rounded-full"
+            className="walt-qr-toggle"
             aria-label={t(qrOpen ? 'receive.page.hideQr' : 'receive.page.showQr', qrOpen ? 'Hide QR code' : 'Show QR code')}
             aria-expanded={qrOpen}
             onClick={() => {
@@ -210,21 +212,20 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
         </div>
       </Section>
 
-      {/* Deposit status: waiting while the page is open, then what arrived. */}
-      <Section>
+      {/* Deposit status: a compact 56 pt row under the details; success-tinted once it lands. */}
+      <div aria-live="polite" className={deposit.status === 'received' ? 'walt-received' : 'walt-card'}>
         <Cell
-          multiline
-          aria-live="polite"
-          before={<Sticker name={deposit.status === 'received' ? STICKER_FOR.depositReceived : STICKER_FOR.depositWaiting} size={40} />}
+          className="!min-h-14 !bg-transparent"
+          before={<Sticker name={deposit.status === 'received' ? STICKER_FOR.depositReceived : STICKER_FOR.depositWaiting} size={32} />}
           subtitle={deposit.status === 'received'
             ? t('receive.deposit.receivedSub', 'It is in your wallet now.')
-            : t('receive.deposit.waitingSub', 'It shows up here when it arrives.')}
+            : undefined}
         >
           {deposit.status === 'received'
-            ? t('receive.deposit.received', { defaultValue: '{{amount}} {{token}} received', amount: formatAmount(deposit.amount), token })
+            ? <span className="walt-amount-17">{t('receive.deposit.received', { defaultValue: '{{amount}} {{token}} received', amount: formatAmount(deposit.amount), token })}</span>
             : t('receive.deposit.waiting', 'Waiting for your deposit')}
         </Cell>
-      </Section>
+      </div>
 
       {exchangeTips && (
         <InsetSection header={t('receive.tips.title', 'Withdrawing from an exchange')}>
@@ -245,8 +246,8 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
       )}
 
       {/* Walt "Important to know": header outside, bullets in a card. */}
-      <InsetSection header={t('receive.notes.title', 'Important to know')}>
-        <div role="list" className="flex flex-col gap-3 py-3.5 pl-4 pr-4">
+      <InsetSection className="walt-header-17 mt-1" header={t('receive.notes.title', 'Important to know')}>
+        <div role="list" className="flex flex-col gap-3.5 py-3.5 pl-5 pr-4">
           {notes.map(note => (
             <div role="listitem" key={note} className="flex gap-3">
               <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-ds-text-secondary" />
@@ -258,13 +259,14 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
 
       <NotificationsPromptCard />
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-4">
         {isSetup || deposit.status === 'received'
           ? (
               <Button
                 mode={deposit.status === 'received' ? 'filled' : 'plain'}
                 size="l"
                 stretched
+                className="!h-[50px] !rounded-xl"
                 onClick={() => {
                   document.getElementById('root')?.scrollTo(0, 0)
                   navigate(ROUTES.HOME)
@@ -274,7 +276,7 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
               </Button>
             )
           : null}
-        <Button mode="plain" size="l" stretched before={<Share className="size-5" aria-hidden />} onClick={() => shareURL(wallet.address)}>
+        <Button mode="plain" size="l" stretched className="!min-h-11" before={<Share className="size-5" aria-hidden />} onClick={() => shareURL(wallet.address)}>
           {t('receive.page.share', 'Share address')}
         </Button>
       </div>
