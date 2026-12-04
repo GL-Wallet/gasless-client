@@ -3,7 +3,7 @@ import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { SheetHeader, SheetOverlay } from '@/shared/ui/sheet'
 import { formatUsd, TOKENS } from '@/widgets/wallet-home'
-import { Avatar, Button, Cell, Chip, Modal, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, Cell, Chip, Headline, Modal, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { ChevronDown } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -69,7 +69,7 @@ export function TokenPicker({ s, onBeforeOpen, onAfterClose }: { s: SendTransfer
         overlayComponent={<SheetOverlay />}
         header={<SheetHeader title={t('send.tokenPicker.title', 'Select asset')} closeLabel={t('send.close', 'Close')} />}
       >
-        <div className="flex flex-col gap-2 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-1" role="radiogroup" aria-label={t('send.tokenPicker.title', 'Select asset')}>
+        <div className="flex flex-col gap-2 px-4 pb-[calc(var(--ds-safe-bottom)+12px)]" role="radiogroup" aria-label={t('send.tokenPicker.title', 'Select asset')}>
           {CHOICES.map((tk) => {
             const balance = s.wallet.balances[tk] ?? 0
             const price = tk === 'USDT' ? s.usdPrice : s.usdPerTrx
@@ -82,9 +82,10 @@ export function TokenPicker({ s, onBeforeOpen, onAfterClose }: { s: SendTransfer
                 type="button"
                 role="radio"
                 aria-checked={selected}
-                // 60 pt card, 16 pt inner padding on every side, so the 2 pt ring never crowds the values.
+                // Walt card: 60 pt (8 pt + two 22/20 pt lines + 8 pt), radius 16, one fill for
+                // every card; only the 2 pt inset accent ring marks the chosen one.
                 className={cn(
-                  'w-full !min-h-[60px] !rounded-2xl !bg-ds-surface !px-4 !py-2.5 text-left ring-inset transition-shadow duration-150',
+                  'w-full !min-h-[60px] !rounded-2xl !bg-ds-surface !px-4 !py-2 text-left ring-inset transition-shadow duration-150 [&>div:nth-child(2)]:!py-0',
                   selected ? 'ring-2 ring-ds-accent' : 'ring-0',
                 )}
                 before={<Avatar size={40} src={TOKENS[tk].icon} alt="" />}
@@ -103,7 +104,7 @@ export function TokenPicker({ s, onBeforeOpen, onAfterClose }: { s: SendTransfer
                   setPicked(tk)
                 }}
               >
-                {tk}
+                <Headline weight="2" Component="span">{tk}</Headline>
               </Cell>
             )
           })}
@@ -111,7 +112,7 @@ export function TokenPicker({ s, onBeforeOpen, onAfterClose }: { s: SendTransfer
             mode="filled"
             size="l"
             stretched
-            className="!mt-4 !rounded-full"
+            className="!mt-3 !rounded-full"
             onClick={() => {
               if (picked !== s.token)
                 s.setToken(picked)
