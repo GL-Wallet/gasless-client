@@ -1,5 +1,6 @@
 import { shortAddress, useSendDraft } from '@/features/wallet-actions/transfer'
 import { ResultHero, ResultSteps } from '@/shared/ui/result-hero'
+import { Caption } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 import { useSendSteps } from './send-steps'
 
@@ -19,7 +20,7 @@ export function TransactionInProgress() {
   const to = name ? `${name} · ${shortAddress(draft.input)}` : shortAddress(draft.input)
 
   return (
-    <div className="flex w-full flex-1 flex-col items-center gap-6 pb-6 pt-[84px]">
+    <div className="flex w-full flex-1 flex-col items-center gap-6 pt-[84px]">
       <ResultHero
         live
         tone="pending"
@@ -30,10 +31,16 @@ export function TransactionInProgress() {
           ? `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(Number(draft.amount))} ${draft.token}`
           : undefined}
         detail={isSend
-          ? t('send.result.sendingTo', { defaultValue: 'Sending to {{name}}', name: to })
+          ? t('send.result.to', { defaultValue: 'to {{name}}', name: to })
           : t('send.pending.description', 'Waiting for the TRON network. Don’t close the app.')}
       />
       {isSend && <ResultSteps steps={steps} />}
+      <div className="flex-1" />
+      {isSend && (
+        <Caption level="1" className="pb-4 text-center text-ds-text-secondary">
+          {t('send.pending.keepOpen', 'Keep the app open for a few seconds.')}
+        </Caption>
+      )}
     </div>
   )
 }

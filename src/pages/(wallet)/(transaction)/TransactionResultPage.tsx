@@ -74,26 +74,29 @@ function useOnChainStatus(txid: string | undefined) {
   return { status, timedOut: timedOut && status === 'pending' }
 }
 
+/** Two 44 pt tinted buttons in a row (Walt paired action chips), not bare links. */
 function ExplorerLinks({ txid }: { txid: string }) {
   const { t } = useTranslation()
   return (
-    <div className="flex justify-center gap-2">
+    <div className="grid w-full grid-cols-2 gap-2 px-4">
       <Button
         Component="a"
         href={getTronscanLink(txid)}
         target="_blank"
         rel="noreferrer"
-        mode="plain"
+        mode="bezeled"
         size="m"
-        className="min-h-11"
+        stretched
+        className="!min-h-11 !rounded-xl"
         before={<ExternalLink className="size-4" aria-hidden />}
       >
-        {t('transaction.viewInExplorer', 'View in explorer')}
+        {t('transaction.explorerShort', 'Explorer')}
       </Button>
       <Button
-        mode="plain"
+        mode="bezeled"
         size="m"
-        className="min-h-11"
+        stretched
+        className="!min-h-11 !rounded-xl"
         before={<Share className="size-4" aria-hidden />}
         onClick={() => shareURL(getTransactionLink(txid))}
       >
@@ -120,16 +123,14 @@ function useSendHero(kind: OutcomeKind, token: string, state: ResultState) {
   return {
     title: t(`send.result.title.${state}`, { defaultValue: { sending: 'Sending…', sent: 'Sent', unknown: 'May already be sent', failed: 'Not sent' }[state] }),
     amount: `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(Number(summary.amountText))} ${summary.token}`,
-    to: t(`send.result.${state}To`, {
-      defaultValue: { sending: 'Sending to {{name}}', sent: 'Sent to {{name}}', unknown: 'To {{name}}', failed: 'To {{name}}' }[state],
-      name,
-    }),
+    to: t('send.result.to', { defaultValue: 'to {{name}}', name }),
   }
 }
 
 /**
- * Support details as one quiet row under the steps (13 pt, truncated, copy on
- * tap; "Copied" as a TGUI Snackbar). The server's own message goes under it.
+ * Support details as one quiet row under the steps: "Reference 7f3a…" with a
+ * copy icon ("Copied" as a TGUI Snackbar), never a raw error code. The server's
+ * own message goes under the card as small print.
  */
 function SupportDetails({ id, message }: { id?: string, message?: string }) {
   const { t } = useTranslation()
@@ -138,33 +139,36 @@ function SupportDetails({ id, message }: { id?: string, message?: string }) {
   if (!id && !message)
     return null
   return (
-    <Section className="w-full" footer={message ? <Section.Footer>{message}</Section.Footer> : undefined}>
+    <div className="flex w-full flex-col gap-2 [&>section]:!m-0">
       {id && (
-        <Cell
-          Component="button"
-          type="button"
-          className="w-full text-left"
-          aria-label={`${t('shared.copyToClipbard')}: ${id}`}
-          onClick={() => {
-            copy(id)
-            setCopied(true)
-          }}
-          after={(
-            <span className="flex min-w-0 items-center gap-1.5">
-              <Caption level="1" className="max-w-44 truncate font-mono text-ds-text-secondary">{id}</Caption>
-              <Copy className="size-4 shrink-0 text-ds-text-tertiary" aria-hidden />
-            </span>
-          )}
-        >
-          {t('send.result.details', 'Details')}
-        </Cell>
+        <Section>
+          <Cell
+            Component="button"
+            type="button"
+            className="w-full text-left"
+            aria-label={`${t('shared.copyToClipbard')}: ${id}`}
+            onClick={() => {
+              copy(id)
+              setCopied(true)
+            }}
+            after={(
+              <span className="flex min-w-0 items-center gap-1.5">
+                <Subheadline level="2" className="max-w-44 truncate font-mono text-ds-text">{id}</Subheadline>
+                <Copy className="size-4 shrink-0 text-ds-link" aria-hidden />
+              </span>
+            )}
+          >
+            <Subheadline level="2" className="text-ds-text-secondary">{t('send.result.reference', 'Reference')}</Subheadline>
+          </Cell>
+        </Section>
       )}
+      {message && <Caption level="1" className="px-4 text-ds-text-secondary">{message}</Caption>}
       {copied && (
         <Snackbar duration={2000} onClose={() => setCopied(false)} before={<CheckCheck className="size-5" aria-hidden />}>
           {t('send.copied', 'Copied')}
         </Snackbar>
       )}
-    </Section>
+    </div>
   )
 }
 
@@ -344,7 +348,7 @@ export function TransactionResultPage({ txid }: { txid: string }) {
             detail={error?.serverMessage}
             token={token}
             kind={kind}
-            supportId={error ? `${error.code} · ${error.operationId}` : undefined}
+            supportId={error?.operationId}
           />
         )}
 
@@ -357,12 +361,18 @@ export function TransactionResultPage({ txid }: { txid: string }) {
             kind={kind}
             txid={hasTxid ? txid : undefined}
             detail={error?.serverMessage}
-            supportId={error ? `${error.code} · ${error.operationId}` : undefined}
+            supportId={error?.operationId}
           />
         )}
       </div>
 
       <div className="flex flex-col gap-2">
+        {/* While it confirms, say what the user may do now (16 pt above the button). */}
+        {status === 'submitted' && hasTxid && chain.status === 'pending' && (
+          <Caption level="1" className="pb-4 text-center text-ds-text-secondary">
+            {t('send.result.closeHint', 'You can close this. The transfer is already on the network.')}
+          </Caption>
+        )}
         {!isNativeButton && (
           <Button mode="filled" size="l" stretched onClick={primary.onClick}>
             {primary.text}
