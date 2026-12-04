@@ -169,6 +169,13 @@ body:has([vaul-drawer]) [data-tabbar] {
   color: #000 !important;
   box-shadow: none !important;
 }
+.gl-pill--tinted {
+  /* Walt 'Maybe later': the accent ~12% over the page (light was too faint). */
+  background-color: color-mix(in srgb, var(--ds-accent) 13%, var(--ds-plain-bg)) !important;
+}
+.dark .gl-pill--tinted {
+  background-color: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-plain-bg)) !important;
+}
 .gl-pill--off {
   opacity: 0.4;
   cursor: default;

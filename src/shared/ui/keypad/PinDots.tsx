@@ -26,7 +26,7 @@ export function PinDots({ length, filled, state = 'idle', errorKey, className }:
       aria-label={t('keypad.dots', { defaultValue: '{{filled}} of {{length}} digits entered', filled, length })}
       className={cn('flex items-center justify-center gap-[17px]', className)}
       initial={false}
-      animate={error ? { x: [0, -10, 10, -6, 6, 0] } : { x: 0 }}
+      animate={error ? { x: [0, -10, 10, -10, 10, -7, 7, -4, 4, 0] } : { x: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
     >
       {Array.from({ length }, (_, i) => {

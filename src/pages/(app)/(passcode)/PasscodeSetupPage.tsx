@@ -2,14 +2,13 @@ import { useAppSettingsStore } from '@/entities/app-settings'
 import { useAuth } from '@/kernel/auth'
 import { PASSCODE_LENGTH } from '@/kernel/auth/constants'
 import { useBiometry } from '@/shared/hooks/useBiometry'
-import { DURATION, EASE_IOS } from '@/shared/lib/motion'
-import { hapticNotify, useMainButton } from '@/shared/lib/telegram'
-import { cn } from '@/shared/lib/utils'
-import { StepHero } from '@/shared/ui/illustration'
+import { hapticImpact, hapticNotify, useMainButton } from '@/shared/lib/telegram'
+import { BiometryGlyph, StepHero } from '@/shared/ui/illustration'
 import { Keypad, PinDots } from '@/shared/ui/keypad'
+import { ModalHeader, ModalScrim } from '@/shared/ui/modal-header'
 import { InlineStatus } from '@/shared/ui/status'
 import { StepActions } from '@/shared/ui/step-actions'
-import { Fingerprint, ScanFace } from 'lucide-react'
+import { Button, Modal, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -18,18 +17,25 @@ type Step = 'intro' | 'create' | 'confirm' | 'biometry'
 
 /** The last dot stays on screen this long before the step changes (it was typed). */
 const ADVANCE_DELAY_MS = 160
-/** Red dots shake, then clear (PinDots shake is 420 ms). */
-const MISMATCH_CLEAR_MS = 480
+/** Red dots shake (400 ms), hold, then clear and the flow starts again. */
+const MISMATCH_CLEAR_MS = 600
 
 /**
- * Steps crossfade in place (Walt: 160 ms, no blank frame between): old and new
- * share one grid cell, so the new step is already there while the old fades.
+ * Steps swap with a dip, never overlapping (two screens at 50% each read as
+ * ghost text): the old step fades out in 90 ms, then the new one fades in
+ * over 150 ms. Same timing as the page crossfade (globals.css).
  */
 const fade = {
   initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: DURATION.swap, ease: EASE_IOS } },
-  exit: { opacity: 0, transition: { duration: DURATION.swap, ease: EASE_IOS } },
-}
+  animate: { opacity: 1, transition: { duration: 0.15, ease: [0, 0, 0.2, 1] } },
+  exit: { opacity: 0, transition: { duration: 0.09, ease: [0.4, 0, 1, 1] } },
+} as const
+/** Title swap inside the keypad step: out 120 ms, then in, no overlap. */
+const titleSwap = {
+  initial: { opacity: 0, y: 4 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.16, ease: [0, 0, 0.2, 1] } },
+  exit: { opacity: 0, y: -4, transition: { duration: 0.12, ease: [0.4, 0, 1, 1] } },
+} as const
 const cellStack = 'col-start-1 row-start-1 flex min-h-0 flex-col'
 
 /**
@@ -58,6 +64,7 @@ export function PasscodeSetupPage() {
   const [mismatchCount, setMismatchCount] = useState(0)
   const [bioBusy, setBioBusy] = useState(false)
   const [bioDenied, setBioDenied] = useState(false)
+  const [whyOpen, setWhyOpen] = useState(false)
   // The confirmed passcode while the biometry step is open; never rendered.
   const chosen = useRef<string | null>(null)
   const finished = useRef(false)
@@ -163,6 +170,17 @@ export function PasscodeSetupPage() {
     }
     setDigits(prev => (prev.length < PASSCODE_LENGTH ? prev + d : prev))
   }
+  // Confirm step: go back to the first entry (UI state only, nothing is stored yet).
+  const startOver = () => {
+    if (mismatch || finished.current || confirming.current)
+      return
+    hapticImpact('light')
+    overflow.current = ''
+    setDigits('')
+    setFirst(null)
+    setStep('create')
+  }
+
   const onBackspace = () => {
     if (mismatch || finished.current || confirming.current)
       return
@@ -225,11 +243,9 @@ export function PasscodeSetupPage() {
       : t('onboarding.passcode.confirm.lead', { defaultValue: 'Enter the same {{count}} digits again.', count: PASSCODE_LENGTH })
   const showsError = mismatch || (step === 'create' && mismatchCount > 0 && digits.length === 0)
 
-  const BioGlyph = bioKind === 'finger' ? Fingerprint : ScanFace
-
   return (
     <div className="grid flex-1 grid-cols-1 grid-rows-1">
-      <AnimatePresence initial={false}>
+      <AnimatePresence initial={false} mode="wait">
         {step === 'intro' && (
           <m.div key="intro" {...fade} className={cellStack}>
             <StepHero
@@ -247,24 +263,23 @@ export function PasscodeSetupPage() {
 
         {isPin && (
           <m.div key="pin" {...fade} className={cellStack}>
+            <div className="min-h-6 flex-1" />
             <StepHero
               art="covers-eyes"
               playKey={mismatchCount}
+              className="!pt-0"
               title={(
-                <span className="grid">
-                  <AnimatePresence initial={false}>
-                    <m.span key={pinTitle} {...fade} className="col-start-1 row-start-1">{pinTitle}</m.span>
-                  </AnimatePresence>
-                </span>
+                <AnimatePresence initial={false} mode="wait">
+                  <m.span key={pinTitle} {...titleSwap} className="block">{pinTitle}</m.span>
+                </AnimatePresence>
               )}
               lead={(
-                <p
-                  role={showsError ? 'alert' : undefined}
-                  aria-live="polite"
-                  className={cn('m-0 transition-colors duration-150', showsError && 'text-ds-destructive')}
-                >
-                  {pinLead}
-                </p>
+                // One line tall in both states, so nothing under it moves.
+                <span role={showsError ? 'alert' : undefined} aria-live="polite" className="flex min-h-[22px] items-center justify-center">
+                  {showsError || (step === 'create' && mismatchCount > 0)
+                    ? <Subheadline level="2" Component="span" className={showsError ? 'text-ds-destructive' : 'text-ds-text'}>{pinLead}</Subheadline>
+                    : pinLead}
+                </span>
               )}
             />
             <PinDots
@@ -274,7 +289,18 @@ export function PasscodeSetupPage() {
               state={mismatch ? 'error' : 'idle'}
               errorKey={mismatchCount}
             />
-            <div className="min-h-6 flex-1" />
+            {/* Free space split above the art and under the dots (each < 120 pt). */}
+            <div className="min-h-4 flex-1" />
+            <Button
+              mode="plain"
+              size="s"
+              className="mb-4 self-center"
+              onClick={step === 'confirm' ? startOver : () => setWhyOpen(true)}
+            >
+              {step === 'confirm'
+                ? t('onboarding.passcode.startOver', 'Start over')
+                : t('onboarding.passcode.why', 'Why a passcode?')}
+            </Button>
             <Keypad
               variant="pin"
               letters
@@ -289,8 +315,9 @@ export function PasscodeSetupPage() {
           <m.div key="biometry" {...fade} className={cellStack}>
             <StepHero
               center
-              artSize={72}
-              artNode={<BioGlyph aria-hidden className="size-[72px] text-ds-link" strokeWidth={1.6} />}
+              className="!pt-[clamp(0px,16svh,140px)]"
+              artSize={76}
+              artNode={<BiometryGlyph kind={bioKind === 'finger' ? 'finger' : 'face'} size={76} />}
               title={bioTitle}
               lead={t('onboarding.biometry.lead', 'Open the wallet and approve transfers without typing the passcode.')}
             />
@@ -306,6 +333,23 @@ export function PasscodeSetupPage() {
           </m.div>
         )}
       </AnimatePresence>
+
+      <Modal
+        className="!bg-ds-surface"
+        overlayComponent={<ModalScrim />}
+        open={whyOpen}
+        onOpenChange={setWhyOpen}
+        header={<ModalHeader>{t('onboarding.passcode.whyTitle', 'Why a passcode?')}</ModalHeader>}
+      >
+        <div className="flex flex-col gap-4 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-1">
+          <Text Component="p" weight="3" className="text-ds-text">
+            {t('onboarding.passcode.whyText', 'The passcode encrypts your recovery phrase. Even if someone opens your Telegram, they can’t see the phrase or send money without it.')}
+          </Text>
+          <Button mode="filled" size="l" stretched className="gl-pill" onClick={() => setWhyOpen(false)}>
+            {t('onboarding.seed.gotIt', 'Got it')}
+          </Button>
+        </div>
+      </Modal>
     </div>
   )
 }

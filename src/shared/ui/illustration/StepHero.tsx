@@ -4,16 +4,18 @@ import { cn } from '@/shared/lib/utils'
 import { Text, Title } from '@telegram-apps/telegram-ui'
 import { Illustration } from './Illustration'
 
-/** Art box on centred (intro-type) steps; Walt's hero art is 73-94 pt. */
-export const STEP_ART_SIZE = 96
-/** Art box on steps with content under the hero (passcode, seed, import). */
-export const STEP_ART_SIZE_SMALL = 80
+/** Art box on centred (intro-type) steps: Walt's step stickers are 112-120 pt. */
+export const STEP_ART_SIZE = 112
+/** Art box on steps with content under the hero (the passcode keypad): Walt ~90 pt. */
+export const STEP_ART_SIZE_SMALL = 92
 
 /**
- * Top block of an onboarding step (Walt pattern, spec 012 round 1): art, a
- * 28 pt bold title (TGUI Title 1) and a 17 pt lead in the text colour (Walt
- * keeps the lead in primary text, not hint). 24 pt from art to title, 12 pt
- * from title to lead.
+ * Top block of an onboarding step (Walt pattern, spec 012 round 2): art, a
+ * 28/34 bold title (TGUI Title 1) and a 17 pt lead in the text colour (Walt
+ * keeps the lead in primary text, not hint). 28 pt from art to title, 10 pt
+ * from title to lead. Centred steps sit optically centred between the header
+ * and the buttons (Walt's title is at ~51% of the screen), a little lower
+ * than the geometric middle of the free space.
  */
 export function StepHero({ art, artNode, artSize, playKey, title, lead, center = false, compact = false, className }: {
   art?: IllustrationName
@@ -36,7 +38,7 @@ export function StepHero({ art, artNode, artSize, playKey, title, lead, center =
     <div
       className={cn(
         'flex flex-none flex-col items-center px-2 text-center',
-        center ? 'flex-1 justify-center' : 'pt-[clamp(8px,5svh,40px)]',
+        center ? 'flex-1 justify-center pt-[clamp(0px,10svh,96px)]' : 'pt-6',
         compact && '!pt-2',
         className,
       )}
@@ -44,7 +46,7 @@ export function StepHero({ art, artNode, artSize, playKey, title, lead, center =
       {!compact && artEl && (
         <div
           className={cn(
-            'mb-6 flex items-center justify-center',
+            'mb-7 flex items-center justify-center',
             // Steps with content under the hero drop the art on short webviews.
             !center && '[@media(max-height:700px)]:hidden',
           )}
@@ -57,7 +59,7 @@ export function StepHero({ art, artNode, artSize, playKey, title, lead, center =
         {title}
       </Title>
       {lead && (
-        <Text Component="div" weight="3" className={cn('mt-3 max-w-[32ch] text-balance text-ds-text', compact && 'mt-1.5')}>
+        <Text Component="div" weight="3" className={cn('mt-2.5 max-w-[32ch] text-balance text-ds-text', compact && 'mt-1.5')}>
           {lead}
         </Text>
       )}
