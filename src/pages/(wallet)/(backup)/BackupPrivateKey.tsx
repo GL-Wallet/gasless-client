@@ -2,6 +2,7 @@ import { getPrivateKey } from '@/entities/wallet'
 import { ROUTES } from '@/shared/constants/routes'
 
 import { Button } from '@/shared/ui/button'
+import { Caption, Headline, Tappable, Text, Button as TgButton } from '@telegram-apps/telegram-ui'
 import { Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,36 +23,25 @@ export function BackupPrivateKey() {
         {isRevealed
           ? (
               <div className="flex flex-col items-center space-y-3">
-                <div
-                  data-ph-mask
-                  className="flex items-center justify-center bg-secondary/20 rounded-md p-4 min-h-32 w-full border"
-                >
-                  <p className="w-64 break-all text-md select-none">{privateKey}</p>
+                <div data-ph-mask className="walt-card flex min-h-32 w-full items-center justify-center p-4">
+                  <Text className="w-64 select-none break-all">{privateKey}</Text>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setIsRevealed(false)}
-                  className="flex items-center gap-1 text-xs text-muted-foreground"
-                >
-                  <EyeOff className="size-3.5" />
+                <TgButton mode="plain" size="s" before={<EyeOff className="size-4" aria-hidden />} onClick={() => setIsRevealed(false)}>
                   {t('setting.backup.privateKey.hide')}
-                </button>
+                </TgButton>
               </div>
             )
           : (
-              <button
+              <Tappable
+                Component="button"
                 type="button"
                 onClick={() => setIsRevealed(true)}
-                className="w-full min-h-32 flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-secondary/40 p-6 text-center"
+                className="walt-card flex min-h-32 w-full flex-col items-center justify-center gap-2 p-6 text-center"
               >
-                <Eye className="size-8" />
-                <span className="text-sm font-medium">
-                  {t('setting.backup.privateKey.reveal')}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {t('setting.backup.privateKey.warning')}
-                </span>
-              </button>
+                <Eye className="size-8 text-ds-text-secondary" aria-hidden />
+                <Headline weight="2">{t('setting.backup.privateKey.reveal')}</Headline>
+                <Caption className="!text-ds-text-secondary">{t('setting.backup.privateKey.warning')}</Caption>
+              </Tappable>
             )}
       </div>
 

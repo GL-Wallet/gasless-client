@@ -105,11 +105,11 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: {
       // avatars replace this once the address book lands).
       before={(
         <Avatar
-          size={48}
+          size={40}
           aria-hidden
           className={cn('shrink-0', isExchange ? '!bg-ds-accent !text-ds-on-accent' : sent ? '!bg-ds-fill !text-ds-text' : '!bg-ds-success/15 !text-ds-success')}
         >
-          {isExchange ? <ArrowLeftRight className="size-6" /> : sent ? <ArrowUpRight className="size-6" /> : <ArrowDownLeft className="size-6" />}
+          {isExchange ? <ArrowLeftRight className="size-5" /> : sent ? <ArrowUpRight className="size-5" /> : <ArrowDownLeft className="size-5" />}
         </Avatar>
       )}
       subtitle={<span className="text-ds-text-secondary">{timeOnly ? new Date(tx.timestamp).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' }) : formatWalletDate(tx.timestamp, t, i18n.language)}</span>}
@@ -131,7 +131,7 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen, timeOnly }: {
 
 function HistorySkeleton({ rows = 3 }: { rows?: number }) {
   return Array.from({ length: rows }, (_, i) => (
-    <Cell key={i} before={<Skeleton className="size-12 rounded-full" />} subtitle={<Skeleton className="mt-1 h-4 w-28" />} after={<Skeleton className="h-5 w-20" />}>
+    <Cell key={i} before={<Skeleton className="size-10 rounded-full" />} subtitle={<Skeleton className="mt-1 h-4 w-28" />} after={<Skeleton className="h-5 w-20" />}>
       <Skeleton className="h-5 w-24" />
     </Cell>
   ))
