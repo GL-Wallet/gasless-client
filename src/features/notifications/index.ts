@@ -1,5 +1,5 @@
 export { recordWriteAccess } from './api/notifications.api'
 export type { NotificationSettings } from './api/notifications.api'
-export { useNotificationsPrompt } from './model/useNotificationsPrompt'
+export { notificationsEnabled, useNotificationsPrompt } from './model/useNotificationsPrompt'
 export type { PromptStatus } from './model/useNotificationsPrompt'
 export { NotificationsPromptCard } from './ui/NotificationsPromptCard'

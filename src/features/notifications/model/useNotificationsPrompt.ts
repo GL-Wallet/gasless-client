@@ -36,6 +36,11 @@ function writeState(patch: StoredState) {
   }
 }
 
+/** True once the user turned bot notifications on from this device (Home's promo hides its slide). */
+export function notificationsEnabled(): boolean {
+  return readState().enabled === true
+}
+
 export type PromptStatus = 'hidden' | 'visible' | 'requesting' | 'enabled' | 'error'
 
 /** Most addresses sent to the backend; the active wallet always goes first. */
