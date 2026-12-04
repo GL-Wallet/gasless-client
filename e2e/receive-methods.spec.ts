@@ -52,7 +52,8 @@ test.describe('with request links on', () => {
     const sheet = await openReceiveSheet(page)
     const options = sheet.locator('.walt-hub-option')
     await expect(options.first()).toContainText('Request via link')
-    await expect(sheet.getByTestId('receive-request-link')).toContainText('Easiest')
+    await expect(sheet.getByTestId('receive-request-link')).toContainText('New')
+    await expect(sheet.getByTestId('receive-request-link')).toContainText('Send a link: they pay in one tap')
     for (const name of [/From an exchange/, /From another wallet/, /Buy USDT/])
       await expect(sheet.getByRole('button', { name })).toBeVisible()
     // "Ask a friend" is the request now, not a second address page.
@@ -138,9 +139,8 @@ test('request via link: create → share state → the link opens the checkout',
   await payer.addInitScript(SOCIAL)
   await openScenario(payer, 'funded', 'light', { startapp })
   await enterPin(payer)
-  const banner = payer.getByTestId('incoming-request-banner')
-  await expect(banner).toBeVisible()
-  await banner.getByRole('button', { name: 'Pay', exact: true }).click()
+  // Straight into the checkout after the passcode (no detour via Home).
+  await expect(payer).toHaveURL(/\/request\/MockReq001/)
   const checkout = payer.getByTestId('pay-checkout')
   await expect(checkout).toBeVisible()
   await expect(checkout.getByTestId('pay-amount')).toHaveText('25')
@@ -168,9 +168,6 @@ test('open request: no amount → "Any amount" → the payer chooses it in the c
   await payer.addInitScript(SOCIAL)
   await openScenario(payer, 'funded', 'light', { startapp })
   await enterPin(payer)
-  const banner = payer.getByTestId('incoming-request-banner')
-  await expect(banner).toContainText('Any amount')
-  await banner.getByRole('button', { name: 'Pay', exact: true }).click()
   await expect(payer.getByTestId('pay-open-amount')).toBeVisible()
   await typeAmount(payer, 'Amount to send', '5')
   await clickMain(payer, 'Continue', () => expect(payer.getByTestId('pay-checkout')).toBeVisible({ timeout: 1000 }))
@@ -205,15 +202,66 @@ test('an expired request link shows "expired" and nothing to pay', async ({ page
   await expect(page.getByTestId('pay-checkout')).toHaveCount(0)
 })
 
-test('an expired request opened from its link: a toast, no banner', async ({ page }) => {
+test('an expired request opened from its link: the checkout says expired, nothing to pay', async ({ page }) => {
   await page.addInitScript(SOCIAL)
   await openScenario(page, 'funded', 'light', { startapp: 'pay_MockExpir1' })
-  // The toast is short-lived: watch for it from before the PIN unlocks Home.
-  const toastSeen = page.waitForSelector('text=This request has expired', { timeout: 20_000 })
   await enterPin(page)
-  await toastSeen
+  await expect(page.getByTestId('pay-expired')).toContainText('This request has expired')
+  await expect(page.getByTestId('pay-checkout')).toHaveCount(0)
+})
+
+test('request link, app locked: the start param survives the passcode → checkout with amount and note', async ({ page }) => {
+  await page.addInitScript(SOCIAL)
+  await openScenario(page, 'funded', 'light', { startapp: 'pay_MockReq001' })
+  // Locked: the passcode screen comes first, the checkout right after it.
+  await expect(page.getByTestId('pay-checkout')).toHaveCount(0)
+  // Home must never paint between the passcode and the checkout.
+  let homeSeen = false
+  await page.exposeFunction('__homeSeen', () => {
+    homeSeen = true
+  })
+  await page.evaluate(() => {
+    new MutationObserver(() => {
+      if (document.querySelector('[data-testid="pay-checkout"]'))
+        return
+      if (document.body.textContent?.includes('1,250.75 USDT'))
+        (window as unknown as { __homeSeen: () => void }).__homeSeen()
+    }).observe(document.body, { childList: true, subtree: true, characterData: true })
+  })
+  await enterPin(page)
+  const checkout = page.getByTestId('pay-checkout')
+  await expect(checkout).toBeVisible()
+  await expect(page).toHaveURL(/\/request\/MockReq001$/)
+  expect(homeSeen).toBe(false)
+  await expect(checkout.getByTestId('pay-amount')).toHaveText('25')
+  await expect(checkout.getByTestId('pay-amount-usd')).toHaveText('≈ $25.00')
+  await expect(checkout.getByText('Dinner on Friday')).toBeVisible()
+  // Pay goes to the standard confirm (the passcode), nothing is sent before it.
+  await clickMain(page, 'Pay 25 USDT', () => expect(page.getByRole('heading', { name: 'Enter passcode' })).toBeVisible({ timeout: 1500 }))
+})
+
+test('request link that does not exist: the full page says so, with Try again', async ({ page }) => {
+  await page.addInitScript(SOCIAL)
+  await openScenario(page, 'funded', 'light', { startapp: 'pay_MockGone01' })
+  await enterPin(page)
+  await expect(page.getByTestId('pay-not-found')).toContainText('Could not open this request')
+})
+
+test('request link while the app is already open and unlocked: the relaunch asks the passcode once, then the checkout', async ({ page }) => {
+  await page.addInitScript(SOCIAL)
+  await openScenario(page, 'funded', 'light')
+  await enterPin(page)
   await expect(page.getByText('1,250.75 USDT').first()).toBeVisible()
-  await expect(page.getByTestId('incoming-request-banner')).toHaveCount(0)
+  // Telegram relaunches the Mini App from the link's button: same session, new launch URL.
+  await page.goto('/?scenario=funded&theme=light&panel=0&platform=ios&startapp=pay_MockReq001')
+  // A web_app button relaunches the webview: it is locked again, and the param must survive the passcode.
+  await expect(page.getByRole('heading', { name: 'Enter passcode' })).toBeVisible()
+  await expect(page.getByTestId('pay-checkout')).toHaveCount(0)
+  await enterPin(page)
+  const checkout = page.getByTestId('pay-checkout')
+  await expect(checkout).toBeVisible()
+  await expect(checkout.getByTestId('pay-amount')).toHaveText('25')
+  await expect(checkout.getByText('Dinner on Friday')).toBeVisible()
 })
 
 test('requests off: Buy USDT → Ask a friend replaces the buy page (Back leaves Receive)', async ({ page }) => {

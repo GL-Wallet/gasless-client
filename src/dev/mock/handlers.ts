@@ -216,6 +216,8 @@ export function createHandlers(scenario: Scenario) {
       return HttpResponse.json({ id, amount: body.amount ?? null, address: body.address, note: body.note ?? null, link: `https://t.me/gasless_bot/app?startapp=pay_${id}`, preparedMessageId: null, expiresAt: new Date(Date.now() + 7 * 864e5).toISOString() }, { status: 201 })
     }),
     // Backend contract: an expired request hides address, note and requester; requesterName is an @username or null.
+    // A link to a request the server does not know (removed, or a typo in the link).
+    http.get('*/api/social/requests/MockGone01', () => HttpResponse.json({ statusCode: 404, message: 'Not Found' }, { status: 404 })),
     http.get('*/api/social/requests/:id', ({ params }) => HttpResponse.json({ id: params.id, amount: params.id === 'MockOpen01' ? null : 25, ...(params.id === 'MockExpir1' ? { address: null, note: null, requesterName: null } : { address: contacts[0], note: 'Dinner on Friday', requesterName: '@alexmorgan' }), expired: params.id === 'MockExpir1', createdAt: new Date(Date.now() - 3600e3).toISOString(), expiresAt: new Date(Date.now() + 6 * 864e5).toISOString() })),
     http.post('*/api/social/receipts', async ({ request }) => {
       const body = await request.json() as { txid: string }

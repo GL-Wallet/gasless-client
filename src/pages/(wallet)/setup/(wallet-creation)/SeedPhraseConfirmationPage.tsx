@@ -48,8 +48,9 @@ export function SeedPhraseConfirmationPage() {
   const doneCount = steps.filter(s => s.done).length
 
   useEffect(() => {
+    // Replace: a push would bring Back here again, and here again away (U13).
     if (!seedPhrase && !done)
-      navigate(ROUTES.WALLET_SETUP)
+      navigate(ROUTES.WALLET_SETUP, { replace: true })
   }, [seedPhrase, done])
 
   useMainButton(null)
