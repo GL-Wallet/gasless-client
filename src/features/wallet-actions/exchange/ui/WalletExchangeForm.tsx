@@ -8,7 +8,7 @@ import { cn } from '@/shared/lib/utils'
 import { formatAmount } from '@/shared/ui/amount'
 import { ErrorState } from '@/shared/ui/error-state'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
-import { Keypad } from '@/shared/ui/keypad'
+import { Keypad, KEYPAD_DOCK_STYLE, KEYPAD_SAFE_PADDING, KEYPAD_SCREEN_HEIGHT } from '@/shared/ui/keypad'
 import { SheetTitle } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { ActionPill, AmountDisplay, InsetSection, KeyValueCell, SwapAmountDisplay, SwapAmountOutput, SwapAsideAction, SwapDivider, SwapField } from '@/shared/ui/walt'
@@ -40,7 +40,6 @@ const DIRECTIONS: Direction[] = [{ from: 'USDT', to: 'TRX' }]
 const ICONS: Record<Token, string> = { USDT: '/icons/usdt.png', TRX: '/icons/tron.png' }
 
 /** Sized to the visible webview like the Send keypad screen: it never scrolls. */
-const FIT_VIEWPORT = 'calc(var(--tg-viewport-stable-height, 100svh) - var(--ds-safe-top) - var(--ds-content-safe-top) - var(--ds-safe-bottom) - 36px)'
 
 /** Preset from `?from=&to=` (exchangePath), if that pair is supported. */
 function usePresetDirection(): number {
@@ -191,74 +190,77 @@ export function WalletExchangeForm() {
       : minHint
 
   return (
-    <div className="flex w-full flex-col" style={{ height: FIT_VIEWPORT }}>
+    <div data-keypad-screen className="flex w-full flex-col" style={{ height: KEYPAD_SCREEN_HEIGHT }}>
       <Title level="2" weight="1" Component="h1" className="sr-only">{t('exchange.titleGeneral', 'Exchange')}</Title>
 
-      <div className="flex flex-col pt-1">
-        <SwapField
-          icon={ICONS[direction.from]}
-          label={t('exchange.youPay', 'You pay')}
-          error={!!payError}
-          aside={(
-            <>
-              <SwapAsideAction onClick={setMax}>{t('exchange.max', 'Max')}</SwapAsideAction>
-              <span aria-hidden className="px-1">·</span>
-              {`${fmt(balance)} ${direction.from}`}
-            </>
-          )}
-          unit={direction.from}
-          sub={paySub}
-        >
-          <SwapAmountDisplay
-            text={formatAmountInput(amountText, lng)}
-            roll={payRoll}
-            label={`${t('exchange.youPay', 'You pay')}: ${amountText || '0'} ${direction.from}`}
-          />
-        </SwapField>
+      {/* The content takes the space above the CTA and the docked keypad; it scrolls on short screens. */}
+      <div className="-mx-4 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 [scrollbar-width:none]">
+        <div className="flex shrink-0 flex-col pt-1">
+          <SwapField
+            icon={ICONS[direction.from]}
+            label={t('exchange.youPay', 'You pay')}
+            error={!!payError}
+            aside={(
+              <>
+                <SwapAsideAction onClick={setMax}>{t('exchange.max', 'Max')}</SwapAsideAction>
+                <span aria-hidden className="px-1">·</span>
+                {`${fmt(balance)} ${direction.from}`}
+              </>
+            )}
+            unit={direction.from}
+            sub={paySub}
+          >
+            <SwapAmountDisplay
+              text={formatAmountInput(amountText, lng)}
+              roll={payRoll}
+              label={`${t('exchange.youPay', 'You pay')}: ${amountText || '0'} ${direction.from}`}
+            />
+          </SwapField>
 
-        <SwapDivider label={t('exchange.swap', 'Swap direction')} onSwap={swap} />
+          <SwapDivider label={t('exchange.swap', 'Swap direction')} onSwap={swap} />
 
-        <SwapField
-          icon={ICONS[direction.to]}
-          label={t('exchange.youReceive', 'You receive')}
-          aside={`${fmt(wallet.balances[direction.to as keyof typeof wallet.balances] ?? 0)} ${direction.to}`}
-          unit={direction.to}
-          sub={info && t('exchange.afterFee', { defaultValue: 'After the {{fee}} {{token}} service fee', fee: fmt(info.fee), token: direction.from })}
-        >
-          <SwapAmountOutput value={receive ? fmt(receive, 2) : '0'} numeric={receive ? Number(receive.toFixed(2)) : 0} approx={!!receive} muted={!receive} />
-        </SwapField>
+          <SwapField
+            icon={ICONS[direction.to]}
+            label={t('exchange.youReceive', 'You receive')}
+            aside={`${fmt(wallet.balances[direction.to as keyof typeof wallet.balances] ?? 0)} ${direction.to}`}
+            unit={direction.to}
+            sub={info && t('exchange.afterFee', { defaultValue: 'After the {{fee}} {{token}} service fee', fee: fmt(info.fee), token: direction.from })}
+          >
+            <SwapAmountOutput value={receive ? fmt(receive, 2) : '0'} numeric={receive ? Number(receive.toFixed(2)) : 0} approx={!!receive} muted={!receive} />
+          </SwapField>
 
-        {/* The rate, a 13 pt hint under the cards (tap: how it is calculated). */}
-        <div className="flex min-h-9 items-center justify-center pt-1">
-          {exchangeInfoQuery.isError
-            ? null
-            : rateText
-              ? (
-                  <Tappable Component="button" type="button" data-testid="exchange-rate" onClick={() => setRateOpen(true)} className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 text-ds-text-secondary">
-                    <Caption level="1" className="tabular text-ds-text-secondary">{rateText}</Caption>
-                    <Info aria-hidden className="size-3.5" />
-                  </Tappable>
-                )
-              : <Skeleton className="h-4 w-36" />}
+          {/* The rate, a 13 pt hint under the cards (tap: how it is calculated). */}
+          <div className="flex min-h-9 items-center justify-center pt-1">
+            {exchangeInfoQuery.isError
+              ? null
+              : rateText
+                ? (
+                    <Tappable Component="button" type="button" data-testid="exchange-rate" onClick={() => setRateOpen(true)} className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 text-ds-text-secondary">
+                      <Caption level="1" className="tabular text-ds-text-secondary">{rateText}</Caption>
+                      <Info aria-hidden className="size-3.5" />
+                    </Tappable>
+                  )
+                : <Skeleton className="h-4 w-36" />}
+          </div>
         </div>
+
+        <div className="min-h-2 flex-1" />
+
+        {exchangeInfoQuery.isError && (
+          <ErrorState
+            title={t('exchange.state.errorTitle')}
+            description={t('exchange.state.errorDescriptionGeneral', 'You can\'t exchange until they load. Check your connection and try again.')}
+            error={getErrorInfo(exchangeInfoQuery.error)}
+            actions={(
+              <Button type="button" mode="bezeled" size="m" className="!rounded-full" onClick={() => exchangeInfoQuery.refetch()}>
+                {t('exchange.state.retry')}
+              </Button>
+            )}
+          />
+        )}
       </div>
 
-      <div className="min-h-2 flex-1" />
-
-      {exchangeInfoQuery.isError && (
-        <ErrorState
-          title={t('exchange.state.errorTitle')}
-          description={t('exchange.state.errorDescriptionGeneral', 'You can\'t exchange until they load. Check your connection and try again.')}
-          error={getErrorInfo(exchangeInfoQuery.error)}
-          actions={(
-            <Button type="button" mode="bezeled" size="m" className="!rounded-full" onClick={() => exchangeInfoQuery.refetch()}>
-              {t('exchange.state.retry')}
-            </Button>
-          )}
-        />
-      )}
-
-      <div className="px-2 pb-2">
+      <div className="shrink-0 px-2 pb-2 pt-2">
         <Button
           data-testid="exchange-review"
           mode={canReview ? 'filled' : 'gray'}
@@ -273,14 +275,14 @@ export function WalletExchangeForm() {
         </Button>
       </div>
 
-      <div className="-mx-4" style={{ marginBottom: 'calc(-24px - var(--ds-safe-bottom))' }}>
+      <div data-keypad-dock style={KEYPAD_DOCK_STYLE}>
         <Keypad
           onKey={onKey}
           decimal={decimalSeparator(lng)}
           captureKeyboard={keypadLive}
           label={t('send.keypad', 'Amount keypad')}
           backspaceLabel={t('send.delete', 'Delete')}
-          style={{ paddingBottom: 'max(var(--ds-safe-bottom), 34px)' }}
+          style={KEYPAD_SAFE_PADDING}
         />
       </div>
 

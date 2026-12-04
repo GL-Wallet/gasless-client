@@ -4,7 +4,7 @@ import { applyKey, decimalSeparator, formatAmountInput } from '@/features/wallet
 import { useReducedMotion } from '@/shared/lib/motion'
 import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { Keypad } from '@/shared/ui/keypad'
+import { Keypad, KEYPAD_DOCK_STYLE, KEYPAD_SAFE_PADDING } from '@/shared/ui/keypad'
 import { formatUsd } from '@/widgets/wallet-home'
 import NumberFlow from '@number-flow/react'
 import { Button, Cell, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
@@ -138,10 +138,10 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div data-keypad-screen className="flex min-h-0 flex-1 flex-col">
       {/* One group (amount, conversion, balance with Max, asset chip, fee) centred
           in the space above the keypad: no dead bands (Walt ref-08). */}
-      <div className="flex min-h-0 flex-1 flex-col items-center">
+      <div className="-mx-4 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 [scrollbar-width:none]">
         <div className="min-h-2 flex-1" />
         <m.div
           key={shake}
@@ -287,7 +287,7 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
 
       {cta && (
         // The asset sheet owns the bottom while open: the CTA steps aside with the keypad.
-        <div className={cn('px-2 pb-2 transition-opacity duration-150', keypadAway && 'pointer-events-none invisible opacity-0')} aria-hidden={keypadAway || undefined}>
+        <div className={cn('shrink-0 px-2 pb-2 transition-opacity duration-150', keypadAway && 'pointer-events-none invisible opacity-0')} aria-hidden={keypadAway || undefined}>
           <Button
             data-send-cta
             mode={cta.enabled ? 'filled' : 'gray'}
@@ -306,8 +306,8 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
 
       <m.div
         // Full-bleed, into the layout's bottom padding and the safe area (iOS keyboard).
-        className="-mx-4"
-        style={{ marginBottom: 'calc(-24px - var(--ds-safe-bottom))' }}
+        data-keypad-dock
+        style={KEYPAD_DOCK_STYLE}
         initial={false}
         animate={keypadAway ? { y: '100%', opacity: 0 } : { y: 0, opacity: 1 }}
         transition={reduced ? { duration: 0 } : { duration: 0.15, ease: [0.32, 0.72, 0, 1] }}
@@ -319,7 +319,7 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
           label={t('send.keypad', 'Amount keypad')}
           backspaceLabel={t('send.delete', 'Delete')}
           // The home indicator inset of the iOS keyboard (34 pt), or the real safe area when larger.
-          style={{ paddingBottom: 'max(var(--ds-safe-bottom), 34px)' }}
+          style={KEYPAD_SAFE_PADDING}
         />
       </m.div>
     </div>
