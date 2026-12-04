@@ -1,5 +1,6 @@
 export { ActionPill, ActionRound } from './ActionPill'
 export { AmountDisplay } from './AmountDisplay'
+export * from './glyphs'
 export { HeroBlock } from './HeroBlock'
 export { InsetSection } from './InsetSection'
 export { NavCell } from './NavCell'

@@ -101,7 +101,7 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
   flex: none;
   color: #fff;
 }
-.walt-settings-icon > svg { width: 18px; height: 18px; }
+.walt-settings-icon > svg { width: 18px; height: 18px; stroke-width: 2.4; }
 .walt-number {
   width: 28px;
   height: 28px;
@@ -150,3 +150,50 @@ header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde
 .walt-initials--xs { font-size: 13px; line-height: 16px; }
 /* Secondary amount line (17 hint), e.g. the token amount under a fiat hero. */
 .walt-amount-sub { font-size: 17px; line-height: 22px; font-weight: 400; color: var(--tgui--hint_color); }
+
+/* Cell type at Walt (iOS) metrics on both platforms: title 17/22, subtitle 15/18. */
+.tgui-b8dfba0b5c3d054c .tgui-a894f59f4c5ad72f { font-size: 17px; line-height: 22px; }
+.tgui-b8dfba0b5c3d054c .tgui-d528ef65a8b76273 { font-size: 15px; line-height: 18px; }
+.tgui-b8dfba0b5c3d054c .tgui-8735a62be5a8b8a7 { gap: 2px; }
+
+/* Separators inset to the text start: 16 without a leading icon, 62 after a 30 pt tile. */
+.tgui-4b78bed6e925088e > .tgui-a6d406c4dc060899 { margin-left: var(--walt-inset); }
+.tgui-4b78bed6e925088e > :has(.walt-settings-icon) + .tgui-a6d406c4dc060899 {
+  margin-left: calc(var(--walt-inset) * 2 + var(--walt-icon));
+}
+
+/* Switch: the iOS off track (#E9E9EA light / #39393D dark), visible on a white card. */
+.tgui-a1dc55b304d32032 .tgui-3acc6d0262399734:before {
+  background: color-mix(in srgb, var(--tgui--hint_color) 24%, var(--tgui--section_bg_color));
+  border-color: transparent;
+}
+.tgui-a1dc55b304d32032 .tgui-edfaab8ff474b0de:checked + .tgui-3acc6d0262399734:before {
+  background: var(--tgui--link_color);
+}
+
+/* NavCell trailing: value 17 hint, 8 pt, chevron. */
+.walt-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tgui--hint_color);
+}
+.walt-nav .walt-nav__value { font-size: 17px; line-height: 22px; white-space: nowrap; }
+.walt-nav__chevron { flex: none; }
+
+/* Pushed settings pages: 12 pt above the first header (Walt has ~20 to the header text). */
+.walt-page {
+  padding: 12px 0 0 !important;
+  background: transparent !important;
+}
+
+/* Accent link rows (User Agreement / Privacy Policy) and destructive rows: 44 pt. */
+.tgui-b8dfba0b5c3d054c.walt-link-cell { min-height: 44px; }
+.walt-row-44 { min-height: 44px !important; }
+/* Profile cell (avatar 40): 60 pt, 10 above and below. */
+.tgui-b8dfba0b5c3d054c.walt-cell-60 { min-height: 60px; }
+/* A setting that can't be used here: dimmed, not tappable. */
+.tgui-b8dfba0b5c3d054c.walt-cell--disabled { opacity: 0.4; pointer-events: none; }
+/* Footnote with a second paragraph. */
+.walt-footnote + .walt-footnote { margin-top: 8px; }
+.walt-cell--disabled .tgui-57a00e000de7483d { opacity: 1; }
