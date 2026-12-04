@@ -1,5 +1,6 @@
 import { shortAddress } from '@/features/wallet-actions/transfer'
 import { cn } from '@/shared/lib/utils'
+import { Tappable } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 
 function initials(label: string) {
@@ -100,7 +101,8 @@ export function RecipientChip({ address, label, username, onClick, selected }: {
   const { t } = useTranslation()
   const name = label || (username ? `@${username}` : undefined)
   return (
-    <button
+    <Tappable
+      Component="button"
       type="button"
       onClick={onClick}
       aria-pressed={selected}
@@ -109,7 +111,7 @@ export function RecipientChip({ address, label, username, onClick, selected }: {
     >
       <ContactAvatar address={address} label={name} size={48} />
       <span className="w-full truncate text-center text-footnote text-ds-text">{name ?? shortAddress(address, 3, 3)}</span>
-    </button>
+    </Tappable>
   )
 }
 

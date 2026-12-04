@@ -559,6 +559,7 @@ html.dark [vaul-drawer] {
 
 /* 32 pt preset pills (Walt amount entry), 8 pt apart. */
 .walt-chip { height: 32px !important; min-height: 32px !important; padding: 0 14px !important; border-radius: 9999px !important; }
+.walt-chip--sm { height: 26px !important; min-height: 26px !important; padding: 0 10px !important; }
 
 /* Send recipient: the one filled field (17/22 body, hint placeholder). */
 .send-to-field { font-size: 17px; line-height: 22px; }
@@ -681,8 +682,6 @@ html.dark .walt-claim-card { --rh-low: #3f80f2; }
   pointer-events: none !important;
 }
 .act-bar--stuck .act-bar__title { opacity: 1; transform: none; }
-.act-search { margin-bottom: 10px; }
-.act-search > div { border-radius: var(--r-pill) !important; }
 @supports not (backdrop-filter: blur(1px)) {
   .act-bar--stuck { background: var(--tgui--secondary_bg_color); }
 }

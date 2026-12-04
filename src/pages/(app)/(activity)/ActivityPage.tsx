@@ -10,6 +10,7 @@ import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
+import { SearchField } from '@/shared/ui/form'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { InsetSection, NavCell, SettingsIcon } from '@/shared/ui/walt'
@@ -17,7 +18,7 @@ import { TabBar } from '@/widgets/tab-bar'
 import { classifyTx, HistoryEmpty, HistoryRow, HistorySkeleton, HistoryStagger, TxDetailSheet } from '@/widgets/wallet-home'
 import { useActivity, useExchangeAddress, useUsdPrices } from '@/widgets/wallet-home/model'
 import NumberFlow from '@number-flow/react'
-import { Button, Caption, Cell, Chip, IconButton, Input, LargeTitle, SegmentedControl, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { Button, Caption, Cell, Chip, IconButton, LargeTitle, SegmentedControl, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { Layers, Search, X } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -439,17 +440,14 @@ export function ActivityPage() {
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               className="overflow-hidden"
             >
-              <Input
+              <SearchField
                 autoFocus
-                type="search"
-                enterKeyHint="search"
                 data-testid="activity-search"
                 aria-label={t('activity.search', 'Search')}
                 placeholder={t('activity.searchPlaceholder', 'Name, address, amount')}
                 value={query}
-                onChange={e => setQuery(e.target.value)}
-                before={<Search className="size-[18px] text-ds-text-secondary" aria-hidden />}
-                className="act-search"
+                onValueChange={setQuery}
+                className="mb-2.5"
               />
             </m.div>
           )}

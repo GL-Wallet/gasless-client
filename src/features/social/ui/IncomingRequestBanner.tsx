@@ -74,7 +74,7 @@ export function IncomingRequestBanner() {
           >
             <div
               ref={card}
-              className="flex items-center gap-3 rounded-card bg-ds-surface py-2.5 pl-3 pr-1"
+              className="flex items-center gap-3 walt-card py-2.5 pl-3 pr-1"
             >
               <PersonAvatar address={request.address} name={request.requesterName} size={40} />
               <div className="min-w-0 flex-1">

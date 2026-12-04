@@ -244,16 +244,18 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
             : (
                 <Subheadline level="1" Component="div" className="tabular flex items-center gap-2 text-ds-text-secondary">
                   <span>{`${t('send.available', 'Available')} ${formatBalance(s.balance, lng)} ${s.token}`}</span>
-                  <button
+                  <Button
                     type="button"
+                    mode="bezeled"
+                    size="s"
                     aria-pressed={s.draft.isMax}
                     data-send-max
-                    // A small accent pill (Walt), 26 pt visible, 44 pt hit area.
-                    className="relative inline-flex h-[26px] items-center rounded-full bg-ds-accent/15 px-2.5 text-[13px] font-semibold text-ds-link outline-none transition-transform duration-100 after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] focus-visible:ring-2 focus-visible:ring-ds-accent active:scale-95"
+                    // A small accent pill (Walt chip), 44 pt hit area from TGUI.
+                    className="walt-chip walt-chip--sm"
                     onClick={tapMax}
                   >
                     {t('send.max', 'Max')}
-                  </button>
+                  </Button>
                 </Subheadline>
               )}
         </div>
