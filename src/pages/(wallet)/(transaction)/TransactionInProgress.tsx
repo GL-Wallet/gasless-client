@@ -30,9 +30,10 @@ export function TransactionInProgress() {
   }
 
   return (
-    <div className="flex w-full flex-1 flex-col items-center gap-6 pb-6 pt-[84px]">
+    <div className="flex w-full flex-1 flex-col items-center gap-6 pb-6 pt-[112px]">
       <ResultHero
         live
+        exchange={!isSend}
         tone="pending"
         title={isSend
           ? t('send.result.title.sending', 'Sending…')

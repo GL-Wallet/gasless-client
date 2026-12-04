@@ -81,23 +81,24 @@ function useOnChainStatus(txid: string | undefined) {
 function ExplorerLinks({ txid }: { txid: string }) {
   const { t } = useTranslation()
   return (
+    // Walt: small tonal pills (36 pt, secondary fill), 8 pt apart.
     <div className="flex justify-center gap-2">
       <Button
         Component="a"
         href={getTronscanLink(txid)}
         target="_blank"
         rel="noreferrer"
-        mode="plain"
-        size="m"
-        className="min-h-11"
+        mode="gray"
+        size="s"
+        className="!rounded-full"
         before={<ExternalLink className="size-4" aria-hidden />}
       >
         {t('transaction.viewInExplorer', 'View in explorer')}
       </Button>
       <Button
-        mode="plain"
-        size="m"
-        className="min-h-11"
+        mode="gray"
+        size="s"
+        className="!rounded-full"
         before={<Share className="size-4" aria-hidden />}
         onClick={() => shareURL(getTransactionLink(txid))}
       >
@@ -226,9 +227,10 @@ function SubmittedResult({ txid, kind, token, status, timedOut }: { txid: string
       ? t('transaction.outcome.submitted.slow')
       : t('transaction.outcome.submitted.description')
   return (
-    <div className="flex w-full flex-col items-center gap-6">
+    <div className="flex w-full flex-col items-center gap-4">
       <ResultHero
         live
+        exchange={kind === 'exchange'}
         tone={TONE[state]}
         title={hero?.title ?? (confirmed ? t(`transaction.outcome.confirmed.${kind}.title`) : t(`transaction.outcome.submitted.${kind}.title`))}
         amount={hero?.amount}
@@ -306,8 +308,8 @@ export function TransactionResultPage({ txid }: { txid: string }) {
       // so the secondary button is never under the bottom bar.
       style={{ minHeight: 'calc(var(--tg-viewport-stable-height, 100svh) - var(--ds-safe-top) - var(--ds-content-safe-top) - var(--ds-safe-bottom) - 36px)', flex: 'none' }}
     >
-      {/* Top-anchored, not centred: the hero sits at the same y in every state (icon top at 96 pt). */}
-      <div className="flex flex-1 flex-col items-center gap-6 pb-6 pt-[84px]">
+      {/* Top-anchored, not centred: the hero sits at the same y in every state (the 120 pt sticker centred at about 30% of the height). */}
+      <div className="flex flex-1 flex-col items-center gap-6 pb-6 pt-[112px]">
         {status === 'submitted' && hasTxid && (
           <>
             <SubmittedResult txid={txid} kind={kind} token={token} status={chain.status} timedOut={chain.timedOut} />
@@ -354,7 +356,7 @@ export function TransactionResultPage({ txid }: { txid: string }) {
         )}
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 pb-4">
         {!isNativeButton && (
           <Button mode="filled" size="l" stretched onClick={primary.onClick}>
             {primary.text}

@@ -2,35 +2,40 @@ import type { ReactNode } from 'react'
 import { SPRING } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { Caption, LargeTitle, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
+import { Caption, LargeTitle, Section, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 
 export type ResultTone = 'pending' | 'success' | 'warning' | 'danger'
 
+/** Walt status screens: a 120 pt sticker. */
+const HERO_STICKER = 120
+
 /** Approved sticker set (spec 011): the "sent" sticker only once the chain confirms. */
-function ToneSticker({ tone }: { tone: ResultTone }) {
+function ToneSticker({ tone, exchange }: { tone: ResultTone, exchange?: boolean }) {
   switch (tone) {
     case 'pending':
-      return <Sticker name={STICKER_FOR.sending} size={72} />
+      return <Sticker name={exchange ? STICKER_FOR.exchangeInProgress : STICKER_FOR.sending} size={HERO_STICKER} />
     case 'success':
-      return <Sticker name={STICKER_FOR.sent} size={72} loop="once" />
+      return <Sticker name={exchange ? STICKER_FOR.exchangeDone : STICKER_FOR.sent} size={HERO_STICKER} loop="once" />
     case 'warning':
-      return <Sticker name={STICKER_FOR.outcomeUnknown} size={72} />
+      return <Sticker name={STICKER_FOR.outcomeUnknown} size={HERO_STICKER} />
     case 'danger':
-      return <Sticker name={STICKER_FOR.sendFailed} size={72} />
+      return <Sticker name={STICKER_FOR.sendFailed} size={HERO_STICKER} />
   }
 }
 
 /**
  * Result hero with one fixed geometry for every state (Walt modals keep the
- * title at a fixed y; only the art changes). A 72 pt sticker at the top (the
+ * title at a fixed y; only the art changes). A 120 pt sticker at the top (the
  * owner-approved Telegram set; it pops in on success, the keep-list check pop), the status title (Title 2, always there), the amount (34 pt), one line
  * of detail. Changing state swaps the icon in place: nothing below it moves.
  * Used by the in-progress screen and the result page, so the hand-over from
  * "Sending…" to "Sent" is the same pixels.
  */
-export function ResultHero({ tone, title, amount, detail, children, live, className }: {
+export function ResultHero({ tone, title, amount, detail, children, live, exchange, className }: {
   tone: ResultTone
+  /** An exchange: the exchange stickers (hourglass, then the check). */
+  exchange?: boolean
   title: string
   /** "25.5 USDT"; omitted for flows without a summary. */
   amount?: string
@@ -48,7 +53,7 @@ export function ResultHero({ tone, title, amount, detail, children, live, classN
       role={tone === 'danger' ? 'alert' : 'status'}
       aria-live={live ? 'polite' : undefined}
     >
-      <span className="relative flex size-[72px] items-center justify-center">
+      <span className="relative flex size-[120px] items-center justify-center">
         <AnimatePresence initial={false} mode="popLayout">
           <m.span
             key={tone}
@@ -58,7 +63,7 @@ export function ResultHero({ tone, title, amount, detail, children, live, classN
             exit={{ scale: 0.8, opacity: 0, transition: { duration: 0.12 } }}
             transition={tone === 'success' ? SPRING.pop : { duration: 0.18 }}
           >
-            <ToneSticker tone={tone} />
+            <ToneSticker tone={tone} exchange={exchange} />
           </m.span>
         </AnimatePresence>
       </span>
@@ -66,7 +71,7 @@ export function ResultHero({ tone, title, amount, detail, children, live, classN
       {amount && (
         <LargeTitle Component="p" weight="1" className="tabular mt-1 text-ds-text">{amount}</LargeTitle>
       )}
-      {detail && <Text Component="div" className="tabular mt-2 max-w-80 text-ds-text-secondary">{detail}</Text>}
+      {detail && <Subheadline level="1" Component="div" className="tabular mt-2 max-w-[300px] text-ds-text-secondary">{detail}</Subheadline>}
       {children && <div className="mt-2 flex flex-col items-center gap-1">{children}</div>}
     </div>
   )

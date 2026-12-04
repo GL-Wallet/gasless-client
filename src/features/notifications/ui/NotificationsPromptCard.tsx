@@ -1,5 +1,6 @@
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@telegram-apps/telegram-ui'
+import { SettingsIcon } from '@/shared/ui/walt'
+import { Banner, Button, Subheadline } from '@telegram-apps/telegram-ui'
 import { Bell, CheckCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useNotificationsPrompt } from '../model/useNotificationsPrompt'
@@ -25,29 +26,33 @@ export function NotificationsPromptCard({ className }: { className?: string }) {
     )
   }
 
-  // Secondary card: bezeled + plain buttons, so it never competes with the screen's primary action.
+  // Walt banner (TGUI Banner): 17 semibold title, 15 body, and a left-aligned row of a
+  // 36 pt tonal button and a plain one, so it never competes with the screen's primary action.
   return (
-    <div className={cn('flex flex-col gap-3 rounded-2xl bg-tg-section p-4', className)}>
-      <div className="flex items-start gap-3">
-        <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ds-accent-tint text-ds-link">
-          <Bell className="size-5" />
-        </span>
-        <div className="min-w-0 space-y-1">
-          <p className="text-headline text-ds-text break-words">{t('notifications.prompt.title')}</p>
-          <p className="text-subhead text-ds-text-secondary break-words">{t('notifications.prompt.description')}</p>
+    <Banner
+      type="section"
+      className={cn('walt-banner', className)}
+      before={(
+        <SettingsIcon color="accent">
+          <Bell />
+        </SettingsIcon>
+      )}
+      header={t('notifications.prompt.title')}
+      description={(
+        <>
+          <Subheadline level="1" Component="span" className="block !text-ds-text-secondary">{t('notifications.prompt.description')}</Subheadline>
           {status === 'error' && (
-            <p role="alert" className="text-subhead text-ds-danger break-words">{t('notifications.prompt.error')}</p>
+            <Subheadline level="1" Component="span" role="alert" className="mt-1 block !text-ds-danger">{t('notifications.prompt.error')}</Subheadline>
           )}
-        </div>
-      </div>
-      <div className="flex gap-2">
-        <Button className="min-h-11 flex-1" mode="bezeled" size="m" onClick={enable} loading={status === 'requesting'} disabled={status === 'requesting'}>
-          {t('notifications.prompt.enable')}
-        </Button>
-        <Button className="min-h-11" mode="plain" size="m" onClick={dismiss} disabled={status === 'requesting'}>
-          {t('notifications.prompt.later')}
-        </Button>
-      </div>
-    </div>
+        </>
+      )}
+    >
+      <Button mode="bezeled" size="s" onClick={enable} loading={status === 'requesting'} disabled={status === 'requesting'}>
+        {t('notifications.prompt.enable')}
+      </Button>
+      <Button mode="plain" size="s" onClick={dismiss} disabled={status === 'requesting'}>
+        {t('notifications.prompt.later')}
+      </Button>
+    </Banner>
   )
 }

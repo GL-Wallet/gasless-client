@@ -830,7 +830,7 @@
   "notifications": {
     "prompt": {
       "title": "Get a message when USDT arrives",
-      "description": "Turn this on to get a bot message each time USDT arrives at your wallet and when a transfer finishes. You'll enter your passcode to confirm.",
+      "description": "A bot message when USDT arrives or a transfer finishes. Confirm with your passcode.",
       "enable": "Turn on",
       "later": "Not now",
       "enabled": "Notifications are on. The bot will message you.",
