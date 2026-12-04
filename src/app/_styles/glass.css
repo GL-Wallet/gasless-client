@@ -35,6 +35,17 @@
   --glass-shadow: 0 8px 24px rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.3);
   --glass-solid: rgb(36 36 38 / 0.97);
 }
+/* Aliases read by feature layers (wallet-home/home-life.css): the global tokens drive them. */
+:root {
+  --g-radius-card: var(--r-lg);
+  --g-radius-pill: var(--r-pill);
+  --g-radius-tile: var(--r-md);
+  --g-radius-sheet: var(--r-sheet);
+  --g-glass-tint: var(--glass-tint);
+  --g-glass-tint-thin: var(--glass-tint-thin);
+  --g-glass-rim: var(--glass-rim);
+  --g-glass-shadow: var(--glass-shadow);
+}
 /* Android, average performance class: a lighter blur. */
 html[data-perf="average"] { --glass-blur: 16px; }
 

@@ -29,7 +29,7 @@ import { classifyTx, formatUsd, formatWalletDate, moneyDigits, TOKENS, useUsdPri
  * Wallet-style money headline: hint-coloured "$", bold digits that roll when the
  * value changes (NumberFlow, static under reduced motion). Skeleton while loading.
  */
-export function BalanceHeadline({ value, loading, size = 'xl', dim }: { value: number | undefined, loading?: boolean, size?: 'xl' | 'm' | 's', dim?: boolean }) {
+export function BalanceHeadline({ value, loading, size = 'xl', dim, className }: { value: number | undefined, loading?: boolean, size?: 'xl' | 'm' | 's', dim?: boolean, className?: string }) {
   const { i18n } = useTranslation()
   // xl: the Home balance (48 bold, cents always shown at 60%, Walt "₴0.00");
   // m: the asset detail head (34); s: the "Your balance" card (28).
@@ -38,7 +38,7 @@ export function BalanceHeadline({ value, loading, size = 'xl', dim }: { value: n
   if (loading || value === undefined)
     return <Skeleton className={cn('my-1 rounded-input', size === 'xl' ? 'h-14 w-44' : 'h-10 w-36')} />
   return (
-    <span className={cn('walt-amount tabular inline-flex items-baseline tracking-tight', text, dim && 'walt-amount--dim')}>
+    <span className={cn('walt-amount tabular inline-flex items-baseline tracking-tight', text, className, dim && 'walt-amount--dim')}>
       <span className="text-ds-text-secondary">$</span>
       <NumberFlow
         value={value}

@@ -1,0 +1,157 @@
+/*
+ * Home "glass and life" layer (docs/design/GLASS-AND-LIFE.md C + F, Walt ref-04/44).
+ * Radius and glass come from the global tokens (glass.css: --g-* aliases of --r-* and
+ * --glass-*). The glass vars keep a local fallback where it differs from the token.
+ */
+
+.hl-home {
+  position: relative;
+  isolation: isolate;
+}
+
+/* --- Balance (owner reference tg-wallet-home-*.png): 17 regular label, 48 bold figure --- */
+.hl-balance-label { font-size: 17px; line-height: 22px; font-weight: 400; color: var(--tgui--text_color); }
+
+/* "Updating": a sweep over the digits, max 2 passes (spec C micro-animations). */
+.hl-shimmer { position: relative; }
+.hl-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.3) 50%, transparent 70%);
+  background-size: 250% 100%;
+  mix-blend-mode: overlay;
+  animation: hl-sweep 1.2s ease-in-out 2;
+  border-radius: 12px;
+}
+html:not(.dark) .hl-shimmer::after { background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.75) 50%, transparent 70%); mix-blend-mode: normal; }
+@keyframes hl-sweep { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+/* Thin glass circle for header controls (spec A, .glass--thin, 36). */
+.hl-glass-thin {
+  background: var(--g-glass-tint-thin);
+  box-shadow: var(--g-glass-rim);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .hl-glass-thin { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* --- Cards: radius 20 (spec B --r-lg) --- */
+.hl-card {
+  border-radius: var(--g-radius-card);
+  background: var(--tgui--section_bg_color);
+  overflow: hidden;
+}
+.hl-card .tgui-3dfa44f9f78f9a22,
+.hl-card > section,
+.hl-card > section > div { border-radius: inherit !important; }
+
+/* Setup progress pill (Walt ref-04 "Unlock 15% APY": a full pill). */
+.hl-setup { border-radius: var(--g-radius-pill); background: var(--tgui--section_bg_color); }
+
+/* --- Actions (owner reference): bare accent circles on the page, accent labels --- */
+.hl-actions { display: flex; justify-content: space-around; padding: 4px 8px 12px; }
+.hl-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 88px;
+  padding: 4px 0;
+  border-radius: 14px;
+  color: var(--ds-link);
+}
+.hl-action-icon {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--ds-accent);
+  color: var(--ds-on-accent, #fff);
+}
+.hl-action-icon svg { width: 18px; height: 18px; stroke-width: 2.5; }
+.hl-action-label { font-size: 15px; line-height: 20px; font-weight: 400; }
+
+/* --- Promo carousel (Walt ref-44) --- */
+.hl-carousel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  gap: 8px;
+  border-radius: var(--g-radius-card);
+  overscroll-behavior-x: contain;
+}
+.hl-carousel::-webkit-scrollbar { display: none; }
+.hl-promo {
+  position: relative;
+  flex: 0 0 100%;
+  height: 96px;
+  scroll-snap-align: center;
+  border-radius: var(--g-radius-card);
+  overflow: hidden;
+  color: #fff;
+  text-align: left;
+}
+.hl-promo--invite { background: linear-gradient(120deg, #2f6bff 0%, #7b4dff 100%); }
+.hl-promo--notifications { background: linear-gradient(120deg, #0f7a63 0%, #1d9e7a 55%, #2fbf8f 100%); }
+.hl-promo--backup { background: linear-gradient(120deg, #e8590c 0%, #f08c00 100%); }
+.hl-promo::before {
+  /* A soft light pool behind the sticker, like Walt's 3D art backdrop. */
+  content: '';
+  position: absolute;
+  right: -30px;
+  top: -30px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.28), transparent);
+  pointer-events: none;
+}
+.hl-promo-title { font-size: 16px; line-height: 21px; font-weight: 600; letter-spacing: -0.01em; color: #fff; }
+.hl-promo-sub { font-size: 14px; line-height: 19px; font-weight: 400; color: rgb(255 255 255 / 0.86); }
+.hl-promo-art { position: absolute; right: -10px; top: 50%; transform: translateY(-46%) rotate(-8deg); pointer-events: none; }
+.hl-on-color {
+  background: rgb(255 255 255 / 0.2);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.28);
+  color: #fff;
+}
+.hl-dots { position: absolute; left: 16px; bottom: 10px; display: flex; gap: 5px; pointer-events: none; }
+.hl-dot { width: 6px; height: 6px; border-radius: 9999px; background: rgb(255 255 255 / 0.45); transition: width 0.3s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.3s; }
+.hl-dot--on { width: 16px; background: #fff; }
+
+/* --- Recent activity (spec F) --- */
+.hl-recent-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 16px 6px; }
+.hl-row-56.tgui-b8dfba0b5c3d054c { min-height: 56px; --tgui--cell--middle--padding: 6px 0; }
+.hl-row-title { font-size: 16px; line-height: 21px; font-weight: 400; }
+.hl-row-sub { font-size: 14px; line-height: 18px; color: var(--ds-text-secondary); }
+.hl-row-amount { font-size: 16px; line-height: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hl-recent .tgui-b8dfba0b5c3d054c + hr,
+.hl-recent hr { margin-left: 64px !important; }
+
+/* Asset rows: 17 regular title, 14 subtitle (Walt ref-04/05). */
+.hl-asset-title { font-size: 16px; line-height: 21px; font-weight: 400; }
+.hl-asset-value { font-size: 16px; line-height: 21px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Pending pulse (spec C): a ring scales 1 → 2.2 and fades .6 → 0 over 1.6 s. */
+.hl-pending-dot { position: absolute; top: -1px; right: -1px; width: 10px; height: 10px; border-radius: 50%; background: var(--ds-accent); box-shadow: 0 0 0 2px var(--tgui--section_bg_color); }
+.hl-pending-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ds-accent);
+  animation: hl-pulse 1.6s ease-out infinite;
+}
+@keyframes hl-pulse { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.2); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-shimmer::after, .hl-pending-dot::after { animation: none; display: none; }
+  .hl-dot { transition: none; }
+}
+.hl-focus-on-color:focus-visible { box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9); border-radius: inherit; }
