@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 /**
  * Calls `go` once the pre-JS boot splash (#gl-boot, index.html) starts its
  * exit, or at once when it is already gone: the welcome's entrance plays as
@@ -26,4 +28,11 @@ export function afterBootSplash(go: () => void): () => void {
     observer.disconnect()
     clearTimeout(cap)
   }
+}
+
+/** True once the boot splash hands over (see afterBootSplash): the cue for the welcome's entrance. */
+export function useSplashHandedOver(): boolean {
+  const [done, setDone] = useState(false)
+  useEffect(() => afterBootSplash(() => setDone(true)), [])
+  return done
 }
