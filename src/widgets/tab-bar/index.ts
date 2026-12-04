@@ -1,1 +1,1 @@
-export { TAB_PATHS, TabBar, TABS } from './TabBar'
+export { TAB_PATHS, TabBar, tabForPath, TABS } from './TabBar'

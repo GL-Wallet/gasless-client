@@ -7,6 +7,7 @@ export { useBottomButtonsVisible, useMainButton, useSecondaryButton, useSuppress
 export type { BottomButtonParams } from './bottom-buttons'
 export { detectSecureStorage } from './capabilities'
 export { holdClosingConfirmation } from './closing'
+export { canDownloadFile, canShareToStory, downloadFile, shareToStory } from './files'
 export { hapticImpact, hapticNotify, hapticSelection } from './haptics'
 export { canOfferAddToHome, getHomeScreenStatus, markAddToHomeOffered, maybePromptAddToHomeScreen, onHomeScreenAdded, requestAddToHomeScreen } from './home-screen'
 export type { HomeScreenState } from './home-screen'

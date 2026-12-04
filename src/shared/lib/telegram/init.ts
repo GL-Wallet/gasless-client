@@ -5,6 +5,7 @@ import {
   isTMA,
   mainButton,
   miniApp,
+  postEvent,
   secondaryButton,
   settingsButton,
   swipeBehavior,
@@ -86,6 +87,7 @@ async function mountViewport() {
   // --tg-viewport-height, --tg-viewport-stable-height,
   // --tg-viewport-safe-area-inset-*, --tg-viewport-content-safe-area-inset-*
   safe('viewport.bindCssVars', () => viewport.bindCssVars())
+  refreshViewportOnResize()
 
   if (
     FULLSCREEN_ON_MOBILE
@@ -95,4 +97,30 @@ async function mountViewport() {
   ) {
     await safeAsync('viewport.requestFullscreen', () => viewport.requestFullscreen({ timeout: 3000 }))
   }
+}
+
+let resizeBound = false
+
+/**
+ * Keypad screens are sized by --tg-viewport-stable-height. Some clients (desktop
+ * windows, the dev mock) resize the webview without a viewport_changed event,
+ * leaving the stable height stale and an empty band under the docked keypad.
+ * On every window resize, ask the client for the viewport again (answered with
+ * viewport_changed, which tma.js binds to the CSS vars). Debounced; harmless
+ * when the client already sent it.
+ */
+export function refreshViewportOnResize(target: Pick<Window, 'addEventListener'> = window, post: (method: 'web_app_request_viewport') => void = m => postEvent(m)): void {
+  if (resizeBound)
+    return
+  resizeBound = true
+  let timer: ReturnType<typeof setTimeout> | undefined
+  target.addEventListener('resize', () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => safe('web_app_request_viewport', () => post('web_app_request_viewport')), 120)
+  })
+}
+
+/** Test hook. */
+export function resetViewportRefreshForTests(): void {
+  resizeBound = false
 }

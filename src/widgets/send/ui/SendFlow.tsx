@@ -10,6 +10,7 @@ import {
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateBack, navigateForward } from '@/shared/lib/motion'
 import { hapticNotify, useMainButton } from '@/shared/lib/telegram'
+import { KEYPAD_SCREEN_HEIGHT } from '@/shared/ui/keypad'
 import { ResultHero } from '@/shared/ui/result-hero'
 import { Button } from '@telegram-apps/telegram-ui'
 import { useEffect, useRef, useState } from 'react'
@@ -22,8 +23,6 @@ import { SendRecipientScreen } from './SendRecipientScreen'
 
 /** How long the confirm button shows its spinner before the passcode screen takes over. */
 const CONFIRM_PRESS_MS = 320
-
-const FIT_VIEWPORT = 'calc(var(--tg-viewport-stable-height, 100svh) - var(--ds-safe-top) - var(--ds-content-safe-top) - var(--ds-safe-bottom) - 36px)'
 
 /** Paths that keep the draft when Send unmounts: its own steps, the passcode screen, the in-progress screen. */
 function keepsDraft(path: string) {
@@ -200,7 +199,7 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
       // Sized to the visible webview (Telegram's viewport minus MainLayout's
       // padding): the keypad screen never scrolls, and the recipient step keeps
       // its amount/fee summary just above the MainButton.
-      style={step === 'amount' ? { height: FIT_VIEWPORT, flex: 'none' } : { minHeight: FIT_VIEWPORT, flex: 'none' }}
+      style={step === 'amount' ? { height: KEYPAD_SCREEN_HEIGHT, flex: 'none' } : { minHeight: KEYPAD_SCREEN_HEIGHT, flex: 'none' }}
     >
       {step === 'amount'
         ? <SendAmountScreen s={s} onEditRecipient={goToRecipient} cta={confirmOpen ? undefined : amountCta} />
