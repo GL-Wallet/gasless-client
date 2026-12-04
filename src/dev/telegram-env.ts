@@ -55,9 +55,11 @@ export interface DevOptions {
   fail?: string
   /** Mock: GET /transfer/status answers this state (SUCCESS, FAILED, NOT_SENT final; PENDING open). */
   relay?: string
+  /** Mock: every on-chain status lookup answers this (`failed`, or `pending` forever). */
+  txstatus?: 'failed' | 'pending'
 }
 
-type OptionKey = 'scenario' | 'theme' | 'platform' | 'lang' | 'vp' | 'panel' | 'latency' | 'fail' | 'relay'
+type OptionKey = 'scenario' | 'theme' | 'platform' | 'lang' | 'vp' | 'panel' | 'latency' | 'fail' | 'relay' | 'txstatus'
 const OPTION_PREFIX = 'gasless-dev:'
 export const DEFAULT_SCENARIO = 'funded'
 /** Must match SCENARIOS in src/dev/mock/scenarios.ts (a typo must not get its own storage). */
@@ -91,6 +93,7 @@ export function readDevOptions(): DevOptions {
     latency: option('latency', ['fixed', 'slow']) as 'fixed' | 'slow' | undefined,
     fail: option('fail'),
     relay: option('relay', ['SUCCESS', 'FAILED', 'NOT_SENT', 'PENDING']),
+    txstatus: option('txstatus', ['failed', 'pending']) as DevOptions['txstatus'],
   }
 }
 
