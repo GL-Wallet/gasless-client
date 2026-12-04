@@ -1,0 +1,717 @@
+{
+  "screen": "send-confirm",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "lower of two judges counts",
+  "rounds": [
+    {
+      "round": 1,
+      "min": 61,
+      "variants": {
+        "dark-android-360": {
+          "A": 61,
+          "B": 63,
+          "score": 61,
+          "top_fixes": {
+            "A": [
+              "Android: the sheet has no 'Confirm' title and logs a DialogTitle console error; add a DialogTitle (visually hidden if needed)",
+              "Bold/chunk first and last chars of the address for verification",
+              "Label or remove the struck '27 TRX', and add a scrim behind the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 61,
+          "B": 63,
+          "score": 61,
+          "top_fixes": {
+            "A": [
+              "Android: the sheet has no 'Confirm' title and logs a DialogTitle console error; add a DialogTitle (visually hidden if needed)",
+              "Bold/chunk first and last chars of the address for verification",
+              "Label or remove the struck '27 TRX', and add a scrim behind the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 79,
+          "B": 80,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Android: the sheet has no 'Confirm' title and logs a DialogTitle console error; add a DialogTitle (visually hidden if needed)",
+              "Bold/chunk first and last chars of the address for verification",
+              "Label or remove the struck '27 TRX', and add a scrim behind the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 79,
+          "B": 80,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Android: the sheet has no 'Confirm' title and logs a DialogTitle console error; add a DialogTitle (visually hidden if needed)",
+              "Bold/chunk first and last chars of the address for verification",
+              "Label or remove the struck '27 TRX', and add a scrim behind the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 62,
+          "B": 63,
+          "score": 62,
+          "top_fixes": {
+            "A": [
+              "Android: the sheet has no 'Confirm' title and logs a DialogTitle console error; add a DialogTitle (visually hidden if needed)",
+              "Bold/chunk first and last chars of the address for verification",
+              "Label or remove the struck '27 TRX', and add a scrim behind the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 62,
+          "B": 63,
+          "score": 62,
+          "top_fixes": {
+            "A": [
+              "Android: the sheet has no 'Confirm' title and logs a DialogTitle console error; add a DialogTitle (visually hidden if needed)",
+              "Bold/chunk first and last chars of the address for verification",
+              "Label or remove the struck '27 TRX', and add a scrim behind the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Android: the sheet has no 'Confirm' title and logs a DialogTitle console error; add a DialogTitle (visually hidden if needed)",
+              "Bold/chunk first and last chars of the address for verification",
+              "Label or remove the struck '27 TRX', and add a scrim behind the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Android: the sheet has no 'Confirm' title and logs a DialogTitle console error; add a DialogTitle (visually hidden if needed)",
+              "Bold/chunk first and last chars of the address for verification",
+              "Label or remove the struck '27 TRX', and add a scrim behind the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "min": 79,
+      "variants": {
+        "dark-android-360": {
+          "A": 79,
+          "B": 80,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Highlight the address for verification: bold first and last 4–6 chars, chunked in groups, instead of a grey wrapped blob",
+              "Label the struck '27 TRX' (e.g. 'Gasless saves 23.65 TRX') or remove it; and dim the page behind the sheet (no scrim in dark, sheet merges with background)",
+              "Cut the text sizes: title, 34pt amount, fiat, cell title, cell value, total bold = 6 steps; collapse to 3 and add a close (X) on the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 79,
+          "B": 80,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Highlight the address for verification: bold first and last 4–6 chars, chunked in groups, instead of a grey wrapped blob",
+              "Label the struck '27 TRX' (e.g. 'Gasless saves 23.65 TRX') or remove it; and dim the page behind the sheet (no scrim in dark, sheet merges with background)",
+              "Cut the text sizes: title, 34pt amount, fiat, cell title, cell value, total bold = 6 steps; collapse to 3 and add a close (X) on the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 79,
+          "B": 80,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Highlight the address for verification: bold first and last 4–6 chars, chunked in groups, instead of a grey wrapped blob",
+              "Label the struck '27 TRX' (e.g. 'Gasless saves 23.65 TRX') or remove it; and dim the page behind the sheet (no scrim in dark, sheet merges with background)",
+              "Cut the text sizes: title, 34pt amount, fiat, cell title, cell value, total bold = 6 steps; collapse to 3 and add a close (X) on the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 79,
+          "B": 80,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Highlight the address for verification: bold first and last 4–6 chars, chunked in groups, instead of a grey wrapped blob",
+              "Label the struck '27 TRX' (e.g. 'Gasless saves 23.65 TRX') or remove it; and dim the page behind the sheet (no scrim in dark, sheet merges with background)",
+              "Cut the text sizes: title, 34pt amount, fiat, cell title, cell value, total bold = 6 steps; collapse to 3 and add a close (X) on the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Highlight the address for verification: bold first and last 4–6 chars, chunked in groups, instead of a grey wrapped blob",
+              "Label the struck '27 TRX' (e.g. 'Gasless saves 23.65 TRX') or remove it; and dim the page behind the sheet (no scrim in dark, sheet merges with background)",
+              "Cut the text sizes: title, 34pt amount, fiat, cell title, cell value, total bold = 6 steps; collapse to 3 and add a close (X) on the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Highlight the address for verification: bold first and last 4–6 chars, chunked in groups, instead of a grey wrapped blob",
+              "Label the struck '27 TRX' (e.g. 'Gasless saves 23.65 TRX') or remove it; and dim the page behind the sheet (no scrim in dark, sheet merges with background)",
+              "Cut the text sizes: title, 34pt amount, fiat, cell title, cell value, total bold = 6 steps; collapse to 3 and add a close (X) on the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Highlight the address for verification: bold first and last 4–6 chars, chunked in groups, instead of a grey wrapped blob",
+              "Label the struck '27 TRX' (e.g. 'Gasless saves 23.65 TRX') or remove it; and dim the page behind the sheet (no scrim in dark, sheet merges with background)",
+              "Cut the text sizes: title, 34pt amount, fiat, cell title, cell value, total bold = 6 steps; collapse to 3 and add a close (X) on the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Highlight the address for verification: bold first and last 4–6 chars, chunked in groups, instead of a grey wrapped blob",
+              "Label the struck '27 TRX' (e.g. 'Gasless saves 23.65 TRX') or remove it; and dim the page behind the sheet (no scrim in dark, sheet merges with background)",
+              "Cut the text sizes: title, 34pt amount, fiat, cell title, cell value, total bold = 6 steps; collapse to 3 and add a close (X) on the sheet"
+            ],
+            "B": [
+              "Explain or drop the struck-through '27 TRX' anchor; unexplained crossed-out prices read as a sales trick on a signing screen.",
+              "Rename sheet title to 'Review transfer' and the recipient title from 'TRON address' to the contact label/'New address'; emphasise first/last 4 chars of the address.",
+              "Fee row is cramped (strikethrough touching the divider); keep at most 3 text sizes in the sheet and give the fee cell standard 12pt vertical padding."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "min": 83,
+      "variants": {
+        "dark-android-360": {
+          "A": 83,
+          "B": 86,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths (23.66 vs 27 − 3.35 = 23.65) and shorten the fee caption to one line",
+              "Use TGUI Modal/ModalHeader with a close button and a visible scrim; in dark the sheet merges with the page",
+              "MainButton label per Walt pattern: 'Confirm and send'; reduce type sizes (title, hero, fiat, cell, caption, total = 6)"
+            ],
+            "B": [
+              "Cut text sizes in the sheet to three: the 'To' cell has caption, title and mono body; drop the 'TXYZ…AeBf' title, keep 'To' + chunked address.",
+              "Fee subtitle wraps to 3 lines at 360 with '(27 / TRX).' orphaned; shorten to 'Saves 23.66 TRX vs a regular transfer'.",
+              "Label the CTA 'Confirm and send' per Walt pattern and add a light haptic/animated sheet entrance."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 83,
+          "B": 87,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths (23.66 vs 27 − 3.35 = 23.65) and shorten the fee caption to one line",
+              "Use TGUI Modal/ModalHeader with a close button and a visible scrim; in dark the sheet merges with the page",
+              "MainButton label per Walt pattern: 'Confirm and send'; reduce type sizes (title, hero, fiat, cell, caption, total = 6)"
+            ],
+            "B": [
+              "Cut text sizes in the sheet to three: the 'To' cell has caption, title and mono body; drop the 'TXYZ…AeBf' title, keep 'To' + chunked address.",
+              "Fee subtitle wraps to 3 lines at 360 with '(27 / TRX).' orphaned; shorten to 'Saves 23.66 TRX vs a regular transfer'.",
+              "Label the CTA 'Confirm and send' per Walt pattern and add a light haptic/animated sheet entrance."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 83,
+          "B": 86,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths (23.66 vs 27 − 3.35 = 23.65) and shorten the fee caption to one line",
+              "Use TGUI Modal/ModalHeader with a close button and a visible scrim; in dark the sheet merges with the page",
+              "MainButton label per Walt pattern: 'Confirm and send'; reduce type sizes (title, hero, fiat, cell, caption, total = 6)"
+            ],
+            "B": [
+              "Cut text sizes in the sheet to three: the 'To' cell has caption, title and mono body; drop the 'TXYZ…AeBf' title, keep 'To' + chunked address.",
+              "Fee subtitle wraps to 3 lines at 360 with '(27 / TRX).' orphaned; shorten to 'Saves 23.66 TRX vs a regular transfer'.",
+              "Label the CTA 'Confirm and send' per Walt pattern and add a light haptic/animated sheet entrance."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 83,
+          "B": 87,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths (23.66 vs 27 − 3.35 = 23.65) and shorten the fee caption to one line",
+              "Use TGUI Modal/ModalHeader with a close button and a visible scrim; in dark the sheet merges with the page",
+              "MainButton label per Walt pattern: 'Confirm and send'; reduce type sizes (title, hero, fiat, cell, caption, total = 6)"
+            ],
+            "B": [
+              "Cut text sizes in the sheet to three: the 'To' cell has caption, title and mono body; drop the 'TXYZ…AeBf' title, keep 'To' + chunked address.",
+              "Fee subtitle wraps to 3 lines at 360 with '(27 / TRX).' orphaned; shorten to 'Saves 23.66 TRX vs a regular transfer'.",
+              "Label the CTA 'Confirm and send' per Walt pattern and add a light haptic/animated sheet entrance."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 84,
+          "B": 86,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths (23.66 vs 27 − 3.35 = 23.65) and shorten the fee caption to one line",
+              "Use TGUI Modal/ModalHeader with a close button and a visible scrim; in dark the sheet merges with the page",
+              "MainButton label per Walt pattern: 'Confirm and send'; reduce type sizes (title, hero, fiat, cell, caption, total = 6)"
+            ],
+            "B": [
+              "Cut text sizes in the sheet to three: the 'To' cell has caption, title and mono body; drop the 'TXYZ…AeBf' title, keep 'To' + chunked address.",
+              "Fee subtitle wraps to 3 lines at 360 with '(27 / TRX).' orphaned; shorten to 'Saves 23.66 TRX vs a regular transfer'.",
+              "Label the CTA 'Confirm and send' per Walt pattern and add a light haptic/animated sheet entrance."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 84,
+          "B": 87,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths (23.66 vs 27 − 3.35 = 23.65) and shorten the fee caption to one line",
+              "Use TGUI Modal/ModalHeader with a close button and a visible scrim; in dark the sheet merges with the page",
+              "MainButton label per Walt pattern: 'Confirm and send'; reduce type sizes (title, hero, fiat, cell, caption, total = 6)"
+            ],
+            "B": [
+              "Cut text sizes in the sheet to three: the 'To' cell has caption, title and mono body; drop the 'TXYZ…AeBf' title, keep 'To' + chunked address.",
+              "Fee subtitle wraps to 3 lines at 360 with '(27 / TRX).' orphaned; shorten to 'Saves 23.66 TRX vs a regular transfer'.",
+              "Label the CTA 'Confirm and send' per Walt pattern and add a light haptic/animated sheet entrance."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 84,
+          "B": 86,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths (23.66 vs 27 − 3.35 = 23.65) and shorten the fee caption to one line",
+              "Use TGUI Modal/ModalHeader with a close button and a visible scrim; in dark the sheet merges with the page",
+              "MainButton label per Walt pattern: 'Confirm and send'; reduce type sizes (title, hero, fiat, cell, caption, total = 6)"
+            ],
+            "B": [
+              "Cut text sizes in the sheet to three: the 'To' cell has caption, title and mono body; drop the 'TXYZ…AeBf' title, keep 'To' + chunked address.",
+              "Fee subtitle wraps to 3 lines at 360 with '(27 / TRX).' orphaned; shorten to 'Saves 23.66 TRX vs a regular transfer'.",
+              "Label the CTA 'Confirm and send' per Walt pattern and add a light haptic/animated sheet entrance."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 84,
+          "B": 87,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths (23.66 vs 27 − 3.35 = 23.65) and shorten the fee caption to one line",
+              "Use TGUI Modal/ModalHeader with a close button and a visible scrim; in dark the sheet merges with the page",
+              "MainButton label per Walt pattern: 'Confirm and send'; reduce type sizes (title, hero, fiat, cell, caption, total = 6)"
+            ],
+            "B": [
+              "Cut text sizes in the sheet to three: the 'To' cell has caption, title and mono body; drop the 'TXYZ…AeBf' title, keep 'To' + chunked address.",
+              "Fee subtitle wraps to 3 lines at 360 with '(27 / TRX).' orphaned; shorten to 'Saves 23.66 TRX vs a regular transfer'.",
+              "Label the CTA 'Confirm and send' per Walt pattern and add a light haptic/animated sheet entrance."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 4,
+      "min": 84,
+      "variants": {
+        "dark-android-360": {
+          "A": 84,
+          "B": 89,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address below; use 'You sent here before' / 'New address' as on the recipient step.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 84,
+          "B": 89,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address below; use 'You sent here before' / 'New address' as on the recipient step.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 84,
+          "B": 89,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address below; use 'You sent here before' / 'New address' as on the recipient step.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 84,
+          "B": 89,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address below; use 'You sent here before' / 'New address' as on the recipient step.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 85,
+          "B": 89,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address below; use 'You sent here before' / 'New address' as on the recipient step.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 85,
+          "B": 89,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address below; use 'You sent here before' / 'New address' as on the recipient step.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 85,
+          "B": 89,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address below; use 'You sent here before' / 'New address' as on the recipient step.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 85,
+          "B": 89,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address below; use 'You sent here before' / 'New address' as on the recipient step.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 5,
+      "min": 84,
+      "variants": {
+        "dark-android-360": {
+          "A": 84,
+          "B": 89,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Confirm says 'TRON address' while the recipient step said 'You sent here before'; carry the same label into the sheet so the known-contact cue survives to signing.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 84,
+          "B": 89,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Confirm says 'TRON address' while the recipient step said 'You sent here before'; carry the same label into the sheet so the known-contact cue survives to signing.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 84,
+          "B": 89,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Confirm says 'TRON address' while the recipient step said 'You sent here before'; carry the same label into the sheet so the known-contact cue survives to signing.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 84,
+          "B": 89,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Confirm says 'TRON address' while the recipient step said 'You sent here before'; carry the same label into the sheet so the known-contact cue survives to signing.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 85,
+          "B": 89,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Confirm says 'TRON address' while the recipient step said 'You sent here before'; carry the same label into the sheet so the known-contact cue survives to signing.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 85,
+          "B": 89,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Confirm says 'TRON address' while the recipient step said 'You sent here before'; carry the same label into the sheet so the known-contact cue survives to signing.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 85,
+          "B": 89,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Confirm says 'TRON address' while the recipient step said 'You sent here before'; carry the same label into the sheet so the known-contact cue survives to signing.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 85,
+          "B": 89,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a visible scrim behind the sheet in dark; the sheet merges with the page",
+              "Put a 'To' caption back on the recipient cell (it lost the label this round)",
+              "Add a close (X) to the ModalHeader"
+            ],
+            "B": [
+              "Confirm says 'TRON address' while the recipient step said 'You sent here before'; carry the same label into the sheet so the known-contact cue survives to signing.",
+              "Add the sheet entrance motion and haptic on Confirm (can't verify in stills).",
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

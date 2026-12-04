@@ -1,0 +1,717 @@
+{
+  "screen": "result-sending",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "lower of two judges counts",
+  "rounds": [
+    {
+      "round": 1,
+      "min": 71,
+      "variants": {
+        "dark-android-360": {
+          "A": 78,
+          "B": 71,
+          "score": 71,
+          "top_fixes": {
+            "A": [
+              "Show amount and recipient (now only 'Sending…' + generic text)",
+              "Shorten the notification card copy",
+              "Swap the spinner for a sticker/animation"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 79,
+          "B": 72,
+          "score": 72,
+          "top_fixes": {
+            "A": [
+              "Show amount and recipient (now only 'Sending…' + generic text)",
+              "Shorten the notification card copy",
+              "Swap the spinner for a sticker/animation"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 78,
+          "B": 71,
+          "score": 71,
+          "top_fixes": {
+            "A": [
+              "Show amount and recipient (now only 'Sending…' + generic text)",
+              "Shorten the notification card copy",
+              "Swap the spinner for a sticker/animation"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 79,
+          "B": 72,
+          "score": 72,
+          "top_fixes": {
+            "A": [
+              "Show amount and recipient (now only 'Sending…' + generic text)",
+              "Shorten the notification card copy",
+              "Swap the spinner for a sticker/animation"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 78,
+          "B": 71,
+          "score": 71,
+          "top_fixes": {
+            "A": [
+              "Show amount and recipient (now only 'Sending…' + generic text)",
+              "Shorten the notification card copy",
+              "Swap the spinner for a sticker/animation"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 79,
+          "B": 72,
+          "score": 72,
+          "top_fixes": {
+            "A": [
+              "Show amount and recipient (now only 'Sending…' + generic text)",
+              "Shorten the notification card copy",
+              "Swap the spinner for a sticker/animation"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 78,
+          "B": 71,
+          "score": 71,
+          "top_fixes": {
+            "A": [
+              "Show amount and recipient (now only 'Sending…' + generic text)",
+              "Shorten the notification card copy",
+              "Swap the spinner for a sticker/animation"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 79,
+          "B": 72,
+          "score": 72,
+          "top_fixes": {
+            "A": [
+              "Show amount and recipient (now only 'Sending…' + generic text)",
+              "Shorten the notification card copy",
+              "Swap the spinner for a sticker/animation"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "min": 76,
+      "variants": {
+        "dark-android-360": {
+          "A": 80,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Make the amount the hero: '25.5 USDT' is smaller than 'Sending…'; swap sizes or put the amount at title size",
+              "Shorten the notification card to 2 lines ('Get a bot message when USDT arrives') and drop 'You'll enter your passcode to confirm' here",
+              "Replace the grey-disc spinner with a Walt-style animated sticker/clock and a 160ms crossfade into Sent"
+            ],
+            "B": [
+              "Make the amount the hero (large, like the confirm sheet) and the title secondary; now title and amount compete at similar sizes.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 81,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Make the amount the hero: '25.5 USDT' is smaller than 'Sending…'; swap sizes or put the amount at title size",
+              "Shorten the notification card to 2 lines ('Get a bot message when USDT arrives') and drop 'You'll enter your passcode to confirm' here",
+              "Replace the grey-disc spinner with a Walt-style animated sticker/clock and a 160ms crossfade into Sent"
+            ],
+            "B": [
+              "Make the amount the hero (large, like the confirm sheet) and the title secondary; now title and amount compete at similar sizes.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 80,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Make the amount the hero: '25.5 USDT' is smaller than 'Sending…'; swap sizes or put the amount at title size",
+              "Shorten the notification card to 2 lines ('Get a bot message when USDT arrives') and drop 'You'll enter your passcode to confirm' here",
+              "Replace the grey-disc spinner with a Walt-style animated sticker/clock and a 160ms crossfade into Sent"
+            ],
+            "B": [
+              "Make the amount the hero (large, like the confirm sheet) and the title secondary; now title and amount compete at similar sizes.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 81,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Make the amount the hero: '25.5 USDT' is smaller than 'Sending…'; swap sizes or put the amount at title size",
+              "Shorten the notification card to 2 lines ('Get a bot message when USDT arrives') and drop 'You'll enter your passcode to confirm' here",
+              "Replace the grey-disc spinner with a Walt-style animated sticker/clock and a 160ms crossfade into Sent"
+            ],
+            "B": [
+              "Make the amount the hero (large, like the confirm sheet) and the title secondary; now title and amount compete at similar sizes.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 80,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Make the amount the hero: '25.5 USDT' is smaller than 'Sending…'; swap sizes or put the amount at title size",
+              "Shorten the notification card to 2 lines ('Get a bot message when USDT arrives') and drop 'You'll enter your passcode to confirm' here",
+              "Replace the grey-disc spinner with a Walt-style animated sticker/clock and a 160ms crossfade into Sent"
+            ],
+            "B": [
+              "Make the amount the hero (large, like the confirm sheet) and the title secondary; now title and amount compete at similar sizes.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 81,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Make the amount the hero: '25.5 USDT' is smaller than 'Sending…'; swap sizes or put the amount at title size",
+              "Shorten the notification card to 2 lines ('Get a bot message when USDT arrives') and drop 'You'll enter your passcode to confirm' here",
+              "Replace the grey-disc spinner with a Walt-style animated sticker/clock and a 160ms crossfade into Sent"
+            ],
+            "B": [
+              "Make the amount the hero (large, like the confirm sheet) and the title secondary; now title and amount compete at similar sizes.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 80,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Make the amount the hero: '25.5 USDT' is smaller than 'Sending…'; swap sizes or put the amount at title size",
+              "Shorten the notification card to 2 lines ('Get a bot message when USDT arrives') and drop 'You'll enter your passcode to confirm' here",
+              "Replace the grey-disc spinner with a Walt-style animated sticker/clock and a 160ms crossfade into Sent"
+            ],
+            "B": [
+              "Make the amount the hero (large, like the confirm sheet) and the title secondary; now title and amount compete at similar sizes.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 81,
+          "B": 77,
+          "score": 77,
+          "top_fixes": {
+            "A": [
+              "Make the amount the hero: '25.5 USDT' is smaller than 'Sending…'; swap sizes or put the amount at title size",
+              "Shorten the notification card to 2 lines ('Get a bot message when USDT arrives') and drop 'You'll enter your passcode to confirm' here",
+              "Replace the grey-disc spinner with a Walt-style animated sticker/clock and a 160ms crossfade into Sent"
+            ],
+            "B": [
+              "Make the amount the hero (large, like the confirm sheet) and the title secondary; now title and amount compete at similar sizes.",
+              "Shrink the notification upsell: 1-line body ('Get a bot message when USDT arrives') and a single 'Turn on' link; it currently outweighs the result.",
+              "Replace the grey disc + spinner with a calmer progress mark (animated clock/sticker like Walt) and add an expected time ('usually under 1 min')."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "min": 83,
+      "variants": {
+        "dark-android-360": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey-disc spinner with a Walt-style animated sticker in a TGUI Placeholder",
+              "Android: give the Timeline card rounded corners like the rest; the square Section looks inconsistent",
+              "Show a short copyable tx hash row for support"
+            ],
+            "B": [
+              "Replace the grey disc spinner with a sticker/animation in a TGUI Placeholder (Walt uses stickers on results).",
+              "Timeline: show the current step as in-progress (spinner/pulse) and done steps with a check, not identical blue dots.",
+              "Promote 'View in explorer' to a SecondaryButton; text links are small."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey-disc spinner with a Walt-style animated sticker in a TGUI Placeholder",
+              "Android: give the Timeline card rounded corners like the rest; the square Section looks inconsistent",
+              "Show a short copyable tx hash row for support"
+            ],
+            "B": [
+              "Replace the grey disc spinner with a sticker/animation in a TGUI Placeholder (Walt uses stickers on results).",
+              "Timeline: show the current step as in-progress (spinner/pulse) and done steps with a check, not identical blue dots.",
+              "Promote 'View in explorer' to a SecondaryButton; text links are small."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey-disc spinner with a Walt-style animated sticker in a TGUI Placeholder",
+              "Android: give the Timeline card rounded corners like the rest; the square Section looks inconsistent",
+              "Show a short copyable tx hash row for support"
+            ],
+            "B": [
+              "Replace the grey disc spinner with a sticker/animation in a TGUI Placeholder (Walt uses stickers on results).",
+              "Timeline: show the current step as in-progress (spinner/pulse) and done steps with a check, not identical blue dots.",
+              "Promote 'View in explorer' to a SecondaryButton; text links are small."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey-disc spinner with a Walt-style animated sticker in a TGUI Placeholder",
+              "Android: give the Timeline card rounded corners like the rest; the square Section looks inconsistent",
+              "Show a short copyable tx hash row for support"
+            ],
+            "B": [
+              "Replace the grey disc spinner with a sticker/animation in a TGUI Placeholder (Walt uses stickers on results).",
+              "Timeline: show the current step as in-progress (spinner/pulse) and done steps with a check, not identical blue dots.",
+              "Promote 'View in explorer' to a SecondaryButton; text links are small."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey-disc spinner with a Walt-style animated sticker in a TGUI Placeholder",
+              "Android: give the Timeline card rounded corners like the rest; the square Section looks inconsistent",
+              "Show a short copyable tx hash row for support"
+            ],
+            "B": [
+              "Replace the grey disc spinner with a sticker/animation in a TGUI Placeholder (Walt uses stickers on results).",
+              "Timeline: show the current step as in-progress (spinner/pulse) and done steps with a check, not identical blue dots.",
+              "Promote 'View in explorer' to a SecondaryButton; text links are small."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey-disc spinner with a Walt-style animated sticker in a TGUI Placeholder",
+              "Android: give the Timeline card rounded corners like the rest; the square Section looks inconsistent",
+              "Show a short copyable tx hash row for support"
+            ],
+            "B": [
+              "Replace the grey disc spinner with a sticker/animation in a TGUI Placeholder (Walt uses stickers on results).",
+              "Timeline: show the current step as in-progress (spinner/pulse) and done steps with a check, not identical blue dots.",
+              "Promote 'View in explorer' to a SecondaryButton; text links are small."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey-disc spinner with a Walt-style animated sticker in a TGUI Placeholder",
+              "Android: give the Timeline card rounded corners like the rest; the square Section looks inconsistent",
+              "Show a short copyable tx hash row for support"
+            ],
+            "B": [
+              "Replace the grey disc spinner with a sticker/animation in a TGUI Placeholder (Walt uses stickers on results).",
+              "Timeline: show the current step as in-progress (spinner/pulse) and done steps with a check, not identical blue dots.",
+              "Promote 'View in explorer' to a SecondaryButton; text links are small."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey-disc spinner with a Walt-style animated sticker in a TGUI Placeholder",
+              "Android: give the Timeline card rounded corners like the rest; the square Section looks inconsistent",
+              "Show a short copyable tx hash row for support"
+            ],
+            "B": [
+              "Replace the grey disc spinner with a sticker/animation in a TGUI Placeholder (Walt uses stickers on results).",
+              "Timeline: show the current step as in-progress (spinner/pulse) and done steps with a check, not identical blue dots.",
+              "Promote 'View in explorer' to a SecondaryButton; text links are small."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 4,
+      "min": 83,
+      "variants": {
+        "dark-android-360": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 5,
+      "min": 83,
+      "variants": {
+        "dark-android-360": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 85,
+          "B": 83,
+          "score": 83,
+          "top_fixes": {
+            "A": [
+              "Replace the grey spinner disc with a Walt-style sticker in a Placeholder",
+              "Add a short copyable tx hash row",
+              "Crossfade (160ms) into the success state"
+            ],
+            "B": [
+              "Replace the grey spinner disc with a sticker/animation in a TGUI Placeholder.",
+              "Mark the current Timeline step as in progress (pulse/spinner) and done steps with a check.",
+              "Promote 'View in explorer' to a SecondaryButton."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,717 @@
+{
+  "screen": "result-success",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "lower of two judges counts",
+  "rounds": [
+    {
+      "round": 1,
+      "min": 73,
+      "variants": {
+        "dark-android-360": {
+          "A": 80,
+          "B": 73,
+          "score": 73,
+          "top_fixes": {
+            "A": [
+              "Show the amount and recipient on the success screen",
+              "Keep confetti off text (light-android stills show it over the copy)",
+              "Demote the notification card"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 80,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Show the amount and recipient on the success screen",
+              "Keep confetti off text (light-android stills show it over the copy)",
+              "Demote the notification card"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 80,
+          "B": 73,
+          "score": 73,
+          "top_fixes": {
+            "A": [
+              "Show the amount and recipient on the success screen",
+              "Keep confetti off text (light-android stills show it over the copy)",
+              "Demote the notification card"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 80,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Show the amount and recipient on the success screen",
+              "Keep confetti off text (light-android stills show it over the copy)",
+              "Demote the notification card"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 80,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Show the amount and recipient on the success screen",
+              "Keep confetti off text (light-android stills show it over the copy)",
+              "Demote the notification card"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 80,
+          "B": 75,
+          "score": 75,
+          "top_fixes": {
+            "A": [
+              "Show the amount and recipient on the success screen",
+              "Keep confetti off text (light-android stills show it over the copy)",
+              "Demote the notification card"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 80,
+          "B": 73,
+          "score": 73,
+          "top_fixes": {
+            "A": [
+              "Show the amount and recipient on the success screen",
+              "Keep confetti off text (light-android stills show it over the copy)",
+              "Demote the notification card"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 80,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Show the amount and recipient on the success screen",
+              "Keep confetti off text (light-android stills show it over the copy)",
+              "Demote the notification card"
+            ],
+            "B": [
+              "Show amount and recipient on the result screen.",
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "min": 78,
+      "variants": {
+        "dark-android-360": {
+          "A": 82,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Keep confetti clear of text: in dark it sits over 'Sent', the amount and 'View in explorer' (stills show broken glyphs); clip it to the top area or behind the check",
+              "Make the amount the hero (title size), and demote 'Sent' to a label",
+              "Move the notification opt-in below the fold or into a quieter row; it competes with Done"
+            ],
+            "B": [
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Make the amount the hero and add the time + fee paid ('Fee 3.35 TRX') under it.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 82,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Keep confetti clear of text: in dark it sits over 'Sent', the amount and 'View in explorer' (stills show broken glyphs); clip it to the top area or behind the check",
+              "Make the amount the hero (title size), and demote 'Sent' to a label",
+              "Move the notification opt-in below the fold or into a quieter row; it competes with Done"
+            ],
+            "B": [
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Make the amount the hero and add the time + fee paid ('Fee 3.35 TRX') under it.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 82,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Keep confetti clear of text: in dark it sits over 'Sent', the amount and 'View in explorer' (stills show broken glyphs); clip it to the top area or behind the check",
+              "Make the amount the hero (title size), and demote 'Sent' to a label",
+              "Move the notification opt-in below the fold or into a quieter row; it competes with Done"
+            ],
+            "B": [
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Make the amount the hero and add the time + fee paid ('Fee 3.35 TRX') under it.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 82,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Keep confetti clear of text: in dark it sits over 'Sent', the amount and 'View in explorer' (stills show broken glyphs); clip it to the top area or behind the check",
+              "Make the amount the hero (title size), and demote 'Sent' to a label",
+              "Move the notification opt-in below the fold or into a quieter row; it competes with Done"
+            ],
+            "B": [
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Make the amount the hero and add the time + fee paid ('Fee 3.35 TRX') under it.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 82,
+          "B": 78,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Keep confetti clear of text: in dark it sits over 'Sent', the amount and 'View in explorer' (stills show broken glyphs); clip it to the top area or behind the check",
+              "Make the amount the hero (title size), and demote 'Sent' to a label",
+              "Move the notification opt-in below the fold or into a quieter row; it competes with Done"
+            ],
+            "B": [
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Make the amount the hero and add the time + fee paid ('Fee 3.35 TRX') under it.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 82,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Keep confetti clear of text: in dark it sits over 'Sent', the amount and 'View in explorer' (stills show broken glyphs); clip it to the top area or behind the check",
+              "Make the amount the hero (title size), and demote 'Sent' to a label",
+              "Move the notification opt-in below the fold or into a quieter row; it competes with Done"
+            ],
+            "B": [
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Make the amount the hero and add the time + fee paid ('Fee 3.35 TRX') under it.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 82,
+          "B": 78,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Keep confetti clear of text: in dark it sits over 'Sent', the amount and 'View in explorer' (stills show broken glyphs); clip it to the top area or behind the check",
+              "Make the amount the hero (title size), and demote 'Sent' to a label",
+              "Move the notification opt-in below the fold or into a quieter row; it competes with Done"
+            ],
+            "B": [
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Make the amount the hero and add the time + fee paid ('Fee 3.35 TRX') under it.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 82,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Keep confetti clear of text: in dark it sits over 'Sent', the amount and 'View in explorer' (stills show broken glyphs); clip it to the top area or behind the check",
+              "Make the amount the hero (title size), and demote 'Sent' to a label",
+              "Move the notification opt-in below the fold or into a quieter row; it competes with Done"
+            ],
+            "B": [
+              "Use a Walt-style success sticker/animated check instead of a flat green-on-grey circle; confetti appears only in some variants and overlaps body text.",
+              "Make the amount the hero and add the time + fee paid ('Fee 3.35 TRX') under it.",
+              "Same notification card fix as Sending: shorten to one line so the Done action dominates."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "min": 79,
+      "variants": {
+        "dark-android-360": {
+          "A": 79,
+          "B": 80,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Move the notification opt-in off this screen or make it a one-line Banner; at 360 it is cut by the footer and pushes past the fold",
+              "Android: round the Timeline card corners to match the other cards",
+              "Add a success sticker/animation instead of a static check disc"
+            ],
+            "B": [
+              "The notification card is cut off under the MainButton at 360 and dominates the page; collapse it to one line + 'Turn on' or move it to a Banner after Done.",
+              "Swap the flat check circle for a success sticker/animated check in a TGUI Placeholder.",
+              "Timeline steps should show check icons when done; three plain blue dots read as a list, not progress."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 80,
+          "B": 81,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Move the notification opt-in off this screen or make it a one-line Banner; at 360 it is cut by the footer and pushes past the fold",
+              "Android: round the Timeline card corners to match the other cards",
+              "Add a success sticker/animation instead of a static check disc"
+            ],
+            "B": [
+              "The notification card is cut off under the MainButton at 360 and dominates the page; collapse it to one line + 'Turn on' or move it to a Banner after Done.",
+              "Swap the flat check circle for a success sticker/animated check in a TGUI Placeholder.",
+              "Timeline steps should show check icons when done; three plain blue dots read as a list, not progress."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 79,
+          "B": 80,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Move the notification opt-in off this screen or make it a one-line Banner; at 360 it is cut by the footer and pushes past the fold",
+              "Android: round the Timeline card corners to match the other cards",
+              "Add a success sticker/animation instead of a static check disc"
+            ],
+            "B": [
+              "The notification card is cut off under the MainButton at 360 and dominates the page; collapse it to one line + 'Turn on' or move it to a Banner after Done.",
+              "Swap the flat check circle for a success sticker/animated check in a TGUI Placeholder.",
+              "Timeline steps should show check icons when done; three plain blue dots read as a list, not progress."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 80,
+          "B": 81,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Move the notification opt-in off this screen or make it a one-line Banner; at 360 it is cut by the footer and pushes past the fold",
+              "Android: round the Timeline card corners to match the other cards",
+              "Add a success sticker/animation instead of a static check disc"
+            ],
+            "B": [
+              "The notification card is cut off under the MainButton at 360 and dominates the page; collapse it to one line + 'Turn on' or move it to a Banner after Done.",
+              "Swap the flat check circle for a success sticker/animated check in a TGUI Placeholder.",
+              "Timeline steps should show check icons when done; three plain blue dots read as a list, not progress."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 79,
+          "B": 80,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Move the notification opt-in off this screen or make it a one-line Banner; at 360 it is cut by the footer and pushes past the fold",
+              "Android: round the Timeline card corners to match the other cards",
+              "Add a success sticker/animation instead of a static check disc"
+            ],
+            "B": [
+              "The notification card is cut off under the MainButton at 360 and dominates the page; collapse it to one line + 'Turn on' or move it to a Banner after Done.",
+              "Swap the flat check circle for a success sticker/animated check in a TGUI Placeholder.",
+              "Timeline steps should show check icons when done; three plain blue dots read as a list, not progress."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 80,
+          "B": 81,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Move the notification opt-in off this screen or make it a one-line Banner; at 360 it is cut by the footer and pushes past the fold",
+              "Android: round the Timeline card corners to match the other cards",
+              "Add a success sticker/animation instead of a static check disc"
+            ],
+            "B": [
+              "The notification card is cut off under the MainButton at 360 and dominates the page; collapse it to one line + 'Turn on' or move it to a Banner after Done.",
+              "Swap the flat check circle for a success sticker/animated check in a TGUI Placeholder.",
+              "Timeline steps should show check icons when done; three plain blue dots read as a list, not progress."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 79,
+          "B": 80,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Move the notification opt-in off this screen or make it a one-line Banner; at 360 it is cut by the footer and pushes past the fold",
+              "Android: round the Timeline card corners to match the other cards",
+              "Add a success sticker/animation instead of a static check disc"
+            ],
+            "B": [
+              "The notification card is cut off under the MainButton at 360 and dominates the page; collapse it to one line + 'Turn on' or move it to a Banner after Done.",
+              "Swap the flat check circle for a success sticker/animated check in a TGUI Placeholder.",
+              "Timeline steps should show check icons when done; three plain blue dots read as a list, not progress."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 80,
+          "B": 81,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Move the notification opt-in off this screen or make it a one-line Banner; at 360 it is cut by the footer and pushes past the fold",
+              "Android: round the Timeline card corners to match the other cards",
+              "Add a success sticker/animation instead of a static check disc"
+            ],
+            "B": [
+              "The notification card is cut off under the MainButton at 360 and dominates the page; collapse it to one line + 'Turn on' or move it to a Banner after Done.",
+              "Swap the flat check circle for a success sticker/animated check in a TGUI Placeholder.",
+              "Timeline steps should show check icons when done; three plain blue dots read as a list, not progress."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 4,
+      "min": 85,
+      "variants": {
+        "dark-android-360": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 5,
+      "min": 85,
+      "variants": {
+        "dark-android-360": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 86,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Add a success sticker/animation instead of a static check disc",
+              "Add a copyable tx hash row",
+              "Offer a 'Send again' secondary action"
+            ],
+            "B": [
+              "Use a success sticker/animated check instead of the flat check disc.",
+              "Timeline: done steps need check icons; three identical blue dots read as a bullet list.",
+              "Show fee paid and time under the amount."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

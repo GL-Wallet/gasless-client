@@ -1,0 +1,717 @@
+{
+  "screen": "send-amount-not-enough",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "lower of two judges counts",
+  "rounds": [
+    {
+      "round": 1,
+      "min": 57,
+      "variants": {
+        "dark-android-360": {
+          "A": 57,
+          "B": 57,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 57,
+          "B": 57,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 57,
+          "B": 57,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 57,
+          "B": 57,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 57,
+          "B": 58,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 57,
+          "B": 58,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 57,
+          "B": 58,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 57,
+          "B": 58,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "min": 57,
+      "variants": {
+        "dark-android-360": {
+          "A": 57,
+          "B": 57,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 57,
+          "B": 57,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 57,
+          "B": 57,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 57,
+          "B": 57,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 57,
+          "B": 58,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 57,
+          "B": 58,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 57,
+          "B": 58,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 57,
+          "B": 58,
+          "score": 57,
+          "top_fixes": {
+            "A": [
+              "The state is not shown at all: the capture shows 25.50000 USDT (below the 250.5 balance), no error, and an enabled Continue. Seed an amount above the balance and render 'Not enough USDT' + 'Get USDT' like Walt ref-10",
+              "When over balance, disable MainButton and colour only the amount, not the whole row",
+              "Strip trailing zeros: 25.50000 must render as 25.5"
+            ],
+            "B": [
+              "The state is broken: 25.5 of 250.5 shows no error and Continue is enabled. Drive the mock with amount > balance and render 'Not enough USDT' in red under the amount plus 'Get USDT', Continue disabled (Walt ref-10).",
+              "Normalise the typed value: '25.50000' must display as '25.5' (strip trailing zeros, cap decimals at 6 for USDT).",
+              "Show the remaining balance in the Available chip in red when exceeded, not just the amount colour."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "min": 82,
+      "variants": {
+        "dark-android-360": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between 'Receive USDT' and the chip row so error, fix and balance read as one group",
+              "Make 'Receive USDT' a 44pt TGUI Button (mode=plain) rather than a small inline link",
+              "Don't rely on red alone: add a warning icon before 'Not enough USDT'"
+            ],
+            "B": [
+              "Also mark the Available chip (e.g. red '250.5 USDT') so the user sees the limit next to Max.",
+              "Make 'Receive USDT' a TGUI Button (mode='plain', 44pt) instead of a small text link.",
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between 'Receive USDT' and the chip row so error, fix and balance read as one group",
+              "Make 'Receive USDT' a 44pt TGUI Button (mode=plain) rather than a small inline link",
+              "Don't rely on red alone: add a warning icon before 'Not enough USDT'"
+            ],
+            "B": [
+              "Also mark the Available chip (e.g. red '250.5 USDT') so the user sees the limit next to Max.",
+              "Make 'Receive USDT' a TGUI Button (mode='plain', 44pt) instead of a small text link.",
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between 'Receive USDT' and the chip row so error, fix and balance read as one group",
+              "Make 'Receive USDT' a 44pt TGUI Button (mode=plain) rather than a small inline link",
+              "Don't rely on red alone: add a warning icon before 'Not enough USDT'"
+            ],
+            "B": [
+              "Also mark the Available chip (e.g. red '250.5 USDT') so the user sees the limit next to Max.",
+              "Make 'Receive USDT' a TGUI Button (mode='plain', 44pt) instead of a small text link.",
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between 'Receive USDT' and the chip row so error, fix and balance read as one group",
+              "Make 'Receive USDT' a 44pt TGUI Button (mode=plain) rather than a small inline link",
+              "Don't rely on red alone: add a warning icon before 'Not enough USDT'"
+            ],
+            "B": [
+              "Also mark the Available chip (e.g. red '250.5 USDT') so the user sees the limit next to Max.",
+              "Make 'Receive USDT' a TGUI Button (mode='plain', 44pt) instead of a small text link.",
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 82,
+          "B": 83,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between 'Receive USDT' and the chip row so error, fix and balance read as one group",
+              "Make 'Receive USDT' a 44pt TGUI Button (mode=plain) rather than a small inline link",
+              "Don't rely on red alone: add a warning icon before 'Not enough USDT'"
+            ],
+            "B": [
+              "Also mark the Available chip (e.g. red '250.5 USDT') so the user sees the limit next to Max.",
+              "Make 'Receive USDT' a TGUI Button (mode='plain', 44pt) instead of a small text link.",
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 82,
+          "B": 83,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between 'Receive USDT' and the chip row so error, fix and balance read as one group",
+              "Make 'Receive USDT' a 44pt TGUI Button (mode=plain) rather than a small inline link",
+              "Don't rely on red alone: add a warning icon before 'Not enough USDT'"
+            ],
+            "B": [
+              "Also mark the Available chip (e.g. red '250.5 USDT') so the user sees the limit next to Max.",
+              "Make 'Receive USDT' a TGUI Button (mode='plain', 44pt) instead of a small text link.",
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 82,
+          "B": 83,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between 'Receive USDT' and the chip row so error, fix and balance read as one group",
+              "Make 'Receive USDT' a 44pt TGUI Button (mode=plain) rather than a small inline link",
+              "Don't rely on red alone: add a warning icon before 'Not enough USDT'"
+            ],
+            "B": [
+              "Also mark the Available chip (e.g. red '250.5 USDT') so the user sees the limit next to Max.",
+              "Make 'Receive USDT' a TGUI Button (mode='plain', 44pt) instead of a small text link.",
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 82,
+          "B": 83,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between 'Receive USDT' and the chip row so error, fix and balance read as one group",
+              "Make 'Receive USDT' a 44pt TGUI Button (mode=plain) rather than a small inline link",
+              "Don't rely on red alone: add a warning icon before 'Not enough USDT'"
+            ],
+            "B": [
+              "Also mark the Available chip (e.g. red '250.5 USDT') so the user sees the limit next to Max.",
+              "Make 'Receive USDT' a TGUI Button (mode='plain', 44pt) instead of a small text link.",
+              "Close the dead gap between the amount and the USDT pill/Available row (about 25% of the screen is empty); anchor amount+pill+balance as one block above the keypad, as in Walt ref-08."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 4,
+      "min": 85,
+      "variants": {
+        "dark-android-360": {
+          "A": 85,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 85,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 85,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 85,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 85,
+          "B": 86,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 85,
+          "B": 86,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 85,
+          "B": 86,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 85,
+          "B": 86,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 5,
+      "min": 85,
+      "variants": {
+        "dark-android-360": {
+          "A": 85,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 85,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 85,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 85,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 85,
+          "B": 86,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 85,
+          "B": 86,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 85,
+          "B": 86,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 85,
+          "B": 86,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Add a warning icon before 'Not enough USDT' so meaning isn't carried by red alone",
+              "Show the shortfall: 'Not enough USDT (you have 250.5)'"
+            ],
+            "B": [
+              "Also mark the Available value in red so the limit sits next to Max.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

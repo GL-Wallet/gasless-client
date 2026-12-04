@@ -1,0 +1,717 @@
+{
+  "screen": "send-amount-no-trx-fee",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "lower of two judges counts",
+  "rounds": [
+    {
+      "round": 1,
+      "min": 74,
+      "variants": {
+        "dark-android-360": {
+          "A": 77,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 77,
+          "B": 75,
+          "score": 75,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 77,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 77,
+          "B": 75,
+          "score": 75,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 77,
+          "B": 75,
+          "score": 75,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 77,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 77,
+          "B": 75,
+          "score": 75,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 77,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "min": 74,
+      "variants": {
+        "dark-android-360": {
+          "A": 77,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 77,
+          "B": 75,
+          "score": 75,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 77,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 77,
+          "B": 75,
+          "score": 75,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 77,
+          "B": 75,
+          "score": 75,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 77,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 77,
+          "B": 75,
+          "score": 75,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 77,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Don't paint the USDT amount red: the amount is fine, the TRX fee is the issue. Keep the amount neutral and put the error on the fee line",
+              "Shorten the error to fit one line at 360: 'Not enough TRX for the fee (need 3.35)'",
+              "Make 'Get TRX' a real 44pt button/chip, and align the 'need 3.35 TRX' figure with the 3.35–6.35 range shown below"
+            ],
+            "B": [
+              "Do not paint the USDT amount red: the amount is valid, TRX is missing. Keep the amount neutral and put the red only on the fee line/message.",
+              "Show the TRX balance ('You have 0 TRX') and make the copy match the fee line: 'need 3.35–6.35 TRX' vs 'you need 3.35 TRX' contradicts itself.",
+              "Make 'Get TRX' a proper 44pt button or offer the gasless/pay-fee-in-USDT path inline if the product supports it."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "min": 78,
+      "variants": {
+        "dark-android-360": {
+          "A": 78,
+          "B": 80,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Shorten the error to one line: 'Need 3.35 TRX for the fee (you have 1)'; now it wraps with an orphan 'TRX' at 390",
+              "Put 'Get TRX' as a 44pt TGUI Button, and tie it to the fee line instead of floating under the amount",
+              "Close the dead band above the chip row"
+            ],
+            "B": [
+              "Rewrite the error so it does not orphan 'TRX' on its own line at 390: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Give the TRX balance a unit and its own line under the Available chip ('TRX for fees: 1 TRX').",
+              "Make 'Get TRX' a 44pt plain TGUI Button."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 78,
+          "B": 80,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Shorten the error to one line: 'Need 3.35 TRX for the fee (you have 1)'; now it wraps with an orphan 'TRX' at 390",
+              "Put 'Get TRX' as a 44pt TGUI Button, and tie it to the fee line instead of floating under the amount",
+              "Close the dead band above the chip row"
+            ],
+            "B": [
+              "Rewrite the error so it does not orphan 'TRX' on its own line at 390: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Give the TRX balance a unit and its own line under the Available chip ('TRX for fees: 1 TRX').",
+              "Make 'Get TRX' a 44pt plain TGUI Button."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 78,
+          "B": 80,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Shorten the error to one line: 'Need 3.35 TRX for the fee (you have 1)'; now it wraps with an orphan 'TRX' at 390",
+              "Put 'Get TRX' as a 44pt TGUI Button, and tie it to the fee line instead of floating under the amount",
+              "Close the dead band above the chip row"
+            ],
+            "B": [
+              "Rewrite the error so it does not orphan 'TRX' on its own line at 390: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Give the TRX balance a unit and its own line under the Available chip ('TRX for fees: 1 TRX').",
+              "Make 'Get TRX' a 44pt plain TGUI Button."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 78,
+          "B": 80,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Shorten the error to one line: 'Need 3.35 TRX for the fee (you have 1)'; now it wraps with an orphan 'TRX' at 390",
+              "Put 'Get TRX' as a 44pt TGUI Button, and tie it to the fee line instead of floating under the amount",
+              "Close the dead band above the chip row"
+            ],
+            "B": [
+              "Rewrite the error so it does not orphan 'TRX' on its own line at 390: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Give the TRX balance a unit and its own line under the Available chip ('TRX for fees: 1 TRX').",
+              "Make 'Get TRX' a 44pt plain TGUI Button."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 78,
+          "B": 81,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Shorten the error to one line: 'Need 3.35 TRX for the fee (you have 1)'; now it wraps with an orphan 'TRX' at 390",
+              "Put 'Get TRX' as a 44pt TGUI Button, and tie it to the fee line instead of floating under the amount",
+              "Close the dead band above the chip row"
+            ],
+            "B": [
+              "Rewrite the error so it does not orphan 'TRX' on its own line at 390: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Give the TRX balance a unit and its own line under the Available chip ('TRX for fees: 1 TRX').",
+              "Make 'Get TRX' a 44pt plain TGUI Button."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 78,
+          "B": 81,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Shorten the error to one line: 'Need 3.35 TRX for the fee (you have 1)'; now it wraps with an orphan 'TRX' at 390",
+              "Put 'Get TRX' as a 44pt TGUI Button, and tie it to the fee line instead of floating under the amount",
+              "Close the dead band above the chip row"
+            ],
+            "B": [
+              "Rewrite the error so it does not orphan 'TRX' on its own line at 390: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Give the TRX balance a unit and its own line under the Available chip ('TRX for fees: 1 TRX').",
+              "Make 'Get TRX' a 44pt plain TGUI Button."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 78,
+          "B": 81,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Shorten the error to one line: 'Need 3.35 TRX for the fee (you have 1)'; now it wraps with an orphan 'TRX' at 390",
+              "Put 'Get TRX' as a 44pt TGUI Button, and tie it to the fee line instead of floating under the amount",
+              "Close the dead band above the chip row"
+            ],
+            "B": [
+              "Rewrite the error so it does not orphan 'TRX' on its own line at 390: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Give the TRX balance a unit and its own line under the Available chip ('TRX for fees: 1 TRX').",
+              "Make 'Get TRX' a 44pt plain TGUI Button."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 78,
+          "B": 81,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Shorten the error to one line: 'Need 3.35 TRX for the fee (you have 1)'; now it wraps with an orphan 'TRX' at 390",
+              "Put 'Get TRX' as a 44pt TGUI Button, and tie it to the fee line instead of floating under the amount",
+              "Close the dead band above the chip row"
+            ],
+            "B": [
+              "Rewrite the error so it does not orphan 'TRX' on its own line at 390: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Give the TRX balance a unit and its own line under the Available chip ('TRX for fees: 1 TRX').",
+              "Make 'Get TRX' a 44pt plain TGUI Button."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 4,
+      "min": 84,
+      "variants": {
+        "dark-android-360": {
+          "A": 84,
+          "B": 84,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Tint or bold the TRX part of the 'Network fee' line so the error and its cause are visually linked",
+              "Add a warning icon before the red error line"
+            ],
+            "B": [
+              "'(you have 1)' lacks a unit: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 84,
+          "B": 84,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Tint or bold the TRX part of the 'Network fee' line so the error and its cause are visually linked",
+              "Add a warning icon before the red error line"
+            ],
+            "B": [
+              "'(you have 1)' lacks a unit: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 84,
+          "B": 84,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Tint or bold the TRX part of the 'Network fee' line so the error and its cause are visually linked",
+              "Add a warning icon before the red error line"
+            ],
+            "B": [
+              "'(you have 1)' lacks a unit: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 84,
+          "B": 84,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Tint or bold the TRX part of the 'Network fee' line so the error and its cause are visually linked",
+              "Add a warning icon before the red error line"
+            ],
+            "B": [
+              "'(you have 1)' lacks a unit: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 84,
+          "B": 85,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Tint or bold the TRX part of the 'Network fee' line so the error and its cause are visually linked",
+              "Add a warning icon before the red error line"
+            ],
+            "B": [
+              "'(you have 1)' lacks a unit: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 84,
+          "B": 85,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Tint or bold the TRX part of the 'Network fee' line so the error and its cause are visually linked",
+              "Add a warning icon before the red error line"
+            ],
+            "B": [
+              "'(you have 1)' lacks a unit: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 84,
+          "B": 85,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Tint or bold the TRX part of the 'Network fee' line so the error and its cause are visually linked",
+              "Add a warning icon before the red error line"
+            ],
+            "B": [
+              "'(you have 1)' lacks a unit: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 84,
+          "B": 85,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Close the empty band between the pills and the fee line",
+              "Tint or bold the TRX part of the 'Network fee' line so the error and its cause are visually linked",
+              "Add a warning icon before the red error line"
+            ],
+            "B": [
+              "'(you have 1)' lacks a unit: 'Need 3.35 TRX for the fee, you have 1 TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 5,
+      "min": 85,
+      "variants": {
+        "dark-android-360": {
+          "A": 85,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Centre the amount+error+pills+fee group above the keypad (≈100pt gap under the fee line)",
+              "Add a warning icon before the red error so meaning is not colour-only",
+              "Link the error to the fee line (bold the TRX range) so cause and effect read together"
+            ],
+            "B": [
+              "Offer the fee-in-USDT/gasless path inline if the product supports it, not only 'Get TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 85,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Centre the amount+error+pills+fee group above the keypad (≈100pt gap under the fee line)",
+              "Add a warning icon before the red error so meaning is not colour-only",
+              "Link the error to the fee line (bold the TRX range) so cause and effect read together"
+            ],
+            "B": [
+              "Offer the fee-in-USDT/gasless path inline if the product supports it, not only 'Get TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 85,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Centre the amount+error+pills+fee group above the keypad (≈100pt gap under the fee line)",
+              "Add a warning icon before the red error so meaning is not colour-only",
+              "Link the error to the fee line (bold the TRX range) so cause and effect read together"
+            ],
+            "B": [
+              "Offer the fee-in-USDT/gasless path inline if the product supports it, not only 'Get TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 85,
+          "B": 85,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Centre the amount+error+pills+fee group above the keypad (≈100pt gap under the fee line)",
+              "Add a warning icon before the red error so meaning is not colour-only",
+              "Link the error to the fee line (bold the TRX range) so cause and effect read together"
+            ],
+            "B": [
+              "Offer the fee-in-USDT/gasless path inline if the product supports it, not only 'Get TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 85,
+          "B": 86,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Centre the amount+error+pills+fee group above the keypad (≈100pt gap under the fee line)",
+              "Add a warning icon before the red error so meaning is not colour-only",
+              "Link the error to the fee line (bold the TRX range) so cause and effect read together"
+            ],
+            "B": [
+              "Offer the fee-in-USDT/gasless path inline if the product supports it, not only 'Get TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 85,
+          "B": 86,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Centre the amount+error+pills+fee group above the keypad (≈100pt gap under the fee line)",
+              "Add a warning icon before the red error so meaning is not colour-only",
+              "Link the error to the fee line (bold the TRX range) so cause and effect read together"
+            ],
+            "B": [
+              "Offer the fee-in-USDT/gasless path inline if the product supports it, not only 'Get TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 85,
+          "B": 86,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Centre the amount+error+pills+fee group above the keypad (≈100pt gap under the fee line)",
+              "Add a warning icon before the red error so meaning is not colour-only",
+              "Link the error to the fee line (bold the TRX range) so cause and effect read together"
+            ],
+            "B": [
+              "Offer the fee-in-USDT/gasless path inline if the product supports it, not only 'Get TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 85,
+          "B": 86,
+          "score": 85,
+          "top_fixes": {
+            "A": [
+              "Centre the amount+error+pills+fee group above the keypad (≈100pt gap under the fee line)",
+              "Add a warning icon before the red error so meaning is not colour-only",
+              "Link the error to the fee line (bold the TRX range) so cause and effect read together"
+            ],
+            "B": [
+              "Offer the fee-in-USDT/gasless path inline if the product supports it, not only 'Get TRX'.",
+              "Close the empty band between the USDT/Available row and the fee line (about 15% of the screen); dock the fee line directly under the pills.",
+              "Disabled Continue is still unreadable (white on light blue ~1.6:1, grey on dark blue ~2:1); use the theme's MainButton disabled colours."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

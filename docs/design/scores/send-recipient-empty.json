@@ -1,0 +1,717 @@
+{
+  "screen": "send-recipient-empty",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "lower of two judges counts",
+  "rounds": [
+    {
+      "round": 1,
+      "min": 55,
+      "variants": {
+        "dark-android-360": {
+          "A": 58,
+          "B": 55,
+          "score": 55,
+          "top_fixes": {
+            "A": [
+              "Grow Paste and Scan icon buttons from 36px to 44pt and make the input row 44pt tall (harness flagged 36x36 and 22-24px)",
+              "Fill the empty middle with a named contact list (Walt/dribbble pattern)",
+              "Android dark: remove the black band behind the 'To' field"
+            ],
+            "B": [
+              "Paste and Scan icon buttons are 36x36: make them 44x44 (and the input row taller than 22-24px).",
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 58,
+          "B": 55,
+          "score": 55,
+          "top_fixes": {
+            "A": [
+              "Grow Paste and Scan icon buttons from 36px to 44pt and make the input row 44pt tall (harness flagged 36x36 and 22-24px)",
+              "Fill the empty middle with a named contact list (Walt/dribbble pattern)",
+              "Android dark: remove the black band behind the 'To' field"
+            ],
+            "B": [
+              "Paste and Scan icon buttons are 36x36: make them 44x44 (and the input row taller than 22-24px).",
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 59,
+          "B": 55,
+          "score": 55,
+          "top_fixes": {
+            "A": [
+              "Grow Paste and Scan icon buttons from 36px to 44pt and make the input row 44pt tall (harness flagged 36x36 and 22-24px)",
+              "Fill the empty middle with a named contact list (Walt/dribbble pattern)",
+              "Android dark: remove the black band behind the 'To' field"
+            ],
+            "B": [
+              "Paste and Scan icon buttons are 36x36: make them 44x44 (and the input row taller than 22-24px).",
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 59,
+          "B": 55,
+          "score": 55,
+          "top_fixes": {
+            "A": [
+              "Grow Paste and Scan icon buttons from 36px to 44pt and make the input row 44pt tall (harness flagged 36x36 and 22-24px)",
+              "Fill the empty middle with a named contact list (Walt/dribbble pattern)",
+              "Android dark: remove the black band behind the 'To' field"
+            ],
+            "B": [
+              "Paste and Scan icon buttons are 36x36: make them 44x44 (and the input row taller than 22-24px).",
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 58,
+          "B": 55,
+          "score": 55,
+          "top_fixes": {
+            "A": [
+              "Grow Paste and Scan icon buttons from 36px to 44pt and make the input row 44pt tall (harness flagged 36x36 and 22-24px)",
+              "Fill the empty middle with a named contact list (Walt/dribbble pattern)",
+              "Android dark: remove the black band behind the 'To' field"
+            ],
+            "B": [
+              "Paste and Scan icon buttons are 36x36: make them 44x44 (and the input row taller than 22-24px).",
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 58,
+          "B": 55,
+          "score": 55,
+          "top_fixes": {
+            "A": [
+              "Grow Paste and Scan icon buttons from 36px to 44pt and make the input row 44pt tall (harness flagged 36x36 and 22-24px)",
+              "Fill the empty middle with a named contact list (Walt/dribbble pattern)",
+              "Android dark: remove the black band behind the 'To' field"
+            ],
+            "B": [
+              "Paste and Scan icon buttons are 36x36: make them 44x44 (and the input row taller than 22-24px).",
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 59,
+          "B": 55,
+          "score": 55,
+          "top_fixes": {
+            "A": [
+              "Grow Paste and Scan icon buttons from 36px to 44pt and make the input row 44pt tall (harness flagged 36x36 and 22-24px)",
+              "Fill the empty middle with a named contact list (Walt/dribbble pattern)",
+              "Android dark: remove the black band behind the 'To' field"
+            ],
+            "B": [
+              "Paste and Scan icon buttons are 36x36: make them 44x44 (and the input row taller than 22-24px).",
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 59,
+          "B": 55,
+          "score": 55,
+          "top_fixes": {
+            "A": [
+              "Grow Paste and Scan icon buttons from 36px to 44pt and make the input row 44pt tall (harness flagged 36x36 and 22-24px)",
+              "Fill the empty middle with a named contact list (Walt/dribbble pattern)",
+              "Android dark: remove the black band behind the 'To' field"
+            ],
+            "B": [
+              "Paste and Scan icon buttons are 36x36: make them 44x44 (and the input row taller than 22-24px).",
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "min": 69,
+      "variants": {
+        "dark-android-360": {
+          "A": 72,
+          "B": 69,
+          "score": 69,
+          "top_fixes": {
+            "A": [
+              "Move the helper 'Paste, scan or pick who gets it' up under the address field; it sits orphaned below the fee card",
+              "Fill the empty middle: give Recent rows names + full-width cells (Walt/dribbble contact pattern) instead of 3 bare initials bubbles",
+              "Android: drop the black band behind the outlined 'To' field in dark; use the section background so it reads as a TGUI cell"
+            ],
+            "B": [
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles.",
+              "Android: drop the Material outlined 'To' field inside a white panel; use the same TGUI input/section and 16pt inset as iOS."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 72,
+          "B": 69,
+          "score": 69,
+          "top_fixes": {
+            "A": [
+              "Move the helper 'Paste, scan or pick who gets it' up under the address field; it sits orphaned below the fee card",
+              "Fill the empty middle: give Recent rows names + full-width cells (Walt/dribbble contact pattern) instead of 3 bare initials bubbles",
+              "Android: drop the black band behind the outlined 'To' field in dark; use the section background so it reads as a TGUI cell"
+            ],
+            "B": [
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles.",
+              "Android: drop the Material outlined 'To' field inside a white panel; use the same TGUI input/section and 16pt inset as iOS."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 73,
+          "B": 69,
+          "score": 69,
+          "top_fixes": {
+            "A": [
+              "Move the helper 'Paste, scan or pick who gets it' up under the address field; it sits orphaned below the fee card",
+              "Fill the empty middle: give Recent rows names + full-width cells (Walt/dribbble contact pattern) instead of 3 bare initials bubbles",
+              "Android: drop the black band behind the outlined 'To' field in dark; use the section background so it reads as a TGUI cell"
+            ],
+            "B": [
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles.",
+              "Android: drop the Material outlined 'To' field inside a white panel; use the same TGUI input/section and 16pt inset as iOS."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 73,
+          "B": 69,
+          "score": 69,
+          "top_fixes": {
+            "A": [
+              "Move the helper 'Paste, scan or pick who gets it' up under the address field; it sits orphaned below the fee card",
+              "Fill the empty middle: give Recent rows names + full-width cells (Walt/dribbble contact pattern) instead of 3 bare initials bubbles",
+              "Android: drop the black band behind the outlined 'To' field in dark; use the section background so it reads as a TGUI cell"
+            ],
+            "B": [
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles.",
+              "Android: drop the Material outlined 'To' field inside a white panel; use the same TGUI input/section and 16pt inset as iOS."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 72,
+          "B": 69,
+          "score": 69,
+          "top_fixes": {
+            "A": [
+              "Move the helper 'Paste, scan or pick who gets it' up under the address field; it sits orphaned below the fee card",
+              "Fill the empty middle: give Recent rows names + full-width cells (Walt/dribbble contact pattern) instead of 3 bare initials bubbles",
+              "Android: drop the black band behind the outlined 'To' field in dark; use the section background so it reads as a TGUI cell"
+            ],
+            "B": [
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles.",
+              "Android: drop the Material outlined 'To' field inside a white panel; use the same TGUI input/section and 16pt inset as iOS."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 72,
+          "B": 69,
+          "score": 69,
+          "top_fixes": {
+            "A": [
+              "Move the helper 'Paste, scan or pick who gets it' up under the address field; it sits orphaned below the fee card",
+              "Fill the empty middle: give Recent rows names + full-width cells (Walt/dribbble contact pattern) instead of 3 bare initials bubbles",
+              "Android: drop the black band behind the outlined 'To' field in dark; use the section background so it reads as a TGUI cell"
+            ],
+            "B": [
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles.",
+              "Android: drop the Material outlined 'To' field inside a white panel; use the same TGUI input/section and 16pt inset as iOS."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 73,
+          "B": 69,
+          "score": 69,
+          "top_fixes": {
+            "A": [
+              "Move the helper 'Paste, scan or pick who gets it' up under the address field; it sits orphaned below the fee card",
+              "Fill the empty middle: give Recent rows names + full-width cells (Walt/dribbble contact pattern) instead of 3 bare initials bubbles",
+              "Android: drop the black band behind the outlined 'To' field in dark; use the section background so it reads as a TGUI cell"
+            ],
+            "B": [
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles.",
+              "Android: drop the Material outlined 'To' field inside a white panel; use the same TGUI input/section and 16pt inset as iOS."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 73,
+          "B": 69,
+          "score": 69,
+          "top_fixes": {
+            "A": [
+              "Move the helper 'Paste, scan or pick who gets it' up under the address field; it sits orphaned below the fee card",
+              "Fill the empty middle: give Recent rows names + full-width cells (Walt/dribbble contact pattern) instead of 3 bare initials bubbles",
+              "Android: drop the black band behind the outlined 'To' field in dark; use the section background so it reads as a TGUI cell"
+            ],
+            "B": [
+              "Move the Amount/Network fee summary off this step (or into a compact one-line header): it fills the bottom and pushes 'Paste, scan or pick who gets it' far from the input.",
+              "Give Recent contacts real identity: name or label above the short address, 2-line cell list like the dribbble 'Quick transfer'/Transactions ref instead of initials-only bubbles.",
+              "Android: drop the Material outlined 'To' field inside a white panel; use the same TGUI input/section and 16pt inset as iOS."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "min": 76,
+      "variants": {
+        "dark-android-360": {
+          "A": 77,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Android dark: remove the black band behind the outlined 'To' Input; render it inside the Section like iOS",
+              "Drop the repeated 'TRON address' subtitle on every Recent cell; show last-sent date or amount, or a saved name",
+              "Pull the Amount/Network-fee summary up under Recent (or into the confirm sheet only) to remove the empty middle"
+            ],
+            "B": [
+              "Recent cells: replace the repeated 'TRON address' subtitle with something useful (last sent amount/date or a saved name), like the dribbble Transactions list.",
+              "Collapse the Amount/Network fee section to one line or move it below the fold; it still pins to the bottom and leaves a large void in the middle.",
+              "Add a section header style that matches across platforms (iOS grey caption vs Android blue 'Recent')."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 77,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Android dark: remove the black band behind the outlined 'To' Input; render it inside the Section like iOS",
+              "Drop the repeated 'TRON address' subtitle on every Recent cell; show last-sent date or amount, or a saved name",
+              "Pull the Amount/Network-fee summary up under Recent (or into the confirm sheet only) to remove the empty middle"
+            ],
+            "B": [
+              "Recent cells: replace the repeated 'TRON address' subtitle with something useful (last sent amount/date or a saved name), like the dribbble Transactions list.",
+              "Collapse the Amount/Network fee section to one line or move it below the fold; it still pins to the bottom and leaves a large void in the middle.",
+              "Add a section header style that matches across platforms (iOS grey caption vs Android blue 'Recent')."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 78,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Android dark: remove the black band behind the outlined 'To' Input; render it inside the Section like iOS",
+              "Drop the repeated 'TRON address' subtitle on every Recent cell; show last-sent date or amount, or a saved name",
+              "Pull the Amount/Network-fee summary up under Recent (or into the confirm sheet only) to remove the empty middle"
+            ],
+            "B": [
+              "Recent cells: replace the repeated 'TRON address' subtitle with something useful (last sent amount/date or a saved name), like the dribbble Transactions list.",
+              "Collapse the Amount/Network fee section to one line or move it below the fold; it still pins to the bottom and leaves a large void in the middle.",
+              "Add a section header style that matches across platforms (iOS grey caption vs Android blue 'Recent')."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 78,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Android dark: remove the black band behind the outlined 'To' Input; render it inside the Section like iOS",
+              "Drop the repeated 'TRON address' subtitle on every Recent cell; show last-sent date or amount, or a saved name",
+              "Pull the Amount/Network-fee summary up under Recent (or into the confirm sheet only) to remove the empty middle"
+            ],
+            "B": [
+              "Recent cells: replace the repeated 'TRON address' subtitle with something useful (last sent amount/date or a saved name), like the dribbble Transactions list.",
+              "Collapse the Amount/Network fee section to one line or move it below the fold; it still pins to the bottom and leaves a large void in the middle.",
+              "Add a section header style that matches across platforms (iOS grey caption vs Android blue 'Recent')."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 78,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Android dark: remove the black band behind the outlined 'To' Input; render it inside the Section like iOS",
+              "Drop the repeated 'TRON address' subtitle on every Recent cell; show last-sent date or amount, or a saved name",
+              "Pull the Amount/Network-fee summary up under Recent (or into the confirm sheet only) to remove the empty middle"
+            ],
+            "B": [
+              "Recent cells: replace the repeated 'TRON address' subtitle with something useful (last sent amount/date or a saved name), like the dribbble Transactions list.",
+              "Collapse the Amount/Network fee section to one line or move it below the fold; it still pins to the bottom and leaves a large void in the middle.",
+              "Add a section header style that matches across platforms (iOS grey caption vs Android blue 'Recent')."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 78,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Android dark: remove the black band behind the outlined 'To' Input; render it inside the Section like iOS",
+              "Drop the repeated 'TRON address' subtitle on every Recent cell; show last-sent date or amount, or a saved name",
+              "Pull the Amount/Network-fee summary up under Recent (or into the confirm sheet only) to remove the empty middle"
+            ],
+            "B": [
+              "Recent cells: replace the repeated 'TRON address' subtitle with something useful (last sent amount/date or a saved name), like the dribbble Transactions list.",
+              "Collapse the Amount/Network fee section to one line or move it below the fold; it still pins to the bottom and leaves a large void in the middle.",
+              "Add a section header style that matches across platforms (iOS grey caption vs Android blue 'Recent')."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 78,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Android dark: remove the black band behind the outlined 'To' Input; render it inside the Section like iOS",
+              "Drop the repeated 'TRON address' subtitle on every Recent cell; show last-sent date or amount, or a saved name",
+              "Pull the Amount/Network-fee summary up under Recent (or into the confirm sheet only) to remove the empty middle"
+            ],
+            "B": [
+              "Recent cells: replace the repeated 'TRON address' subtitle with something useful (last sent amount/date or a saved name), like the dribbble Transactions list.",
+              "Collapse the Amount/Network fee section to one line or move it below the fold; it still pins to the bottom and leaves a large void in the middle.",
+              "Add a section header style that matches across platforms (iOS grey caption vs Android blue 'Recent')."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 78,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Android dark: remove the black band behind the outlined 'To' Input; render it inside the Section like iOS",
+              "Drop the repeated 'TRON address' subtitle on every Recent cell; show last-sent date or amount, or a saved name",
+              "Pull the Amount/Network-fee summary up under Recent (or into the confirm sheet only) to remove the empty middle"
+            ],
+            "B": [
+              "Recent cells: replace the repeated 'TRON address' subtitle with something useful (last sent amount/date or a saved name), like the dribbble Transactions list.",
+              "Collapse the Amount/Network fee section to one line or move it below the fold; it still pins to the bottom and leaves a large void in the middle.",
+              "Add a section header style that matches across platforms (iOS grey caption vs Android blue 'Recent')."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 4,
+      "min": 79,
+      "variants": {
+        "dark-android-360": {
+          "A": 79,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 79,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 5,
+      "min": 79,
+      "variants": {
+        "dark-android-360": {
+          "A": 79,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 79,
+          "B": 79,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Android dark: the 'To' label sits in a filled dark chip on the outline; use the plain TGUI Input header",
+              "Give Recent cells saved names when available (dribbble contact pattern) instead of only truncated addresses",
+              "Move 'Paste, scan or pick who gets it' into the Input placeholder or Section footer to save a line"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Section headers differ by platform (iOS grey caption, Android blue 'Recent'); fine if from TGUI, but make the iOS header the same Section header component.",
+              "Collapse the Amount/Network fee section to one compact row so recents get the space."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

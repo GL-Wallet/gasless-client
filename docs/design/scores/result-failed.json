@@ -1,0 +1,717 @@
+{
+  "screen": "result-failed",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "lower of two judges counts",
+  "rounds": [
+    {
+      "round": 1,
+      "min": 53,
+      "variants": {
+        "dark-android-360": {
+          "A": 53,
+          "B": 56,
+          "score": 53,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Rewrite 'Nothing left your wallet' to 'No funds were taken from your wallet' and say why it failed",
+              "Add a secondary Done action"
+            ],
+            "B": [
+              "Replace the lone red banner with a full result screen (icon, title, amount, recipient).",
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'"
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 53,
+          "B": 56,
+          "score": 53,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Rewrite 'Nothing left your wallet' to 'No funds were taken from your wallet' and say why it failed",
+              "Add a secondary Done action"
+            ],
+            "B": [
+              "Replace the lone red banner with a full result screen (icon, title, amount, recipient).",
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'"
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 53,
+          "B": 56,
+          "score": 53,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Rewrite 'Nothing left your wallet' to 'No funds were taken from your wallet' and say why it failed",
+              "Add a secondary Done action"
+            ],
+            "B": [
+              "Replace the lone red banner with a full result screen (icon, title, amount, recipient).",
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'"
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 53,
+          "B": 56,
+          "score": 53,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Rewrite 'Nothing left your wallet' to 'No funds were taken from your wallet' and say why it failed",
+              "Add a secondary Done action"
+            ],
+            "B": [
+              "Replace the lone red banner with a full result screen (icon, title, amount, recipient).",
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'"
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 53,
+          "B": 56,
+          "score": 53,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Rewrite 'Nothing left your wallet' to 'No funds were taken from your wallet' and say why it failed",
+              "Add a secondary Done action"
+            ],
+            "B": [
+              "Replace the lone red banner with a full result screen (icon, title, amount, recipient).",
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'"
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 53,
+          "B": 56,
+          "score": 53,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Rewrite 'Nothing left your wallet' to 'No funds were taken from your wallet' and say why it failed",
+              "Add a secondary Done action"
+            ],
+            "B": [
+              "Replace the lone red banner with a full result screen (icon, title, amount, recipient).",
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'"
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 53,
+          "B": 56,
+          "score": 53,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Rewrite 'Nothing left your wallet' to 'No funds were taken from your wallet' and say why it failed",
+              "Add a secondary Done action"
+            ],
+            "B": [
+              "Replace the lone red banner with a full result screen (icon, title, amount, recipient).",
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'"
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 53,
+          "B": 56,
+          "score": 53,
+          "top_fixes": {
+            "A": [
+              "Rebuild as a full result screen (icon, title, amount, recipient) instead of a floating alert box",
+              "Rewrite 'Nothing left your wallet' to 'No funds were taken from your wallet' and say why it failed",
+              "Add a secondary Done action"
+            ],
+            "B": [
+              "Replace the lone red banner with a full result screen (icon, title, amount, recipient).",
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "min": 70,
+      "variants": {
+        "dark-android-360": {
+          "A": 78,
+          "B": 70,
+          "score": 70,
+          "top_fixes": {
+            "A": [
+              "Say why it failed (timeout, rejected, not enough TRX) and what to do; 'Nothing left your wallet' is unclear and reads like 'wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Add a secondary 'Done'/'Back to wallet' action; only 'Try again' is offered",
+              "Use a sticker or softer illustration per Walt instead of a bare red X"
+            ],
+            "B": [
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'",
+              "Add a secondary 'Close'/'Edit transfer' and an illustration; the screen is 70% empty."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 78,
+          "B": 70,
+          "score": 70,
+          "top_fixes": {
+            "A": [
+              "Say why it failed (timeout, rejected, not enough TRX) and what to do; 'Nothing left your wallet' is unclear and reads like 'wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Add a secondary 'Done'/'Back to wallet' action; only 'Try again' is offered",
+              "Use a sticker or softer illustration per Walt instead of a bare red X"
+            ],
+            "B": [
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'",
+              "Add a secondary 'Close'/'Edit transfer' and an illustration; the screen is 70% empty."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 78,
+          "B": 70,
+          "score": 70,
+          "top_fixes": {
+            "A": [
+              "Say why it failed (timeout, rejected, not enough TRX) and what to do; 'Nothing left your wallet' is unclear and reads like 'wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Add a secondary 'Done'/'Back to wallet' action; only 'Try again' is offered",
+              "Use a sticker or softer illustration per Walt instead of a bare red X"
+            ],
+            "B": [
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'",
+              "Add a secondary 'Close'/'Edit transfer' and an illustration; the screen is 70% empty."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 78,
+          "B": 70,
+          "score": 70,
+          "top_fixes": {
+            "A": [
+              "Say why it failed (timeout, rejected, not enough TRX) and what to do; 'Nothing left your wallet' is unclear and reads like 'wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Add a secondary 'Done'/'Back to wallet' action; only 'Try again' is offered",
+              "Use a sticker or softer illustration per Walt instead of a bare red X"
+            ],
+            "B": [
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'",
+              "Add a secondary 'Close'/'Edit transfer' and an illustration; the screen is 70% empty."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 78,
+          "B": 70,
+          "score": 70,
+          "top_fixes": {
+            "A": [
+              "Say why it failed (timeout, rejected, not enough TRX) and what to do; 'Nothing left your wallet' is unclear and reads like 'wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Add a secondary 'Done'/'Back to wallet' action; only 'Try again' is offered",
+              "Use a sticker or softer illustration per Walt instead of a bare red X"
+            ],
+            "B": [
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'",
+              "Add a secondary 'Close'/'Edit transfer' and an illustration; the screen is 70% empty."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 78,
+          "B": 70,
+          "score": 70,
+          "top_fixes": {
+            "A": [
+              "Say why it failed (timeout, rejected, not enough TRX) and what to do; 'Nothing left your wallet' is unclear and reads like 'wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Add a secondary 'Done'/'Back to wallet' action; only 'Try again' is offered",
+              "Use a sticker or softer illustration per Walt instead of a bare red X"
+            ],
+            "B": [
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'",
+              "Add a secondary 'Close'/'Edit transfer' and an illustration; the screen is 70% empty."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 78,
+          "B": 70,
+          "score": 70,
+          "top_fixes": {
+            "A": [
+              "Say why it failed (timeout, rejected, not enough TRX) and what to do; 'Nothing left your wallet' is unclear and reads like 'wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Add a secondary 'Done'/'Back to wallet' action; only 'Try again' is offered",
+              "Use a sticker or softer illustration per Walt instead of a bare red X"
+            ],
+            "B": [
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'",
+              "Add a secondary 'Close'/'Edit transfer' and an illustration; the screen is 70% empty."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 78,
+          "B": 70,
+          "score": 70,
+          "top_fixes": {
+            "A": [
+              "Say why it failed (timeout, rejected, not enough TRX) and what to do; 'Nothing left your wallet' is unclear and reads like 'wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Add a secondary 'Done'/'Back to wallet' action; only 'Try again' is offered",
+              "Use a sticker or softer illustration per Walt instead of a bare red X"
+            ],
+            "B": [
+              "Say why it failed ('Network fee went up', 'Not enough TRX') and what to do; 'Try again' alone is a guess.",
+              "Fix the copy: 'Nothing left your wallet' -> 'No money left your wallet.'",
+              "Add a secondary 'Close'/'Edit transfer' and an illustration; the screen is 70% empty."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "min": 74,
+      "variants": {
+        "dark-android-360": {
+          "A": 77,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Rewrite 'No money left your wallet': it reads as 'your wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Say why it failed (timeout, rejected, fee) and what to do",
+              "Fill the empty middle: show the Timeline with the failed step, as on the unknown screen"
+            ],
+            "B": [
+              "Say why it failed and what to change ('Network fee went up', 'Not enough TRX') before 'Try again'.",
+              "TGUI-FIRST: 'Back to Home' as native SecondaryButton; use a Placeholder with a sticker, the screen is 60% empty.",
+              "Show the same Timeline as the other results (Signed ✓, Not sent ✗) so the outcome is consistent across states."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 77,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Rewrite 'No money left your wallet': it reads as 'your wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Say why it failed (timeout, rejected, fee) and what to do",
+              "Fill the empty middle: show the Timeline with the failed step, as on the unknown screen"
+            ],
+            "B": [
+              "Say why it failed and what to change ('Network fee went up', 'Not enough TRX') before 'Try again'.",
+              "TGUI-FIRST: 'Back to Home' as native SecondaryButton; use a Placeholder with a sticker, the screen is 60% empty.",
+              "Show the same Timeline as the other results (Signed ✓, Not sent ✗) so the outcome is consistent across states."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 77,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Rewrite 'No money left your wallet': it reads as 'your wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Say why it failed (timeout, rejected, fee) and what to do",
+              "Fill the empty middle: show the Timeline with the failed step, as on the unknown screen"
+            ],
+            "B": [
+              "Say why it failed and what to change ('Network fee went up', 'Not enough TRX') before 'Try again'.",
+              "TGUI-FIRST: 'Back to Home' as native SecondaryButton; use a Placeholder with a sticker, the screen is 60% empty.",
+              "Show the same Timeline as the other results (Signed ✓, Not sent ✗) so the outcome is consistent across states."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 77,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Rewrite 'No money left your wallet': it reads as 'your wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Say why it failed (timeout, rejected, fee) and what to do",
+              "Fill the empty middle: show the Timeline with the failed step, as on the unknown screen"
+            ],
+            "B": [
+              "Say why it failed and what to change ('Network fee went up', 'Not enough TRX') before 'Try again'.",
+              "TGUI-FIRST: 'Back to Home' as native SecondaryButton; use a Placeholder with a sticker, the screen is 60% empty.",
+              "Show the same Timeline as the other results (Signed ✓, Not sent ✗) so the outcome is consistent across states."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 77,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Rewrite 'No money left your wallet': it reads as 'your wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Say why it failed (timeout, rejected, fee) and what to do",
+              "Fill the empty middle: show the Timeline with the failed step, as on the unknown screen"
+            ],
+            "B": [
+              "Say why it failed and what to change ('Network fee went up', 'Not enough TRX') before 'Try again'.",
+              "TGUI-FIRST: 'Back to Home' as native SecondaryButton; use a Placeholder with a sticker, the screen is 60% empty.",
+              "Show the same Timeline as the other results (Signed ✓, Not sent ✗) so the outcome is consistent across states."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 77,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Rewrite 'No money left your wallet': it reads as 'your wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Say why it failed (timeout, rejected, fee) and what to do",
+              "Fill the empty middle: show the Timeline with the failed step, as on the unknown screen"
+            ],
+            "B": [
+              "Say why it failed and what to change ('Network fee went up', 'Not enough TRX') before 'Try again'.",
+              "TGUI-FIRST: 'Back to Home' as native SecondaryButton; use a Placeholder with a sticker, the screen is 60% empty.",
+              "Show the same Timeline as the other results (Signed ✓, Not sent ✗) so the outcome is consistent across states."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 77,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Rewrite 'No money left your wallet': it reads as 'your wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Say why it failed (timeout, rejected, fee) and what to do",
+              "Fill the empty middle: show the Timeline with the failed step, as on the unknown screen"
+            ],
+            "B": [
+              "Say why it failed and what to change ('Network fee went up', 'Not enough TRX') before 'Try again'.",
+              "TGUI-FIRST: 'Back to Home' as native SecondaryButton; use a Placeholder with a sticker, the screen is 60% empty.",
+              "Show the same Timeline as the other results (Signed ✓, Not sent ✗) so the outcome is consistent across states."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 77,
+          "B": 74,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Rewrite 'No money left your wallet': it reads as 'your wallet is empty'. Use 'No funds were taken from your wallet.'",
+              "Say why it failed (timeout, rejected, fee) and what to do",
+              "Fill the empty middle: show the Timeline with the failed step, as on the unknown screen"
+            ],
+            "B": [
+              "Say why it failed and what to change ('Network fee went up', 'Not enough TRX') before 'Try again'.",
+              "TGUI-FIRST: 'Back to Home' as native SecondaryButton; use a Placeholder with a sticker, the screen is 60% empty.",
+              "Show the same Timeline as the other results (Signed ✓, Not sent ✗) so the outcome is consistent across states."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 4,
+      "min": 82,
+      "variants": {
+        "dark-android-360": {
+          "A": 83,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Fix the Timeline: the middle step 'Sent to the TRON network' and its description are centred instead of left-aligned (visible at all widths)",
+              "Give the actual reason in the body (e.g. 'The network rejected it: not enough TRX for the fee') instead of 'Check the amount and fee'",
+              "Keep the title in the normal text colour; red is already on the icon"
+            ],
+            "B": [
+              "Timeline step 2 text is centred while steps 1 and 3 are left aligned; align left and mark the failed step with a red x.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 83,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Fix the Timeline: the middle step 'Sent to the TRON network' and its description are centred instead of left-aligned (visible at all widths)",
+              "Give the actual reason in the body (e.g. 'The network rejected it: not enough TRX for the fee') instead of 'Check the amount and fee'",
+              "Keep the title in the normal text colour; red is already on the icon"
+            ],
+            "B": [
+              "Timeline step 2 text is centred while steps 1 and 3 are left aligned; align left and mark the failed step with a red x.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 83,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Fix the Timeline: the middle step 'Sent to the TRON network' and its description are centred instead of left-aligned (visible at all widths)",
+              "Give the actual reason in the body (e.g. 'The network rejected it: not enough TRX for the fee') instead of 'Check the amount and fee'",
+              "Keep the title in the normal text colour; red is already on the icon"
+            ],
+            "B": [
+              "Timeline step 2 text is centred while steps 1 and 3 are left aligned; align left and mark the failed step with a red x.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 83,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Fix the Timeline: the middle step 'Sent to the TRON network' and its description are centred instead of left-aligned (visible at all widths)",
+              "Give the actual reason in the body (e.g. 'The network rejected it: not enough TRX for the fee') instead of 'Check the amount and fee'",
+              "Keep the title in the normal text colour; red is already on the icon"
+            ],
+            "B": [
+              "Timeline step 2 text is centred while steps 1 and 3 are left aligned; align left and mark the failed step with a red x.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 83,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Fix the Timeline: the middle step 'Sent to the TRON network' and its description are centred instead of left-aligned (visible at all widths)",
+              "Give the actual reason in the body (e.g. 'The network rejected it: not enough TRX for the fee') instead of 'Check the amount and fee'",
+              "Keep the title in the normal text colour; red is already on the icon"
+            ],
+            "B": [
+              "Timeline step 2 text is centred while steps 1 and 3 are left aligned; align left and mark the failed step with a red x.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 83,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Fix the Timeline: the middle step 'Sent to the TRON network' and its description are centred instead of left-aligned (visible at all widths)",
+              "Give the actual reason in the body (e.g. 'The network rejected it: not enough TRX for the fee') instead of 'Check the amount and fee'",
+              "Keep the title in the normal text colour; red is already on the icon"
+            ],
+            "B": [
+              "Timeline step 2 text is centred while steps 1 and 3 are left aligned; align left and mark the failed step with a red x.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 83,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Fix the Timeline: the middle step 'Sent to the TRON network' and its description are centred instead of left-aligned (visible at all widths)",
+              "Give the actual reason in the body (e.g. 'The network rejected it: not enough TRX for the fee') instead of 'Check the amount and fee'",
+              "Keep the title in the normal text colour; red is already on the icon"
+            ],
+            "B": [
+              "Timeline step 2 text is centred while steps 1 and 3 are left aligned; align left and mark the failed step with a red x.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 83,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Fix the Timeline: the middle step 'Sent to the TRON network' and its description are centred instead of left-aligned (visible at all widths)",
+              "Give the actual reason in the body (e.g. 'The network rejected it: not enough TRX for the fee') instead of 'Check the amount and fee'",
+              "Keep the title in the normal text colour; red is already on the icon"
+            ],
+            "B": [
+              "Timeline step 2 text is centred while steps 1 and 3 are left aligned; align left and mark the failed step with a red x.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 5,
+      "min": 84,
+      "variants": {
+        "dark-android-360": {
+          "A": 84,
+          "B": 84,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Give the actual reason instead of 'Check the amount and fee' (e.g. 'Not enough TRX for the fee')",
+              "Use a sticker instead of the bare red X disc",
+              "Make 'Try again' return to the amount with values prefilled and say so"
+            ],
+            "B": [
+              "Mark the failed step with a red x marker, not only red text; plain dots read as a bullet list.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 84,
+          "B": 84,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Give the actual reason instead of 'Check the amount and fee' (e.g. 'Not enough TRX for the fee')",
+              "Use a sticker instead of the bare red X disc",
+              "Make 'Try again' return to the amount with values prefilled and say so"
+            ],
+            "B": [
+              "Mark the failed step with a red x marker, not only red text; plain dots read as a bullet list.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 84,
+          "B": 84,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Give the actual reason instead of 'Check the amount and fee' (e.g. 'Not enough TRX for the fee')",
+              "Use a sticker instead of the bare red X disc",
+              "Make 'Try again' return to the amount with values prefilled and say so"
+            ],
+            "B": [
+              "Mark the failed step with a red x marker, not only red text; plain dots read as a bullet list.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 84,
+          "B": 84,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Give the actual reason instead of 'Check the amount and fee' (e.g. 'Not enough TRX for the fee')",
+              "Use a sticker instead of the bare red X disc",
+              "Make 'Try again' return to the amount with values prefilled and say so"
+            ],
+            "B": [
+              "Mark the failed step with a red x marker, not only red text; plain dots read as a bullet list.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 84,
+          "B": 84,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Give the actual reason instead of 'Check the amount and fee' (e.g. 'Not enough TRX for the fee')",
+              "Use a sticker instead of the bare red X disc",
+              "Make 'Try again' return to the amount with values prefilled and say so"
+            ],
+            "B": [
+              "Mark the failed step with a red x marker, not only red text; plain dots read as a bullet list.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 84,
+          "B": 84,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Give the actual reason instead of 'Check the amount and fee' (e.g. 'Not enough TRX for the fee')",
+              "Use a sticker instead of the bare red X disc",
+              "Make 'Try again' return to the amount with values prefilled and say so"
+            ],
+            "B": [
+              "Mark the failed step with a red x marker, not only red text; plain dots read as a bullet list.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 84,
+          "B": 84,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Give the actual reason instead of 'Check the amount and fee' (e.g. 'Not enough TRX for the fee')",
+              "Use a sticker instead of the bare red X disc",
+              "Make 'Try again' return to the amount with values prefilled and say so"
+            ],
+            "B": [
+              "Mark the failed step with a red x marker, not only red text; plain dots read as a bullet list.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 84,
+          "B": 84,
+          "score": 84,
+          "top_fixes": {
+            "A": [
+              "Give the actual reason instead of 'Check the amount and fee' (e.g. 'Not enough TRX for the fee')",
+              "Use a sticker instead of the bare red X disc",
+              "Make 'Try again' return to the amount with values prefilled and say so"
+            ],
+            "B": [
+              "Mark the failed step with a red x marker, not only red text; plain dots read as a bullet list.",
+              "'Refused before sending' still hides the cause; name it (fee changed, not enough TRX, network busy).",
+              "Sticker/illustration in a Placeholder; the screen is 30% empty at the bottom."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

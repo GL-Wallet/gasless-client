@@ -1,0 +1,717 @@
+{
+  "screen": "send-recipient-invalid",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "lower of two judges counts",
+  "rounds": [
+    {
+      "round": 1,
+      "min": 43,
+      "variants": {
+        "dark-android-360": {
+          "A": 49,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped fee caption: 'never held USDT' is cut behind the footer at every width; reserve space above the MainButton",
+              "Grow Clear/Scan buttons to 44pt (flagged 36x36)",
+              "Lead the error with 'This isn't a TRON address'"
+            ],
+            "B": [
+              "The Network fee cell is cut off under the MainButton ('never held USDT' clipped): add bottom padding equal to MainButton + safe area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 49,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped fee caption: 'never held USDT' is cut behind the footer at every width; reserve space above the MainButton",
+              "Grow Clear/Scan buttons to 44pt (flagged 36x36)",
+              "Lead the error with 'This isn't a TRON address'"
+            ],
+            "B": [
+              "The Network fee cell is cut off under the MainButton ('never held USDT' clipped): add bottom padding equal to MainButton + safe area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 50,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped fee caption: 'never held USDT' is cut behind the footer at every width; reserve space above the MainButton",
+              "Grow Clear/Scan buttons to 44pt (flagged 36x36)",
+              "Lead the error with 'This isn't a TRON address'"
+            ],
+            "B": [
+              "The Network fee cell is cut off under the MainButton ('never held USDT' clipped): add bottom padding equal to MainButton + safe area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 50,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped fee caption: 'never held USDT' is cut behind the footer at every width; reserve space above the MainButton",
+              "Grow Clear/Scan buttons to 44pt (flagged 36x36)",
+              "Lead the error with 'This isn't a TRON address'"
+            ],
+            "B": [
+              "The Network fee cell is cut off under the MainButton ('never held USDT' clipped): add bottom padding equal to MainButton + safe area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 49,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped fee caption: 'never held USDT' is cut behind the footer at every width; reserve space above the MainButton",
+              "Grow Clear/Scan buttons to 44pt (flagged 36x36)",
+              "Lead the error with 'This isn't a TRON address'"
+            ],
+            "B": [
+              "The Network fee cell is cut off under the MainButton ('never held USDT' clipped): add bottom padding equal to MainButton + safe area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 49,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped fee caption: 'never held USDT' is cut behind the footer at every width; reserve space above the MainButton",
+              "Grow Clear/Scan buttons to 44pt (flagged 36x36)",
+              "Lead the error with 'This isn't a TRON address'"
+            ],
+            "B": [
+              "The Network fee cell is cut off under the MainButton ('never held USDT' clipped): add bottom padding equal to MainButton + safe area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 50,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped fee caption: 'never held USDT' is cut behind the footer at every width; reserve space above the MainButton",
+              "Grow Clear/Scan buttons to 44pt (flagged 36x36)",
+              "Lead the error with 'This isn't a TRON address'"
+            ],
+            "B": [
+              "The Network fee cell is cut off under the MainButton ('never held USDT' clipped): add bottom padding equal to MainButton + safe area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 50,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped fee caption: 'never held USDT' is cut behind the footer at every width; reserve space above the MainButton",
+              "Grow Clear/Scan buttons to 44pt (flagged 36x36)",
+              "Lead the error with 'This isn't a TRON address'"
+            ],
+            "B": [
+              "The Network fee cell is cut off under the MainButton ('never held USDT' clipped): add bottom padding equal to MainButton + safe area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "min": 71,
+      "variants": {
+        "dark-android-360": {
+          "A": 73,
+          "B": 71,
+          "score": 71,
+          "top_fixes": {
+            "A": [
+              "Lead with what's wrong: 'This isn't a TRON address' then the rule; keep it on one line at 360",
+              "Android dark: remove the black band behind the field; the red outline already carries the state",
+              "Fill the empty middle (contacts list with names) so the summary card doesn't float at the bottom"
+            ],
+            "B": [
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format.",
+              "Keep the summary block out of the way (same as empty state) so the error and recents sit together.",
+              "Android: unify the outlined 'To' field with the iOS TGUI input; the red label notch looks web-like."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 73,
+          "B": 71,
+          "score": 71,
+          "top_fixes": {
+            "A": [
+              "Lead with what's wrong: 'This isn't a TRON address' then the rule; keep it on one line at 360",
+              "Android dark: remove the black band behind the field; the red outline already carries the state",
+              "Fill the empty middle (contacts list with names) so the summary card doesn't float at the bottom"
+            ],
+            "B": [
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format.",
+              "Keep the summary block out of the way (same as empty state) so the error and recents sit together.",
+              "Android: unify the outlined 'To' field with the iOS TGUI input; the red label notch looks web-like."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 74,
+          "B": 71,
+          "score": 71,
+          "top_fixes": {
+            "A": [
+              "Lead with what's wrong: 'This isn't a TRON address' then the rule; keep it on one line at 360",
+              "Android dark: remove the black band behind the field; the red outline already carries the state",
+              "Fill the empty middle (contacts list with names) so the summary card doesn't float at the bottom"
+            ],
+            "B": [
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format.",
+              "Keep the summary block out of the way (same as empty state) so the error and recents sit together.",
+              "Android: unify the outlined 'To' field with the iOS TGUI input; the red label notch looks web-like."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 74,
+          "B": 71,
+          "score": 71,
+          "top_fixes": {
+            "A": [
+              "Lead with what's wrong: 'This isn't a TRON address' then the rule; keep it on one line at 360",
+              "Android dark: remove the black band behind the field; the red outline already carries the state",
+              "Fill the empty middle (contacts list with names) so the summary card doesn't float at the bottom"
+            ],
+            "B": [
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format.",
+              "Keep the summary block out of the way (same as empty state) so the error and recents sit together.",
+              "Android: unify the outlined 'To' field with the iOS TGUI input; the red label notch looks web-like."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 73,
+          "B": 71,
+          "score": 71,
+          "top_fixes": {
+            "A": [
+              "Lead with what's wrong: 'This isn't a TRON address' then the rule; keep it on one line at 360",
+              "Android dark: remove the black band behind the field; the red outline already carries the state",
+              "Fill the empty middle (contacts list with names) so the summary card doesn't float at the bottom"
+            ],
+            "B": [
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format.",
+              "Keep the summary block out of the way (same as empty state) so the error and recents sit together.",
+              "Android: unify the outlined 'To' field with the iOS TGUI input; the red label notch looks web-like."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 73,
+          "B": 71,
+          "score": 71,
+          "top_fixes": {
+            "A": [
+              "Lead with what's wrong: 'This isn't a TRON address' then the rule; keep it on one line at 360",
+              "Android dark: remove the black band behind the field; the red outline already carries the state",
+              "Fill the empty middle (contacts list with names) so the summary card doesn't float at the bottom"
+            ],
+            "B": [
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format.",
+              "Keep the summary block out of the way (same as empty state) so the error and recents sit together.",
+              "Android: unify the outlined 'To' field with the iOS TGUI input; the red label notch looks web-like."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 74,
+          "B": 71,
+          "score": 71,
+          "top_fixes": {
+            "A": [
+              "Lead with what's wrong: 'This isn't a TRON address' then the rule; keep it on one line at 360",
+              "Android dark: remove the black band behind the field; the red outline already carries the state",
+              "Fill the empty middle (contacts list with names) so the summary card doesn't float at the bottom"
+            ],
+            "B": [
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format.",
+              "Keep the summary block out of the way (same as empty state) so the error and recents sit together.",
+              "Android: unify the outlined 'To' field with the iOS TGUI input; the red label notch looks web-like."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 74,
+          "B": 71,
+          "score": 71,
+          "top_fixes": {
+            "A": [
+              "Lead with what's wrong: 'This isn't a TRON address' then the rule; keep it on one line at 360",
+              "Android dark: remove the black band behind the field; the red outline already carries the state",
+              "Fill the empty middle (contacts list with names) so the summary card doesn't float at the bottom"
+            ],
+            "B": [
+              "Say what is wrong with this input ('Too short: 10 of 34 characters') rather than restating the format.",
+              "Keep the summary block out of the way (same as empty state) so the error and recents sit together.",
+              "Android: unify the outlined 'To' field with the iOS TGUI input; the red label notch looks web-like."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "min": 75,
+      "variants": {
+        "dark-android-360": {
+          "A": 78,
+          "B": 75,
+          "score": 75,
+          "top_fixes": {
+            "A": [
+              "Lead the error with the problem: 'Not a TRON address. It starts with T and has 34 characters.'",
+              "Android dark: remove the black band behind the 'To' field",
+              "Remove the empty middle between Recent and the summary card"
+            ],
+            "B": [
+              "Error should say what is wrong with this input: 'Too short: 10 of 34 characters'.",
+              "Wrap at 360 leaves 'characters.' orphaned; shorten to 'TRON addresses start with T, 34 characters.'",
+              "Same as empty: collapse the Amount/fee section so the error and recents are the focus."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 78,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Lead the error with the problem: 'Not a TRON address. It starts with T and has 34 characters.'",
+              "Android dark: remove the black band behind the 'To' field",
+              "Remove the empty middle between Recent and the summary card"
+            ],
+            "B": [
+              "Error should say what is wrong with this input: 'Too short: 10 of 34 characters'.",
+              "Wrap at 360 leaves 'characters.' orphaned; shorten to 'TRON addresses start with T, 34 characters.'",
+              "Same as empty: collapse the Amount/fee section so the error and recents are the focus."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 79,
+          "B": 75,
+          "score": 75,
+          "top_fixes": {
+            "A": [
+              "Lead the error with the problem: 'Not a TRON address. It starts with T and has 34 characters.'",
+              "Android dark: remove the black band behind the 'To' field",
+              "Remove the empty middle between Recent and the summary card"
+            ],
+            "B": [
+              "Error should say what is wrong with this input: 'Too short: 10 of 34 characters'.",
+              "Wrap at 360 leaves 'characters.' orphaned; shorten to 'TRON addresses start with T, 34 characters.'",
+              "Same as empty: collapse the Amount/fee section so the error and recents are the focus."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 79,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Lead the error with the problem: 'Not a TRON address. It starts with T and has 34 characters.'",
+              "Android dark: remove the black band behind the 'To' field",
+              "Remove the empty middle between Recent and the summary card"
+            ],
+            "B": [
+              "Error should say what is wrong with this input: 'Too short: 10 of 34 characters'.",
+              "Wrap at 360 leaves 'characters.' orphaned; shorten to 'TRON addresses start with T, 34 characters.'",
+              "Same as empty: collapse the Amount/fee section so the error and recents are the focus."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 79,
+          "B": 75,
+          "score": 75,
+          "top_fixes": {
+            "A": [
+              "Lead the error with the problem: 'Not a TRON address. It starts with T and has 34 characters.'",
+              "Android dark: remove the black band behind the 'To' field",
+              "Remove the empty middle between Recent and the summary card"
+            ],
+            "B": [
+              "Error should say what is wrong with this input: 'Too short: 10 of 34 characters'.",
+              "Wrap at 360 leaves 'characters.' orphaned; shorten to 'TRON addresses start with T, 34 characters.'",
+              "Same as empty: collapse the Amount/fee section so the error and recents are the focus."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 79,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Lead the error with the problem: 'Not a TRON address. It starts with T and has 34 characters.'",
+              "Android dark: remove the black band behind the 'To' field",
+              "Remove the empty middle between Recent and the summary card"
+            ],
+            "B": [
+              "Error should say what is wrong with this input: 'Too short: 10 of 34 characters'.",
+              "Wrap at 360 leaves 'characters.' orphaned; shorten to 'TRON addresses start with T, 34 characters.'",
+              "Same as empty: collapse the Amount/fee section so the error and recents are the focus."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 79,
+          "B": 75,
+          "score": 75,
+          "top_fixes": {
+            "A": [
+              "Lead the error with the problem: 'Not a TRON address. It starts with T and has 34 characters.'",
+              "Android dark: remove the black band behind the 'To' field",
+              "Remove the empty middle between Recent and the summary card"
+            ],
+            "B": [
+              "Error should say what is wrong with this input: 'Too short: 10 of 34 characters'.",
+              "Wrap at 360 leaves 'characters.' orphaned; shorten to 'TRON addresses start with T, 34 characters.'",
+              "Same as empty: collapse the Amount/fee section so the error and recents are the focus."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 79,
+          "B": 76,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Lead the error with the problem: 'Not a TRON address. It starts with T and has 34 characters.'",
+              "Android dark: remove the black band behind the 'To' field",
+              "Remove the empty middle between Recent and the summary card"
+            ],
+            "B": [
+              "Error should say what is wrong with this input: 'Too short: 10 of 34 characters'.",
+              "Wrap at 360 leaves 'characters.' orphaned; shorten to 'TRON addresses start with T, 34 characters.'",
+              "Same as empty: collapse the Amount/fee section so the error and recents are the focus."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 4,
+      "min": 81,
+      "variants": {
+        "dark-android-360": {
+          "A": 81,
+          "B": 81,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 81,
+          "B": 81,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 5,
+      "min": 81,
+      "variants": {
+        "dark-android-360": {
+          "A": 81,
+          "B": 81,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 81,
+          "B": 81,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 82,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "Add a warning icon to the error line",
+              "Keep Recent visible but dimmed less; the error state reads fine"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Add a 'Paste' suggestion when the clipboard holds a valid address.",
+              "Collapse the Amount/Network fee section to one compact row."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

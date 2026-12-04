@@ -1,0 +1,717 @@
+{
+  "screen": "send-signing-passcode",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "lower of two judges counts",
+  "rounds": [
+    {
+      "round": 1,
+      "min": 60,
+      "variants": {
+        "dark-android-360": {
+          "A": 71,
+          "B": 61,
+          "score": 61,
+          "top_fixes": {
+            "A": [
+              "Show what is being signed: amount + recipient above the dots (no context at all now)",
+              "Raise empty-dot contrast to ≥3:1 and use filled key discs like Walt",
+              "Add 'Forgot passcode?' and a cancel path"
+            ],
+            "B": [
+              "Show what is being signed ('Send 25.5 USDT to TXYZ…AeBf') on the passcode screen.",
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 71,
+          "B": 61,
+          "score": 61,
+          "top_fixes": {
+            "A": [
+              "Show what is being signed: amount + recipient above the dots (no context at all now)",
+              "Raise empty-dot contrast to ≥3:1 and use filled key discs like Walt",
+              "Add 'Forgot passcode?' and a cancel path"
+            ],
+            "B": [
+              "Show what is being signed ('Send 25.5 USDT to TXYZ…AeBf') on the passcode screen.",
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 71,
+          "B": 61,
+          "score": 61,
+          "top_fixes": {
+            "A": [
+              "Show what is being signed: amount + recipient above the dots (no context at all now)",
+              "Raise empty-dot contrast to ≥3:1 and use filled key discs like Walt",
+              "Add 'Forgot passcode?' and a cancel path"
+            ],
+            "B": [
+              "Show what is being signed ('Send 25.5 USDT to TXYZ…AeBf') on the passcode screen.",
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 71,
+          "B": 61,
+          "score": 61,
+          "top_fixes": {
+            "A": [
+              "Show what is being signed: amount + recipient above the dots (no context at all now)",
+              "Raise empty-dot contrast to ≥3:1 and use filled key discs like Walt",
+              "Add 'Forgot passcode?' and a cancel path"
+            ],
+            "B": [
+              "Show what is being signed ('Send 25.5 USDT to TXYZ…AeBf') on the passcode screen.",
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 72,
+          "B": 60,
+          "score": 60,
+          "top_fixes": {
+            "A": [
+              "Show what is being signed: amount + recipient above the dots (no context at all now)",
+              "Raise empty-dot contrast to ≥3:1 and use filled key discs like Walt",
+              "Add 'Forgot passcode?' and a cancel path"
+            ],
+            "B": [
+              "Show what is being signed ('Send 25.5 USDT to TXYZ…AeBf') on the passcode screen.",
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 72,
+          "B": 60,
+          "score": 60,
+          "top_fixes": {
+            "A": [
+              "Show what is being signed: amount + recipient above the dots (no context at all now)",
+              "Raise empty-dot contrast to ≥3:1 and use filled key discs like Walt",
+              "Add 'Forgot passcode?' and a cancel path"
+            ],
+            "B": [
+              "Show what is being signed ('Send 25.5 USDT to TXYZ…AeBf') on the passcode screen.",
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 72,
+          "B": 60,
+          "score": 60,
+          "top_fixes": {
+            "A": [
+              "Show what is being signed: amount + recipient above the dots (no context at all now)",
+              "Raise empty-dot contrast to ≥3:1 and use filled key discs like Walt",
+              "Add 'Forgot passcode?' and a cancel path"
+            ],
+            "B": [
+              "Show what is being signed ('Send 25.5 USDT to TXYZ…AeBf') on the passcode screen.",
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 72,
+          "B": 60,
+          "score": 60,
+          "top_fixes": {
+            "A": [
+              "Show what is being signed: amount + recipient above the dots (no context at all now)",
+              "Raise empty-dot contrast to ≥3:1 and use filled key discs like Walt",
+              "Add 'Forgot passcode?' and a cancel path"
+            ],
+            "B": [
+              "Show what is being signed ('Send 25.5 USDT to TXYZ…AeBf') on the passcode screen.",
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "min": 67,
+      "variants": {
+        "dark-android-360": {
+          "A": 74,
+          "B": 68,
+          "score": 68,
+          "top_fixes": {
+            "A": [
+              "Raise empty-dot contrast: the 6 dots are ~1.2:1 against the background (light and dark); use an outline at ≥3:1 like Walt ref-41",
+              "Use a neutral title colour (not accent blue) and filled key discs like Walt; outline-only keys look like a web form",
+              "Add 'Forgot passcode?' and a cancel/back path, and move the keypad up to close the gap under the context pill"
+            ],
+            "B": [
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link.",
+              "Add 'Forgot passcode?' and vertically centre the keypad block; the bottom third is empty."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 74,
+          "B": 68,
+          "score": 68,
+          "top_fixes": {
+            "A": [
+              "Raise empty-dot contrast: the 6 dots are ~1.2:1 against the background (light and dark); use an outline at ≥3:1 like Walt ref-41",
+              "Use a neutral title colour (not accent blue) and filled key discs like Walt; outline-only keys look like a web form",
+              "Add 'Forgot passcode?' and a cancel/back path, and move the keypad up to close the gap under the context pill"
+            ],
+            "B": [
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link.",
+              "Add 'Forgot passcode?' and vertically centre the keypad block; the bottom third is empty."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 74,
+          "B": 68,
+          "score": 68,
+          "top_fixes": {
+            "A": [
+              "Raise empty-dot contrast: the 6 dots are ~1.2:1 against the background (light and dark); use an outline at ≥3:1 like Walt ref-41",
+              "Use a neutral title colour (not accent blue) and filled key discs like Walt; outline-only keys look like a web form",
+              "Add 'Forgot passcode?' and a cancel/back path, and move the keypad up to close the gap under the context pill"
+            ],
+            "B": [
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link.",
+              "Add 'Forgot passcode?' and vertically centre the keypad block; the bottom third is empty."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 74,
+          "B": 68,
+          "score": 68,
+          "top_fixes": {
+            "A": [
+              "Raise empty-dot contrast: the 6 dots are ~1.2:1 against the background (light and dark); use an outline at ≥3:1 like Walt ref-41",
+              "Use a neutral title colour (not accent blue) and filled key discs like Walt; outline-only keys look like a web form",
+              "Add 'Forgot passcode?' and a cancel/back path, and move the keypad up to close the gap under the context pill"
+            ],
+            "B": [
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link.",
+              "Add 'Forgot passcode?' and vertically centre the keypad block; the bottom third is empty."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 75,
+          "B": 67,
+          "score": 67,
+          "top_fixes": {
+            "A": [
+              "Raise empty-dot contrast: the 6 dots are ~1.2:1 against the background (light and dark); use an outline at ≥3:1 like Walt ref-41",
+              "Use a neutral title colour (not accent blue) and filled key discs like Walt; outline-only keys look like a web form",
+              "Add 'Forgot passcode?' and a cancel/back path, and move the keypad up to close the gap under the context pill"
+            ],
+            "B": [
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link.",
+              "Add 'Forgot passcode?' and vertically centre the keypad block; the bottom third is empty."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 75,
+          "B": 67,
+          "score": 67,
+          "top_fixes": {
+            "A": [
+              "Raise empty-dot contrast: the 6 dots are ~1.2:1 against the background (light and dark); use an outline at ≥3:1 like Walt ref-41",
+              "Use a neutral title colour (not accent blue) and filled key discs like Walt; outline-only keys look like a web form",
+              "Add 'Forgot passcode?' and a cancel/back path, and move the keypad up to close the gap under the context pill"
+            ],
+            "B": [
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link.",
+              "Add 'Forgot passcode?' and vertically centre the keypad block; the bottom third is empty."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 75,
+          "B": 67,
+          "score": 67,
+          "top_fixes": {
+            "A": [
+              "Raise empty-dot contrast: the 6 dots are ~1.2:1 against the background (light and dark); use an outline at ≥3:1 like Walt ref-41",
+              "Use a neutral title colour (not accent blue) and filled key discs like Walt; outline-only keys look like a web form",
+              "Add 'Forgot passcode?' and a cancel/back path, and move the keypad up to close the gap under the context pill"
+            ],
+            "B": [
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link.",
+              "Add 'Forgot passcode?' and vertically centre the keypad block; the bottom third is empty."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 75,
+          "B": 67,
+          "score": 67,
+          "top_fixes": {
+            "A": [
+              "Raise empty-dot contrast: the 6 dots are ~1.2:1 against the background (light and dark); use an outline at ≥3:1 like Walt ref-41",
+              "Use a neutral title colour (not accent blue) and filled key discs like Walt; outline-only keys look like a web form",
+              "Add 'Forgot passcode?' and a cancel/back path, and move the keypad up to close the gap under the context pill"
+            ],
+            "B": [
+              "Raise contrast: empty dots (~1.3:1) and key outlines (~1.5:1) on the light bg fail 3:1; use filled keys like Walt ref-41 or hint colour >=3:1.",
+              "Title should be bold primary text ('Enter your wallet passcode'), not link-blue; blue reads as a tappable link.",
+              "Add 'Forgot passcode?' and vertically centre the keypad block; the bottom third is empty."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "min": 80,
+      "variants": {
+        "dark-android-360": {
+          "A": 80,
+          "B": 82,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Use TGUI PinInput (TGUI-FIRST maps passcode to PinInput) instead of a custom keypad",
+              "Add 'Forgot passcode?' and a cancel/back path",
+              "Centre the block vertically; it sits high with ~30% empty space below"
+            ],
+            "B": [
+              "TGUI-FIRST: use TGUI PinInput instead of the custom keypad and dots.",
+              "Add 'Forgot passcode?' at the bottom (Walt ref-41) and a wrong-code shake state.",
+              "Move the 'Send 25.5 USDT to TXYZ…AeBf' chip above the title or make it a Caption under it, so the title stays the first read."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 80,
+          "B": 82,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Use TGUI PinInput (TGUI-FIRST maps passcode to PinInput) instead of a custom keypad",
+              "Add 'Forgot passcode?' and a cancel/back path",
+              "Centre the block vertically; it sits high with ~30% empty space below"
+            ],
+            "B": [
+              "TGUI-FIRST: use TGUI PinInput instead of the custom keypad and dots.",
+              "Add 'Forgot passcode?' at the bottom (Walt ref-41) and a wrong-code shake state.",
+              "Move the 'Send 25.5 USDT to TXYZ…AeBf' chip above the title or make it a Caption under it, so the title stays the first read."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 80,
+          "B": 82,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Use TGUI PinInput (TGUI-FIRST maps passcode to PinInput) instead of a custom keypad",
+              "Add 'Forgot passcode?' and a cancel/back path",
+              "Centre the block vertically; it sits high with ~30% empty space below"
+            ],
+            "B": [
+              "TGUI-FIRST: use TGUI PinInput instead of the custom keypad and dots.",
+              "Add 'Forgot passcode?' at the bottom (Walt ref-41) and a wrong-code shake state.",
+              "Move the 'Send 25.5 USDT to TXYZ…AeBf' chip above the title or make it a Caption under it, so the title stays the first read."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 80,
+          "B": 82,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Use TGUI PinInput (TGUI-FIRST maps passcode to PinInput) instead of a custom keypad",
+              "Add 'Forgot passcode?' and a cancel/back path",
+              "Centre the block vertically; it sits high with ~30% empty space below"
+            ],
+            "B": [
+              "TGUI-FIRST: use TGUI PinInput instead of the custom keypad and dots.",
+              "Add 'Forgot passcode?' at the bottom (Walt ref-41) and a wrong-code shake state.",
+              "Move the 'Send 25.5 USDT to TXYZ…AeBf' chip above the title or make it a Caption under it, so the title stays the first read."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 80,
+          "B": 82,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Use TGUI PinInput (TGUI-FIRST maps passcode to PinInput) instead of a custom keypad",
+              "Add 'Forgot passcode?' and a cancel/back path",
+              "Centre the block vertically; it sits high with ~30% empty space below"
+            ],
+            "B": [
+              "TGUI-FIRST: use TGUI PinInput instead of the custom keypad and dots.",
+              "Add 'Forgot passcode?' at the bottom (Walt ref-41) and a wrong-code shake state.",
+              "Move the 'Send 25.5 USDT to TXYZ…AeBf' chip above the title or make it a Caption under it, so the title stays the first read."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 80,
+          "B": 82,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Use TGUI PinInput (TGUI-FIRST maps passcode to PinInput) instead of a custom keypad",
+              "Add 'Forgot passcode?' and a cancel/back path",
+              "Centre the block vertically; it sits high with ~30% empty space below"
+            ],
+            "B": [
+              "TGUI-FIRST: use TGUI PinInput instead of the custom keypad and dots.",
+              "Add 'Forgot passcode?' at the bottom (Walt ref-41) and a wrong-code shake state.",
+              "Move the 'Send 25.5 USDT to TXYZ…AeBf' chip above the title or make it a Caption under it, so the title stays the first read."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 80,
+          "B": 82,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Use TGUI PinInput (TGUI-FIRST maps passcode to PinInput) instead of a custom keypad",
+              "Add 'Forgot passcode?' and a cancel/back path",
+              "Centre the block vertically; it sits high with ~30% empty space below"
+            ],
+            "B": [
+              "TGUI-FIRST: use TGUI PinInput instead of the custom keypad and dots.",
+              "Add 'Forgot passcode?' at the bottom (Walt ref-41) and a wrong-code shake state.",
+              "Move the 'Send 25.5 USDT to TXYZ…AeBf' chip above the title or make it a Caption under it, so the title stays the first read."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 80,
+          "B": 82,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Use TGUI PinInput (TGUI-FIRST maps passcode to PinInput) instead of a custom keypad",
+              "Add 'Forgot passcode?' and a cancel/back path",
+              "Centre the block vertically; it sits high with ~30% empty space below"
+            ],
+            "B": [
+              "TGUI-FIRST: use TGUI PinInput instead of the custom keypad and dots.",
+              "Add 'Forgot passcode?' at the bottom (Walt ref-41) and a wrong-code shake state.",
+              "Move the 'Send 25.5 USDT to TXYZ…AeBf' chip above the title or make it a Caption under it, so the title stays the first read."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 4,
+      "min": 71,
+      "variants": {
+        "dark-android-360": {
+          "A": 71,
+          "B": 76,
+          "score": 71,
+          "top_fixes": {
+            "A": [
+              "Empty PIN indicators are near-invisible: iOS dark dots ≈1.1:1, iOS light faint blue ≈1.3:1, Android dark boxes ≈1.2:1. Use ≥3:1 outlines",
+              "Restore hierarchy: 'Enter passcode' and 'Send 25.5 USDT to TXYZ…AeBf' are the same bold size; make the second a Subheadline in hint colour or a pill",
+              "Android: remove the big gap between the boxes and the keypad, add 'Forgot passcode?', and use the theme bg (screen is pure black/white unlike the rest of the flow)"
+            ],
+            "B": [
+              "iOS PinInput empty dots are ~1.1:1 (navy on black, pale blue on white); restyle the dots via TGUI tokens to >=3:1, e.g. hint-colour outline.",
+              "Title and 'Send 25.5 USDT to TXYZ…AeBf' have the same size and weight; make the second line Subheadline in hint colour.",
+              "Android: keypad drops to the bottom leaving a 20% gap under the cells, and the page bg switches to pure white/black vs the grey flow; keep the flow's secondary bg and centre the block. Add 'Forgot passcode?'."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 71,
+          "B": 76,
+          "score": 71,
+          "top_fixes": {
+            "A": [
+              "Empty PIN indicators are near-invisible: iOS dark dots ≈1.1:1, iOS light faint blue ≈1.3:1, Android dark boxes ≈1.2:1. Use ≥3:1 outlines",
+              "Restore hierarchy: 'Enter passcode' and 'Send 25.5 USDT to TXYZ…AeBf' are the same bold size; make the second a Subheadline in hint colour or a pill",
+              "Android: remove the big gap between the boxes and the keypad, add 'Forgot passcode?', and use the theme bg (screen is pure black/white unlike the rest of the flow)"
+            ],
+            "B": [
+              "iOS PinInput empty dots are ~1.1:1 (navy on black, pale blue on white); restyle the dots via TGUI tokens to >=3:1, e.g. hint-colour outline.",
+              "Title and 'Send 25.5 USDT to TXYZ…AeBf' have the same size and weight; make the second line Subheadline in hint colour.",
+              "Android: keypad drops to the bottom leaving a 20% gap under the cells, and the page bg switches to pure white/black vs the grey flow; keep the flow's secondary bg and centre the block. Add 'Forgot passcode?'."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 72,
+          "B": 79,
+          "score": 72,
+          "top_fixes": {
+            "A": [
+              "Empty PIN indicators are near-invisible: iOS dark dots ≈1.1:1, iOS light faint blue ≈1.3:1, Android dark boxes ≈1.2:1. Use ≥3:1 outlines",
+              "Restore hierarchy: 'Enter passcode' and 'Send 25.5 USDT to TXYZ…AeBf' are the same bold size; make the second a Subheadline in hint colour or a pill",
+              "Android: remove the big gap between the boxes and the keypad, add 'Forgot passcode?', and use the theme bg (screen is pure black/white unlike the rest of the flow)"
+            ],
+            "B": [
+              "iOS PinInput empty dots are ~1.1:1 (navy on black, pale blue on white); restyle the dots via TGUI tokens to >=3:1, e.g. hint-colour outline.",
+              "Title and 'Send 25.5 USDT to TXYZ…AeBf' have the same size and weight; make the second line Subheadline in hint colour.",
+              "Android: keypad drops to the bottom leaving a 20% gap under the cells, and the page bg switches to pure white/black vs the grey flow; keep the flow's secondary bg and centre the block. Add 'Forgot passcode?'."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 72,
+          "B": 79,
+          "score": 72,
+          "top_fixes": {
+            "A": [
+              "Empty PIN indicators are near-invisible: iOS dark dots ≈1.1:1, iOS light faint blue ≈1.3:1, Android dark boxes ≈1.2:1. Use ≥3:1 outlines",
+              "Restore hierarchy: 'Enter passcode' and 'Send 25.5 USDT to TXYZ…AeBf' are the same bold size; make the second a Subheadline in hint colour or a pill",
+              "Android: remove the big gap between the boxes and the keypad, add 'Forgot passcode?', and use the theme bg (screen is pure black/white unlike the rest of the flow)"
+            ],
+            "B": [
+              "iOS PinInput empty dots are ~1.1:1 (navy on black, pale blue on white); restyle the dots via TGUI tokens to >=3:1, e.g. hint-colour outline.",
+              "Title and 'Send 25.5 USDT to TXYZ…AeBf' have the same size and weight; make the second line Subheadline in hint colour.",
+              "Android: keypad drops to the bottom leaving a 20% gap under the cells, and the page bg switches to pure white/black vs the grey flow; keep the flow's secondary bg and centre the block. Add 'Forgot passcode?'."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 72,
+          "B": 76,
+          "score": 72,
+          "top_fixes": {
+            "A": [
+              "Empty PIN indicators are near-invisible: iOS dark dots ≈1.1:1, iOS light faint blue ≈1.3:1, Android dark boxes ≈1.2:1. Use ≥3:1 outlines",
+              "Restore hierarchy: 'Enter passcode' and 'Send 25.5 USDT to TXYZ…AeBf' are the same bold size; make the second a Subheadline in hint colour or a pill",
+              "Android: remove the big gap between the boxes and the keypad, add 'Forgot passcode?', and use the theme bg (screen is pure black/white unlike the rest of the flow)"
+            ],
+            "B": [
+              "iOS PinInput empty dots are ~1.1:1 (navy on black, pale blue on white); restyle the dots via TGUI tokens to >=3:1, e.g. hint-colour outline.",
+              "Title and 'Send 25.5 USDT to TXYZ…AeBf' have the same size and weight; make the second line Subheadline in hint colour.",
+              "Android: keypad drops to the bottom leaving a 20% gap under the cells, and the page bg switches to pure white/black vs the grey flow; keep the flow's secondary bg and centre the block. Add 'Forgot passcode?'."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 72,
+          "B": 76,
+          "score": 72,
+          "top_fixes": {
+            "A": [
+              "Empty PIN indicators are near-invisible: iOS dark dots ≈1.1:1, iOS light faint blue ≈1.3:1, Android dark boxes ≈1.2:1. Use ≥3:1 outlines",
+              "Restore hierarchy: 'Enter passcode' and 'Send 25.5 USDT to TXYZ…AeBf' are the same bold size; make the second a Subheadline in hint colour or a pill",
+              "Android: remove the big gap between the boxes and the keypad, add 'Forgot passcode?', and use the theme bg (screen is pure black/white unlike the rest of the flow)"
+            ],
+            "B": [
+              "iOS PinInput empty dots are ~1.1:1 (navy on black, pale blue on white); restyle the dots via TGUI tokens to >=3:1, e.g. hint-colour outline.",
+              "Title and 'Send 25.5 USDT to TXYZ…AeBf' have the same size and weight; make the second line Subheadline in hint colour.",
+              "Android: keypad drops to the bottom leaving a 20% gap under the cells, and the page bg switches to pure white/black vs the grey flow; keep the flow's secondary bg and centre the block. Add 'Forgot passcode?'."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 73,
+          "B": 79,
+          "score": 73,
+          "top_fixes": {
+            "A": [
+              "Empty PIN indicators are near-invisible: iOS dark dots ≈1.1:1, iOS light faint blue ≈1.3:1, Android dark boxes ≈1.2:1. Use ≥3:1 outlines",
+              "Restore hierarchy: 'Enter passcode' and 'Send 25.5 USDT to TXYZ…AeBf' are the same bold size; make the second a Subheadline in hint colour or a pill",
+              "Android: remove the big gap between the boxes and the keypad, add 'Forgot passcode?', and use the theme bg (screen is pure black/white unlike the rest of the flow)"
+            ],
+            "B": [
+              "iOS PinInput empty dots are ~1.1:1 (navy on black, pale blue on white); restyle the dots via TGUI tokens to >=3:1, e.g. hint-colour outline.",
+              "Title and 'Send 25.5 USDT to TXYZ…AeBf' have the same size and weight; make the second line Subheadline in hint colour.",
+              "Android: keypad drops to the bottom leaving a 20% gap under the cells, and the page bg switches to pure white/black vs the grey flow; keep the flow's secondary bg and centre the block. Add 'Forgot passcode?'."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 73,
+          "B": 79,
+          "score": 73,
+          "top_fixes": {
+            "A": [
+              "Empty PIN indicators are near-invisible: iOS dark dots ≈1.1:1, iOS light faint blue ≈1.3:1, Android dark boxes ≈1.2:1. Use ≥3:1 outlines",
+              "Restore hierarchy: 'Enter passcode' and 'Send 25.5 USDT to TXYZ…AeBf' are the same bold size; make the second a Subheadline in hint colour or a pill",
+              "Android: remove the big gap between the boxes and the keypad, add 'Forgot passcode?', and use the theme bg (screen is pure black/white unlike the rest of the flow)"
+            ],
+            "B": [
+              "iOS PinInput empty dots are ~1.1:1 (navy on black, pale blue on white); restyle the dots via TGUI tokens to >=3:1, e.g. hint-colour outline.",
+              "Title and 'Send 25.5 USDT to TXYZ…AeBf' have the same size and weight; make the second line Subheadline in hint colour.",
+              "Android: keypad drops to the bottom leaving a 20% gap under the cells, and the page bg switches to pure white/black vs the grey flow; keep the flow's secondary bg and centre the block. Add 'Forgot passcode?'."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 5,
+      "min": 74,
+      "variants": {
+        "dark-android-360": {
+          "A": 74,
+          "B": 79,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Android dark: empty PinInput cells are still ≈1.2:1 (only the active cell is visible); use the hint colour outline there too, ≥3:1",
+              "Add 'Forgot passcode?' and a cancel path; there is no way out but the native back button",
+              "Use the theme background (secondary bg) instead of pure black/white so it matches the rest of the flow, and close the Android gap between cells and keypad"
+            ],
+            "B": [
+              "Android PinInput cell outlines measure ~1.4:1 (light, rgb 217) and ~1.1:1 (dark, rgb 13) against the page; raise to >=3:1 with the hint colour.",
+              "Add 'Forgot passcode?' (Walt ref-41) and a wrong-code shake/error line.",
+              "Page bg switches to pure white/black while the rest of the flow uses the grey secondary bg; keep one background."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 74,
+          "B": 79,
+          "score": 74,
+          "top_fixes": {
+            "A": [
+              "Android dark: empty PinInput cells are still ≈1.2:1 (only the active cell is visible); use the hint colour outline there too, ≥3:1",
+              "Add 'Forgot passcode?' and a cancel path; there is no way out but the native back button",
+              "Use the theme background (secondary bg) instead of pure black/white so it matches the rest of the flow, and close the Android gap between cells and keypad"
+            ],
+            "B": [
+              "Android PinInput cell outlines measure ~1.4:1 (light, rgb 217) and ~1.1:1 (dark, rgb 13) against the page; raise to >=3:1 with the hint colour.",
+              "Add 'Forgot passcode?' (Walt ref-41) and a wrong-code shake/error line.",
+              "Page bg switches to pure white/black while the rest of the flow uses the grey secondary bg; keep one background."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 78,
+          "B": 83,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Android dark: empty PinInput cells are still ≈1.2:1 (only the active cell is visible); use the hint colour outline there too, ≥3:1",
+              "Add 'Forgot passcode?' and a cancel path; there is no way out but the native back button",
+              "Use the theme background (secondary bg) instead of pure black/white so it matches the rest of the flow, and close the Android gap between cells and keypad"
+            ],
+            "B": [
+              "Android PinInput cell outlines measure ~1.4:1 (light, rgb 217) and ~1.1:1 (dark, rgb 13) against the page; raise to >=3:1 with the hint colour.",
+              "Add 'Forgot passcode?' (Walt ref-41) and a wrong-code shake/error line.",
+              "Page bg switches to pure white/black while the rest of the flow uses the grey secondary bg; keep one background."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 78,
+          "B": 83,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Android dark: empty PinInput cells are still ≈1.2:1 (only the active cell is visible); use the hint colour outline there too, ≥3:1",
+              "Add 'Forgot passcode?' and a cancel path; there is no way out but the native back button",
+              "Use the theme background (secondary bg) instead of pure black/white so it matches the rest of the flow, and close the Android gap between cells and keypad"
+            ],
+            "B": [
+              "Android PinInput cell outlines measure ~1.4:1 (light, rgb 217) and ~1.1:1 (dark, rgb 13) against the page; raise to >=3:1 with the hint colour.",
+              "Add 'Forgot passcode?' (Walt ref-41) and a wrong-code shake/error line.",
+              "Page bg switches to pure white/black while the rest of the flow uses the grey secondary bg; keep one background."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 76,
+          "B": 79,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Android dark: empty PinInput cells are still ≈1.2:1 (only the active cell is visible); use the hint colour outline there too, ≥3:1",
+              "Add 'Forgot passcode?' and a cancel path; there is no way out but the native back button",
+              "Use the theme background (secondary bg) instead of pure black/white so it matches the rest of the flow, and close the Android gap between cells and keypad"
+            ],
+            "B": [
+              "Android PinInput cell outlines measure ~1.4:1 (light, rgb 217) and ~1.1:1 (dark, rgb 13) against the page; raise to >=3:1 with the hint colour.",
+              "Add 'Forgot passcode?' (Walt ref-41) and a wrong-code shake/error line.",
+              "Page bg switches to pure white/black while the rest of the flow uses the grey secondary bg; keep one background."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 76,
+          "B": 79,
+          "score": 76,
+          "top_fixes": {
+            "A": [
+              "Android dark: empty PinInput cells are still ≈1.2:1 (only the active cell is visible); use the hint colour outline there too, ≥3:1",
+              "Add 'Forgot passcode?' and a cancel path; there is no way out but the native back button",
+              "Use the theme background (secondary bg) instead of pure black/white so it matches the rest of the flow, and close the Android gap between cells and keypad"
+            ],
+            "B": [
+              "Android PinInput cell outlines measure ~1.4:1 (light, rgb 217) and ~1.1:1 (dark, rgb 13) against the page; raise to >=3:1 with the hint colour.",
+              "Add 'Forgot passcode?' (Walt ref-41) and a wrong-code shake/error line.",
+              "Page bg switches to pure white/black while the rest of the flow uses the grey secondary bg; keep one background."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 78,
+          "B": 83,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Android dark: empty PinInput cells are still ≈1.2:1 (only the active cell is visible); use the hint colour outline there too, ≥3:1",
+              "Add 'Forgot passcode?' and a cancel path; there is no way out but the native back button",
+              "Use the theme background (secondary bg) instead of pure black/white so it matches the rest of the flow, and close the Android gap between cells and keypad"
+            ],
+            "B": [
+              "Android PinInput cell outlines measure ~1.4:1 (light, rgb 217) and ~1.1:1 (dark, rgb 13) against the page; raise to >=3:1 with the hint colour.",
+              "Add 'Forgot passcode?' (Walt ref-41) and a wrong-code shake/error line.",
+              "Page bg switches to pure white/black while the rest of the flow uses the grey secondary bg; keep one background."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 78,
+          "B": 83,
+          "score": 78,
+          "top_fixes": {
+            "A": [
+              "Android dark: empty PinInput cells are still ≈1.2:1 (only the active cell is visible); use the hint colour outline there too, ≥3:1",
+              "Add 'Forgot passcode?' and a cancel path; there is no way out but the native back button",
+              "Use the theme background (secondary bg) instead of pure black/white so it matches the rest of the flow, and close the Android gap between cells and keypad"
+            ],
+            "B": [
+              "Android PinInput cell outlines measure ~1.4:1 (light, rgb 217) and ~1.1:1 (dark, rgb 13) against the page; raise to >=3:1 with the hint colour.",
+              "Add 'Forgot passcode?' (Walt ref-41) and a wrong-code shake/error line.",
+              "Page bg switches to pure white/black while the rest of the flow uses the grey secondary bg; keep one background."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

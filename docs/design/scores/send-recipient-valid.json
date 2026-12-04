@@ -1,0 +1,717 @@
+{
+  "screen": "send-recipient-valid",
+  "rubric": "docs/design/UI-SCORE.md",
+  "rule": "lower of two judges counts",
+  "rounds": [
+    {
+      "round": 1,
+      "min": 43,
+      "variants": {
+        "dark-android-360": {
+          "A": 45,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped Network fee row: the value and caption are cut under the footer; reserve space or scroll",
+              "Show the address field from its start / middle-truncate (it starts with a half glyph)",
+              "Explain the struck '27 TRX' and grow Clear/Scan to 44pt"
+            ],
+            "B": [
+              "The fee cell is clipped under the MainButton ('≈ $0.92' hidden): pad the scroll area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 45,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped Network fee row: the value and caption are cut under the footer; reserve space or scroll",
+              "Show the address field from its start / middle-truncate (it starts with a half glyph)",
+              "Explain the struck '27 TRX' and grow Clear/Scan to 44pt"
+            ],
+            "B": [
+              "The fee cell is clipped under the MainButton ('≈ $0.92' hidden): pad the scroll area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 46,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped Network fee row: the value and caption are cut under the footer; reserve space or scroll",
+              "Show the address field from its start / middle-truncate (it starts with a half glyph)",
+              "Explain the struck '27 TRX' and grow Clear/Scan to 44pt"
+            ],
+            "B": [
+              "The fee cell is clipped under the MainButton ('≈ $0.92' hidden): pad the scroll area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 46,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped Network fee row: the value and caption are cut under the footer; reserve space or scroll",
+              "Show the address field from its start / middle-truncate (it starts with a half glyph)",
+              "Explain the struck '27 TRX' and grow Clear/Scan to 44pt"
+            ],
+            "B": [
+              "The fee cell is clipped under the MainButton ('≈ $0.92' hidden): pad the scroll area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 45,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped Network fee row: the value and caption are cut under the footer; reserve space or scroll",
+              "Show the address field from its start / middle-truncate (it starts with a half glyph)",
+              "Explain the struck '27 TRX' and grow Clear/Scan to 44pt"
+            ],
+            "B": [
+              "The fee cell is clipped under the MainButton ('≈ $0.92' hidden): pad the scroll area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 45,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped Network fee row: the value and caption are cut under the footer; reserve space or scroll",
+              "Show the address field from its start / middle-truncate (it starts with a half glyph)",
+              "Explain the struck '27 TRX' and grow Clear/Scan to 44pt"
+            ],
+            "B": [
+              "The fee cell is clipped under the MainButton ('≈ $0.92' hidden): pad the scroll area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 46,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped Network fee row: the value and caption are cut under the footer; reserve space or scroll",
+              "Show the address field from its start / middle-truncate (it starts with a half glyph)",
+              "Explain the struck '27 TRX' and grow Clear/Scan to 44pt"
+            ],
+            "B": [
+              "The fee cell is clipped under the MainButton ('≈ $0.92' hidden): pad the scroll area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 46,
+          "B": 43,
+          "score": 43,
+          "top_fixes": {
+            "A": [
+              "Fix the clipped Network fee row: the value and caption are cut under the footer; reserve space or scroll",
+              "Show the address field from its start / middle-truncate (it starts with a half glyph)",
+              "Explain the struck '27 TRX' and grow Clear/Scan to 44pt"
+            ],
+            "B": [
+              "The fee cell is clipped under the MainButton ('≈ $0.92' hidden): pad the scroll area.",
+              "Clear and Scan buttons are 36x36: make them 44x44.",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "min": 69,
+      "variants": {
+        "dark-android-360": {
+          "A": 69,
+          "B": 72,
+          "score": 69,
+          "top_fixes": {
+            "A": [
+              "Show the field from the start of the address (or truncate middle 'TXYZop…VkAeBf'); right now it shows a half-cut first glyph '?9XRtb…'",
+              "Explain or drop the struck-through '27 TRX': an unlabeled strikethrough reads like a glitch. Use 'Saved 23.65 TRX' or a caption",
+              "Chunk the address in the recipient cell (bold first/last 4–6 chars) and give the fee row bottom padding; '≈ $0.92' touches the card edge"
+            ],
+            "B": [
+              "Once valid, show the address collapsed in the input (start…end) instead of the scrolled tail with a half-clipped first glyph ('ꓤtbG…').",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold.",
+              "Fee cell is cramped: struck '27 TRX' touches the divider and '≈ $0.92' the bottom edge; add 8pt padding and explain the strikethrough ('Saved with Gasless')."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 69,
+          "B": 72,
+          "score": 69,
+          "top_fixes": {
+            "A": [
+              "Show the field from the start of the address (or truncate middle 'TXYZop…VkAeBf'); right now it shows a half-cut first glyph '?9XRtb…'",
+              "Explain or drop the struck-through '27 TRX': an unlabeled strikethrough reads like a glitch. Use 'Saved 23.65 TRX' or a caption",
+              "Chunk the address in the recipient cell (bold first/last 4–6 chars) and give the fee row bottom padding; '≈ $0.92' touches the card edge"
+            ],
+            "B": [
+              "Once valid, show the address collapsed in the input (start…end) instead of the scrolled tail with a half-clipped first glyph ('ꓤtbG…').",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold.",
+              "Fee cell is cramped: struck '27 TRX' touches the divider and '≈ $0.92' the bottom edge; add 8pt padding and explain the strikethrough ('Saved with Gasless')."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 70,
+          "B": 72,
+          "score": 70,
+          "top_fixes": {
+            "A": [
+              "Show the field from the start of the address (or truncate middle 'TXYZop…VkAeBf'); right now it shows a half-cut first glyph '?9XRtb…'",
+              "Explain or drop the struck-through '27 TRX': an unlabeled strikethrough reads like a glitch. Use 'Saved 23.65 TRX' or a caption",
+              "Chunk the address in the recipient cell (bold first/last 4–6 chars) and give the fee row bottom padding; '≈ $0.92' touches the card edge"
+            ],
+            "B": [
+              "Once valid, show the address collapsed in the input (start…end) instead of the scrolled tail with a half-clipped first glyph ('ꓤtbG…').",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold.",
+              "Fee cell is cramped: struck '27 TRX' touches the divider and '≈ $0.92' the bottom edge; add 8pt padding and explain the strikethrough ('Saved with Gasless')."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 70,
+          "B": 72,
+          "score": 70,
+          "top_fixes": {
+            "A": [
+              "Show the field from the start of the address (or truncate middle 'TXYZop…VkAeBf'); right now it shows a half-cut first glyph '?9XRtb…'",
+              "Explain or drop the struck-through '27 TRX': an unlabeled strikethrough reads like a glitch. Use 'Saved 23.65 TRX' or a caption",
+              "Chunk the address in the recipient cell (bold first/last 4–6 chars) and give the fee row bottom padding; '≈ $0.92' touches the card edge"
+            ],
+            "B": [
+              "Once valid, show the address collapsed in the input (start…end) instead of the scrolled tail with a half-clipped first glyph ('ꓤtbG…').",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold.",
+              "Fee cell is cramped: struck '27 TRX' touches the divider and '≈ $0.92' the bottom edge; add 8pt padding and explain the strikethrough ('Saved with Gasless')."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 69,
+          "B": 72,
+          "score": 69,
+          "top_fixes": {
+            "A": [
+              "Show the field from the start of the address (or truncate middle 'TXYZop…VkAeBf'); right now it shows a half-cut first glyph '?9XRtb…'",
+              "Explain or drop the struck-through '27 TRX': an unlabeled strikethrough reads like a glitch. Use 'Saved 23.65 TRX' or a caption",
+              "Chunk the address in the recipient cell (bold first/last 4–6 chars) and give the fee row bottom padding; '≈ $0.92' touches the card edge"
+            ],
+            "B": [
+              "Once valid, show the address collapsed in the input (start…end) instead of the scrolled tail with a half-clipped first glyph ('ꓤtbG…').",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold.",
+              "Fee cell is cramped: struck '27 TRX' touches the divider and '≈ $0.92' the bottom edge; add 8pt padding and explain the strikethrough ('Saved with Gasless')."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 69,
+          "B": 72,
+          "score": 69,
+          "top_fixes": {
+            "A": [
+              "Show the field from the start of the address (or truncate middle 'TXYZop…VkAeBf'); right now it shows a half-cut first glyph '?9XRtb…'",
+              "Explain or drop the struck-through '27 TRX': an unlabeled strikethrough reads like a glitch. Use 'Saved 23.65 TRX' or a caption",
+              "Chunk the address in the recipient cell (bold first/last 4–6 chars) and give the fee row bottom padding; '≈ $0.92' touches the card edge"
+            ],
+            "B": [
+              "Once valid, show the address collapsed in the input (start…end) instead of the scrolled tail with a half-clipped first glyph ('ꓤtbG…').",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold.",
+              "Fee cell is cramped: struck '27 TRX' touches the divider and '≈ $0.92' the bottom edge; add 8pt padding and explain the strikethrough ('Saved with Gasless')."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 70,
+          "B": 72,
+          "score": 70,
+          "top_fixes": {
+            "A": [
+              "Show the field from the start of the address (or truncate middle 'TXYZop…VkAeBf'); right now it shows a half-cut first glyph '?9XRtb…'",
+              "Explain or drop the struck-through '27 TRX': an unlabeled strikethrough reads like a glitch. Use 'Saved 23.65 TRX' or a caption",
+              "Chunk the address in the recipient cell (bold first/last 4–6 chars) and give the fee row bottom padding; '≈ $0.92' touches the card edge"
+            ],
+            "B": [
+              "Once valid, show the address collapsed in the input (start…end) instead of the scrolled tail with a half-clipped first glyph ('ꓤtbG…').",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold.",
+              "Fee cell is cramped: struck '27 TRX' touches the divider and '≈ $0.92' the bottom edge; add 8pt padding and explain the strikethrough ('Saved with Gasless')."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 70,
+          "B": 72,
+          "score": 70,
+          "top_fixes": {
+            "A": [
+              "Show the field from the start of the address (or truncate middle 'TXYZop…VkAeBf'); right now it shows a half-cut first glyph '?9XRtb…'",
+              "Explain or drop the struck-through '27 TRX': an unlabeled strikethrough reads like a glitch. Use 'Saved 23.65 TRX' or a caption",
+              "Chunk the address in the recipient cell (bold first/last 4–6 chars) and give the fee row bottom padding; '≈ $0.92' touches the card edge"
+            ],
+            "B": [
+              "Once valid, show the address collapsed in the input (start…end) instead of the scrolled tail with a half-clipped first glyph ('ꓤtbG…').",
+              "Recipient cell: title 'TRON address' is a non-name; use 'New address' / contact label and chunk the address (TXYZ opYR … AeBf) with first/last 4 bold.",
+              "Fee cell is cramped: struck '27 TRX' touches the divider and '≈ $0.92' the bottom edge; add 8pt padding and explain the strikethrough ('Saved with Gasless')."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "min": 79,
+      "variants": {
+        "dark-android-360": {
+          "A": 79,
+          "B": 80,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths: 27 − 3.35 = 23.65, the caption says 23.66",
+              "Android dark: remove the black band behind the 'To' field",
+              "Shrink the summary card copy ('Saves 23.65 TRX vs a normal transfer') so it fits 2 lines at 360"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address under it; use 'New address' (or the saved name) as title.",
+              "The input still shows the raw truncated address above the recipient cell; once valid, collapse the input to a compact chip with Clear.",
+              "Fill or remove the empty middle (about 35% of screen) by moving Amount/fee up under the recipient."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 79,
+          "B": 80,
+          "score": 79,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths: 27 − 3.35 = 23.65, the caption says 23.66",
+              "Android dark: remove the black band behind the 'To' field",
+              "Shrink the summary card copy ('Saves 23.65 TRX vs a normal transfer') so it fits 2 lines at 360"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address under it; use 'New address' (or the saved name) as title.",
+              "The input still shows the raw truncated address above the recipient cell; once valid, collapse the input to a compact chip with Clear.",
+              "Fill or remove the empty middle (about 35% of screen) by moving Amount/fee up under the recipient."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths: 27 − 3.35 = 23.65, the caption says 23.66",
+              "Android dark: remove the black band behind the 'To' field",
+              "Shrink the summary card copy ('Saves 23.65 TRX vs a normal transfer') so it fits 2 lines at 360"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address under it; use 'New address' (or the saved name) as title.",
+              "The input still shows the raw truncated address above the recipient cell; once valid, collapse the input to a compact chip with Clear.",
+              "Fill or remove the empty middle (about 35% of screen) by moving Amount/fee up under the recipient."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths: 27 − 3.35 = 23.65, the caption says 23.66",
+              "Android dark: remove the black band behind the 'To' field",
+              "Shrink the summary card copy ('Saves 23.65 TRX vs a normal transfer') so it fits 2 lines at 360"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address under it; use 'New address' (or the saved name) as title.",
+              "The input still shows the raw truncated address above the recipient cell; once valid, collapse the input to a compact chip with Clear.",
+              "Fill or remove the empty middle (about 35% of screen) by moving Amount/fee up under the recipient."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths: 27 − 3.35 = 23.65, the caption says 23.66",
+              "Android dark: remove the black band behind the 'To' field",
+              "Shrink the summary card copy ('Saves 23.65 TRX vs a normal transfer') so it fits 2 lines at 360"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address under it; use 'New address' (or the saved name) as title.",
+              "The input still shows the raw truncated address above the recipient cell; once valid, collapse the input to a compact chip with Clear.",
+              "Fill or remove the empty middle (about 35% of screen) by moving Amount/fee up under the recipient."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths: 27 − 3.35 = 23.65, the caption says 23.66",
+              "Android dark: remove the black band behind the 'To' field",
+              "Shrink the summary card copy ('Saves 23.65 TRX vs a normal transfer') so it fits 2 lines at 360"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address under it; use 'New address' (or the saved name) as title.",
+              "The input still shows the raw truncated address above the recipient cell; once valid, collapse the input to a compact chip with Clear.",
+              "Fill or remove the empty middle (about 35% of screen) by moving Amount/fee up under the recipient."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths: 27 − 3.35 = 23.65, the caption says 23.66",
+              "Android dark: remove the black band behind the 'To' field",
+              "Shrink the summary card copy ('Saves 23.65 TRX vs a normal transfer') so it fits 2 lines at 360"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address under it; use 'New address' (or the saved name) as title.",
+              "The input still shows the raw truncated address above the recipient cell; once valid, collapse the input to a compact chip with Clear.",
+              "Fill or remove the empty middle (about 35% of screen) by moving Amount/fee up under the recipient."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 80,
+          "B": 80,
+          "score": 80,
+          "top_fixes": {
+            "A": [
+              "Fix the savings maths: 27 − 3.35 = 23.65, the caption says 23.66",
+              "Android dark: remove the black band behind the 'To' field",
+              "Shrink the summary card copy ('Saves 23.65 TRX vs a normal transfer') so it fits 2 lines at 360"
+            ],
+            "B": [
+              "Recipient cell title 'TXYZ…AeBf' repeats the chunked address under it; use 'New address' (or the saved name) as title.",
+              "The input still shows the raw truncated address above the recipient cell; once valid, collapse the input to a compact chip with Clear.",
+              "Fill or remove the empty middle (about 35% of screen) by moving Amount/fee up under the recipient."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 4,
+      "min": 81,
+      "variants": {
+        "dark-android-360": {
+          "A": 83,
+          "B": 81,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 83,
+          "B": 81,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 84,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 84,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 84,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 84,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 84,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 84,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "round": 5,
+      "min": 81,
+      "variants": {
+        "dark-android-360": {
+          "A": 83,
+          "B": 81,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        },
+        "dark-android-390": {
+          "A": 83,
+          "B": 81,
+          "score": 81,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        },
+        "dark-ios-360": {
+          "A": 84,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        },
+        "dark-ios-390": {
+          "A": 84,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        },
+        "light-android-360": {
+          "A": 84,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        },
+        "light-android-390": {
+          "A": 84,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        },
+        "light-ios-360": {
+          "A": 84,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        },
+        "light-ios-390": {
+          "A": 84,
+          "B": 82,
+          "score": 82,
+          "top_fixes": {
+            "A": [
+              "Android dark: fix the filled 'To' label chip",
+              "The recipient cell title 'You sent here before' is good; add the date ('last sent 2 days ago') for parity with Recent",
+              "Shorten 'Saves 23.65 TRX vs a regular transfer' to one line at 360"
+            ],
+            "B": [
+              "Dark Android: the 'To' label of the outlined input sits on a black rectangle left over from the removed band; give the label the page background.",
+              "Collapse the raw address in the input into a chip once valid; the address now appears twice on screen.",
+              "Move Amount/fee into the confirm step only; here it competes with the recipient."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
