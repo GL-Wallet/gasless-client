@@ -6,8 +6,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  TextField,
 } from '@/shared/ui/form'
-import { Input } from '@/shared/ui/input'
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
@@ -53,10 +53,10 @@ export function WalletCustomizationForm({
                 {t('wallet.setup.customize.walletName')}
               </FormLabel>
               <FormControl>
-                <Input
+                <TextField
+                  className="w-full"
                   placeholder={t('wallet.setup.customize.walletName')}
                   {...field}
-                  className="w-full h-13 text-lg bg-transparent"
                 />
               </FormControl>
               <FormMessage />

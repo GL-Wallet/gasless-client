@@ -5,16 +5,15 @@ import { formatAmountInput, parseScanPayload, shortAddress, useRecipients } from
 import { WalletAvatar } from '@/features/wallet-switcher'
 import { FLAGS, isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
-import { navigateForward, useReducedMotion } from '@/shared/lib/motion'
+import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact, hapticNotify, scanQrCode } from '@/shared/lib/telegram'
-import { cn } from '@/shared/lib/utils'
+import { AddressField } from '@/shared/ui/form'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { InlineStatus } from '@/shared/ui/status'
 import { formatUsd } from '@/widgets/wallet-home'
-import { Button, Caption, Cell, Section, Subheadline, Tappable, Title } from '@telegram-apps/telegram-ui'
-import { AtSign, ChevronRight, CircleCheck, CircleX, Pencil, ScanLine, Ticket } from 'lucide-react'
-import { m } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { Button, Cell, Section, Subheadline, Tappable, Title } from '@telegram-apps/telegram-ui'
+import { AtSign, ChevronRight, Pencil, Ticket } from 'lucide-react'
+import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { FeeOptions } from './FeeOptions'
@@ -31,14 +30,6 @@ function relativeTime(at: number, locale: string, style: 'long' | 'short' = 'lon
   const hours = Math.round((at - Date.now()) / 3_600_000)
   return hours === 0 ? rtf.format(Math.min(-1, Math.round((at - Date.now()) / 60_000)), 'minute') : rtf.format(hours, 'hour')
 }
-
-/** Glass on the page background (spec GLASS-AND-LIFE A, `.glass--thin`), with local fallbacks. */
-const GLASS_THIN = {
-  background: 'var(--g-glass-tint-thin, color-mix(in srgb, var(--tgui--text_color) 8%, transparent))',
-  boxShadow: 'var(--g-glass-rim, inset 0 0 0 .5px color-mix(in srgb, var(--tgui--text_color) 14%, transparent))',
-  WebkitBackdropFilter: 'blur(12px) saturate(180%)',
-  backdropFilter: 'blur(12px) saturate(180%)',
-} as const
 
 const rowClass = 'w-full !py-2 text-left [&>div:nth-child(2)]:!py-0'
 
@@ -141,18 +132,6 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
     </span>
   )
 
-  // The field shakes once when an error appears (4 pt, 2 cycles), with the error haptic.
-  const reduced = useReducedMotion()
-  const [shakeTick, setShakeTick] = useState(0)
-  const hadError = useRef(false)
-  useEffect(() => {
-    if (issueMessage && !hadError.current) {
-      setShakeTick(n => n + 1)
-      hapticNotify('error')
-    }
-    hadError.current = !!issueMessage
-  }, [issueMessage])
-
   return (
     <div className="flex flex-1 flex-col gap-6 pb-4 [&>section]:!m-0">
       {/* Centred title, and what is being sent as a chip (tap goes back to the amount). */}
@@ -176,94 +155,29 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
         </Tappable>
       </header>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center gap-2">
-          <m.div
-            key={shakeTick}
-            animate={shakeTick && !reduced ? { x: [0, -4, 4, -4, 4, 0] } : { x: 0 }}
-            transition={{ duration: 0.25, ease: 'easeInOut' }}
-            // ONE field: filled on the section colour, no card around it, no border; red 1 pt when wrong.
-            className={cn(
-              'flex min-h-12 min-w-0 flex-1 items-center gap-1 pl-4 pr-1.5 ring-inset transition-shadow duration-150',
-              issueMessage ? 'ring-1 ring-ds-danger' : 'ring-0',
-            )}
-            style={{ background: 'var(--tgui--section_bg_color)', borderRadius: 'var(--g-radius-tile, 14px)' }}
-          >
-            {/* kit-exception: the one filled pill field (Walt); TGUI Input is a boxed field inside a card. */}
-            <input
-              data-testid="send-to-input"
-              placeholder={social ? t('send.toPlaceholderSocial', 'Address or @username') : t('send.toPlaceholder', 'TRON address')}
-              value={input}
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              enterKeyHint="done"
-              aria-label={t('send.to', 'To')}
-              aria-invalid={!!issueMessage}
-              aria-describedby="send-to-status"
-              className="send-to-field tabular h-12 min-w-0 flex-1 bg-transparent text-ds-text caret-[var(--tgui--button_color)] outline-none"
-              onChange={e => s.setRecipient(e.target.value.replace(/\s/g, ''))}
-              onBlur={(e) => {
-                setTouched(true)
-                // Show the start of a long address after editing, not its scrolled tail.
-                e.currentTarget.scrollLeft = 0
-              }}
-            />
-            {input
-              ? (
-                  <Tappable
-                    Component="button"
-                    type="button"
-                    className="flex size-9 shrink-0 items-center justify-center rounded-full"
-                    aria-label={t('send.clear', 'Clear')}
-                    onClick={() => {
-                      s.setRecipient('')
-                      setTouched(false)
-                    }}
-                  >
-                    <CircleX className="size-5 text-ds-text-tertiary" aria-hidden />
-                  </Tappable>
-                )
-              : (
-                  // A small tinted pill inside the field.
-                  <Tappable
-                    Component="button"
-                    type="button"
-                    onClick={paste}
-                    className="flex h-8 shrink-0 items-center rounded-full px-3 text-ds-link"
-                    style={{ background: 'color-mix(in srgb, var(--tgui--link_color) 14%, transparent)' }}
-                  >
-                    <Subheadline level="1" weight="2" className="text-ds-link">{t('send.paste', 'Paste')}</Subheadline>
-                  </Tappable>
-                )}
-          </m.div>
-          {/* Scan: a 44 pt glass circle next to the field, never a bare glyph. */}
-          <Tappable
-            Component="button"
-            type="button"
-            onClick={scan}
-            aria-label={t('send.scan.label', 'Scan QR code')}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full"
-            style={GLASS_THIN}
-          >
-            <ScanLine className="size-[22px] text-ds-link" strokeWidth={2} aria-hidden />
-          </Tappable>
-        </div>
-        {/* One reserved 20 pt line: the error, the check, or why Continue waits. Nothing below moves. */}
-        <div id="send-to-status" className="flex h-5 items-center gap-1 px-4" role={issueMessage ? 'alert' : undefined} aria-live="polite">
-          {issueMessage
-            ? <Caption level="1" className="truncate text-ds-danger">{issueMessage.text}</Caption>
-            : valid
-              ? (
-                  <>
-                    <CircleCheck className="size-3.5 shrink-0 text-ds-success" strokeWidth={2.4} aria-hidden />
-                    <Caption level="1" className="text-ds-success">{t('send.validAddress', 'Valid TRON address')}</Caption>
-                  </>
-                )
-              : reason && <Caption level="1" className="truncate text-ds-text-secondary">{reason}</Caption>}
-        </div>
-      </div>
+      {/* ONE filled field (Paste inside, a glass Scan circle next to it) and one reserved status line. */}
+      <AddressField
+        data-testid="send-to-input"
+        statusId="send-to-status"
+        placeholder={social ? t('send.toPlaceholderSocial', 'Address or @username') : t('send.toPlaceholder', 'TRON address')}
+        aria-label={t('send.to', 'To')}
+        value={input}
+        onValueChange={v => s.setRecipient(v.replace(/\s/g, ''))}
+        onClear={() => {
+          s.setRecipient('')
+          setTouched(false)
+        }}
+        onPaste={() => void paste()}
+        onScan={() => void scan()}
+        onBlur={(e) => {
+          setTouched(true)
+          // Show the start of a long address after editing, not its scrolled tail.
+          e.currentTarget.scrollLeft = 0
+        }}
+        error={issueMessage?.text}
+        success={!issueMessage && valid ? t('send.validAddress', 'Valid TRON address') : undefined}
+        hint={!issueMessage && !valid ? reason : undefined}
+      />
 
       {s.typedUsername && (
         <UsernameLookup

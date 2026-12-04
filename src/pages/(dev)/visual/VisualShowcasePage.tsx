@@ -17,6 +17,7 @@ import { Sticker, STICKER_FOR, STICKER_SIZE } from '@/shared/ui/illustrations'
 import { ThemeProvider, useTheme } from '@/shared/ui/theme-provider'
 import { AppRoot, Placeholder } from '@telegram-apps/telegram-ui'
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
+import { FormKitGallery } from './FormKitGallery'
 
 type Moment = keyof typeof STICKER_FOR
 
@@ -42,20 +43,24 @@ function Gallery() {
   const { theme } = useTheme()
   return (
     <AppRoot appearance={theme} platform={getTguiPlatform()} className="flex min-w-0 flex-1 flex-col">
-      <div className="mx-auto flex w-full max-w-[440px] flex-col gap-2 bg-ds-plain-bg pb-10">
-        {MOMENTS.map((moment) => {
-          const name: StickerName = STICKER_FOR[moment]
-          const hero = HERO.has(moment)
-          return (
-            <section key={moment} data-shot={moment}>
-              <Placeholder header={moment} description={`${name}, ${hero ? STICKER_SIZE.hero : STICKER_SIZE.default} pt`}>
-                <Sticker name={name} size={hero ? STICKER_SIZE.hero : STICKER_SIZE.default} />
-              </Placeholder>
-            </section>
-          )
-        })}
-        <p className="px-4 text-[13px] leading-[18px] text-ds-text-secondary">Stickers: Telegram animated emoji (artwork © Telegram).</p>
-      </div>
+      {window.location.search.includes('forms')
+        ? <div className="mx-auto w-full max-w-[440px] bg-ds-bg"><FormKitGallery /></div>
+        : (
+            <div className="mx-auto flex w-full max-w-[440px] flex-col gap-2 bg-ds-plain-bg pb-10">
+              {MOMENTS.map((moment) => {
+                const name: StickerName = STICKER_FOR[moment]
+                const hero = HERO.has(moment)
+                return (
+                  <section key={moment} data-shot={moment}>
+                    <Placeholder header={moment} description={`${name}, ${hero ? STICKER_SIZE.hero : STICKER_SIZE.default} pt`}>
+                      <Sticker name={name} size={hero ? STICKER_SIZE.hero : STICKER_SIZE.default} />
+                    </Placeholder>
+                  </section>
+                )
+              })}
+              <p className="px-4 text-[13px] leading-[18px] text-ds-text-secondary">Stickers: Telegram animated emoji (artwork © Telegram).</p>
+            </div>
+          )}
     </AppRoot>
   )
 }

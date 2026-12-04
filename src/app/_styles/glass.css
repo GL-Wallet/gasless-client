@@ -86,21 +86,8 @@ html[data-perf="low"] .hl-glass-thin {
   backdrop-filter: none;
 }
 
-/* ---- Radius on the TGUI kit (2.1.13 class names) ---- */
-/* Buttons: every TGUI Button is a pill. */
-.tgui-117e77cd385a9c8d,
-.tgui-117e77cd385a9c8d.tgui-1a16a49d89076ff4,
-.tgui-117e77cd385a9c8d.tgui-13f23a224303ddaa { border-radius: var(--r-pill); }
-/* Inputs and textareas (FormInput frame + its focus ring). */
-.tgui-0f5050defacbf813,
-.tgui-7707c5d942b7b9af .tgui-0f5050defacbf813,
-.tgui-8ca550c2fc85eff5 .tgui-0f5050defacbf813 { border-radius: var(--r-input); }
-/* Chips: pills. Over content they are thin glass (class `glass--thin` at the call site). */
-.tgui-6372c64c79ad2959,
-.tgui-fdfccf8f92c11530 { border-radius: var(--r-pill); }
-/* Snackbar: a glass pill. */
-.tgui-a869502f11f22b6c,
-.tgui-c2ca59c94a46245e .tgui-a869502f11f22b6c { border-radius: var(--r-pill); }
+/* Radius on the TGUI kit (buttons, chips, snackbar, IconButton) and the TGUI typography
+   tweaks: src/app/_styles/walt.css, the one file that may target hashed .tgui-* classes. */
 
 /* ---- Toasts (react-hot-toast): glass pill ---- */
 .ds-toast {
@@ -181,8 +168,6 @@ html.dark .ds-floating-sheet {
   --ds-sheet-bg: var(--tg-theme-section-bg-color, #1c1c1d);
   --ds-sheet-card: #2c2c2e;
 }
-/* Section footer in a sheet: 8 under the card, 16 in, 13 pt hint. */
-.ds-floating-sheet .tgui-dbb364e8ced00cc8:not(.tgui-8ebba379083b615a) { padding: 8px var(--walt-inset) 0; }
 /* Content inside the sheet already sits above the safe area. */
 .ds-floating-sheet > * { --ds-safe-bottom: 0px; }
 /* vaul extends the sheet's fill 200% below it for edge sheets: not for a floating one. */
@@ -326,23 +311,7 @@ html:has(.ds-floating-sheet[data-state="open"]) [data-ambient] { filter: hue-rot
   transition: bottom 0.2s ease-out;
 }
 
-/* Owner: every button is a full pill or a circle. InlineButtons items are pills;
-   IconButton is a circle (TGUI ships 12 pt rectangles for both). */
-.tgui-c5545e0bc6105e48 { border-radius: var(--r-pill) !important; }
-.tgui-dda0e80fdf796ba5 { border-radius: 50% !important; }
 
-/* Layering (owner, tg-wallet-home refs): inputs are card-coloured (section_bg),
-   never the page colour or black on a grey card. */
-.tgui-0f5050defacbf813,
-.tgui-7707c5d942b7b9af .tgui-0f5050defacbf813,
-.tgui-8ca550c2fc85eff5 .tgui-0f5050defacbf813 { background: var(--tgui--section_bg_color, var(--ds-surface)) !important; }
-.tgui-8ca550c2fc85eff5 { background: transparent; }
-.tgui-8ca550c2fc85eff5 .tgui-9f9a52f695b85cc9 { background: var(--tgui--section_bg_color, var(--ds-surface)); }
 
-/* ---- Typography: TGUI (AppRoot) inherits the app font; big numbers tighten ---- */
-.tgui-6a12827a138e8827 { --tgui--font-family: var(--ds-font) !important; font-family: var(--ds-font); }
-/* LargeTitle (34) and Title 1 (28): -0.02em, like SF Pro Display at that size. */
-.tgui-c6d7432a5c12debe,
-.tgui-2fc52ee93e8068a6 { letter-spacing: -0.02em; }
 /* Amounts: equal-width digits everywhere they are marked (.tabular, amount utilities). */
 .tabular, [class*="text-amount"] { font-variant-numeric: tabular-nums; }

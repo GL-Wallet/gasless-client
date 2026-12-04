@@ -85,7 +85,7 @@ export function WalletSetupPage() {
       </m.div>
       {/* Rows from an array: a `false` child would still get a separator under the last row.
           Walt list metrics: 40 pt tiles, 60 pt rows, 17/15 pt title and subtitle. */}
-      <Section className="mt-8 [&_.tgui-a6d406c4dc060899]:!ml-[72px]">
+      <Section className="walt-divider-72 mt-8">
         {rows.map((row, i) => (
           <m.div
             key={row.key}
