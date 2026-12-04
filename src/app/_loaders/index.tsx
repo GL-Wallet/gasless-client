@@ -8,6 +8,7 @@ import { referrerIdFromStartParam } from '@/features/social/model/start-param'
 import { SplashPage } from '@/pages/(app)/(splash)/SplashPage'
 import { track } from '@/shared/lib/analytics'
 import { getErrorInfo } from '@/shared/lib/api-error'
+import { dismissBootSplash, setBootProgress } from '@/shared/lib/boot-splash'
 import { TimeoutError, withTimeout } from '@/shared/lib/net/with-timeout'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { getStartParam, getTelegramUser } from '@/shared/lib/telegram'
@@ -86,14 +87,24 @@ export function Loaders(props: PropsWithChildren) {
       })
     }
 
-    // This is where your store loaders are located
+    // This is where your store loaders are located. Each finished step
+    // advances the splash ring (0.3 when the bundle runs, 1 when all are done).
+    setBootProgress(0.3, true)
+    const steps = [
+      userLoadRef.current ?? Promise.resolve(),
+      walletLoader(),
+      settingsLoader(),
+      handleNewRelease(),
+    ]
+    let done = 0
+    for (const step of steps) {
+      step.then(() => {
+        if (!cancelled)
+          setBootProgress(0.3 + (0.7 * ++done) / steps.length)
+      }, () => {})
+    }
     withTimeout(
-      Promise.all([
-        userLoadRef.current ?? Promise.resolve(),
-        walletLoader(),
-        settingsLoader(),
-        handleNewRelease(),
-      ]),
+      Promise.all(steps),
       STARTUP_TIMEOUT_MS,
       () => new StartupTimeoutError(),
     )
@@ -118,6 +129,13 @@ export function Loaders(props: PropsWithChildren) {
       cancelled = true
     }
   }, [initData, settingsLoader, userLoader, walletLoader, attempt])
+
+  // Startup ended (the app or the error with Retry): the pre-JS splash fades
+  // into it. Also covers a Retry that ends while the splash is already gone.
+  useEffect(() => {
+    if (status.kind !== 'loading')
+      dismissBootSplash()
+  }, [status.kind])
 
   if (status.kind === 'loading')
     return <SplashPage />
