@@ -76,6 +76,7 @@
   --ds-pin-key-pressed: color-mix(in srgb, var(--ds-text) 30%, var(--ds-bg));
   /* Sheet scrim: dims the page behind a modal (Walt: #252527 -> ~#181818). */
   --ds-scrim: rgb(0 0 0 / 0.4);
+  --ds-fill-solid-amount: 9%;
 }
 
 :root,
@@ -100,6 +101,8 @@
   --ds-separator: var(--tg-theme-section-separator-color, var(--ds-fb-separator));
   --ds-fill: color-mix(in srgb, var(--ds-text) 6%, transparent);
   --ds-fill-strong: color-mix(in srgb, var(--ds-text) 10%, transparent);
+  /* Opaque fill for disabled CTAs: one flat colour, nothing behind shows through. */
+  --ds-fill-solid: color-mix(in srgb, var(--ds-text) var(--ds-fill-solid-amount, 6%), var(--ds-bg));
   --ds-accent-tint: color-mix(in srgb, var(--ds-accent) var(--ds-tint-amount), transparent);
   --ds-success-bg: color-mix(in srgb, var(--ds-success) var(--ds-tint-amount), transparent);
   --ds-warning-bg: color-mix(in srgb, var(--ds-warning) var(--ds-tint-amount), transparent);

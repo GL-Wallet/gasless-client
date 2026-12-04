@@ -158,7 +158,9 @@ export function Keypad({
       {decimal
         ? (
             <button type="button" className={bare} disabled={disabled} aria-label={decimal} onClick={() => press('decimal')}>
-              {decimal}
+              {/* Same two-line stack as a digit key, so the glyph sits on the digits' baseline. */}
+              <span className="text-keypad-decimal">{decimal}</span>
+              {letters && <span aria-hidden className="h-3" />}
             </button>
           )
         : <span aria-hidden />}
