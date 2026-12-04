@@ -47,8 +47,13 @@ export function TabBar() {
   // Restore this tab's scroll position; reserve space for the bar under the content.
   useLayoutEffect(() => {
     const el = scroller()
-    if (el)
-      el.scrollTop = scrollByTab.get(pathname) ?? 0
+    if (!el)
+      return
+    el.scrollTop = scrollByTab.get(pathname) ?? 0
+    // Remember the position as it changes, so Home -> asset -> Back lands where it was.
+    const save = () => scrollByTab.set(pathname, el.scrollTop)
+    el.addEventListener('scroll', save, { passive: true })
+    return () => el.removeEventListener('scroll', save)
   }, [pathname])
 
   useLayoutEffect(() => {
@@ -65,7 +70,7 @@ export function TabBar() {
   const onSelect = (path: string) => {
     const el = scroller()
     if (path === pathname) {
-      el?.scrollTo({ top: 0, behavior: 'smooth' })
+      el?.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
       return
     }
     scrollByTab.set(pathname, el?.scrollTop ?? 0)

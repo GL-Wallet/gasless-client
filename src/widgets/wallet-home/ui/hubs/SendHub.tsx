@@ -1,4 +1,4 @@
-import { useWallet } from '@/entities/wallet'
+import type { QuickRecipient } from '../../lib/quick-send'
 import { feeIsInTrx, isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
@@ -7,7 +7,6 @@ import { ModalHeader } from '@/shared/ui/modal-header'
 import { Modal } from '@telegram-apps/telegram-ui'
 import { AtSign, Layers, ScanLine, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useQuickSendRecipients } from '../../lib/quick-send'
 import { AddressAvatar } from '../shared'
 import { HubOption, HubSection } from './HubOption'
 
@@ -16,10 +15,9 @@ import { HubOption, HubSection } from './HubOption'
  * to a prefilled form), then the ways to send, each with its facts. @username
  * and checks appear behind the socialPayments flag.
  */
-export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (open: boolean) => void }) {
+export function SendHub({ open, onOpenChange, recipients: all }: { open: boolean, onOpenChange: (open: boolean) => void, recipients: QuickRecipient[] }) {
   const { t } = useTranslation()
-  const wallet = useWallet()
-  const recipients = useQuickSendRecipients(wallet.address).recipients.slice(0, 5).map(r => r.address)
+  const recipients = all.slice(0, 5).map(r => r.address)
   const social = isFlagOn('socialPayments')
   const go = (to: string) => {
     onOpenChange(false)
@@ -40,12 +38,12 @@ export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (
                   aria-label={t('hub.send.toRecent', { defaultValue: 'Send to {{address}}', address })}
                   onClick={() => {
                     hapticImpact('light')
-                    go(`${ROUTES.WALLET_TRANSFER}?to=${address}`)
+                    go(`${ROUTES.WALLET_TRANSFER}?to=${encodeURIComponent(address)}`)
                   }}
                   className="flex w-20 shrink-0 flex-col items-center gap-1.5 rounded-2xl py-1 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
                 >
                   <AddressAvatar address={address} size={48} />
-                  <span className="tabular w-full truncate text-center text-caption text-ds-text">{`${address.slice(0, 4)}…${address.slice(-4)}`}</span>
+                  <span className="tabular w-full truncate text-center text-caption text-ds-text">{`${address.slice(0, 3)}…${address.slice(-3)}`}</span>
                 </button>
               ))}
             </div>

@@ -118,15 +118,31 @@ export type ActivityFilter = 'all' | 'sent' | 'received' | 'exchange'
  * Rows older than the oldest loaded row of a stream that has more pages are
  * held back, so "Show more" never inserts rows above ones already shown.
  */
+function useActivityStream(walletAddress: string, token: AVAILABLE_TOKENS) {
+  // Same cache as useHistoryPages; this observer also keeps the oldest raw row
+  // (before the dust filter), so a page of dust still moves the cutoff.
+  return useInfiniteQuery({
+    queryKey: ['history', walletAddress, token, 'pages'],
+    queryFn: ({ pageParam }) => fetchTransactionPage(walletAddress, token, { limit: PAGE_SIZE, fingerprint: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last: TransactionPage) => last.next,
+    select: (data) => {
+      const raw = data.pages.flatMap(p => p.items)
+      return { items: raw.filter(isVisibleTx), oldest: raw.at(-1)?.timestamp }
+    },
+    retry: 1,
+  })
+}
+
 export function useActivity(walletAddress: string) {
-  const usdt = useHistoryPages(walletAddress, AVAILABLE_TOKENS.USDT)
-  const trx = useHistoryPages(walletAddress, AVAILABLE_TOKENS.TRX)
+  const usdt = useActivityStream(walletAddress, AVAILABLE_TOKENS.USDT)
+  const trx = useActivityStream(walletAddress, AVAILABLE_TOKENS.TRX)
   const streams = [usdt, trx]
   const cutoff = Math.max(0, ...streams
-    .filter(s => s.hasNextPage && s.data?.length)
-    .map(s => s.data![s.data!.length - 1].timestamp))
+    .filter(s => s.hasNextPage && s.data?.oldest !== undefined)
+    .map(s => s.data!.oldest!))
   const items = streams.some(s => s.data)
-    ? streams.flatMap(s => s.data ?? []).filter(tx => tx.timestamp >= cutoff).sort((a, b) => b.timestamp - a.timestamp)
+    ? streams.flatMap(s => s.data?.items ?? []).filter(tx => tx.timestamp >= cutoff).sort((a, b) => b.timestamp - a.timestamp)
     : undefined
   return {
     items,

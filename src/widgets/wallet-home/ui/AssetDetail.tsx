@@ -8,6 +8,7 @@ import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useWallet } from '@/entities/wallet'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
+import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { RoundAction } from '@/shared/ui/round-action'
 import { Spinner } from '@telegram-apps/telegram-ui'
 import { ArrowDown, ArrowLeftRight, ArrowUp } from 'lucide-react'
@@ -58,13 +59,15 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
           {t('wallet.asset.balance', { defaultValue: '{{name}} balance', name: TOKENS[token].name })}
         </h1>
         {hasUsd
-          ? <BalanceHeadline size="l" value={price !== undefined ? balance * price : undefined} loading={prices.isLoading} />
+          ? <HiddenAmount className="rounded-xl"><BalanceHeadline size="l" value={price !== undefined ? balance * price : undefined} loading={prices.isLoading} /></HiddenAmount>
           : null}
-        <FlowAmount
-          value={balance}
-          suffix={token}
-          className={hasUsd ? 'text-[17px] text-ds-text-secondary' : 'text-[44px] font-bold leading-[52px] text-ds-text'}
-        />
+        <HiddenAmount>
+          <FlowAmount
+            value={balance}
+            suffix={token}
+            className={hasUsd ? 'text-[17px] text-ds-text-secondary' : 'text-[44px] font-bold leading-[52px] text-ds-text'}
+          />
+        </HiddenAmount>
       </div>
 
       <div className="flex justify-center gap-4 pb-6">

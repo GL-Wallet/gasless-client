@@ -10,6 +10,7 @@ import type { QuickRecipient } from '../lib/quick-send'
 import { useWallet, useWalletStore } from '@/entities/wallet'
 import { isFlagOn } from '@/shared/config/flags'
 import { exchangePath, ROUTES } from '@/shared/constants/routes'
+import { useBalanceHidden } from '@/shared/lib/hide-balance'
 import { navigateForward, SPRING } from '@/shared/lib/motion'
 import { hapticImpact, hapticNotify, hapticSelection, scanQrCode } from '@/shared/lib/telegram'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
@@ -18,13 +19,11 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { SegmentedControl } from '@telegram-apps/telegram-ui'
 import { ArrowDown, ArrowLeftRight, ArrowUp, CalendarClock, Plus, ScanLine } from 'lucide-react'
 import { m, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { parseScan } from '../lib/scan'
 import { coinTransitionName, formatToken, formatUsd, TOKENS, useUsdPrices } from '../model'
-import { ReceiveHub } from './hubs/ReceiveHub'
-import { SendHub } from './hubs/SendHub'
 import { AddressAvatar } from './shared'
 
 /* ---------- Hero ---------- */
@@ -120,7 +119,7 @@ function Tile({ icon, label, onClick }: { icon: ReactNode, label: string, onClic
       <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-ds-accent-tint text-ds-link [&>svg]:size-5">
         {icon}
       </span>
-      <span className="text-subhead font-medium text-ds-text">{label}</span>
+      <span className="w-full text-center text-subhead font-medium leading-tight text-ds-text [overflow-wrap:anywhere]">{label}</span>
     </m.button>
   )
 }
@@ -142,7 +141,7 @@ function useScan() {
       return
     const target = parseScan(text)
     if (target.kind === 'address') {
-      navigateForward(`${ROUTES.WALLET_TRANSFER}?to=${target.address}`)
+      navigateForward(`${ROUTES.WALLET_TRANSFER}?to=${encodeURIComponent(target.address)}`)
       return
     }
     hapticNotify('error')
@@ -153,20 +152,17 @@ function useScan() {
   }
 }
 
-/** Receive · Send · Exchange · Scan. Send and Receive open method hubs. */
-export function ActionTiles() {
+/** Receive · Send · Exchange · Scan. Send and Receive open method hubs (owned by WalletHome). */
+export function ActionTiles({ onHub }: { onHub: (hub: 'send' | 'receive') => void }) {
   const { t } = useTranslation()
-  const [hub, setHub] = useState<'send' | 'receive' | null>(null)
   const scan = useScan()
 
   return (
     <div className="grid grid-cols-4 gap-2 pb-5">
-      <Tile icon={<ArrowDown />} label={t('wallet.button.receive', 'Receive')} onClick={() => setHub('receive')} />
-      <Tile icon={<ArrowUp />} label={t('wallet.button.send', 'Send')} onClick={() => setHub('send')} />
+      <Tile icon={<ArrowDown />} label={t('wallet.button.receive', 'Receive')} onClick={() => onHub('receive')} />
+      <Tile icon={<ArrowUp />} label={t('wallet.button.send', 'Send')} onClick={() => onHub('send')} />
       <Tile icon={<ArrowLeftRight />} label={t('wallet.button.exchange', 'Exchange')} onClick={() => navigateForward(exchangePath())} />
       <Tile icon={<ScanLine />} label={t('wallet.button.scan', 'Scan')} onClick={scan} />
-      <SendHub open={hub === 'send'} onOpenChange={o => setHub(o ? 'send' : null)} />
-      <ReceiveHub open={hub === 'receive'} onOpenChange={o => setHub(o ? 'receive' : null)} />
     </div>
   )
 }
@@ -189,9 +185,8 @@ const short = (address: string) => `${address.slice(0, 4)}…${address.slice(-4)
  * "+" opens the Send hub. The data comes from useQuickSendRecipients (history
  * today, the address book once ui/send lands).
  */
-export function QuickSend({ recipients, isLoading }: { recipients: QuickRecipient[], isLoading: boolean }) {
+export function QuickSend({ recipients, isLoading, onNew }: { recipients: QuickRecipient[], isLoading: boolean, onNew: () => void }) {
   const { t } = useTranslation()
-  const [hubOpen, setHubOpen] = useState(false)
 
   return (
     <section aria-labelledby="quick-send-title" className="pb-5">
@@ -206,7 +201,7 @@ export function QuickSend({ recipients, isLoading }: { recipients: QuickRecipien
           aria-label={t('home.quickSend.new', 'Send to someone new')}
           onClick={() => {
             hapticImpact('light')
-            setHubOpen(true)
+            onNew()
           }}
           className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-tg-section text-ds-link outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
         >
@@ -227,7 +222,7 @@ export function QuickSend({ recipients, isLoading }: { recipients: QuickRecipien
             aria-label={t('hub.send.toRecent', { defaultValue: 'Send to {{address}}', address: r.name ?? r.address })}
             onClick={() => {
               hapticImpact('light')
-              navigateForward(`${ROUTES.WALLET_TRANSFER}?to=${r.address}`)
+              navigateForward(`${ROUTES.WALLET_TRANSFER}?to=${encodeURIComponent(r.address)}`)
             }}
             className="flex h-14 shrink-0 items-center gap-2.5 rounded-2xl bg-tg-section pl-2.5 pr-4 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
           >
@@ -236,7 +231,6 @@ export function QuickSend({ recipients, isLoading }: { recipients: QuickRecipien
           </m.button>
         ))}
       </div>
-      <SendHub open={hubOpen} onOpenChange={setHubOpen} />
     </section>
   )
 }
@@ -251,6 +245,7 @@ export function AssetGrid({ loading }: { loading: boolean }) {
   const wallet = useWallet()
   const prices = useUsdPrices()
   const { t, i18n } = useTranslation()
+  const hidden = useBalanceHidden()
 
   return (
     <section aria-labelledby="assets-title" className="pb-5">
@@ -269,7 +264,7 @@ export function AssetGrid({ loading }: { loading: boolean }) {
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 transition={SPRING.press}
-                aria-label={loading ? TOKENS[token].name : [TOKENS[token].name, usd, amount].filter(Boolean).join(', ')}
+                aria-label={loading || hidden ? TOKENS[token].name : [TOKENS[token].name, usd, amount].filter(Boolean).join(', ')}
                 onClick={() => {
                   hapticImpact('light')
                   navigateForward(`${ROUTES.TRANSACTIONS}/${token}`)

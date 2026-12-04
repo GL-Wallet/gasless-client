@@ -1,6 +1,6 @@
-import { feeIsInTrx } from '@/shared/config/flags'
 import { useWallet } from '@/entities/wallet'
 import { NotificationsPromptCard } from '@/features/notifications'
+import { feeIsInTrx } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { track } from '@/shared/lib/analytics'
@@ -235,7 +235,7 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
             size="l"
             stretched
             onClick={() => {
-              window.scrollTo(0, 0)
+              document.getElementById('root')?.scrollTo(0, 0)
               navigate(ROUTES.HOME)
             }}
           >

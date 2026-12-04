@@ -12,7 +12,7 @@ import {
 import { TabBar } from '@/widgets/tab-bar'
 import { WalletHome } from '@/widgets/wallet-home'
 import { Button } from '@telegram-apps/telegram-ui'
-import { memo, useCallback, useEffect, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import PullToRefresh from 'react-simple-pull-to-refresh'
 
@@ -28,7 +28,8 @@ export function HomePage() {
   const [fetchCount, setFetchCount] = useState(0)
   // First launch on this device: skeletons until the first fetch settles. Later
   // launches show the stored balance with "Updating…" (Telegram Wallet).
-  const [hasCache] = useState(() => hasFetchedBefore(wallet.address))
+  // Per wallet: switching to a never-fetched wallet shows skeletons, not stale numbers.
+  const hasCache = useMemo(() => hasFetchedBefore(wallet.address), [wallet.address])
   const [isFetching, setIsFetching] = useState(true)
   const isFirstLoad = isFetching && !hasCache
   const { entry, loaded } = useWalletSetupEntry(wallet.address)
@@ -71,7 +72,7 @@ export function HomePage() {
           notices={(
             <div className="flex flex-col gap-4 pb-4 empty:hidden [&>section]:m-0">
               {feeIsInTrx() && needsTrx && minTrx !== undefined && <TrxNeededNotice minTrx={minTrx} />}
-              <HomeFinishSetup backupPending={entry?.backup === 'pending'} hasFunds={!isEmpty} />
+              <HomeFinishSetup backupPending={entry?.backup === 'pending'} hasFunds={!isEmpty || isFirstLoad} />
             </div>
           )}
           emptyAction={isEmpty && !isFirstLoad

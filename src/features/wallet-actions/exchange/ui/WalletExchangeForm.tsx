@@ -35,7 +35,8 @@ const ICONS: Record<Token, string> = { USDT: '/icons/usdt.png', TRX: '/icons/tro
 const formSchema = z.object({
   amount: z.coerce
     .number({ invalid_type_error: 'exchange.error.amountMustBePositive' })
-    .positive({ message: 'exchange.error.amountMustBePositive' }),
+    .positive({ message: 'exchange.error.amountMustBePositive' })
+    .refine(v => Number.isFinite(v) && /^\d+(?:\.\d{1,6})?$/.test(String(v)), { message: 'exchange.error.decimals' }),
 })
 
 type FormFields = z.infer<typeof formSchema>
@@ -53,6 +54,9 @@ export function WalletExchangeForm() {
   const direction = DIRECTIONS[directionIndex]
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [isSigning, setIsSigning] = useState(false)
+  // The amount validated by Continue. The confirm sheet shows it and signing uses
+  // it, so an edit while the sheet is open cannot change what gets signed.
+  const [confirmed, setConfirmed] = useState<number | null>(null)
   // Synchronous guard: two native taps can arrive before isSigning re-renders.
   const signingRef = useRef(false)
   const inputId = useId()
@@ -94,14 +98,15 @@ export function WalletExchangeForm() {
       return
     }
     form.clearErrors('amount')
+    setConfirmed(values.amount)
     setConfirmOpen(true)
   }
 
   const submit = () => form.handleSubmit(handleContinue, () => hapticNotify('error'))()
 
   const handleSign = async () => {
-    const value = Number(form.getValues('amount'))
-    if (signingRef.current || !info || value < info.minAmount)
+    const value = confirmed
+    if (signingRef.current || !info || value === null || !Number.isFinite(value) || value < info.minAmount || value > balance)
       return
     signingRef.current = true
     setIsSigning(true)
@@ -117,7 +122,7 @@ export function WalletExchangeForm() {
   // Native MainButton: "Continue" on the form; "Exchange 20 USDT" in the confirm
   // sheet (the relabel starts the 700 ms cooldown in useMainButton).
   const isNativeButton = useMainButton(confirmOpen
-    ? { text: t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(amount), token: direction.from }), onClick: handleSign, loading: isSigning }
+    ? { text: t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from }), onClick: handleSign, loading: isSigning }
     : { text: t('exchange.button.continue', 'Continue'), onClick: submit, enabled: !!info })
 
   const swap = () => {
@@ -145,12 +150,12 @@ export function WalletExchangeForm() {
 
       <div className="relative isolate flex flex-col gap-1">
         {/* You pay */}
-        <div className={cn('rounded-2xl bg-ds-surface p-4', error && 'ring-1 ring-ds-danger')}>
+        <div className={cn('rounded-2xl bg-ds-surface p-4 focus-within:ring-2 focus-within:ring-ds-accent', error && 'ring-1 ring-ds-danger')}>
           <div className="flex items-center justify-between text-footnote text-ds-text-secondary">
             <label htmlFor={inputId}>{t('exchange.youPay', 'You pay')}</label>
             <span className="flex items-center gap-2">
-              <span className="tabular-nums">{t('exchange.balanceValue', { defaultValue: 'Balance {{amount}}', amount: fmt(balance) })}</span>
-              <button type="button" onClick={setMax} className="-my-2 min-h-11 rounded-full px-2 font-semibold text-ds-link active:opacity-60">
+              <span className="tabular-nums">{t('exchange.balanceValue', { defaultValue: 'Balance {{amount}}', amount: `${fmt(balance)} ${direction.from}` })}</span>
+              <button type="button" onClick={setMax} className="-my-2 min-h-11 rounded-full px-2 font-semibold text-ds-link outline-none focus-visible:ring-2 focus-visible:ring-ds-accent active:opacity-60">
                 {t('exchange.max', 'Max')}
               </button>
             </span>
@@ -159,7 +164,7 @@ export function WalletExchangeForm() {
             <input
               id={inputId}
               {...form.register('amount', {
-                setValueAs: (v: string | number) => (typeof v === 'string' ? v.replace(',', '.').trim() : v),
+                setValueAs: (v: string | number) => (typeof v === 'string' ? v.replace(/,/g, '.').trim() : v),
               })}
               inputMode="decimal"
               autoComplete="off"
@@ -197,11 +202,11 @@ export function WalletExchangeForm() {
           <div className="flex items-center justify-between text-footnote text-ds-text-secondary">
             <span>{t('exchange.youGet', 'You get')}</span>
             <span className="tabular-nums">
-              {t('exchange.balanceValue', { defaultValue: 'Balance {{amount}}', amount: fmt(wallet.balances[direction.to as keyof typeof wallet.balances] ?? 0) })}
+              {t('exchange.balanceValue', { defaultValue: 'Balance {{amount}}', amount: `${fmt(wallet.balances[direction.to as keyof typeof wallet.balances] ?? 0)} ${direction.to}` })}
             </span>
           </div>
           <div className="mt-1 flex items-center gap-3">
-            <output aria-live="polite" className={cn('min-w-0 flex-1 truncate text-[34px] font-semibold leading-[41px] tabular-nums', receive ? 'text-ds-text' : 'text-ds-text-tertiary')}>
+            <output className={cn('min-w-0 flex-1 truncate text-[34px] font-semibold leading-[41px] tabular-nums', receive ? 'text-ds-text' : 'text-ds-text-tertiary')}>
               {receive ? `≈ ${fmt(receive, 2)}` : '0'}
             </output>
             <TokenPill token={direction.to} />
@@ -251,9 +256,9 @@ export function WalletExchangeForm() {
       >
         <div className="flex flex-col gap-4 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2">
           <div className="flex flex-col items-center gap-1 py-2 text-center">
-            <span className="text-title2 font-bold tabular-nums text-ds-text">{`${fmt(amount)} ${direction.from}`}</span>
+            <span className="text-title2 font-bold tabular-nums text-ds-text">{`${fmt(confirmed ?? 0, 6)} ${direction.from}`}</span>
             <ArrowDown aria-hidden className="size-5 text-ds-text-secondary" />
-            <span className="text-title2 font-bold tabular-nums text-ds-text">{`≈ ${fmt(receive, 2)} ${direction.to}`}</span>
+            <span className="text-title2 font-bold tabular-nums text-ds-text">{`≈ ${fmt(info && (confirmed ?? 0) > info.fee ? ((confirmed ?? 0) - info.fee) * info.rate : 0, 2)} ${direction.to}`}</span>
           </div>
           <Section>
             <QuoteRow label={t('exchange.state.rate')} value={info && t('exchange.state.rateValue', { rate: fmt(info.rate) })} />
@@ -268,7 +273,7 @@ export function WalletExchangeForm() {
           </p>
           {!isNativeButton && (
             <Button mode="filled" size="l" stretched loading={isSigning} onClick={handleSign}>
-              {t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(amount), token: direction.from })}
+              {t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from })}
             </Button>
           )}
           <Button mode="gray" size="l" stretched disabled={isSigning} onClick={() => setConfirmOpen(false)}>

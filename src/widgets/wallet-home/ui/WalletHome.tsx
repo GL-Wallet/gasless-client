@@ -13,11 +13,14 @@ import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
 import { useQuickSendRecipients } from '../lib/quick-send'
 import { useExchangeAddress, useRecentActivity, useUsdPrices } from '../model'
 import { ActionTiles, AssetGrid, HomeHero, QuickSend, ScheduledPayments, WalletTypeChip } from './HomeSections'
+import { ReceiveHub } from './hubs/ReceiveHub'
+import { SendHub } from './hubs/SendHub'
 import { BalanceHeadline, HistoryFooterButton, HistorySheet } from './shared'
 
 function TotalBalance({ loading, refreshing }: { loading: boolean, refreshing: boolean }) {
@@ -34,16 +37,17 @@ function TotalBalance({ loading, refreshing }: { loading: boolean, refreshing: b
       <button
         type="button"
         aria-pressed={hidden}
-        aria-label={hidden
-          ? t('wallet.balance.hiddenLabel', 'Balance hidden. Tap to show.')
-          : t('wallet.balance.hideLabel', 'Total balance. Tap to hide.')}
+        aria-describedby="balance-hide-hint"
         onClick={() => {
           hapticSelection()
           setBalanceHidden(!hidden)
         }}
         className="flex flex-col items-center rounded-2xl px-4 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
       >
-        <span className="flex h-5 items-center gap-1.5 text-subhead text-ds-text-secondary">
+        <span id="balance-hide-hint" className="sr-only">
+          {hidden ? t('wallet.balance.hiddenLabel', 'Balance hidden. Tap to show.') : t('wallet.balance.hideLabel', 'Total balance. Tap to hide.')}
+        </span>
+        <span aria-live="polite" className="flex h-5 items-center gap-1.5 text-subhead text-ds-text-secondary">
           {refreshing
             ? (
                 <>
@@ -74,7 +78,9 @@ function TotalBalance({ loading, refreshing }: { loading: boolean, refreshing: b
 function RecentHistory({ emptyAction }: { emptyAction?: ReactNode }) {
   const wallet = useWallet()
   const { t } = useTranslation()
-  const history = useRecentActivity(wallet.address, 5)
+  // Same query as Quick send (30 rows): one TronGrid call per token on Home.
+  const recent = useRecentActivity(wallet.address, 30)
+  const history = { ...recent, items: recent.items?.slice(0, 5) }
   const exchangeAddress = useExchangeAddress()
 
   return (
@@ -118,6 +124,7 @@ export function WalletHome({ loading, refreshing = false, header, notices, empty
 }) {
   const wallet = useWallet()
   const quickSend = useQuickSendRecipients(wallet.address)
+  const [hub, setHub] = useState<'send' | 'receive' | null>(null)
   return (
     <div className={cn('flex min-h-full w-full flex-col', className)}>
       {header}
@@ -125,12 +132,14 @@ export function WalletHome({ loading, refreshing = false, header, notices, empty
         <TotalBalance loading={loading} refreshing={refreshing} />
       </HomeHero>
       <WalletTypeChip />
-      <ActionTiles />
+      <ActionTiles onHub={setHub} />
       {notices}
-      <QuickSend {...quickSend} />
       <AssetGrid loading={loading} />
+      <QuickSend {...quickSend} onNew={() => setHub('send')} />
       <ScheduledPayments />
       <RecentHistory emptyAction={emptyAction} />
+      <SendHub open={hub === 'send'} onOpenChange={o => setHub(o ? 'send' : null)} recipients={quickSend.recipients} />
+      <ReceiveHub open={hub === 'receive'} onOpenChange={o => setHub(o ? 'receive' : null)} />
     </div>
   )
 }

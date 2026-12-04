@@ -7,6 +7,7 @@ import type { TransactionItem } from '@/entities/transaction'
 import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import type { ReactNode } from 'react'
 import { isSentByWallet, Transaction } from '@/entities/transaction'
+import { useBalanceHidden } from '@/shared/lib/hide-balance'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
@@ -82,6 +83,7 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen }: { tx: Trans
   const sent = isSentByWallet(tx.from, address)
   const counterparty = sent ? tx.to : tx.from
   const isExchange = !!exchangeAddress && counterparty === exchangeAddress
+  const hidden = useBalanceHidden()
   const amount = `${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(tx.amount)} ${tx.token}`
   const kind = isExchange
     ? t('wallet.history.exchange', 'Exchange')
@@ -91,7 +93,7 @@ export function HistoryRow({ tx, address, exchangeAddress, onOpen }: { tx: Trans
       Component="button"
       type="button"
       className="w-full text-left"
-      aria-label={`${kind} ${amount}, ${truncateString(counterparty, 8)}, ${formatWalletDate(tx.timestamp, t, i18n.language)}`}
+      aria-label={`${hidden ? kind : `${kind} ${amount}`}, ${truncateString(counterparty, 8)}, ${formatWalletDate(tx.timestamp, t, i18n.language)}`}
       before={<AddressAvatar address={counterparty} />}
       subtitle={<span className="text-ds-text-secondary">{formatWalletDate(tx.timestamp, t, i18n.language)}</span>}
       after={(
@@ -175,7 +177,7 @@ export function HistorySheet({ walletAddress, token, items, isLoading, isError, 
     )
   }
   else {
-    body = items.map(tx => <HistoryRow key={tx.txid} tx={tx} address={walletAddress} exchangeAddress={exchangeAddress} onOpen={setOpen} />)
+    body = items.map(tx => <HistoryRow key={`${tx.txid}:${tx.from}:${tx.to}:${tx.amount}`} tx={tx} address={walletAddress} exchangeAddress={exchangeAddress} onOpen={setOpen} />)
   }
 
   return (
