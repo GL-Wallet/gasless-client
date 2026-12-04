@@ -9,8 +9,8 @@ import { useWallet } from '@/entities/wallet'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
-import { RoundAction } from '@/shared/ui/round-action'
-import { Spinner } from '@telegram-apps/telegram-ui'
+import { RoundAction, RoundActions } from '@/shared/ui/round-action'
+import { Avatar, Spinner, Subheadline } from '@telegram-apps/telegram-ui'
 import { ArrowDown, ArrowLeftRight, ArrowUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { coinTransitionName, TOKENS, useHistoryPages, useUsdPrices } from '../model'
@@ -54,10 +54,10 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
   return (
     <div className="flex min-h-full w-full flex-col">
       <div className="flex flex-col items-center pb-5 pt-6 text-center">
-        <img src={TOKENS[token].icon} alt="" className="size-24 rounded-full" style={coinTransitionName(token)} />
-        <h1 className="mt-4 text-subhead text-ds-text-secondary">
+        <Avatar size={96} src={TOKENS[token].icon} alt="" style={coinTransitionName(token)} />
+        <Subheadline level="1" Component="h1" className="mt-4 text-ds-text-secondary">
           {t('wallet.asset.balance', { defaultValue: '{{name}} balance', name: TOKENS[token].name })}
-        </h1>
+        </Subheadline>
         {hasUsd
           ? <HiddenAmount className="rounded-xl"><BalanceHeadline size="l" value={price !== undefined ? balance * price : undefined} loading={prices.isLoading} /></HiddenAmount>
           : null}
@@ -70,12 +70,12 @@ export function AssetDetail({ token }: { token: AVAILABLE_TOKENS }) {
         </HiddenAmount>
       </div>
 
-      <div className="flex justify-center gap-4 pb-6">
+      <RoundActions className="!justify-center !gap-4 !pb-6">
         <RoundAction icon={<ArrowUp />} label={t('wallet.button.send', 'Send')} onClick={() => navigateForward(`${ROUTES.WALLET_TRANSFER}/${token}`)} />
         <RoundAction icon={<ArrowDown />} label={t('wallet.button.receive', 'Receive')} onClick={() => navigateForward(receivePath('asset'))} />
         {/* One Exchange action for every asset: TRX is an asset, not something we push. */}
         <RoundAction icon={<ArrowLeftRight />} label={t('wallet.button.exchange', 'Exchange')} onClick={() => navigateForward(ROUTES.WALLET_EXCHANGE)} />
-      </div>
+      </RoundActions>
 
       <AssetHistory token={token} />
     </div>

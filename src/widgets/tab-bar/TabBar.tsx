@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import { ROUTES } from '@/shared/constants/routes'
 import { hapticSelection, useBottomButtonsVisible } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
+import { Tabbar } from '@telegram-apps/telegram-ui'
 import { Gift, LayoutGrid, ListOrdered, Wallet } from 'lucide-react'
 import { useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -90,19 +91,19 @@ export function TabBar() {
           const active = path === pathname
           return (
             <li key={path} className="flex-1">
-              <button
-                type="button"
+              {/* TGUI Tabbar.Item (icon + Caption, link colour when selected) inside the floating Walt pill. */}
+              <Tabbar.Item
+                selected={active}
                 aria-current={active ? 'page' : undefined}
+                text={t(labelKey, label)}
                 onClick={() => onSelect(path)}
                 className={cn(
-                  'flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-3xl text-[11px] font-medium leading-[13px] outline-none',
-                  'focus-visible:ring-2 focus-visible:ring-ds-accent',
-                  active ? 'bg-ds-accent-tint text-ds-link-strong' : 'text-ds-text-secondary',
+                  '!min-h-14 !w-full !rounded-3xl !p-0 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent',
+                  active ? '!bg-ds-accent-tint !text-ds-link-strong' : '!text-ds-text-secondary',
                 )}
               >
                 <Icon className="size-6" aria-hidden strokeWidth={active ? 2.25 : 1.75} />
-                {t(labelKey, label)}
-              </button>
+              </Tabbar.Item>
             </li>
           )
         })}

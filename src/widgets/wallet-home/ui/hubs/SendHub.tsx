@@ -4,7 +4,7 @@ import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { ModalHeader } from '@/shared/ui/modal-header'
-import { Modal } from '@telegram-apps/telegram-ui'
+import { Caption, Modal } from '@telegram-apps/telegram-ui'
 import { AtSign, Layers, ScanLine, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AddressAvatar } from '../shared'
@@ -29,7 +29,7 @@ export function SendHub({ open, onOpenChange, recipients: all }: { open: boolean
       <div className="flex flex-col gap-5 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2 [&>section]:!m-0">
         {recipients.length > 0 && (
           <section aria-label={t('hub.send.recent', 'Recent')} className="flex flex-col gap-2">
-            <h3 className="px-4 text-footnote text-ds-text-secondary">{t('hub.send.recent', 'Recent')}</h3>
+            <Caption level="1" Component="h3" className="px-4 text-ds-text-secondary">{t('hub.send.recent', 'Recent')}</Caption>
             <div className="-mx-4 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none]">
               {recipients.map(address => (
                 <button
@@ -43,7 +43,7 @@ export function SendHub({ open, onOpenChange, recipients: all }: { open: boolean
                   className="flex w-20 shrink-0 flex-col items-center gap-1.5 rounded-2xl py-1 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
                 >
                   <AddressAvatar address={address} size={48} />
-                  <span className="tabular w-full truncate text-center text-caption text-ds-text">{`${address.slice(0, 3)}…${address.slice(-3)}`}</span>
+                  <Caption level="2" className="tabular w-full truncate text-center text-ds-text">{`${address.slice(0, 3)}…${address.slice(-3)}`}</Caption>
                 </button>
               ))}
             </div>

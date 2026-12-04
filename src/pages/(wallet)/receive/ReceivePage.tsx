@@ -6,7 +6,7 @@ import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { track } from '@/shared/lib/analytics'
 import { DURATION, EASE_EXIT, SPRING } from '@/shared/lib/motion'
 import { hapticNotify, hapticSelection, shareURL } from '@/shared/lib/telegram'
-import { Button, Cell, IconButton, Section, SegmentedControl } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, Caption, Cell, IconButton, Section, SegmentedControl, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { Check, CircleCheck, Copy, QrCode, Share } from 'lucide-react'
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
@@ -101,7 +101,7 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
     // [&>*]:shrink-0: the page is a flex column in a min-height frame; without it the
     // address card shrinks and clips its buttons.
     <div className="flex w-full flex-col gap-5 [&>*]:shrink-0">
-      <SegmentedControl className="!h-auto !flex-none !bg-ds-fill">
+      <SegmentedControl className="!h-auto !flex-none !bg-ds-fill [&_button]:!min-h-11">
         {(['USDT', 'TRX'] as ReceiveToken[]).map(tk => (
           <SegmentedControl.Item
             key={tk}
@@ -119,23 +119,23 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
 
       <header className="flex flex-col items-center gap-3 text-center">
         {isSetup && (
-          <p className="inline-flex items-center gap-1 text-subhead text-ds-success">
+          <Subheadline level="1" Component="p" className="inline-flex items-center gap-1 text-ds-success">
             <CircleCheck className="size-4" aria-hidden />
             {t(`receive.setup.badge.${source}`)}
-          </p>
+          </Subheadline>
         )}
         <TokenNetworkBadge token={token} />
-        <h1 className="text-title2 font-bold text-ds-text">
+        <Title level="2" weight="1" Component="h1" className="text-ds-text">
           {t('receive.page.titleToken', { defaultValue: 'Your {{token}} address', token })}
-        </h1>
-        <p className="max-w-80 text-subhead text-ds-text">
+        </Title>
+        <Subheadline level="1" Component="p" className="max-w-80 text-ds-text">
           <Trans
             i18nKey="receive.page.warning"
             defaults="Send only <b>{{token}}</b> on the <b>TRON network (TRC-20)</b>. Other tokens or networks will be lost."
             values={{ token }}
             components={{ b: <strong className="font-semibold" /> }}
           />
-        </p>
+        </Subheadline>
       </header>
 
       <section aria-label={t('receive.page.addressLabel', 'Your TRON address')} className="overflow-hidden rounded-3xl bg-ds-surface p-4">
@@ -161,9 +161,9 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
             </m.div>
           )}
         </AnimatePresence>
-        <p className="tabular select-all break-all px-2 text-center font-mono text-[15px] leading-6 text-ds-text">
+        <Subheadline level="1" Component="p" className="tabular select-all break-all px-2 text-center font-mono text-ds-text">
           {wallet.address}
-        </p>
+        </Subheadline>
         <div className="mt-4 flex items-center gap-2">
           <Button
             mode="filled"
@@ -208,19 +208,19 @@ export function ReceivePage({ fallbackSource = 'home' }: { fallbackSource?: Rece
             <Cell
               key={tip}
               multiline
-              before={<span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-ds-accent-tint text-footnote font-semibold text-ds-link">{i + 1}</span>}
+              before={<Avatar size={28} aria-hidden acronym={String(i + 1)} />}
             >
-              <span className="text-[15px] leading-5 text-ds-text">{tip}</span>
+              <Subheadline level="1" className="text-ds-text">{tip}</Subheadline>
             </Cell>
           ))}
         </Section>
       )}
 
       <section className="flex flex-col gap-2">
-        <h2 className="px-4 text-footnote text-ds-text-secondary">{t('receive.notes.title', 'Important to know')}</h2>
-        <ul className="flex list-disc flex-col gap-2.5 rounded-2xl bg-ds-surface py-3.5 pl-9 pr-4 text-[15px] leading-5 text-ds-text marker:text-ds-text-secondary">
+        <Caption level="1" Component="h2" className="px-4 text-ds-text-secondary">{t('receive.notes.title', 'Important to know')}</Caption>
+        <Subheadline level="1" Component="ul" className="flex list-disc flex-col gap-2.5 rounded-2xl bg-ds-surface py-3.5 pl-9 pr-4 text-ds-text marker:text-ds-text-secondary">
           {notes.map(note => <li key={note}>{note}</li>)}
-        </ul>
+        </Subheadline>
       </section>
 
       <NotificationsPromptCard />

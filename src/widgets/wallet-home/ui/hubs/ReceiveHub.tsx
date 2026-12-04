@@ -2,7 +2,7 @@ import { feeIsInTrx, isFlagOn } from '@/shared/config/flags'
 import { receivePath } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { ModalHeader } from '@/shared/ui/modal-header'
-import { Modal } from '@telegram-apps/telegram-ui'
+import { Caption, Modal } from '@telegram-apps/telegram-ui'
 import { AlertTriangle, Building2, Receipt, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { HubOption, HubSection } from './HubOption'
@@ -58,10 +58,10 @@ export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange
             ),
           ]}
         </HubSection>
-        <p className="flex items-start gap-2 px-4 text-footnote text-ds-text">
+        <Caption level="1" Component="p" className="flex items-start gap-2 px-4 text-ds-text">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-ds-warning" aria-hidden />
           {t('hub.receive.note', 'Only USDT and TRX on the TRON network. Other networks are lost.')}
-        </p>
+        </Caption>
       </div>
     </Modal>
   )

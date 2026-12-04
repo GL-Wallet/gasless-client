@@ -1,45 +1,51 @@
-import type { ReactNode } from 'react'
+import type { InlineButtonsItemProps } from '@telegram-apps/telegram-ui/dist/components/Blocks/InlineButtons/components/InlineButtonsItem/InlineButtonsItem'
+import type { ReactElement, ReactNode } from 'react'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { m } from 'motion/react'
-import * as React from 'react'
-import { SPRING } from '../lib/motion'
+import { Caption, InlineButtons, Subheadline } from '@telegram-apps/telegram-ui'
 
-interface RoundActionProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onAnimationStart' | 'onDrag' | 'onDragStart' | 'onDragEnd'> {
+interface RoundActionProps {
   icon: ReactNode
   label: string
+  onClick?: () => void
+  disabled?: boolean
+  /** m: 44 px circle, Caption label (asset detail). l: 56 px circle, Subheadline label (Wallet tab, Walt). */
+  size?: 'm' | 'l'
+  className?: string
 }
 
 /**
- * Telegram Wallet-style round action: 44 px filled accent circle, 13 px label in
- * an AA accent colour below; the whole 76 x 66 px column is the tap target.
- * Press scales to 0.92 with a light haptic; keyboard focus shows a ring.
- * Forwards its ref, so it can be a Drawer/Modal trigger (asChild).
+ * Telegram Wallet-style round action on TGUI `InlineButtons.Item` (plain mode):
+ * a filled accent circle with the label in the link colour below. TGUI gives
+ * the tap feedback, the 60+ px target and the platform look; we add a light haptic.
  * White on the accent circle is an accepted contrast exception (icon only, Telegram's own colours).
  */
-export const RoundAction = React.forwardRef<HTMLButtonElement, RoundActionProps>(
-  ({ icon, label, className, onPointerDown, ...props }, ref) => (
-    <m.button
-      ref={ref}
-      type="button"
-      whileTap={{ scale: 0.95 }}
-      transition={SPRING.press}
-      onPointerDown={(e) => {
+export function RoundAction({ icon, label, onClick, disabled, size = 'm', className }: RoundActionProps) {
+  const Label = size === 'l' ? Subheadline : Caption
+  return (
+    <InlineButtons.Item
+      mode="plain"
+      disabled={disabled}
+      onClick={() => {
         hapticImpact('light')
-        onPointerDown?.(e)
+        onClick?.()
       }}
-      className={cn(
-        'flex min-h-[66px] w-[76px] select-none flex-col items-center gap-1.5 rounded-xl outline-none disabled:opacity-40',
-        'focus-visible:ring-2 focus-visible:ring-ds-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ds-bg',
-        className,
-      )}
-      {...props}
+      className={cn('!flex-none disabled:opacity-40', size === 'l' ? '!min-h-[84px] !w-24 !gap-1.5' : '!w-[76px] !gap-1.5', className)}
     >
-      <span aria-hidden className="flex size-11 items-center justify-center rounded-full bg-ds-accent text-ds-on-accent [&_svg]:size-6 [&_svg]:stroke-[2.4]">
+      <span aria-hidden className={cn('flex items-center justify-center rounded-full bg-ds-accent text-ds-on-accent [&_svg]:stroke-[2.4]', size === 'l' ? 'size-14 [&_svg]:size-7' : 'size-11 [&_svg]:size-6')}>
         {icon}
       </span>
-      <span className="text-[13px] font-medium leading-4 text-ds-link-strong">{label}</span>
-    </m.button>
-  ),
-)
-RoundAction.displayName = 'RoundAction'
+      <Label weight="2" className="text-ds-link-strong">{label}</Label>
+    </InlineButtons.Item>
+  )
+}
+
+/** Row of RoundActions (TGUI InlineButtons). */
+export function RoundActions({ children, className }: { children: ReactElement[], className?: string }) {
+  return (
+    <InlineButtons mode="plain" className={cn('!justify-around !bg-transparent !p-0', className)}>
+      {/* TGUI types the children as Item elements; RoundAction renders one. */}
+      {children as ReactElement<InlineButtonsItemProps>[]}
+    </InlineButtons>
+  )
+}

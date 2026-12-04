@@ -9,7 +9,7 @@ import { ModalHeader } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Cell, Modal, Section } from '@telegram-apps/telegram-ui'
+import { Avatar, Button, Caption, Cell, Chip, Modal, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
 import { ArrowDown, ArrowUpDown } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -146,20 +146,20 @@ export function WalletExchangeForm() {
       }}
       className="flex w-full flex-col gap-5 [&>*]:shrink-0"
     >
-      <h1 className="text-center text-title2 font-bold text-ds-text">{t('exchange.titleGeneral', 'Exchange')}</h1>
+      <Title level="2" weight="1" Component="h1" className="text-center text-ds-text">{t('exchange.titleGeneral', 'Exchange')}</Title>
 
       <div className="relative isolate flex flex-col gap-1">
         {/* You pay */}
         <div className={cn('rounded-2xl bg-ds-surface p-4 focus-within:ring-2 focus-within:ring-ds-accent', error && 'ring-1 ring-ds-danger')}>
-          <div className="flex items-center justify-between text-footnote text-ds-text-secondary">
+          <Caption level="1" Component="div" className="flex items-center justify-between text-ds-text-secondary">
             <label htmlFor={inputId}>{t('exchange.youPay', 'You pay')}</label>
             <span className="flex items-center gap-2">
               <span className="tabular-nums">{t('exchange.balanceValue', { defaultValue: 'Balance {{amount}}', amount: `${fmt(balance)} ${direction.from}` })}</span>
-              <button type="button" onClick={setMax} className="-my-2 min-h-11 rounded-full px-2 font-semibold text-ds-link outline-none focus-visible:ring-2 focus-visible:ring-ds-accent active:opacity-60">
+              <button type="button" onClick={setMax} className="-my-2 min-h-11 min-w-11 rounded-full px-2 font-semibold text-ds-link outline-none focus-visible:ring-2 focus-visible:ring-ds-accent active:opacity-60">
                 {t('exchange.max', 'Max')}
               </button>
             </span>
-          </div>
+          </Caption>
           <div className="mt-1 flex items-center gap-3">
             <input
               id={inputId}
@@ -171,7 +171,7 @@ export function WalletExchangeForm() {
               placeholder="0"
               aria-invalid={!!error}
               aria-describedby={error ? `${inputId}-error` : undefined}
-              className="min-w-0 flex-1 bg-transparent text-[34px] font-semibold leading-[41px] tabular-nums text-ds-text outline-none placeholder:text-ds-text-tertiary"
+              className="h-11 min-w-0 flex-1 bg-transparent text-[34px] font-semibold leading-[41px] tabular-nums text-ds-text outline-none placeholder:text-ds-text-tertiary"
             />
             <TokenPill token={direction.from} />
           </div>
@@ -199,12 +199,12 @@ export function WalletExchangeForm() {
 
         {/* You get */}
         <div className="rounded-2xl bg-ds-surface p-4">
-          <div className="flex items-center justify-between text-footnote text-ds-text-secondary">
+          <Caption level="1" Component="div" className="flex items-center justify-between text-ds-text-secondary">
             <span>{t('exchange.youGet', 'You get')}</span>
             <span className="tabular-nums">
               {t('exchange.balanceValue', { defaultValue: 'Balance {{amount}}', amount: `${fmt(wallet.balances[direction.to as keyof typeof wallet.balances] ?? 0)} ${direction.to}` })}
             </span>
-          </div>
+          </Caption>
           <div className="mt-1 flex items-center gap-3">
             <output className={cn('min-w-0 flex-1 truncate text-[34px] font-semibold leading-[41px] tabular-nums', receive ? 'text-ds-text' : 'text-ds-text-tertiary')}>
               {receive ? `≈ ${fmt(receive, 2)}` : '0'}
@@ -215,9 +215,9 @@ export function WalletExchangeForm() {
       </div>
 
       {error && (
-        <p id={`${inputId}-error`} role="alert" className="-mt-2 px-4 text-footnote text-ds-danger">
+        <Caption level="1" Component="p" id={`${inputId}-error`} role="alert" className="-mt-2 px-4 text-ds-danger">
           {t(error, { value: info?.minAmount, token: direction.from })}
-        </p>
+        </Caption>
       )}
 
       {exchangeInfoQuery.isError
@@ -256,21 +256,21 @@ export function WalletExchangeForm() {
       >
         <div className="flex flex-col gap-4 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-2">
           <div className="flex flex-col items-center gap-1 py-2 text-center">
-            <span className="text-title2 font-bold tabular-nums text-ds-text">{`${fmt(confirmed ?? 0, 6)} ${direction.from}`}</span>
+            <Title level="2" weight="1" className="tabular-nums text-ds-text">{`${fmt(confirmed ?? 0, 6)} ${direction.from}`}</Title>
             <ArrowDown aria-hidden className="size-5 text-ds-text-secondary" />
-            <span className="text-title2 font-bold tabular-nums text-ds-text">{`≈ ${fmt(info && (confirmed ?? 0) > info.fee ? ((confirmed ?? 0) - info.fee) * info.rate : 0, 2)} ${direction.to}`}</span>
+            <Title level="2" weight="1" className="tabular-nums text-ds-text">{`≈ ${fmt(info && (confirmed ?? 0) > info.fee ? ((confirmed ?? 0) - info.fee) * info.rate : 0, 2)} ${direction.to}`}</Title>
           </div>
           <Section>
             <QuoteRow label={t('exchange.state.rate')} value={info && t('exchange.state.rateValue', { rate: fmt(info.rate) })} />
             <QuoteRow label={t('exchange.quote.fee', 'Service fee')} value={info && `${fmt(info.fee)} ${direction.from}`} />
             <Cell multiline subhead={t('exchange.confirm.toWallet', 'To this wallet')}>
-              <span className="text-[15px] text-ds-text">{wallet.name}</span>
-              <span className="block break-all font-mono text-footnote text-ds-text-secondary">{wallet.address}</span>
+              <Subheadline level="1" className="text-ds-text">{wallet.name}</Subheadline>
+              <Caption level="1" className="block break-all font-mono text-ds-text-secondary">{wallet.address}</Caption>
             </Cell>
           </Section>
-          <p className="px-4 text-footnote text-ds-text-secondary">
+          <Caption level="1" Component="p" className="px-4 text-ds-text-secondary">
             {t('exchange.confirm.note', 'The final TRX amount can differ slightly if the rate moves before the exchange settles.')}
-          </p>
+          </Caption>
           {!isNativeButton && (
             <Button mode="filled" size="l" stretched loading={isSigning} onClick={handleSign}>
               {t('exchange.button.confirm', { defaultValue: 'Exchange {{amount}} {{token}}', amount: fmt(confirmed ?? 0, 6), token: direction.from })}
@@ -287,10 +287,9 @@ export function WalletExchangeForm() {
 
 function TokenPill({ token }: { token: Token }) {
   return (
-    <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-ds-fill py-1 pl-1 pr-3 text-[17px] font-semibold text-ds-text">
-      <img src={ICONS[token]} alt="" className="size-7 rounded-full" />
-      {token}
-    </span>
+    <Chip mode="mono" Component="span" className="shrink-0 !rounded-full" before={<Avatar size={28} src={ICONS[token]} alt="" />}>
+      <Text weight="2">{token}</Text>
+    </Chip>
   )
 }
 
