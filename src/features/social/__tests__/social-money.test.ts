@@ -200,3 +200,37 @@ describe('check guards', () => {
     }
   })
 })
+
+describe('paying a request: the signed fee quote (spec 009 §3)', () => {
+  beforeEach(() => usePayFlowStore.setState({ flows: {} }))
+  const expired = { ...FEE, quoteId: 'q-old', quoteExpiresAt: new Date(Date.now() - 1000).toISOString() }
+
+  it('sends the quote id with a fresh quote, without refetching', async () => {
+    const fresh = { ...FEE, quoteId: 'q-1', quoteExpiresAt: new Date(Date.now() + 5 * 60_000).toISOString() }
+    const d = deps({ getTransferInfo: vi.fn() })
+    await payRequest(REQUEST, fresh, d)
+    expect(d.getTransferInfo).not.toHaveBeenCalled()
+    expect(d.transferUsdt).toHaveBeenCalledWith(expect.objectContaining({ quoteId: 'q-1' }))
+  })
+
+  it('an expired quote is fetched again and its id used', async () => {
+    const d = deps({ getTransferInfo: vi.fn(async () => ({ ...FEE, quoteId: 'q-new' })) })
+    expect(await payRequest(REQUEST, expired, d)).toEqual({ kind: 'sent', txid: 'tx1' })
+    expect(d.transferUsdt).toHaveBeenCalledWith(expect.objectContaining({ quoteId: 'q-new', transactionFee: 3.5 }))
+  })
+
+  it('a fee that rose is not signed: FEE_TOO_LOW, nothing sent', async () => {
+    const d = deps({ getTransferInfo: vi.fn(async () => ({ ...FEE, fee: 7.25, quoteId: 'q-new' })) })
+    const step = await payRequest(REQUEST, expired, d)
+    expect(step).toMatchObject({ kind: 'outcome', maybePaid: false, outcome: { status: 'failed', error: { code: 'FEE_TOO_LOW', details: { requiredFee: 7.25 } } } })
+    expect(d.transferUsdt).not.toHaveBeenCalled()
+  })
+
+  it('a failed quote fetch is "not sent", never unknown', async () => {
+    const d = deps({ getTransferInfo: vi.fn(async () => {
+      throw new Error('offline')
+    }) })
+    expect(await payRequest(REQUEST, expired, d)).toMatchObject({ kind: 'outcome', maybePaid: false, outcome: { status: 'failed' } })
+    expect(d.transferUsdt).not.toHaveBeenCalled()
+  })
+})

@@ -1,6 +1,6 @@
 import { USDT_CONTRACT_ADDRESS } from '@/kernel/tron/config'
-import { TRONGRID_BASE_API_URL, TRONGRID_HEADERS } from '@/shared/constants'
-import axios from 'axios'
+import { trongrid } from '@/kernel/tron/http'
+import { TRONGRID_BASE_API_URL } from '@/shared/constants'
 
 export interface CheckChainState {
   /** Account exists on chain (activated by a TRX transfer). */
@@ -14,9 +14,8 @@ export interface CheckChainState {
 }
 
 export async function getCheckChainState(address: string): Promise<CheckChainState> {
-  const { data } = await axios.get(`${TRONGRID_BASE_API_URL}/accounts/${address}`, {
-    headers: TRONGRID_HEADERS,
-  })
+  // trongrid: the API key and a timeout (a dead node must not hang the claim screen).
+  const { data } = await trongrid.get(`${TRONGRID_BASE_API_URL}/accounts/${address}`)
   const account = data?.data?.[0]
   if (!account)
     return { exists: false, trx: 0, trxSun: 0, usdtUnits: '0', usdt: 0 }

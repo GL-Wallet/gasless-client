@@ -5,7 +5,9 @@ import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { SigningSheet } from '@/features/wallet-actions'
 import { reportOutcome } from '@/features/wallet-actions/model/outcome'
 import { useObtainSigner } from '@/features/wallet-actions/model/useSigner'
+import { quoteRefreshInterval } from '@/features/wallet-actions/transfer/model/quote'
 import { useTrc20Transfer } from '@/features/wallet-actions/transfer/model/useUsdtTransfer'
+import { walletKindLabel } from '@/features/wallet-connect'
 import { api } from '@/kernel/api'
 import { FLAGS } from '@/shared/config/flags'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
@@ -161,10 +163,11 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
 
   const info = useQuery({
     queryKey: ['transfer-info', request.address],
-    queryFn: () => api.transferInfo(request.address),
+    queryFn: ({ signal }) => api.transferInfo(request.address, { signal }),
     enabled: validAddress && validAmount && !own && !expired && !paid,
     retry: 1,
     staleTime: 30_000,
+    refetchInterval: q => quoteRefreshInterval(q.state.data),
   })
 
   const feeTrx = info.data ? info.data.fee + BANDWIDTH_COST : undefined
@@ -186,6 +189,7 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
       obtainSigner,
       getRequest: socialApi.getRequest,
       transferUsdt,
+      getTransferInfo: address => api.transferInfo(address),
       changedMessage: t('social.pay.changed', 'The request changed or expired. Nothing was sent.'),
     })
     // Another attempt of this request is running: leave its state alone.
@@ -383,6 +387,7 @@ function Checkout({ request, flow, onDone }: { request: PaymentRequest, flow: Pa
 function PaidRequest({ request, flow, onDone }: { request: PaymentRequest, flow: Extract<PayFlow, { phase: 'sent' }>, onDone: () => void }) {
   const { t } = useTranslation()
   const f = useFormat()
+  const payer = useWallet()
   const status = useChainStatus(flow.txid)
   const confirmed = status === 'confirmed'
   const [remind, setRemind] = useState(false)
@@ -467,7 +472,9 @@ function PaidRequest({ request, flow, onDone }: { request: PaymentRequest, flow:
       <Section className="[&>div]:!rounded-2xl">
         <Steps
           steps={[
-            t('social.pay.stepSigned', 'Signed with your passcode'),
+            isExternalWallet(payer)
+              ? t('send.timeline.signedIn', { defaultValue: 'Signed in {{wallet}}', wallet: walletKindLabel(payer) })
+              : t('social.pay.stepSigned', 'Signed with your passcode'),
             t('social.pay.stepSent', 'Sent to the TRON network'),
             confirmed ? t('social.pay.stepConfirmed', 'Confirmed on chain') : t('social.pay.stepConfirming', 'Waiting for confirmation'),
           ]}

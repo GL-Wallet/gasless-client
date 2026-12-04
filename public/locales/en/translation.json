@@ -1189,6 +1189,7 @@
     },
     "timeline": {
       "signed": "Signed with your passcode",
+      "signedIn": "Signed in {{wallet}}",
       "broadcast": "Sent to the TRON network",
       "unknown": "We could not confirm this step",
       "confirmed": "Confirmed on TRON",

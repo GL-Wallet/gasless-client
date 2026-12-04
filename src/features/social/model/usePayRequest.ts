@@ -9,9 +9,11 @@ import type { AppErrorInfo } from '@/shared/lib/api-error'
 // SigningSheet (review -> progress -> sending -> error), like Send (spec 015);
 // the in-app wallet keeps its passcode path.
 import type { PaymentRequest } from './api'
+import { numberToUnits } from '@/features/wallet-actions/transfer/model/amount'
+import { isQuoteFresh } from '@/features/wallet-actions/transfer/model/quote'
 import { isSignerError } from '@/kernel/signer'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
-import { getErrorInfo } from '@/shared/lib/api-error'
+import { AppError, getErrorInfo } from '@/shared/lib/api-error'
 import { useCallback, useState } from 'react'
 import { isExpired } from './paid-requests'
 import { usePayFlowStore } from './pay-request-flow'
@@ -41,7 +43,10 @@ export interface PayDeps {
     transactionFee: number
     signer: Signer
     optimization: boolean
+    quoteId?: string
   }) => Promise<TransferOutcome>
+  /** Live /transfer/info, for a fee quote that ran out while the checkout stayed open. */
+  getTransferInfo?: (address: string) => Promise<TransferInfoResponse>
   /** Text of the "request changed" refusal (translated by the caller). */
   changedMessage: string
 }
@@ -96,13 +101,30 @@ export async function payRequest(request: PaymentRequest, fee: TransferInfoRespo
       setFlow('idle')
       return { kind: 'outcome', maybePaid: false, outcome: { kind: 'transfer', status: 'failed', token: AVAILABLE_TOKENS.USDT, error: getErrorInfo(new Error(deps.changedMessage)) } }
     }
+    // The signed fee quote lives 10 min (spec 009 §3): sign against a live
+    // one, and never a higher fee than the one on screen.
+    let quote = fee
+    if (deps.getTransferInfo && !isQuoteFresh(fee)) {
+      const live = await deps.getTransferInfo(request.address).catch((error: unknown) => ({ error }))
+      const refusal = 'error' in live
+        ? live.error
+        : numberToUnits(live.fee) > numberToUnits(fee.fee)
+          ? new AppError('FEE_TOO_LOW', 'The relay fee rose before signing', 'NOT_SENT', { requiredFee: live.fee })
+          : undefined
+      if (refusal || 'error' in live) {
+        setFlow('idle')
+        return { kind: 'outcome', maybePaid: false, outcome: { kind: 'transfer', status: 'failed', token: AVAILABLE_TOKENS.USDT, error: getErrorInfo(refusal) } }
+      }
+      quote = live
+    }
     const outcome = await deps.transferUsdt({
       recipientAddress: request.address,
-      depositAddress: fee.address,
+      depositAddress: quote.address,
       transferAmount: request.amount,
-      transactionFee: fee.fee,
+      transactionFee: quote.fee,
       signer,
-      optimization: fee.optimization,
+      optimization: quote.optimization,
+      quoteId: quote.quoteId,
     })
     if (outcome.status === 'success') {
       usePayFlowStore.getState().set(request.id, { phase: 'sent', txid: outcome.txid, at: Date.now() })
