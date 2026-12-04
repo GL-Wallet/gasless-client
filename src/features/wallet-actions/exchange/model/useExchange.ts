@@ -1,17 +1,19 @@
-import { useWallet } from '@/entities/wallet'
+import { isMnemonicWallet, useWallet } from '@/entities/wallet'
 
 import { api } from '@/kernel/api'
-import { useAuth } from '@/kernel/auth'
-import { decryptAndGetWallet, tronService } from '@/kernel/tron'
+import { buildUsdtTransfer, EXTERNAL_EXPIRATION_MS, EXTERNAL_FEE_LIMIT_SUN, RELAY_FEE_LIMIT_SUN } from '@/kernel/tron'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { getErrorInfo } from '@/shared/lib/api-error'
 import { holdClosingConfirmation } from '@/shared/lib/telegram'
 import { useRef } from 'react'
+import { navigate } from 'wouter/use-browser-location'
 import { reportOutcome } from '../../model/outcome'
+import { assertStillValid, signStep } from '../../model/signing'
+import { useObtainSigner } from '../../model/useSigner'
 
 export function useExchange() {
-  const { authenticate } = useAuth()
+  const obtainSigner = useObtainSigner()
   const wallet = useWallet()
   // Ignores a second tap while an exchange is being signed/sent. Request
   // payloads and signing are unchanged (see spec 002, Sprint 2 for B1).
@@ -32,24 +34,37 @@ export function useExchange() {
     // resolves authenticate(), and a hold taken before it would never be released.
     let releaseClosing: (() => void) | undefined
     try {
-      const passcode = await authenticate({
+      // In-app wallet: the passcode screen redirects to the in-progress screen.
+      // Connected wallet: no passcode, go there ourselves (it shows the prompt).
+      if (!isMnemonicWallet(wallet))
+        navigate(ROUTES.TRANSACTION_IN_PROGRESS)
+      const signer = await obtainSigner({
         redirectTo: ROUTES.TRANSACTION_IN_PROGRESS,
       })
       // Telegram asks "close anyway?" until the exchange settles.
       releaseClosing = holdClosingConfirmation()
 
-      const { privateKey } = decryptAndGetWallet(
-        wallet.encryptedMnemonic,
-        passcode,
-      )
       const address = await api.getBankAddress()
 
-      const signedTx = await tronService.createAndSignTrc20Transaction(
+      // Same tx as before for the in-app wallet (100 TRX fee limit, default expiration).
+      const tx = await buildUsdtTransfer(
+        signer.address,
         address,
         amount,
-        privateKey,
+        signer.external
+          ? { feeLimitSun: EXTERNAL_FEE_LIMIT_SUN, expirationMs: EXTERNAL_EXPIRATION_MS, local: true }
+          : { feeLimitSun: RELAY_FEE_LIMIT_SUN },
       )
-      usdtTxid = (signedTx as { txID?: string } | undefined)?.txID
+      const signedTx = await signStep(signer, tx, {
+        step: 1,
+        total: 1,
+        purpose: 'exchange',
+        amount,
+        token: 'USDT',
+        to: address,
+      }, new AbortController())
+      assertStillValid(signer, [signedTx])
+      usdtTxid = signedTx.txID
 
       submitted = true
       const response = await api.exchange(signedTx)

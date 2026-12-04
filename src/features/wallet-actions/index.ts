@@ -1,3 +1,7 @@
 export { getLastOutcome } from './model/outcome'
 export type { OutcomeKind, OutcomeStatus, TransactionOutcome } from './model/outcome'
+export { cancelSigning, useSigningProgress } from './model/signing'
+export { useObtainSigner } from './model/useSigner'
+export { ExternalSignNotice } from './ui/ExternalSignNotice'
 export { WalletActionsCard } from './ui/WalletActionsCard'
+export { WalletSigningPrompt } from './ui/WalletSigningPrompt'

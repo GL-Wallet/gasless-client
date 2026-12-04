@@ -102,13 +102,6 @@ useUserStore.subscribe((state, prevState) => {
   }
   else {
     // User was reset (logout / wallet wipe): remove the key instead of storing an empty value.
-    void (async () => {
-      try {
-        await cloudStorageService.cloudStorage.deleteItem(USER_STORAGE_KEY)
-      }
-      catch (error) {
-        console.error('Failed to delete from CloudStorage:', error)
-      }
-    })()
+    void cloudStorageService.delete(USER_STORAGE_KEY)
   }
 })

@@ -14,6 +14,10 @@ export const api = {
     (await axiosInstance.post(`/transfer/${id}`, data))
       .data as TransferResponse,
 
+  /** Same relay endpoint without a Telegram user (plain web, spec 007). */
+  transferAnonymous: async <T>(data: T) =>
+    (await axiosInstance.post('/transfer', data)).data as TransferResponse,
+
   transferInfo: async (address: string) =>
     (await axiosInstance.get(`/transfer/info/${address}`))
       .data as TransferInfoResponse,

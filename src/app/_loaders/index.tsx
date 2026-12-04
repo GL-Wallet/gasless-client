@@ -7,6 +7,7 @@ import { useWalletStore } from '@/entities/wallet'
 import { SplashPage } from '@/pages/(app)/(splash)/SplashPage'
 import { track } from '@/shared/lib/analytics'
 import { getErrorInfo } from '@/shared/lib/api-error'
+import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { getStartParam, getTelegramUser } from '@/shared/lib/telegram'
 import { Button } from '@/shared/ui/button'
 import { ErrorState } from '@/shared/ui/error-state'
@@ -68,7 +69,11 @@ export function Loaders(props: PropsWithChildren) {
   const settingsLoader = useAppSettingsStore(store => store.loadSettings)
 
   useEffect(() => {
-    if (!initData?.user) {
+    // Plain web (spec 007): no Telegram user to load. Connected wallets and
+    // settings come from localStorage; the backend is called anonymously or
+    // with a wallet sign-in session.
+    const web = !isTelegramRuntime()
+    if (!initData?.user && !web) {
       // Outside Telegram or broken launch params: do not spin forever.
       const timer = setTimeout(() => {
         setStatus({ kind: 'error', reason: 'noInitData' })
@@ -83,7 +88,7 @@ export function Loaders(props: PropsWithChildren) {
     // This is where your store loaders are located
     withTimeout(
       Promise.all([
-        userLoader(initData.user, initData?.startParam),
+        initData.user ? userLoader(initData.user, initData?.startParam) : Promise.resolve(),
         walletLoader(),
         settingsLoader(),
         handleNewRelease(),

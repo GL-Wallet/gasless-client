@@ -1,7 +1,6 @@
-import { withWallet } from '@/entities/wallet'
+import { withWallet, withWalletAuth } from '@/entities/wallet'
 import { withOnboarding } from '@/features/app-settings'
 
-import { withAuth } from '@/kernel/auth'
 import { OnboardingPage } from '@/pages/(app)/(onboarding)/OnboardingPage'
 import { PasscodeRequestPage } from '@/pages/(app)/(passcode)/PasscodeRequestPage'
 import { PasscodeSetupPage } from '@/pages/(app)/(passcode)/PasscodeSetupPage'
@@ -45,6 +44,9 @@ const RECEIVE_PATH = '/receive'
 const ReceivePage = lazy(() => import('@/pages/(wallet)/receive/ReceivePage').then(m => ({ default: m.ReceivePage })))
 const ReceiveRoute = withWallet(ReceivePage, ROUTES.WALLET_SETUP)
 
+// Connect an external wallet (spec 007). Lazy: the adapters load from here.
+const ConnectWalletPage = lazy(() => import('@/pages/(wallet)/connect/ConnectWalletPage').then(m => ({ default: m.ConnectWalletPage })))
+
 export function Routes() {
   return (
     <Switch>
@@ -54,7 +56,8 @@ export function Routes() {
           path={ROUTES.HOME}
           component={withOnboarding(
             withWallet(
-              withAuth(HomePage, { actionType: 'startup' }),
+              // Passcode only when an in-app (mnemonic) wallet exists (spec 007).
+              withWalletAuth(HomePage, { actionType: 'startup' }),
               ROUTES.WALLET_SETUP,
             ),
             <OnboardingPage />,
@@ -70,6 +73,7 @@ export function Routes() {
         {/* Wallet setup flow routes */}
         <Route path={ROUTES.WALLET_SETUP} component={WalletSetupPage} />
         <Route path={ROUTES.WALLET_IMPORT} component={WalletImportPage} />
+        <Route path={ROUTES.CONNECT_WALLET} component={ConnectWalletPage} />
         <Route
           path={ROUTES.WALLET_CUSTOMIZATION}
           component={WalletCustomizationPage}
