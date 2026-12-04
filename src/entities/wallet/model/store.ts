@@ -182,6 +182,16 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
         // 1. Every blob being replaced goes to the wallet's archive first.
         await archiveBlobs(address, blobs)
       }
+      // Wallets outside the plan: the list below is written from memory, so a
+      // stored blob another device changed meanwhile is archived first too.
+      for (const [address, storedBlobs] of stored.blobs) {
+        if (byAddress.has(address))
+          continue
+        const inMemory = new Set(current.addresses.filter(w => isMnemonicWallet(w) && w.address === address).map(w => w.encryptedMnemonic!))
+        const replaced = storedBlobs.filter(b => !inMemory.has(b))
+        if (replaced.length)
+          await archiveBlobs(address, replaced)
+      }
       // 2. The list with the new blobs (one key: all in-app wallets at once).
       // The list as it is now (edits made while archiving included).
       const now = get()

@@ -38,13 +38,28 @@ export type BiometryResult =
 // the biometric key while the auto prompt is open) shares the open one instead
 // of prompting again (a second prompt could cancel the first).
 let authInFlight: Promise<BiometryResult> | undefined
+const AUTH_TIMEOUT_MS = 60_000
+
+/** Whether this device holds a biometric token (false when unknown). */
+export async function biometryTokenSaved(): Promise<boolean> {
+  try {
+    return (await ensureMounted()) && !!biometry.state().tokenSaved
+  }
+  catch {
+    return false
+  }
+}
 
 export function authenticateBiometry({ reason }: Options = {}): Promise<BiometryResult> {
   authInFlight ??= (async (): Promise<BiometryResult> => {
     try {
       if (!(await ensureMounted()) || !biometry.isAvailable() || !biometry.state().accessGranted)
         return { kind: 'unavailable' }
-      const { status, token } = await biometry.authenticate({ reason })
+      // A client that never answers must not hold every later request.
+      const { status, token } = await Promise.race([
+        biometry.authenticate({ reason }),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Biometry timed out')), AUTH_TIMEOUT_MS)),
+      ])
       if (status !== 'authorized')
         return { kind: 'failed' }
       return token ? { kind: 'token', token } : { kind: 'empty' }

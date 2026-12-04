@@ -17,8 +17,12 @@ import { getHashedPasscode } from '../utils/getHashedPasscode'
 import { PinPad } from './PinPad'
 
 interface Props {
+  /** Replaces "Enter passcode" (e.g. "Confirm sign out"). */
+  title?: string
   /** Optional line under the title, e.g. what this passcode confirms. */
   subtitle?: string
+  /** The subtitle in the destructive colour (an action that removes something). */
+  subtitleDestructive?: boolean
   isBiometryEnabled: boolean
   passcodeHash: Passcode
   onPasscodeSuccess: (newPasscode: string) => void
@@ -38,7 +42,9 @@ interface Props {
 type BiometryNote = Exclude<BiometryOutcome, 'unlock' | 'unverifiable'>
 
 export function PasscodeRequired({
+  title: titleOverride,
   subtitle,
+  subtitleDestructive,
   isBiometryEnabled,
   passcodeHash,
   onPasscodeSuccess,
@@ -68,10 +74,16 @@ export function PasscodeRequired({
   // Only the newest request's result counts (prompts are shared app-wide).
   const requestSeq = useRef(0)
 
+  // Set when a result came before the hash could be checked (unreadable):
+  // once a Retry reads it, Face ID is asked again.
+  const [awaitingHash, setAwaitingHash] = useState(false)
+
   useEffect(() => {
     mounted.current = true
     return () => {
       mounted.current = false
+      // The token held in memory goes with the screen.
+      stale.current = null
     }
   }, [])
 
@@ -91,19 +103,33 @@ export function PasscodeRequired({
     const outcome = biometryOutcome(result, read, hash)
     if (outcome === 'unlock' && result.kind === 'token') {
       settled.current = true
+      ++requestSeq.current
       stale.current = null
       setChecking(true)
       latest.current.onPasscodeSuccess(result.token)
+      // Normally the screen is gone by now; never leave the pad locked if it is not.
+      setTimeout(() => mounted.current && setChecking(false), 1500)
       return
     }
     if (outcome === 'reenroll')
       stale.current = { token: result.kind === 'token' ? result.token : null }
-    // Unverifiable: the Retry screen (or setup) is what shows.
-    if (outcome !== 'unverifiable') {
+    // Unverifiable: the Retry screen (or setup) is what shows; asked again once read.
+    if (outcome === 'unverifiable') {
+      setAwaitingHash(true)
+    }
+    else {
       hapticNotify(outcome === 'unavailable' ? 'warning' : 'error')
       setBioNote(outcome as BiometryNote)
     }
   }, [])
+
+  const readState = useAuthStore(s => s.passcodeRead)
+  useEffect(() => {
+    if (awaitingHash && readState === 'found') {
+      setAwaitingHash(false)
+      void requestBiometry()
+    }
+  }, [awaitingHash, readState, requestBiometry])
 
   // The prompt opens on its own once per screen (a double mount shares it).
   useEffect(() => {
@@ -122,6 +148,8 @@ export function PasscodeRequired({
     if (getHashedPasscode(enteredPasscode) === latest.current.passcodeHash) {
       // All dots stay filled while the next screen takes over.
       settled.current = true
+      // A Face ID answer still on its way is ignored from now on.
+      ++requestSeq.current
       setChecking(true)
       // The biometric token was stale or missing: save it again with the
       // passcode that was just verified, so Face ID works next time.
@@ -152,7 +180,7 @@ export function PasscodeRequired({
     }
   }, [enteredPasscode])
 
-  const title = useMemo(() => t('auth.required.title'), [t])
+  const title = useMemo(() => titleOverride || t('auth.required.title'), [t, titleOverride])
   const method = getTguiPlatform() === 'ios' ? t('auth.biometry.faceId', 'Face ID') : t('auth.biometry.fingerprint', 'Fingerprint')
   const bioText = bioNote && {
     reenroll: t('auth.biometry.reenroll', '{{method}} needs to be set up again: enter your passcode once', { method }),
@@ -197,6 +225,7 @@ export function PasscodeRequired({
       <PinPad
         title={title}
         subtitle={bioText || subtitle}
+        subtitleError={!bioText && subtitleDestructive}
         length={PASSCODE_LENGTH}
         value={enteredPasscode ?? ''}
         errorTick={errorTick}
