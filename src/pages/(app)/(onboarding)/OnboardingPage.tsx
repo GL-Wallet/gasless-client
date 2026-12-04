@@ -9,7 +9,7 @@ import { HeroBackdrop, preloadIllustrations, WelcomeHero } from '@/shared/ui/ill
 import { Wordmark } from '@/shared/ui/logo/wordmark'
 import { StepActions } from '@/shared/ui/step-actions'
 import { useTheme } from '@/shared/ui/theme-provider'
-import { Subheadline, Title } from '@telegram-apps/telegram-ui'
+import { Caption, Title } from '@telegram-apps/telegram-ui'
 import { useEffect } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
@@ -65,8 +65,8 @@ export function OnboardingPage() {
   }
 
   const link = (url: string | undefined) => url
-    ? <Subheadline level="2" weight="2" Component="button" className="text-ds-on-hero" onClick={() => openExternalLink(url)} />
-    : <Subheadline level="2" weight="2" Component="span" className="text-ds-on-hero" />
+    ? <Caption level="1" weight="2" Component="button" className="text-ds-on-hero" onClick={() => openExternalLink(url)} />
+    : <Caption level="1" weight="2" Component="span" className="text-ds-on-hero" />
 
   return (
     <div className="flex flex-1 flex-col text-ds-on-hero">
@@ -75,10 +75,10 @@ export function OnboardingPage() {
       <WelcomeHero className="-z-[4]" />
 
       <div className="flex-[1.25]" />
-      <div className="flex flex-none flex-col items-center gap-2 px-6 text-center">
-        <Wordmark size={24} title="Gasless" />
-        <Title level="1" weight="1" Component="h1" className="max-w-[15ch] text-balance [text-shadow:0_1px_12px_rgb(0_60_140/0.25)]">
-          {t('onboarding.welcome.title2', 'Send USDT on TRON in Telegram for about $1')}
+      <div className="flex flex-none flex-col items-center gap-4 px-6 text-center">
+        <Wordmark size={20} title="Gasless" />
+        <Title level="1" weight="1" Component="h1" className="max-w-[19ch] text-balance [text-shadow:0_1px_12px_rgb(0_60_140/0.25)]">
+          {t('onboarding.welcome.title3', 'Send USDT in Telegram for about $1')}
         </Title>
       </div>
       <div className="flex-1" />

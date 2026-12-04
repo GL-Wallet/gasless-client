@@ -48,7 +48,6 @@ const STICKERS = {
  * fallback for the other slots.
  */
 const ANIMATED_FOR: Partial<Record<keyof typeof STICKERS, StickerName>> = {
-  'wallet': 'locked-with-key',
   'passcode': 'locked-with-key',
   'covers-eyes': 'see-no-evil',
   'seed-done': 'check-mark',

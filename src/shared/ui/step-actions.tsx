@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/utils'
-import { Button, Subheadline } from '@telegram-apps/telegram-ui'
+import { Button, Caption } from '@telegram-apps/telegram-ui'
 
 export interface StepAction {
   label: ReactNode
@@ -16,8 +16,10 @@ export interface StepAction {
 /**
  * Bottom actions of an onboarding step (Walt pattern, spec 012 round 1):
  * a 48 pt capsule, 296 pt wide and centred, an optional tinted capsule 8 pt
- * under it, and a 15 pt hint line 16 pt under the buttons. Sits at the bottom
- * of the page column (`mt-auto`), above the safe area MainLayout keeps.
+ * under it, an optional text button right under the capsules, and a 13 pt
+ * hint line in the hint colour 10-12 pt under the last button (Walt keeps
+ * its legal and recovery lines glued to the CTA). Sits at the bottom of the
+ * page column (`mt-auto`), 16 pt above the safe area.
  *
  * Used instead of Telegram's MainButton on intro-type steps, where a full-width
  * slab glued to the screen edge looks unlike Telegram's own onboarding. Form
@@ -71,7 +73,7 @@ export function StepActions({ primary, secondary, link, hint, tone = 'filled', c
         {link && (
           <Button
             mode="plain"
-            size="l"
+            size="m"
             stretched
             aria-disabled={link.disabled || undefined}
             className={cn('gl-pill', tone === 'white' && '!text-ds-on-hero/80', link.disabled && 'gl-pill--off')}
@@ -82,9 +84,9 @@ export function StepActions({ primary, secondary, link, hint, tone = 'filled', c
         )}
       </div>
       {hint && (
-        <Subheadline level="2" Component="p" className={cn('mt-4 max-w-[280px] text-balance text-center', tone === 'white' ? 'text-ds-on-hero/75' : 'text-ds-text-secondary')}>
+        <Caption level="1" Component="p" className={cn('max-w-[264px] text-balance text-center', link ? 'mt-3' : 'mt-2.5', tone === 'white' ? 'text-ds-on-hero/75' : 'text-ds-text-secondary')}>
           {hint}
-        </Subheadline>
+        </Caption>
       )}
     </div>
   )
