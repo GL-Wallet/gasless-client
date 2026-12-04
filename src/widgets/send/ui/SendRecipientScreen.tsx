@@ -228,16 +228,16 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
       {valid && (
         <Section header={header(t('send.recipient', 'Recipient'))}>
           {[
-            // The full 34 characters on two lines, so it can be checked against the source.
+            // One line, middle ellipsis (the field above holds all 34 characters).
             <Cell
               key="who"
               multiline
               className="!py-2.5"
               before={<ContactAvatar address={s.address} label={name} />}
-              subtitle={name ? <AddressText address={s.address} /> : history}
+              subtitle={name ? <AddressText middle address={s.address} /> : history}
               description={name ? history : undefined}
             >
-              {name ?? <AddressText address={s.address} />}
+              {name ?? <AddressText middle address={s.address} />}
             </Cell>,
             s.isNewRecipient && (
               <Cell key="new" multiline>

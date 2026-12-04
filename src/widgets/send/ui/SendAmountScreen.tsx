@@ -5,9 +5,10 @@ import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Keypad } from '@/shared/ui/keypad'
 import { formatUsd } from '@/widgets/wallet-home'
-import { Button, Cell, LargeTitle, Link, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import NumberFlow from '@number-flow/react'
+import { Button, Cell, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { CirclePlus } from 'lucide-react'
-import { m, useReducedMotion } from 'motion/react'
+import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FeeLine } from './FeeRow'
@@ -15,14 +16,16 @@ import { amountIssueMessage } from './issues'
 import { RecipientIdentity } from './RecipientIdentity'
 import { TokenPicker } from './TokenPicker'
 
-/** Type steps down as the number grows, so 1 234 567.89 USDT still fits 360 px. */
-function heroSize(chars: number) {
-  if (chars <= 9)
-    return { digits: '!text-amount', unit: '!text-amount-unit' }
-  if (chars <= 12)
-    return { digits: '!text-amount-m', unit: '!text-amount-unit-s' }
-  return { digits: '!text-amount-s', unit: '!text-amount-unit-s' }
+/**
+ * Auto-shrink: 56 pt up to 6 characters, then down to 36 pt at 12 (digits plus
+ * the ticker at 0.6x), animated with a short spring so the line never wraps.
+ */
+function heroFontPx(chars: number) {
+  return Math.round(Math.max(36, Math.min(56, 56 - (chars - 6) * (20 / 6))))
 }
+
+/** A spring that settles in ~200 ms, no overshoot you can see. */
+const SHRINK_SPRING = { type: 'spring', stiffness: 520, damping: 40, mass: 0.6 } as const
 
 function formatBalance(value: number, locale: string) {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(value)
@@ -50,15 +53,45 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
   // The keypad slides away before the asset sheet comes up (Walt: 150 ms), and back after.
   const [keypadAway, setKeypadAway] = useState(false)
 
+  // Caret: steady while typing, blinking 600 ms after the last key (iOS).
+  const [typing, setTyping] = useState(false)
+  const typingTimer = useRef<ReturnType<typeof setTimeout>>()
+  // A refused key (a third decimal, too many digits) flashes the amount red.
+  const [refused, setRefused] = useState(false)
+  const refusedTimer = useRef<ReturnType<typeof setTimeout>>()
+  // Max and an asset switch roll the number (NumberFlow) instead of retyping it.
+  const [roll, setRoll] = useState<number | null>(null)
+  useEffect(() => () => {
+    clearTimeout(typingTimer.current)
+    clearTimeout(refusedTimer.current)
+  }, [])
+
   const onKey = (key: KeypadKey) => {
+    setRoll(null)
+    setTyping(true)
+    clearTimeout(typingTimer.current)
+    typingTimer.current = setTimeout(() => setTyping(false), 600)
     const { value, rejected } = applyKey(s.amountText, key)
     if (rejected) {
       setShake(n => n + 1)
+      setRefused(true)
+      clearTimeout(refusedTimer.current)
+      refusedTimer.current = setTimeout(() => setRefused(false), 300)
       return false
     }
     s.setAmount(value)
     return true
   }
+
+  const amountNumber = s.amountUnits / 1e6
+  // Roll from the number on screen to the new one (Max, or the asset changed).
+  const rollFrom = (apply: () => void) => {
+    setRoll(amountNumber)
+    apply()
+  }
+  useEffect(() => {
+    setRoll(r => (r === null ? r : amountNumber))
+  }, [amountNumber])
 
   const display = formatAmountInput(s.amountText, lng)
   const isEmpty = !s.amountText
@@ -82,7 +115,7 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
       ? amountIssueMessage({ kind: 'insufficient', token: s.token }, t, s.setMax).fix
       : undefined)
   const hasRecipient = !!s.address && !s.recipientIssue
-  const size = heroSize(display.length + s.token.length)
+  const fontPx = heroFontPx(display.length + Math.ceil(s.token.length * 0.6))
   const chars = Array.from(display)
 
   // The moment it goes over the balance: shake the number (6 pt, 3 cycles, 300 ms)
@@ -96,55 +129,104 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
     prevWrong.current = amountWrong
   }, [amountWrong])
 
+  const red = amountWrong || refused
+  const fiatLine = danger ? undefined : (usd ? `≈ ${usd}` : rate ?? '')
+  const tapMax = () => {
+    hapticSelection()
+    rollFrom(s.setMax)
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* The amount block sits a little below the centre of the free space (Walt ref-08:
-          its optical centre at ~57 %); the asset chip and fee anchor 24 pt above the CTA. */}
+      {/* One group (amount, conversion, balance with Max, asset chip, fee) centred
+          in the space above the keypad: no dead bands (Walt ref-08). */}
       <div className="flex min-h-0 flex-1 flex-col items-center">
-        <div className="min-h-2 flex-[3]" />
+        <div className="min-h-2 flex-1" />
         <m.div
           key={shake}
           animate={shake && !reduced ? { x: [0, -6, 6, -6, 6, -6, 0] } : { x: 0 }}
           transition={{ duration: 0.3, ease: 'easeInOut' }}
-          className="flex max-w-full items-baseline justify-center px-2"
+          className="flex max-w-full justify-center px-2"
         >
-          {/* The digits keep the label colour even when the amount is too big:
-              only the one-line reason under it is red (Walt). */}
-          <LargeTitle
-            Component="output"
-            weight="1"
+          <m.output
             aria-live="polite"
             aria-label={t('send.amountLabel', { defaultValue: 'Amount: {{amount}} {{token}}', amount: display, token: s.token })}
-            className={cn('tabular flex min-w-0 items-center truncate text-ds-text', size.digits)}
+            initial={false}
+            animate={{ fontSize: `${fontPx}px` }}
+            transition={reduced ? { duration: 0 } : SHRINK_SPRING}
+            // SF bold, tabular digits, one line; the ticker at 0.6x in the hint colour, 6 pt away.
+            className={cn(
+              'tabular flex min-w-0 items-baseline whitespace-nowrap font-bold leading-[1.15] tracking-[-0.02em] transition-colors duration-150',
+              red ? 'text-ds-danger' : 'text-ds-text',
+            )}
           >
-            {isEmpty && <Caret reduced={!!reduced} />}
-            {chars.map((ch, i) => (
-              <m.span
-              // eslint-disable-next-line react/no-array-index-key -- position is the identity of a typed character
-                key={`${i}-${ch}`}
-                initial={isEmpty || reduced ? false : { y: '0.22em', opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.16, ease: [0.2, 0.8, 0.2, 1] }}
-                className="inline-block"
-              >
-                {ch}
-              </m.span>
-            ))}
-            {!isEmpty && <Caret reduced={!!reduced} />}
-          </LargeTitle>
-          <LargeTitle Component="span" weight="1" aria-hidden className={cn('ml-2 shrink-0 text-ds-text-tertiary', size.unit)}>
-            {s.token}
-          </LargeTitle>
+            {roll !== null
+              ? (
+                  <NumberFlow
+                    value={roll}
+                    locales={lng}
+                    format={{ maximumFractionDigits: 6, useGrouping: true }}
+                    animated={!reduced}
+                    className="tabular"
+                  />
+                )
+              : (
+                  <span className="flex items-baseline">
+                    {isEmpty && <Caret reduced={!!reduced} steady={typing} />}
+                    <AnimatePresence initial={false} mode="popLayout">
+                      {chars.map((ch, i) => (
+                        <m.span
+                          // eslint-disable-next-line react/no-array-index-key -- position is the identity of a typed character
+                          key={`${i}-${ch}`}
+                          initial={reduced ? false : { y: '0.3em', opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { y: '0.3em', opacity: 0 }}
+                          transition={{ duration: 0.16, ease: [0.2, 0.8, 0.2, 1] }}
+                          className="inline-block"
+                        >
+                          {ch}
+                        </m.span>
+                      ))}
+                    </AnimatePresence>
+                    {!isEmpty && <Caret reduced={!!reduced} steady={typing} />}
+                  </span>
+                )}
+            <span aria-hidden className="ml-1.5 shrink-0 text-[0.6em] text-ds-text-secondary">
+              <AnimatePresence initial={false} mode="popLayout">
+                <m.span
+                  key={s.token}
+                  className="inline-block"
+                  initial={reduced ? false : { opacity: 0, y: '0.2em' }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: '-0.2em' }}
+                  transition={{ duration: 0.18 }}
+                >
+                  {s.token}
+                </m.span>
+              </AnimatePresence>
+            </span>
+          </m.output>
         </m.div>
 
-        {/* Line 1, always filled: the reason in red, else the conversion (rate at zero). */}
-        <div className="-mt-1 flex h-[22px] items-center" role={danger ? 'alert' : undefined}>
-          {danger
-            ? <Subheadline level="1" className="text-center text-ds-danger">{issue.text}</Subheadline>
-            : <Subheadline level="1" className="tabular text-center text-ds-text-secondary">{usd ? `≈ ${usd}` : rate ?? ''}</Subheadline>}
+        {/* Line 1, always filled: the reason in red, else the conversion (rate at zero), cross-faded. */}
+        <div className="relative flex h-[22px] items-center" role={danger ? 'alert' : undefined}>
+          <AnimatePresence initial={false} mode="popLayout">
+            <m.span
+              key={danger ? `!${issue.text}` : fiatLine}
+              initial={reduced ? false : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
+              className="block"
+            >
+              {danger
+                ? <Subheadline level="1" className="text-center text-ds-danger">{issue.text}</Subheadline>
+                : <Subheadline level="1" className="tabular text-center text-ds-text-secondary">{fiatLine}</Subheadline>}
+            </m.span>
+          </AnimatePresence>
         </div>
-        {/* Line 2, 4 pt under it: the fix as a plain accent link, else the balance with Max. */}
-        <div className="mt-1 flex h-7 items-center">
+        {/* Line 2, 6 pt under it: the fix as an accent link, else the balance with a Max pill. */}
+        <div className="mt-1.5 flex h-8 items-center">
           {fix && (danger || emptyBalance)
             ? (
                 <Button
@@ -159,29 +241,30 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
                 </Button>
               )
             : (
-                <Subheadline level="1" Component="div" className="tabular flex items-center gap-1 text-ds-text-secondary">
+                <Subheadline level="1" Component="div" className="tabular flex items-center gap-2 text-ds-text-secondary">
                   <span>{`${t('send.available', 'Available')} ${formatBalance(s.balance, lng)} ${s.token}`}</span>
-                  <span aria-hidden>·</span>
-                  <Link
-                    role="button"
-                    tabIndex={0}
+                  <button
+                    type="button"
                     aria-pressed={s.draft.isMax}
-                    className="relative inline-flex items-center px-1 after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-['']"
-                    onClick={() => {
-                      hapticSelection()
-                      s.setMax()
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        s.setMax()
-                      }
-                    }}
+                    data-send-max
+                    // A small accent pill (Walt), 26 pt visible, 44 pt hit area.
+                    className="relative inline-flex h-[26px] items-center rounded-full bg-ds-accent/15 px-2.5 text-[13px] font-semibold text-ds-link outline-none transition-transform duration-100 after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] focus-visible:ring-2 focus-visible:ring-ds-accent active:scale-95"
+                    onClick={tapMax}
                   >
                     {t('send.max', 'Max')}
-                  </Link>
+                  </button>
                 </Subheadline>
               )}
+        </div>
+        {/* The asset chip right under the amount, the fee as a 13 pt hint under it. */}
+        <div className="mt-4 flex flex-col items-center gap-2">
+          <TokenPicker
+            s={s}
+            onBeforeOpen={() => setKeypadAway(true)}
+            onAfterClose={() => setKeypadAway(false)}
+            onPick={token => rollFrom(() => s.setToken(token))}
+          />
+          <FeeLine fee={s.fee} usdPerTrx={s.usdPerTrx} />
         </div>
         <div className="min-h-4 flex-1" />
 
@@ -199,14 +282,11 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
             </Cell>
           </Section>
         )}
-        <div className="flex flex-col items-center gap-2 pb-6">
-          <TokenPicker s={s} onBeforeOpen={() => setKeypadAway(true)} onAfterClose={() => setKeypadAway(false)} />
-          <FeeLine fee={s.fee} usdPerTrx={s.usdPerTrx} />
-        </div>
       </div>
 
       {cta && (
-        <div className="px-2 pb-2">
+        // The asset sheet owns the bottom while open: the CTA steps aside with the keypad.
+        <div className={cn('px-2 pb-2 transition-opacity duration-150', keypadAway && 'pointer-events-none invisible opacity-0')} aria-hidden={keypadAway || undefined}>
           <Button
             data-send-cta
             mode={cta.enabled ? 'filled' : 'gray'}
@@ -245,14 +325,15 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
   )
 }
 
-/** Full-height 2 pt text caret in the accent (Walt ref-08). Steady under reduced motion. */
-function Caret({ reduced }: { reduced: boolean }) {
+/** Full-height 2 pt text caret in the accent (Walt ref-08): steady while typing, a 1 s blink when idle. */
+function Caret({ reduced, steady }: { reduced: boolean, steady: boolean }) {
+  const still = reduced || steady
   return (
     <m.span
       aria-hidden
-      className="mx-[3px] inline-block h-[1.05em] w-[2px] shrink-0 rounded-full bg-ds-accent"
-      animate={reduced ? { opacity: 1 } : { opacity: [1, 1, 0, 0] }}
-      transition={reduced ? undefined : { duration: 1, times: [0, 0.6, 0.6, 1], repeat: Infinity, ease: 'linear' }}
+      className="mx-[3px] inline-block h-[0.9em] w-[2px] shrink-0 self-center rounded-full bg-ds-accent"
+      animate={still ? { opacity: 1 } : { opacity: [1, 1, 0, 0] }}
+      transition={still ? { duration: 0 } : { duration: 1, times: [0, 0.5, 0.5, 1], repeat: Infinity, ease: 'linear' }}
     />
   )
 }
