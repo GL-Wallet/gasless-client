@@ -10,6 +10,7 @@ import { setRuntimeMode } from '@/shared/lib/runtime'
 import { getWallet } from '@/entities/wallet'
 import { getInitDataRaw, initTelegram } from '@/shared/lib/telegram'
 import { installGlobalErrorHandlers } from '@/shared/lib/global-errors'
+import { installChunkReload } from '@/shared/lib/chunks'
 import { scrubBreadcrumb, scrubSentryEvent } from '@/shared/lib/pii'
 import { TRON_NETWORK } from '@/kernel/tron/config'
 import { isStagingBuild } from '@/shared/lib/staging'
@@ -54,6 +55,7 @@ if (import.meta.env.PROD && TRON_NETWORK === 'mainnet' && !isStagingBuild()) {
 
 // Unhandled rejections / errors -> analytics (kind, name, code only). Sentry has its own.
 installGlobalErrorHandlers()
+installChunkReload()
 
 if (import.meta.env.DEV) {
   import('@/dev/eruda').then(m => m.maybeLoadEruda())
