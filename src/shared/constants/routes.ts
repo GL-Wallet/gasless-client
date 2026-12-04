@@ -43,6 +43,8 @@ export enum ROUTES {
 
   // Social payments prototype (feature-flagged)
   PAYMENT_REQUEST = '/request',
+  RECEIVE = '/receive',
+  RECEIVE_TOKEN = '/receive/token',
   /** Pay an incoming payment request (checkout sheet). */
   PAY_REQUEST_PARAMS = '/request/:id',
   CHECKS = '/checks',

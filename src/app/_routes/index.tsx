@@ -25,6 +25,7 @@ import { TransactionListPage } from '@/pages/(wallet)/(transaction)/TransactionL
 import { TransactionResultPage } from '@/pages/(wallet)/(transaction)/TransactionResultPage'
 import { WalletExchangePage } from '@/pages/(wallet)/actions/WalletExchangePage'
 import { WalletTransferPage } from '@/pages/(wallet)/actions/WalletTransferPage'
+import { ReceiveSkeleton } from '@/pages/(wallet)/receive/ReceiveSkeleton'
 import { SeedPhraseConfirmationPage } from '@/pages/(wallet)/setup/(wallet-creation)/SeedPhraseConfirmationPage'
 import { SeedPhrasePage } from '@/pages/(wallet)/setup/(wallet-creation)/SeedPhrasePage'
 import { WalletCreationSuccessPage } from '@/pages/(wallet)/setup/(wallet-creation)/WalletCreationSuccessPage'
@@ -68,8 +69,7 @@ const OwnWalletGalleryPage = import.meta.env.DEV
   : null
 
 // Receive screen (WS B). Lazy so it does not grow the startup bundle.
-// TODO(coordinator): replace the literal with ROUTES.RECEIVE once routes.ts has it.
-const RECEIVE_PATH = '/receive'
+const RECEIVE_PATH = ROUTES.RECEIVE
 /**
  * Batch transfers sign N+1 txs with the in-app key. A connected wallet goes
  * Home instead (spec 007; follow-up: batch through the signer).
@@ -103,9 +103,12 @@ const ReceivePage = lazy(() => import('@/pages/(wallet)/receive/ReceivePage').th
 const ReceiveWithWallet = withWallet(ReceivePage, ROUTES.WALLET_SETUP)
 // Module-level (stable identity): an inline `component={() => ...}` is a new component
 // on every render of Routes, which remounts the Receive screen and resets its state.
+// Walt ref-14: while the chunk loads, a skeleton in the page's final shape.
 function ReceiveRoute() {
-  return <ReceiveWithWallet />
+  return <Suspense fallback={<ReceiveSkeleton />}><ReceiveWithWallet /></Suspense>
 }
+const ReceiveTokenPage = lazy(() => import('@/pages/(wallet)/receive/ReceiveTokenPage').then(m => ({ default: m.ReceiveTokenPage })))
+const ReceiveTokenWithWallet = withWallet(ReceiveTokenPage, ROUTES.WALLET_SETUP)
 
 const ActivityWithWallet = withWallet(ActivityPage, ROUTES.WALLET_SETUP)
 const SetupChecklistWithWallet = withWallet(SetupChecklistPage, ROUTES.WALLET_SETUP)
@@ -185,6 +188,7 @@ export function Routes() {
         <Route path={ROUTES.WALLET_EXCHANGE} component={WalletExchangePage} />
 
         {/* Receive */}
+        <Route path={ROUTES.RECEIVE_TOKEN} component={ReceiveTokenWithWallet} />
         <Route path={RECEIVE_PATH} component={ReceiveRoute} />
 
         {/* Transactions */}

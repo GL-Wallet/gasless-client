@@ -16,6 +16,8 @@ const BackButtonVisibleConfig: Record<ROUTES, boolean> = {
   [ROUTES.APP_SETTINGS]: false,
   [ROUTES.ACTIVITY]: false,
   [ROUTES.WALLET_IMPORT]: true,
+  [ROUTES.RECEIVE]: true,
+  [ROUTES.RECEIVE_TOKEN]: true,
   [ROUTES.WALLET_SETUP]: false,
   [ROUTES.WALLET_UPDATE]: true,
   [ROUTES.WALLET_CUSTOMIZATION]: true,
