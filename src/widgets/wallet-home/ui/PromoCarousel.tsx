@@ -104,6 +104,18 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
     }
   }, [count])
 
+  // Perf: the shine sweep (an infinite animation) and the sticker parallax layer run
+  // only while the carousel is on screen; off screen the sweep is paused.
+  const [onScreen, setOnScreen] = useState(true)
+  useEffect(() => {
+    const el = track.current
+    if (!el || typeof IntersectionObserver === 'undefined')
+      return
+    const io = new IntersectionObserver(entries => setOnScreen(entries[entries.length - 1].isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [count])
+
   // A dismissed slide leaves the track: land on the same index without a jump.
   useLayoutEffect(() => {
     const el = track.current
@@ -125,9 +137,13 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
   const parallax = (el: HTMLElement) => {
     if (prefersReducedMotion())
       return
+    // Perf: the transform goes on the sticker itself. A custom property on the slide
+    // re-resolved the style of the whole slide subtree on every scroll frame.
     const slidesEls = el.querySelectorAll<HTMLElement>('.hl-promo')
     slidesEls.forEach((slide) => {
-      slide.style.setProperty('--hl-px', `${((slide.offsetLeft - el.scrollLeft) * 0.3).toFixed(1)}px`)
+      const art = slide.querySelector<HTMLElement>('.hl-promo-art')
+      if (art)
+        art.style.transform = `translateX(${((slide.offsetLeft - el.scrollLeft) * 0.3).toFixed(1)}px) rotate(-8deg)`
     })
   }
 
@@ -139,6 +155,22 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
     }
     catch {}
     setDismissed(next)
+  }
+
+  const mouseDrag = useRef<{ x: number, left: number, moved: boolean } | null>(null)
+  const dragged = useRef(false)
+  function endMouseDrag(el: HTMLDivElement, clientX: number) {
+    const d = mouseDrag.current
+    mouseDrag.current = null
+    if (!d?.moved)
+      return
+    dragged.current = true
+    const dx = clientX - d.x
+    const from = Math.round(d.left / pitch(el))
+    // A short flick still moves one slide; otherwise snap to the nearest.
+    const to = Math.abs(dx) > 40 ? from + (dx < 0 ? 1 : -1) : Math.round(el.scrollLeft / pitch(el))
+    el.style.scrollSnapType = ''
+    el.scrollTo({ left: Math.max(0, Math.min(count - 1, to)) * pitch(el), behavior: 'smooth' })
   }
 
   return (
@@ -155,21 +187,49 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
         >
           <div
             ref={track}
-            className="hl-carousel"
+            className={cn('hl-carousel', !onScreen && 'hl-carousel--off')}
             data-testid="promo-track"
             // Native scroll-snap only: no JS drag, no preventDefault, so a vertical
             // swipe that starts here still scrolls the page.
-            onPointerDown={() => {
+            onPointerDown={(e) => {
               held.current = true
               pause()
+              // Desktop (owner 2026-12-04: "can't slide promo cards"): a mouse has no
+              // swipe, so drag the track by hand and snap on release. Touch stays native.
+              if (e.pointerType === 'mouse' && e.button === 0)
+                mouseDrag.current = { x: e.clientX, left: e.currentTarget.scrollLeft, moved: false }
             }}
-            onPointerUp={() => {
+            onPointerMove={(e) => {
+              const d = mouseDrag.current
+              if (!d)
+                return
+              const dx = e.clientX - d.x
+              if (!d.moved && Math.abs(dx) < 5)
+                return
+              if (!d.moved) {
+                d.moved = true
+                e.currentTarget.setPointerCapture(e.pointerId)
+                e.currentTarget.style.scrollSnapType = 'none'
+              }
+              e.currentTarget.scrollLeft = d.left - dx
+            }}
+            onPointerUp={(e) => {
               held.current = false
               pause()
+              endMouseDrag(e.currentTarget, e.clientX)
             }}
-            onPointerCancel={() => {
+            onClickCapture={(e) => {
+              // A drag is not a tap on the slide.
+              if (dragged.current) {
+                e.preventDefault()
+                e.stopPropagation()
+                dragged.current = false
+              }
+            }}
+            onPointerCancel={(e) => {
               held.current = false
               pause()
+              endMouseDrag(e.currentTarget, mouseDrag.current?.x ?? 0)
             }}
             onPointerEnter={(e) => {
               if (e.pointerType === 'mouse')

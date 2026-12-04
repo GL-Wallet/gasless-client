@@ -9,9 +9,13 @@ export const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || path.resolve('test-r
 
 export type Theme = 'light' | 'dark'
 
-/** Opens a mock scenario with clean storage and the dev panel hidden. */
+/**
+ * Opens a mock scenario with clean storage and the dev panel hidden. Platform
+ * defaults to iOS (the on-screen keypad); Telegram Desktop hides it, so desktop
+ * specs pass `{ platform: 'tdesktop' }`.
+ */
 export async function openScenario(page: Page, scenario: string, theme: Theme, extra: Record<string, string> = {}) {
-  const params = new URLSearchParams({ scenario, theme, panel: '0', reset: '1', ...extra })
+  const params = new URLSearchParams({ scenario, theme, panel: '0', reset: '1', platform: 'ios', ...extra })
   await page.goto(`/?${params.toString()}`)
   // Never drive a non-mock server that happens to listen on the test port.
   await expect.poll(() => page.evaluate(() => !!window.__GASLESS_MOCK__), { message: 'not a mock-mode server (npm run dev:mock)' }).toBe(true)
@@ -27,9 +31,9 @@ export async function enterPin(page: Page) {
     await pad.getByRole('button', { name: digit, exact: true }).click()
 }
 
-/** Desktop: the passcode typed on the physical keyboard into the same pad. */
+/** Desktop: the passcode typed on the physical keyboard (the on-screen pad is hidden there). */
 export async function typePin(page: Page) {
-  await expect(page.locator('.grid.grid-cols-3 > button').first()).toBeAttached()
+  await expect(page.locator('[data-keypad-hidden], .grid.grid-cols-3 > button').first()).toBeAttached()
   await page.keyboard.type(MOCK_PIN, { delay: 30 })
 }
 

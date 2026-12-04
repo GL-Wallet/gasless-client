@@ -3,13 +3,14 @@ import type { ExchangeToken } from '../model/amount-input'
 import { useWallet } from '@/entities/wallet'
 import { api } from '@/kernel/api'
 import { getErrorInfo } from '@/shared/lib/api-error'
+import { navigateBack } from '@/shared/lib/motion'
 import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { formatAmount } from '@/shared/ui/amount'
 import { AmountChips } from '@/shared/ui/amount-chips'
 import { ErrorState } from '@/shared/ui/error-state'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
-import { Keypad, KEYPAD_DOCK_STYLE, KEYPAD_SAFE_PADDING, KEYPAD_SCREEN_HEIGHT } from '@/shared/ui/keypad'
+import { Keypad, KEYPAD_DOCK_STYLE, KEYPAD_SAFE_PADDING, KEYPAD_SCREEN_HEIGHT, keypadHiddenByDefault } from '@/shared/ui/keypad'
 import { SheetTitle } from '@/shared/ui/modal-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { ActionPill, AmountDisplay, InsetSection, KeyValueCell, SwapAmountDisplay, SwapAmountOutput, SwapAsideAction, SwapDivider, SwapField } from '@/shared/ui/walt'
@@ -144,6 +145,8 @@ export function WalletExchangeForm() {
 
   // Desktop paste (Cmd/Ctrl+V): only a real amount lands; text is refused with the error haptic.
   const keypadLive = !confirmOpen && !rateOpen
+  // Telegram Desktop/macOS/Web: no on-screen pad, the physical keyboard types.
+  const padHidden = keypadHiddenByDefault()
   useEffect(() => {
     if (!keypadLive)
       return
@@ -195,7 +198,9 @@ export function WalletExchangeForm() {
     ? <span role="alert">{payError}</span>
     : amount > 0 && !belowMin && direction.from === 'USDT'
       ? `≈ $${fmt(amount, 2)}`
-      : minHint
+      : padHidden && !amountText
+        ? <span data-type-hint>{t('keypad.typeAmount', 'Type the amount')}</span>
+        : minHint
 
   return (
     <div data-keypad-screen className="flex w-full flex-col" style={{ height: KEYPAD_SCREEN_HEIGHT }}>
@@ -221,6 +226,7 @@ export function WalletExchangeForm() {
             <SwapAmountDisplay
               text={formatAmountInput(amountText, lng)}
               roll={payRoll}
+              caret={padHidden}
               label={`${t('exchange.youPay', 'You pay')}: ${amountText || '0'} ${direction.from}`}
             />
           </SwapField>
@@ -238,7 +244,7 @@ export function WalletExchangeForm() {
           </SwapField>
 
           {/* The rate, a 13 pt hint under the cards (tap: how it is calculated). */}
-          <div className="flex min-h-9 items-center justify-center pt-1">
+          <div data-rate-row className="flex min-h-9 items-center justify-center pt-1">
             {exchangeInfoQuery.isError
               ? null
               : rateText
@@ -252,7 +258,7 @@ export function WalletExchangeForm() {
           </div>
         </div>
 
-        <div className="min-h-2 flex-1" />
+        <div className="flex-1" />
 
         {exchangeInfoQuery.isError && (
           <ErrorState
@@ -295,11 +301,13 @@ export function WalletExchangeForm() {
         </Button>
       </div>
 
-      <div data-keypad-dock style={KEYPAD_DOCK_STYLE}>
+      <div data-keypad-dock style={padHidden ? undefined : KEYPAD_DOCK_STYLE}>
         <Keypad
           onKey={onKey}
           decimal={decimalSeparator(lng)}
           captureKeyboard={keypadLive}
+          onEnter={() => canReview && handleContinue()}
+          onEscape={() => navigateBack()}
           label={t('send.keypad', 'Amount keypad')}
           backspaceLabel={t('send.delete', 'Delete')}
           style={KEYPAD_SAFE_PADDING}

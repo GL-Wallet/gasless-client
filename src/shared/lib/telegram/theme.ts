@@ -18,6 +18,8 @@ export function useTelegramColorScheme(): 'dark' | 'light' | undefined {
 let chromePalette: TelegramPalette | null = null
 let lastChromeKey: 'secondary_bg_color' | 'bg_color' = 'secondary_bg_color'
 let headerOverride: `#${string}` | null = null
+/** Open sheets (a count: sheets can stack). While > 0 the chrome takes the scrim's tint. */
+let dimCount = 0
 
 /**
  * The Appearance override (Light/Dark) for the Telegram chrome, or null to follow
@@ -36,11 +38,41 @@ export function setChromePalette(palette: TelegramPalette | null) {
 export function setChromeColors(key: 'secondary_bg_color' | 'bg_color' = 'secondary_bg_color') {
   lastChromeKey = key
   // Appearance Light/Dark: Telegram's theme keys would paint Telegram's colours, so use the palette's.
-  const color = chromePalette ? chromePalette[key] : key
-  const header = headerOverride ?? color
-  safe('setHeaderColor', () => miniApp.setHeaderColor(header))
-  safe('setBgColor', () => miniApp.setBgColor(color))
-  safe('setBottomBarColor', () => miniApp.setBottomBarColor(color))
+  let color: string = chromePalette ? chromePalette[key] : key
+  let header: string = headerOverride ?? color
+  if (dimCount > 0) {
+    // Under a sheet's scrim Telegram's header and bottom bar take the same dimmed
+    // colour as the page (owner 2026-12-04, Desktop: light bars around a dark page).
+    color = dimmed(resolveHex(color)) ?? color
+    header = dimmed(resolveHex(header)) ?? header
+  }
+  safe('setHeaderColor', () => miniApp.setHeaderColor(header as never))
+  safe('setBgColor', () => miniApp.setBgColor(color as never))
+  safe('setBottomBarColor', () => miniApp.setBottomBarColor(color as never))
+}
+
+/** A sheet opened (true) or closed (false): tint or restore Telegram's header and bottom bar. */
+export function setChromeDimmed(on: boolean) {
+  dimCount = Math.max(0, dimCount + (on ? 1 : -1))
+  setChromeColors(lastChromeKey)
+}
+
+function resolveHex(value: string): string | undefined {
+  if (value.startsWith('#'))
+    return value
+  const fromTheme = value === 'bg_color' ? safe('bgColor', () => themeParams.bgColor()) : safe('secondaryBgColor', () => themeParams.secondaryBgColor())
+  return fromTheme ?? undefined
+}
+
+/** The colour seen through the scrim (--ds-scrim, black at 25 % light / 50 % dark). */
+function dimmed(hex: string | undefined): `#${string}` | undefined {
+  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex))
+    return undefined
+  const m = /rgba?\(\s*\d+\s+\d+\s+\d+\s*\/\s*([\d.]+)\s*\)|rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)/.exec(getComputedStyle(document.documentElement).getPropertyValue('--ds-scrim'))
+  const alpha = Number(m?.[1] ?? m?.[2] ?? 0.4)
+  const n = Number.parseInt(hex.slice(1), 16)
+  const ch = [n >> 16, (n >> 8) & 255, n & 255].map(c => Math.round(c * (1 - alpha)))
+  return `#${ch.map(c => c.toString(16).padStart(2, '0')).join('')}`
 }
 
 /**

@@ -1,5 +1,6 @@
 import { hapticSelection } from '@/shared/lib/telegram'
 import { Chip } from '@telegram-apps/telegram-ui'
+import { memo } from 'react'
 
 export const AMOUNT_PRESETS = [10, 50, 100] as const
 
@@ -13,7 +14,10 @@ export function visiblePresets(limit: number, presets: readonly number[] = AMOUN
  * pills. Max calls the screen's own Max (the fee reserve stays with the caller).
  * Selection haptic on every tap; the caller rolls the number.
  */
-export function AmountChips({ limit, onPick, onMax, maxLabel, label, locale }: {
+/** Memoised (perf): pass stable onPick/onMax. */
+export const AmountChips = memo(AmountChipsImpl)
+
+function AmountChipsImpl({ limit, onPick, onMax, maxLabel, label, locale }: {
   /** The most the user can put in (the Max amount), in whole tokens. */
   limit: number
   onPick: (value: number) => void

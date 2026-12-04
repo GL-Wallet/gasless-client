@@ -479,7 +479,7 @@ html:not(.dark) .walt-empty-ghosts { opacity: 0.3; }
   background:
     linear-gradient(color-mix(in srgb, var(--tgui--text_color) 10%, transparent), color-mix(in srgb, var(--tgui--text_color) 10%, transparent)),
     var(--tgui--section_bg_color);
-  -webkit-backdrop-filter: blur(12px) saturate(180%); backdrop-filter: blur(12px) saturate(180%);
+  /* No backdrop-filter (perf): the circle's own fill is opaque, so a blur behind it never showed. */
   /* The page-colour ring cuts both cards, so the circle sits on the seam. */
   box-shadow: var(--g-glass-rim, inset 0 0 0 .5px color-mix(in srgb, var(--tgui--text_color) 14%, transparent)), 0 0 0 4px var(--tgui--bg_color), 0 4px 14px rgb(0 0 0 / .12);
 }
@@ -668,3 +668,17 @@ html.dark [vaul-drawer] {
 }
 /* The detail sheet body is the page colour: in light the neutral glyph circle takes the card colour, or it vanishes. */
 html:not(.dark) .walt-sheet .walt-tx-glyph { background: var(--tgui--section_bg_color, #fff); }
+
+/* Desktop amount field: a 2 pt accent caret, 1 s blink (steady half, hidden half). */
+.walt-caret { display: inline-block; flex-shrink: 0; width: 2px; height: 0.8em; margin-left: 3px; border-radius: 1px; background: var(--tgui--link_color); animation: walt-caret-blink 1s steps(1, end) infinite; }
+@keyframes walt-caret-blink { 50% { opacity: 0; } }
+
+/* Short phones (≤ 700 pt tall, e.g. 360×640): the swap cards compress before the
+   content area scrolls, so the cards, chips, CTA and keypad all fit without overlap. */
+@media (max-height: 700px) {
+  [data-keypad-screen] .walt-swap { padding: 8px 14px 6px; }
+  [data-keypad-screen] [data-rate-row], [data-keypad-screen] [data-rate-row] > * { min-height: 28px; padding-top: 0; }
+  [data-keypad-screen] .walt-swap > .mt-3 { margin-top: 2px; }
+  [data-keypad-screen] .walt-swap__amount, [data-keypad-screen] .walt-swap__unit { line-height: 44px; }
+  [data-keypad-screen] .walt-swap__sub { margin-top: 0; }
+}

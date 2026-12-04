@@ -156,6 +156,11 @@ html[data-perf="low"] [data-tabbar] [role="list"] { background: var(--glass-soli
   /* Spring entry: stiffness 300, damping 30 (sampled into linear()). */
   transition: transform 0.5s linear(0, 0.053, 0.172, 0.315, 0.457, 0.585, 0.693, 0.781, 0.849, 0.899, 0.936, 0.962, 0.979, 0.991, 0.998, 1.002, 1.004, 1.004, 1.004, 1.004, 1.003, 1.003, 1.002, 1.002, 1) !important;
 }
+/* While the finger drags, the sheet follows it 1:1 (vaul writes the transform each
+   move). The spring above would make it lag behind, and vaul reads the computed
+   transform on release: mid-spring it can read ~0, skip both the close and the reset,
+   and leave the sheet stuck half-way (owner, iPhone 2026-12-04). */
+.ds-floating-sheet.vaul-dragging { transition: none !important; }
 /* Layering inside a sheet (owner 2026-12-04): the sheet is one step off the page
    (light: the grey page colour, dark: #1C1C1D) and every TGUI Section in it is an
    inset grouped card one step lighter (light: white, dark: #2C2C2E), radius 24 =
@@ -240,7 +245,7 @@ html.dark .ds-floating-sheet { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1), v
   background: var(--ds-scrim, rgb(0 0 0 / 0.4)) !important;
 }
 [data-ambient] { transition: filter 0.5s ease; }
-html:has(.ds-floating-sheet[data-state="open"]) [data-ambient] { filter: hue-rotate(34deg) saturate(1.1); }
+html[data-sheet="open"] [data-ambient] { filter: hue-rotate(34deg) saturate(1.1); }
 
 /* ---- Welcome mesh (H) ---- */
 :root {

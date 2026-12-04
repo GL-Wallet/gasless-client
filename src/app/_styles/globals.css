@@ -36,6 +36,13 @@
     background-color: var(--ds-bg) !important;
   }
 
+  /* The page layer that moves in stack transitions (shared/lib/page-stack.ts). */
+  #stage {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+  }
+
   #root {
     position: fixed;
     height: 100%;
@@ -84,15 +91,16 @@
 
 /* The tab bar steps aside while a sheet (TGUI Modal, vaul) is open: sheets sit
    above it and their actions must not be covered (spec 006). */
-body:has([vaul-drawer]) [data-tabbar] {
+/* html[data-sheet] is set by FloatingSheet (perf: no document-wide :has()). */
+html[data-sheet] [data-tabbar] {
   visibility: hidden;
 }
 
 
-/* Page transitions (spec 005 motion, Telegram Wallet timing): View Transitions API.
-   html[data-nav] / [data-nav-style] are set by navigateForward/navigateBack in
-   shared/lib/motion.ts. Default: a 160 ms crossfade. Slide: only Home to asset
-   detail and back (260 ms), where the coin icon morphs (view-transition-name). */
+/* Page transitions: the iOS stack push/pop and the tab crossfade run without View
+   Transitions (shared/lib/page-stack.ts, .nav-* below). The View Transitions API is
+   kept for Home <-> asset page only, where the coin icon morphs (M1):
+   html[data-nav] / [data-nav-style] are set by shared/lib/motion.ts. */
 @media all { /* motion always on (owner 2026-12-04, KEEP-LIST M11) */
   ::view-transition-group(*) {
     animation-duration: 260ms;
@@ -108,19 +116,26 @@ body:has([vaul-drawer]) [data-tabbar] {
     animation: 150ms cubic-bezier(0, 0, 0.2, 1) 60ms both vt-fade-in;
   }
 
+  /* The M1 route (Home <-> asset page) matches the stack push of page-stack.ts:
+     350 ms iOS curve, the old page drifts to -30% and dims 10%, the new one casts a
+     soft left-edge shadow. */
+  html[data-nav-style="slide"]::view-transition-group(root) { animation-duration: 350ms; }
   html[data-nav-style="slide"][data-nav="forward"]::view-transition-old(root) {
-    animation: 260ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-to-left;
+    animation: 350ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-to-left;
   }
   html[data-nav-style="slide"][data-nav="forward"]::view-transition-new(root) {
-    animation: 260ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-from-right;
+    animation: 350ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-from-right;
+    box-shadow: -8px 0 24px rgb(0 0 0 / 0.16);
   }
   html[data-nav-style="slide"][data-nav="back"]::view-transition-old(root) {
-    animation: 260ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-to-right;
+    animation: 350ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-to-right;
+    box-shadow: -8px 0 24px rgb(0 0 0 / 0.16);
     z-index: 1;
   }
   html[data-nav-style="slide"][data-nav="back"]::view-transition-new(root) {
-    animation: 260ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-from-left;
+    animation: 350ms cubic-bezier(0.32, 0.72, 0, 1) both vt-slide-from-left;
   }
+  html[data-nav-style="slide"]::view-transition-group(*) { animation-duration: 350ms; }
 }
 
 
@@ -142,13 +157,13 @@ html[data-theme-switch]::view-transition-new(*) {
   from { transform: translateX(100%); }
 }
 @keyframes vt-slide-to-left {
-  to { transform: translateX(-20%); }
+  to { transform: translateX(-30%); filter: brightness(0.9); }
 }
 @keyframes vt-slide-to-right {
   to { transform: translateX(100%); }
 }
 @keyframes vt-slide-from-left {
-  from { transform: translateX(-20%); }
+  from { transform: translateX(-30%); filter: brightness(0.9); }
 }
 
 /* Section, header, footer and Cell metrics: walt.css (both platforms). */
@@ -283,3 +298,26 @@ html:not(.dark) .ds-aa {
   0%, 100% { opacity: 0.35; transform: scale(0.7); }
   50% { opacity: 1; transform: scale(1); }
 }
+
+/* Stack transitions (shared/lib/page-stack.ts): the leaving page as a static copy. */
+.nav-ghost {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint style;
+  background: var(--ds-bg);
+}
+.nav-ghost--over { z-index: 3; }
+.nav-ghost__inner { position: relative; }
+/* iOS: the page on top casts a soft shadow on its left edge while it moves. */
+.nav-stage--moving, .nav-ghost--pop { box-shadow: -8px 0 24px rgb(0 0 0 / 0.16); }
+.nav-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: rgb(0 0 0 / 0.1);
+}
+.nav-dim--stage { position: fixed; z-index: 2; }

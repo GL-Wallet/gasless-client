@@ -278,7 +278,8 @@ export function WalletLabelPicker({ wallets, activeId, onSelect, children, alway
         aria-label={t('ownWallet.switcher.triggerA11y', { name: active.name, defaultValue: '{{name}}. Switch wallet' })}
         className={cn(
           // 44 pt tall, no pill: the text sits where "Total balance" was.
-          '-my-3 inline-flex min-h-11 max-w-full items-center gap-1 rounded-tile px-2 text-subhead text-ds-text-secondary outline-none transition-opacity active:opacity-60 focus-visible:ring-2 focus-visible:ring-ds-accent motion-reduce:transition-none',
+          // The hit area grows upward, not into the balance (owner: misclicks on the number).
+          '-mb-3 -mt-4 inline-flex min-h-11 max-w-full items-center gap-1 rounded-tile px-2 text-subhead text-ds-text-secondary outline-none transition-opacity active:opacity-60 focus-visible:ring-2 focus-visible:ring-ds-accent motion-reduce:transition-none',
           className,
         )}
         data-testid="wallet-label-picker"

@@ -14,7 +14,7 @@
  * tg-wallet-home-dark.png (measured by script; WALT-SYSTEM.md §6 has the table).
  * Positions are from the top of the web view (= the bottom of Telegram's header).
  */
-.hl-home { --hl-top-pad: 16.5px; --hl-label-gap: -5px; --hl-actions-gap: 15px; --hl-card-gap: 5px; }
+.hl-home { --hl-top-pad: 16.5px; --hl-label-gap: 12px; --hl-actions-gap: 15px; --hl-card-gap: 5px; }
 .hl-top { padding-top: var(--hl-top-pad, 0px); padding-bottom: var(--hl-top-gap, 0px); }
 .hl-balance-label { font-size: 13px; line-height: 16px; height: 16px; font-weight: 400; letter-spacing: -0.4px; color: var(--tgui--text_color); }
 .hl-balance-label.hl-balance-label * { font: inherit; letter-spacing: inherit; color: inherit; }
@@ -155,6 +155,8 @@ html:not(.dark) .hl-shimmer::after { background-image: linear-gradient(100deg, t
   transform: translateX(-130%) skewX(-18deg);
   animation: hl-shine 6s ease-in-out 1.2s infinite;
 }
+/* Off screen: the sweep waits (perf, PromoCarousel IntersectionObserver). */
+.hl-carousel--off .hl-promo-shine { animation-play-state: paused; }
 @keyframes hl-shine {
   0% { transform: translateX(-130%) skewX(-18deg); }
   15%, 100% { transform: translateX(330%) skewX(-18deg); }
@@ -170,8 +172,8 @@ html:not(.dark) .hl-shimmer::after { background-image: linear-gradient(100deg, t
   border-radius: 9999px;
   background: rgb(255 255 255 / 0.22);
   box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.4), 0 2px 8px rgb(0 0 0 / 0.08);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  /* No backdrop-filter (perf): the pill sits on a smooth mesh gradient, where a blur is
+     invisible but re-rasterised on every scroll and swipe frame. */
   font-size: 13px;
   line-height: 16px;
   font-weight: 600;

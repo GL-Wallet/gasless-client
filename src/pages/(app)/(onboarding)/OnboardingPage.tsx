@@ -1,6 +1,6 @@
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { useWallet } from '@/entities/wallet'
-import { useWalletSetupActions } from '@/features/wallet-setup'
+import { RestoreArchivedSheet, useArchivedWallets, useWalletSetupActions } from '@/features/wallet-setup'
 import { isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
@@ -10,7 +10,7 @@ import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
 import { StepActions } from '@/shared/ui/step-actions'
 import { Caption, Text, Title } from '@telegram-apps/telegram-ui'
 import { m } from 'motion/react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
 import { useSplashHandedOver } from './after-boot-splash'
@@ -37,6 +37,9 @@ export function OnboardingPage() {
   // Outside Telegram only connected wallets exist (spec 007): connect is the way in.
   const telegram = isTelegramRuntime()
   const connect = () => navigateForward(`${ROUTES.CONNECT_WALLET}?entry=setup`)
+  // After a sign-out: wallets whose encrypted phrases were kept (archive).
+  const archived = useArchivedWallets()
+  const [restoreOpen, setRestoreOpen] = useState(false)
 
   useEffect(() => {
     track('onboarding_viewed', { step: 'value' })
@@ -107,9 +110,11 @@ export function OnboardingPage() {
                 secondary={telegram
                   ? { label: t('onboarding.welcome.haveWallet', 'I already have a wallet'), disabled: isBusy, onClick: () => start(() => void handleImport()) }
                   : undefined}
-                link={telegram && isFlagOn('ownWallet')
-                  ? { label: t('onboarding.choose.connect', 'Connect wallet'), disabled: isBusy, onClick: () => start(connect) }
-                  : undefined}
+                link={telegram && archived.length
+                  ? { label: t('onboarding.restore.title', 'Restore a previous wallet'), disabled: isBusy, onClick: () => setRestoreOpen(true) }
+                  : telegram && isFlagOn('ownWallet')
+                    ? { label: t('onboarding.choose.connect', 'Connect wallet'), disabled: isBusy, onClick: () => start(connect) }
+                    : undefined}
                 hint={(
                   <Trans
                     i18nKey="onboarding.welcome.terms"
@@ -120,6 +125,7 @@ export function OnboardingPage() {
               />
             )}
       </m.div>
+      <RestoreArchivedSheet open={restoreOpen} onOpenChange={setRestoreOpen} addresses={archived} />
     </div>
   )
 }

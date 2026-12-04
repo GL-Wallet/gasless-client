@@ -59,8 +59,11 @@
         // Telegram iOS page colours, so a Light/Dark choice never flashes the other theme.
         var a = localStorage.getItem('gasless-appearance')
         if (a === 'light' || a === 'dark') {
-          document.documentElement.style.background = a === 'dark' ? '#000000' : '#efeff4'
-          document.documentElement.style.color = a === 'dark' ? '#ffffff' : '#000000'
+          var ov = document.documentElement.style, ob = a === 'dark' ? '#000000' : '#efeff4', ot = a === 'dark' ? '#ffffff' : '#000000'
+          ov.background = ob; ov.color = ot
+          // The splash reads these too: without them it kept Telegram's theme and flipped at the passcode.
+          ov.setProperty('--gl-bg', ob); ov.setProperty('--gl-text', ot)
+          ov.setProperty('--gl-logo-a', a === 'dark' ? '#fbfbfb60' : '#2b2b2b'); ov.setProperty('--gl-logo-b', a === 'dark' ? '#222222' : '#e6e6dd')
           document.documentElement.style.colorScheme = a
           document.documentElement.classList.add(a)
         }
@@ -74,7 +77,9 @@
       try {
         var tw = window.TelegramWebviewProxy
         ;['web_app_set_header_color', 'web_app_set_background_color'].forEach(function (t, i) {
-          var data = JSON.stringify(i ? { color: getComputedStyle(document.documentElement).getPropertyValue('--gl-bg').trim() } : { color_key: 'secondary_bg_color' })
+          var ovr = /^(light|dark)$/.test(localStorage.getItem('gasless-appearance') || ''), gl = getComputedStyle(document.documentElement).getPropertyValue('--gl-bg').trim()
+          // A Light/Dark choice paints its own colour: Telegram's key would paint Telegram's theme (dark header over a light app).
+          var data = JSON.stringify(i || ovr ? { color: gl } : { color_key: 'secondary_bg_color' })
           if (tw && tw.postEvent) tw.postEvent(t, data)
           else if (window.parent !== window && /tgWebApp/.test(location.hash)) window.parent.postMessage(JSON.stringify({ eventType: t, eventData: JSON.parse(data) }), '*')
         })
