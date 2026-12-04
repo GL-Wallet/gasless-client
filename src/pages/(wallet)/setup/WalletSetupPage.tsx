@@ -1,60 +1,105 @@
+import type { ReactNode } from 'react'
 import { useWalletSetupActions } from '@/features/wallet-setup'
-import { useMainButton, useSecondaryButton } from '@/shared/lib/telegram'
+import { isFlagOn } from '@/shared/config/flags'
+import { DURATION, EASE_IOS, navigateForward } from '@/shared/lib/motion'
+import { useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/button'
-import { LogoDark } from '@/shared/ui/logo/logo-dark'
-import { LogoLight } from '@/shared/ui/logo/logo-light'
-import { useTheme } from '@/shared/ui/theme-provider'
+import { StepHero } from '@/shared/ui/illustration'
+import { Button, Cell, Navigation, Section } from '@telegram-apps/telegram-ui'
+import { KeyRound, Link2 } from 'lucide-react'
+import { m, useReducedMotion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 
+// TODO(merge): ROUTES.CONNECT_WALLET from the own-wallet branch (spec 007).
+const CONNECT_WALLET_PATH = '/connect-wallet'
+
+function OptionIcon({ children }: { children: ReactNode }) {
+  return (
+    <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-ds-accent-tint text-ds-link [&_svg]:size-5">
+      {children}
+    </span>
+  )
+}
+
+/**
+ * Choose how to start (spec 012). Job: "get a wallet I control". Creating one
+ * is the primary path (BottomButton); bringing an existing wallet is grouped
+ * under "Already have a wallet?": import the recovery phrase, or connect a
+ * wallet app so the keys never enter Gasless (own-wallet flag).
+ */
 export function WalletSetupPage() {
   const { isBusy, handleCreate, handleImport } = useWalletSetupActions()
-  const { theme } = useTheme()
   const { t } = useTranslation()
+  const reduced = useReducedMotion()
+  const connectReady = isFlagOn('ownWallet')
 
-  // Native bottom buttons: Create = MainButton, Import = SecondaryButton (7.10+).
-  // Each in-page button stays as the fallback for its own native button.
-  const isNativeCreate = useMainButton({
-    text: t('wallet.setup.intro.button.create'),
+  const createLabel = t('onboarding.choose.create', 'Create new wallet')
+  const isNative = useMainButton({
+    text: createLabel,
     onClick: () => void handleCreate(),
     loading: isBusy,
-    shine: true,
   })
-  const isNativeImport = useSecondaryButton(isNativeCreate
-    ? { text: t('wallet.setup.intro.button.import'), onClick: () => void handleImport(), enabled: !isBusy }
-    : null)
-
-  const Logo = theme === 'light' ? LogoLight : LogoDark
 
   return (
-    <div className="relative flex-1 flex flex-col">
-      <div className="grow flex flex-col justify-center items-center text-center space-y-2">
-        <Logo className="size-56" />
-        <h1 className="text-xl font-semibold">
-          {t('wallet.setup.intro.title')}
-        </h1>
-        <p className="text-sm text-muted-foreground max-w-72">
-          {t('wallet.setup.intro.description')}
-        </p>
-      </div>
+    <m.div
+      className="flex flex-1 flex-col"
+      initial={reduced ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: DURATION.fast, ease: EASE_IOS }}
+    >
+      {/* Hero and the other ways in sit together in the middle, as one choice. */}
+      <div className="flex-1" />
+      <StepHero
+        art="wallet"
+        title={t('onboarding.choose.title', 'Your own TRON wallet')}
+        lead={t('onboarding.choose.lead', 'Create a new TRON address. Only you hold its keys.')}
+      />
 
-      <div className="space-y-2">
-        <Button
-          className={cn('w-full', isNativeCreate && 'hidden')}
-          onClick={() => void handleCreate()}
-          disabled={isBusy}
-        >
-          {t('wallet.setup.intro.button.create')}
+      <Section
+        className="mt-8 [&>section]:!m-0"
+        header={<Section.Header className="[&_*]:!normal-case">{t('onboarding.choose.existing', 'Already have a wallet?')}</Section.Header>}
+      >
+        {[
+          <Cell
+            key="import"
+            Component="button"
+            type="button"
+            className="w-full text-left"
+            disabled={isBusy}
+            before={<OptionIcon><KeyRound /></OptionIcon>}
+            subtitle={<span className="text-ds-text-secondary">{t('onboarding.choose.importFacts', '12-word recovery phrase')}</span>}
+            multiline
+            after={<Navigation />}
+            onClick={() => void handleImport()}
+          >
+            {t('onboarding.choose.import', 'Import a wallet')}
+          </Cell>,
+          <Cell
+            key="connect"
+            Component="button"
+            type="button"
+            // Not `disabled`: TGUI fades a disabled cell below readable contrast.
+            aria-disabled={!connectReady || undefined}
+            className={cn('w-full text-left', !connectReady && 'cursor-default active:!bg-transparent')}
+            before={<OptionIcon><Link2 /></OptionIcon>}
+            subtitle={<span className="text-ds-text-secondary">{t('onboarding.choose.connectFacts', 'Keep your keys in your own wallet')}</span>}
+            multiline
+            after={connectReady
+              ? <Navigation />
+              : <span className="rounded-full bg-ds-fill-strong px-2.5 py-1 text-footnote font-medium text-ds-text-secondary">{t('hub.soon', 'Soon')}</span>}
+            onClick={() => connectReady && navigateForward(CONNECT_WALLET_PATH)}
+          >
+            {t('onboarding.choose.connect', 'Connect wallet')}
+          </Cell>,
+        ]}
+      </Section>
+
+      <div className="flex-1" />
+      {!isNative && (
+        <Button mode="filled" size="l" stretched className="!flex-none mt-4" loading={isBusy} onClick={() => void handleCreate()}>
+          {createLabel}
         </Button>
-        <Button
-          className={cn('w-full', isNativeImport && 'hidden')}
-          variant="ghost"
-          onClick={() => void handleImport()}
-          disabled={isBusy}
-        >
-          {t('wallet.setup.intro.button.import')}
-        </Button>
-      </div>
-    </div>
+      )}
+    </m.div>
   )
 }
