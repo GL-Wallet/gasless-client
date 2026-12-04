@@ -49,8 +49,8 @@ export interface DevOptions {
   viewport?: string
   /** False hides the dev panel (screenshots). */
   panel: boolean
-  /** `fixed`: constant mock latency (stable screenshots and CLS). */
-  latency?: 'fixed'
+  /** `fixed`: constant mock latency (stable screenshots and CLS). `slow`: 20 s, to capture loading and "Updating" states. */
+  latency?: 'fixed' | 'slow'
 }
 
 type OptionKey = 'scenario' | 'theme' | 'platform' | 'lang' | 'vp' | 'panel' | 'latency'
@@ -84,7 +84,7 @@ export function readDevOptions(): DevOptions {
     lang: option('lang', ['en', 'ru', 'uk']) as DevOptions['lang'],
     viewport: vp && /^\d{3,4}x\d{3,4}$/.test(vp) ? vp : undefined,
     panel: option('panel') !== '0',
-    latency: option('latency', ['fixed']) as 'fixed' | undefined,
+    latency: option('latency', ['fixed', 'slow']) as 'fixed' | 'slow' | undefined,
   }
 }
 
