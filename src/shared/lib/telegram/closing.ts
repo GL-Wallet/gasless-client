@@ -1,4 +1,4 @@
-import { closingBehavior } from '@tma.js/sdk-react'
+import { closingBehavior, miniApp } from '@tma.js/sdk-react'
 import { safe } from './safe'
 
 /**
@@ -26,4 +26,17 @@ export function holdClosingConfirmation(): () => void {
     if (holders === 0)
       safe('closing confirmation off', () => closingBehavior.disableConfirmation())
   }
+}
+
+/** Closes the Mini App; outside Telegram (or if closing fails) reloads the page. */
+export function closeApp(): void {
+  let closed = false
+  safe('miniApp.close', () => {
+    if (miniApp.close.isAvailable()) {
+      miniApp.close()
+      closed = true
+    }
+  })
+  if (!closed)
+    window.location.reload()
 }

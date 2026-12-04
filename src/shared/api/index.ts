@@ -1,4 +1,5 @@
 import { watchAxios } from '@/shared/lib/net/connectivity'
+import { watchSession } from '@/shared/lib/net/session'
 import { installTimeouts } from '@/shared/lib/net/timeouts'
 
 import { getInitDataRaw } from '@/shared/lib/telegram/launch'
@@ -19,3 +20,5 @@ export const api = axios.create({
 installTimeouts(api)
 // Feeds the offline banner.
 watchAxios(api)
+// A 401/403 UNAUTHORIZED (initData older than 24 h): stop calling, ask to reopen.
+watchSession(api)

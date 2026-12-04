@@ -17,3 +17,18 @@ test('device offline: the banner shows, and leaves when back online', async ({ p
   await context.setOffline(false)
   await expect(page.getByTestId('offline-banner')).toHaveCount(0)
 })
+
+test('initData expired (403 UNAUTHORIZED): one "reopen from the bot" screen, no retry loop', async ({ page }) => {
+  const refusals = () => page.evaluate(() => (window as unknown as { __mockAuthRefusals?: number }).__mockAuthRefusals ?? 0)
+  await openScenario(page, 'funded', 'light', { fail: 'SESSION_EXPIRED' })
+  await expect(page.getByTestId('session-expired')).toContainText('Session expired')
+  await expect(page.getByTestId('session-expired')).toContainText('Reopen Gasless from the bot')
+  await expect(page.getByRole('button', { name: 'Close Gasless' })).toBeVisible()
+  // The first refusals land (startup reads, the reachability check); then nothing
+  // reaches the server any more: no retry loop.
+  await page.waitForTimeout(4000)
+  const settled = await refusals()
+  expect(settled).toBeLessThanOrEqual(3)
+  await page.waitForTimeout(6000)
+  expect(await refusals()).toBe(settled)
+})

@@ -1,4 +1,5 @@
 import { fetchProbe, setConnectivityProbe, watchAxios } from '@/shared/lib/net/connectivity'
+import { watchSession } from '@/shared/lib/net/session'
 import { installTimeouts } from '@/shared/lib/net/timeouts'
 
 import { getInitDataRaw } from '@/shared/lib/telegram/launch'
@@ -22,3 +23,5 @@ installTimeouts(axiosInstance)
 // Feeds the offline banner; while the server is unreachable, a cheap read re-checks it.
 watchAxios(axiosInstance)
 setConnectivityProbe(fetchProbe(urlJoin(API_BASE_URL, 'api', 'exchange', 'info')))
+// A 401/403 UNAUTHORIZED (initData older than 24 h): stop calling, ask to reopen.
+watchSession(axiosInstance)

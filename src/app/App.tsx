@@ -3,6 +3,7 @@ import { MainLayout } from '@/pages/(layouts)/MainLayout'
 import { PageLoader } from '@/shared/ui/page-loader'
 import { Toaster } from '@/shared/ui/toaster'
 import { OfflineBanner } from '@/widgets/offline-banner'
+import { SessionExpired } from '@/widgets/session-expired'
 import * as Sentry from '@sentry/react'
 import { lazy, Suspense, useEffect } from 'react'
 import { initTelegramAnalytics } from './_boot/tg-insights'
@@ -51,6 +52,7 @@ export function App() {
         </Providers>
       </Sentry.ErrorBoundary>
       <OfflineBanner />
+      <SessionExpired />
       <Toaster />
     </MainLayout>
   )
