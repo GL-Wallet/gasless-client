@@ -1,4 +1,4 @@
-import { FLAGS, feeIsInTrx, isFlagOn } from '@/shared/config/flags'
+import { feeIsInTrx, FLAGS, isFlagOn } from '@/shared/config/flags'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { ModalHeader } from '@/shared/ui/modal-header'

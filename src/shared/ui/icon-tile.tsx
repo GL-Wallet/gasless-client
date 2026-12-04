@@ -1,0 +1,46 @@
+import type { ReactNode } from 'react'
+import { cn } from '@/shared/lib/utils'
+import { IconContainer } from '@telegram-apps/telegram-ui'
+
+export type IconTileTone =
+  | 'accent'
+  | 'danger'
+  | 'red'
+  | 'orange'
+  | 'yellow'
+  | 'green'
+  | 'teal'
+  | 'blue'
+  | 'indigo'
+  | 'purple'
+  | 'gray'
+
+// Full class names (Tailwind scans for literal strings).
+const TONES: Record<IconTileTone, string> = {
+  accent: 'bg-ds-accent !text-ds-on-accent',
+  danger: 'bg-ds-danger-solid !text-white',
+  red: 'bg-ds-tile-red !text-white',
+  orange: 'bg-ds-tile-orange !text-white',
+  yellow: 'bg-ds-tile-yellow !text-white',
+  green: 'bg-ds-tile-green !text-white',
+  teal: 'bg-ds-tile-teal !text-white',
+  blue: 'bg-ds-tile-blue !text-white',
+  indigo: 'bg-ds-tile-indigo !text-white',
+  purple: 'bg-ds-tile-purple !text-white',
+  gray: 'bg-ds-tile-gray !text-white',
+}
+
+/**
+ * Telegram Settings icon tile: TGUI IconContainer filled with a tile colour,
+ * white glyph (Walt ref-38). Decorative (aria-hidden): the row label carries the meaning.
+ */
+export function IconTile({ children, tone = 'accent' }: { children: ReactNode, tone?: IconTileTone }) {
+  return (
+    <IconContainer
+      aria-hidden
+      className={cn('flex size-[30px] shrink-0 items-center justify-center rounded-[8px] [&_svg]:size-[18px] [&_svg]:stroke-[2.25]', TONES[tone])}
+    >
+      {children}
+    </IconContainer>
+  )
+}

@@ -31,6 +31,17 @@
 
   --ds-e1: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.03);
   --ds-e2: 0 8px 28px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06);
+
+  /* Settings icon tiles (iOS system colours). Decorative: white glyph, aria-hidden. */
+  --ds-tile-red: #ff3b30;
+  --ds-tile-orange: #ff9500;
+  --ds-tile-yellow: #f5b800;
+  --ds-tile-green: #34c759;
+  --ds-tile-teal: #30b0c7;
+  --ds-tile-blue: #007aff;
+  --ds-tile-indigo: #5856d6;
+  --ds-tile-purple: #af52de;
+  --ds-tile-gray: #8e8e93;
 }
 
 .dark {
@@ -55,6 +66,16 @@
 
   --ds-e1: none;
   --ds-e2: 0 8px 28px rgb(0 0 0 / 0.5);
+
+  --ds-tile-red: #ff453a;
+  --ds-tile-orange: #ff9f0a;
+  --ds-tile-yellow: #e6b800;
+  --ds-tile-green: #30d158;
+  --ds-tile-teal: #40c8e0;
+  --ds-tile-blue: #0a84ff;
+  --ds-tile-indigo: #5e5ce6;
+  --ds-tile-purple: #bf5af2;
+  --ds-tile-gray: #8e8e93;
 }
 
 :root,

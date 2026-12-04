@@ -37,6 +37,13 @@ const SLOTS = {
   'seed-done': { sticker: STICKER_FOR.sent, still: checkMark },
   'import': { sticker: STICKER_FOR.passcodeIntro, still: key },
   'add-to-home': { sticker: STICKER_FOR.addToHome, still: mobilePhoneWithArrow },
+  // ui/rewards-more slots
+  'rewards-gift': { sticker: STICKER_FOR.rewards, still: moneyBag },
+  'rewards-friends': { sticker: STICKER_FOR.rewards, still: moneyBag },
+  'rewards-more': { sticker: STICKER_FOR.rewards, still: moneyBag },
+  'activity-empty': { sticker: STICKER_FOR.empty, still: memo },
+  'activity-filtered-empty': { sticker: STICKER_FOR.empty, still: magnifyingGlass },
+  'payroll-empty': { sticker: STICKER_FOR.payroll, still: memo },
 } as const satisfies Record<string, { sticker: StickerName, still: string }>
 
 export type IllustrationName = keyof typeof SLOTS

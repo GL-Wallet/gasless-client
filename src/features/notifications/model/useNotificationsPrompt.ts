@@ -191,5 +191,10 @@ export function useNotificationsPrompt() {
     setPhase('dismissed')
   }, [])
 
-  return { status, enable, dismiss }
+  /** Alerts are on for at least one address (More shows it as the row value). */
+  const isOn = phase === 'synced' || phase === 'enabled'
+  /** "Turn on" can work in this client. */
+  const canEnable = (supported || alreadyAllowed) && addresses.length > 0 && !!telegramId
+
+  return { status, enable, dismiss, isOn, canEnable }
 }

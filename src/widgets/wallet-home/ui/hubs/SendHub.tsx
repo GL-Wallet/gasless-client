@@ -1,6 +1,6 @@
 import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { sendPath, useQuickSend } from '@/features/wallet-actions/transfer'
-import { FLAGS, feeIsInTrx, isFlagOn } from '@/shared/config/flags'
+import { feeIsInTrx, FLAGS, isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'

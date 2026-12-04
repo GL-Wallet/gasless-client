@@ -1,24 +1,42 @@
 import { ROUTES } from '@/shared/constants/routes'
+import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import { hapticImpact, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import ShinyButton from '@/shared/magicui/shiny-button'
-import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
-import { Button } from '@/shared/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/shared/ui/dialog'
-import { AlertCircle, BookOpen, Check, X } from 'lucide-react'
+import { ModalHeader } from '@/shared/ui/modal-header'
+import { InlineStatus } from '@/shared/ui/status'
+import { formatToken } from '@/widgets/wallet-home'
+import { Button, Caption, Cell, Modal, Navigation, Section, Subheadline } from '@telegram-apps/telegram-ui'
+import { BookOpen, Check, X } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
 import { BatchInputForm } from './Batch.components/Form'
+import { PayrollSteps } from './Batch.components/PayrollSteps'
 import { MAX_BATCH_LENGTH, MIN_BATCH_LENGTH } from './Batch.constants'
 import { usePrepareBatch } from './Batch.hooks/usePrepareBatch'
 
+const EXAMPLE = [
+  'TV5R5JTud2iTkneKT8MFShxPGkRw5TaHit 100',
+  'THQbYWkPDChusW8gNSmrsHeM3Nd8NgrawJ 50',
+  'TNCn58hYvZN1hMw5vurCz3LvV6oA2JvPQZ 5.5',
+  'TBQXxo7f5V8xDH2UAq1Liiso4M365K91nv 23.4',
+]
+
+function Mark({ ok }: { ok: boolean }) {
+  return (
+    <span aria-hidden className={cn('flex size-6 items-center justify-center rounded-full', ok ? 'bg-ds-success-bg text-ds-success' : 'bg-ds-danger-bg text-ds-danger')}>
+      {ok ? <Check className="size-4" /> : <X className="size-4" />}
+    </span>
+  )
+}
+
+/**
+ * Create a batch: paste lines, see the check live, continue to the review.
+ * Parsing, limits and the hand-off to CREATE_BATCH (history state) are unchanged.
+ */
 export function PrepareBatch() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const [exampleOpen, setExampleOpen] = useState(false)
 
   const {
     form: batchInputForm,
@@ -36,137 +54,103 @@ export function PrepareBatch() {
     },
   })
 
-  const { valid, invalid } = processBatchInput(batchInputForm.watch('value'))
+  const value = batchInputForm.watch('value')
+  const { valid, invalid } = processBatchInput(value)
+  const inRange = valid.length >= MIN_BATCH_LENGTH && valid.length <= MAX_BATCH_LENGTH
+  const canContinue = inRange
+  const total = valid.reduce((sum, tx) => sum + tx.amount, 0)
+  const hasInput = value.trim().length > 0
+
+  const buttonText = valid.length > 0
+    ? t('payroll.create.continueCount', { defaultValue: 'Review {{count}} transfers', count: valid.length })
+    : t('batch.button.continue', 'Continue')
+  const native = useMainButton({ text: buttonText, onClick: submit, enabled: canContinue })
+
+  const rangeText = t('payroll.create.range', { defaultValue: 'From {{min}} to {{max}} transfers', min: MIN_BATCH_LENGTH, max: MAX_BATCH_LENGTH })
 
   return (
-    <div className="h-full flex flex-col justify-between space-y-4">
-      <div className="space-y-2">
-        <Alert>
-          <AlertCircle className="size-4" />
-          <AlertTitle className="text-xs">
-            {t('batch.alert.token.title')}
-          </AlertTitle>
-          <AlertDescription className="text-xs text-muted-foreground">
-            {t('batch.alert.token.description')}
-          </AlertDescription>
-        </Alert>
+    <div className="flex flex-1 flex-col gap-5 [&_section]:!m-0">
+      <PayrollSteps step={1} />
+      <InlineStatus tone="info" title={t('payroll.create.usdtOnly', 'USDT on TRON only')}>
+        <Subheadline level="1" className="text-ds-text">{t('payroll.create.usdtOnlyText', 'One line per transfer: a TRON address, a space, the USDT amount.')}</Subheadline>
+      </InlineStatus>
 
-        <div className="space-y-3">
-          <BatchInputForm form={batchInputForm} />
+      <BatchInputForm form={batchInputForm} invalid={invalid.length > 0} />
 
-          {invalid.length > 0 && (
-            <div className="p-2 border border-dashed rounded-md">
-              {invalid.map(({ address }, index) => (
-                <div
-                  className="flex gap-2 items-center text-xs text-rose-400"
-                  key={index}
-                >
-                  <span>{address}</span>
-                </div>
-              ))}
-            </div>
-          )}
+      <Section
+        header={<Section.Header className="[&_*]:!normal-case">{t('payroll.create.check', 'Check')}</Section.Header>}
+        footer={!canContinue && hasInput
+          ? <Section.Footer><Caption level="1" className="block text-ds-text-secondary">{valid.length < MIN_BATCH_LENGTH ? t('payroll.create.needMore', { defaultValue: 'Add at least {{min}} valid lines to continue.', min: MIN_BATCH_LENGTH }) : t('payroll.create.tooMany', { defaultValue: 'Split the list: at most {{max}} transfers per batch.', max: MAX_BATCH_LENGTH })}</Caption></Section.Footer>
+          : undefined}
+      >
+        {[
+          <Cell key="valid" before={<Mark ok />} after={<span className="tabular text-ds-text">{valid.length}</span>}>
+            {t('payroll.create.valid', 'Ready to send')}
+          </Cell>,
+          invalid.length > 0 && (
+            <Cell
+              key="invalid"
+              multiline
+              before={<Mark ok={false} />}
+              after={<span className="tabular text-ds-danger">{invalid.length}</span>}
+              subtitle={(
+                <span className="block max-h-24 overflow-y-auto break-all font-mono text-[12px] leading-4 text-ds-danger">
+                  {invalid.map(({ address, amount }, i) => <span key={i} className="block">{`${address ?? ''} ${Number.isNaN(amount) ? '' : amount ?? ''}`.trim() || '?'}</span>)}
+                </span>
+              )}
+            >
+              {t('payroll.create.invalid', 'Lines to fix')}
+            </Cell>
+          ),
+          <Cell key="range" before={<Mark ok={inRange} />}>
+            {rangeText}
+          </Cell>,
+          valid.length > 0 && (
+            <Cell key="total" after={<span className="tabular font-semibold text-ds-text">{formatToken(total, AVAILABLE_TOKENS.USDT, i18n.language)}</span>}>
+              <span className="font-semibold">{t('payroll.summary.total', 'Total to send')}</span>
+            </Cell>
+          ),
+        ].filter(Boolean)}
+      </Section>
 
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col text-xs">
-              <span
-                className={cn({
-                  'text-rose-500': valid.length < MIN_BATCH_LENGTH,
-                  'text-green-500': valid.length >= MIN_BATCH_LENGTH,
-                })}
-              >
-                {`${t('batch.alert.count.min.label')}: ${MIN_BATCH_LENGTH}`}
-              </span>
-              <span
-                className={cn({
-                  'text-rose-500': valid.length > MAX_BATCH_LENGTH,
-                  'text-green-500': valid.length <= MAX_BATCH_LENGTH,
-                })}
-              >
-                {`${t('batch.alert.count.max.label')}: ${MAX_BATCH_LENGTH}`}
-              </span>
-            </div>
+      <Section>
+        <Cell
+          Component="button"
+          type="button"
+          className="w-full text-left"
+          before={<BookOpen className="size-5 text-ds-link" aria-hidden />}
+          after={<Navigation />}
+          onClick={() => {
+            hapticImpact('light')
+            setExampleOpen(true)
+          }}
+        >
+          {t('payroll.create.example', 'See the format')}
+        </Cell>
+      </Section>
 
-            <div className="flex justify-between items-center">
-              <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-                <div className="flex items-center gap-1">
-                  <div className="flex items-center justify-center size-4 bg-green-400 rounded-full">
-                    <Check className="size-3 text-white" />
-                  </div>
-                  <span>{`${t('batch.alert.valid')}: ${valid.length}`}</span>
-                </div>
+      {!native && (
+        <Button mode="filled" size="l" stretched disabled={!canContinue} onClick={submit}>
+          {buttonText}
+        </Button>
+      )}
 
-                <div className="flex items-center gap-1">
-                  <div className="flex items-center justify-center size-4 bg-rose-500 rounded-full">
-                    <X className="size-3 text-white" />
-                  </div>
-                  <span>
-                    {`${t('batch.alert.invalid')}: ${invalid.length}`}
-                  </span>
-                </div>
-              </div>
-
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="text-xs space-x-1"
-                  >
-                    <BookOpen className="size-4" />
-                    <span>{t('batch.example.button')}</span>
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="w-[90%] rounded-md">
-                  <DialogHeader>
-                    <DialogTitle>{t('batch.example.title')}</DialogTitle>
-                  </DialogHeader>
-                  <div className="text-xs text-muted-foreground space-y-2">
-                    <p>
-                      {t('batch.example.paragraph.1.text')}
-                      <br />
-                      <code className="font-mono bg-muted px-1 py-0.5 rounded">
-                        {t('batch.example.paragraph.1.code')}
-                      </code>
-                    </p>
-                    <p>{t('batch.example.paragraph.2.text')}</p>
-                    <div className="border bg-secondary/40 rounded-md p-2">
-                      <div className="text-nowrap">
-                        TV5R5JTud2iTkneKT8MFShxPGkRw5TaHit 100
-                      </div>
-                      <div className="text-nowrap">
-                        THQbYWkPDChusW8gNSmrsHeM3Nd8NgrawJ 50
-                      </div>
-                      <div className="text-nowrap">
-                        TNCn58hYvZN1hMw5vurCz3LvV6oA2JvPQZ 5.5
-                      </div>
-                      <div className="text-nowrap">
-                        TBQXxo7f5V8xDH2UAq1Liiso4M365K91nv 23.4
-                      </div>
-                    </div>
-                    <ul className="list-disc pl-5 text-muted-foreground">
-                      <li>
-                        {t('batch.example.rules.title')}
-                        <code className="font-mono">T</code>
-                      </li>
-                      <li>{t('batch.example.rules.1')}</li>
-                      <li>{t('batch.example.rules.2')}</li>
-                    </ul>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <ShinyButton
-        text={t('batch.button.continue')}
-        onClick={submit}
-        disabled={
-          valid.length < MIN_BATCH_LENGTH || valid.length > MAX_BATCH_LENGTH
-        }
-      />
+      <Modal
+        className="!bg-ds-bg"
+        open={exampleOpen}
+        onOpenChange={setExampleOpen}
+        header={<ModalHeader>{t('batch.example.title', 'Input format example')}</ModalHeader>}
+      >
+        <Subheadline level="1" Component="div" className="flex flex-col gap-4 px-4 pb-[calc(var(--ds-safe-bottom)+16px)] pt-1 text-ds-text">
+          <p>{t('payroll.example.lead', 'One transfer per line: the TRON address, a space, then the USDT amount.')}</p>
+          <pre className="overflow-x-auto rounded-xl bg-tg-section p-3 font-mono text-[12px] leading-5 text-ds-text">{EXAMPLE.join('\n')}</pre>
+          <ul className="list-disc space-y-1 pl-5 text-ds-text-secondary">
+            <li>{t('payroll.example.rule1', 'Addresses start with T')}</li>
+            <li>{t('payroll.example.rule2', 'Amounts are positive; a comma or a dot works as the decimal mark')}</li>
+            <li>{rangeText}</li>
+          </ul>
+        </Subheadline>
+      </Modal>
     </div>
   )
 }

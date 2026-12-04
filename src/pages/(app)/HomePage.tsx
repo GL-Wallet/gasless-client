@@ -1,10 +1,10 @@
 import { useWallet, useWalletStore } from '@/entities/wallet'
-import { WalletKindBadge } from '@/features/wallet-connect'
-import { useWalletSetupEntry } from '@/features/wallet-setup'
-import { feeIsInTrx } from '@/shared/config/flags'
 import { useStartAction } from '@/features/social/model/useStartAction'
 import { IncomingInvitesBanner } from '@/features/social/ui/IncomingInvitesBanner'
 import { IncomingRequestBanner } from '@/features/social/ui/IncomingRequestBanner'
+import { WalletKindBadge } from '@/features/wallet-connect'
+import { useWalletSetupEntry } from '@/features/wallet-setup'
+import { feeIsInTrx } from '@/shared/config/flags'
 import { receivePath } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import {

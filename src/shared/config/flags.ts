@@ -10,6 +10,7 @@ export type FlagName =
   | 'v2Fees' // fee in USDT, fee credits (feat/v2-api)
   | 'paymentLinks' // /pay/<id>, web send
   | 'scheduledPayments' // payment reminders on Home (needs its own spec)
+  | 'promoCodes' // promo codes on the Rewards tab (no backend yet)
 
 const ENV: Record<FlagName, string | undefined> = {
   socialPayments: import.meta.env.VITE_FLAG_SOCIAL_PAYMENTS,
@@ -17,6 +18,7 @@ const ENV: Record<FlagName, string | undefined> = {
   v2Fees: import.meta.env.VITE_FLAG_V2_FEES,
   paymentLinks: import.meta.env.VITE_FLAG_PAYMENT_LINKS,
   scheduledPayments: import.meta.env.VITE_FLAG_SCHEDULED_PAYMENTS,
+  promoCodes: import.meta.env.VITE_FLAG_PROMO_CODES,
 }
 
 /**

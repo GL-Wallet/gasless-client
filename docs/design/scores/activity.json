@@ -1,0 +1,93 @@
+{
+  "screen": "activity",
+  "rubric": "docs/design/UI-SCORE.md",
+  "judges": "2 independent Opus agents per round; lower total counts",
+  "rounds": [
+    {
+      "round": "r1",
+      "note": "Baseline before the TGUI-first pass (custom stat tiles, ErrorState cards, custom chips). Some android/360 payroll and ios-360-dark More shots missing (capture script failures).",
+      "variants": {
+        "ios-390-light": {
+          "judgeA": 64,
+          "judgeB": 62,
+          "score": 62,
+          "top_fixes": [
+            "Error state: TGUI Placeholder + filled button (contrast)",
+            "Detail: network, fee, hash, status timeline",
+            "Exchange rows show the pair"
+          ]
+        },
+        "ios-360-light": {
+          "judgeA": 51,
+          "judgeB": 49,
+          "score": 49,
+          "top_fixes": [
+            "Amount wraps / exchange title truncates",
+            "Error state contrast",
+            "Detail trust rows"
+          ]
+        },
+        "android-390-light": {
+          "judgeA": 50,
+          "judgeB": 49,
+          "score": 49,
+          "top_fixes": [
+            "Amount nowrap on base skin",
+            "Error state",
+            "Tighter base-skin sections"
+          ]
+        },
+        "android-360-light": {
+          "judgeA": 46,
+          "judgeB": 45,
+          "score": 45,
+          "top_fixes": [
+            "Amounts wrap, addresses double-truncated",
+            "Error state",
+            "Base-skin padding"
+          ]
+        },
+        "ios-390-dark": {
+          "judgeA": 64,
+          "judgeB": 62,
+          "score": 62,
+          "top_fixes": [
+            "Error state",
+            "Detail status badge/timeline",
+            "Exchange icon tint in dark"
+          ]
+        },
+        "ios-360-dark": {
+          "judgeA": 51,
+          "judgeB": 49,
+          "score": 49,
+          "top_fixes": [
+            "Amount nowrap",
+            "Error state",
+            "Detail rows"
+          ]
+        },
+        "android-390-dark": {
+          "judgeA": 50,
+          "judgeB": 49,
+          "score": 49,
+          "top_fixes": [
+            "Amount nowrap",
+            "Accent section headers too loud",
+            "Exchange icon tint"
+          ]
+        },
+        "android-360-dark": {
+          "judgeA": 46,
+          "judgeB": 45,
+          "score": 45,
+          "top_fixes": [
+            "Rows wrap at 360",
+            "Error state",
+            "Bottom scrim under tab bar"
+          ]
+        }
+      }
+    }
+  ]
+}

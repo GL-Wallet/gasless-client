@@ -1,100 +1,41 @@
 import type { BatchTypesDto } from '@/shared/api/batch'
-import type { ReactNode } from 'react'
 import { ROUTES } from '@/shared/constants/routes'
-import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
-import { Button } from '@/shared/ui/button'
-import { Skeleton } from '@/shared/ui/skeleton'
-import { ChevronRight } from 'lucide-react'
-import { useMemo } from 'react'
+import { navigateForward } from '@/shared/lib/motion'
+import { Illustration } from '@/shared/ui/illustration'
+import { Placeholder, Section } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
-import { navigate } from 'wouter/use-browser-location'
+import { BatchRow, BatchRowSkeleton } from './BatchRow'
 
-export function BatchList({
-  data,
-}: {
-  data: BatchTypesDto.BatchDto[] | undefined
-}) {
+/**
+ * Batch transfers as inset rows. Each opens its detail, where failed and
+ * partly sent batches offer "Retry failed transfers" (it used to be a button
+ * nested inside the row). Skeleton rows while loading, Placeholder when empty.
+ */
+export function BatchList({ data }: { data: BatchTypesDto.BatchDto[] | undefined }) {
   const { t } = useTranslation()
 
-  const batchStatusLabelMapping: Record<
-    BatchTypesDto.BatchDto['status'],
-    ReactNode
-  > = useMemo(
-    () => ({
-      IDLE: (
-        <span className="text-muted-foreground">
-          {t('batch.list.item.status.idle')}
-        </span>
-      ),
-      PENDING: (
-        <span className="text-muted-foreground">
-          {t('batch.list.item.status.pending')}
-        </span>
-      ),
-      PARTIALLY_COMPLETED: (
-        <span className="text-orange-400">
-          {t('batch.list.item.status.partially')}
-        </span>
-      ),
-      SUCCESS: (
-        <span className="text-green-500">
-          {t('batch.list.item.status.success')}
-        </span>
-      ),
-      FAILED: (
-        <span className="text-rose-500">
-          {t('batch.list.item.status.failed')}
-        </span>
-      ),
-    }),
-    [t],
+  if (!data) {
+    return <Section>{[0, 1, 2, 3].map(i => <BatchRowSkeleton key={i} />)}</Section>
+  }
+
+  if (data.length === 0) {
+    return (
+      <div className="rounded-xl bg-tg-section py-2">
+        <Placeholder
+          header={t('activity.batch.emptyTitle', 'No batch transfers yet')}
+          description={<span className="text-ds-text-secondary">{t('payroll.emptyText', 'Paste a list of addresses and amounts, check the fee, sign once.')}</span>}
+        >
+          <Illustration name="payroll-empty" size={64} />
+        </Placeholder>
+      </div>
+    )
+  }
+
+  return (
+    <Section>
+      {data.map(batch => (
+        <BatchRow key={batch.id} batch={batch} onOpen={id => navigateForward(ROUTES.BATCH.concat(`/${id}`))} />
+      ))}
+    </Section>
   )
-
-  return data
-    ? (
-        data.length > 0
-          ? (
-              data.map(batch => (
-                <Alert
-                  key={batch.id}
-                  onClick={() => navigate(ROUTES.BATCH.concat(`/${batch.id}`))}
-                >
-                  <AlertTitle>
-                    <div>{`${t('batch.list.item.title')}: ${batch.txs.length}`}</div>
-                  </AlertTitle>
-                  <AlertDescription className="text-xs">
-                    {batchStatusLabelMapping[batch.status]}
-                  </AlertDescription>
-                  <div>
-                    <ChevronRight className="absolute top-6 right-4 size-5" />
-
-                    {(batch.status === 'FAILED'
-                      || batch.status === 'PARTIALLY_COMPLETED') && (
-                      <Button
-                        className="absolute top-3 right-4 z-50"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          navigate(ROUTES.UPDATE_BATCH.concat(`/${batch.id}`))
-                        }}
-                      >
-                        {t('batch.list.button.retry')}
-                      </Button>
-                    )}
-                  </div>
-                </Alert>
-              ))
-            )
-          : (
-              <p className="text-muted-foreground text-center">
-                {t('batch.list.empty')}
-              </p>
-            )
-      )
-    : (
-        <div className="space-y-2">
-          {Array.from({ length: 10 }).map((_, index) => (
-            <Skeleton className="h-[58px] w-full" key={index} />
-          ))}
-        </div>
-      )
 }

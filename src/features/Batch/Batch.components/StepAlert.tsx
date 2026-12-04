@@ -5,8 +5,8 @@
 // export enum EWorkflowStatus { ... }
 
 import type { LucideProps } from 'lucide-react' // For icon type
-// Reusable StepAlert component
-import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert' // Adjust path as needed
+import { cn } from '@/shared/lib/utils'
+import { Spinner, Subheadline, Title } from '@telegram-apps/telegram-ui'
 
 // Assuming these icons are available
 import {
@@ -78,14 +78,23 @@ export function StepAlert({
         })
       : t(descriptionKey)
 
+  // Centred status, like the transfer result page: spinner while working,
+  // a tinted icon when done or failed, then the title and one line.
+  const tone = variant === 'destructive'
+    ? 'bg-ds-danger-bg text-ds-danger'
+    : IconComponent === CheckCircle2Icon ? 'bg-ds-success-bg text-ds-success' : 'bg-ds-accent-tint text-ds-link'
   return (
-    <Alert variant={variant} className={className}>
-      {ActualIcon && (
-        <ActualIcon className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-      )}
-      <AlertTitle>{t(titleKey)}</AlertTitle>
-      <AlertDescription>{description}</AlertDescription>
-    </Alert>
+    <div role="status" aria-live="polite" className={cn('flex flex-col items-center gap-3 px-4 py-6 text-center', className)}>
+      {isLoading
+        ? <span className="flex size-16 items-center justify-center"><Spinner size="l" /></span>
+        : ActualIcon && (
+          <span aria-hidden className={cn('flex size-16 items-center justify-center rounded-full', tone)}>
+            <ActualIcon className="size-8" />
+          </span>
+        )}
+      <Title level="3" weight="2" Component="p" className="text-balance text-ds-text">{t(titleKey)}</Title>
+      <Subheadline level="1" Component="p" className="max-w-[32ch] text-pretty text-ds-text-secondary">{description}</Subheadline>
+    </div>
   )
 }
 

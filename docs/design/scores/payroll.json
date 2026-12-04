@@ -1,0 +1,83 @@
+{
+  "screen": "payroll",
+  "rubric": "docs/design/UI-SCORE.md",
+  "judges": "2 independent Opus agents per round; lower total counts",
+  "rounds": [
+    {
+      "round": "r1",
+      "note": "Baseline before the TGUI-first pass (custom stat tiles, ErrorState cards, custom chips). Some android/360 payroll and ios-360-dark More shots missing (capture script failures).",
+      "variants": {
+        "ios-390-light": {
+          "judgeA": 47,
+          "judgeB": 66,
+          "score": 47,
+          "top_fixes": [
+            "0 USDT balance but Send enabled (no warning)",
+            "Sign sheet missing in capture; result Timeline",
+            "List subtitle cut / empty lower half"
+          ]
+        },
+        "ios-360-light": {
+          "judgeA": 46,
+          "judgeB": 56,
+          "score": 46,
+          "top_fixes": [
+            "Filter chips overflow at 360",
+            "Balance warning",
+            "Sign sheet + states"
+          ]
+        },
+        "android-390-light": {
+          "judgeA": 47,
+          "judgeB": 65,
+          "score": 47,
+          "top_fixes": [
+            "Balance warning",
+            "List header cut",
+            "Chip count contrast"
+          ]
+        },
+        "android-360-light": {
+          "judgeA": 38,
+          "judgeB": 48,
+          "score": 38,
+          "top_fixes": [
+            "List rows truncate and amounts wrap at 360",
+            "Detail addresses double-truncated",
+            "Balance warning"
+          ]
+        },
+        "ios-390-dark": {
+          "judgeA": 56,
+          "judgeB": 65,
+          "score": 56,
+          "top_fixes": [
+            "Textarea pure black in dark",
+            "Balance warning",
+            "Sign Modal / result Timeline"
+          ]
+        },
+        "android-390-dark": {
+          "judgeA": 57,
+          "judgeB": 64,
+          "score": 57,
+          "top_fixes": [
+            "List header",
+            "Status vocabulary",
+            "Balance warning"
+          ]
+        },
+        "android-360-dark": {
+          "judgeA": 48,
+          "judgeB": 47,
+          "score": 47,
+          "top_fixes": [
+            "Row layout at 360",
+            "Chips overflow",
+            "Balance warning"
+          ]
+        }
+      }
+    }
+  ]
+}

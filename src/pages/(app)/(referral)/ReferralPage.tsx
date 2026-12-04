@@ -1,28 +1,33 @@
 import { useUser } from '@/entities/user'
 import { useWallet } from '@/entities/wallet'
 import {
-  ReferralCard,
-  ReferralClaimCard,
-  ReferralList,
+  RewardsFaq,
+  RewardsFriends,
+  RewardsHero,
+  RewardsMore,
+  RewardsStats,
+  RewardsSteps,
   useFetchReferrals,
+  useReferralEarned,
   useReferralSummary,
 } from '@/features/referral'
-
 import { api } from '@/kernel/api'
-import { Badge } from '@/shared/ui/badge'
-import { Skeleton } from '@/shared/ui/skeleton'
+import { hapticNotify } from '@/shared/lib/telegram'
 import { TabBar } from '@/widgets/tab-bar'
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 
-const MemoizedReferralCard = memo(ReferralCard)
-
+/**
+ * Rewards tab (spec 014, Walt ref-26/27): the concrete reward and Share first,
+ * then your numbers and the claim, how it works, friends, later rewards, FAQ
+ * and terms. Claim, paging and data hooks are the same as before the redesign.
+ */
 export function ReferralPage() {
+  const { t } = useTranslation()
   const [isClaimLoading, setIsClaimLoading] = useState(false)
   const [claimError, setClaimError] = useState<unknown>(null)
-
-  const { t } = useTranslation()
 
   const currentPage = useRef<number>(1)
   const limit = useRef<number>(4)
@@ -34,20 +39,15 @@ export function ReferralPage() {
     error: listError,
     fetchReferralList,
     fetchNextReferrals,
-  } = useFetchReferrals({
-    currentPage,
-    pageSize: limit,
-  })
+  } = useFetchReferrals({ currentPage, pageSize: limit })
 
   const wallet = useWallet()
   const user = useUser()
+  const queryClient = useQueryClient()
   const summary = useReferralSummary(user?.id)
   const reward = summary.reward.data
   const minRewardLimit = summary.limit.data
-
-  const memoizedFetchNextReferrals = useCallback(() => {
-    fetchNextReferrals()
-  }, [fetchNextReferrals])
+  const earned = useReferralEarned(user?.id, summary.count.data)
 
   const handleClaimReward = useCallback(async () => {
     if (!user || !minRewardLimit || (reward && reward < minRewardLimit))
@@ -58,16 +58,19 @@ export function ReferralPage() {
       setClaimError(null)
       await api.claimReward(user.id, { address: wallet.address })
       await fetchReferralList()
-      toast.success(t('referral.state.claimSuccess'))
+      hapticNotify('success')
+      toast.success(t('referral.state.claimSuccess', 'Reward claimed'))
       await summary.reward.refetch()
+      void queryClient.invalidateQueries({ queryKey: ['referral', 'earned'] })
     }
     catch (error) {
+      hapticNotify('error')
       setClaimError(error)
     }
     finally {
       setIsClaimLoading(false)
     }
-  }, [user, minRewardLimit, reward, wallet.address, fetchReferralList, summary.reward, t])
+  }, [user, minRewardLimit, reward, wallet.address, fetchReferralList, summary.reward, queryClient, t])
 
   useEffect(() => {
     if (!user)
@@ -84,51 +87,42 @@ export function ReferralPage() {
   }
 
   return (
-    <div className="flex-1 flex flex-col space-y-12 pt-12">
-      <MemoizedReferralCard userId={user?.id} />
+    <div className="flex w-full flex-col gap-6 [&>section]:!m-0">
+      <RewardsHero userId={user?.id} />
 
-      <div className="space-y-4">
-        <div className="flex justify-between items-center">
-          <h3 className="text-lg font-bold primary-gradient">
-            {t('referral.friends')}
-          </h3>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span>{t('referral.referralsInvited')}</span>
-            {summary.count.data !== undefined
-              ? (
-                  <Badge
-                    className="border-none dark:border-neutral-700"
-                    variant="outline"
-                  >
-                    {summary.count.data}
-                  </Badge>
-                )
-              : summary.count.isError
-                ? <span>—</span>
-                : <Skeleton className="h-5 w-6" />}
-          </div>
-        </div>
+      <RewardsStats
+        invited={summary.count.data}
+        earned={earned.isError ? undefined : earned.value}
+        earnedPartial={earned.isPartial}
+        toClaim={reward}
+        minClaim={minRewardLimit}
+        loading={{
+          invited: summary.count.data === undefined && !summary.count.isError,
+          earned: earned.value === undefined && !earned.isError && !summary.count.isError,
+          toClaim: reward === undefined && !summary.reward.isError,
+        }}
+        loadError={loadError}
+        onRetryLoad={retryLoad}
+        claimError={claimError}
+        claiming={isClaimLoading}
+        onClaim={handleClaimReward}
+      />
 
-        <ReferralClaimCard
-          reward={reward}
-          minRewardLimit={minRewardLimit}
-          loadError={loadError}
-          onRetryLoad={retryLoad}
-          claimError={claimError}
-          isLoading={isClaimLoading}
-          handleClaimReward={handleClaimReward}
-        />
+      <RewardsSteps minClaim={minRewardLimit} />
 
-        <ReferralList
-          className="h-48"
-          referrals={referralList}
-          isLoading={isLoading}
-          hasMore={hasMoreReferrals}
-          fetchReferrals={memoizedFetchNextReferrals}
-          error={listError}
-          onRetry={fetchReferralList}
-        />
-      </div>
+      <RewardsFriends
+        friends={referralList}
+        isLoading={isLoading}
+        hasMore={hasMoreReferrals}
+        error={listError}
+        onMore={fetchNextReferrals}
+        onRetry={fetchReferralList}
+      />
+
+      <RewardsMore />
+
+      <RewardsFaq minClaim={minRewardLimit} />
+
       <TabBar />
     </div>
   )
