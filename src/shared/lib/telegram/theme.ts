@@ -64,6 +64,14 @@ export function setChromeColor({ header, background }: { header: `#${string}`, b
   safe('setBottomBarColor', () => miniApp.setBottomBarColor(background))
 }
 
+/**
+ * Paints only Telegram's header with an explicit colour (a full-bleed hero that
+ * runs up under it). Call `setChromeColors()` on unmount to restore it.
+ */
+export function setHeaderColor(color: `#${string}`) {
+  safe('setHeaderColor', () => miniApp.setHeaderColor(color))
+}
+
 /** Telegram's button (accent) colour as #RRGGBB, when the theme sends one. */
 export function getAccentColor(): `#${string}` | undefined {
   return safe('buttonColor', () => themeParams.buttonColor()) as `#${string}` | undefined

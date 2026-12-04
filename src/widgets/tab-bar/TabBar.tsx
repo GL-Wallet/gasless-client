@@ -61,7 +61,9 @@ export function TabBar() {
 
   useLayoutEffect(() => {
     const root = document.documentElement
-    root.style.setProperty('--ds-tabbar-space', visible ? '76px' : '0px')
+    // MainLayout pads the page by safe area + 24 + this: 60 (bar) + 8 (its lift) + 16
+    // of air = safe area + 84, so the last row clears the floating bar.
+    root.style.setProperty('--ds-tabbar-space', visible ? '60px' : '0px')
     return () => {
       root.style.setProperty('--ds-tabbar-space', '0px')
     }

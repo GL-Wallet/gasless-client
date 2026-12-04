@@ -23,7 +23,7 @@
   /* A. Glass (light). */
   --glass-blur: 24px;
   --glass-sat: 180%;
-  --glass-tint: rgb(255 255 255 / 0.62);
+  --glass-tint: rgb(255 255 255 / 0.72);
   --glass-tint-thin: rgb(255 255 255 / 0.45);
   --glass-rim: inset 0 0 0 0.5px rgb(0 0 0 / 0.06), inset 0 0.5px 0 rgb(255 255 255 / 0.7);
   --glass-shadow: 0 6px 20px rgb(0 0 0 / 0.1), 0 1px 2px rgb(0 0 0 / 0.06);
@@ -32,7 +32,7 @@
   --glass-text-muted: color-mix(in srgb, var(--tgui--text_color, var(--ds-text)) 70%, transparent);
 }
 .dark {
-  --glass-tint: rgb(30 30 32 / 0.58);
+  --glass-tint: rgb(30 30 32 / 0.72);
   --glass-tint-thin: rgb(255 255 255 / 0.08);
   --glass-rim: inset 0 0 0 0.5px rgb(255 255 255 / 0.12), inset 0 0.5px 0 rgb(255 255 255 / 0.18);
   --glass-shadow: 0 8px 24px rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.3);

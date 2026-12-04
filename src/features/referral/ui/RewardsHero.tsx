@@ -1,11 +1,15 @@
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
-import { hapticNotify, shareURL } from '@/shared/lib/telegram'
+import { hapticNotify, setChromeColors, setHeaderColor, shareURL } from '@/shared/lib/telegram'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { ActionPill, ActionRound, HeroBlock } from '@/shared/ui/walt'
 import { Check, Copy, Forward } from 'lucide-react'
+import { useEffect } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { REFERRAL_PERCENT } from '../model/constants'
+
+/** The hero's top colour (walt.css --rh-top): Telegram's header matches it while on Rewards. */
+export const REWARDS_HERO_TOP = '#2f6bea'
 
 const TOP_INSET = '(var(--ds-safe-top) + var(--ds-content-safe-top) + 12px)'
 
@@ -24,6 +28,12 @@ export function RewardsHero({ userId }: { userId: string | undefined }) {
   const { copy, isCopied } = useCopyToClipboard()
   const url = referralShareUrl(userId)
   const ready = !!userId
+
+  // The band runs up under Telegram's header: paint the header the same colour, restore on leave.
+  useEffect(() => {
+    setHeaderColor(REWARDS_HERO_TOP)
+    return () => setChromeColors()
+  }, [])
 
   const onShare = () => {
     // Same text as before the redesign (owner copy); see spec 014, open questions.
@@ -46,7 +56,7 @@ export function RewardsHero({ userId }: { userId: string | undefined }) {
     >
       <HeroBlock
         tone="accent"
-        className="!bg-none !px-6 !pb-12 !pt-2"
+        className="!bg-none !px-6 !pb-0 !pt-2"
         media={<Sticker name={STICKER_FOR.rewardEarned} size={120} />}
         titleAs="h1"
         titleId="rewards-title"
