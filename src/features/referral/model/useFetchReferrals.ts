@@ -13,6 +13,8 @@ interface UseFetchReferralsReturn {
   referralList: UserData[]
   hasMoreReferrals: boolean
   isLoading: boolean
+  /** Last load error; cleared on the next successful load. */
+  error: unknown
   fetchReferralList: () => Promise<void>
   fetchNextReferrals: () => Promise<void>
 }
@@ -26,6 +28,7 @@ export function useFetchReferrals({
   const [referralList, setReferralList] = useState<UserData[]>([])
   const [hasMoreReferrals, setHasMoreReferrals] = useState<boolean>(false)
   const [isLoading, setIsLoading] = useState<boolean>(false)
+  const [error, setError] = useState<unknown>(null)
 
   const fetchReferralList = useCallback(async () => {
     if (!user)
@@ -38,6 +41,7 @@ export function useFetchReferrals({
         limit: pageSize.current,
       })
 
+      setError(null)
       if (!response)
         return
 
@@ -46,8 +50,9 @@ export function useFetchReferrals({
       if (response?.length === pageSize?.current)
         currentPage.current++
     }
-    catch (error) {
-      console.error('Failed to fetch referrals: ', error)
+    catch (caught) {
+      console.error('Failed to fetch referrals: ', caught)
+      setError(caught)
     }
     finally {
       setIsLoading(false)
@@ -66,6 +71,7 @@ export function useFetchReferrals({
         limit: pageSize.current,
       })
 
+      setError(null)
       if (!response)
         return
 
@@ -74,8 +80,9 @@ export function useFetchReferrals({
       if (response.length === pageSize.current)
         currentPage.current++
     }
-    catch (error) {
-      console.error('Failed to fetch referrals: ', error)
+    catch (caught) {
+      console.error('Failed to fetch referrals: ', caught)
+      setError(caught)
     }
     finally {
       setIsLoading(false)
@@ -86,6 +93,7 @@ export function useFetchReferrals({
     referralList,
     hasMoreReferrals,
     isLoading,
+    error,
     fetchReferralList,
     fetchNextReferrals,
   }

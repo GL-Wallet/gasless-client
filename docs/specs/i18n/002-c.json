@@ -1,0 +1,35 @@
+{
+  "en": {
+    "shared": {
+      "startup": {
+        "title": "Could not start the app",
+        "timeout": "Loading is taking too long. Check your connection and try again.",
+        "failed": "Something went wrong while loading your data. Try again.",
+        "noInitData": "Open the wallet from the Telegram bot. If it is already open, close it and open it again.",
+        "retry": "Try again"
+      }
+    }
+  },
+  "ru": {
+    "shared": {
+      "startup": {
+        "title": "Не удалось запустить приложение",
+        "timeout": "Загрузка идёт слишком долго. Проверьте подключение к интернету и попробуйте ещё раз.",
+        "failed": "Не получилось загрузить данные. Попробуйте ещё раз.",
+        "noInitData": "Откройте кошелёк через Telegram-бота. Если он уже открыт, закройте его и откройте снова.",
+        "retry": "Попробовать снова"
+      }
+    }
+  },
+  "uk": {
+    "shared": {
+      "startup": {
+        "title": "Не вдалося запустити застосунок",
+        "timeout": "Завантаження триває надто довго. Перевірте з’єднання з інтернетом і спробуйте ще раз.",
+        "failed": "Не вдалося завантажити дані. Спробуйте ще раз.",
+        "noInitData": "Відкрийте гаманець через Telegram-бота. Якщо він уже відкритий, закрийте його й відкрийте знову.",
+        "retry": "Спробувати ще раз"
+      }
+    }
+  }
+}

@@ -1,0 +1,362 @@
+{
+  "en": {
+    "onBoarding": {
+      "value": {
+        "title": "Send USDT from your own wallet without TRX",
+        "description": "A TRON wallet in Telegram that takes care of the network fee for you.",
+        "points": {
+          "ownAddress": {
+            "title": "Your own address",
+            "description": "Transfers go out from your wallet address. No separate account, nothing to move."
+          },
+          "noTrx": {
+            "title": "No TRX to buy elsewhere",
+            "description": "Deposit only USDT. The fee, about $1 per transfer, is covered from it right in the app."
+          },
+          "import": {
+            "title": "Already have a TRON wallet?",
+            "description": "Import it with your 12-word recovery phrase and keep your address."
+          }
+        },
+        "example": {
+          "send": "You send",
+          "fee": "Fee",
+          "feeValue": "about $1",
+          "from": "From",
+          "fromValue": "your own address"
+        },
+        "button": {
+          "create": "Create a wallet",
+          "import": "I already have a wallet",
+          "continue": "Continue"
+        }
+      }
+    },
+    "wallet": {
+      "setup": {
+        "intro": {
+          "title": "Set up your wallet",
+          "description": "Create a new TRON wallet or import the one you already use.",
+          "button": {
+            "create": "Create a wallet",
+            "import": "Import with recovery phrase"
+          }
+        },
+        "import": {
+          "heading": "Import a wallet",
+          "hint": "Enter the 12 words of your recovery phrase, separated by spaces.",
+          "error": {
+            "invalid": "This doesn't look like a valid recovery phrase. Check that all 12 words are spelled correctly."
+          },
+          "fieldLabel": "Recovery phrase"
+        },
+        "seedPhrase": {
+          "heading": "Write down your recovery phrase",
+          "lead": "These 12 words are the only way to restore your wallet. Write them on paper in this order.",
+          "reveal": {
+            "title": "Tap to show the words",
+            "description": "Make sure no one can see your screen.",
+            "hide": "Hide words"
+          },
+          "warning": {
+            "paper": "Write it on paper. Don't take screenshots or copy it.",
+            "noShare": "Never share it. Anyone with these words can take your funds.",
+            "noRecovery": "Gasless can't restore it for you if it's lost."
+          },
+          "next": "I wrote it down"
+        },
+        "confirmSeedPhrase": {
+          "heading": "Check your recovery phrase",
+          "lead": "Pick the words with these numbers from the phrase you wrote down.",
+          "slot": "Word #{{number}}",
+          "prompt": "Select word #{{number}}",
+          "wrong": "That's not word #{{number}}. Check your note and try again.",
+          "done": "All correct. Your phrase is backed up.",
+          "confirm": "Confirm"
+        }
+      }
+    },
+    "receive": {
+      "setup": {
+        "badge": {
+          "post_create": "Wallet created",
+          "post_import": "Wallet imported"
+        },
+        "title": "Deposit USDT to start"
+      },
+      "page": {
+        "title": "Receive USDT",
+        "lead": "Send USDT to this address from an exchange or another wallet.",
+        "network": "Send only USDT on the TRON network (TRC-20). Tokens sent from other networks can be lost.",
+        "feeNote": "Sending costs about $1. You don't need TRX from an exchange: if the fee needs some, you swap a little USDT for TRX right here.",
+        "copy": "Copy address",
+        "copied": "Address copied",
+        "toWallet": "Go to wallet"
+      }
+    },
+    "home": {
+      "action": {
+        "send": "Send",
+        "receive": "Receive",
+        "getTrx": "Get TRX for fees"
+      },
+      "empty": {
+        "title": "Deposit USDT to start",
+        "description": "Send USDT (TRC-20) to your address from an exchange or another wallet. You don't need TRX to start.",
+        "button": "Receive USDT"
+      },
+      "trxNeeded": {
+        "title": "Get a little TRX to send USDT",
+        "description": "Each USDT transfer pays its network fee in TRX, and you need at least {{amount}} TRX. Swap some USDT for TRX here: it works with zero TRX on your balance.",
+        "button": "Get TRX"
+      },
+      "finishSetup": {
+        "title": "Finish setting up",
+        "backup": {
+          "title": "Back up your recovery phrase",
+          "description": "Without it you can't restore this wallet."
+        }
+      }
+    }
+  },
+  "ru": {
+    "onBoarding": {
+      "value": {
+        "title": "Отправляйте USDT со своего кошелька без TRX",
+        "description": "TRON-кошелёк в Telegram, который сам берёт на себя сетевую комиссию.",
+        "points": {
+          "ownAddress": {
+            "title": "Ваш собственный адрес",
+            "description": "Переводы уходят с адреса вашего кошелька. Без отдельного счёта и без переноса средств."
+          },
+          "noTrx": {
+            "title": "Не нужно покупать TRX на стороне",
+            "description": "Пополняйте только USDT. Комиссия — около $1 за перевод — покрывается из них прямо в приложении."
+          },
+          "import": {
+            "title": "Уже есть TRON-кошелёк?",
+            "description": "Импортируйте его по фразе восстановления из 12 слов — адрес останется прежним."
+          }
+        },
+        "example": {
+          "send": "Вы отправляете",
+          "fee": "Комиссия",
+          "feeValue": "около $1",
+          "from": "Откуда",
+          "fromValue": "с вашего адреса"
+        },
+        "button": {
+          "create": "Создать кошелёк",
+          "import": "У меня уже есть кошелёк",
+          "continue": "Продолжить"
+        }
+      }
+    },
+    "wallet": {
+      "setup": {
+        "intro": {
+          "title": "Настройте кошелёк",
+          "description": "Создайте новый TRON-кошелёк или импортируйте тот, которым уже пользуетесь.",
+          "button": {
+            "create": "Создать кошелёк",
+            "import": "Импортировать по фразе"
+          }
+        },
+        "import": {
+          "heading": "Импорт кошелька",
+          "hint": "Введите 12 слов фразы восстановления через пробел.",
+          "error": {
+            "invalid": "Похоже, фраза восстановления неверна. Проверьте, что все 12 слов написаны правильно."
+          },
+          "fieldLabel": "Фраза восстановления"
+        },
+        "seedPhrase": {
+          "heading": "Запишите фразу восстановления",
+          "lead": "Эти 12 слов — единственный способ восстановить кошелёк. Запишите их на бумаге в этом порядке.",
+          "reveal": {
+            "title": "Нажмите, чтобы показать слова",
+            "description": "Убедитесь, что никто не видит ваш экран.",
+            "hide": "Скрыть слова"
+          },
+          "warning": {
+            "paper": "Запишите на бумаге. Не делайте скриншотов и не копируйте.",
+            "noShare": "Никому её не сообщайте: с этими словами можно забрать ваши средства.",
+            "noRecovery": "Если фраза потеряется, Gasless не сможет её восстановить."
+          },
+          "next": "Я записал(а)"
+        },
+        "confirmSeedPhrase": {
+          "heading": "Проверьте фразу восстановления",
+          "lead": "Выберите слова с этими номерами из записанной фразы.",
+          "slot": "Слово №{{number}}",
+          "prompt": "Выберите слово №{{number}}",
+          "wrong": "Это не слово №{{number}}. Сверьтесь с записью и попробуйте ещё раз.",
+          "done": "Всё верно. Фраза сохранена.",
+          "confirm": "Подтвердить"
+        }
+      }
+    },
+    "receive": {
+      "setup": {
+        "badge": {
+          "post_create": "Кошелёк создан",
+          "post_import": "Кошелёк импортирован"
+        },
+        "title": "Пополните USDT, чтобы начать"
+      },
+      "page": {
+        "title": "Получить USDT",
+        "lead": "Отправьте USDT на этот адрес с биржи или другого кошелька.",
+        "network": "Отправляйте только USDT в сети TRON (TRC-20). Токены из других сетей могут потеряться.",
+        "feeNote": "Перевод стоит около $1. Покупать TRX на бирже не нужно: если для комиссии понадобится TRX, вы обменяете немного USDT прямо здесь.",
+        "copy": "Скопировать адрес",
+        "copied": "Адрес скопирован",
+        "toWallet": "Перейти в кошелёк"
+      }
+    },
+    "home": {
+      "action": {
+        "send": "Отправить",
+        "receive": "Получить",
+        "getTrx": "Получить TRX для комиссий"
+      },
+      "empty": {
+        "title": "Пополните USDT, чтобы начать",
+        "description": "Отправьте USDT (TRC-20) на свой адрес с биржи или другого кошелька. TRX для начала не нужен.",
+        "button": "Получить USDT"
+      },
+      "trxNeeded": {
+        "title": "Нужно немного TRX для перевода USDT",
+        "description": "Сетевая комиссия за перевод USDT оплачивается в TRX — нужно не меньше {{amount}} TRX. Обменяйте немного USDT на TRX здесь: это работает даже при нулевом балансе TRX.",
+        "button": "Получить TRX"
+      },
+      "finishSetup": {
+        "title": "Завершите настройку",
+        "backup": {
+          "title": "Сохраните фразу восстановления",
+          "description": "Без неё этот кошелёк не восстановить."
+        }
+      }
+    }
+  },
+  "uk": {
+    "onBoarding": {
+      "value": {
+        "title": "Надсилайте USDT зі свого гаманця без TRX",
+        "description": "TRON-гаманець у Telegram, який сам бере на себе мережеву комісію.",
+        "points": {
+          "ownAddress": {
+            "title": "Ваша власна адреса",
+            "description": "Перекази йдуть з адреси вашого гаманця. Без окремого рахунку й без перенесення коштів."
+          },
+          "noTrx": {
+            "title": "Не треба купувати TRX деінде",
+            "description": "Поповнюйте лише USDT. Комісія — близько $1 за переказ — покривається з них просто в застосунку."
+          },
+          "import": {
+            "title": "Уже маєте TRON-гаманець?",
+            "description": "Імпортуйте його за фразою відновлення з 12 слів — адреса залишиться та сама."
+          }
+        },
+        "example": {
+          "send": "Ви надсилаєте",
+          "fee": "Комісія",
+          "feeValue": "близько $1",
+          "from": "Звідки",
+          "fromValue": "з вашої адреси"
+        },
+        "button": {
+          "create": "Створити гаманець",
+          "import": "У мене вже є гаманець",
+          "continue": "Продовжити"
+        }
+      }
+    },
+    "wallet": {
+      "setup": {
+        "intro": {
+          "title": "Налаштуйте гаманець",
+          "description": "Створіть новий TRON-гаманець або імпортуйте той, яким уже користуєтеся.",
+          "button": {
+            "create": "Створити гаманець",
+            "import": "Імпортувати за фразою"
+          }
+        },
+        "import": {
+          "heading": "Імпорт гаманця",
+          "hint": "Введіть 12 слів фрази відновлення через пробіл.",
+          "error": {
+            "invalid": "Схоже, фраза відновлення неправильна. Перевірте, що всі 12 слів написано правильно."
+          },
+          "fieldLabel": "Фраза відновлення"
+        },
+        "seedPhrase": {
+          "heading": "Запишіть фразу відновлення",
+          "lead": "Ці 12 слів — єдиний спосіб відновити гаманець. Запишіть їх на папері в такому порядку.",
+          "reveal": {
+            "title": "Торкніться, щоб показати слова",
+            "description": "Переконайтеся, що ніхто не бачить ваш екран.",
+            "hide": "Сховати слова"
+          },
+          "warning": {
+            "paper": "Запишіть на папері. Не робіть скриншотів і не копіюйте.",
+            "noShare": "Нікому її не повідомляйте: з цими словами можна забрати ваші кошти.",
+            "noRecovery": "Якщо фразу буде втрачено, Gasless не зможе її відновити."
+          },
+          "next": "Я записав(ла)"
+        },
+        "confirmSeedPhrase": {
+          "heading": "Перевірте фразу відновлення",
+          "lead": "Виберіть слова з цими номерами із записаної фрази.",
+          "slot": "Слово №{{number}}",
+          "prompt": "Виберіть слово №{{number}}",
+          "wrong": "Це не слово №{{number}}. Звірте із записом і спробуйте ще раз.",
+          "done": "Усе правильно. Фразу збережено.",
+          "confirm": "Підтвердити"
+        }
+      }
+    },
+    "receive": {
+      "setup": {
+        "badge": {
+          "post_create": "Гаманець створено",
+          "post_import": "Гаманець імпортовано"
+        },
+        "title": "Поповніть USDT, щоб почати"
+      },
+      "page": {
+        "title": "Отримати USDT",
+        "lead": "Надішліть USDT на цю адресу з біржі або іншого гаманця.",
+        "network": "Надсилайте лише USDT у мережі TRON (TRC-20). Токени з інших мереж можуть загубитися.",
+        "feeNote": "Переказ коштує близько $1. Купувати TRX на біржі не потрібно: якщо для комісії знадобиться TRX, ви обміняєте трохи USDT просто тут.",
+        "copy": "Скопіювати адресу",
+        "copied": "Адресу скопійовано",
+        "toWallet": "Перейти до гаманця"
+      }
+    },
+    "home": {
+      "action": {
+        "send": "Надіслати",
+        "receive": "Отримати",
+        "getTrx": "Отримати TRX для комісій"
+      },
+      "empty": {
+        "title": "Поповніть USDT, щоб почати",
+        "description": "Надішліть USDT (TRC-20) на свою адресу з біржі або іншого гаманця. TRX для початку не потрібен.",
+        "button": "Отримати USDT"
+      },
+      "trxNeeded": {
+        "title": "Потрібно трохи TRX для переказу USDT",
+        "description": "Мережева комісія за переказ USDT сплачується в TRX — потрібно щонайменше {{amount}} TRX. Обміняйте трохи USDT на TRX тут: це працює навіть за нульового балансу TRX.",
+        "button": "Отримати TRX"
+      },
+      "finishSetup": {
+        "title": "Завершіть налаштування",
+        "backup": {
+          "title": "Збережіть фразу відновлення",
+          "description": "Без неї цей гаманець не відновити."
+        }
+      }
+    }
+  }
+}

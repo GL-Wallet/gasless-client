@@ -24,11 +24,17 @@ export default defineConfig(({ mode }) => {
 
   return {
     build: {
-      sourcemap: true,
+      // Maps are generated for the Sentry upload but not referenced from the bundles.
+      // The Sentry plugin deletes them after upload and Caddy answers 404 for *.map.
+      sourcemap: 'hidden',
       outDir: 'dist',
       rollupOptions: {
         output: {
           manualChunks: (id) => {
+            // posthog-js is imported dynamically only when VITE_POSTHOG_KEY is set: keep it out of vendor.
+            if (/node_modules\/(?:posthog-js|@posthog)\//.test(id)) {
+              return 'analytics'
+            }
             if (id.includes('node_modules')) {
               return 'vendor'
             }
@@ -59,6 +65,10 @@ export default defineConfig(({ mode }) => {
         authToken: process.env.SENTRY_AUTH_TOKEN,
         org: 'xpaid',
         project: 'javascript-react',
+        // Never ship source maps: remove them from dist once uploaded (S4).
+        sourcemaps: {
+          filesToDeleteAfterUpload: ['./dist/**/*.map'],
+        },
       }),
 
       obfuscator({

@@ -1,169 +1,118 @@
-import type { MouseEvent } from 'react'
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { useWallet } from '@/entities/wallet'
+import { useWalletSetupActions } from '@/features/wallet-setup'
 import { ROUTES } from '@/shared/constants/routes'
-
-import AnimatedShinyText from '@/shared/magicui/animated-shiny-text'
-import BoxReveal from '@/shared/magicui/box-reveal'
-import ShinyButton from '@/shared/magicui/shiny-button'
+import { track } from '@/shared/lib/analytics'
+import { Button } from '@/shared/ui/button'
+import { Fuel, KeyRound, Wallet } from 'lucide-react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import Stories from 'react-insta-stories'
 import { navigate } from 'wouter/use-browser-location'
 
-function FirstStory() {
+const POINTS = [
+  { key: 'ownAddress', Icon: Wallet },
+  { key: 'noTrx', Icon: Fuel },
+  { key: 'import', Icon: KeyRound },
+] as const
+
+/** One value screen: the promise, a fee example, Create / Import. */
+export function OnboardingPage() {
   const { t } = useTranslation()
-
-  return (
-    <div className="flex-1 flex flex-col pt-28 items-center space-y-8">
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <h1 className="text-4xl font-semibold primary-gradient">
-          {t('onBoarding.story.first.title')}
-        </h1>
-      </BoxReveal>
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <AnimatedShinyText className="inline-block pr-8 text-xl transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-          {t('onBoarding.story.first.description')}
-        </AnimatedShinyText>
-      </BoxReveal>
-    </div>
-  )
-}
-
-function SecondStory() {
-  const { t } = useTranslation()
-
-  return (
-    <div className="h-full w-full flex flex-col pt-28 space-y-8">
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <h1 className="text-4xl font-semibold primary-gradient">
-          {' '}
-          {t('onBoarding.story.second.title')}
-        </h1>
-      </BoxReveal>
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <AnimatedShinyText className="inline-block pr-8 text-xl transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-          {t('onBoarding.story.second.description')}
-        </AnimatedShinyText>
-      </BoxReveal>
-    </div>
-  )
-}
-
-function ThirdStory() {
-  const { t } = useTranslation()
-
-  return (
-    <div className="h-full w-full flex flex-col pt-28 space-y-8">
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <h1 className="text-3xl font-semibold primary-gradient">
-          {t('onBoarding.story.third.title')}
-        </h1>
-      </BoxReveal>
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <AnimatedShinyText className="inline-block pr-8 text-xl transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-          {t('onBoarding.story.third.description')}
-        </AnimatedShinyText>
-      </BoxReveal>
-    </div>
-  )
-}
-
-function FourthStory() {
-  const { t } = useTranslation()
-
-  return (
-    <div className="h-full w-full flex flex-col pt-28 space-y-8">
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <h1 className="text-4xl font-semibold primary-gradient">
-          {t('onBoarding.story.fourth.title')}
-        </h1>
-      </BoxReveal>
-      <BoxReveal boxColor="#37373790" duration={0.5}>
-        <AnimatedShinyText className="inline-block pr-8 text-xl transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-          {t('onBoarding.story.fourth.description')}
-        </AnimatedShinyText>
-      </BoxReveal>
-    </div>
-  )
-}
-
-function FifthStory() {
   const wallet = useWallet()
-  const updateAppSettings = useAppSettingsStore(
-    store => store.updateSettings,
-  )
+  const updateAppSettings = useAppSettingsStore(store => store.updateSettings)
+  const { isBusy, handleCreate, handleImport } = useWalletSetupActions()
 
-  const { t } = useTranslation()
+  useEffect(() => {
+    track('onboarding_viewed', { step: 'value' })
+  }, [])
 
-  const handleContinue = (e: MouseEvent) => {
-    e.stopPropagation()
+  const finish = () => updateAppSettings({ isNewest: false })
 
-    navigate(wallet ? ROUTES.HOME : ROUTES.WALLET_SETUP)
-    updateAppSettings({ isNewest: false })
+  const onCreate = () => {
+    finish()
+    void handleCreate()
+  }
+
+  const onImport = () => {
+    finish()
+    void handleImport()
+  }
+
+  // Someone who already has a wallet only needs to get past this screen.
+  const onContinue = () => {
+    finish()
+    navigate(ROUTES.HOME)
   }
 
   return (
-    <div className="h-full w-full flex flex-col justify-between pt-28">
-      <div className="space-y-8">
-        <BoxReveal boxColor="#37373790" duration={0.5}>
-          <h1 className="text-4xl font-semibold primary-gradient">
-            {t('onBoarding.story.fifth.title')}
+    <div className="flex-1 flex flex-col justify-between pt-4">
+      <div className="space-y-5">
+        <div className="space-y-2">
+          <h1 className="text-2xl font-semibold leading-tight primary-gradient">
+            {t('onBoarding.value.title')}
           </h1>
-        </BoxReveal>
+          <p className="text-sm text-muted-foreground">
+            {t('onBoarding.value.description')}
+          </p>
+        </div>
 
-        <BoxReveal boxColor="#37373790" duration={0.5}>
-          <AnimatedShinyText className="inline-block pr-8 text-xl transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-            {t('onBoarding.story.fifth.description')}
-          </AnimatedShinyText>
-        </BoxReveal>
+        <ul className="space-y-3">
+          {POINTS.map(({ key, Icon }) => (
+            <li key={key} className="flex items-start gap-3">
+              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary">
+                <Icon className="size-4" />
+              </span>
+              <div>
+                <p className="font-medium">
+                  {t(`onBoarding.value.points.${key}.title`)}
+                </p>
+                <p className="text-[13px] leading-snug text-muted-foreground">
+                  {t(`onBoarding.value.points.${key}.description`)}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <dl className="grid grid-cols-3 gap-2 rounded-lg border bg-card/40 p-3 text-sm">
+          {[
+            ['send', '100 USDT'],
+            ['fee', t('onBoarding.value.example.feeValue')],
+            ['from', t('onBoarding.value.example.fromValue')],
+          ].map(([key, value]) => (
+            <div key={key} className="space-y-0.5">
+              <dt className="text-xs text-muted-foreground">
+                {t(`onBoarding.value.example.${key}`)}
+              </dt>
+              <dd className="font-medium leading-tight">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      <ShinyButton
-        text={t('onBoarding.story.fifth.button')}
-        onClick={handleContinue}
-        className="w-full"
-        style={{ zIndex: 1000 }}
-      />
+      <div className="space-y-1 pt-4">
+        {wallet
+          ? (
+              <Button className="w-full" onClick={onContinue}>
+                {t('onBoarding.value.button.continue')}
+              </Button>
+            )
+          : (
+              <>
+                <Button className="w-full" onClick={onCreate} disabled={isBusy}>
+                  {t('onBoarding.value.button.create')}
+                </Button>
+                <Button
+                  className="w-full"
+                  variant="ghost"
+                  onClick={onImport}
+                  disabled={isBusy}
+                >
+                  {t('onBoarding.value.button.import')}
+                </Button>
+              </>
+            )}
+      </div>
     </div>
-  )
-}
-
-const stories = [
-  {
-    content: FirstStory,
-  },
-  {
-    content: SecondStory,
-  },
-  {
-    content: ThirdStory,
-  },
-  {
-    content: FourthStory,
-  },
-  {
-    duration: 25000,
-    content: FifthStory,
-  },
-]
-
-export function OnboardingPage() {
-  return (
-    <Stories
-      loop
-      stories={stories}
-      defaultInterval={5000}
-      height="100%"
-      width="100%"
-      storyContainerStyles={{
-        background: 'none',
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        bottom: 0,
-        right: 0,
-        padding: '16px 24px 44px 24px',
-      }}
-    />
   )
 }

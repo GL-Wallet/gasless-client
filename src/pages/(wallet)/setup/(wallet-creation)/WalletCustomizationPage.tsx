@@ -1,5 +1,5 @@
 import {
-  useCreateWallet,
+  useCreateWalletAndTrack,
   WalletCustomizationForm,
 } from '@/features/wallet-setup'
 import { useAuth } from '@/kernel/auth'
@@ -11,7 +11,7 @@ import { navigate } from 'wouter/use-browser-location'
 
 export function WalletCustomizationPage() {
   const { passcode } = useAuth()
-  const { isLoading, createWallet } = useCreateWallet()
+  const { isLoading, create } = useCreateWalletAndTrack()
 
   const { t } = useTranslation()
 
@@ -19,9 +19,10 @@ export function WalletCustomizationPage() {
     if (!passcode)
       return
 
-    createWallet({ passcode, name: walletName }).then(() =>
-      navigate(ROUTES.SEED_PHRASE),
-    )
+    create({ passcode, name: walletName }).then((created) => {
+      if (created)
+        navigate(ROUTES.SEED_PHRASE)
+    })
   }
 
   return (

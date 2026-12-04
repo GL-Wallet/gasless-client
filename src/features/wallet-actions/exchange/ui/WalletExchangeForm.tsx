@@ -1,10 +1,10 @@
 /* eslint-disable ts/no-use-before-define */
-import type { ExchangeInfoResponse } from '@/kernel/api'
 import type { Balances } from '@/kernel/tron'
 import type { UseFormReturn } from 'react-hook-form'
 import { useWallet } from '@/entities/wallet'
 import { api } from '@/kernel/api'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import { getErrorInfo } from '@/shared/lib/api-error'
 import ShinyButton from '@/shared/magicui/shiny-button'
 
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
@@ -17,6 +17,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/shared/ui/drawer'
+import { ErrorState } from '@/shared/ui/error-state'
 import {
   Form,
   FormControl,
@@ -27,10 +28,12 @@ import {
 import { FormattedNumber } from '@/shared/ui/formatted-number'
 import { Input } from '@/shared/ui/input'
 import { Separator } from '@/shared/ui/separator'
+import { Skeleton } from '@/shared/ui/skeleton'
 import { truncateString } from '@/shared/utils/truncateString'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQuery } from '@tanstack/react-query'
 import { ArrowDown, Check, ChevronRight, Wallet2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -48,9 +51,6 @@ const formSchema = z.object({
 type FormFields = z.infer<typeof formSchema>
 
 export function WalletExchangeForm() {
-  const [exchangeInfo, setExchangeInfo] = useState<ExchangeInfoResponse | null>(
-    null,
-  )
   const [isDrawerOpened, setIsDrawerOpened] = useState(false)
 
   const { t } = useTranslation()
@@ -65,14 +65,19 @@ export function WalletExchangeForm() {
     },
   })
 
-  const receive
-    = exchangeInfo && form.watch('amount') - exchangeInfo.fee > 0
-      ? (form.watch('amount') - exchangeInfo.fee) * exchangeInfo?.rate
-      : 0
+  // Rate and fee are loaded when the screen opens; failures show ErrorState.
+  const exchangeInfoQuery = useQuery({
+    queryKey: ['exchange-info'],
+    queryFn: () => api.exchangeInfo(),
+    retry: 1,
+  })
+  const exchangeInfo = exchangeInfoQuery.data
 
-  useEffect(() => {
-    api.exchangeInfo().then(res => setExchangeInfo(res))
-  }, [])
+  const amount = Number(form.watch('amount')) || 0
+  const receive
+    = exchangeInfo && amount - exchangeInfo.fee > 0
+      ? (amount - exchangeInfo.fee) * exchangeInfo.rate
+      : 0
 
   const handleSubmit = (values: FormFields) => {
     if (!exchangeInfo)
@@ -89,6 +94,16 @@ export function WalletExchangeForm() {
         }),
       })
       toast.error(t('exchange.error.notEnoughBalance'))
+      return
+    }
+
+    if (values.amount < exchangeInfo.minAmount) {
+      form.setError('amount', {
+        type: 'manual',
+        message: t('exchange.error.youMustEnterAtLeast', {
+          value: exchangeInfo.minAmount,
+        }),
+      })
       return
     }
 
@@ -130,55 +145,83 @@ export function WalletExchangeForm() {
             receive={receive}
           />
 
-          <div className="relative w-full flex flex-col justify-between  gap-2 dark:bg-secondary/40 border p-4 rounded-lg">
-            <div className="w-full flex items-center justify-between">
-              <span>{t('exchange.fee.trx')}</span>
-              <Check className="size-5 text-green-400" />
-            </div>
+          {exchangeInfoQuery.isError
+            ? (
+                <ErrorState
+                  title={t('exchange.state.errorTitle')}
+                  description={t('exchange.state.errorDescription')}
+                  error={getErrorInfo(exchangeInfoQuery.error)}
+                  actions={(
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => exchangeInfoQuery.refetch()}
+                    >
+                      {t('exchange.state.retry')}
+                    </Button>
+                  )}
+                />
+              )
+            : (
+                <div className="relative w-full flex flex-col justify-between gap-2 dark:bg-secondary/40 border p-4 rounded-lg">
+                  <div className="w-full flex items-center gap-2">
+                    <Check className="size-5 shrink-0 text-green-400" />
+                    <span className="text-sm">{t('exchange.fee.trx')}</span>
+                  </div>
 
-            <div className="w-full flex items-center justify-between">
-              <span className="text-md">
-                {t('exchange.fee.usdt')}
-                :
-              </span>
-              <span className="text-md">
-                {exchangeInfo?.fee}
-                {' '}
-                {AVAILABLE_TOKENS.USDT}
-              </span>
-            </div>
+                  <InfoRow label={t('exchange.state.rate')}>
+                    {exchangeInfo
+                      ? t('exchange.state.rateValue', { rate: exchangeInfo.rate.toFixed(4) })
+                      : null}
+                  </InfoRow>
 
-            <Separator className="mt-2" />
+                  <InfoRow label={t('exchange.fee.usdt')}>
+                    {exchangeInfo
+                      ? `${exchangeInfo.fee} ${AVAILABLE_TOKENS.USDT}`
+                      : null}
+                  </InfoRow>
 
-            <div className="w-full flex items-center justify-between">
-              <span className="text-lg">
-                {t('exchange.total')}
-                :
-              </span>
-              <span className="text-md">
-                {form.getValues('amount') > 0
-                  ? (
-                      <>
-                        {+form.watch('amount')}
-                        {' '}
-                        {AVAILABLE_TOKENS.USDT}
-                      </>
-                    )
-                  : (
-                      '-'
-                    )}
-              </span>
-            </div>
-          </div>
+                  <InfoRow label={t('exchange.state.minimum')}>
+                    {exchangeInfo
+                      ? `${exchangeInfo.minAmount} ${AVAILABLE_TOKENS.USDT}`
+                      : null}
+                  </InfoRow>
+
+                  <Separator className="mt-2" />
+
+                  <div className="w-full flex items-center justify-between">
+                    <span className="text-lg">
+                      {t('exchange.total')}
+                      :
+                    </span>
+                    <span className="text-md">
+                      {amount}
+                      {' '}
+                      {AVAILABLE_TOKENS.USDT}
+                    </span>
+                  </div>
+                </div>
+              )}
         </div>
 
-        <Button
-          className="dark:text-white bg-secondary/80 dark:border-neutral-500"
-          variant="outline"
-          type="submit"
-        >
-          {t('exchange.button.buy')}
-        </Button>
+        <div className="space-y-2">
+          <Button
+            className="w-full dark:text-white bg-secondary/80 dark:border-neutral-500"
+            variant="outline"
+            type="submit"
+            disabled={!exchangeInfo}
+          >
+            {t('exchange.button.buy')}
+          </Button>
+          {!exchangeInfo && (
+            <p className="text-center text-sm text-muted-foreground" aria-live="polite">
+              {exchangeInfoQuery.isError
+                ? t('exchange.state.disabledError')
+                : t('exchange.state.disabledLoading')}
+            </p>
+          )}
+        </div>
 
         <TransactionDrawer
           handleSign={handleSign}
@@ -188,9 +231,24 @@ export function WalletExchangeForm() {
           token={AVAILABLE_TOKENS.USDT}
           walletAddress={wallet.address}
           receive={receive}
+          fee={exchangeInfo?.fee}
         />
       </form>
     </Form>
+  )
+}
+
+function InfoRow({ label, children }: { label: string, children: React.ReactNode }) {
+  return (
+    <div className="w-full flex items-center justify-between gap-2">
+      <span className="text-md">
+        {label}
+        :
+      </span>
+      <span className="text-md text-right">
+        {children ?? <Skeleton className="h-5 w-20" />}
+      </span>
+    </div>
   )
 }
 
@@ -205,6 +263,7 @@ function TokenAmountInput({
   balances: Balances
   token: AVAILABLE_TOKENS
 }) {
+  const { t } = useTranslation()
   return (
     <FormField
       control={form.control}
@@ -215,15 +274,19 @@ function TokenAmountInput({
             <span className="text-muted-foreground">{label}</span>
             <div className="flex items-center space-x-2">
               <span className="text-sm text-muted-foreground">
-                Balance:
+                {t('exchange.balance')}
+                :
+                {' '}
                 {balances[token]}
               </span>
               <div
                 className="text-sm dark:text-white"
+                role="button"
                 onClick={() => {
                   form.setValue(
                     'amount',
                     balances[token as keyof typeof balances],
+                    { shouldValidate: true, shouldDirty: true },
                   )
                 }}
               >
@@ -311,6 +374,7 @@ function TransactionDrawer({
   walletAddress,
   handleSign,
   receive,
+  fee,
 }: {
   token: string
   isOpen: boolean
@@ -319,6 +383,7 @@ function TransactionDrawer({
   walletAddress: string
   handleSign: () => void
   receive: number
+  fee?: number
 }) {
   const { t } = useTranslation()
 
@@ -344,6 +409,16 @@ function TransactionDrawer({
               </span>
               <span>{AVAILABLE_TOKENS.TRX}</span>
             </h3>
+            {fee !== undefined && (
+              <p className="text-sm text-muted-foreground">
+                {t('exchange.fee.usdt')}
+                :
+                {' '}
+                {fee}
+                {' '}
+                {AVAILABLE_TOKENS.USDT}
+              </p>
+            )}
           </div>
           <div className="flex flex-col items-center mt-6">
             <ExchangeAlert

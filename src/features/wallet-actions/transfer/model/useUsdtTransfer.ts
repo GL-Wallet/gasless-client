@@ -28,7 +28,8 @@ interface TransferTrc20Props {
 export type TransferOutcome =
   | { status: 'success', txid: TransactionID }
   | { status: 'rejected', error: unknown }
-  | { status: 'indeterminate', error: unknown }
+  // txid: the signed USDT tx that may be on-chain, when known (relay path).
+  | { status: 'indeterminate', error: unknown, txid?: TransactionID }
 
 export function useTrc20Transfer() {
   const user = useUser()
@@ -50,6 +51,9 @@ export function useTrc20Transfer() {
       // relay POST). Used to decide whether a thrown error might have left a
       // transaction broadcast on the network.
       let submitted = false
+      // txID of the signed USDT tx sent through the relay, so an indeterminate
+      // result can still point the user at the explorer.
+      let pendingTxid: TransactionID | undefined
 
       try {
         const privateKey = getPrivateKeyFromPasscode(
@@ -94,6 +98,7 @@ export function useTrc20Transfer() {
           }
         }
 
+        pendingTxid = (signedUsdtTransaction as { txID?: TransactionID }).txID
         submitted = true
         const { txid } = await api.transfer(user.id, {
           signedTrxTransaction,
@@ -123,7 +128,7 @@ export function useTrc20Transfer() {
         // resend here would double-debit. Report indeterminate — the caller
         // shows "processing" and the user verifies on-chain instead of retrying.
         if (httpStatus === 409)
-          return { status: 'indeterminate', error }
+          return { status: 'indeterminate', error, txid: pendingTxid }
 
         // Any other 4xx = the server refused a bad request (fee / validation /
         // undecodable tx) BEFORE broadcasting, so nothing is on-chain and it is
@@ -138,7 +143,7 @@ export function useTrc20Transfer() {
 
         return serverRefusedBeforeBroadcast
           ? { status: 'rejected', error }
-          : { status: 'indeterminate', error }
+          : { status: 'indeterminate', error, txid: pendingTxid }
       }
     },
     [wallet.address, wallet.encryptedMnemonic, user],

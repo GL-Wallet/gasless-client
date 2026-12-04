@@ -1,14 +1,18 @@
 /* eslint-disable ts/no-use-before-define */
 import type { TransferInfoResponse } from '@/kernel/api'
 import type { Balances } from '@/kernel/tron/model/types'
+import type { UseQueryResult } from '@tanstack/react-query'
 import type { UseFormReturn } from 'react-hook-form'
+import type { FeeRange } from '../model/useFeeRange'
 import type { TransferOutcome } from '../model/useUsdtTransfer'
 import { useWallet } from '@/entities/wallet'
 import { api } from '@/kernel/api'
 import { useAuth } from '@/kernel/auth'
-import { ROUTES } from '@/shared/constants/routes'
 
+import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import { track } from '@/shared/lib/analytics'
+import { getErrorInfo } from '@/shared/lib/api-error'
 import ShinyButton from '@/shared/magicui/shiny-button'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { useAlert } from '@/shared/ui/alert/Alert'
@@ -21,6 +25,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/shared/ui/drawer'
+import { ErrorState } from '@/shared/ui/error-state'
 import {
   Form,
   FormControl,
@@ -33,8 +38,8 @@ import { FormattedNumber } from '@/shared/ui/formatted-number'
 import { Input } from '@/shared/ui/input'
 import { QrScannerButton } from '@/shared/ui/qr-scanner-button'
 import { Separator } from '@/shared/ui/separator'
+import { Skeleton } from '@/shared/ui/skeleton'
 import { truncateString } from '@/shared/utils/truncateString'
-import { urlJoin } from '@/shared/utils/urlJoin'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { CircleAlert, LucideArrowDown, Wallet2 } from 'lucide-react'
@@ -45,6 +50,8 @@ import { useTranslation } from 'react-i18next'
 import { TronWeb } from 'tronweb'
 import { navigate } from 'wouter/use-browser-location'
 import { z } from 'zod'
+import { reportOutcome } from '../../model/outcome'
+import { useFeeRange } from '../model/useFeeRange'
 import { useTrxTransfer } from '../model/useTrxTransfer'
 import { useTrc20Transfer } from '../model/useUsdtTransfer'
 import { TokenPicker } from './TokenPicker'
@@ -64,6 +71,22 @@ const tronAddressRegex = /^T[1-9A-HJ-NP-Za-km-z]{33}$/
 
 const BANDWIDTH_COST = 0.345
 const TRANSACTION_FEE = 13.5
+
+/** Display rounding for fees: at most 2 decimals. */
+function formatFee(value: number): string {
+  return String(Math.round(value * 100) / 100)
+}
+
+/**
+ * Largest amount the user can send with MAX. TRX transfers burn bandwidth
+ * (paid in TRX when the free daily bandwidth is used up), so MAX keeps
+ * BANDWIDTH_COST back; the same cost is checked before enabling Send (C3).
+ */
+function getMaxAmount(token: string, balance: number): number {
+  if (token !== AVAILABLE_TOKENS.TRX)
+    return balance
+  return Math.max(0, Math.floor((balance - BANDWIDTH_COST) * 1e6) / 1e6)
+}
 
 const formSchema = z.object({
   address: z
@@ -125,13 +148,20 @@ export function WalletTransferForm(props: Props) {
       form.clearErrors('amount')
   }, [amount, form])
 
-  const { data: transferInfo } = useQuery({
+  const isAddressValid = !!address && TronWeb.isAddress(address)
+
+  const transferInfoQuery = useQuery({
     queryKey: ['transferInfo', address],
     queryFn: () => {
       return api.transferInfo(address)
     },
-    enabled: !!address && TronWeb.isAddress(address),
+    enabled: isAddressValid,
+    retry: 1,
   })
+  const { data: transferInfo } = transferInfoQuery
+
+  // Fee range is shown before the address is entered (fee up front).
+  const feeRangeQuery = useFeeRange()
 
   const { data: prevFee } = useQuery({
     queryKey: ['previous-fee', address],
@@ -139,14 +169,10 @@ export function WalletTransferForm(props: Props) {
       const energyCount = await api.getEnergyCountByAddress(address)
       return energyCount * TRANSACTION_FEE
     },
-    enabled: !!address && TronWeb.isAddress(address),
+    enabled: isAddressValid,
   })
 
   const isUsdtToken = token === AVAILABLE_TOKENS.USDT
-  const isOptimizationEnabled
-    = transferInfo?.optimization === true
-      || transferInfo?.optimization === undefined
-
   const validateTransaction = useCallback(
     (values: FormFields): boolean => {
       const sourceBalance
@@ -196,6 +222,25 @@ export function WalletTransferForm(props: Props) {
     [validateTransaction],
   )
 
+  // Maps a transfer attempt to what the user sees on the result screen.
+  // `indeterminate` (may be on-chain) is never shown as "Failed".
+  const showOutcome = useCallback(
+    (outcome: TransferOutcome) => {
+      if (outcome.status === 'success') {
+        reportOutcome({ kind: 'transfer', status: 'submitted', token, txid: outcome.txid })
+        return
+      }
+      reportOutcome({
+        kind: 'transfer',
+        status: outcome.status === 'indeterminate' ? 'unknown' : 'failed',
+        token,
+        txid: outcome.status === 'indeterminate' ? outcome.txid : undefined,
+        error: getErrorInfo(outcome.error),
+      })
+    },
+    [token],
+  )
+
   const handleAuthenticateAndSign = async () => {
     if (isSigning)
       return
@@ -207,6 +252,18 @@ export function WalletTransferForm(props: Props) {
       if (!formValues?.address || !formValues.amount)
         return
 
+      track('transfer_started', {
+        token,
+        optimized: isUsdtToken ? (transferInfo?.optimization ?? true) : false,
+      })
+
+      // A previous attempt of this exact transfer is still running: its
+      // result is not known yet, so do not say "failed".
+      if (inFlightTransfers.has(`${token}:${formValues.address}:${formValues.amount}`)) {
+        showOutcome({ status: 'indeterminate', error: new Error('Transfer already in progress') })
+        return
+      }
+
       try {
         const outcome = await handleProcessTransaction(
           formValues.address,
@@ -215,27 +272,15 @@ export function WalletTransferForm(props: Props) {
         )
 
         if (!outcome) {
-          navigateToTransactionResult(undefined)
+          showOutcome({ status: 'rejected', error: new Error('Transfer was not started: fee details are missing') })
           return
         }
 
-        if (outcome.status === 'success') {
-          navigateToTransactionResult(outcome.txid)
-          return
-        }
-
-        if (outcome.status === 'indeterminate') {
-          // The transfer may already have been broadcast on-chain. Do NOT offer
-          // a standard-fee retry — resending would double-debit the user.
-          navigateToTransactionResult(undefined)
-          toast.error(t('transfer.error.indeterminate'))
-          return
-        }
+        showOutcome(outcome)
 
         // status === 'rejected': the backend did not broadcast, so it is safe
         // to offer a retry with the standard fee (USDT only).
-        navigateToTransactionResult(undefined)
-        if (token === AVAILABLE_TOKENS.USDT) {
+        if (outcome.status === 'rejected' && token === AVAILABLE_TOKENS.USDT) {
           processTransferResult(
             formValues.address,
             formValues.amount,
@@ -245,7 +290,8 @@ export function WalletTransferForm(props: Props) {
       }
       catch (error) {
         console.error(`Transaction processing error:`, error)
-        navigateToTransactionResult(undefined)
+        // Unexpected error after the attempt started: the result is unknown.
+        showOutcome({ status: 'indeterminate', error })
       }
     }
     finally {
@@ -288,14 +334,9 @@ export function WalletTransferForm(props: Props) {
           false,
         )
 
-        if (retry?.status === 'success') {
-          navigateToTransactionResult(retry.txid)
-          return
-        }
-
-        navigateToTransactionResult(undefined)
-        if (retry?.status === 'indeterminate')
-          toast.error(t('transfer.error.indeterminate'))
+        showOutcome(
+          retry ?? { status: 'rejected', error: new Error('Transfer was not started: fee details are missing') },
+        )
       },
     })
   }
@@ -332,14 +373,11 @@ export function WalletTransferForm(props: Props) {
               optimization: optimization ?? transferInfo.optimization,
             })
           case AVAILABLE_TOKENS.TRX: {
-            const txid = await transferTrx({
+            return await transferTrx({
               recipientAddress: address,
               transferAmount: amount,
               userPasscode: passcode,
             })
-            return txid
-              ? { status: 'success', txid }
-              : { status: 'rejected', error: new Error('TRX transfer failed') }
           }
           default:
             console.error(`Unsupported token: ${token}`)
@@ -353,13 +391,41 @@ export function WalletTransferForm(props: Props) {
     [token, transferInfo, transferTrx, transferUsdt],
   )
 
-  const navigateToTransactionResult = useCallback((transactionId?: string) => {
-    const resultRoute = transactionId
-      ? urlJoin(ROUTES.TRANSACTION_RESULT, transactionId)
-      : urlJoin(ROUTES.TRANSACTION_RESULT, 'no-txid')
+  const sourceBalance = wallet.balances[token as keyof typeof wallet.balances]
+  const usdtFee = transferInfo?.fee ? transferInfo.fee + BANDWIDTH_COST : undefined
+  const amountNumber = Number(amount) || 0
 
-    navigate(resultRoute)
-  }, [])
+  // Why Send is disabled, in user words. Shown under the button.
+  const disabledReason = ((): string | undefined => {
+    const { errors } = form.formState
+    if (!address)
+      return t('transfer.disabledReason.enterAddress')
+    if (errors.address?.message)
+      return t(errors.address.message)
+    if (!amountNumber)
+      return t('transfer.disabledReason.enterAmount')
+    if (errors.amount?.message)
+      return t(errors.amount.message, { value: 0.1 })
+    if (address === wallet.address)
+      return t('transfer.error.cannotUseOwnAddress')
+    if (amountNumber > sourceBalance)
+      return t('transfer.error.insufficientBalance', { token })
+    if (token === AVAILABLE_TOKENS.TRX && amountNumber + BANDWIDTH_COST > sourceBalance + 1e-9)
+      return t('transfer.disabledReason.keepTrxForFee', { fee: formatFee(BANDWIDTH_COST) })
+    if (isUsdtToken) {
+      if (transferInfoQuery.isError)
+        return t('transfer.disabledReason.feeUnavailable')
+      if (!transferInfo)
+        return t('transfer.error.waitForFeeToLoad')
+      if (usdtFee && wallet.balances.TRX < usdtFee) {
+        return t('transfer.disabledReason.notEnoughTrxForFee', {
+          fee: formatFee(usdtFee),
+          balance: formatFee(wallet.balances.TRX),
+        })
+      }
+    }
+    return undefined
+  })()
 
   return (
     <Form {...form}>
@@ -381,7 +447,7 @@ export function WalletTransferForm(props: Props) {
 
           {isUsdtToken && (
             <TrxPurchaseLink
-              need={transferInfo?.fee}
+              need={usdtFee}
               balances={wallet.balances}
             />
           )}
@@ -393,63 +459,56 @@ export function WalletTransferForm(props: Props) {
                 :
               </span>
               <span className="text-sm">
-                {wallet.balances[token as keyof typeof wallet.balances]}
+                {sourceBalance}
                 {' '}
                 {token}
               </span>
             </div>
 
-            {isUsdtToken && isOptimizationEnabled && (
-              <div className="flex items-center justify-between">
-                <span>
-                  {t('transfer.fee')}
-                  :
-                </span>
-                <div className="text-md space-x-1">
-                  <span>
-                    <ReducedFee
-                      form={form}
-                      transferInfo={transferInfo}
-                      prevFee={prevFee}
-                    />
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {transferInfo?.optimization === false && (
-              <div className="flex items-center space-x-1 text-muted-foreground">
-                <CircleAlert className="size-4" />
-                <span className="text-sm">
-                  {t('transfer.optimizationDisabled')}
-                </span>
-              </div>
-            )}
+            <TransferFee
+              isUsdt={isUsdtToken}
+              hasAddress={isAddressValid}
+              infoQuery={transferInfoQuery}
+              rangeQuery={feeRangeQuery}
+              prevFee={prevFee}
+            />
 
             <Separator className="mt-2" />
 
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-lg">
                 {t('transfer.total')}
                 :
               </span>
-              <span className="text-lg">
-                {form.watch('amount')}
+              <span className="text-lg text-right">
+                {amountNumber}
                 {' '}
                 {token}
+                {isUsdtToken && usdtFee && transferInfo?.optimization !== false && (
+                  <span className="block text-sm text-muted-foreground">
+                    {t('transfer.feeState.plusFee', { fee: formatFee(usdtFee) })}
+                  </span>
+                )}
               </span>
             </div>
           </div>
         </div>
 
-        <Button
-          className="dark:text-white bg-secondary/80 dark:border-neutral-500"
-          variant="outline"
-          type="submit"
-          disabled={!form.formState.isValid}
-        >
-          {t('transfer.button.send')}
-        </Button>
+        <div className="space-y-2">
+          <Button
+            className="w-full dark:text-white bg-secondary/80 dark:border-neutral-500"
+            variant="outline"
+            type="submit"
+            disabled={!form.formState.isValid || !!disabledReason}
+          >
+            {t('transfer.button.send')}
+          </Button>
+          {disabledReason && (
+            <p className="text-center text-sm text-muted-foreground" aria-live="polite">
+              {disabledReason}
+            </p>
+          )}
+        </div>
 
         <TransactionDrawer
           token={token}
@@ -469,28 +528,167 @@ export function WalletTransferForm(props: Props) {
 }
 
 function ReducedFee({
-  transferInfo,
+  fee,
   prevFee,
-  form,
 }: {
-  transferInfo: TransferInfoResponse | undefined
+  fee: number
   prevFee: number | undefined
-  form: UseFormReturn<FormFields>
 }) {
-  if (!transferInfo?.fee || !form.watch('address')) {
-    return <span>-</span>
-  }
-
   return (
     <div className="flex items-center space-x-1">
-      <span className="text-muted-foreground line-through text-md">
-        <FormattedNumber number={prevFee!} />
-      </span>
+      {!!prevFee && prevFee > fee && (
+        <span className="text-muted-foreground line-through text-md">
+          <FormattedNumber number={prevFee} />
+        </span>
+      )}
       <span className="flex text-md">
-        <FormattedNumber number={transferInfo?.fee + BANDWIDTH_COST} />
+        {formatFee(fee)}
         {' '}
         {AVAILABLE_TOKENS.TRX}
       </span>
+    </div>
+  )
+}
+
+function FeeRowSkeleton({ label }: { label: string }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span>
+        {label}
+        :
+      </span>
+      <Skeleton className="h-5 w-24" />
+    </div>
+  )
+}
+
+/**
+ * Fee block of the Send form. Shows the fee before the form is complete:
+ * the relay fee range until the address is known, then the exact fee, and
+ * why it is higher when the recipient holds no USDT.
+ */
+function TransferFee({
+  isUsdt,
+  hasAddress,
+  infoQuery,
+  rangeQuery,
+  prevFee,
+}: {
+  isUsdt: boolean
+  hasAddress: boolean
+  infoQuery: UseQueryResult<TransferInfoResponse>
+  rangeQuery: UseQueryResult<FeeRange>
+  prevFee: number | undefined
+}) {
+  const { t } = useTranslation()
+  const range = rangeQuery.data
+  const label = isUsdt ? t('transfer.fee') : t('transfer.feeState.networkFee')
+
+  if (!isUsdt) {
+    return (
+      <div className="space-y-1">
+        <div className="flex items-center justify-between">
+          <span>
+            {label}
+            :
+          </span>
+          <span className="text-md">
+            {t('transfer.feeState.upTo', { fee: formatFee(BANDWIDTH_COST) })}
+          </span>
+        </div>
+        <p className="text-xs text-muted-foreground">{t('transfer.feeState.trxHint')}</p>
+      </div>
+    )
+  }
+
+  if (hasAddress) {
+    if (infoQuery.isError) {
+      return (
+        <ErrorState
+          title={t('transfer.feeState.errorTitle')}
+          description={t('transfer.feeState.errorDescription')}
+          error={getErrorInfo(infoQuery.error)}
+          actions={(
+            <Button type="button" size="sm" variant="outline" onClick={() => infoQuery.refetch()}>
+              {t('transfer.feeState.retry')}
+            </Button>
+          )}
+        />
+      )
+    }
+    const info = infoQuery.data
+    if (!info)
+      return <FeeRowSkeleton label={label} />
+
+    if (info.optimization === false) {
+      return (
+        <div className="flex items-center space-x-1 text-muted-foreground">
+          <CircleAlert className="size-4 shrink-0" />
+          <span className="text-sm">{t('transfer.optimizationDisabled')}</span>
+        </div>
+      )
+    }
+
+    const fee = info.fee + BANDWIDTH_COST
+    const isHigherFee = range ? info.fee > range.minFee : false
+    return (
+      <div className="space-y-1">
+        <div className="flex items-center justify-between">
+          <span>
+            {label}
+            :
+          </span>
+          <ReducedFee fee={fee} prevFee={prevFee} />
+        </div>
+        <p className="text-xs text-muted-foreground">{t('transfer.feeState.paidIn')}</p>
+        {isHigherFee && range && (
+          <p className="text-xs text-amber-400">
+            {t('transfer.feeState.higherFee', {
+              fee: formatFee(fee),
+              base: formatFee(range.minFee + BANDWIDTH_COST),
+            })}
+          </p>
+        )}
+      </div>
+    )
+  }
+
+  if (rangeQuery.isError) {
+    return (
+      <ErrorState
+        title={t('transfer.feeState.errorTitle')}
+        description={t('transfer.feeState.rangeErrorDescription')}
+        error={getErrorInfo(rangeQuery.error)}
+        actions={(
+          <Button type="button" size="sm" variant="outline" onClick={() => rangeQuery.refetch()}>
+            {t('transfer.feeState.retry')}
+          </Button>
+        )}
+      />
+    )
+  }
+  if (!range)
+    return <FeeRowSkeleton label={label} />
+
+  const min = formatFee(range.minFee + BANDWIDTH_COST)
+  const max = formatFee(range.maxFee + BANDWIDTH_COST)
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between">
+        <span>
+          {label}
+          :
+        </span>
+        <span className="text-md">
+          {min === max
+            ? t('transfer.feeState.about', { fee: min })
+            : t('transfer.feeState.aboutRange', { min, max })}
+        </span>
+      </div>
+      <p className="text-xs text-muted-foreground">{t('transfer.feeState.paidIn')}</p>
+      {min !== max && (
+        <p className="text-xs text-muted-foreground">{t('transfer.feeState.rangeHint', { min, max })}</p>
+      )}
     </div>
   )
 }
@@ -556,7 +754,7 @@ const TokenAmountInput: React.FC<{
                 inputMode="decimal"
                 pattern="[0-9]*"
                 step="any"
-                placeholder="Amount"
+                placeholder={t('transfer.amount')}
                 {...field}
                 // temporary
                 onFocus={(e) => {
@@ -571,10 +769,13 @@ const TokenAmountInput: React.FC<{
               />
               <div
                 className="absolute top-1/2 right-24 -translate-y-1/2 text-sm dark:text-white text-blue-500"
+                role="button"
                 onClick={() => {
+                  // Revalidate so Send enables/disables right away (C4).
                   form.setValue(
                     'amount',
-                    balances[token as keyof typeof balances],
+                    getMaxAmount(token, balances[token as keyof typeof balances]),
+                    { shouldValidate: true, shouldDirty: true, shouldTouch: true },
                   )
                 }}
               >
@@ -587,6 +788,11 @@ const TokenAmountInput: React.FC<{
             </div>
           </FormControl>
           <FormMessage tOptions={{ value: 0.1 }} />
+          {token === AVAILABLE_TOKENS.TRX && (
+            <p className="text-xs text-muted-foreground">
+              {t('transfer.feeState.maxKeepsFee', { fee: formatFee(BANDWIDTH_COST) })}
+            </p>
+          )}
         </FormItem>
       )}
     />

@@ -2,15 +2,18 @@ import type { BatchTypesDto } from '@/shared/api/batch'
 import { getPrivateKey, useWallet } from '@/entities/wallet'
 import { tronService } from '@/kernel/tron'
 import { ROUTES } from '@/shared/constants/routes'
+import { getErrorInfo } from '@/shared/lib/api-error'
 import ShinyButton from '@/shared/magicui/shiny-button'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
+import { ErrorState } from '@/shared/ui/error-state'
 import { CircularProgress } from '@/shared/ui/progress'
 import { AlertCircle, LucideLoader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
+import { BatchStepError } from './Batch.components/BatchStepError'
 import { BatchSummary } from './Batch.components/BatchSummary'
 import { BatchTxList } from './Batch.components/BatchTxList'
 import {
@@ -36,6 +39,7 @@ export function CreateBatch({ id, txs }: BatchProps) {
   const { t } = useTranslation()
 
   const [isLoading, setIsLoading] = useState(false)
+  const [submitError, setSubmitError] = useState<unknown>(null)
 
   const wallet = useWallet()
   const store = useCreateBatchStore()
@@ -76,6 +80,7 @@ export function CreateBatch({ id, txs }: BatchProps) {
 
   const handleSubmit = async () => {
     setIsLoading(true)
+    setSubmitError(null)
 
     try {
       const privateKey = getPrivateKey()
@@ -100,9 +105,25 @@ export function CreateBatch({ id, txs }: BatchProps) {
         toast.error(t('batch.error.default'))
       }
     }
+    catch (error) {
+      console.error('Batch confirm failed:', error)
+      setSubmitError(error)
+    }
     finally {
       setIsLoading(false)
     }
+  }
+
+  // Specific "not enough TRX" text for fee errors, when the details are known.
+  const insufficientFeeText = (error: unknown): string | undefined => {
+    const details = extractErrorDetails(error)
+    if (!details || details.actualBalance === undefined || details.requiredFee === undefined)
+      return undefined
+    return t('batch.steps.feeTransactionPreparation.error.insufficientFee.detailed', {
+      actualBalance: details.actualBalance,
+      requiredFee: details.requiredFee,
+      missing: (details.requiredFee - details.actualBalance).toFixed(2),
+    })
   }
 
   useEffect(() => {
@@ -114,6 +135,29 @@ export function CreateBatch({ id, txs }: BatchProps) {
       console.warn(lastError)
     }
   }, [currentProcessingStep, lastError, steps])
+
+  // Opened without a batch id or transfers (e.g. a reload lost the list):
+  // say what to do instead of a raw initialization error.
+  if (!id && !txs?.length) {
+    return (
+      <div className="flex-1 flex flex-col space-y-8">
+        <ErrorState
+          title={t('batch.stepError.emptyTitle')}
+          description={t('batch.stepError.emptyDescription')}
+          actions={(
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => navigate(ROUTES.WALLET_TRANSFER, { replace: true })}
+            >
+              {t('batch.stepError.emptyButton')}
+            </Button>
+          )}
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="flex-1 flex flex-col justify-between space-y-8">
@@ -144,13 +188,12 @@ export function CreateBatch({ id, txs }: BatchProps) {
         steps[EBatchStep.Initialization].status === EStepStatus.Error,
       ].every(Boolean) && (
         <>
-          <StepAlert {...stepAlertContentMap.Initialization.error!} />
-          <Button
-            type="button"
-            onClick={() => retryStep(EBatchStep.Initialization)}
-          >
-            {t('batch.button.retry')}
-          </Button>
+          <BatchStepError
+            {...stepAlertContentMap.Initialization.error!}
+            description={t('batch.stepError.initDescription')}
+            error={steps[EBatchStep.Initialization].error}
+            onRetry={() => retryStep(EBatchStep.Initialization)}
+          />
         </>
       )}
 
@@ -170,13 +213,11 @@ export function CreateBatch({ id, txs }: BatchProps) {
         steps[EBatchStep.FeeLoading].status === EStepStatus.Error,
       ].every(Boolean) && (
         <>
-          <StepAlert {...stepAlertContentMap.FeeLoading.error!} />
-          <Button
-            type="button"
-            onClick={() => retryStep(EBatchStep.FeeLoading)}
-          >
-            {t('batch.button.retry')}
-          </Button>
+          <BatchStepError
+            {...stepAlertContentMap.FeeLoading.error!}
+            error={steps[EBatchStep.FeeLoading].error}
+            onRetry={() => retryStep(EBatchStep.FeeLoading)}
+          />
         </>
       )}
 
@@ -214,6 +255,13 @@ export function CreateBatch({ id, txs }: BatchProps) {
               totalFee={totalFee}
             />
           </div>
+
+          {submitError !== null && (
+            <ErrorState
+              title={t('batch.stepError.confirmTitle')}
+              error={getErrorInfo(submitError)}
+            />
+          )}
 
           <ShinyButton
             text={t('batch.button.confirm')}
@@ -253,13 +301,11 @@ export function CreateBatch({ id, txs }: BatchProps) {
         steps[EBatchStep.TransactionPreparation].status === EStepStatus.Error,
       ].every(Boolean) && (
         <>
-          <StepAlert {...stepAlertContentMap.TransactionPreparation.error!} />
-          <Button
-            type="button"
-            onClick={() => retryStep(EBatchStep.TransactionPreparation)}
-          >
-            {t('batch.button.retry')}
-          </Button>
+          <BatchStepError
+            {...stepAlertContentMap.TransactionPreparation.error!}
+            error={steps[EBatchStep.TransactionPreparation].error}
+            onRetry={() => retryStep(EBatchStep.TransactionPreparation)}
+          />
         </>
       )}
 
@@ -283,18 +329,14 @@ export function CreateBatch({ id, txs }: BatchProps) {
         === EStepStatus.Error,
       ].every(Boolean) && (
         <>
-          <StepAlert
+          <BatchStepError
             {...stepAlertContentMap.FeeTransactionPreparation.error!}
-            errorDetails={extractErrorDetails(
+            description={insufficientFeeText(
               steps[EBatchStep.FeeTransactionPreparation].error,
             )}
+            error={steps[EBatchStep.FeeTransactionPreparation].error}
+            onRetry={() => retryStep(EBatchStep.FeeTransactionPreparation)}
           />
-          <Button
-            type="button"
-            onClick={() => retryStep(EBatchStep.FeeTransactionPreparation)}
-          >
-            {t('batch.button.retry')}
-          </Button>
         </>
       )}
 
@@ -314,18 +356,15 @@ export function CreateBatch({ id, txs }: BatchProps) {
         steps[EBatchStep.TransactionSending].status === EStepStatus.Error,
       ].every(Boolean) && (
         <>
-          <StepAlert
+          <BatchStepError
             {...stepAlertContentMap.TransactionSending.error!}
-            errorDetails={extractErrorDetails(
-              steps[EBatchStep.TransactionSending].error,
-            )}
+            description={
+              insufficientFeeText(steps[EBatchStep.TransactionSending].error)
+              ?? t('batch.stepError.sendingDescription')
+            }
+            error={steps[EBatchStep.TransactionSending].error}
+            onRetry={() => retryStep(EBatchStep.TransactionSending)}
           />
-          <Button
-            type="button"
-            onClick={() => retryStep(EBatchStep.TransactionSending)}
-          >
-            {t('batch.button.retry')}
-          </Button>
         </>
       )}
 

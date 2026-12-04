@@ -1,15 +1,65 @@
+import type { AppErrorInfo } from '@/shared/lib/api-error'
 import type { PropsWithChildren } from 'react'
 import { useAppSettingsStore } from '@/entities/app-settings'
 
 import { useUserStore } from '@/entities/user'
 import { useWalletStore } from '@/entities/wallet'
 import { SplashPage } from '@/pages/(app)/(splash)/SplashPage'
+import { track } from '@/shared/lib/analytics'
+import { getErrorInfo } from '@/shared/lib/api-error'
+import { Button } from '@/shared/ui/button'
+import { ErrorState } from '@/shared/ui/error-state'
 import { handleNewRelease } from '@/shared/utils/handleNewRelease'
 import { useInitData } from '@telegram-apps/sdk-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+/** Startup must finish within this time, or the user gets an error with Retry instead of an endless splash. */
+const STARTUP_TIMEOUT_MS = 20_000
+// Defaults keep the screen readable if translations failed to load (one cause of a stuck start).
+const FALLBACK_TEXT = {
+  title: 'Could not start the app',
+  timeout: 'Loading is taking too long. Check your connection and try again.',
+  failed: 'Something went wrong while loading your data. Try again.',
+  noInitData: 'Open the wallet from the Telegram bot. If it is already open, close it and open it again.',
+  retry: 'Try again',
+} as const
+
+/** How long to wait for Telegram initData before telling the user to reopen the app. */
+const INIT_DATA_TIMEOUT_MS = 5_000
+
+type Status =
+  | { kind: 'loading' }
+  | { kind: 'ready' }
+  | { kind: 'error', reason: 'timeout' | 'failed' | 'noInitData', error?: AppErrorInfo }
+
+class StartupTimeoutError extends Error {
+  constructor() {
+    super('Startup timed out')
+    this.name = 'StartupTimeoutError'
+  }
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new StartupTimeoutError()), ms)
+    promise.then(
+      (value) => {
+        clearTimeout(timer)
+        resolve(value)
+      },
+      (error) => {
+        clearTimeout(timer)
+        reject(error)
+      },
+    )
+  })
+}
 
 export function Loaders(props: PropsWithChildren) {
-  const [isLoading, setIsLoading] = useState(true)
+  const { t } = useTranslation()
+  const [status, setStatus] = useState<Status>({ kind: 'loading' })
+  const [attempt, setAttempt] = useState(0)
   const initData = useInitData()
 
   const userLoader = useUserStore(store => store.loadUser)
@@ -17,19 +67,71 @@ export function Loaders(props: PropsWithChildren) {
   const settingsLoader = useAppSettingsStore(store => store.loadSettings)
 
   useEffect(() => {
-    if (!initData?.user)
-      return
-    // This is where your store loaders are located
-    Promise.all([
-      userLoader(initData.user, initData?.startParam),
-      walletLoader(),
-      settingsLoader(),
-      handleNewRelease(),
-    ]).then(() => setIsLoading(false))
-  }, [initData, settingsLoader, userLoader, walletLoader])
+    if (!initData?.user) {
+      // Outside Telegram or broken launch params: do not spin forever.
+      const timer = setTimeout(() => {
+        setStatus({ kind: 'error', reason: 'noInitData' })
+        track('app_start_failed', { reason: 'noInitData' })
+      }, INIT_DATA_TIMEOUT_MS)
+      return () => clearTimeout(timer)
+    }
 
-  if (isLoading)
+    // Retry sets status back to 'loading' before bumping `attempt`.
+    let cancelled = false
+
+    // This is where your store loaders are located
+    withTimeout(
+      Promise.all([
+        userLoader(initData.user, initData?.startParam),
+        walletLoader(),
+        settingsLoader(),
+        handleNewRelease(),
+      ]),
+      STARTUP_TIMEOUT_MS,
+    )
+      .then(() => {
+        if (!cancelled)
+          setStatus({ kind: 'ready' })
+      })
+      .catch((error: unknown) => {
+        if (cancelled)
+          return
+        const timeout = error instanceof StartupTimeoutError
+        const info = timeout ? { ...getErrorInfo(error), code: 'STARTUP_TIMEOUT' } : getErrorInfo(error)
+        setStatus({ kind: 'error', reason: timeout ? 'timeout' : 'failed', error: info })
+        track('app_start_failed', { reason: timeout ? 'timeout' : 'failed', code: info.code })
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [initData, settingsLoader, userLoader, walletLoader, attempt])
+
+  if (status.kind === 'loading')
     return <SplashPage />
+
+  if (status.kind === 'error') {
+    const retry = () => {
+      track('app_start_retry', { reason: status.reason })
+      if (status.reason === 'noInitData') {
+        window.location.reload()
+        return
+      }
+      setStatus({ kind: 'loading' })
+      setAttempt(n => n + 1)
+    }
+
+    return (
+      <div className="flex-1 flex flex-col justify-center p-4">
+        <ErrorState
+          title={t('shared.startup.title', { defaultValue: FALLBACK_TEXT.title })}
+          description={t(`shared.startup.${status.reason}`, { defaultValue: FALLBACK_TEXT[status.reason] })}
+          error={status.error}
+          actions={<Button onClick={retry}>{t('shared.startup.retry', { defaultValue: FALLBACK_TEXT.retry })}</Button>}
+        />
+      </div>
+    )
+  }
 
   return props.children
 }

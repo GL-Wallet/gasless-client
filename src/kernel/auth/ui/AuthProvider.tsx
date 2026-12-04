@@ -4,8 +4,9 @@ import type { AuthParams, AuthPromiseCallback } from '../model/types'
 import { ROUTES } from '@/shared/constants/routes'
 
 import { useEffectOnce } from '@/shared/hooks/useEffectOnce'
-import { useCallback, useMemo, useRef } from 'react'
+import { md5 } from 'js-md5'
 
+import { useCallback, useMemo, useRef } from 'react'
 import { navigate } from 'wouter/use-browser-location'
 import { authContext } from '../model/auth-context'
 import { useAuthStore } from '../model/store'
@@ -57,6 +58,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
           requiresSetup: false,
           isAuthenticated: true,
           passcode: enteredPasscode,
+          // Keep the in-memory hash in step with storage, or a freshly set
+          // passcode is rejected by the request/startup screens until reload.
+          hashedPasscode: md5(enteredPasscode),
         })
 
         navigate(

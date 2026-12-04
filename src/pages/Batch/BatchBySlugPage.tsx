@@ -1,6 +1,9 @@
 import { BatchTxList } from '@/features/Batch'
 import { batch } from '@/shared/api/batch'
 import { ROUTES } from '@/shared/constants/routes'
+import { getErrorInfo } from '@/shared/lib/api-error'
+import { Button } from '@/shared/ui/button'
+import { ErrorState } from '@/shared/ui/error-state'
 import { ResponsivePageHeader } from '@/shared/ui/responsive-page-header'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
@@ -25,7 +28,7 @@ export function BatchBySlugPage() {
     return <Redirect to={ROUTES.HOME} />
   }
 
-  const { data } = batch.getBatch.useQuery({
+  const { data, isError, error, refetch } = batch.getBatch.useQuery({
     variables: { batchId: id },
     refetchInterval: 5 * 1000,
   })
@@ -76,13 +79,26 @@ export function BatchBySlugPage() {
                 </TabsContent>
               </div>
             )
-          : (
-              <div className="space-y-2">
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <Skeleton className="h-[54px] w-full" key={index} />
-                ))}
-              </div>
-            )}
+          : isError
+            ? (
+                <ErrorState
+                  title={t('batch.stepError.detailsTitle')}
+                  description={t('batch.stepError.readDescription')}
+                  error={getErrorInfo(error)}
+                  actions={(
+                    <Button size="sm" variant="outline" onClick={() => refetch()}>
+                      {t('batch.button.retry')}
+                    </Button>
+                  )}
+                />
+              )
+            : (
+                <div className="space-y-2">
+                  {Array.from({ length: 5 }).map((_, index) => (
+                    <Skeleton className="h-[54px] w-full" key={index} />
+                  ))}
+                </div>
+              )}
       </Tabs>
     </div>
   )

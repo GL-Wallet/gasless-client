@@ -5,10 +5,12 @@ import {
   ReferralClaimCard,
   ReferralList,
   useFetchReferrals,
+  useReferralSummary,
 } from '@/features/referral'
 
 import { api } from '@/kernel/api'
 import { Badge } from '@/shared/ui/badge'
+import { Skeleton } from '@/shared/ui/skeleton'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -16,10 +18,8 @@ import { useTranslation } from 'react-i18next'
 const MemoizedReferralCard = memo(ReferralCard)
 
 export function ReferralPage() {
-  const [reward, setReward] = useState<number | null>(null)
-  const [referralsCount, setReferralsCount] = useState<number | null>(null)
   const [isClaimLoading, setIsClaimLoading] = useState(false)
-  const [minRewardLimit, setMinRewardLimit] = useState<number | null>(null)
+  const [claimError, setClaimError] = useState<unknown>(null)
 
   const { t } = useTranslation()
 
@@ -30,6 +30,7 @@ export function ReferralPage() {
     referralList,
     hasMoreReferrals,
     isLoading,
+    error: listError,
     fetchReferralList,
     fetchNextReferrals,
   } = useFetchReferrals({
@@ -39,6 +40,9 @@ export function ReferralPage() {
 
   const wallet = useWallet()
   const user = useUser()
+  const summary = useReferralSummary(user?.id)
+  const reward = summary.reward.data
+  const minRewardLimit = summary.limit.data
 
   const memoizedFetchNextReferrals = useCallback(() => {
     fetchNextReferrals()
@@ -50,30 +54,33 @@ export function ReferralPage() {
 
     try {
       setIsClaimLoading(true)
+      setClaimError(null)
       await api.claimReward(user.id, { address: wallet.address })
       await fetchReferralList()
-      toast.success('Success!')
-      setReward(0)
+      toast.success(t('referral.state.claimSuccess'))
+      await summary.reward.refetch()
     }
-    catch {
-      toast.error('Something went wrong.')
+    catch (error) {
+      setClaimError(error)
     }
     finally {
       setIsClaimLoading(false)
     }
-  }, [user, minRewardLimit, reward, wallet.address, fetchReferralList])
+  }, [user, minRewardLimit, reward, wallet.address, fetchReferralList, summary.reward, t])
 
   useEffect(() => {
     if (!user)
       return
-
-    api.getTotalReward(user.id).then(res => setReward(res))
-    api.getReferralsCount(user.id).then(res => setReferralsCount(res))
-    api.getRewardLimit().then(res => setMinRewardLimit(res))
     fetchReferralList()
   }, [user, fetchReferralList])
 
-  const isZeroReward = reward === 0
+  const loadError = summary.reward.error ?? summary.limit.error ?? undefined
+  const retryLoad = () => {
+    if (summary.reward.isError)
+      summary.reward.refetch()
+    if (summary.limit.isError)
+      summary.limit.refetch()
+  }
 
   return (
     <div className="flex-1 flex flex-col space-y-12 pt-12">
@@ -84,21 +91,29 @@ export function ReferralPage() {
           <h3 className="text-lg font-bold primary-gradient">
             {t('referral.friends')}
           </h3>
-          <div className="space-x-2 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <span>{t('referral.referralsInvited')}</span>
-            <Badge
-              className="border-none dark:border-neutral-700"
-              variant="outline"
-            >
-              {referralsCount ?? '...'}
-            </Badge>
+            {summary.count.data !== undefined
+              ? (
+                  <Badge
+                    className="border-none dark:border-neutral-700"
+                    variant="outline"
+                  >
+                    {summary.count.data}
+                  </Badge>
+                )
+              : summary.count.isError
+                ? <span>—</span>
+                : <Skeleton className="h-5 w-6" />}
           </div>
         </div>
 
         <ReferralClaimCard
           reward={reward}
           minRewardLimit={minRewardLimit}
-          isZeroReward={isZeroReward}
+          loadError={loadError}
+          onRetryLoad={retryLoad}
+          claimError={claimError}
           isLoading={isClaimLoading}
           handleClaimReward={handleClaimReward}
         />
@@ -109,6 +124,8 @@ export function ReferralPage() {
           isLoading={isLoading}
           hasMore={hasMoreReferrals}
           fetchReferrals={memoizedFetchNextReferrals}
+          error={listError}
+          onRetry={fetchReferralList}
         />
       </div>
     </div>

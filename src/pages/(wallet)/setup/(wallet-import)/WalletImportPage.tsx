@@ -8,7 +8,7 @@ export function WalletImportPage() {
 
   return (
     <div className="flex-1 flex flex-col space-y-8">
-      <ResponsivePageHeader title={t('wallet.setup.import.title')} />
+      <ResponsivePageHeader title={t('wallet.setup.import.heading')} />
 
       <WalletImportForm />
     </div>

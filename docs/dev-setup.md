@@ -104,6 +104,9 @@ For full devtools:
 | `DEV_TG_USER_ID`, `DEV_TG_USERNAME`, `DEV_TG_FIRST_NAME`, `DEV_TG_LANGUAGE` | dev server only | fake Telegram user |
 | `DEV_TG_START_PARAM` | dev server only | deep-link / referral start param |
 | `DEV_TUNNEL` | dev server only | `1` = HMR over port 443, tunnel hosts allowed, no injected login (set by `npm run dev:tunnel`) |
+| `VITE_POSTHOG_KEY` | bundle | PostHog project key. Empty = analytics off and posthog-js left out of the build. Use the dev project key locally |
+| `VITE_POSTHOG_HOST` | bundle | PostHog ingestion host or reverse proxy. Default `https://eu.i.posthog.com` |
+| `VITE_POSTHOG_REPLAY` | bundle | `1` = masked session replay on (all text and inputs masked, paused on seed/PIN/key screens). Default off |
 
 ## Files
 

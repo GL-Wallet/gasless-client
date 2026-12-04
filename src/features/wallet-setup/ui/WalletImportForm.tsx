@@ -1,6 +1,5 @@
 import type { PropsWithClassname } from '@/shared/types/react'
 import { cn } from '@/shared/lib/utils'
-import ShinyButton from '@/shared/magicui/shiny-button'
 
 import { Button } from '@/shared/ui/button'
 import {
@@ -42,7 +41,7 @@ export function WalletImportForm(props: PropsWithClassname) {
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-md font-bold primary-gradient">
-                  {t('wallet.setup.import.label')}
+                  {t('wallet.setup.import.fieldLabel')}
                 </FormLabel>
                 <FormControl>
                   <div className="relative h-fit">
@@ -66,19 +65,18 @@ export function WalletImportForm(props: PropsWithClassname) {
                     </Button>
                   </div>
                 </FormControl>
+                <p className="text-sm text-muted-foreground">
+                  {t('wallet.setup.import.hint')}
+                </p>
                 <MemoizedFormMessage />
               </FormItem>
             )}
           />
         </div>
         <div className="flex flex-col space-y-5">
-          <ShinyButton
-            disabled={isLoading}
-            type="submit"
-            animate={false}
-            text={t('wallet.setup.import.button.continue')}
-            className="w-full"
-          />
+          <Button type="submit" isLoading={isLoading} className="w-full">
+            {t('wallet.setup.import.button.continue')}
+          </Button>
         </div>
       </form>
     </Form>

@@ -9,7 +9,6 @@ import { PasscodeStartupPage } from '@/pages/(app)/(passcode)/PasscodeStartupPag
 import { PasscodeUpdatePage } from '@/pages/(app)/(passcode)/PasscodeUpdatePage'
 import { ReferralPage } from '@/pages/(app)/(referral)/ReferralPage'
 import { AppSettingsPage } from '@/pages/(app)/(settings)/AppSettingsPage'
-import { CloudStorageDebugPage } from '@/pages/(app)/(settings)/CloudStorageDebugPage'
 import { HomePage } from '@/pages/(app)/HomePage'
 import { BackupMnemonic } from '@/pages/(wallet)/(backup)/BackupMnemonic'
 import { BackupPrivateKey } from '@/pages/(wallet)/(backup)/BackupPrivateKey'
@@ -31,8 +30,20 @@ import { CreateBatchPage } from '@/pages/Batch/CreateBatchPage'
 import { PrepareBatchPage } from '@/pages/Batch/PrepareBatchPage'
 import { ROUTES } from '@/shared/constants/routes'
 import { PageLoader } from '@/shared/ui/page-loader'
-import { Suspense } from 'react'
+import { lazy, Suspense } from 'react'
 import { Route, Switch } from 'wouter'
+
+// Dev only: this page decrypts and shows mnemonics. The DEV check is a build-time constant,
+// so in production the route and the dynamic import are removed from the bundle.
+const CloudStorageDebugPage = import.meta.env.DEV
+  ? lazy(() => import('@/pages/(app)/(settings)/CloudStorageDebugPage').then(m => ({ default: m.CloudStorageDebugPage })))
+  : null
+
+// Receive screen (WS B). Lazy so it does not grow the startup bundle.
+// TODO(coordinator): replace the literal with ROUTES.RECEIVE once routes.ts has it.
+const RECEIVE_PATH = '/receive'
+const ReceivePage = lazy(() => import('@/pages/(wallet)/receive/ReceivePage').then(m => ({ default: m.ReceivePage })))
+const ReceiveRoute = withWallet(ReceivePage, ROUTES.WALLET_SETUP)
 
 export function Routes() {
   return (
@@ -97,6 +108,9 @@ export function Routes() {
         />
         <Route path={ROUTES.WALLET_EXCHANGE} component={WalletExchangePage} />
 
+        {/* Receive */}
+        <Route path={RECEIVE_PATH} component={() => <ReceiveRoute />} />
+
         {/* Transactions */}
         <Route
           path={ROUTES.TRANSACTION_RESULT_PARAMS}
@@ -122,11 +136,13 @@ export function Routes() {
         <Route path={ROUTES.BACKUP_MNEMONIC} component={BackupMnemonic} />
         <Route path={ROUTES.BACKUP_PRIVATE_KEY} component={BackupPrivateKey} />
 
-        {/* Debug */}
-        <Route
-          path={ROUTES.CLOUD_STORAGE_DEBUG}
-          component={CloudStorageDebugPage}
-        />
+        {/* Debug (dev builds only) */}
+        {CloudStorageDebugPage && (
+          <Route
+            path={ROUTES.CLOUD_STORAGE_DEBUG}
+            component={CloudStorageDebugPage}
+          />
+        )}
 
         <Route path={ROUTES.BATCH} component={BatchPage} />
         <Route path={ROUTES.BATCH_PARAMS} component={BatchBySlugPage} />

@@ -26,12 +26,20 @@
 	# serve from the 'dist' folder (Vite builds into the 'dist' folder)
 	root * dist
 
-	# enable gzipping responses
-	encode gzip
+	# never serve source maps, even if one is left in dist (they expose the original source)
+	@sourcemaps path *.map
+	handle @sourcemaps {
+		respond 404
+	}
 
-	# serve files from 'dist'
-	file_server
+	handle {
+		# enable gzipping responses
+		encode gzip
 
-	# if path doesn't exist, redirect it to 'index.html' for client side routing
-	try_files {path} /index.html
+		# if path doesn't exist, redirect it to 'index.html' for client side routing
+		try_files {path} /index.html
+
+		# serve files from 'dist'
+		file_server
+	}
 }

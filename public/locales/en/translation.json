@@ -12,7 +12,13 @@
         "button": {
           "continue": "Continue",
           "import": "Import Using Seed Phrase"
-        }
+        },
+        "heading": "Import a wallet",
+        "hint": "Enter the 12 words of your recovery phrase, separated by spaces.",
+        "error": {
+          "invalid": "This doesn't look like a valid recovery phrase. Check that all 12 words are spelled correctly."
+        },
+        "fieldLabel": "Recovery phrase"
       },
       "create": {
         "button": "Create A Gasless Wallet"
@@ -29,7 +35,20 @@
       "seedPhrase": {
         "title": "Write Down Your Seed Phrase",
         "description": "This is your seed phrase. Write it down on paper and keep it in a safe place. You'll be asked to re-enter this phrase (in order) on the next step.",
-        "button": "Continue"
+        "button": "Continue",
+        "heading": "Write down your recovery phrase",
+        "lead": "These 12 words are the only way to restore your wallet. Write them on paper in this order.",
+        "reveal": {
+          "title": "Tap to show the words",
+          "description": "Make sure no one can see your screen.",
+          "hide": "Hide words"
+        },
+        "warning": {
+          "paper": "Write it on paper. Don't take screenshots or copy it.",
+          "noShare": "Never share it. Anyone with these words can take your funds.",
+          "noRecovery": "Gasless can't restore it for you if it's lost."
+        },
+        "next": "I wrote it down"
       },
       "confirmSeedPhrase": {
         "title": "Confirm Seed Phrase",
@@ -38,7 +57,14 @@
         "mask": {
           "title": "Tap to reveal your seed phrase",
           "description": "Make sure no one is watching your screen."
-        }
+        },
+        "heading": "Check your recovery phrase",
+        "lead": "Pick the words with these numbers from the phrase you wrote down.",
+        "slot": "Word #{{number}}",
+        "prompt": "Select word #{{number}}",
+        "wrong": "That's not word #{{number}}. Check your note and try again.",
+        "done": "All correct. Your phrase is backed up.",
+        "confirm": "Confirm"
       },
       "success": {
         "title": "Congratulations",
@@ -48,6 +74,14 @@
         },
         "secondaryDescription": "Gasless Wallet cannot recover your wallet if you lose it.",
         "button": "Continue"
+      },
+      "intro": {
+        "title": "Set up your wallet",
+        "description": "Create a new TRON wallet or import the one you already use.",
+        "button": {
+          "create": "Create a wallet",
+          "import": "Import with recovery phrase"
+        }
       }
     },
     "manager": {
@@ -78,7 +112,7 @@
     "sendTo": "Send To",
     "address": "Address",
     "amount": "Amount",
-    "available": "Available withdraw",
+    "available": "Available",
     "fee": "Fee",
     "optimizationDisabled": "Gas Optimization Temporarily disabled",
     "total": "Total",
@@ -108,6 +142,30 @@
         "description": "We couldn’t process your transaction with the optimized fee. Would you like to try again with the standard fee?"
       },
       "indeterminate": "Couldn't confirm the transaction status. It may already have been sent — check your history before trying again."
+    },
+    "getTrxLink": "Not enough TRX for the fee. Get TRX with USDT",
+    "disabledReason": {
+      "enterAddress": "Enter the recipient address",
+      "enterAmount": "Enter an amount",
+      "feeUnavailable": "The fee couldn't be loaded. Tap Retry above.",
+      "keepTrxForFee": "Leave about {{fee}} TRX for the network fee",
+      "notEnoughTrxForFee": "Not enough TRX for the fee: you need {{fee}} TRX, you have {{balance}} TRX"
+    },
+    "feeState": {
+      "about": "about {{fee}} TRX",
+      "aboutRange": "about {{min}}–{{max}} TRX",
+      "paidIn": "Paid in TRX from your balance.",
+      "rangeHint": "{{min}} TRX if the recipient already has USDT. {{max}} TRX if their address has no USDT yet: sending to an empty address takes about twice the network energy.",
+      "higherFee": "The fee is {{fee}} TRX instead of {{base}} TRX because this address has no USDT yet. Sending to an empty address takes about twice the network energy.",
+      "plusFee": "+ {{fee}} TRX fee",
+      "networkFee": "Network fee",
+      "upTo": "up to {{fee}} TRX",
+      "trxHint": "Free while you have daily bandwidth left.",
+      "maxKeepsFee": "MAX leaves {{fee}} TRX for the network fee.",
+      "errorTitle": "Couldn't load the fee",
+      "errorDescription": "Sending is paused until the fee loads. Check your connection and try again.",
+      "rangeErrorDescription": "You'll see the exact fee after you enter the address. Check your connection and try again.",
+      "retry": "Retry"
     }
   },
   "batch": {
@@ -329,6 +387,17 @@
         "title": "Batch Interrupted",
         "description": "The batch process was interrupted unexpectedly. Some transactions may not have completed."
       }
+    },
+    "stepError": {
+      "initDescription": "We couldn't load the batch details. Check your connection and tap Retry.",
+      "sendingDescription": "Some transfers may already be sent. Check the batch status in your batch list before you retry.",
+      "confirmTitle": "Couldn't start the batch",
+      "listTitle": "Couldn't load your batches",
+      "detailsTitle": "Couldn't load this batch",
+      "readDescription": "Check your connection and try again.",
+      "emptyTitle": "No transfers to send",
+      "emptyDescription": "Add recipients on the Send screen, Multiple tab, then continue.",
+      "emptyButton": "Go to Send"
     }
   },
   "exchange": {
@@ -339,11 +408,11 @@
     "receive": "Receive",
     "wallet": "Wallet",
     "fee": {
-      "trx": "Zero TRX Fee",
-      "usdt": "USDT Fee"
+      "trx": "No TRX needed: the fee is paid in USDT",
+      "usdt": "Fee paid in USDT"
     },
     "button": {
-      "buy": "Buy",
+      "buy": "Get TRX",
       "sign": "Sign",
       "reject": "Reject"
     },
@@ -352,12 +421,38 @@
       "insufficientBalance": "Insufficient {{token}} balance.",
       "youMustEnterAtLeast": "You must enter at least {{value}} token to send.",
       "amountMustBePositive": "Amount must be a positive number."
+    },
+    "state": {
+      "rate": "Rate",
+      "rateValue": "1 USDT ≈ {{rate}} TRX",
+      "minimum": "Minimum",
+      "errorTitle": "Couldn't load the rate and fee",
+      "errorDescription": "You can't get TRX until they load. Check your connection and try again.",
+      "retry": "Retry",
+      "disabledLoading": "Loading the rate and fee…",
+      "disabledError": "The rate and fee couldn't be loaded. Tap Retry above."
     }
   },
   "receive": {
     "title": "Wallet Address",
     "button": {
       "close": "Close"
+    },
+    "setup": {
+      "badge": {
+        "post_create": "Wallet created",
+        "post_import": "Wallet imported"
+      },
+      "title": "Deposit USDT to start"
+    },
+    "page": {
+      "title": "Receive USDT",
+      "lead": "Send USDT to this address from an exchange or another wallet.",
+      "network": "Send only USDT on the TRON network (TRC-20). Tokens sent from other networks can be lost.",
+      "feeNote": "Sending costs about $1. You don't need TRX from an exchange: if the fee needs some, you swap a little USDT for TRX right here.",
+      "copy": "Copy address",
+      "copied": "Address copied",
+      "toWallet": "Go to wallet"
     }
   },
   "transaction": {
@@ -379,6 +474,30 @@
       "submitted": "Transaction submitted",
       "failed": "Transaction Failed",
       "button": "Back to Home"
+    },
+    "outcome": {
+      "failed": {
+        "transfer": {
+          "title": "Transfer not sent"
+        },
+        "exchange": {
+          "title": "Exchange not completed"
+        },
+        "description": "Nothing left your wallet. You can try again.",
+        "retryButton": "Try again"
+      },
+      "unknown": {
+        "transfer": {
+          "title": "Your transfer may already be sent",
+          "description": "We couldn't confirm the result. Check your history before sending again, or you may pay twice."
+        },
+        "exchange": {
+          "title": "Your exchange may already be in progress",
+          "description": "We couldn't confirm the result. Check your USDT history before trying again, or you may pay twice. TRX usually arrives within a few minutes."
+        },
+        "historyButton": "Check history",
+        "txLabel": "Transaction hash"
+      }
     }
   },
   "referral": {
@@ -396,10 +515,18 @@
       "claim": "Claim"
     },
     "list": {
-      "empty": "Empty",
+      "empty": "Invite friends to earn 10% of their fees",
       "item": {
         "totalReward": "Total reward"
       }
+    },
+    "state": {
+      "loadErrorTitle": "Couldn't load your reward",
+      "loadErrorDescription": "Check your connection and try again.",
+      "listErrorTitle": "Couldn't load your friends",
+      "claimErrorTitle": "Couldn't claim the reward",
+      "claimSuccess": "Reward claimed",
+      "retry": "Retry"
     }
   },
   "setting": {
@@ -470,6 +597,36 @@
         "description": "🚀 Make transactions in just a few clicks! A simple and intuitive interface for maximum convenience.",
         "button": "Continue"
       }
+    },
+    "value": {
+      "title": "Send USDT from your own wallet without TRX",
+      "description": "A TRON wallet in Telegram that takes care of the network fee for you.",
+      "points": {
+        "ownAddress": {
+          "title": "Your own address",
+          "description": "Transfers go out from your wallet address. No separate account, nothing to move."
+        },
+        "noTrx": {
+          "title": "No TRX to buy elsewhere",
+          "description": "Deposit only USDT. The fee, about $1 per transfer, is covered from it right in the app."
+        },
+        "import": {
+          "title": "Already have a TRON wallet?",
+          "description": "Import it with your 12-word recovery phrase and keep your address."
+        }
+      },
+      "example": {
+        "send": "You send",
+        "fee": "Fee",
+        "feeValue": "about $1",
+        "from": "From",
+        "fromValue": "your own address"
+      },
+      "button": {
+        "create": "Create a wallet",
+        "import": "I already have a wallet",
+        "continue": "Continue"
+      }
     }
   },
   "shared": {
@@ -490,6 +647,47 @@
       "outcomeUnknown": "The request may have gone through. Check your history before trying again.",
       "id": "Error ID",
       "contactSupport": "Contact support"
+    },
+    "startup": {
+      "title": "Could not start the app",
+      "timeout": "Loading is taking too long. Check your connection and try again.",
+      "failed": "Something went wrong while loading your data. Try again.",
+      "noInitData": "Open the wallet from the Telegram bot. If it is already open, close it and open it again.",
+      "retry": "Try again"
+    }
+  },
+  "home": {
+    "action": {
+      "send": "Send",
+      "receive": "Receive",
+      "getTrx": "Get TRX for fees"
+    },
+    "empty": {
+      "title": "Deposit USDT to start",
+      "description": "Send USDT (TRC-20) to your address from an exchange or another wallet. You don't need TRX to start.",
+      "button": "Receive USDT"
+    },
+    "trxNeeded": {
+      "title": "Get a little TRX to send USDT",
+      "description": "Each USDT transfer pays its network fee in TRX, and you need at least {{amount}} TRX. Swap some USDT for TRX here: it works with zero TRX on your balance.",
+      "button": "Get TRX"
+    },
+    "finishSetup": {
+      "title": "Finish setting up",
+      "backup": {
+        "title": "Back up your recovery phrase",
+        "description": "Without it you can't restore this wallet."
+      }
+    }
+  },
+  "notifications": {
+    "prompt": {
+      "title": "Get a message when USDT arrives",
+      "description": "The Gasless bot will tell you when money lands on your wallet and how each transfer ended.",
+      "enable": "Turn on",
+      "later": "Not now",
+      "enabled": "Notifications are on. The bot will message you.",
+      "error": "Could not turn on notifications. Try again."
     }
   }
 }

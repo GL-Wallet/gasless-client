@@ -1,4 +1,5 @@
 export { useFetchReferrals } from './model/useFetchReferrals'
+export { useReferralSummary } from './model/useReferralSummary'
 export { ReferralCard } from './ui/ReferralCard'
 export { ReferralClaimCard } from './ui/ReferralClaimCard'
 export { ReferralLink } from './ui/ReferralLink'

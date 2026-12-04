@@ -4,6 +4,7 @@
 // Must stay the first import: mocks the Telegram env before any module reads launch params.
 import '@/dev/telegram-env'
 import { Buffer } from 'buffer'
+import { initAnalytics } from '@/shared/lib/analytics'
 import { axiosInstance } from '@/shared/lib/axios'
 
 import * as Sentry from '@sentry/react'
@@ -39,3 +40,6 @@ if (import.meta.env.DEV) {
 }
 
 createRoot(document.getElementById('root')!).render(<App />)
+
+// PostHog loads lazily after first render; no-op without VITE_POSTHOG_KEY.
+initAnalytics()

@@ -1,0 +1,302 @@
+{
+  "en": {
+    "transfer": {
+      "available": "Available",
+      "getTrxLink": "Not enough TRX for the fee. Get TRX with USDT",
+      "disabledReason": {
+        "enterAddress": "Enter the recipient address",
+        "enterAmount": "Enter an amount",
+        "feeUnavailable": "The fee couldn't be loaded. Tap Retry above.",
+        "keepTrxForFee": "Leave about {{fee}} TRX for the network fee",
+        "notEnoughTrxForFee": "Not enough TRX for the fee: you need {{fee}} TRX, you have {{balance}} TRX"
+      },
+      "feeState": {
+        "about": "about {{fee}} TRX",
+        "aboutRange": "about {{min}}–{{max}} TRX",
+        "paidIn": "Paid in TRX from your balance.",
+        "rangeHint": "{{min}} TRX if the recipient already has USDT. {{max}} TRX if their address has no USDT yet: sending to an empty address takes about twice the network energy.",
+        "higherFee": "The fee is {{fee}} TRX instead of {{base}} TRX because this address has no USDT yet. Sending to an empty address takes about twice the network energy.",
+        "plusFee": "+ {{fee}} TRX fee",
+        "networkFee": "Network fee",
+        "upTo": "up to {{fee}} TRX",
+        "trxHint": "Free while you have daily bandwidth left.",
+        "maxKeepsFee": "MAX leaves {{fee}} TRX for the network fee.",
+        "errorTitle": "Couldn't load the fee",
+        "errorDescription": "Sending is paused until the fee loads. Check your connection and try again.",
+        "rangeErrorDescription": "You'll see the exact fee after you enter the address. Check your connection and try again.",
+        "retry": "Retry"
+      }
+    },
+    "exchange": {
+      "button": {
+        "buy": "Get TRX"
+      },
+      "fee": {
+        "trx": "No TRX needed: the fee is paid in USDT",
+        "usdt": "Fee paid in USDT"
+      },
+      "state": {
+        "rate": "Rate",
+        "rateValue": "1 USDT ≈ {{rate}} TRX",
+        "minimum": "Minimum",
+        "errorTitle": "Couldn't load the rate and fee",
+        "errorDescription": "You can't get TRX until they load. Check your connection and try again.",
+        "retry": "Retry",
+        "disabledLoading": "Loading the rate and fee…",
+        "disabledError": "The rate and fee couldn't be loaded. Tap Retry above."
+      }
+    },
+    "transaction": {
+      "outcome": {
+        "failed": {
+          "transfer": {
+            "title": "Transfer not sent"
+          },
+          "exchange": {
+            "title": "Exchange not completed"
+          },
+          "description": "Nothing left your wallet. You can try again.",
+          "retryButton": "Try again"
+        },
+        "unknown": {
+          "transfer": {
+            "title": "Your transfer may already be sent",
+            "description": "We couldn't confirm the result. Check your history before sending again, or you may pay twice."
+          },
+          "exchange": {
+            "title": "Your exchange may already be in progress",
+            "description": "We couldn't confirm the result. Check your USDT history before trying again, or you may pay twice. TRX usually arrives within a few minutes."
+          },
+          "historyButton": "Check history",
+          "txLabel": "Transaction hash"
+        }
+      }
+    },
+    "referral": {
+      "list": {
+        "empty": "Invite friends to earn 10% of their fees"
+      },
+      "state": {
+        "loadErrorTitle": "Couldn't load your reward",
+        "loadErrorDescription": "Check your connection and try again.",
+        "listErrorTitle": "Couldn't load your friends",
+        "claimErrorTitle": "Couldn't claim the reward",
+        "claimSuccess": "Reward claimed",
+        "retry": "Retry"
+      }
+    },
+    "batch": {
+      "stepError": {
+        "initDescription": "We couldn't load the batch details. Check your connection and tap Retry.",
+        "sendingDescription": "Some transfers may already be sent. Check the batch status in your batch list before you retry.",
+        "confirmTitle": "Couldn't start the batch",
+        "listTitle": "Couldn't load your batches",
+        "detailsTitle": "Couldn't load this batch",
+        "readDescription": "Check your connection and try again.",
+        "emptyTitle": "No transfers to send",
+        "emptyDescription": "Add recipients on the Send screen, Multiple tab, then continue.",
+        "emptyButton": "Go to Send"
+      }
+    }
+  },
+  "ru": {
+    "transfer": {
+      "available": "Доступно",
+      "getTrxLink": "Не хватает TRX на комиссию. Получите TRX за USDT",
+      "disabledReason": {
+        "enterAddress": "Введите адрес получателя",
+        "enterAmount": "Введите сумму",
+        "feeUnavailable": "Не удалось загрузить комиссию. Нажмите «Повторить» выше.",
+        "keepTrxForFee": "Оставьте около {{fee}} TRX на комиссию сети",
+        "notEnoughTrxForFee": "Не хватает TRX на комиссию: нужно {{fee}} TRX, у вас {{balance}} TRX"
+      },
+      "feeState": {
+        "about": "около {{fee}} TRX",
+        "aboutRange": "около {{min}}–{{max}} TRX",
+        "paidIn": "Списывается в TRX с вашего баланса.",
+        "rangeHint": "{{min}} TRX, если у получателя уже есть USDT. {{max}} TRX, если на его адресе ещё нет USDT: перевод на пустой адрес требует примерно вдвое больше энергии сети.",
+        "higherFee": "Комиссия {{fee}} TRX вместо {{base}} TRX, потому что на этом адресе ещё нет USDT. Перевод на пустой адрес требует примерно вдвое больше энергии сети.",
+        "plusFee": "+ комиссия {{fee}} TRX",
+        "networkFee": "Комиссия сети",
+        "upTo": "до {{fee}} TRX",
+        "trxHint": "Бесплатно, пока не израсходована суточная пропускная способность (bandwidth).",
+        "maxKeepsFee": "MAX оставляет {{fee}} TRX на комиссию сети.",
+        "errorTitle": "Не удалось загрузить комиссию",
+        "errorDescription": "Отправка недоступна, пока комиссия не загрузится. Проверьте соединение и попробуйте ещё раз.",
+        "rangeErrorDescription": "Точную комиссию вы увидите после ввода адреса. Проверьте соединение и попробуйте ещё раз.",
+        "retry": "Повторить"
+      }
+    },
+    "exchange": {
+      "button": {
+        "buy": "Получить TRX"
+      },
+      "fee": {
+        "trx": "TRX не нужен: комиссия оплачивается в USDT",
+        "usdt": "Комиссия в USDT"
+      },
+      "state": {
+        "rate": "Курс",
+        "rateValue": "1 USDT ≈ {{rate}} TRX",
+        "minimum": "Минимум",
+        "errorTitle": "Не удалось загрузить курс и комиссию",
+        "errorDescription": "Получить TRX можно будет после их загрузки. Проверьте соединение и попробуйте ещё раз.",
+        "retry": "Повторить",
+        "disabledLoading": "Загружаем курс и комиссию…",
+        "disabledError": "Не удалось загрузить курс и комиссию. Нажмите «Повторить» выше."
+      }
+    },
+    "transaction": {
+      "outcome": {
+        "failed": {
+          "transfer": {
+            "title": "Перевод не отправлен"
+          },
+          "exchange": {
+            "title": "Обмен не выполнен"
+          },
+          "description": "Средства не списаны. Можно попробовать ещё раз.",
+          "retryButton": "Попробовать ещё раз"
+        },
+        "unknown": {
+          "transfer": {
+            "title": "Перевод мог уже уйти",
+            "description": "Не удалось подтвердить результат. Проверьте историю, прежде чем отправлять снова, иначе можно заплатить дважды."
+          },
+          "exchange": {
+            "title": "Обмен, возможно, уже выполняется",
+            "description": "Не удалось подтвердить результат. Проверьте историю USDT, прежде чем повторять, иначе можно заплатить дважды. TRX обычно приходит в течение нескольких минут."
+          },
+          "historyButton": "Открыть историю",
+          "txLabel": "Хеш транзакции"
+        }
+      }
+    },
+    "referral": {
+      "list": {
+        "empty": "Приглашайте друзей и получайте 10% от их комиссий"
+      },
+      "state": {
+        "loadErrorTitle": "Не удалось загрузить вознаграждение",
+        "loadErrorDescription": "Проверьте соединение и попробуйте ещё раз.",
+        "listErrorTitle": "Не удалось загрузить список друзей",
+        "claimErrorTitle": "Не удалось получить вознаграждение",
+        "claimSuccess": "Вознаграждение получено",
+        "retry": "Повторить"
+      }
+    },
+    "batch": {
+      "stepError": {
+        "initDescription": "Не удалось загрузить данные пакета. Проверьте соединение и нажмите «Повторить».",
+        "sendingDescription": "Часть переводов могла уже уйти. Прежде чем повторять, проверьте статус в списке пакетов.",
+        "confirmTitle": "Не удалось запустить пакет",
+        "listTitle": "Не удалось загрузить пакеты",
+        "detailsTitle": "Не удалось загрузить пакет",
+        "readDescription": "Проверьте соединение и попробуйте ещё раз.",
+        "emptyTitle": "Нет переводов для отправки",
+        "emptyDescription": "Добавьте получателей на экране «Отправить», вкладка «Несколько транзакций», и продолжите.",
+        "emptyButton": "Перейти к отправке"
+      }
+    }
+  },
+  "uk": {
+    "transfer": {
+      "available": "Доступно",
+      "getTrxLink": "Бракує TRX на комісію. Отримайте TRX за USDT",
+      "disabledReason": {
+        "enterAddress": "Введіть адресу отримувача",
+        "enterAmount": "Введіть суму",
+        "feeUnavailable": "Не вдалося завантажити комісію. Натисніть «Повторити» вище.",
+        "keepTrxForFee": "Залиште близько {{fee}} TRX на комісію мережі",
+        "notEnoughTrxForFee": "Бракує TRX на комісію: потрібно {{fee}} TRX, у вас {{balance}} TRX"
+      },
+      "feeState": {
+        "about": "близько {{fee}} TRX",
+        "aboutRange": "близько {{min}}–{{max}} TRX",
+        "paidIn": "Списується в TRX з вашого балансу.",
+        "rangeHint": "{{min}} TRX, якщо в отримувача вже є USDT. {{max}} TRX, якщо на його адресі ще немає USDT: переказ на порожню адресу потребує приблизно вдвічі більше енергії мережі.",
+        "higherFee": "Комісія {{fee}} TRX замість {{base}} TRX, бо на цій адресі ще немає USDT. Переказ на порожню адресу потребує приблизно вдвічі більше енергії мережі.",
+        "plusFee": "+ комісія {{fee}} TRX",
+        "networkFee": "Комісія мережі",
+        "upTo": "до {{fee}} TRX",
+        "trxHint": "Безкоштовно, доки не вичерпано добову пропускну здатність (bandwidth).",
+        "maxKeepsFee": "MAX залишає {{fee}} TRX на комісію мережі.",
+        "errorTitle": "Не вдалося завантажити комісію",
+        "errorDescription": "Надсилання недоступне, доки комісія не завантажиться. Перевірте з’єднання і спробуйте ще раз.",
+        "rangeErrorDescription": "Точну комісію ви побачите після введення адреси. Перевірте з’єднання і спробуйте ще раз.",
+        "retry": "Повторити"
+      }
+    },
+    "exchange": {
+      "button": {
+        "buy": "Отримати TRX"
+      },
+      "fee": {
+        "trx": "TRX не потрібен: комісія сплачується в USDT",
+        "usdt": "Комісія в USDT"
+      },
+      "state": {
+        "rate": "Курс",
+        "rateValue": "1 USDT ≈ {{rate}} TRX",
+        "minimum": "Мінімум",
+        "errorTitle": "Не вдалося завантажити курс і комісію",
+        "errorDescription": "Отримати TRX можна буде після їх завантаження. Перевірте з’єднання і спробуйте ще раз.",
+        "retry": "Повторити",
+        "disabledLoading": "Завантажуємо курс і комісію…",
+        "disabledError": "Не вдалося завантажити курс і комісію. Натисніть «Повторити» вище."
+      }
+    },
+    "transaction": {
+      "outcome": {
+        "failed": {
+          "transfer": {
+            "title": "Переказ не надіслано"
+          },
+          "exchange": {
+            "title": "Обмін не виконано"
+          },
+          "description": "Кошти не списано. Можна спробувати ще раз.",
+          "retryButton": "Спробувати ще раз"
+        },
+        "unknown": {
+          "transfer": {
+            "title": "Переказ міг уже піти",
+            "description": "Не вдалося підтвердити результат. Перевірте історію, перш ніж надсилати знову, інакше можна заплатити двічі."
+          },
+          "exchange": {
+            "title": "Обмін, можливо, уже виконується",
+            "description": "Не вдалося підтвердити результат. Перевірте історію USDT, перш ніж повторювати, інакше можна заплатити двічі. TRX зазвичай надходить протягом кількох хвилин."
+          },
+          "historyButton": "Відкрити історію",
+          "txLabel": "Хеш транзакції"
+        }
+      }
+    },
+    "referral": {
+      "list": {
+        "empty": "Запрошуйте друзів і отримуйте 10% від їхніх комісій"
+      },
+      "state": {
+        "loadErrorTitle": "Не вдалося завантажити винагороду",
+        "loadErrorDescription": "Перевірте з’єднання і спробуйте ще раз.",
+        "listErrorTitle": "Не вдалося завантажити список друзів",
+        "claimErrorTitle": "Не вдалося отримати винагороду",
+        "claimSuccess": "Винагороду отримано",
+        "retry": "Повторити"
+      }
+    },
+    "batch": {
+      "stepError": {
+        "initDescription": "Не вдалося завантажити дані пакета. Перевірте з’єднання і натисніть «Повторити».",
+        "sendingDescription": "Частина переказів могла вже піти. Перш ніж повторювати, перевірте статус у списку пакетів.",
+        "confirmTitle": "Не вдалося запустити пакет",
+        "listTitle": "Не вдалося завантажити пакети",
+        "detailsTitle": "Не вдалося завантажити пакет",
+        "readDescription": "Перевірте з’єднання і спробуйте ще раз.",
+        "emptyTitle": "Немає переказів для надсилання",
+        "emptyDescription": "Додайте отримувачів на екрані «Надіслати», вкладка «Кілька транзакцій», і продовжте.",
+        "emptyButton": "Перейти до надсилання"
+      }
+    }
+  }
+}

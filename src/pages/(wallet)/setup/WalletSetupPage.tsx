@@ -1,62 +1,45 @@
-import { useCreateWallet } from '@/features/wallet-setup/model/useCreateWallet'
-import { useAuth } from '@/kernel/auth'
-
-import { ROUTES } from '@/shared/constants/routes'
-import ShinyButton from '@/shared/magicui/shiny-button'
+import { useWalletSetupActions } from '@/features/wallet-setup'
 import { Button } from '@/shared/ui/button'
 import { LogoDark } from '@/shared/ui/logo/logo-dark'
 import { LogoLight } from '@/shared/ui/logo/logo-light'
 import { useTheme } from '@/shared/ui/theme-provider'
 import { useTranslation } from 'react-i18next'
-import { navigate } from 'wouter/use-browser-location'
 
 export function WalletSetupPage() {
-  const { authenticate } = useAuth()
-  const { createWallet } = useCreateWallet()
-
+  const { isBusy, handleCreate, handleImport } = useWalletSetupActions()
   const { theme } = useTheme()
-
   const { t } = useTranslation()
 
-  const handleCreateWallet = () => {
-    authenticate({ actionType: 'setup' })
-      .then(passcode => createWallet({ passcode }))
-      .then(() => navigate(ROUTES.SEED_PHRASE))
-  }
-
-  const handleImportWallet = () => {
-    authenticate({ actionType: 'setup' }).then(() =>
-      navigate(ROUTES.WALLET_IMPORT),
-    )
-  }
-
-  const Comp = theme === 'light' ? LogoLight : LogoDark
+  const Logo = theme === 'light' ? LogoLight : LogoDark
 
   return (
-    <div className="relative flex-1 flex flex-col items-center justify-end">
-      {/* Content Section */}
-      <div className="grow flex flex-col justify-between">
-        {/* Heading and Description */}
-        <div className="grow flex flex-col justify-center items-center">
-          <Comp className="size-72 opacity-75" />
-        </div>
+    <div className="relative flex-1 flex flex-col">
+      <div className="grow flex flex-col justify-center items-center text-center space-y-2">
+        <Logo className="size-56" />
+        <h1 className="text-xl font-semibold">
+          {t('wallet.setup.intro.title')}
+        </h1>
+        <p className="text-sm text-muted-foreground max-w-72">
+          {t('wallet.setup.intro.description')}
+        </p>
+      </div>
 
-        {/* Buttons */}
-        <div className="space-y-3">
-          <Button
-            onClick={() => handleImportWallet()}
-            className="w-full"
-            variant="outline"
-          >
-            {t('wallet.setup.import.button.import')}
-          </Button>
-
-          <ShinyButton
-            onClick={() => handleCreateWallet()}
-            text={t('wallet.setup.create.button')}
-            className="w-full py-4"
-          />
-        </div>
+      <div className="space-y-2">
+        <Button
+          className="w-full"
+          onClick={() => void handleCreate()}
+          disabled={isBusy}
+        >
+          {t('wallet.setup.intro.button.create')}
+        </Button>
+        <Button
+          className="w-full"
+          variant="ghost"
+          onClick={() => void handleImport()}
+          disabled={isBusy}
+        >
+          {t('wallet.setup.intro.button.import')}
+        </Button>
       </div>
     </div>
   )

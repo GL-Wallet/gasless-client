@@ -1,9 +1,12 @@
 /* eslint-disable ts/no-use-before-define */
 import type { UserData } from '@/entities/user'
 import type { PropsWithClassname } from '@/shared/types/react'
+import { getErrorInfo } from '@/shared/lib/api-error'
 import { cn } from '@/shared/lib/utils'
 
 import { Badge } from '@/shared/ui/badge'
+import { Button } from '@/shared/ui/button'
+import { ErrorState } from '@/shared/ui/error-state'
 import { FormattedNumber } from '@/shared/ui/formatted-number'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { UserIcon } from 'lucide-react'
@@ -15,6 +18,9 @@ interface ReferralListProps {
   isLoading: boolean
   hasMore: boolean
   fetchReferrals: () => void
+  /** Error of the last load; shown with a retry. */
+  error?: unknown
+  onRetry?: () => void
 }
 
 export function ReferralList({
@@ -22,13 +28,31 @@ export function ReferralList({
   isLoading,
   hasMore,
   fetchReferrals,
+  error,
+  onRetry,
   className,
 }: PropsWithClassname<ReferralListProps>) {
   const { t } = useTranslation()
+  const hasError = error !== undefined && error !== null
+
+  if (hasError && referrals.length === 0 && !isLoading) {
+    return (
+      <ErrorState
+        title={t('referral.state.listErrorTitle')}
+        description={t('referral.state.loadErrorDescription')}
+        error={getErrorInfo(error)}
+        actions={onRetry && (
+          <Button size="sm" variant="outline" onClick={onRetry}>
+            {t('referral.state.retry')}
+          </Button>
+        )}
+      />
+    )
+  }
 
   if (referrals.length === 0 && !isLoading) {
     return (
-      <div className="flex items-center justify-center w-full h-14 text-lg primary-gradient border dark:border-neutral-600 border-dashed rounded-lg">
+      <div className="flex items-center justify-center w-full min-h-14 p-4 text-center text-base primary-gradient border dark:border-neutral-600 border-dashed rounded-lg">
         {t('referral.list.empty')}
       </div>
     )

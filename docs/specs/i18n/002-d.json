@@ -1,0 +1,38 @@
+{
+  "en": {
+    "notifications": {
+      "prompt": {
+        "title": "Get a message when USDT arrives",
+        "description": "The Gasless bot will tell you when money lands on your wallet and how each transfer ended.",
+        "enable": "Turn on",
+        "later": "Not now",
+        "enabled": "Notifications are on. The bot will message you.",
+        "error": "Could not turn on notifications. Try again."
+      }
+    }
+  },
+  "ru": {
+    "notifications": {
+      "prompt": {
+        "title": "Сообщать о поступлении USDT",
+        "description": "Бот Gasless напишет, когда деньги придут на кошелёк, и чем закончился каждый перевод.",
+        "enable": "Включить",
+        "later": "Не сейчас",
+        "enabled": "Уведомления включены. Бот будет писать вам.",
+        "error": "Не удалось включить уведомления. Попробуйте ещё раз."
+      }
+    }
+  },
+  "uk": {
+    "notifications": {
+      "prompt": {
+        "title": "Повідомляти про надходження USDT",
+        "description": "Бот Gasless напише, коли гроші надійдуть на гаманець, і чим завершився кожен переказ.",
+        "enable": "Увімкнути",
+        "later": "Не зараз",
+        "enabled": "Сповіщення увімкнено. Бот писатиме вам.",
+        "error": "Не вдалося увімкнути сповіщення. Спробуйте ще раз."
+      }
+    }
+  }
+}

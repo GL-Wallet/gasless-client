@@ -1,18 +1,23 @@
 import { useWallet, useWalletStore } from '@/entities/wallet'
-import { AppSettingsLink, FinishSettingUp } from '@/features/app-settings'
+import { AppSettingsLink } from '@/features/app-settings'
 import { BatchLink } from '@/features/Batch'
-
 import { ReferralLink } from '@/features/referral'
-import { WalletActionsCard } from '@/features/wallet-actions'
 import { WalletAssets } from '@/features/wallet-assets'
-import { WalletManagerDrawer } from '@/features/wallet-setup'
+import { useWalletSetupEntry, WalletManagerDrawer } from '@/features/wallet-setup'
 import { ModeToggle } from '@/shared/ui/mode-toggle'
-import React, { memo, useCallback, useEffect } from 'react' // Import React
+import {
+  HomeEmptyState,
+  HomeFinishSetup,
+  HomeWalletCard,
+  TrxNeededNotice,
+  useDepositDetection,
+  useHomeBalanceState,
+} from '@/widgets/home'
+import { memo, useCallback, useEffect, useState } from 'react'
 import PullToRefresh from 'react-simple-pull-to-refresh'
 
-const MemoizedFinishSettingUp = React.memo(FinishSettingUp)
 const MemoizedWalletAssets = memo(WalletAssets)
-const MemoizedWalletManagerDrawer = React.memo(WalletManagerDrawer)
+const MemoizedWalletManagerDrawer = memo(WalletManagerDrawer)
 const MemoizedReferralLink = memo(ReferralLink)
 const MemoizedBatchLink = memo(BatchLink)
 
@@ -21,9 +26,15 @@ export function HomePage() {
   const fetchWalletBalances = useWalletStore(
     store => store.fetchWalletBalances,
   )
+  const [fetchCount, setFetchCount] = useState(0)
+  const { entry, loaded } = useWalletSetupEntry(wallet.address)
+  const { isEmpty, needsTrx, minTrx } = useHomeBalanceState(wallet)
+
+  useDepositDetection(wallet, entry?.origin, loaded, fetchCount)
 
   const handleUpdateBalance = useCallback(async () => {
     await fetchWalletBalances(wallet.address)
+    setFetchCount(n => n + 1)
   }, [fetchWalletBalances, wallet.address])
 
   useEffect(() => {
@@ -36,11 +47,22 @@ export function HomePage() {
         <ModeToggle className="absolute top-1 left-0" />
         <AppSettingsLink className="absolute top-1 right-0" />
         <MemoizedWalletManagerDrawer />
-        <WalletActionsCard className="mt-6" />
-        <MemoizedReferralLink className="mt-2" />
+        <HomeWalletCard
+          className="mt-6"
+          isEmpty={isEmpty}
+          hideGetTrx={needsTrx}
+        />
+        {isEmpty && <HomeEmptyState className="mt-4" />}
+        {needsTrx && minTrx !== undefined && (
+          <TrxNeededNotice className="mt-4" minTrx={minTrx} />
+        )}
         <MemoizedWalletAssets className="mt-4" />
-        <MemoizedBatchLink className="mt-4" />
-        <MemoizedFinishSettingUp className="mt-8" />
+        <MemoizedReferralLink className="mt-4" />
+        <MemoizedBatchLink className="mt-2" />
+        <HomeFinishSetup
+          className="mt-8"
+          backupPending={entry?.backup === 'pending'}
+        />
       </div>
     </PullToRefresh>
   )

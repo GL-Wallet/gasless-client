@@ -89,7 +89,26 @@ export const useUserStore = create<State & Actions>((set, get) => ({
   },
 }))
 
-useUserStore.subscribe((state) => {
-  const { user } = state
-  cloudStorageService.set(USER_STORAGE_KEY, user?.id)
+// Persist the user id only when it changes. Never write undefined: JSON.stringify(undefined)
+// is not a string, so CloudStorage would get "undefined" or reject the call.
+useUserStore.subscribe((state, prevState) => {
+  const id = state.user?.id
+  const prevId = prevState.user?.id
+  if (id === prevId)
+    return
+
+  if (id) {
+    cloudStorageService.set(USER_STORAGE_KEY, id)
+  }
+  else {
+    // User was reset (logout / wallet wipe): remove the key instead of storing an empty value.
+    void (async () => {
+      try {
+        await cloudStorageService.cloudStorage.delete(USER_STORAGE_KEY)
+      }
+      catch (error) {
+        console.error('Failed to delete from CloudStorage:', error)
+      }
+    })()
+  }
 })
