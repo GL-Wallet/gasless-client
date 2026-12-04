@@ -11,6 +11,7 @@
 import type { Types } from 'tronweb'
 import { TronWeb } from 'tronweb'
 import { EVENT_SERVER, FULL_NODE, SOLIDITY_NODE, USDT_CONTRACT_ADDRESS } from '../config'
+import { tronProvider } from '../http'
 
 export type Transaction = Types.Transaction
 export type SignedTransaction = Types.SignedTransaction
@@ -34,9 +35,9 @@ export const EXTERNAL_EXPIRATION_MS = 15 * 60 * 1000
 
 export function createReadOnlyTronWeb(address?: string): TronWeb {
   const tronWeb = new TronWeb({
-    fullHost: FULL_NODE,
-    solidityNode: SOLIDITY_NODE,
-    eventServer: EVENT_SERVER,
+    fullNode: tronProvider(FULL_NODE),
+    solidityNode: tronProvider(SOLIDITY_NODE),
+    eventServer: tronProvider(EVENT_SERVER),
     headers: {
       'TRON-PRO-API-KEY': import.meta.env.VITE_TRONGRID_API_KEY,
     },

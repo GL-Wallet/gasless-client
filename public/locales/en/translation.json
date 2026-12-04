@@ -1882,5 +1882,16 @@
       "SERVICE_UNAVAILABLE": "The service is temporarily unavailable. Nothing was sent; try again shortly.",
       "INTERNAL": "Something went wrong. Contact support with ID {{operationId}}."
     }
+  },
+  "network": {
+    "offline": "No internet connection",
+    "unreachable": "Can’t reach Gasless. Retrying…"
+  },
+  "startup": {
+    "crash": {
+      "title": "Something went wrong",
+      "text": "The app hit an error. Your funds are safe. Reload to continue.",
+      "reload": "Reload"
+    }
   }
 }

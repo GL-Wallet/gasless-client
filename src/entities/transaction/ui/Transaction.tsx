@@ -1,5 +1,6 @@
 import type { Transaction as TransactionType } from '../model/types'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
+import { retryReads } from '@/shared/lib/net/retry'
 import { hapticNotify, shareURL } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Skeleton } from '@/shared/ui/skeleton'
@@ -42,9 +43,9 @@ export function Transaction({ transaction, walletAddress }: { transaction: Trans
   const sent = isSentByWallet(transaction.from, walletAddress)
   const status = useQuery({
     queryKey: ['tx-status', transaction.txid],
-    queryFn: () => fetchTransactionStatus(transaction.txid),
+    queryFn: ({ signal }) => fetchTransactionStatus(transaction.txid, signal),
     staleTime: 30_000,
-    retry: 1,
+    retry: retryReads(1),
   })
 
   const statusText = status.data === 'confirmed'

@@ -1,4 +1,5 @@
 import { api } from '@/kernel/api'
+import { retryReads } from '@/shared/lib/net/retry'
 import { useQuery } from '@tanstack/react-query'
 
 /**
@@ -10,18 +11,18 @@ export function useReferralSummary(userId: string | undefined) {
     queryKey: ['referral', 'reward', userId],
     queryFn: () => api.getTotalReward(userId!),
     enabled: !!userId,
-    retry: 1,
+    retry: retryReads(1),
   })
   const limit = useQuery({
     queryKey: ['referral', 'limit'],
     queryFn: () => api.getRewardLimit(),
-    retry: 1,
+    retry: retryReads(1),
   })
   const count = useQuery({
     queryKey: ['referral', 'count', userId],
     queryFn: () => api.getReferralsCount(userId!),
     enabled: !!userId,
-    retry: 1,
+    retry: retryReads(1),
   })
 
   return { reward, limit, count }
