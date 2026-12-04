@@ -1803,17 +1803,19 @@
       "claimAnswerNoMin": "Tap Claim on this screen. We send the TRX to this wallet on the TRON network.",
       "friend": "What does my friend get?",
       "friendAnswer": "The same Gasless wallet as everyone. Your link only tells us who invited them. Their fees stay the same.",
-      "title": "Questions",
+      "title": "Frequently asked",
       "what": "What do I get?",
-      "whatAnswer": "{{percent}}% of the network fee on every transfer your friends send from Gasless, batch transfers included. Rewards are counted in TRX."
+      "whatAnswer": "{{percent}}% of the network fee on every transfer your friends send from Gasless, batch transfers included. Rewards are counted in TRX.",
+      "gotIt": "Got it"
     },
     "friends": {
       "allTime": "All time: {{amount}}",
       "emptyText": "Friends who join from your link show up here.",
       "emptyTitle": "No friends yet",
       "noName": "Telegram user",
-      "title": "Friends",
-      "toClaim": "to claim"
+      "title": "Your friends",
+      "toClaim": "to claim",
+      "earnedAll": "Earned {{amount}}"
     },
     "lead": "Invite friends to Gasless. Each time they send USDT, {{percent}}% of the network fee comes back to you in TRX.",
     "linkCopied": "Invite link copied",
@@ -1840,9 +1842,14 @@
       "sendText": "Each transfer pays a fee in TRX",
       "share": "Share your link",
       "shareText": "A friend opens Gasless from it and creates a wallet",
-      "title": "How it works"
+      "title": "How it works",
+      "earnRest": "in TRX, claim it from {{min}}",
+      "earnRestNoMin": "in TRX, claimed to this wallet"
     },
     "terms": "Referral program terms",
-    "title": "Get {{percent}}% of your friends' fees"
+    "title": "Get {{percent}}% of your friends' fees",
+    "claimAvailable": "Available to claim",
+    "claimLeft": "{{left}} more to claim",
+    "claimNothing": "Nothing to claim yet"
   }
 }
