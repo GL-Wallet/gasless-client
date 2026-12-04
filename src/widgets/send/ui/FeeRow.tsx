@@ -1,4 +1,5 @@
 import type { FeeView } from '@/features/wallet-actions/transfer'
+import type { ReactNode } from 'react'
 import { formatFee, numberToUnits } from '@/features/wallet-actions/transfer'
 import { cn } from '@/shared/lib/utils'
 import { Skeleton } from '@/shared/ui/skeleton'
@@ -93,7 +94,7 @@ export function FeeLine({ fee, usdPerTrx, className }: { fee: FeeView, usdPerTrx
  * Its explanation ("Saves…", a new-address warning) goes in the Section footer,
  * see `useFeeNote`.
  */
-export function FeeCell({ fee, usdPerTrx }: { fee: FeeView, usdPerTrx?: number }) {
+export function FeeCell({ fee, usdPerTrx, label }: { fee: FeeView, usdPerTrx?: number, label?: ReactNode }) {
   const { t } = useTranslation()
   const text = useFeeText(fee, usdPerTrx)
   if (fee.state === 'error') {
@@ -128,7 +129,7 @@ export function FeeCell({ fee, usdPerTrx }: { fee: FeeView, usdPerTrx?: number }
           )
         : <Skeleton className="h-5 w-20 rounded" />}
     >
-      {t('send.fee.label', 'Network fee')}
+      {label ?? t('send.fee.label', 'Network fee')}
     </Cell>
   )
 }

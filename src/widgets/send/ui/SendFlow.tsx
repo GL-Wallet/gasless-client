@@ -154,7 +154,7 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
   const main = inFlight
     ? null
     : confirmOpen && s.confirmValues
-      ? { text: confirmText, onClick: confirmAndSign, enabled: s.canSign, loading: s.isSigning || pressing }
+      ? { text: confirmText, onClick: confirmAndSign, enabled: s.canSign, loading: s.isSigning || pressing, haptic: 'medium' as const }
       : step === 'amount'
         ? null
         : { text: t('send.continue', 'Continue'), onClick: openConfirm, enabled: !s.blocker }
@@ -177,7 +177,7 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
 
   // The reason Continue is off, when no other line on screen says it.
   const quietReason = step === 'to'
-    // An empty field needs no line: the Paste pill and the Paste / Scan rows say it.
+    // An empty field needs no line: Paste and Scan in the field say it.
     ? s.recipientIssue === 'username'
       ? t('send.reason.username', 'Tap Use to send to this username')
       : !s.recipientIssue && s.feeIssue === 'loading'

@@ -13,6 +13,8 @@ export interface BottomButtonParams {
   /** Default true. */
   visible?: boolean
   shine?: boolean
+  /** Tap haptic. Default 'light'; 'medium' for commits such as Confirm and send. */
+  haptic?: 'light' | 'medium'
 }
 
 type Hex = `#${string}`
@@ -44,13 +46,16 @@ function surfaceColor(): Hex | undefined {
  * neutral surface with a grey label ("waiting", not "broken": a dimmed accent
  * read as a fault); secondary = accent label on the surface.
  */
-function buttonColors(which: 'mainButton' | 'secondaryButton', enabled: boolean): { bgColor?: Hex, textColor?: Hex } {
+function buttonColors(which: 'mainButton' | 'secondaryButton', enabled: boolean, loading = false): { bgColor?: Hex, textColor?: Hex } {
   const surface = surfaceColor()
   if (which === 'secondaryButton')
     return { bgColor: surface, textColor: (themeParams.linkColor() ?? themeParams.buttonColor()) as Hex | undefined }
   if (!enabled)
     return { bgColor: surface, textColor: themeParams.hintColor() as Hex | undefined }
-  return { bgColor: themeParams.buttonColor() as Hex | undefined, textColor: themeParams.buttonTextColor() as Hex | undefined }
+  const bg = themeParams.buttonColor() as Hex | undefined
+  const text = themeParams.buttonTextColor() as Hex | undefined
+  // Pressed and working: the label dims to 60 % next to the spinner, so it reads as "busy".
+  return { bgColor: bg, textColor: loading && bg && text ? mix(text, bg, 0.4) : text }
 }
 
 type AnyBottomButton = typeof mainButton | typeof secondaryButton
@@ -87,7 +92,7 @@ function useBottomButton(button: AnyBottomButton, label: 'mainButton' | 'seconda
         return
       if (Date.now() - relabeledAt.current < RELABEL_COOLDOWN_MS)
         return
-      hapticImpact('light')
+      hapticImpact(p.haptic ?? 'light')
       p.onClick()
     }
     const off = safe(`${label} onClick`, () => button.onClick(listener))
@@ -115,7 +120,7 @@ function useBottomButton(button: AnyBottomButton, label: 'mainButton' | 'seconda
   useEffect(() => {
     if (!isMounted)
       return
-    const colors = buttonColors(label, enabled || loading)
+    const colors = buttonColors(label, enabled || loading, loading)
     safe(`${label} setParams`, () => button.setParams({
       text: text || ' ',
       isVisible: visible,
