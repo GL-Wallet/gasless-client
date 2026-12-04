@@ -8,7 +8,7 @@ import { hapticImpact, useMainButton } from '@/shared/lib/telegram'
 import { ProgressRing } from '@/shared/ui/progress-ring'
 import { StepActions } from '@/shared/ui/step-actions'
 import { StepStatusIcon } from '@/shared/ui/step-status-icon'
-import { Cell, Navigation, Section, Title } from '@telegram-apps/telegram-ui'
+import { Cell, Navigation, Section, Text, Title } from '@telegram-apps/telegram-ui'
 import { ArrowDown, Fingerprint, ShieldCheck } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -24,7 +24,8 @@ interface Step {
 
 /**
  * End of setup (Walt "Finish setup", spec 012 round 1). Job: "is my wallet
- * safe and ready, and what's left?" A 104 pt progress ring, a two-line title,
+ * safe and ready, and what's left?" A 120 pt 270-degree gauge that sweeps up
+ * from the previous step's progress, a two-line 28 pt title,
  * then every step: done ones with a green check, open ones tappable. The one
  * capsule leads to the most useful next thing, funding the wallet.
  * Home keeps the same progress as a row (HomeFinishSetup) that opens this page.
@@ -35,7 +36,10 @@ export function SetupChecklistPage() {
   const fetchWalletBalances = useWalletStore(s => s.fetchWalletBalances)
   const { entry } = useWalletSetupEntry(wallet.address)
   const { isBiometryAvailable, isBiometryEnabled, handleSwitchBiometry } = useSettingsItems()
-  const source = new URLSearchParams(useSearch()).get('source') === 'post_import' ? 'post_import' : 'post_create'
+  const params = new URLSearchParams(useSearch())
+  const source = params.get('source') === 'post_import' ? 'post_import' : 'post_create'
+  // Arrived right after finishing a step: the gauge sweeps up from before it.
+  const justDone = params.get('step')
   const hasUsdt = wallet.balances.USDT > 0
 
   useEffect(() => {
@@ -82,22 +86,26 @@ export function SetupChecklistPage() {
   ]
   const doneCount = steps.filter(s => s.done).length
   const allDone = doneCount === steps.length
+  const previous = justDone && steps.some(s => s.key === justDone && s.done) ? (doneCount - 1) / steps.length : 0
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex flex-col items-center gap-6 px-2 pt-[clamp(8px,4svh,32px)] text-center">
-        <ProgressRing value={doneCount / steps.length} size={104} />
-        <Title level="1" weight="1" Component="h1" className="max-w-[18ch] text-balance text-ds-text">
+      <div className="flex flex-col items-center gap-5 px-2 pt-[clamp(24px,6svh,56px)] text-center">
+        <ProgressRing gauge value={doneCount / steps.length} from={previous} size={120} />
+        <Title level="1" weight="1" Component="h1" className="max-w-[16ch] text-balance text-ds-text">
           {allDone
             ? t('setup.checklist.titleDone', 'Your wallet is ready')
-            : t('setup.checklist.title', 'Your wallet is ready. Finish setup to keep it safe')}
+            : t('setup.checklist.title2', 'Finish setup to keep your wallet safe')}
         </Title>
       </div>
 
-      <Section
-        className="mt-8 [&>section]:!m-0"
-        header={<Section.Header large={false}>{t('setup.checklist.header', 'Setup steps')}</Section.Header>}
-      >
+      {/* Walt: a sentence-case 17 pt header 16 pt over the card; separators
+          start at the text (72 pt), not under the icons. The divider class is
+          TGUI 2.1.13's Section divider. */}
+      <Text weight="2" Component="h2" className="mt-8 block px-4 pb-2 text-ds-text-secondary">
+        {t('setup.checklist.remaining', 'Remaining steps')}
+      </Text>
+      <Section className="[&_.tgui-a6d406c4dc060899]:!ml-[72px]">
         {steps.map(step => (
           <Cell
             key={step.key}
