@@ -22,8 +22,8 @@ export interface StoredCheck {
 export async function saveCheck(check: StoredCheck) {
   const key = `${PREFIX}${check.address}`
   const value = JSON.stringify(check)
-  await cloudStorageService.cloudStorage.set(key, value)
-  const readBack = await cloudStorageService.cloudStorage.get(key)
+  await cloudStorageService.cloudStorage.setItem(key, value)
+  const readBack = await cloudStorageService.cloudStorage.getItem(key)
   if (readBack !== value)
     throw new Error('Could not save the check key to Telegram CloudStorage')
 }
