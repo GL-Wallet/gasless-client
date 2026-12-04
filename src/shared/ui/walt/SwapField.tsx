@@ -103,13 +103,15 @@ export function SwapField({ icon, label, labelFor, aside, unit, sub, error, chil
  * each character slides in and out like the Send amount, the size springs down
  * as it grows, and after Max or a swap the whole number rolls (NumberFlow).
  */
-export function SwapAmountDisplay({ text, roll, placeholder = '0', label }: {
+export function SwapAmountDisplay({ text, roll, placeholder = '0', label, caret }: {
   /** The localised amount to draw ("12,5"). */
   text: string
   roll?: number
   placeholder?: string
   /** Accessible name, e.g. "You pay: 12.5 USDT". */
   label: string
+  /** A blinking accent caret after the digits (desktop: the field is typed into). */
+  caret?: boolean
 }) {
   const fit = useFitStep(text || placeholder)
   const reduced = useReducedMotion()
@@ -145,6 +147,7 @@ export function SwapAmountDisplay({ text, roll, placeholder = '0', label }: {
               </AnimatePresence>
             )
           : <span className="walt-swap__amount--placeholder">{placeholder}</span>}
+      {caret && roll === undefined && <span aria-hidden data-caret className="walt-caret" />}
     </m.output>
   )
 }

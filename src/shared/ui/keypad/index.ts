@@ -1,5 +1,5 @@
 export { keypadKeyFromKeyboard } from './keyboard'
-export { Keypad } from './Keypad'
+export { Keypad, keypadHiddenByDefault } from './Keypad'
 export type { KeypadDigit, KeypadExtraKey, KeypadKey, KeypadProps } from './Keypad'
 export { KEYPAD_DOCK_STYLE, KEYPAD_SAFE_PADDING, KEYPAD_SCREEN_HEIGHT } from './layout'
 export { PinDots } from './PinDots'
