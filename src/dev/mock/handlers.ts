@@ -86,6 +86,14 @@ export function createHandlers(scenario: Scenario) {
   const api = [
     // Network-down scenario: every backend call fails like a lost connection.
     http.all('*/api/*', () => (scenario.apiDown ? HttpResponse.error() : undefined)),
+    // `?fail=SESSION_EXPIRED`: initData older than 24 h, every call is refused.
+    http.all('*/api/*', () => {
+      if (devOptions.fail !== 'SESSION_EXPIRED')
+        return undefined
+      const counter = window as unknown as { __mockAuthRefusals?: number }
+      counter.__mockAuthRefusals = (counter.__mockAuthRefusals ?? 0) + 1
+      return HttpResponse.json(errorEnvelope(403, 'UNAUTHORIZED', 'Unauthorized', { outcome: 'NOT_SENT', retryable: false }), { status: 403 })
+    }),
     http.all('*/api/*', async () => {
       await latency()
     }),

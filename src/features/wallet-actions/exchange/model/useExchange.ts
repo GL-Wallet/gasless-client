@@ -101,12 +101,12 @@ export function useExchange() {
       submitted = true
       const response = await api.exchange(signedTx)
 
-      if (response?.txid) {
+      if (response?.txid && response.status !== 'PENDING') {
         reportOutcome({ kind: 'exchange', status: 'submitted', token: 'TRX', txid: response.txid })
         return
       }
-      // The server answered without a TRX txid. The USDT may already be on its
-      // way, so the user must check history rather than pay again.
+      // The server answered without a TRX txid, or 202 PENDING. The USDT may
+      // already be on its way, so the user must check history rather than pay again.
       const error = getErrorInfo(new Error('Exchange answer has no txid'))
       reportOutcome({
         kind: 'exchange',

@@ -533,7 +533,7 @@ export function useSendTransfer() {
       if (formValues?.token === AVAILABLE_TOKENS.USDT && formValues.relayFee !== undefined && transferInfo?.optimization !== false) {
         const info = await freshTransferInfo(formValues.address).catch(() => undefined)
         if (!info) {
-          toast.error(t('errors.code.FEE_UNAVAILABLE', 'The fee is unavailable right now. Nothing was sent; try again shortly.'))
+          toast.error(t('errors.code.FEE_UNAVAILABLE', 'Service busy: no fee quote right now. Nothing was sent. Try again.'))
           return
         }
         if (numberToUnits(info.fee) > numberToUnits(formValues.relayFee)) {

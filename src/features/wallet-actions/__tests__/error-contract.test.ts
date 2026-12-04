@@ -9,7 +9,7 @@ import { describeError, ERROR_CODES, isRelayRefusal } from '@/shared/lib/error-c
 import { AxiosError, AxiosHeaders } from 'axios'
 import i18next from 'i18next'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { relayStatusToOutcome } from '../model/relay-status'
+import { RELAY_POLL_FOR_MS, RELAY_POLL_MAX_MS, relayPollDelay, relayStatusToOutcome } from '../model/relay-status'
 import { isQuoteFresh, QUOTE_MARGIN_MS, quoteMsLeft, quoteRefreshInterval, relayFeeRose } from '../transfer/model/quote'
 import { classifyDispatchedError } from '../transfer/model/useUsdtTransfer'
 
@@ -198,5 +198,18 @@ describe('review fixes', () => {
   })
   it('iNTERNAL without an id still reads cleanly', () => {
     expect(describeError({ code: 'INTERNAL', operationId: '', outcomeUnknown: false }, t)?.message).toBe('Something went wrong. Contact support.')
+  })
+})
+
+describe('relay status polling (202 / unknown outcome)', () => {
+  it('backs off from 2 s up to 15 s and gives up after 2 minutes', () => {
+    expect(relayPollDelay(0, 0)).toBe(2_000)
+    expect(relayPollDelay(1, 2_000)).toBe(2_000)
+    expect(relayPollDelay(2, 4_000)).toBe(3_000)
+    expect(relayPollDelay(3, 7_000)).toBe(4_500)
+    expect(relayPollDelay(20, 60_000)).toBe(RELAY_POLL_MAX_MS)
+    expect(relayPollDelay(20, RELAY_POLL_FOR_MS - 1_000)).toBe(1_000)
+    expect(relayPollDelay(20, RELAY_POLL_FOR_MS)).toBe(false)
+    expect(RELAY_POLL_FOR_MS).toBe(120_000)
   })
 })

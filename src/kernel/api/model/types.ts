@@ -23,6 +23,8 @@ export interface ExchangeResponse {
   usdtTxid?: string
   operationId?: string
   replayed?: boolean
+  /** 202: the outcome is not known yet (same contract as /transfer). */
+  status?: 'PENDING'
 }
 
 /**

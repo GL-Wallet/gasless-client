@@ -51,8 +51,8 @@ export const ERROR_CODES: Record<string, CodeCopy> = {
   OUTCOME_UNKNOWN: { en: 'Your payment is being confirmed. Do not send it again.', action: 'history' },
   EXCHANGE_PENDING: { en: 'Your previous exchange is still being confirmed. Wait before exchanging again.', action: 'history' },
   PAYOUT_UNKNOWN: { en: 'Your USDT arrived; the TRX payout is being checked. Do not send again.', action: 'history' },
-  FEE_UNAVAILABLE: { en: 'The fee is unavailable right now. Nothing was sent; try again shortly.', action: 'wait' },
-  SERVICE_UNAVAILABLE: { en: 'The service is temporarily unavailable. Nothing was sent; try again shortly.', action: 'wait' },
+  FEE_UNAVAILABLE: { en: 'Service busy: no fee quote right now. Nothing was sent. Try again.', action: 'wait' },
+  SERVICE_UNAVAILABLE: { en: 'Service busy. Nothing was sent. Try again.', action: 'wait' },
   INTERNAL: { en: 'Something went wrong. Contact support with ID {{operationId}}.', action: 'none', fallback: 'Something went wrong. Contact support.' },
 }
 

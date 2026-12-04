@@ -7,10 +7,19 @@ import { isAxiosError } from 'axios'
 import { useEffect, useState } from 'react'
 import { resolveOutcome } from './outcome'
 
-/** Spec 009 §3: poll every 3-5 s while `final` is false. */
-export const RELAY_POLL_MS = 4_000
+/** First poll delay; each next one waits 1.5x longer, up to RELAY_POLL_MAX_MS. */
+export const RELAY_POLL_MS = 2_000
+export const RELAY_POLL_MAX_MS = 15_000
 /** Then the page keeps saying "check history"; the reconciler may take longer. */
-export const RELAY_POLL_FOR_MS = 10 * 60_000
+export const RELAY_POLL_FOR_MS = 2 * 60_000
+
+/** Delay before the next status poll, or false once the polling window is over. */
+export function relayPollDelay(polls: number, elapsedMs: number): number | false {
+  if (elapsedMs >= RELAY_POLL_FOR_MS)
+    return false
+  const delay = Math.min(RELAY_POLL_MS * 1.5 ** Math.max(0, polls - 1), RELAY_POLL_MAX_MS)
+  return Math.min(delay, RELAY_POLL_FOR_MS - elapsedMs)
+}
 
 /**
  * What an "unknown" result becomes once GET /transfer/status/:txid knows, or
@@ -58,7 +67,7 @@ export function useRelayResolution(txid: string | undefined, kind: OutcomeKind, 
         return false
       if (q.state.data && relayStatusToOutcome(kind, token, q.state.data))
         return false
-      return Date.now() - startedAt < RELAY_POLL_FOR_MS ? RELAY_POLL_MS : false
+      return relayPollDelay(q.state.dataUpdateCount, Date.now() - startedAt)
     },
   })
   const resolved = txid && query.data ? relayStatusToOutcome(kind, token, query.data) : null
