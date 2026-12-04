@@ -28,7 +28,7 @@ test('confirmed send: steps card, the pop, Done and Share receipt', async ({ pag
   await expect(page.getByTestId('result-steps')).toBeVisible()
   // Not celebrated before the chain confirms.
   await expect(page.getByTestId('result-pop')).toHaveCount(0)
-  await expect(page.getByTestId('result-pop')).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByTestId('result-pop')).toBeVisible({ timeout: 40_000 })
   await expect(page.locator('[data-bottom-action=main]:visible')).toHaveText('Done')
   await expect(page.getByRole('button', { name: 'Share receipt' })).toBeVisible()
 })

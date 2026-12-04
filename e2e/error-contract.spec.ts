@@ -27,7 +27,7 @@ async function sendTenUsdt(page: Page, scenario: string, extra: Record<string, s
   await enterPin(page)
 }
 
-const STANDARD_FEE_DIALOG = 'Transaction Failed with Optimized Fee'
+const STANDARD_FEE_DIALOG = 'Couldn’t send with the low fee'
 const MAY_BE_SENT = /may already be sent/i
 
 interface Case { code: string, status: 'failed' | 'unknown' | 'submitted', text: string | RegExp, standardFee?: boolean }
