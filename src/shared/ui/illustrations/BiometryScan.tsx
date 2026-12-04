@@ -1,5 +1,6 @@
 import { m, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { CALM_SPRING, POP_SPRING } from './motion'
 
 interface BiometryScanProps {
   /** 'face' (Face ID) or 'finger' (Touch ID / Android fingerprint): match BiometryManager.biometricType. */
@@ -10,17 +11,17 @@ interface BiometryScanProps {
   className?: string
 }
 
-const EASE = [0.65, 0, 0.35, 1] as const
-
 /**
  * Biometry opt-in icon: brackets close in, a scan line sweeps twice, then a
- * check badge pops on the face (or fingerprint). Our own art, drawn in code, brand-token colours.
- * Under reduced motion it shows the finished state at once. Decorative.
+ * check badge pops on the face (or fingerprint). Our own art, drawn in code, in the
+ * Telegram accent (button_color), thin lines like the iOS Face ID glyph. Calm springs;
+ * the check pop is the one bouncy move. Under reduced motion it shows the finished
+ * state at once. Decorative.
  */
 export function BiometryScan({ kind = 'face', size = 120, playKey = 0, className }: BiometryScanProps) {
   const reduced = useReducedMotion()
   const [done, setDone] = useState(!!reduced)
-  const brand = 'var(--gl-accent-text, var(--ds-accent))'
+  const brand = 'var(--ds-accent)'
 
   useEffect(() => {
     if (reduced) {
@@ -37,11 +38,11 @@ export function BiometryScan({ kind = 'face', size = 120, playKey = 0, className
       d={d}
       fill="none"
       stroke={brand}
-      strokeWidth="6"
+      strokeWidth="4.5"
       strokeLinecap="round"
       initial={reduced ? false : { x, y, opacity: 0 }}
       animate={{ x: 0, y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: EASE }}
+      transition={CALM_SPRING}
     />
   )
 
@@ -56,7 +57,7 @@ export function BiometryScan({ kind = 'face', size = 120, playKey = 0, className
       <g>
         {kind === 'face'
           ? (
-              <g fill="none" stroke={brand} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+              <g fill="none" stroke={brand} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M36 36 V42 M64 36 V42" />
                 <path d="M50 38 V56 H45" />
                 <path d="M38 66 Q50 74 62 66" />
@@ -79,7 +80,7 @@ export function BiometryScan({ kind = 'face', size = 120, playKey = 0, className
           height="4"
           rx="2"
           fill={brand}
-          opacity="0.8"
+          opacity="0.6"
           initial={{ y: 16 }}
           animate={{ y: [16, 80, 16, 80] }}
           transition={{ duration: 1.6, ease: 'easeInOut', delay: 0.3 }}
@@ -90,11 +91,11 @@ export function BiometryScan({ kind = 'face', size = 120, playKey = 0, className
       <m.g
         initial={false}
         animate={{ scale: done ? 1 : 0, opacity: done ? 1 : 0 }}
-        transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 20 }}
+        transition={reduced ? { duration: 0 } : POP_SPRING}
         style={{ transformOrigin: '80px 80px' }}
       >
         <circle cx="80" cy="80" r="15" fill={brand} stroke="var(--ds-surface)" strokeWidth="4" />
-        <path d="M73 80 L78 85 L88 74" fill="none" stroke="var(--gl-primary-fg, #ffffff)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M73 80 L78 85 L88 74" fill="none" stroke="var(--ds-on-accent)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
       </m.g>
     </svg>
   )

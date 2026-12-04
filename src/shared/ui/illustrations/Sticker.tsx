@@ -1,126 +1,152 @@
-import type { AnimationItem } from 'lottie-web'
+import type { StickerName, StickerSpec } from './sticker-registry'
 import { cn } from '@/shared/lib/utils'
+import { m, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import electricPlugUrl from './stickers/electric-plug.json?url'
-import grimacingUrl from './stickers/grimacing.json?url'
-import partyPopperUrl from './stickers/party-popper.json?url'
-import seedlingUrl from './stickers/seedling.json?url'
-
-/**
- * Stable sticker names. Files are Noto Animated Emoji (Google, CC BY 4.0, see
- * docs/design/ASSETS.md: a non-dev screen that shows one needs the in-app credit
- * in the same PR). Our own Zip sticker set (.tgs/Lottie) replaces entries later
- * without touching screens.
- */
-const STICKERS = {
-  'party-popper': partyPopperUrl,
-  'seedling': seedlingUrl,
-  'electric-plug': electricPlugUrl,
-  'grimacing': grimacingUrl,
-} as const
-
-export type StickerName = keyof typeof STICKERS
+import { POP_SPRING } from './motion'
+import { STICKERS } from './sticker-registry'
+import { useOffscreenPause } from './useOffscreenPause'
+import './illustrations.css'
 
 interface StickerProps {
   name: StickerName
-  /** Square size in CSS px. The box is reserved before anything loads (no layout shift). */
+  /** Square size in CSS px, reserved before anything loads (no layout shift). */
   size?: number
-  /** true: loop. A number: play that many times, then rest. Default 1. */
+  /** Animated stickers: true loops while on screen; a number plays that many times. Default 1. */
   plays?: true | number
-  /** Change it to play again (a Replay button, a new success). Reuses the loaded player. */
+  /** Change it to play again (a new success, a new attempt). Reuses the downloaded file. */
   playKey?: number
+  /**
+   * Entrance. 'fade': 160 ms crossfade (default). 'pop': the success check pop, the
+   * only bouncy spring in the app.
+   */
+  entrance?: 'fade' | 'pop'
   className?: string
 }
 
 const REDUCED = '(prefers-reduced-motion: reduce)'
 
 /**
- * Telegram-sticker-style animation (Lottie, the format inside .tgs files).
+ * Telegram-style sticker (animated emoji, as Walt uses on onboarding and states).
  *
- * - Lazy: lottie-web's light SVG player (46.5 KB gz, its own `lottie` chunk, see
- *   vite.config.ts) and the JSON (2-12 KB gz each) load on first render.
- *   The import() must stay in a .tsx file: rollup-obfuscator only transforms
- *   .js/.ts (vite.config.ts, spec 005 gotcha 13), so this import is not mangled.
- * - prefers-reduced-motion (live): shows the file's `rest` marker frame, never plays.
- * - Plays only while on screen and while the Mini App is visible.
+ * - Lazy: a still loads like any image (2-5 KB). An animated one shows its poster
+ *   (3-5 KB) first and downloads the animation (150-215 KB) only when it is on
+ *   screen, the Mini App is visible and motion is allowed.
+ * - Play count: animated WebP loops forever, so each play gets a fresh object URL
+ *   (restarts the animation) and the poster comes back after `ms * plays`.
+ * - Off screen or hidden: back to the poster (no decoding in the background).
+ * - prefers-reduced-motion (live): the poster or the still only; no float.
  * - Decorative (aria-hidden): the screen's text carries the meaning.
  */
-export function Sticker({ name, size = 112, plays = 1, playKey = 0, className }: StickerProps) {
+export function Sticker({ name, size = 120, plays = 1, playKey = 0, entrance = 'fade', className }: StickerProps) {
+  const spec: StickerSpec = STICKERS[name]
+  const reduced = useReducedMotion()
+  const enter = entrance === 'pop' && !reduced
+    ? { initial: { opacity: 0, scale: 0.4 }, animate: { opacity: 1, scale: 1 }, transition: POP_SPRING }
+    : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.16, ease: 'easeOut' } as const }
+
+  return (
+    <m.div
+      key={`${name}-${entrance === 'pop' ? playKey : 0}`}
+      aria-hidden
+      {...enter}
+      className={cn('relative shrink-0 select-none', className)}
+      style={{ width: size, height: size }}
+    >
+      {spec.kind === 'still'
+        ? <StillSticker src={spec.src} />
+        : <AnimatedSticker spec={spec} plays={plays} playKey={playKey} />}
+    </m.div>
+  )
+}
+
+function StillSticker({ src }: { src: string }) {
+  const pauseRef = useOffscreenPause<HTMLDivElement>()
+  return (
+    <div ref={pauseRef} className="ill-float size-full">
+      <img src={src} alt="" draggable={false} decoding="async" className="size-full" />
+    </div>
+  )
+}
+
+function AnimatedSticker({ spec, plays, playKey }: {
+  spec: Extract<StickerSpec, { kind: 'animated' }>
+  plays: true | number
+  playKey: number
+}) {
   const boxRef = useRef<HTMLDivElement>(null)
-  const animRef = useRef<AnimationItem | null>(null)
-  const leftRef = useRef(0)
-  const syncRef = useRef<() => void>(() => {})
-  const [ready, setReady] = useState(false)
-  const src = STICKERS[name]
+  const [frameUrl, setFrameUrl] = useState<string | null>(null)
 
   useEffect(() => {
     const box = boxRef.current
     if (!box)
       return
     let cancelled = false
-    let inView = true
-    let rest = 0
+    let inView = false
+    let left = plays === true ? Infinity : plays
+    let blob: Promise<Blob> | null = null
+    let url: string | null = null
+    let timer: ReturnType<typeof setTimeout> | undefined
     const reducedQuery = window.matchMedia(REDUCED)
+
+    function stop() {
+      clearTimeout(timer)
+      timer = undefined
+      if (url) {
+        URL.revokeObjectURL(url)
+        url = null
+      }
+      if (!cancelled)
+        setFrameUrl(null)
+    }
+
+    function playOnce() {
+      blob ??= fetch(spec.src).then((r) => {
+        if (!r.ok)
+          throw new Error(`HTTP ${r.status}`)
+        return r.blob()
+      })
+      blob.then((b) => {
+        if (cancelled || !canPlay())
+          return
+        if (url)
+          URL.revokeObjectURL(url)
+        url = URL.createObjectURL(b) // a new URL restarts the animation
+        setFrameUrl(url)
+        timer = setTimeout(() => {
+          left -= 1
+          if (left > 0)
+            playOnce()
+          else
+            stop()
+        }, spec.ms)
+      }).catch((error) => {
+        // A missing sticker never breaks the screen: the poster stays.
+        console.warn('[sticker] could not load', spec.src, error)
+      })
+    }
+
+    function canPlay() {
+      return inView && document.visibilityState === 'visible' && !reducedQuery.matches && left > 0
+    }
+
+    function sync() {
+      if (canPlay()) {
+        if (!timer)
+          playOnce()
+      }
+      else if (timer) {
+        // Interrupted: a finite count does not resume mid-way (Walt-like: once is enough).
+        if (plays !== true)
+          left = 0
+        stop()
+      }
+    }
+
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting
       sync()
     })
-
-    function sync() {
-      const anim = animRef.current
-      if (!anim)
-        return
-      if (reducedQuery.matches) {
-        anim.goToAndStop(rest, true)
-        return
-      }
-      if (inView && document.visibilityState === 'visible' && leftRef.current > 0)
-        anim.play()
-      else
-        anim.pause()
-    }
-    syncRef.current = sync
-
-    function onComplete() {
-      const anim = animRef.current
-      if (!anim)
-        return
-      leftRef.current -= 1
-      if (leftRef.current > 0) {
-        anim.goToAndStop(0, true)
-        sync()
-      }
-      else {
-        anim.goToAndStop(rest, true)
-      }
-    }
-
-    Promise.all([
-      import('lottie-web/build/player/lottie_light').then(m => m.default),
-      fetch(src).then(r => r.json() as Promise<{ markers?: { cm: string, tm: number }[] }>),
-    ]).then(([lottie, data]) => {
-      if (cancelled)
-        return
-      rest = data.markers?.find(m => m.cm === 'rest')?.tm ?? 0
-      const anim = lottie.loadAnimation({
-        container: box,
-        renderer: 'svg',
-        loop: plays === true,
-        autoplay: false,
-        animationData: data,
-        rendererSettings: { preserveAspectRatio: 'xMidYMid meet', progressiveLoad: true },
-      })
-      animRef.current = anim
-      leftRef.current = plays === true ? Infinity : plays
-      anim.addEventListener('DOMLoaded', () => setReady(true))
-      anim.addEventListener('complete', onComplete)
-      observer.observe(box)
-      sync()
-    }).catch((error) => {
-      // A missing sticker must never break the screen: the reserved box stays.
-      console.warn('[sticker] could not load', name, error)
-    })
-
+    observer.observe(box)
     document.addEventListener('visibilitychange', sync)
     reducedQuery.addEventListener('change', sync)
     return () => {
@@ -128,25 +154,17 @@ export function Sticker({ name, size = 112, plays = 1, playKey = 0, className }:
       observer.disconnect()
       document.removeEventListener('visibilitychange', sync)
       reducedQuery.removeEventListener('change', sync)
-      animRef.current?.destroy() // also drops the DOMLoaded/complete listeners
-      animRef.current = null
-      setReady(false)
+      clearTimeout(timer)
+      if (url)
+        URL.revokeObjectURL(url)
     }
-  }, [src, name, plays])
-
-  // Replay on the loaded player: no refetch, no placeholder flash.
-  useEffect(() => {
-    if (playKey === 0 || !animRef.current)
-      return
-    leftRef.current = plays === true ? Infinity : plays
-    animRef.current.goToAndStop(0, true)
-    syncRef.current()
-  }, [playKey, plays])
+    // playKey: a new key starts a new play cycle (the blob is cached by the browser).
+  }, [spec.src, spec.ms, plays, playKey])
 
   return (
-    <div aria-hidden className={cn('relative shrink-0', className)} style={{ width: size, height: size }}>
-      <div className={cn('absolute inset-[18%] rounded-full bg-ds-fill transition-opacity duration-200', ready && 'opacity-0')} />
-      <div ref={boxRef} className={cn('absolute inset-0 transition-opacity duration-200', ready ? 'opacity-100' : 'opacity-0')} />
+    <div ref={boxRef} className="relative size-full">
+      <img src={spec.poster} alt="" draggable={false} decoding="async" className="absolute inset-0 size-full" />
+      {frameUrl && <img src={frameUrl} alt="" draggable={false} className="absolute inset-0 size-full" />}
     </div>
   )
 }

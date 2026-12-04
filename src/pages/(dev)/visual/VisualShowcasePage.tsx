@@ -1,82 +1,49 @@
 /**
  * /__visual: dev-only showcase for docs/specs/011-visual-direction.md.
  *
- * Two contrasting Gasless identities (Volt, Weightless) on the same screens:
- * onboarding (welcome, passcode, biometry, add to home), home, and the state
- * placements. Built from TGUI (lists), Fluid Functionalism (controls), our brand
- * layer (hero, CTAs) and src/shared/ui/illustrations. `?d=volt|weightless` picks
- * the identity (for screenshots).
+ * The Telegram-native Gasless direction (owner decision 2026-12-04: "keep tg
+ * direction, with Walt stuff"): themeParams colours only, the system font, Walt
+ * timing (160 ms crossfades, calm springs, one bouncy move: the success check),
+ * Telegram UI components, and Walt-like art from src/shared/ui/illustrations
+ * (Fluent Emoji stickers, our own coins and phone).
  *
  * Mounted by App.tsx only when import.meta.env.DEV, outside the startup loaders
  * (no backend, no wallet), so production builds drop it. Every amount, address
  * and passcode here is a static sample: no money or wallet logic is imported.
  */
 import type { ReactNode } from 'react'
-import { FluidProvider } from '@/shared/fluid/lib/fluid-provider'
-import { Badge } from '@/shared/fluid/ui/badge'
-import { InputCopy } from '@/shared/fluid/ui/input-copy'
-import { Switch as FluidSwitch } from '@/shared/fluid/ui/switch'
-import { Tabs, TabsItem, TabsPanel } from '@/shared/fluid/ui/tabs'
 import { getTguiPlatform, hapticImpact, hapticNotify } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import {
   BiometryScan,
   GaslessMark,
+  HeroSurface,
   HomeScreenMockup,
-  Mascot,
   StateArt,
   Sticker,
+  STICKER_FOR,
   VaultShield,
   WelcomeCoins,
 } from '@/shared/ui/illustrations'
 import { ThemeProvider, useTheme } from '@/shared/ui/theme-provider'
 import NumberFlow from '@number-flow/react'
-import { AppRoot, Avatar, Cell, Section } from '@telegram-apps/telegram-ui'
-import confetti from 'canvas-confetti'
-import { ArrowDown, ArrowLeftRight, ArrowUp, Delete, Link } from 'lucide-react'
-import { domAnimation, LazyMotion, m, MotionConfig, useReducedMotion } from 'motion/react'
+import { AppRoot, Avatar, Button, Cell, Placeholder, Section, SegmentedControl, Switch } from '@telegram-apps/telegram-ui'
+import { ArrowDown, ArrowLeftRight, ArrowUp, Copy, Delete, Link } from 'lucide-react'
+import { AnimatePresence, domAnimation, LazyMotion, m, MotionConfig } from 'motion/react'
 import { useEffect, useId, useState } from 'react'
-import '@/shared/fluid/fluid.css'
-import './directions.css'
 
-type Direction = 'volt' | 'weightless'
-
-interface DirectionSpec {
-  name: string
-  line: string
-  press: object
-  scale: number
-}
-
-const DIRECTIONS: Record<Direction, DirectionSpec> = {
-  volt: {
-    name: 'Volt',
-    line: 'Kinetic and loud. Lime on ink, a wide display face, bouncy springs, Zip the mascot and stickers.',
-    press: { type: 'spring', stiffness: 600, damping: 14 },
-    scale: 0.94,
-  },
-  weightless: {
-    name: 'Weightless',
-    line: 'Airy and premium. Ultraviolet light, thin big numerals, slow fluid motion, glass-orb art.',
-    press: { type: 'spring', stiffness: 400, damping: 40 },
-    scale: 0.98,
-  },
-}
-const ORDER: Direction[] = ['volt', 'weightless']
-
-const SAMPLE_ADDRESS = 'TQ5NnGvW8kR3xD9eQ2pYbJc7sLmA4uHfZo'
+const SAMPLE_ADDRESS = 'TQ5N…HfZo'
 const SAMPLE_BALANCE = 1284.5
 const SAMPLE_SENT = 25
 
-function readDirection(): Direction {
-  return new URLSearchParams(window.location.search).get('d') === 'weightless' ? 'weightless' : 'volt'
-}
+/** Walt timing: a 160 ms crossfade between screens and states. */
+const CROSSFADE = { duration: 0.16, ease: 'easeOut' } as const
 
-const SendIcon = ArrowUp
-const ReceiveIcon = ArrowDown
-const SwapIcon = ArrowLeftRight
-const LinkIcon = Link
-const DeleteIcon = Delete
+/**
+ * TGUI's mode="white" sets no text colour, so on the white-text hero it reads
+ * white on white. Walt-style fix: a deeper accent (>= 4.5:1 on white).
+ */
+const HERO_CTA = { color: 'color-mix(in srgb, var(--ds-accent) 70%, #000000)' } as const
 
 export function VisualShowcasePage() {
   return (
@@ -92,488 +59,455 @@ export function VisualShowcasePage() {
 
 function Root() {
   const { theme } = useTheme()
-  const [direction, setDirection] = useState<Direction>(readDirection)
-
-  const choose = (d: Direction) => {
-    setDirection(d)
-    const url = new URL(window.location.href)
-    url.searchParams.set('d', d)
-    window.history.replaceState(null, '', url)
-  }
-
-  const volt = direction === 'volt'
-
   return (
     <AppRoot appearance={theme} platform={getTguiPlatform()} className="flex min-w-0 flex-1 flex-col">
-      <FluidProvider shape="pill" size="default">
-        <div className={cn('ff-tma relative mx-auto flex w-full max-w-[440px] flex-col gap-6 pb-10', `gl-${direction}`)}>
-          {!volt && (
-            <div aria-hidden className="pointer-events-none absolute inset-x-[-20%] top-[-40px] h-[420px] overflow-hidden">
-              <div className="gl-aurora absolute inset-0" />
-            </div>
-          )}
+      <div className="relative mx-auto flex w-full max-w-[440px] flex-col gap-8 pb-10 [&>*]:shrink-0">
+        <header className="flex items-center justify-between gap-3 px-1 pt-2">
+          <div className="flex items-center gap-2">
+            <GaslessMark size={32} decorative />
+            <h1 className="text-[22px] font-bold leading-7">Gasless · Telegram-native</h1>
+          </div>
+          <span className="text-[13px] leading-[18px] text-ds-text-secondary">{`${theme} · ${getTguiPlatform()}`}</span>
+        </header>
 
-          <header className="relative flex flex-col gap-3 px-1 pt-2">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <GaslessMark size={32} decorative />
-                <h1 className="gl-display text-[26px] leading-[32px]">Gasless</h1>
+        <Group label="Onboarding">
+          <Frame label="1 · Welcome" hero><WelcomeStep /></Frame>
+          <Frame label="2 · Passcode intro"><PasscodeIntroStep /></Frame>
+          <Frame label="3 · Passcode (tap the keys)"><PasscodeStep /></Frame>
+          <Frame label="4 · Face ID"><BiometryStep /></Frame>
+          <Frame label="5 · Add to Home Screen" hero><AddToHomeStep /></Frame>
+          <OnboardingFlow />
+        </Group>
+
+        <Group label="Home">
+          <Home />
+        </Group>
+
+        <Group label="States">
+          <Celebration />
+          <StateCard
+            label="First USDT received"
+            art={<StateArt scene="success" />}
+            title="Your first USDT is here"
+            body="120.00 USDT arrived from Anna K."
+            action={<Button size="l" stretched>Open wallet</Button>}
+          />
+          <StateCard
+            label="Empty home"
+            art={<StateArt scene="empty" />}
+            title="Your wallet is ready"
+            body="Receive USDT on TRON to get started. Network fees are paid in USDT."
+            action={<Button size="l" stretched>Receive USDT</Button>}
+          />
+          <StateCard
+            label="Connect wallet"
+            art={<StateArt scene="connect" />}
+            title="Connect a TRON wallet"
+            body="Pay from TronLink or another TRON wallet. You approve every payment in that wallet."
+            action={(
+              <div className="flex w-full flex-col gap-2">
+                <Button size="l" stretched>Connect wallet</Button>
+                <Button size="l" stretched mode="bezeled">Not now</Button>
               </div>
-              <span className="text-[13px] leading-[18px] text-ds-text-secondary">
-                {`spec 011 · ${theme} · ${getTguiPlatform()}`}
-              </span>
-            </div>
-            <Tabs idPrefix="direction" selectedIndex={ORDER.indexOf(direction)} onSelect={i => choose(ORDER[i])}>
-              {ORDER.map((d, i) => <TabsItem key={d} index={i} label={DIRECTIONS[d].name} />)}
-            </Tabs>
-            <p className="text-[15px] leading-5 text-ds-text-secondary">{DIRECTIONS[direction].line}</p>
-          </header>
+            )}
+          />
+          <StateCard
+            label="Error (load or network only)"
+            art={<StateArt scene="error" />}
+            title="Couldn't load your balance"
+            body="Check your connection and try again. Your funds stay on the TRON network."
+            action={<Button size="l" stretched mode="bezeled">Try again</Button>}
+          />
+        </Group>
 
-          <Group label="Onboarding">
-            <WelcomeFrame direction={direction} />
-            <PasscodeIntroFrame direction={direction} />
-            <PasscodeKeypadFrame />
-            <BiometryFrame direction={direction} />
-            <AddToHomeFrame direction={direction} />
-          </Group>
-
-          <Group label="Home">
-            <HomeHero direction={direction} />
-            <ActivityList />
-          </Group>
-
-          <FluidBlocks />
-
-          <Group label="States">
-            <StateCard
-              label="Empty home"
-              art={volt ? <Mascot mood="idle" size={132} /> : <StateArt scene="empty" />}
-              title="Your wallet is ready"
-              body="Receive USDT on TRON to get started. Fees are paid in USDT, so you never need TRX."
-              actions={<BrandButton direction={direction}>Receive USDT</BrandButton>}
-            />
-            <Celebration direction={direction} />
-            <StateCard
-              label="Connect wallet"
-              art={volt ? <Mascot mood="wave" size={132} /> : <StateArt scene="connect" />}
-              title="Connect a TRON wallet"
-              body="Pay from TronLink or another TRON wallet. You approve every payment in that wallet."
-              actions={(
-                <>
-                  <BrandButton direction={direction}>Connect wallet</BrandButton>
-                  <BrandButton direction={direction} quiet>Not now</BrandButton>
-                </>
-              )}
-            />
-            <StateCard
-              label="Error (load or network only)"
-              art={volt ? <Mascot mood="oops" size={132} /> : <StateArt scene="error" />}
-              title="Couldn't load your balance"
-              body="Check your connection and try again. Your funds stay on the TRON network."
-              actions={<BrandButton direction={direction} quiet>Try again</BrandButton>}
-            />
-          </Group>
-
-          <Group label="Sticker slot (Lottie)">
-            <StateCard
-              label="Placeholder until the Zip TGS set exists"
-              art={<StickerPlate><Sticker name="party-popper" plays={2} /></StickerPlate>}
-              title="Sticker"
-              body="Lazy lottie-web player for .tgs/Lottie stickers. Shown with a Noto Animated Emoji (CC BY 4.0); the final set is Zip in the same flat line style."
-              actions={null}
-            />
-          </Group>
-
-          <p className="px-1 text-[13px] leading-[18px] text-ds-text-secondary">
-            Zip, coins, vault, biometry, phone and orb art: drawn in code for Gasless. Sticker: Noto Animated Emoji
-            by Google, unmodified,
-            {' '}
-            <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
-            . Fonts: Unbounded, Inter (OFL 1.1). UI: Fluid Functionalism, Telegram UI (MIT), Lucide icons (ISC).
-          </p>
-        </div>
-      </FluidProvider>
+        <p className="px-1 text-[13px] leading-[18px] text-ds-text-secondary">
+          Stickers: Fluent Emoji by Microsoft (MIT). Coins, Face ID, phone and app icon: drawn in code for Gasless.
+          UI: Telegram UI (MIT), Lucide icons (ISC). Font: the system font.
+        </p>
+      </div>
     </AppRoot>
   )
 }
 
 /* ------------------------------------------------------------------ */
-/* Building blocks of the showcase */
+/* Showcase scaffolding */
 
 function Group({ label, children }: { label: string, children: ReactNode }) {
   const id = useId()
   return (
-    <section aria-labelledby={id} data-shot={label.toLowerCase().replace(/\W+/g, '-')} className="relative flex flex-col gap-4">
-      <h2 id={id} className="gl-display px-1 text-[20px] leading-[26px]">{label}</h2>
+    <section aria-labelledby={id} data-shot={label.toLowerCase().replace(/\W+/g, '-')} className="flex flex-col gap-4 [&>*]:shrink-0">
+      <h2 id={id} className="px-1 text-[20px] font-semibold leading-[25px]">{label}</h2>
       {children}
     </section>
   )
 }
 
-function BrandButton({ direction, quiet, hero, children, onClick }: {
-  direction: Direction
-  quiet?: boolean
-  hero?: boolean
-  children: ReactNode
-  onClick?: () => void
-}) {
-  const spec = DIRECTIONS[direction]
-  const colours = hero
-    ? { background: 'var(--gl-hero-cta-bg)', color: 'var(--gl-hero-cta-fg)' }
-    : quiet
-      ? { background: 'var(--gl-quiet-bg)', color: 'var(--gl-quiet-fg)' }
-      : { background: 'var(--gl-primary-bg)', color: 'var(--gl-primary-fg)' }
-  return (
-    <m.button
-      type="button"
-      whileTap={{ scale: spec.scale }}
-      transition={spec.press}
-      onClick={() => {
-        hapticImpact('light')
-        onClick?.()
-      }}
-      style={colours}
-      className={cn(
-        'flex h-[52px] w-full items-center justify-center rounded-full px-6 text-[17px] font-semibold leading-[22px]',
-        direction === 'volt' && 'gl-display text-[16px] tracking-normal',
-      )}
-    >
-      {children}
-    </m.button>
-  )
-}
-
-/** A phone-sized frame for one onboarding step. */
+/** A phone-sized frame for one onboarding step: Telegram bg, or the blue hero. */
 function Frame({ label, hero, children }: { label: string, hero?: boolean, children: ReactNode }) {
   const id = useId()
+  const Surface = hero ? HeroSurface : 'div'
   return (
-    <div
+    <Surface
       aria-labelledby={id}
       data-frame={label.slice(0, 1)}
       role="group"
-      className={cn('relative flex min-h-[600px] flex-col overflow-hidden rounded-[32px] px-6 pb-6 pt-8', !hero && 'bg-ds-surface')}
-      style={hero ? { background: 'var(--gl-hero-bg)', color: 'var(--gl-hero-fg)' } : undefined}
+      className={cn('relative flex min-h-[640px] flex-col overflow-hidden rounded-[28px]', !hero && 'bg-ds-plain-bg text-ds-text')}
     >
-      <span id={id} className="absolute left-5 top-3 text-[13px] leading-[18px]">{label}</span>
+      <span id={id} className={cn('absolute left-5 top-3 z-10 text-[13px] leading-[18px]', hero ? 'text-white/80' : 'text-ds-text-secondary')}>{label}</span>
       {children}
+    </Surface>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Onboarding steps (Walt structure, our art and copy) */
+
+function WelcomeStep({ onNext }: { onNext?: () => void }) {
+  return (
+    <div className="flex flex-1 flex-col px-6 pb-6 pt-10">
+      <WelcomeCoins className="-mx-6 aspect-[1/0.92]" />
+      <div className="mt-auto flex flex-col items-center gap-3 text-center">
+        <div className="flex items-center gap-1.5 text-[17px] font-semibold text-white/85">
+          <GaslessMark variant="glyph" size={20} />
+          gasless
+        </div>
+        <p className="text-[30px] font-bold leading-9 tracking-[-0.01em]">
+          Send USDT on TRON without TRX for fees
+        </p>
+      </div>
+      <div className="mt-8 flex flex-col gap-3">
+        <Button size="l" stretched mode="white" style={HERO_CTA} onClick={onNext}>Get started</Button>
+        <p className="text-center text-[13px] leading-[18px] text-white/90">
+          By continuing you agree to the
+          {' '}
+          <a href="#terms" className="font-medium text-white underline-offset-2 hover:underline">Terms</a>
+          {' '}
+          and
+          {' '}
+          <a href="#privacy" className="font-medium text-white underline-offset-2 hover:underline">Privacy Policy</a>
+          .
+        </p>
+      </div>
     </div>
   )
 }
 
-function WelcomeFrame({ direction }: { direction: Direction }) {
+function StepBody({ art, title, body, children }: { art: ReactNode, title: string, body: string, children: ReactNode }) {
   return (
-    <Frame label="1 · Welcome" hero>
-      <WelcomeCoins className="-mx-6 mt-2 aspect-[1/0.95]" />
-      <div className="mt-auto flex flex-col items-start gap-3">
-        <div className="flex items-center gap-2 text-[17px] font-semibold">
-          <GaslessMark variant="glyph" size={22} />
-          <span className="gl-display">gasless</span>
-        </div>
-        <p className="gl-display text-[32px] leading-[38px]">
-          Send USDT.
-          <br />
-          No TRX for gas.
-        </p>
-        <p className="text-[15px] leading-5">A wallet inside Telegram that pays network fees in USDT.</p>
+    <div className="flex flex-1 flex-col px-6 pb-6 pt-10">
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+        {art}
+        <h3 className="mt-2 text-[28px] font-bold leading-[34px] tracking-[-0.01em]">{title}</h3>
+        <p className="text-[17px] leading-[22px] text-ds-text">{body}</p>
       </div>
-      <div className="mt-6 flex flex-col gap-3">
-        <BrandButton direction={direction} hero>Get started</BrandButton>
-        <p className="text-[13px] leading-[18px]">
-          By continuing you agree to the
-          {' '}
-          <a href="#terms" className="underline underline-offset-2">Terms</a>
-          {' '}
-          and
-          {' '}
-          <a href="#privacy" className="underline underline-offset-2">Privacy Policy</a>
-          .
-        </p>
-      </div>
-    </Frame>
+      <div className="flex flex-col gap-2">{children}</div>
+    </div>
   )
 }
 
-function PasscodeIntroFrame({ direction }: { direction: Direction }) {
+function PasscodeIntroStep({ onNext }: { onNext?: () => void }) {
   return (
-    <Frame label="2 · Passcode intro">
-      <div className="mt-10 flex flex-1 flex-col items-center gap-5 text-center">
-        <VaultShield size={156} />
-        <h3 className="gl-display text-[26px] leading-[32px]">Lock your wallet</h3>
-        <p className="text-[15px] leading-5 text-ds-text-secondary">
-          Set a passcode and Face ID. Forgot the passcode? Restore the wallet with your secret phrase. Gasless never stores it.
-        </p>
-      </div>
-      <BrandButton direction={direction}>Set a passcode</BrandButton>
-    </Frame>
+    <StepBody
+      art={<VaultShield size={120} />}
+      title="Set up a passcode and Face ID"
+      body="They lock this wallet on your phone. Your secret phrase stays the only way to restore it."
+    >
+      <Button size="l" stretched onClick={onNext}>Set passcode</Button>
+      <p className="text-center text-[13px] leading-[18px] text-ds-text-secondary">
+        Forgot the passcode? Restore the wallet with your secret phrase.
+      </p>
+    </StepBody>
   )
 }
 
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'] as const
+const KEYS = [
+  ['1', ''],
+  ['2', 'ABC'],
+  ['3', 'DEF'],
+  ['4', 'GHI'],
+  ['5', 'JKL'],
+  ['6', 'MNO'],
+  ['7', 'PQRS'],
+  ['8', 'TUV'],
+  ['9', 'WXYZ'],
+  ['', ''],
+  ['0', ''],
+  ['del', ''],
+] as const
 
 /** Sample keypad: digits go into local state only (never stored or sent). */
-function PasscodeKeypadFrame() {
+function PasscodeStep({ onNext }: { onNext?: () => void }) {
   const [digits, setDigits] = useState(0)
+
+  useEffect(() => {
+    if (digits < 4)
+      return
+    const t = setTimeout(() => {
+      setDigits(0)
+      onNext?.()
+    }, 350)
+    return () => clearTimeout(t)
+  }, [digits, onNext])
+
   const press = (k: string) => {
     hapticImpact('light')
-    setDigits(d => (k === 'del' ? Math.max(0, d - 1) : d >= 4 ? 1 : d + 1))
+    setDigits(d => (k === 'del' ? Math.max(0, d - 1) : Math.min(4, d + 1)))
   }
+
   return (
-    <Frame label="3 · Passcode (tap the keys)">
-      <div className="mt-6 flex flex-col items-center gap-3 text-center">
-        <Mascot mood={digits === 0 ? 'idle' : digits === 4 ? 'happy' : 'hide'} size={112} />
-        <h3 className="gl-display text-[24px] leading-[30px]">Set a passcode</h3>
-        <p className="text-[15px] leading-5 text-ds-text-secondary">Enter 4 digits</p>
-        <div className="mt-2 flex gap-4">
+    <div className="flex flex-1 flex-col pt-10">
+      <div className="flex flex-1 flex-col items-center gap-3 px-6 text-center">
+        <Sticker name={STICKER_FOR.passcodeEntry} size={112} plays={true} />
+        <h3 className="mt-2 text-[28px] font-bold leading-[34px] tracking-[-0.01em]">Set a passcode</h3>
+        <p className="text-[17px] leading-[22px]">Enter 4 digits</p>
+        <div className="mt-5 flex gap-5">
           <span role="status" className="sr-only">{`${digits} of 4 digits entered`}</span>
           {[0, 1, 2, 3].map(i => (
-            <m.span
+            <span
               key={i}
-              className="size-3.5 rounded-full border-2"
-              style={{ borderColor: 'var(--gl-accent-text)' }}
-              animate={{ backgroundColor: i < digits ? 'var(--gl-accent-text)' : 'rgba(0,0,0,0)', scale: i === digits - 1 ? [1, 1.3, 1] : 1 }}
-              transition={{ duration: 0.2 }}
+              className={cn('size-4 rounded-full border-[1.5px] border-ds-text transition-colors duration-150', i < digits && 'bg-ds-text')}
             />
           ))}
         </div>
-        <button type="button" className="mt-1 min-h-11 text-[15px] font-medium" style={{ color: 'var(--gl-accent-text)' }}>
-          Passcode options
-        </button>
+        <button type="button" className="mt-auto min-h-11 text-[17px] text-ds-link">Passcode options</button>
       </div>
-      <div className="mt-auto grid grid-cols-3 gap-2">
-        {KEYS.map(k => k === ''
-          ? <span key="blank" />
+      <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-t-[24px] bg-ds-fill px-1.5 pb-6 pt-2">
+        {KEYS.map(([k, letters], i) => k === ''
+          ? <span key={`blank-${i}`} />
           : (
               <button
                 key={k}
                 type="button"
                 aria-label={k === 'del' ? 'Delete' : k}
                 onClick={() => press(k)}
-                className="flex h-[52px] items-center justify-center rounded-2xl bg-ds-fill text-[24px] font-medium active:bg-ds-fill-strong"
+                className={cn(
+                  'flex h-[54px] flex-col items-center justify-center rounded-[10px] transition-colors duration-100',
+                  k === 'del'
+                    ? 'active:bg-ds-fill-strong'
+                    : 'bg-ds-plain-bg shadow-[0_1px_0_rgb(0_0_0/0.12)] active:bg-ds-fill-strong [.dark_&]:bg-[color-mix(in_srgb,var(--ds-text)_16%,var(--ds-plain-bg))]',
+                )}
               >
-                {k === 'del' ? <DeleteIcon size={24} aria-hidden /> : <span className="gl-num">{k}</span>}
+                {k === 'del'
+                  ? <Delete size={24} aria-hidden />
+                  : (
+                      <>
+                        <span className="text-[25px] leading-[28px]">{k}</span>
+                        {letters && <span className="text-[10px] font-semibold leading-3 tracking-[0.18em]">{letters}</span>}
+                      </>
+                    )}
               </button>
             ))}
       </div>
-    </Frame>
+    </div>
   )
 }
 
-function BiometryFrame({ direction }: { direction: Direction }) {
+function BiometryStep({ onNext }: { onNext?: () => void }) {
   const [run, setRun] = useState(0)
   return (
-    <Frame label="4 · Face ID">
-      <div className="mt-14 flex flex-1 flex-col items-center gap-5 text-center">
-        <button type="button" aria-label="Replay the scan" onClick={() => setRun(r => r + 1)}>
-          <BiometryScan size={124} playKey={run} />
-        </button>
-        <h3 className="gl-display text-[26px] leading-[32px]">Turn on Face ID</h3>
-        <p className="text-[15px] leading-5 text-ds-text-secondary">
-          Confirm payments with a glance. Your passcode still works when Face ID can't.
-        </p>
-      </div>
-      <div className="flex flex-col gap-2">
-        <BrandButton direction={direction}>Turn on</BrandButton>
-        <BrandButton direction={direction} quiet>Maybe later</BrandButton>
-      </div>
-    </Frame>
-  )
-}
-
-function AddToHomeFrame({ direction }: { direction: Direction }) {
-  return (
-    <Frame label="5 · Add to Home Screen" hero>
-      <HomeScreenMockup className="mt-6" />
-      <div className="mt-auto flex flex-col gap-2 pt-6">
-        <h3 className="gl-display text-[26px] leading-[32px]">Open Gasless in one tap</h3>
-        <p className="text-[15px] leading-5">Add it to your Home Screen. It opens straight in Telegram.</p>
-      </div>
-      <div className="mt-5">
-        <BrandButton direction={direction} hero>Add to Home Screen</BrandButton>
-      </div>
-    </Frame>
-  )
-}
-
-function HomeHero({ direction }: { direction: Direction }) {
-  const spec = DIRECTIONS[direction]
-  const actions = [
-    { label: 'Send', Icon: SendIcon },
-    { label: 'Receive', Icon: ReceiveIcon },
-    { label: 'Swap', Icon: SwapIcon },
-    { label: 'Pay link', Icon: LinkIcon },
-  ]
-  return (
-    <div className="flex flex-col gap-4">
-      <div
-        className="relative overflow-hidden p-6"
-        style={{ background: 'var(--gl-card-bg)', color: 'var(--gl-card-fg)', borderRadius: 'var(--gl-card-radius)' }}
+    <StepBody
+      art={<BiometryScan size={112} playKey={run} />}
+      title="Turn on Face ID"
+      body="Open the wallet and confirm payments without typing your passcode."
+    >
+      <Button
+        size="l"
+        stretched
+        onClick={() => {
+          setRun(r => r + 1)
+          onNext?.()
+        }}
       >
-        <p className="text-[15px] font-medium leading-5">Balance</p>
-        <div className="gl-num mt-2 flex items-baseline gap-2" style={{ color: 'var(--gl-card-num)' }}>
-          <NumberFlow
-            className={direction === 'volt' ? 'text-[42px] leading-[50px]' : 'text-[56px] leading-[64px]'}
-            value={SAMPLE_BALANCE}
-            format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
-          />
-          <span className="text-[17px] font-semibold leading-[22px] tracking-normal">USDT</span>
-        </div>
-        <p className="mt-3 text-[15px] leading-5">Fees paid in USDT</p>
-      </div>
+        Turn on Face ID
+      </Button>
+      <Button size="l" stretched mode="plain" onClick={onNext}>Maybe later</Button>
+    </StepBody>
+  )
+}
 
-      <div className="grid grid-cols-4 gap-2">
-        {actions.map(({ label, Icon }) => (
-          <m.button
-            key={label}
-            type="button"
-            whileTap={{ scale: spec.scale }}
-            transition={spec.press}
-            onClick={() => hapticImpact('light')}
-            className="flex min-h-[76px] flex-col items-center gap-1.5"
-          >
-            <span
-              className={cn('flex size-14 items-center justify-center', direction === 'volt' ? 'rounded-[20px]' : 'rounded-full')}
-              style={{ background: 'var(--gl-action-bg)', color: 'var(--gl-action-fg)' }}
-            >
-              <Icon size={24} aria-hidden />
-            </span>
-            <span className="text-[13px] font-medium leading-[18px] text-ds-text">{label}</span>
-          </m.button>
-        ))}
+function AddToHomeStep({ onNext }: { onNext?: () => void }) {
+  return (
+    <div className="flex flex-1 flex-col px-6 pb-6">
+      <HomeScreenMockup />
+      <div className="mt-auto flex flex-col gap-2 pt-6">
+        <h3 className="text-[28px] font-bold leading-[34px] tracking-[-0.01em]">Open Gasless in one tap</h3>
+        <p className="text-[17px] leading-[22px] text-white/90">Add Gasless to your Home Screen. It opens straight in Telegram.</p>
+      </div>
+      <div className="mt-6">
+        <Button size="l" stretched mode="white" style={HERO_CTA} onClick={onNext}>Add to Home Screen</Button>
       </div>
     </div>
   )
 }
 
-/** TGUI keeps the in-app lists native; the brand only tints avatars and amounts. */
-function ActivityList() {
-  const rows = [
-    { name: 'Anna K.', sub: 'Today, 14:02', amount: '+120.00' },
-    { name: 'TQ5N…HfZo', sub: 'Yesterday · fee 1.20 USDT', amount: '−25.00' },
-  ]
+const STEPS = [
+  { hero: true, Step: WelcomeStep },
+  { hero: false, Step: PasscodeIntroStep },
+  { hero: false, Step: PasscodeStep },
+  { hero: false, Step: BiometryStep },
+  { hero: true, Step: AddToHomeStep },
+] as const
+
+/** The same steps as one flow, with Walt's 160 ms crossfade between them. */
+function OnboardingFlow() {
+  const [step, setStep] = useState(0)
+  const { hero, Step } = STEPS[step]
+  const next = () => setStep(s => (s + 1) % STEPS.length)
   return (
-    <Section header="Activity · Telegram UI cells" className="overflow-hidden rounded-xl">
-      {rows.map(r => (
-        <Cell
-          key={r.name}
-          before={(
-            <Avatar size={40} style={{ background: 'var(--gl-action-bg)', color: 'var(--gl-action-fg)' }}>
-              <span className="gl-display text-[14px]">{r.name.slice(0, 1)}</span>
-            </Avatar>
-          )}
-          subtitle={r.sub}
-          after={<span className="gl-num text-[17px]">{r.amount}</span>}
+    <div data-frame="flow" className="relative grid min-h-[640px] overflow-hidden rounded-[28px] bg-ds-plain-bg text-ds-text">
+      <AnimatePresence initial={false}>
+        <m.div
+          key={step}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={CROSSFADE}
+          className={cn('col-start-1 row-start-1 flex flex-col', hero ? 'tg-hero' : 'bg-ds-plain-bg')}
         >
-          {r.name}
-        </Cell>
-      ))}
-    </Section>
+          <span className={cn('px-5 pt-3 text-[13px] leading-[18px]', hero ? 'text-white/80' : 'text-ds-text-secondary')}>
+            {`Live flow · step ${step + 1} of ${STEPS.length} · 160 ms crossfade`}
+          </span>
+          <Step onNext={next} />
+        </m.div>
+      </AnimatePresence>
+    </div>
   )
 }
 
-const TABS = ['Tokens', 'Activity', 'Links'] as const
+/* ------------------------------------------------------------------ */
+/* Home: plain Telegram surfaces, accent only on actions and links */
 
-/** Fluid Functionalism controls, re-accented by the identity (--fluid-accent). */
-function FluidBlocks() {
+const TABS = ['Tokens', 'Activity'] as const
+
+function Home() {
   const [tab, setTab] = useState(0)
   const [notify, setNotify] = useState(true)
+  const actions = [
+    { label: 'Send', Icon: ArrowUp },
+    { label: 'Receive', Icon: ArrowDown },
+    { label: 'Swap', Icon: ArrowLeftRight },
+    { label: 'Pay link', Icon: Link },
+  ]
   return (
-    <Section header="Fluid Functionalism · Base UI · pill" className="overflow-hidden rounded-xl">
-      <div className="flex flex-col gap-5 bg-ds-surface p-4">
-        <Tabs idPrefix="ff-demo" selectedIndex={tab} onSelect={setTab}>
-          {TABS.map((label, i) => <TabsItem key={label} index={i} label={label} />)}
-        </Tabs>
-        {TABS.map((label, i) => (
-          <TabsPanel key={label} index={i} selectedIndex={tab} idPrefix="ff-demo">
-            <p className="text-[15px] leading-5 text-ds-text-secondary">
-              {i === 0 && 'One pill glides between tabs; the label bolds without reflow (Inter opsz + wght).'}
-              {i === 1 && 'Fluid hover is mouse-only: on phones the pill moves on tap.'}
-              {i === 2 && 'Payment links would live on the web /pay pages.'}
-            </p>
-          </TabsPanel>
-        ))}
-        <InputCopy label="Your TRON address (USDT TRC-20)" value={SAMPLE_ADDRESS} />
-        <FluidSwitch label="Notify me when USDT arrives" checked={notify} onToggle={() => setNotify(v => !v)} />
-        <div className="flex flex-wrap gap-2">
-          <Badge color="accent">Gasless</Badge>
-          <Badge color="green" variant="dot">Confirmed</Badge>
-          <Badge color="amber" variant="dot">Pending</Badge>
-          <Badge color="red" variant="dot">Failed</Badge>
+    <div className="flex flex-col gap-4 [&>*]:shrink-0">
+      <div className="flex flex-col items-center gap-1 rounded-[20px] bg-ds-surface px-4 pb-5 pt-6">
+        <p className="text-[15px] leading-5 text-ds-text-secondary">Total balance</p>
+        <div className="flex items-baseline gap-1.5">
+          <NumberFlow className="text-[44px] font-bold leading-[52px] tracking-[-0.02em]" value={SAMPLE_BALANCE} format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} />
+          <span className="text-[20px] font-semibold text-ds-text-secondary">USDT</span>
+        </div>
+        <div className="mt-4 grid w-full grid-cols-4 gap-2">
+          {actions.map(({ label, Icon }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => hapticImpact('light')}
+              className="flex min-h-[72px] flex-col items-center gap-1.5 rounded-2xl transition-opacity duration-150 active:opacity-60"
+            >
+              <span className="flex size-12 items-center justify-center rounded-full bg-ds-accent text-ds-on-accent">
+                <Icon size={22} aria-hidden />
+              </span>
+              <span className="text-[13px] leading-[18px] text-ds-link">{label}</span>
+            </button>
+          ))}
         </div>
       </div>
-    </Section>
-  )
-}
 
-/** Volt: stickers sit on a tilted lime plate, like a sticker on a laptop. */
-function StickerPlate({ children }: { children: ReactNode }) {
-  return (
-    <div className="relative flex size-[140px] items-center justify-center">
-      <div
-        aria-hidden
-        className="absolute inset-[10px] rotate-[-8deg] rounded-[36px]"
-        style={{ background: 'var(--gl-plate)', boxShadow: 'inset 0 0 0 1.5px var(--gl-plate-ring)' }}
-      />
-      <div className="relative">{children}</div>
+      {/* TGUI's control is height: 100%: a block wrapper keeps it at its own height. */}
+      <div>
+        <SegmentedControl>
+          {TABS.map((label, i) => (
+            <SegmentedControl.Item key={label} selected={tab === i} onClick={() => setTab(i)}>{label}</SegmentedControl.Item>
+          ))}
+        </SegmentedControl>
+      </div>
+
+      <div className="grid">
+        <AnimatePresence initial={false}>
+          <m.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={CROSSFADE} className="col-start-1 row-start-1">
+            {tab === 0
+              ? (
+                  <Section className="overflow-hidden rounded-xl">
+                    <Cell
+                      before={<Avatar size={40} acronym="U" style={{ background: 'var(--ds-accent-tint)', color: 'var(--ds-link)' }} />}
+                      subtitle="TRON network"
+                      after={<span className="text-[17px]">1,284.50</span>}
+                    >
+                      USDT
+                    </Cell>
+                  </Section>
+                )
+              : (
+                  <Section className="overflow-hidden rounded-xl">
+                    {[
+                      { name: 'Anna K.', sub: 'Today, 14:02', amount: '+120.00', incoming: true },
+                      { name: SAMPLE_ADDRESS, sub: 'Yesterday · fee 1.20 USDT', amount: '−25.00', incoming: false },
+                    ].map(r => (
+                      <Cell
+                        key={r.name}
+                        before={<Avatar size={40} acronym={r.name.slice(0, 1)} />}
+                        subtitle={r.sub}
+                        after={<span className={cn('text-[17px]', r.incoming && 'text-ds-success')}>{r.amount}</span>}
+                      >
+                        {r.name}
+                      </Cell>
+                    ))}
+                  </Section>
+                )}
+          </m.div>
+        </AnimatePresence>
+      </div>
+
+      <Section header="Telegram UI cells" className="overflow-hidden rounded-xl">
+        <Cell subtitle="USDT · TRON (TRC-20)" after={<Copy size={20} aria-hidden className="text-ds-link" />} onClick={() => hapticImpact('light')}>
+          {SAMPLE_ADDRESS}
+        </Cell>
+        <Cell Component="label" after={<Switch checked={notify} onChange={() => setNotify(v => !v)} />}>
+          Notify me when USDT arrives
+        </Cell>
+      </Section>
     </div>
   )
 }
 
-function StateCard({ label, art, title, body, actions }: { label: string, art: ReactNode, title: string, body: string, actions: ReactNode }) {
+/* ------------------------------------------------------------------ */
+/* States: TGUI Placeholder + a sticker, like Walt */
+
+function StateCard({ label, art, title, body, action }: { label: string, art: ReactNode, title: string, body: string, action: ReactNode }) {
   return (
     <Section header={label} className="overflow-hidden rounded-xl">
-      <div className="flex flex-col items-center gap-4 bg-ds-surface px-5 pb-5 pt-6 text-center">
+      <Placeholder header={title} description={body} action={action} className="bg-ds-surface">
         {art}
-        <div className="flex flex-col gap-2">
-          <h3 className="gl-display text-[22px] leading-[28px]">{title}</h3>
-          <p className="text-[15px] leading-5 text-ds-text-secondary">{body}</p>
-        </div>
-        <div className="flex w-full flex-col gap-2">{actions}</div>
-      </div>
+      </Placeholder>
     </Section>
   )
 }
 
-function Celebration({ direction }: { direction: Direction }) {
+/** Transfer sent: the check pops (the one bouncy spring), the amount rolls up, success haptic. */
+function Celebration() {
   const [run, setRun] = useState(0)
   const [amount, setAmount] = useState(0)
-  const reduced = useReducedMotion()
 
-  // Sample moment: amount rolls up, art plays once, success haptic; Volt adds confetti.
   useEffect(() => {
     setAmount(0)
     const t = setTimeout(() => {
       setAmount(SAMPLE_SENT)
       hapticNotify('success')
-      if (direction === 'volt' && !reduced) {
-        confetti({
-          particleCount: 80,
-          spread: 75,
-          startVelocity: 40,
-          ticks: 170,
-          origin: { y: 0.45 },
-          colors: ['#c6f432', '#0e110d', '#ffffff'],
-          shapes: ['square'],
-          disableForReducedMotion: true,
-        })
-      }
-    }, 250)
+    }, 200)
     return () => clearTimeout(t)
-  }, [run, direction, reduced])
+  }, [run])
 
   return (
-    <Section header="Transfer confirmed" className="overflow-hidden rounded-xl">
-      <div className="flex flex-col items-center gap-3 bg-ds-surface px-5 pb-5 pt-6 text-center">
-        {direction === 'volt'
-          ? <Mascot key={run} mood="happy" size={132} />
-          : <StateArt scene="success" playKey={run} size={140} />}
-        <Badge color="green" variant="dot">Confirmed</Badge>
-        <div className="gl-num text-[40px] leading-[48px]">
+    <Section header="Transfer sent" className="overflow-hidden rounded-xl">
+      <div className="flex flex-col items-center gap-2 bg-ds-surface px-5 pb-5 pt-6 text-center">
+        <Sticker name={STICKER_FOR.successCheck} size={96} entrance="pop" playKey={run} />
+        <div className="mt-2 text-[34px] font-bold leading-[41px] tracking-[-0.01em]">
           <NumberFlow value={amount} format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} suffix=" USDT" />
         </div>
-        <p className="text-[15px] leading-5 text-ds-text-secondary">Sent to TQ5N…HfZo · fee 1.20 USDT, no TRX</p>
-        <div className="mt-2 grid w-full grid-cols-2 gap-2">
-          <BrandButton direction={direction} quiet onClick={() => setRun(r => r + 1)}>Play again</BrandButton>
-          <BrandButton direction={direction}>Done</BrandButton>
+        <p className="text-[15px] leading-5 text-ds-text-secondary">{`Sent to ${SAMPLE_ADDRESS} · fee 1.20 USDT`}</p>
+        <div className="mt-3 grid w-full grid-cols-2 gap-2">
+          <Button size="l" stretched mode="bezeled" onClick={() => setRun(r => r + 1)}>Show again</Button>
+          <Button size="l" stretched>Done</Button>
         </div>
       </div>
     </Section>

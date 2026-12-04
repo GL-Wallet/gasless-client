@@ -42,11 +42,6 @@ export default defineConfig(({ mode }) => {
             if (/node_modules\/(?:posthog-js|@posthog)\//.test(id)) {
               return 'analytics'
             }
-            // lottie-web is imported dynamically by shared/ui/illustrations/Sticker (spec 011):
-            // its own chunk, loaded on the first sticker, not part of vendor.
-            if (/node_modules\/lottie-web\//.test(id)) {
-              return 'lottie'
-            }
             if (id.includes('node_modules')) {
               return 'vendor'
             }
@@ -84,11 +79,6 @@ export default defineConfig(({ mode }) => {
       }),
 
       obfuscator({
-        // Explicit (these are the plugin defaults): .tsx is not transformed, which is why
-        // dynamic import() calls live in .tsx files (Sticker, App). A .ts dynamic import is
-        // mangled into a bare import() that fails at runtime (spec 005 gotcha 13, spec 011).
-        include: ['**/*.js', '**/*.ts'],
-        exclude: ['node_modules/**'],
         compact: true,
         transformObjectKeys: true,
         unicodeEscapeSequence: true,

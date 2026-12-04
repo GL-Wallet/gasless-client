@@ -1,51 +1,50 @@
 /*
- * Loops shared by the Gasless illustrations (src/shared/ui/illustrations).
- * Transform/opacity, except .ill-dash (stroke-dashoffset). Loops on SVG children
- * repaint their (small, <= 160 px) SVG each frame, so every loop pauses off screen
- * (.ill-paused, useOffscreenPause) and stops under prefers-reduced-motion.
- * One-shot moves use motion/react instead.
+ * Shared by the Gasless illustrations (src/shared/ui/illustrations), spec 011.
+ * Telegram-native: every colour comes from themeParams (--ds-*, tokens.css).
+ * Loops are transform/opacity only, calm (no overshoot), pause off screen
+ * (.ill-paused, useOffscreenPause) and stop under prefers-reduced-motion.
+ * One-shot moves use motion/react (CALM_SPRING, POP_SPRING in motion.ts).
  */
+
+/*
+ * The Telegram-blue hero surface (welcome, add to home): button_color, lighter at
+ * the top where the art sits, deeper at the bottom where white text and the CTA
+ * sit (white on the bottom stop: 4.9-7.1:1 for Telegram blues #2ea6ff, #40a7e3, #007aff).
+ * Only hero surfaces use it; every other screen is plain bg/secondary_bg.
+ */
+.tg-hero {
+  color: #ffffff;
+  background:
+    radial-gradient(90% 45% at 50% 18%, color-mix(in srgb, var(--ds-accent) 72%, #ffffff) 0%, transparent 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-accent) 86%, #ffffff) 0%, var(--ds-accent) 45%, color-mix(in srgb, var(--ds-accent) 70%, #000000) 100%);
+}
+
 @keyframes ill-float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-@keyframes ill-rise {
-  0% { transform: translateY(8px); opacity: 0; }
-  20% { opacity: 1; }
-  100% { transform: translateY(-34px); opacity: 0; }
-}
-@keyframes ill-dash {
-  to { stroke-dashoffset: -24; }
+  50% { transform: translateY(-5px); }
 }
 @keyframes ill-twinkle {
-  0%, 100% { transform: scale(0.4) rotate(0deg); opacity: 0; }
-  45%, 55% { transform: scale(1) rotate(20deg); opacity: 1; }
+  0%, 100% { transform: scale(0.5) rotate(0deg); opacity: 0; }
+  45%, 55% { transform: scale(1) rotate(15deg); opacity: 1; }
 }
 @keyframes ill-sway {
   0%, 100% { transform: translateY(0) rotate(var(--ill-tilt, 0deg)); }
-  50% { transform: translateY(var(--ill-lift, -10px)) rotate(calc(var(--ill-tilt, 0deg) + 6deg)); }
+  50% { transform: translateY(var(--ill-lift, -10px)) rotate(calc(var(--ill-tilt, 0deg) + 4deg)); }
 }
 @keyframes ill-spin3d {
-  0%, 100% { transform: rotateY(-22deg); }
-  50% { transform: rotateY(22deg); }
-}
-@keyframes ill-blink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  96% { transform: scaleY(0.1); }
+  0%, 100% { transform: rotateY(var(--ill-turn, 0deg)) rotateX(8deg); }
+  50% { transform: rotateY(calc(var(--ill-turn, 0deg) + 16deg)) rotateX(14deg); }
 }
 @keyframes ill-pulse {
-  0% { transform: scale(1); opacity: 0.55; }
-  100% { transform: scale(1.5); opacity: 0; }
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.4); opacity: 0; }
 }
 
 .ill-float { animation: ill-float 4.8s ease-in-out infinite; }
-.ill-rise { animation: ill-rise 3.2s ease-out infinite; }
-.ill-dash { animation: ill-dash 1.2s linear infinite; }
-.ill-twinkle { animation: ill-twinkle 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.ill-sway { animation: ill-sway 6s ease-in-out infinite; }
-.ill-spin3d { animation: ill-spin3d 5s ease-in-out infinite; }
-.ill-pulse { animation: ill-pulse 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-.ill-blink { animation: ill-blink 4s linear infinite; transform-box: fill-box; transform-origin: center; }
+.ill-twinkle { animation: ill-twinkle 2.6s ease-in-out infinite; transform-origin: center; }
+.ill-sway { animation: ill-sway 8s ease-in-out infinite; }
+.ill-spin3d { animation: ill-spin3d 9s ease-in-out infinite; }
+.ill-pulse { animation: ill-pulse 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 
 .ill-paused,
 .ill-paused * {
@@ -53,10 +52,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ill-float, .ill-rise, .ill-dash, .ill-twinkle, .ill-sway, .ill-spin3d, .ill-pulse, .ill-blink {
+  .ill-float, .ill-twinkle, .ill-sway, .ill-spin3d, .ill-pulse {
     animation: none;
   }
-  /* Twinkles rest visible instead of at their invisible first frame. */
+  /* Rest poses: tilted coins, visible sparkles. */
+  .ill-sway { transform: rotate(var(--ill-tilt, 0deg)); }
+  .ill-spin3d { transform: rotateY(var(--ill-turn, 0deg)) rotateX(8deg); }
   .ill-twinkle { opacity: 1; }
-  .ill-rise { opacity: 0.6; }
 }

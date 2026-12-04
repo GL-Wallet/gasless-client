@@ -79,29 +79,19 @@ export const theme = {
         'danger-bg': c('--ds-danger-bg'),
         'danger-solid': c('--ds-danger-solid'),
       },
-      // Fluid Functionalism state fills (src/shared/fluid/fluid.css). Already
-      // translucent, so no <alpha-value> mix.
-      'hover': 'var(--hover)',
-      'active': 'var(--active)',
-      'selected': 'var(--selected)',
-      'destructive-light': 'var(--destructive-light)',
-    },
-    // Fluid Functionalism's fast spring tier as a CSS duration (Tailwind 4 has every step).
-    transitionDuration: {
-      80: '80ms',
     },
     // iOS-style type ramp: [size, { lineHeight, letterSpacing, fontWeight }].
     fontSize: {
-      display: ['2.5rem', { lineHeight: '2.75rem', letterSpacing: '-0.02em', fontWeight: '700' }],
-      title1: ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.01em', fontWeight: '700' }],
-      title2: ['1.375rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em', fontWeight: '700' }],
-      title3: ['1.25rem', { lineHeight: '1.5625rem', fontWeight: '600' }],
-      headline: ['1.0625rem', { lineHeight: '1.375rem', fontWeight: '600' }],
-      body: ['1.0625rem', { lineHeight: '1.375rem' }],
-      callout: ['1rem', { lineHeight: '1.3125rem' }],
-      subhead: ['0.9375rem', { lineHeight: '1.25rem' }],
-      footnote: ['0.8125rem', { lineHeight: '1.125rem' }],
-      caption: ['0.75rem', { lineHeight: '1rem' }],
+      'display': ['2.5rem', { lineHeight: '2.75rem', letterSpacing: '-0.02em', fontWeight: '700' }],
+      'title1': ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.01em', fontWeight: '700' }],
+      'title2': ['1.375rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em', fontWeight: '700' }],
+      'title3': ['1.25rem', { lineHeight: '1.5625rem', fontWeight: '600' }],
+      'headline': ['1.0625rem', { lineHeight: '1.375rem', fontWeight: '600' }],
+      'body': ['1.0625rem', { lineHeight: '1.375rem' }],
+      'callout': ['1rem', { lineHeight: '1.3125rem' }],
+      'subhead': ['0.9375rem', { lineHeight: '1.25rem' }],
+      'footnote': ['0.8125rem', { lineHeight: '1.125rem' }],
+      'caption': ['0.75rem', { lineHeight: '1rem' }],
     },
     borderRadius: {
       'sm': '0.5rem',
@@ -201,8 +191,4 @@ export const theme = {
     },
   },
 }
-export const plugins = [
-  import('tailwindcss-animate'),
-  // Tailwind 4's pointer-coarse variant, used by Fluid Functionalism (16 px fields on touch).
-  ({ addVariant }) => addVariant('pointer-coarse', '@media (pointer: coarse)'),
-]
+export const plugins = [import('tailwindcss-animate')]

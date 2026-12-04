@@ -4,7 +4,7 @@ import { useId } from 'react'
 import { useOffscreenPause } from './useOffscreenPause'
 import './illustrations.css'
 
-type Glyph = 'mark' | 'spark'
+type Glyph = 'dollar' | 'bolt' | 'arrow'
 
 interface Coin {
   glyph: Glyph
@@ -12,26 +12,27 @@ interface Coin {
   left: number
   top: number
   size: number
+  /** resting tilt (deg) and 3D turn (deg) */
   tilt: number
+  turn: number
   duration: number
   delay: number
 }
 
-// Composition: one hero coin right of centre, a smaller one top-left, a spark
-// coin low, one cropped by the right edge for depth. Our own glyphs only (the
-// Gasless G and the spark), never the Tether or TRON marks.
+// Walt-like composition: one big coin left of centre, others cropped by the
+// edges for depth. Generic glyphs only ($, a bolt for "no gas", a send arrow):
+// never the Tether, TRON, TON or Walt marks.
 const COINS: Coin[] = [
-  { glyph: 'mark', left: 34, top: 18, size: 50, tilt: -12, duration: 6.5, delay: 0 },
-  { glyph: 'spark', left: 4, top: 4, size: 30, tilt: 16, duration: 7.5, delay: -2 },
-  { glyph: 'spark', left: 10, top: 62, size: 24, tilt: -10, duration: 5.5, delay: -1 },
-  { glyph: 'mark', left: 80, top: 58, size: 34, tilt: 24, duration: 8, delay: -3 },
+  { glyph: 'dollar', left: 18, top: 6, size: 50, tilt: -18, turn: 28, duration: 9, delay: 0 },
+  { glyph: 'bolt', left: 72, top: 34, size: 40, tilt: 22, turn: -34, duration: 10, delay: -3 },
+  { glyph: 'arrow', left: -12, top: 50, size: 36, tilt: 38, turn: 46, duration: 11, delay: -6 },
+  { glyph: 'dollar', left: 60, top: 76, size: 30, tilt: -30, turn: -52, duration: 8.5, delay: -2 },
 ]
 
 const SPARKLES = [
-  { left: 58, top: 18, size: 9, delay: 0 },
-  { left: 12, top: 10, size: 6, delay: -1.2 },
-  { left: 86, top: 46, size: 7, delay: -0.6 },
-  { left: 34, top: 66, size: 8, delay: -1.8 },
+  { left: 78, top: 30, size: 12, delay: 0 },
+  { left: 26, top: 66, size: 10, delay: -1.4 },
+  { left: 12, top: 8, size: 7, delay: -0.7 },
 ]
 
 interface WelcomeCoinsProps {
@@ -39,17 +40,17 @@ interface WelcomeCoinsProps {
 }
 
 /**
- * Welcome hero: Gasless coins floating in 3D with sparkles. Drawn in code, our
- * own art: the glyphs are the Gasless G and spark, never the Tether or TRON marks
- * (docs/design/ASSETS.md). Colours: --coin-face/--coin-edge/--coin-glyph,
- * set per identity, with brand fallbacks. CSS 3D (perspective + rotateY sway),
- * transform only, stopped under prefers-reduced-motion. ~2 KB, no runtime.
- * Fills its box (give it a size, e.g. aspect-square w-full). Decorative.
+ * Welcome hero art for the Telegram-blue HeroSurface: glossy glass-blue coins
+ * floating in 3D with lens sparkles, Walt-style. Our own drawing in code (~2 KB, no
+ * runtime). Colours derive from the Telegram accent (--ds-accent = button_color),
+ * so a custom Telegram theme recolours them. Calm: slow sway, no bounce; loops
+ * pause off screen and stop under prefers-reduced-motion. Decorative.
+ * Fills its box: give it a size (e.g. `aspect-square w-full`).
  */
 export function WelcomeCoins({ className }: WelcomeCoinsProps) {
   const pauseRef = useOffscreenPause<HTMLDivElement>()
   return (
-    <div ref={pauseRef} aria-hidden className={cn('relative', className)} style={{ perspective: 700 }}>
+    <div ref={pauseRef} aria-hidden className={cn('relative', className)} style={{ perspective: 900 }}>
       {COINS.map((c, i) => (
         <div
           key={i}
@@ -60,11 +61,20 @@ export function WelcomeCoins({ className }: WelcomeCoinsProps) {
             'width': `${c.size}%`,
             'aspectRatio': '1',
             '--ill-tilt': `${c.tilt}deg`,
+            '--ill-lift': '-8px',
             'animationDuration': `${c.duration}s`,
             'animationDelay': `${c.delay}s`,
           } as CSSProperties}
         >
-          <div className="ill-spin3d size-full" style={{ animationDuration: `${c.duration * 0.9}s`, animationDelay: `${c.delay}s`, transformStyle: 'preserve-3d' }}>
+          <div
+            className="ill-spin3d size-full"
+            style={{
+              '--ill-turn': `${c.turn}deg`,
+              'animationDuration': `${c.duration * 1.2}s`,
+              'animationDelay': `${c.delay}s`,
+              'transformStyle': 'preserve-3d',
+            } as CSSProperties}
+          >
             <CoinSvg glyph={c.glyph} />
           </div>
         </div>
@@ -73,55 +83,86 @@ export function WelcomeCoins({ className }: WelcomeCoinsProps) {
         <svg
           key={i}
           viewBox="0 0 24 24"
-          className="ill-twinkle absolute"
-          style={{ left: `${s.left}%`, top: `${s.top}%`, width: `${s.size}%`, animationDelay: `${s.delay}s` }}
+          className="ill-twinkle absolute overflow-visible"
+          style={{ left: `${s.left}%`, top: `${s.top}%`, width: `${s.size}%`, animationDelay: `${s.delay}s`, animationDuration: '3.2s' }}
         >
-          <path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z" fill="var(--coin-sparkle, #ffffff)" />
+          <circle cx="12" cy="12" r="5" fill="#ffffff" opacity="0.5" style={{ filter: 'blur(2px)' }} />
+          <path d="M12 0 C12.6 9 15 11.4 24 12 C15 12.6 12.6 15 12 24 C11.4 15 9 12.6 0 12 C9 11.4 11.4 9 12 0 Z" fill="#ffffff" />
         </svg>
       ))}
     </div>
   )
 }
 
+const ACCENT = 'var(--ds-accent)'
+const mix = (pct: number, other = '#ffffff') => `color-mix(in srgb, ${ACCENT} ${pct}%, ${other})`
+
 function CoinSvg({ glyph }: { glyph: Glyph }) {
   const id = useId().replace(/:/g, '')
   const face = `face-${id}`
-  const faceColour = 'var(--coin-face, var(--gl-brand, var(--ds-accent)))'
-  const edge = 'var(--coin-edge, color-mix(in srgb, var(--gl-brand, var(--ds-accent)) 70%, #000))'
-  const ink = 'var(--coin-glyph, var(--gl-ink, #0e110d))'
-  // A coin seen slightly from above: an elliptical face over a ridged rim band.
+  const rim = `rim-${id}`
+  const clip = `clip-${id}`
+  // Face 50,46 r40; the rim (thickness) shows below it.
   return (
     <svg viewBox="0 0 100 100" className="size-full overflow-visible">
       <defs>
-        <radialGradient id={face} cx="35%" cy="28%" r="85%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
-          <stop offset="30%" style={{ stopColor: faceColour }} />
-          <stop offset="100%" style={{ stopColor: faceColour }} />
-        </radialGradient>
+        <linearGradient id={face} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" style={{ stopColor: mix(18) }} />
+          <stop offset="55%" style={{ stopColor: mix(42) }} />
+          <stop offset="100%" style={{ stopColor: mix(70) }} />
+        </linearGradient>
+        <linearGradient id={rim} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" style={{ stopColor: mix(70, '#000') }} />
+          <stop offset="50%" style={{ stopColor: mix(85, '#ffffff') }} />
+          <stop offset="100%" style={{ stopColor: mix(65, '#000') }} />
+        </linearGradient>
+        <clipPath id={clip}>
+          <circle cx="50" cy="46" r="40" />
+        </clipPath>
       </defs>
-      {/* Rim band (thickness) with ridges */}
-      <path d="M6 48 V58 A44 38 0 0 0 94 58 V48 Z" fill={edge} />
-      <ellipse cx="50" cy="58" rx="44" ry="38" fill={edge} />
-      <g stroke="#000000" strokeOpacity="0.18" strokeWidth="2">
-        {[12, 20, 28, 36, 44, 52, 60, 68, 76, 84].map((x) => {
-          const k = Math.sqrt(Math.max(0, 1 - ((x - 50) / 44) ** 2))
-          return <line key={x} x1={x} y1={48 + 38 * k} x2={x} y2={58 + 38 * k} />
+
+      {/* Rim (coin thickness) */}
+      <circle cx="50" cy="54" r="40" fill={`url(#${rim})`} />
+      <g stroke="#ffffff" strokeOpacity="0.55" strokeWidth="2.2" strokeLinecap="round">
+        {[118, 132, 146, 160, 174].map((deg) => {
+          const a = (deg * Math.PI) / 180
+          const x = 50 + 40 * Math.cos(a)
+          const y = 54 + 40 * Math.sin(a)
+          return <line key={deg} x1={x} y1={y - 3} x2={x} y2={y + 1} />
         })}
       </g>
+
       {/* Face */}
-      <ellipse cx="50" cy="48" rx="44" ry="38" fill={`url(#${face})`} />
-      <ellipse cx="50" cy="48" rx="35" ry="30" fill="none" stroke={ink} strokeOpacity="0.2" strokeWidth="2.5" />
-      <g transform="translate(50 48) scale(1 0.86)">
-        {glyph === 'mark' && (
-          <g fill="none" stroke={ink} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" transform="translate(-50 -46)">
-            <path d="M66 35 A19 19 0 1 0 69 54 H53" />
-            <path d="M60 27 L69 26 L68 35" strokeWidth="5.5" />
-          </g>
-        )}
-        {glyph === 'spark' && <path d="M4 -26 L-14 4 H0 L-6 28 L14 -6 H0 Z" fill={ink} />}
+      <circle cx="50" cy="46" r="40" fill={`url(#${face})`} />
+      <circle cx="50" cy="46" r="31" fill="none" stroke={mix(80)} strokeOpacity="0.55" strokeWidth="3" />
+      <circle cx="50" cy="46" r="31" fill="none" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="1.2" transform="translate(-0.8 -0.8)" />
+
+      {/* Gloss bands, clipped to the face */}
+      <g clipPath={`url(#${clip})`} fill="#ffffff">
+        <path d="M18 -4 L38 -4 L-4 70 L-4 34 Z" opacity="0.35" />
+        <path d="M46 -4 L54 -4 L4 90 L-4 90 Z" opacity="0.18" />
       </g>
+
+      {/* Embossed glyph: a darker offset, then the light face */}
+      <g transform="translate(50 46)">
+        <g transform="translate(1.6 1.8)" fill={mix(85, '#000')} opacity="0.45"><GlyphPath glyph={glyph} /></g>
+        <g fill="#ffffff" opacity="0.95"><GlyphPath glyph={glyph} /></g>
+      </g>
+
       {/* Edge glint */}
-      <path d="M16 36 A40 34 0 0 1 40 14" fill="none" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M17 34 A36 36 0 0 1 38 11" fill="none" stroke="#ffffff" strokeOpacity="0.9" strokeWidth="3" strokeLinecap="round" />
     </svg>
+  )
+}
+
+/** Glyphs centred on 0,0 in a ~36 px box. Generic symbols only. */
+function GlyphPath({ glyph }: { glyph: Glyph }) {
+  if (glyph === 'bolt')
+    return <path d="M4 -19 L-11 3 H-1 L-5 19 L11 -4 H1 Z" />
+  if (glyph === 'arrow')
+    return <path d="M0 -19 L13 -4 H5 V17 H-5 V-4 H-13 Z" transform="rotate(45)" />
+  // dollar: an S with a vertical bar, as one filled outline
+  return (
+    <path d="M-2.4 -20 H2.4 V-15.6 C7.6 -14.8 11 -12 11.8 -7.6 L7 -6.4 C6.4 -9.2 4 -11 0 -11 C-4.6 -11 -6.8 -9.2 -6.8 -6.6 C-6.8 -3.8 -4.4 -2.8 0.6 -1.8 C7.4 -0.4 12 1.8 12 7.6 C12 12.4 8.2 15.6 2.4 16.2 V20 H-2.4 V16.2 C-8.2 15.6 -12 12.4 -12.6 7.4 L-7.8 6.4 C-7.2 9.8 -4.6 11.8 0 11.8 C4.8 11.8 7.2 9.8 7.2 7.4 C7.2 4.6 5 3.6 -0.6 2.4 C-7.4 1 -11.6 -1.4 -11.6 -6.6 C-11.6 -11.4 -8 -14.8 -2.4 -15.6 Z" />
   )
 }
