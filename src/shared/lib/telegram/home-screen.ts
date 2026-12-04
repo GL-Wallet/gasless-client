@@ -1,4 +1,4 @@
-import { addToHomeScreen, checkHomeScreenStatus } from '@tma.js/sdk-react'
+import { addToHomeScreen, checkHomeScreenStatus, on } from '@tma.js/sdk-react'
 import { safe, safeAsync } from './safe'
 
 // Per device on purpose (the shortcut is per device), so localStorage, not CloudStorage.
@@ -22,4 +22,32 @@ export async function maybePromptAddToHomeScreen(): Promise<void> {
 
   localStorage.setItem(PROMPTED_KEY, String(Date.now()))
   safe('addToHomeScreen', () => addToHomeScreen())
+}
+
+export type HomeScreenState = 'added' | 'missed' | 'unsupported' | 'unknown'
+
+/**
+ * Whether this device can get a home screen shortcut (Bot API 8.0+).
+ * 'missed' = can be added and is not there yet. Never throws.
+ */
+export async function getHomeScreenStatus(): Promise<HomeScreenState> {
+  if (!addToHomeScreen.isSupported() || !checkHomeScreenStatus.isSupported())
+    return 'unsupported'
+  const status = await safeAsync('checkHomeScreenStatus', () => checkHomeScreenStatus({ timeout: 3000 }))
+  return status === 'added' || status === 'missed' || status === 'unsupported' ? status : 'unknown'
+}
+
+/** Opens the native "Add to Home Screen" dialog. False when the client can't. */
+export function requestAddToHomeScreen(): boolean {
+  if (!addToHomeScreen.isSupported())
+    return false
+  return safe('addToHomeScreen', () => {
+    addToHomeScreen()
+    return true
+  }) ?? false
+}
+
+/** Fires when the user confirmed the native dialog. Returns the unsubscribe. */
+export function onHomeScreenAdded(listener: () => void): () => void {
+  return safe('on home_screen_added', () => on('home_screen_added', listener)) ?? (() => {})
 }

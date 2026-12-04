@@ -101,9 +101,11 @@ interface BottomButtonState {
   text?: string
   color?: string
   text_color?: string
+  position?: 'left' | 'right' | 'top' | 'bottom'
 }
 
-const BAR_HEIGHT = 64
+const ROW_HEIGHT = 64
+let BAR_HEIGHT = ROW_HEIGHT
 const bar = { main: {} as BottomButtonState, secondary: {} as BottomButtonState }
 
 function renderBottomBar() {
@@ -136,10 +138,15 @@ function renderBottomBar() {
   }
   el.replaceChildren()
 
-  const buttons: Array<[BottomButtonState, string]> = [
-    [bar.secondary, 'secondary_button_pressed'],
-    [bar.main, 'main_button_pressed'],
-  ]
+  // Like Telegram: the SecondaryButton's position decides the order and whether they stack.
+  const pos = bar.secondary.position ?? 'left'
+  const stacked = !!(bar.main.is_visible && bar.secondary.is_visible) && (pos === 'top' || pos === 'bottom')
+  BAR_HEIGHT = stacked ? ROW_HEIGHT * 2 - 16 : ROW_HEIGHT
+  el.style.height = `${BAR_HEIGHT}px`
+  el.style.flexDirection = stacked ? 'column' : 'row'
+  const buttons: Array<[BottomButtonState, string]> = pos === 'left' || pos === 'top'
+    ? [[bar.secondary, 'secondary_button_pressed'], [bar.main, 'main_button_pressed']]
+    : [[bar.main, 'main_button_pressed'], [bar.secondary, 'secondary_button_pressed']]
   for (const [state, event] of buttons) {
     if (!state.is_visible)
       continue
@@ -152,9 +159,13 @@ function renderBottomBar() {
       border: '0',
       borderRadius: '10px',
       font: '600 15px/1 system-ui, sans-serif',
-      background: state.color ?? '#2ea6ff',
-      color: state.text_color ?? '#fff',
-      opacity: state.is_active === false ? '0.5' : '1',
+      // Like Telegram: an inactive button turns grey with hint text (not a faded blue),
+      // and the SecondaryButton defaults to a tinted, not a filled, button.
+      ...(state.is_active === false
+        ? { background: 'color-mix(in srgb, var(--tg-theme-hint-color, #8e8e93) 22%, var(--tg-theme-bg-color, #1c1c1e))', color: 'var(--tg-theme-hint-color, #8e8e93)' }
+        : event === 'secondary_button_pressed' && !state.color
+          ? { background: 'color-mix(in srgb, var(--tg-theme-button-color, #2ea6ff) 14%, transparent)', color: 'var(--tg-theme-button-color, #2ea6ff)' }
+          : { background: state.color ?? '#2ea6ff', color: state.text_color ?? '#fff' }),
       cursor: 'pointer',
     })
     // Telegram still reports presses on an inactive button; the app must ignore them.
@@ -219,12 +230,32 @@ function handleMethod(name: string, params: any, themeParams: Record<string, str
     // for an answer are answered as failed.
     case 'web_app_biometry_get_info':
     case 'web_app_biometry_request_access':
+      // QA knob: localStorage 'tma-mock:biometry' = '1' acts as a biometric device:
+      // Face ID on iOS, a fingerprint reader on Android (as real devices report).
+      if (localStorage.getItem('tma-mock:biometry') === '1') {
+        const granted = name === 'web_app_biometry_request_access' || localStorage.getItem('tma-mock:biometry-granted') === '1'
+        if (granted)
+          localStorage.setItem('tma-mock:biometry-granted', '1')
+        emit('biometry_info_received', { available: true, type: mockPlatform() === 'android' ? 'finger' : 'face', access_requested: granted, access_granted: granted, token_saved: !!localStorage.getItem('tma-mock:biometry-token'), device_id: 'dev' })
+        return
+      }
       emit('biometry_info_received', { available: false })
       return
-    case 'web_app_biometry_request_auth':
-      emit('biometry_auth_requested', { status: 'failed' })
+    case 'web_app_biometry_request_auth': {
+      const token = localStorage.getItem('tma-mock:biometry-token')
+      emit('biometry_auth_requested', token ? { status: 'authorized', token } : { status: 'failed' })
       return
+    }
     case 'web_app_biometry_update_token':
+      if (localStorage.getItem('tma-mock:biometry') === '1') {
+        const token = (params as { token?: string } | undefined)?.token
+        if (token)
+          localStorage.setItem('tma-mock:biometry-token', token)
+        else
+          localStorage.removeItem('tma-mock:biometry-token')
+        emit('biometry_token_updated', { status: token ? 'updated' : 'removed' })
+        return
+      }
       emit('biometry_token_updated', { status: 'failed' })
       return
     case 'web_app_open_scan_qr_popup': {
@@ -244,7 +275,12 @@ function handleMethod(name: string, params: any, themeParams: Record<string, str
       emit('write_access_requested', { status: window.confirm('Allow the bot to message you? (dev mock)') ? 'allowed' : 'cancelled' })
       return
     case 'web_app_check_home_screen':
-      emit('home_screen_checked', { status: 'unsupported' })
+      // QA knob: localStorage 'tma-mock:home-screen' = 'missed' | 'added'.
+      emit('home_screen_checked', { status: localStorage.getItem('tma-mock:home-screen') ?? 'unsupported' })
+      return
+    case 'web_app_add_to_home_screen':
+      localStorage.setItem('tma-mock:home-screen', 'added')
+      emit('home_screen_added')
       return
     // Telegram Desktop behaviour: the version says 9.x, the storage says no.
     case 'web_app_secure_storage_get_key':

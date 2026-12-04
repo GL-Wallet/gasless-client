@@ -34,6 +34,8 @@ export function useBiometry() {
   const [isEnabled, setIsEnabled] = useState(false)
   // Undefined until known: the device has biometrics the client can use.
   const [isAvailable, setIsAvailable] = useState<boolean | undefined>(undefined)
+  // 'face' | 'finger' | 'unknown': picks "Face ID" or "fingerprint" in copy.
+  const [type, setType] = useState<string | undefined>(undefined)
 
   useEffect(() => {
     let cancelled = false
@@ -41,6 +43,8 @@ export function useBiometry() {
       if (cancelled)
         return
       setIsAvailable(ok && !!biometry.isAvailable())
+      if (ok)
+        setType(biometry.state().type)
       if (ok && biometry.state().accessGranted)
         setIsEnabled(true)
     })
@@ -85,5 +89,5 @@ export function useBiometry() {
   }, [])
 
   // 1.x also returned an unused `cleanup`; the shared mount needs none.
-  return { isEnabled, isAvailable, requestAccess, authenticate, updateToken }
+  return { isEnabled, isAvailable, type, requestAccess, authenticate, updateToken }
 }

@@ -52,3 +52,19 @@ export function getTguiPlatform(): 'ios' | 'base' {
   // Browser dev mode: no launch params.
   return /iphone|ipad|mac os/i.test(navigator.userAgent) ? 'ios' : 'base'
 }
+
+/**
+ * Paints the header and the background + bottom bar with explicit #RRGGBB
+ * colours, for full-bleed screens such as the onboarding welcome. Call
+ * `setChromeColors()` when the screen unmounts to go back to the page background.
+ */
+export function setChromeColor({ header, background }: { header: `#${string}`, background: `#${string}` }) {
+  safe('setHeaderColor', () => miniApp.setHeaderColor(header))
+  safe('setBgColor', () => miniApp.setBgColor(background))
+  safe('setBottomBarColor', () => miniApp.setBottomBarColor(background))
+}
+
+/** Telegram's button (accent) colour as #RRGGBB, when the theme sends one. */
+export function getAccentColor(): `#${string}` | undefined {
+  return safe('buttonColor', () => themeParams.buttonColor()) as `#${string}` | undefined
+}

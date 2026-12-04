@@ -80,6 +80,12 @@
   --ds-fill: color-mix(in srgb, var(--ds-text) 6%, transparent);
   --ds-fill-strong: color-mix(in srgb, var(--ds-text) 10%, transparent);
   --ds-accent-tint: color-mix(in srgb, var(--ds-accent) var(--ds-tint-amount), transparent);
+  /* Full-bleed welcome hero (Walt style, owner 2026-12-04): a vertical gradient from
+     Telegram's button colour. Top: the accent 12% towards white (header matches it).
+     Bottom: 26% towards black, so button-text (white) is >= 4.5:1 for the 13 px terms
+     line. Keep in step with src/pages/(app)/(onboarding)/hero-color.ts (Telegram chrome). */
+  --ds-hero-top: color-mix(in srgb, var(--ds-accent) 88%, #fff);
+  --ds-hero: color-mix(in srgb, var(--ds-accent) 74%, #000);
   --ds-success-bg: color-mix(in srgb, var(--ds-success) var(--ds-tint-amount), transparent);
   --ds-warning-bg: color-mix(in srgb, var(--ds-warning) var(--ds-tint-amount), transparent);
   --ds-danger-bg: color-mix(in srgb, var(--ds-danger) var(--ds-tint-amount), transparent);
