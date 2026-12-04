@@ -11,11 +11,17 @@ import { Routes } from './_routes'
 import './_styles/globals.css'
 
 // Skip when no token (local browser mode): init throws "Token is not provided".
+// Never let analytics take the app down (old clients): a throw here would blank the screen.
 if (import.meta.env.VITE_TELEGRAM_ANALYTICS_TOKEN) {
-  TelegramAnalytics.init({
-    token: import.meta.env.VITE_TELEGRAM_ANALYTICS_TOKEN,
-    appName: 'gasless_wallet',
-  })
+  try {
+    TelegramAnalytics.init({
+      token: import.meta.env.VITE_TELEGRAM_ANALYTICS_TOKEN,
+      appName: 'gasless_wallet',
+    })
+  }
+  catch (error) {
+    console.warn('[analytics] Telegram Analytics init failed', error)
+  }
 }
 
 export function App() {
