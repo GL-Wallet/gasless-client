@@ -6,8 +6,9 @@ import { hapticImpact, shareURL } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
 import { FilterChips } from '@/shared/ui/filter-chips'
+import { SearchField } from '@/shared/ui/form'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { InsetSection, SearchField } from '@/shared/ui/walt'
+import { InsetSection } from '@/shared/ui/walt'
 import { formatToken } from '@/widgets/wallet-home'
 import NumberFlow from '@number-flow/react'
 import { Avatar, Button, Cell, Placeholder, Skeleton, Subheadline, Tappable, Text } from '@telegram-apps/telegram-ui'
@@ -242,8 +243,9 @@ export function AllFriends({ friends, error, onRetry, userId }: { friends: UserD
         <SearchField
           data-testid="friends-search"
           value={query}
-          onChange={setQuery}
+          onValueChange={setQuery}
           placeholder={t('rewards.friends.search', 'Search by @username')}
+          aria-label={t('rewards.friends.search', 'Search by @username')}
         />
         <FilterChips items={chips} value={sort} onChange={setSort} label={t('rewards.friends.sortLabel', 'Sort friends')} />
       </div>

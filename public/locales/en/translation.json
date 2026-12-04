@@ -812,8 +812,7 @@
       "corrupt": "Your saved wallet data is damaged, so it cannot be opened. Nothing was deleted. Restore the wallet with your recovery phrase, or contact support with the ID below."
     },
     "close": "Close",
-    "copied": "Copied",
-    "clear": "Clear"
+    "copied": "Copied"
   },
   "home": {
     "action": {
