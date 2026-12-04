@@ -102,7 +102,7 @@ function signAddresses(wallets: Wallet[], addresses: string[], telegramId: numbe
  *   opt-in to incoming-USDT alerts (`incoming: true`), and the card copy says so.
  * - Flow: Telegram write-access dialog (skipped if initData already allows messages),
  *   then the passcode (skipped if the wallet is unlocked), then one ownership signature
- *   per address, then POST. On `unverified` it re-signs and retries once, never more.
+ *   per address, then POST. No retry (signatures are deterministic); all rejected = error.
  * - Hidden when the current addresses were already registered, when the user dismissed
  *   it in the last 14 days, or when "Turn on" can't work. A newly added wallet shows the
  *   card again (it needs its own signature, so it is never synced silently).
@@ -175,12 +175,11 @@ export function useNotificationsPrompt() {
 
       // TODO(notifications): surface `rejected` reasons ('invalid' | 'limit') to the user.
       const settings: NotificationSettings = await recordWriteAccess({ granted: true, addresses: signed, signatures, incoming: true })
-      const unverified = settings.addresses?.rejected.filter(r => r.reason === 'unverified').map(r => r.address) ?? []
-      if (unverified.length) {
-        // One retry with fresh signatures for the unverified ones. Never loop.
-        const resigned = { ...signatures, ...sign(unverified) }
-        await recordWriteAccess({ granted: true, addresses: signed, signatures: resigned, incoming: true })
-      }
+      // Signatures are deterministic, so re-signing would send the same bytes: no retry.
+      // If the backend accepted none of the addresses, report an error instead of "enabled".
+      const rejected = settings.addresses?.rejected ?? []
+      if (rejected.length && rejected.length >= signed.length)
+        throw new Error(`All addresses rejected: ${rejected.map(r => r.reason).join(',')}`)
 
       writeState({ enabled: true, syncedAddresses: addressesKey })
       track('notifications_enabled')
