@@ -9,8 +9,17 @@
   isolation: isolate;
 }
 
-/* --- Balance (owner reference tg-wallet-home-*.png): 17 regular label, 48 bold figure --- */
-.hl-balance-label { font-size: 17px; line-height: 22px; font-weight: 400; color: var(--tgui--text_color); }
+/*
+ * --- Top: balance label, figure, actions. Pixel-matched to the owner reference
+ * tg-wallet-home-dark.png (measured by script; WALT-SYSTEM.md §6 has the table).
+ * Positions are from the top of the web view (= the bottom of Telegram's header).
+ */
+.hl-home { --hl-top-pad: 16.5px; --hl-label-gap: -5px; --hl-actions-gap: 15px; --hl-card-gap: 5px; }
+.hl-top { padding-top: var(--hl-top-pad, 0px); padding-bottom: var(--hl-top-gap, 0px); }
+.hl-balance-label { font-size: 13px; line-height: 16px; height: 16px; font-weight: 400; letter-spacing: -0.4px; color: var(--tgui--text_color); }
+.hl-balance-label.hl-balance-label * { font: inherit; letter-spacing: inherit; color: inherit; }
+.hl-balance-row { margin-top: var(--hl-label-gap, 0px); }
+.walt-amount.walt-amount--hero.hl-hero { font-size: 47.5px; line-height: 56px; font-weight: 700; letter-spacing: var(--hl-hero-ls, -0.02em); font-variant-numeric: proportional-nums; }
 
 /* "Updating": a sweep over the digits, max 2 passes (spec C micro-animations). */
 .hl-shimmer { position: relative; }
@@ -54,12 +63,12 @@ html:not(.dark) .hl-glass-thin {
 .hl-setup { border-radius: var(--g-radius-pill, var(--r-pill, 9999px)); background: var(--tgui--section_bg_color); }
 
 /* --- Actions (owner reference): bare accent circles on the page, accent labels --- */
-.hl-actions { display: flex; justify-content: space-around; padding: 4px 8px 12px; }
+.hl-actions { display: flex; justify-content: space-around; padding: 0 8px; margin-top: var(--hl-actions-gap, 0px); margin-bottom: var(--hl-card-gap, 0px); }
 .hl-action {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 88px;
   padding: 4px 0;
   border-radius: 14px;
@@ -75,14 +84,17 @@ html:not(.dark) .hl-glass-thin {
   background: var(--ds-accent);
   color: var(--ds-on-accent, #fff);
 }
-.hl-action-icon svg { width: 18px; height: 18px; stroke-width: 2.5; }
-.hl-action-label { font-size: 15px; line-height: 20px; font-weight: 400; }
+.hl-action-icon svg { width: 20px; height: 20px; stroke-width: 2.4; }
+.hl-action-label { font-size: 12.5px; line-height: 16px; font-weight: 400; letter-spacing: -0.2px; }
 
 /* --- Promo carousel (Walt ref-44) --- */
 .hl-carousel {
   display: flex;
   overflow-x: auto;
+  overflow-y: hidden;
   scroll-snap-type: x mandatory;
+  /* Native pan both ways: a vertical swipe that starts here scrolls the page. */
+  touch-action: pan-x pan-y;
   scrollbar-width: none;
   gap: 8px;
   border-radius: var(--g-radius-card, var(--r-lg, 20px));
@@ -94,6 +106,7 @@ html:not(.dark) .hl-glass-thin {
   flex: 0 0 100%;
   height: 96px;
   scroll-snap-align: center;
+  scroll-snap-stop: always;
   border-radius: var(--g-radius-card, var(--r-lg, 20px));
   overflow: hidden;
   color: #fff;
@@ -156,3 +169,5 @@ html:not(.dark) .hl-glass-thin {
   .hl-dot { transition: none; }
 }
 .hl-focus-on-color:focus-visible { box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9); border-radius: inherit; }
+/* The reference "$" is about 4 % smaller than the digits (measured: 39.5 pt tall vs 41 at 1em). */
+.walt-amount.hl-hero > span:first-child { font-size: 0.96em; }

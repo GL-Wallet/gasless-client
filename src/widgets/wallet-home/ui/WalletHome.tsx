@@ -41,7 +41,7 @@ function TotalBalance({ loading, refreshing, label }: { loading: boolean, refres
   }
 
   return (
-    <div className="relative flex flex-col items-center pb-5 pt-7 text-center">
+    <div className="hl-top relative flex flex-col items-center text-center">
       {/* Walt ref-36: a 36 pt thin-glass eye circle, top right. */}
       <IconButton
         mode="plain"
@@ -58,14 +58,14 @@ function TotalBalance({ loading, refreshing, label }: { loading: boolean, refres
       {refreshing
         ? (
             // U1: "Updating" in the title slot over the cached balance; the digits shimmer.
-            <span aria-live="polite" className="hl-balance-label flex h-5 items-center gap-1">
+            <span aria-live="polite" className="hl-balance-label flex items-center gap-1">
               <LoaderCircle className="size-3.5 motion-safe:animate-spin" aria-hidden />
               {t('wallet.balance.updating', 'Updating')}
             </span>
           )
         // U7: "Total Balance" with one wallet; the wallet picker label with two or more.
-        : <div aria-live="polite" className="hl-balance-label flex h-5 items-center">{label ?? t('wallet.balance.totalTitle', 'Total Balance')}</div>}
-      <div className="mt-1 flex items-center">
+        : <div aria-live="polite" className="hl-balance-label flex items-center">{label ?? t('wallet.balance.totalTitle', 'Total Balance')}</div>}
+      <div className="hl-balance-row flex items-center">
         <Tappable
           Component="button"
           type="button"
@@ -79,7 +79,7 @@ function TotalBalance({ loading, refreshing, label }: { loading: boolean, refres
           </span>
           <HiddenAmount className="rounded-xl">
             <span className={cn('block', refreshing && !loading && 'hl-shimmer')}>
-              <BalanceHeadline value={total} loading={loading} dim={refreshing} />
+              <BalanceHeadline value={total} loading={loading} dim={refreshing} className="hl-hero" />
             </span>
           </HiddenAmount>
         </Tappable>

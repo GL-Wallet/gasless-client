@@ -34,7 +34,7 @@ export function BalanceHeadline({ value, loading, size = 'xl', dim, className }:
   // xl: the Home balance (48 bold, cents always shown at 60%, Walt "₴0.00");
   // m: the asset detail head (34); s: the "Your balance" card (28).
   const text = size === 'xl' ? 'walt-amount--hero' : size === 'm' ? 'walt-amount--m' : 'walt-amount--s'
-  const digits = size === 'xl' || value === undefined ? 2 : moneyDigits(value)
+  const digits = value === undefined ? 2 : moneyDigits(value)
   if (loading || value === undefined)
     return <Skeleton className={cn('my-1 rounded-xl', size === 'xl' ? 'h-14 w-44' : 'h-10 w-36')} />
   return (
