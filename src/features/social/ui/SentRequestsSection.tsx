@@ -1,6 +1,6 @@
 import type { PaymentRequestRow } from '../model/api'
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { Cell, Subheadline, Title } from '@telegram-apps/telegram-ui'
+import { Button, Caption, Cell, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { Copy } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -49,8 +49,8 @@ export function SentRequestsSection({ walletAddress }: { walletAddress?: string 
         <div aria-busy className="walt-shimmer">
           {[0, 1].map(i => (
             <div key={i} className="flex min-h-[56px] items-center gap-3 px-4">
-              <span className="h-3 w-24 rounded-pill bg-black/10 dark:bg-white/10" />
-              <span className="ml-auto h-3 w-12 rounded-pill bg-black/10 dark:bg-white/10" />
+              <span className="h-3 w-24 rounded-pill bg-ds-fill" />
+              <span className="ml-auto h-3 w-12 rounded-pill bg-ds-fill" />
             </div>
           ))}
         </div>
@@ -76,9 +76,9 @@ export function SentRequestsSection({ walletAddress }: { walletAddress?: string 
             className="w-full !min-h-[60px] text-left"
             subtitle={<span className="block truncate">{row.note || t('activity.requests.noNote', 'No note')}</span>}
             after={(
-              <span className={cn('shrink-0 text-[13px] font-medium', row.expired ? 'text-ds-text-secondary' : 'text-ds-success')}>
+              <Caption level="1" weight="2" className={cn('shrink-0', row.expired ? 'text-ds-text-secondary' : 'text-ds-success')}>
                 {row.expired ? t('activity.requests.expired', 'Expired') : t('activity.requests.active', 'Active')}
-              </span>
+              </Caption>
             )}
             onClick={() => {
               hapticSelection()
@@ -89,18 +89,20 @@ export function SentRequestsSection({ walletAddress }: { walletAddress?: string 
           </Cell>
         ))}
         {requests.hasNextPage && (
-          <button
-            type="button"
+          <Button
+            mode="plain"
+            size="m"
+            stretched
             data-testid="activity-sent-requests-more"
             disabled={requests.isFetchingNextPage}
-            className="flex min-h-11 w-full items-center justify-center px-4 text-ds-link transition-opacity active:opacity-60 disabled:opacity-50"
+            className="min-h-11 !rounded-pill disabled:opacity-50"
             onClick={() => {
               hapticSelection()
               void requests.fetchNextPage()
             }}
           >
             {t('activity.requests.more', 'Show older')}
-          </button>
+          </Button>
         )}
       </InsetSection>
       <SentRequestSheet row={open} onClose={() => setOpen(null)} />

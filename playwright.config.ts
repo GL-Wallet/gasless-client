@@ -11,6 +11,9 @@ const baseURL = `http://localhost:${port}`
 
 export default defineConfig({
   testDir: './e2e',
+  // One output dir per port: parallel workers in one worktree otherwise race on the shared
+  // default and fail with `browserContext.close: ENOENT test-results/.playwright-artifacts-*`.
+  outputDir: `test-results/e2e-${port}`,
   testIgnore: ['ui-score/**', 'own-wallet*.spec.ts'], // own-wallet specs: playwright.own-wallet.config.ts (dev:browser + fake TronLink)
   timeout: 60_000,
   expect: { timeout: 10_000 },

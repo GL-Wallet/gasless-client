@@ -10,7 +10,7 @@ import { PREVIEW } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { markWelcomeLeft } from '@/shared/lib/first-run'
-import { EASE_IOS, navigateForward, withPageTransition } from '@/shared/lib/motion'
+import { EASE_IOS, navigateForward, ONBOARDING, withPageTransition } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
 import { StepActions } from '@/shared/ui/step-actions'
@@ -62,8 +62,10 @@ export function OnboardingPage() {
     })
   }
 
+  // 44 pt hit area for an inline legal link: the underline text stays small, the target does
+  // not. `-my-3` keeps the sentence's line box from growing.
   const link = (url: string | undefined) => url
-    ? <Caption level="1" weight="3" Component="button" className="text-ds-accent" onClick={() => openExternalLink(url)} />
+    ? <Caption level="1" weight="3" Component="button" className="-my-3 inline-flex min-h-11 items-center text-ds-accent" onClick={() => openExternalLink(url)} />
     : <Caption level="1" weight="3" Component="span" className="text-ds-accent" />
 
   return (
@@ -95,7 +97,7 @@ export function OnboardingPage() {
         className="flex flex-none flex-col"
         initial={{ opacity: 0, y: 24 }}
         animate={play ? { opacity: 1, y: 0 } : undefined}
-        transition={{ duration: 0.45, ease: EASE_IOS, delay: 0.66 }}
+        transition={{ duration: ONBOARDING.action, ease: EASE_IOS, delay: 0.66 }}
       >
         {wallet
           ? (
@@ -142,7 +144,7 @@ function Rise({ play, i, children }: { play: boolean, i: number, children: React
       className="flex flex-col items-center"
       initial={{ opacity: 0, y: 10 }}
       animate={play ? { opacity: 1, y: 0 } : undefined}
-      transition={{ duration: 0.4, ease: EASE_IOS, delay: 0.42 + i * 0.04 }}
+      transition={{ duration: ONBOARDING.copy, ease: EASE_IOS, delay: 0.42 + i * 0.04 }}
     >
       {children}
     </m.div>

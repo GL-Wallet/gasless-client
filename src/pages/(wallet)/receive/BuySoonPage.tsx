@@ -9,8 +9,7 @@ import { receivePath } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { navigateForward } from '@/shared/lib/motion'
 import { openExternalLink } from '@/shared/lib/telegram'
-import { IconTile } from '@/shared/ui/icon-tile'
-import { NavCell } from '@/shared/ui/walt'
+import { NavCell, SettingsIcon } from '@/shared/ui/walt'
 import { requestLinksOn, useAskFriend } from '@/widgets/receive-methods'
 import { HubOption } from '@/widgets/wallet-home/ui/hubs/HubOption'
 import './receive-life.css'
@@ -52,7 +51,7 @@ export function BuySoonPage({ embedded, title, lead }: {
     <div className="rl-page flex w-full flex-col gap-6 [&>*]:shrink-0" data-testid="buy-soon">
       <header className="relative flex flex-col items-center gap-4 pt-6 text-center">
         <span aria-hidden className="rl-ambient" />
-        <IconTile tone="orange" size="l" className="!size-16 !rounded-full [&_svg]:!size-8"><CreditCard /></IconTile>
+        <SettingsIcon color="orange" size="l" className="!size-16 !rounded-full [&_svg]:!size-8"><CreditCard /></SettingsIcon>
         <div className="flex flex-col gap-2">
           <Title level="1" weight="1" Component="h1" className="text-ds-text">
             {title ?? t('receive.buy.soonTitle', 'Buying in Gasless is coming soon')}

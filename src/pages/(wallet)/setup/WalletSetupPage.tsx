@@ -6,11 +6,11 @@ import { useTranslation } from 'react-i18next'
 import { RestoreArchivedSheet, useArchivedWallets, useWalletSetupActions } from '@/features/wallet-setup'
 import { PREVIEW } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
-import { EASE_IOS, navigateForward, withPageTransition } from '@/shared/lib/motion'
+import { DURATION, EASE_IOS, navigateForward, ONBOARDING, withPageTransition } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact } from '@/shared/lib/telegram'
-import { IconTile } from '@/shared/ui/icon-tile'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
+import { SettingsIcon } from '@/shared/ui/walt'
 
 /**
  * Set up a wallet (spec 012 round 2). Reached when there is no wallet after
@@ -87,7 +87,7 @@ export function WalletSetupPage() {
         className="flex flex-none flex-col items-center px-2 text-center"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.32, ease: EASE_IOS }}
+        transition={{ duration: ONBOARDING.hero, ease: EASE_IOS }}
       >
         <Sticker name={STICKER_FOR.createOrImport} size={112} />
         <Title level="1" weight="1" Component="h1" className="mt-5 max-w-[18ch] text-balance text-ds-text">
@@ -105,14 +105,14 @@ export function WalletSetupPage() {
             key={row.key}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, delay: 0.08 + i * 0.05, ease: EASE_IOS }}
+            transition={{ duration: DURATION.base, delay: 0.08 + i * 0.05, ease: EASE_IOS }}
           >
             <Cell
               Component="button"
               multiline
               className="min-h-[60px] w-full text-left transition-transform duration-150 active:scale-[0.98]"
               disabled={isBusy}
-              before={<IconTile size="l" tone={row.tone}>{row.icon}</IconTile>}
+              before={<SettingsIcon size="l" color={row.tone}>{row.icon}</SettingsIcon>}
               after={<Navigation />}
               subtitle={row.subtitle}
               onClick={choose(row.go)}

@@ -1,5 +1,5 @@
 import NumberFlow from '@number-flow/react'
-import { Cell, LargeTitle, Skeleton, Subheadline, Tappable, Text } from '@telegram-apps/telegram-ui'
+import { Cell, LargeTitle, Skeleton, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { Check, Copy, Forward, Gift } from 'lucide-react'
 import { m } from 'motion/react'
 import { useEffect, useState } from 'react'
@@ -195,13 +195,18 @@ export function RewardsTiles({ invited, earned, earnedPartial, thisMonth, loadin
   )
 }
 
-/** The invite link as a pill field (tap copies), the copy circle and the Share pill. */
+/**
+ * The copy circle and the Share pill.
+ *
+ * Walt ref-26 shows no raw URL: "Share link" plus a copy glyph is the whole affordance. The
+ * clipped `t.me/...` field this used to carry put a 380 px string in a 138 px box, which read
+ * as a broken element and was the only clipped text on the screen.
+ */
 export function RewardsShareRow({ userId }: { userId: string | undefined }) {
   const { t } = useTranslation()
   const { copy, isCopied } = useCopyToClipboard()
   const url = referralShareUrl(userId)
   const ready = !!userId
-  const shown = url.replace(/^https?:\/\//, '')
   const onCopy = async () => {
     if (!ready)
       return
@@ -212,16 +217,15 @@ export function RewardsShareRow({ userId }: { userId: string | undefined }) {
   return (
     <InsetSection header={t('rewards.inviteMore', 'Invite more friends')}>
       <div className="flex items-center gap-2 p-3">
-        <Tappable
-          Component="button"
-          type="button"
-          onClick={() => void onCopy()}
-          aria-label={t('rewards.copyLink', 'Copy invite link')}
-          className="flex h-11 min-w-0 flex-1 items-center rounded-pill bg-ds-fill px-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
-          data-testid="rewards-link"
+        <ActionPill
+          stretched
+          className="walt-pill--share !h-11"
+          disabled={!ready}
+          before={<Forward className="size-5" fill="currentColor" aria-hidden />}
+          onClick={() => shareURL(url, t('referral.shareText', 'Join Gasless Wallet - a decentralized wallet on Tron that reduces gas fees by up to 50%'))}
         >
-          <Subheadline level="1" Component="span" className="truncate text-ds-text-secondary">{shown}</Subheadline>
-        </Tappable>
+          {t('rewards.share', 'Share link')}
+        </ActionPill>
         <ActionRound
           className="!size-11"
           label={isCopied ? t('rewards.linkCopied', 'Invite link copied') : t('rewards.copyLink', 'Copy invite link')}
@@ -229,15 +233,6 @@ export function RewardsShareRow({ userId }: { userId: string | undefined }) {
         >
           {isCopied ? <Check aria-hidden /> : <Copy aria-hidden />}
         </ActionRound>
-        <ActionPill
-          stretched={false}
-          className="walt-pill--share !h-11 shrink-0 !px-4"
-          disabled={!ready}
-          before={<Forward className="size-5" fill="currentColor" aria-hidden />}
-          onClick={() => shareURL(url, t('referral.shareText', 'Join Gasless Wallet - a decentralized wallet on Tron that reduces gas fees by up to 50%'))}
-        >
-          {t('rewards.shareShort', 'Share')}
-        </ActionPill>
       </div>
     </InsetSection>
   )

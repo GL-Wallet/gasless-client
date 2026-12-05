@@ -8,6 +8,9 @@ const PORT = Number(process.env.E2E_OWN_WALLET_PORT ?? 5198)
 
 export default defineConfig({
   testDir: './e2e',
+  // One output dir per port: parallel workers in one worktree otherwise race on the shared
+  // default and fail with `browserContext.close: ENOENT test-results/.playwright-artifacts-*`.
+  outputDir: `test-results/e2e-own-wallet-${PORT}`,
   // own-wallet-shots.spec.ts is a screenshot harness, not a gate: it runs only with E2E_SHOTS_DIR set.
   testMatch: process.env.E2E_SHOTS_DIR ? ['own-wallet-shots.spec.ts'] : ['own-wallet.spec.ts'],
   timeout: 90_000,

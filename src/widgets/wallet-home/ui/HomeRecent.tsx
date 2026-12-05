@@ -132,8 +132,11 @@ export function HomeRecent() {
   const pendingIds = new Set(young.filter((_, i) => statuses[i]?.data === 'pending').map(tx => tx.txid))
   const rows = pinPending((recent.items ?? []).map(tx => ({ tx, pending: pendingIds.has(tx.txid) })))
 
+  // 44 pt hit area without growing the header: the header is baseline-aligned and its height
+  // is part of Home's pixel parity, so the extra 24 pt is taken as padding and given back as
+  // negative margin.
   const seeAll = (
-    <Tappable Component="button" type="button" className="rounded-pill px-1 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent" onClick={() => navigateForward(ROUTES.ACTIVITY)}>
+    <Tappable Component="button" type="button" className="-my-3 flex min-h-11 items-center rounded-pill px-1 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent" onClick={() => navigateForward(ROUTES.ACTIVITY)}>
       <Subheadline className="text-ds-link">{t('wallet.history.seeAll', 'See all')}</Subheadline>
     </Tappable>
   )
@@ -160,7 +163,7 @@ export function HomeRecent() {
           <span className="hl-row-title text-ds-text">{t('home.recent.emptyTitle', 'No activity yet')}</span>
           <span className="hl-row-sub">{t('home.recent.emptyText', 'Your transfers will appear here')}</span>
         </span>
-        <Button mode="bezeled" size="s" className="!rounded-full" onClick={() => navigateForward(receivePath('empty_state'))}>
+        <Button mode="bezeled" size="s" className="!min-h-11 !rounded-full" onClick={() => navigateForward(receivePath('empty_state'))}>
           {t('wallet.button.receive', 'Receive')}
         </Button>
       </div>

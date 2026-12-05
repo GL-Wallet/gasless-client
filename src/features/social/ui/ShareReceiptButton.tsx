@@ -12,6 +12,7 @@ import { SPRING } from '@/shared/lib/motion'
 import { hapticImpact, shareURL, shareWithFallback, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
+import { IdentityAvatar } from '@/shared/ui/identity-avatar'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { socialApi } from '../model/api'
 import { shortAddress } from '../model/format'
@@ -20,7 +21,6 @@ import { useSocialSheetStore } from '../model/sheet'
 import { useChainStatus } from '../model/useChainStatus'
 import { Amount } from './kit/Amount'
 import { Illustration } from './kit/Illustration'
-import { PersonAvatar } from './kit/PersonAvatar'
 import './social.css'
 
 /** A fresh transaction may not be indexed yet: one retry after 3 s. */
@@ -149,7 +149,7 @@ export function ReceiptSheet({ txid, embedded = false, toName }: { txid: string,
               <Section className="[&>div]:!rounded-none [&>div]:!bg-transparent [&>div]:!shadow-none">
                 <Cell
                   className="!bg-transparent"
-                  before={<PersonAvatar address={to} name={toName} size={40} />}
+                  before={<IdentityAvatar address={to} name={toName} size={40} />}
                   subhead={<span className="text-ds-text-secondary">{t('social.receipt.to', 'To')}</span>}
                   subtitle={toName ? <span className="tabular text-ds-text-secondary">{shortAddress(to, 6, 6)}</span> : undefined}
                 >
@@ -160,7 +160,7 @@ export function ReceiptSheet({ txid, embedded = false, toName }: { txid: string,
                     className="!bg-transparent"
                     before={from === wallet.address
                       ? <span className="walt-glyph" aria-hidden><Wallet className="size-5" /></span>
-                      : <PersonAvatar address={from} size={40} />}
+                      : <IdentityAvatar address={from} size={40} />}
                     subhead={<span className="text-ds-text-secondary">{t('social.receipt.from', 'From')}</span>}
                     subtitle={from === wallet.address ? <span className="tabular text-ds-text-secondary">{shortAddress(from, 6, 6)}</span> : undefined}
                   >

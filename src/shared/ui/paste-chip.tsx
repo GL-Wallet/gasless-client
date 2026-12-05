@@ -23,7 +23,7 @@ export function PasteChip({ label, onPaste }: { label: string, onPaste: () => vo
         data-testid="paste-chip"
         onClick={onPaste}
         before={<ClipboardPaste className="size-4 text-ds-link" aria-hidden />}
-        className="glass !min-h-9 !rounded-full !px-3.5 outline-none transition-transform duration-100 focus-visible:ring-2 focus-visible:ring-ds-accent active:scale-95"
+        className="glass !min-h-11 !rounded-full !px-3.5 outline-none transition-transform duration-100 focus-visible:ring-2 focus-visible:ring-ds-accent active:scale-95"
       >
         <span className="tabular text-ds-text">{label}</span>
       </Chip>

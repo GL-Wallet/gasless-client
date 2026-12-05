@@ -3,7 +3,7 @@ import { Tappable } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 import { shortAddress } from '@/shared/lib/contacts'
 import { hapticImpact } from '@/shared/lib/telegram'
-import { AddressAvatar } from './shared'
+import { IdentityAvatar } from '@/shared/ui/identity-avatar'
 import './home-life.css'
 
 /**
@@ -32,7 +32,7 @@ export function QuickSend({ recipients, onPick }: {
             onPick(r)
           }}
         >
-          <AddressAvatar address={r.address} label={r.label ?? r.username} size={48} />
+          <IdentityAvatar address={r.address} name={r.label ?? r.username} size={48} />
           <span className="hl-quick-name">{r.label ?? (r.username ? `@${r.username}` : `…${r.address.slice(-4)}`)}</span>
         </Tappable>
       ))}

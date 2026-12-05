@@ -88,6 +88,8 @@ function MiniHistory({ token }: { token: AVAILABLE_TOKENS }) {
           ? (
               <Link
                 href={`${ROUTES.ACTIVITY}?token=${token}`}
+                // 44 pt hit area: the link is 9 pt type with no padding, so it measured 45x20.
+                className="flex min-h-11 items-center"
                 onClick={(e) => {
                   e.preventDefault()
                   hapticImpact('light')

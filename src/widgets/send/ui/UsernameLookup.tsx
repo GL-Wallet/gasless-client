@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { shortAddress, useUsernameLookup } from '@/features/wallet-actions/transfer'
 import { hapticImpact } from '@/shared/lib/telegram'
-import { ContactAvatar } from './RecipientIdentity'
+import { IdentityAvatar } from '@/shared/ui/identity-avatar'
 
 /**
  * "@username" row under the recipient field (flag socialPayments, spec 003 §4).
@@ -29,7 +29,7 @@ export function UsernameLookup({ username, onUse }: { username: string, onUse: (
     return (
       <Section>
         <Cell
-          before={<ContactAvatar address={result.address} label={`@${result.username}`} />}
+          before={<IdentityAvatar address={result.address} name={`@${result.username}`} />}
           subtitle={<span className="tabular text-ds-text-secondary">{t('send.identity.to', { defaultValue: 'to {{address}}', address: shortAddress(result.address) })}</span>}
           after={(
             <Button

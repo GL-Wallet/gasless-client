@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { applyKey, decimalSeparator, formatAmountInput } from '@/features/wallet-actions/transfer'
 import { useStableCallback } from '@/shared/hooks/useStableCallback'
-import { navigateBack, useReducedMotion } from '@/shared/lib/motion'
+import { DURATION, EASE_IOS, navigateBack, useReducedMotion } from '@/shared/lib/motion'
 import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { AmountChips } from '@/shared/ui/amount-chips'
@@ -179,19 +179,18 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
         <m.div
           key={shake}
           animate={shake && !reduced ? { x: [0, -6, 6, -6, 6, -6, 0] } : { x: 0 }}
-          transition={{ duration: 0.3, ease: 'easeInOut' }}
+          transition={{ duration: DURATION.base, ease: 'easeInOut' }}
           className="flex max-w-full justify-center px-2"
         >
           <m.output
             ref={outputRef}
             aria-live="polite"
             aria-label={t('send.amountLabel', { defaultValue: 'Amount: {{amount}} {{token}}', amount: display, token: s.token })}
-            style={{ fontSize: `${fontPx}px`, scale: fontScale }}
-            // SF bold, tabular digits, one line; the ticker at 0.6x in the hint colour, 6 pt away.
-            className={cn(
-              'tabular flex min-w-0 items-baseline whitespace-nowrap font-bold leading-[1.15] tracking-[-0.02em] transition-colors duration-150',
-              red ? 'text-ds-danger' : 'text-ds-text',
-            )}
+            // kit-exception: the hero size is measured from the digit count and spring-scaled per keystroke (Walt ref-08); the type ramp is fixed, so the measured px rides over text-amount.
+            style={{ fontSize: `${fontPx}px`, lineHeight: 1.15, scale: fontScale }}
+            // The amount ramp (700, -0.02em, tabular digits), its size replaced by the measured px.
+            // A plain list, not cn(): twMerge does not know the amount ramp and would strip it next to a colour.
+            className={`text-amount flex min-w-0 items-baseline whitespace-nowrap transition-colors duration-150 ${red ? 'text-ds-danger' : 'text-ds-text'}`}
           >
             {roll !== null
               ? (
@@ -214,7 +213,7 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
                           initial={reduced ? false : { y: '0.3em', opacity: 0 }}
                           animate={{ y: 0, opacity: 1 }}
                           exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { y: '0.3em', opacity: 0 }}
-                          transition={{ duration: 0.16, ease: [0.2, 0.8, 0.2, 1] }}
+                          transition={{ duration: DURATION.swap, ease: [0.2, 0.8, 0.2, 1] }}
                           className="inline-block"
                         >
                           {ch}
@@ -224,7 +223,8 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
                     {!isEmpty && <Caret reduced={!!reduced} steady={typing} />}
                   </span>
                 )}
-            <span aria-hidden className="ml-1.5 shrink-0 text-[0.6em] text-ds-text-secondary">
+            {/* kit-exception: the ticker tracks the measured hero size at 0.6x (Walt ref-08); the type ramp has no proportional step. */}
+            <Text aria-hidden weight="1" className="ml-1.5 shrink-0 text-ds-text-secondary" style={{ fontSize: '0.6em', lineHeight: 'inherit' }}>
               <AnimatePresence initial={false} mode="popLayout">
                 <m.span
                   key={s.token}
@@ -232,12 +232,12 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
                   initial={reduced ? false : { opacity: 0, y: '0.2em' }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: '-0.2em' }}
-                  transition={{ duration: 0.18 }}
+                  transition={{ duration: DURATION.fast }}
                 >
                   {s.token}
                 </m.span>
               </AnimatePresence>
-            </span>
+            </Text>
           </m.output>
         </m.div>
         {padHidden && <Caption level="1" data-type-hint className="-mt-1 mb-1 text-ds-text-secondary">{t('keypad.typeAmount', 'Type the amount')}</Caption>}
@@ -250,7 +250,7 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
               initial={reduced ? false : { opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -4 }}
-              transition={{ duration: 0.16 }}
+              transition={{ duration: DURATION.swap }}
               className="block"
             >
               {danger
@@ -353,7 +353,7 @@ export function SendAmountScreen({ s, onEditRecipient, cta }: { s: SendTransfer,
         style={padHidden ? undefined : KEYPAD_DOCK_STYLE}
         initial={false}
         animate={keypadAway ? { y: '100%', opacity: 0 } : { y: 0, opacity: 1 }}
-        transition={reduced ? { duration: 0 } : { duration: 0.15, ease: [0.32, 0.72, 0, 1] }}
+        transition={reduced ? { duration: 0 } : { duration: DURATION.dipIn, ease: EASE_IOS }}
       >
         <Keypad
           onKey={stableOnKey}

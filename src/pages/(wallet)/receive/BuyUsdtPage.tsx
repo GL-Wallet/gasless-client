@@ -18,9 +18,8 @@ import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { hapticNotify, hapticSelection, openExternalLink } from '@/shared/lib/telegram'
 import { AmountInput } from '@/shared/ui/form'
-import { IconTile } from '@/shared/ui/icon-tile'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { InsetSection } from '@/shared/ui/walt'
+import { InsetSection, SettingsIcon } from '@/shared/ui/walt'
 import { BuySoonPage } from './BuySoonPage'
 import './receive-life.css'
 
@@ -191,7 +190,7 @@ function BuyErrorCard({ title, body, retryLabel, onRetry, busy, tone = 'danger',
   return (
     <div className="flex flex-col gap-3 walt-card p-4" aria-live="polite" data-testid="buy-error">
       <div className="flex items-start gap-3">
-        <IconTile tone={tone} className="mt-0.5"><TriangleAlert /></IconTile>
+        <SettingsIcon color={tone} className="mt-0.5"><TriangleAlert /></SettingsIcon>
         <div className="flex min-w-0 flex-col gap-0.5">
           <Text weight="2" Component="span" className="!text-ds-text">{title}</Text>
           <Subheadline level="1" Component="span" className="!text-ds-text-secondary">{body}</Subheadline>
@@ -218,7 +217,7 @@ function CheckoutCard({ title, body, openLabel, changeLabel, onOpen, onChange }:
   return (
     <section aria-live="polite" data-testid="buy-checkout" className="walt-card flex flex-col gap-3 p-4">
       <div className="flex items-start gap-3">
-        <IconTile tone="green" className="mt-0.5"><CircleCheck /></IconTile>
+        <SettingsIcon color="green" className="mt-0.5"><CircleCheck /></SettingsIcon>
         <div className="flex min-w-0 flex-col gap-0.5">
           <Text weight="2" Component="span" className="!text-ds-text">{title}</Text>
           <Subheadline level="1" Component="span" className="!text-ds-text-secondary">{body}</Subheadline>

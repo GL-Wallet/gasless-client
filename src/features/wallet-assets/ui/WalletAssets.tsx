@@ -1,4 +1,5 @@
 import type { PropsWithClassname } from '@/shared/types/react'
+import { Text } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'wouter'
 import { useWallet } from '@/entities/wallet'
@@ -30,13 +31,14 @@ export function WalletAssets({ className, loading }: PropsWithClassname<{ loadin
           asChild
           key={token}
           before={<img src={Icons[token]} alt="" className="size-10 rounded-full" />}
-          title={<span className="font-semibold">{token}</span>}
+          title={<Text weight="2" className="text-body">{token}</Text>}
           subtitle={Names[token]}
           after={(
-            <Amount
-              className="font-semibold text-ds-text"
-              value={loading ? undefined : wallet.balances[token]}
-            />
+            <Text weight="2" className="text-ds-text">
+              <Amount
+                value={loading ? undefined : wallet.balances[token]}
+              />
+            </Text>
           )}
         >
           <Link href={[ROUTES.TRANSACTIONS, token].join('/')} />

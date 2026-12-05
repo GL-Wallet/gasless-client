@@ -84,7 +84,7 @@ export function RewardsTopFriends({ friends, total, error, onRetry }: {
       Component="button"
       type="button"
       data-testid="rewards-friends-all"
-      className="rounded-icon outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
+      className="-my-2 flex min-h-11 items-center rounded-icon outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
       onClick={() => {
         hapticImpact('light')
         navigateForward(ROUTES.REFERRAL_FRIENDS)

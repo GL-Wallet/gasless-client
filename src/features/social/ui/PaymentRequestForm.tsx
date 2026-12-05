@@ -15,6 +15,7 @@ import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { TextField } from '@/shared/ui/form'
+import { IdentityAvatar } from '@/shared/ui/identity-avatar'
 import { ActionRound, AmountDisplay, HeroBlock, InsetSection, SettingsIcon } from '@/shared/ui/walt'
 import { amountTextToUnits, unitsToApiAmount, USDT_UNIT } from '../model/amount'
 import { socialApi } from '../model/api'
@@ -22,7 +23,6 @@ import { shortAddress } from '../model/format'
 import { AmountPad } from './kit/AmountPad'
 import { Illustration } from './kit/Illustration'
 import { InfoRows } from './kit/InfoRows'
-import { PersonAvatar } from './kit/PersonAvatar'
 import { useSnack } from './kit/Snack'
 import './social.css'
 
@@ -227,7 +227,7 @@ function RequestCard({ request, onNew }: { request: CreatedPaymentRequest, onNew
         className="walt-card flex flex-col items-center px-4 pb-4 pt-5 text-center"
       >
         <div className="flex items-center gap-2">
-          <PersonAvatar address={wallet.address} name={me?.firstName} size={40} />
+          <IdentityAvatar address={wallet.address} name={me?.firstName} size={40} />
           <Subheadline level="1" Component="p" className="!text-ds-text-secondary">
             {me?.firstName
               ? t('social.request.cardFrom', { defaultValue: '{{name}} requests', name: me.firstName })

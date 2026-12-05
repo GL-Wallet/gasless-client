@@ -128,7 +128,10 @@ export function AppSettingsItems({ children }: { children?: ReactNode }) {
         {external
           ? null
           : (
-              <Row color="green" icon={<LockGlyph />} value={onOff(!!settings.isBiometryEnabled)} onClick={go(ROUTES.SETTINGS_SECURITY)}>
+              // The passcode is always on for an in-app wallet (spec 007); the switch on that
+              // page is biometry. Reporting only biometry here made the row read "Off" next to
+              // the header chip's "Passcode on" - two answers about the same control.
+              <Row color="green" icon={<LockGlyph />} value={settings.isBiometryEnabled ? t('more.security.biometryHeader', 'Biometrics') : onOff(true)} onClick={go(ROUTES.SETTINGS_SECURITY)}>
                 {t('more.security.title', 'Passcode & biometrics')}
               </Row>
             )}

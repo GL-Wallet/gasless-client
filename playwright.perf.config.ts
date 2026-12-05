@@ -10,6 +10,9 @@ const port = Number(process.env.PERF_PORT) || 5714
 
 export default defineConfig({
   testDir: './e2e-perf',
+  // One output dir per port: parallel workers in one worktree otherwise race on the shared
+  // default and fail with `browserContext.close: ENOENT test-results/.playwright-artifacts-*`.
+  outputDir: `test-results/e2e-perf-${port}`,
   timeout: 120_000,
   workers: 1,
   retries: process.env.CI ? 1 : 0,

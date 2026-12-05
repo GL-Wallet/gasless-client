@@ -44,6 +44,9 @@ html[data-perf='low'] .ml-ambient { display: none; }
   transition: transform 0.12s ease;
 }
 .ml-chip:active { transform: scale(0.96); }
+/* Only the tappable chip needs the 44 pt hit area; a static chip is not a target, so its
+   32 pt height stays. */
+button.ml-chip { min-height: 44px; }
 .ml-chip > svg { width: 16px; height: 16px; flex: none; }
 button.ml-chip > svg:last-child { color: var(--tgui--hint_color); }
 .ml-chip--success { color: var(--ds-success, #34c759); background: color-mix(in srgb, var(--ds-success, #34c759) 14%, transparent); }

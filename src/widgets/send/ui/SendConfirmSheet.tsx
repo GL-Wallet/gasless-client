@@ -52,7 +52,9 @@ function ToAddress({ address }: { address: string }) {
           copy(address)
         setOpen(!open)
       }}
-      className="-m-1 flex items-center gap-1.5 rounded-badge p-1 text-right"
+      // Tappable, so it carries the 44 pt floor; the negative margin keeps the row's visual
+      // rhythm (the row is not taller than its neighbours).
+      className="-m-1 flex min-h-11 items-center gap-1.5 rounded-badge p-1 text-right"
       data-testid="confirm-to-address"
     >
       {open

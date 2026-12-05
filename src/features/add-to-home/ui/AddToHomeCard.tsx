@@ -1,4 +1,4 @@
-import { Button, IconButton } from '@telegram-apps/telegram-ui'
+import { Button, IconButton, Text } from '@telegram-apps/telegram-ui'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
@@ -24,8 +24,8 @@ export function AddToHomeCard({ className }: { className?: string }) {
       style={{ background: HERO_BG }}
     >
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-        <h2 id="a2hs-card-title" className="text-balance text-headline">{t('addToHome.title', 'Open Gasless in one tap')}</h2>
-        <p className="text-subhead">{t('addToHome.cardText', 'Add it to your home screen.')}</p>
+        <Text weight="2" Component="h2" id="a2hs-card-title" className="text-balance text-body">{t('addToHome.title', 'Open Gasless in one tap')}</Text>
+        <Text Component="p" className="text-subhead">{t('addToHome.cardText', 'Add it to your home screen.')}</Text>
         <Button type="button" mode="white" size="m" className="mt-2 !text-ds-hero" onClick={() => add()}>
           {t('addToHome.addShort', 'Add')}
         </Button>

@@ -440,13 +440,20 @@ html:not(.dark) .walt-empty-ghosts { opacity: 0.3; }
 .walt-history-sheet header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) { padding: 12px var(--walt-inset) 8px; }
 .walt-history-sheet header.tgui-d0251b46536ac046:not(.tgui-34fd1a25cc171439) h1.tgui-9c200683b316fde6 { font-size: 13px; line-height: 18px; }
 /* Activity filters: Walt segmented control, 32 tall, radius 9, 13 medium, 12 side padding. */
-/* Concentric (owner 2026-12-04): track radius 20 with a 3 pt inset, thumb and
-   segments radius 17 (= 20 - 3), centred in the track. */
-.walt-segmented { height: 36px !important; padding: 3px !important; border-radius: 20px !important; }
-.walt-segmented > * { border-radius: 17px !important; }
-.walt-segmented .tgui-31f461ccfea23ec3 { border-radius: 17px !important; }
-.walt-segmented button { min-height: 30px !important; border-radius: 17px !important; padding: 0 12px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important; }
+/* Concentric (owner 2026-12-04): track radius 22, thumb and segments radius 22, centred
+   in the track. The track and the segments are both 44 tall for the 44 pt hit-area floor,
+   so the 3 pt inset is gone rather than eating into the target. */
+.walt-segmented { height: 44px !important; padding: 0 !important; border-radius: 22px !important; }
+.walt-segmented > * { border-radius: 22px !important; }
+.walt-segmented .tgui-31f461ccfea23ec3 { border-radius: 22px !important; }
+.walt-segmented button { min-height: 44px !important; border-radius: 22px !important; padding: 0 12px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important; }
 .walt-segmented button * { font-size: inherit !important; font-weight: inherit !important; }
+/* Four labels share 328 pt at a 360 pt viewport, so 12 pt of side padding each does not fit:
+   "Exchange" then ellipsised to "Exchan…". Tighten the padding instead of truncating a word
+   (UI-SCORE §7: labels fit without truncation; WALT-SYSTEM: no orphan words at 360). */
+@media (max-width: 375px) {
+  .walt-segmented button { padding: 0 6px !important; }
+}
 
 /* Exchange (pattern 9, ref-23..25): two flat halves on the page background, a hairline
    between them with the round swap button on its right end. Label row 17, amount 56 bold

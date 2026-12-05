@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * `npm run ui:score` (spec 017): capture every registered screen × variant in mock mode,
+ * `pnpm --filter @gl-wallet/miniapp run ui:score` (spec 017): capture every registered screen × variant in mock mode,
  * run the automatic deductions of docs/design/system/UI-SCORE.md, and write a manifest for the
  * two judge agents. Judging itself is done by agents (see .claude/skills/gasless-dev).
  *
- *   npm run ui:score                         all screens, 8 variants each
- *   npm run ui:score -- --quick              light/dark × iOS × 390 only
- *   npm run ui:score -- --screens=home,send  by id or screen name
- *   npm run ui:score -- --out=/tmp/x         output folder (default test-results/ui-score/<time>)
+ *   pnpm --filter @gl-wallet/miniapp run ui:score                         all screens, 8 variants each
+ *   pnpm --filter @gl-wallet/miniapp run ui:score -- --quick              light/dark × iOS × 390 only
+ *   pnpm --filter @gl-wallet/miniapp run ui:score -- --screens=home,send  by id or screen name
+ *   pnpm --filter @gl-wallet/miniapp run ui:score -- --out=/tmp/x         output folder (default test-results/ui-score/<time>)
  *
  * Env: UI_SCORE_PORT (5191), UI_SCORE_WORKERS (3), UI_SCORE_DPR (2).
  */
@@ -85,4 +85,38 @@ for (const [id, variant, points, rules] of rows)
   console.log(`${id.padEnd(22)} ${variant.padEnd(20)} ${points.padStart(4)}  ${rules}`)
 console.log(`\n[ui:score] ${rows.length} captures. Manifest: ${manifestPath}`)
 console.log('[ui:score] Next: two independent judge agents score it (gasless-dev skill, "UI score").')
+
+// `--gate` (CI): fail on a crash or white screen, i.e. the app stopped rendering. Judge
+// scores stay out of CI (they need two agents); this catches the harness-level regressions.
+if (args.gate) {
+  const crashed = screens.flatMap(s => s.variants.filter(v => v.failed).map(v => `${s.id} ${v.variant}`))
+  const cluttered = screens.flatMap(s => s.variants
+    .filter(v => !v.failed && v.deductions.some(d => d.rule === 'overflow-or-clipped-text' || d.rule === 'text-contrast-under-4.5'))
+    .map(v => `${s.id} ${v.variant}: ${v.deductions.filter(d => d.rule === 'overflow-or-clipped-text' || d.rule === 'text-contrast-under-4.5').map(d => d.rule).join(', ')}`))
+  // A screen whose capture timed out writes no manifest entry at all, so it is invisible above.
+  // Registered ids come from screens.ts; anything captured for zero variants is a dead capture.
+  const registered = args.screens
+    ? args.screens.split(',').map(s => s.trim()).filter(Boolean)
+    : [...readFileSync(path.join(root, 'e2e/ui-score/screens.ts'), 'utf8').matchAll(/\bid:\s*'([a-z0-9-]+)'/g)].map(m => m[1])
+  const captured = new Set(screens.map(s => s.id))
+  const missing = registered.filter(id => !captured.has(id))
+  if (run.status) {
+    console.error(`[ui:score] gate: playwright exited ${run.status}`)
+  }
+  if (crashed.length) {
+    console.error(`[ui:score] gate: ${crashed.length} variant(s) crashed or rendered white:`)
+    for (const c of crashed) console.error(`  ${c}`)
+  }
+  if (cluttered.length) {
+    console.error(`[ui:score] gate: ${cluttered.length} variant(s) with overflow/clipping or contrast failures:`)
+    for (const c of cluttered) console.error(`  ${c}`)
+  }
+  if (missing.length) {
+    console.error(`[ui:score] gate: ${missing.length} registered screen(s) produced no capture (timed out or failed to open):`)
+    for (const m of missing) console.error(`  ${m}`)
+  }
+  if (run.status || crashed.length || cluttered.length || missing.length)
+    process.exit(1)
+  console.log(`[ui:score] gate: OK (${captured.size} screens, no crashes, no overflow/clipping, no contrast failures)`)
+}
 process.exit(run.status || !screens.length ? 1 : 0)

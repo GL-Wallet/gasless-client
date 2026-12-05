@@ -279,7 +279,7 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
                   size="s"
                   aria-label={t('home.promo.dismiss', 'Hide')}
                   onClick={() => dismiss(p.id)}
-                  className="!absolute right-1 top-1 !z-[5] !flex !size-9 !items-center !justify-center !rounded-full !p-0"
+                  className="!absolute right-1 top-1 !z-[5] !flex !size-11 !items-center !justify-center !rounded-full !p-0"
                 >
                   <span aria-hidden className="hl-on-color flex size-6 items-center justify-center rounded-full">
                     <X className="size-3.5 stroke-[2.6]" />

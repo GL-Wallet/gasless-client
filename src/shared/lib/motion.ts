@@ -17,6 +17,10 @@ export const EASE_IOS = [0.32, 0.72, 0, 1] as const
 export const DURATION = {
   /** press feedback, toggles */
   instant: 0.1,
+  /** a step change dips out: the old step is gone before the new one fades in (passcode steps, word check) */
+  dipOut: 0.09,
+  /** the other half of dipOut: the new step fades in, the page crossfade's 150 ms (globals.css) */
+  dipIn: 0.15,
   /** page push/pop crossfade (default navigation, as in Telegram Wallet) */
   swap: 0.16,
   /** exits (sheets, toasts): about 0.75x the entrance, ease-in */
@@ -25,6 +29,29 @@ export const DURATION = {
   fast: 0.18,
   /** the one slide push: Home to asset detail */
   base: 0.26,
+} as const
+
+/**
+ * First-run sequence (welcome, wallet setup, finish setup, note stack): entrances here
+ * are slower and 40-60 ms apart, because the first screen is the brand moment, not a
+ * navigation. These are the timings those screens shipped with, kept in one place so no
+ * screen carries its own literal. List rows on those screens use `DURATION.base`.
+ */
+export const ONBOARDING = {
+  /** the hero block: the setup-choice sticker and title */
+  hero: 0.32,
+  /** the welcome copy rows (title, subtitle, trust line), 40 ms apart */
+  copy: 0.4,
+  /** the welcome action row, arriving last */
+  action: 0.45,
+  /** a note card leaving the stack */
+  note: 0.32,
+  /** the dim layer behind the note cards, settling as a card moves back */
+  dim: 0.3,
+  /** the "open in one tap" promo rows rising into place (AddToHome) */
+  rise: 0.35,
+  /** the "you're done" pill under the completed seed phrase */
+  done: 0.3,
 } as const
 
 /** Ease-in for exits. */

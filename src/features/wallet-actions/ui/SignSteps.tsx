@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { SignRequest } from '@/kernel/signer'
-import { Timeline } from '@telegram-apps/telegram-ui'
+import { Timeline, Typography } from '@telegram-apps/telegram-ui'
 import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/utils'
@@ -77,9 +77,9 @@ export function SignSteps({ steps, current, className }: { steps: SignStep[], cu
                 </span>
               )}
               {state === 'current' && (
-                <span className="mt-0.5 block font-medium text-ds-text">
+                <Typography weight="2" className="mt-0.5 block text-ds-text">
                   {t('ownWallet.sign.waiting', 'Waiting for your approval…')}
-                </span>
+                </Typography>
               )}
             </Timeline.Item>
           )

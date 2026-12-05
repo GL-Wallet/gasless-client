@@ -244,7 +244,7 @@ export function WalletImportForm(props: PropsWithClassname<{
               // Keep the keyboard up: don't move focus off the field.
               onPointerDown={e => e.preventDefault()}
               onClick={() => pickSuggestion(word)}
-              className="!h-9 shrink-0 !rounded-input !bg-ds-surface !px-4 !shadow-none outline-none active:opacity-70 focus-visible:ring-2 focus-visible:ring-ds-accent [&>*]:!text-ds-text"
+              className="!h-11 shrink-0 !rounded-input !bg-ds-surface !px-4 !shadow-none outline-none active:opacity-70 focus-visible:ring-2 focus-visible:ring-ds-accent [&>*]:!text-ds-text"
             >
               {word}
             </Chip>

@@ -47,10 +47,10 @@ export function NotificationsPromptCard({ className }: { className?: string }) {
         </>
       )}
     >
-      <Button mode="bezeled" size="s" onClick={enable} loading={status === 'requesting'} disabled={status === 'requesting'}>
+      <Button mode="bezeled" size="s" className="!min-h-11" onClick={enable} loading={status === 'requesting'} disabled={status === 'requesting'}>
         {t('notifications.prompt.enable')}
       </Button>
-      <Button mode="plain" size="s" onClick={dismiss} disabled={status === 'requesting'}>
+      <Button mode="plain" size="s" className="!min-h-11" onClick={dismiss} disabled={status === 'requesting'}>
         {t('notifications.prompt.later')}
       </Button>
     </Banner>

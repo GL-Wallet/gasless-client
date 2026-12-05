@@ -53,6 +53,9 @@
   caret-color: var(--tgui--button_color, var(--ds-accent));
   background: transparent;
 }
+/* A single-line input fills its frame, so its hit area is the 44 pt field rather than a
+   22 pt text line inside it. A textarea grows with its content and is left alone. */
+.ds-field > div > .ds-field__frame input { min-height: 44px; }
 .ds-field > div > .ds-field__frame input::placeholder,
 .ds-field > div > .ds-field__frame textarea::placeholder { color: var(--tgui--hint_color); opacity: 1; }
 .ds-field > div > .ds-field__frame textarea {
@@ -99,10 +102,11 @@
 .ds-field-message--success { color: var(--ds-success); }
 .ds-field-counter { font-variant-numeric: tabular-nums; color: var(--ds-text-secondary); }
 
-/* Field actions: a small tinted pill (Paste) and circles (scan, clear). */
+/* Field actions: a tinted pill (Paste) and circles (scan, clear). Both are tappable, so both
+   carry the 44 pt hit-area floor rather than a 32/36 pt visual. */
 .ds-field-pill {
-  height: 32px !important;
-  min-height: 32px !important;
+  height: 44px !important;
+  min-height: 44px !important;
   padding: 0 12px !important;
   border-radius: var(--r-pill) !important;
   background: color-mix(in srgb, var(--tgui--link_color) 14%, transparent) !important;
@@ -113,9 +117,9 @@
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px;
   padding: 0 !important;
   border-radius: 50% !important;
   flex-shrink: 0;

@@ -13,7 +13,7 @@ import { SentRequestsSection } from '@/features/social/ui/SentRequestsSection'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useContactResolver } from '@/shared/lib/contacts'
-import { navigateForward } from '@/shared/lib/motion'
+import { navigateForward, SPRING } from '@/shared/lib/motion'
 import { hapticImpact, hapticSelection } from '@/shared/lib/telegram'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
 import { SearchField } from '@/shared/ui/form'
@@ -161,14 +161,18 @@ export function ActivityPage() {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<TransactionItem | null>(null)
   const exchangeAddress = useExchangeAddress()
-  const activity = useActivity(wallet.address)
+  // `useWallet()` is typed `Wallet` but returns `addresses[activeIndex]`, which is undefined
+  // while the store hydrates from storage. Reading `.address` in that window threw
+  // "Cannot read properties of undefined (reading 'address')" and took the whole page down.
+  const walletAddress = wallet?.address
+  const activity = useActivity(walletAddress)
   const q = query.trim()
   const items = useMemo(
     () => activity.items?.filter(tx =>
-      matches(filter, tx, wallet.address, exchangeAddress)
+      matches(filter, tx, walletAddress, exchangeAddress)
       && (!token || tx.token === token)
-      && matchesQuery(q, tx, wallet.address, resolve)),
-    [filter, activity.items, wallet.address, exchangeAddress, token, q, resolve],
+      && matchesQuery(q, tx, walletAddress, resolve)),
+    [filter, activity.items, walletAddress, exchangeAddress, token, q, resolve],
   )
   const groups = useMemo(() => groupByDay(items ?? []), [items])
 
@@ -187,7 +191,7 @@ export function ActivityPage() {
   // Sent requests read as a section of Activity, not a filter result: only on All/Sent, with no
   // token chip and no search query (there they would just be noise above the filtered list).
   const sentRequests = !token && !q && (filter === 'all' || filter === 'sent') && (
-    <SentRequestsSection walletAddress={wallet.address} />
+    <SentRequestsSection walletAddress={walletAddress} />
   )
   // Batch signs N+1 txs with the in-app key: not for a connected wallet (spec 007).
   const batchLink = filter === 'sent' && !isExternalWallet(wallet) && (
@@ -286,7 +290,7 @@ export function ActivityPage() {
         <div className="walt-day-groups flex flex-col" data-testid="activity-list">
           {groups.map(g => (
             <DaySection key={g.key} title={dayLabel(g.key)}>
-              {g.items.map(tx => <HistoryRow key={`${tx.txid}:${tx.from}:${tx.to}:${tx.amount}`} live timeOnly tx={tx} address={wallet.address} exchangeAddress={exchangeAddress} onOpen={setOpen} />)}
+              {g.items.map(tx => <HistoryRow key={`${tx.txid}:${tx.from}:${tx.to}:${tx.amount}`} live timeOnly tx={tx} address={walletAddress} exchangeAddress={exchangeAddress} onOpen={setOpen} />)}
             </DaySection>
           ))}
         </div>
@@ -307,7 +311,7 @@ export function ActivityPage() {
             size="s"
             aria-label={t('activity.search', 'Search')}
             aria-expanded={searchOpen}
-            className="group !size-9 !rounded-full !p-0"
+            className="group !size-11 !rounded-full !p-0"
             onClick={() => {
               hapticImpact('light')
               setSearchOpen(o => !o)
@@ -330,7 +334,7 @@ export function ActivityPage() {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              transition={SPRING.layout}
               className="overflow-hidden"
             >
               <SearchField
@@ -388,7 +392,7 @@ export function ActivityPage() {
         {tail}
         <div ref={sentinel} aria-hidden className="h-px" data-testid="activity-sentinel" />
       </div>
-      <TxDetailSheet tx={open} onClose={() => setOpen(null)} walletAddress={wallet.address} exchangeAddress={exchangeAddress} />
+      <TxDetailSheet tx={open} onClose={() => setOpen(null)} walletAddress={walletAddress} exchangeAddress={exchangeAddress} />
     </div>
   )
 }

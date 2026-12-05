@@ -14,13 +14,14 @@ import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact, hapticNotify, readClipboardQuietly, scanQrCode } from '@/shared/lib/telegram'
 import { AddressField } from '@/shared/ui/form'
+import { IdentityAvatar } from '@/shared/ui/identity-avatar'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { PasteChip } from '@/shared/ui/paste-chip'
 import { InlineStatus } from '@/shared/ui/status'
 import { formatUsd, QuickSend } from '@/widgets/wallet-home'
 import { FeeOptions } from './FeeOptions'
 import { amountIssueMessage, recipientIssueMessage } from './issues'
-import { AddressText, ContactAvatar } from './RecipientIdentity'
+import { AddressText } from './RecipientIdentity'
 import { SaveContact } from './SaveContact'
 import { UsernameLookup } from './UsernameLookup'
 
@@ -163,8 +164,9 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
           size="s"
           onClick={onEditAmount}
           aria-label={t('send.editAmount', 'Change amount')}
-          // A thin-glass chip over the page (GLASS-AND-LIFE A: chips over content).
-          className="walt-chip glass--thin"
+          // A thin-glass chip over the page (GLASS-AND-LIFE A: chips over content). It is a
+          // tappable "Change amount", so the 44 pt floor overrides the chip's 32 pt height.
+          className="walt-chip glass--thin !min-h-11"
           after={<Pencil className="size-3.5 text-ds-link" strokeWidth={2.4} aria-hidden />}
         >
           <span className="flex items-center gap-1.5">
@@ -230,7 +232,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
               key="who"
               multiline
               className="!py-2.5"
-              before={<ContactAvatar address={s.address} label={name} />}
+              before={<IdentityAvatar address={s.address} name={name} />}
               subtitle={name ? <AddressText middle address={s.address} /> : history}
               description={name ? history : undefined}
             >
@@ -316,7 +318,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
               Component="button"
               type="button"
               className={rowClass}
-              before={<ContactAvatar address={c.address} label={c.label} />}
+              before={<IdentityAvatar address={c.address} name={c.label} />}
               subtitle={<span className="tabular text-ds-text-secondary">{t('send.identity.to', { defaultValue: 'to {{address}}', address: shortAddress(c.address) })}</span>}
               onClick={() => {
                 hapticImpact('light')

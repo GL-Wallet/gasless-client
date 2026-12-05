@@ -25,6 +25,7 @@
     "test:node": "node --test \"src/**/*.node-test.ts\"",
     "test:e2e": "playwright test && playwright test -c playwright.own-wallet.config.ts",
     "ui:score": "node scripts/ui-score.mjs",
+    "check:kit": "node scripts/check-kit.mjs",
     "test:e2e:own-wallet": "playwright test -c playwright.own-wallet.config.ts",
     "perf:build": "PERF_BUILD=1 SENTRY_AUTH_TOKEN= vite build --mode mock",
     "perf:preview": "PERF_BUILD=1 vite preview --mode mock --port 5712 --strictPort",

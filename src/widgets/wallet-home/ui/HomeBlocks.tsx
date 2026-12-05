@@ -95,7 +95,7 @@ export function FeeFuel({ placement }: { placement: 'notice' | 'block' }) {
         <Button
           mode={empty ? 'filled' : 'bezeled'}
           size="s"
-          className="!shrink-0 !rounded-full"
+          className="!min-h-11 !shrink-0 !rounded-full"
           onClick={() => navigateForward(exchangePath({ from: 'USDT', to: 'TRX', amount: empty ? swapUsdt : undefined }))}
         >
           {empty ? t('home.fuel.swap', 'Swap USDT → TRX') : t('home.fuel.topUp', 'Top up TRX')}

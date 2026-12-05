@@ -21,9 +21,9 @@ import { hapticImpact, hapticNotify, hapticSelection, useMainButton } from '@/sh
 import { cn } from '@/shared/lib/utils'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { TextArea, TextField } from '@/shared/ui/form'
+import { IdentityAvatar } from '@/shared/ui/identity-avatar'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { AmountDisplay, InsetSection, NavCell, SettingsIcon } from '@/shared/ui/walt'
-import { AddressAvatar } from '@/widgets/wallet-home'
 import { PayrollSteps } from './Batch.components/PayrollSteps'
 import { MAX_BATCH_LENGTH, MIN_BATCH_LENGTH } from './Batch.constants'
 import { downloadTemplate, FILE_ACCEPT, FileTooLarge, readTextFile } from './Batch.model/files'
@@ -516,7 +516,7 @@ function RowCell({ row, flags, t, lng, onEdit, onRemove }: { row: Row, flags: Ro
       data-testid="batch-row"
       data-invalid={bad || undefined}
       before={row.address && !row.errors.includes('address_invalid') && !row.errors.includes('address_missing')
-        ? <AddressAvatar address={row.address} />
+        ? <IdentityAvatar address={row.address} />
         : <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-ds-danger/15 text-ds-danger"><X className="size-5" /></span>}
       subtitle={(
         <span className="mt-1 flex flex-wrap gap-1">

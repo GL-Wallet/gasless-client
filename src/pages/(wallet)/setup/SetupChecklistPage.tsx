@@ -7,7 +7,7 @@ import { useWallet, useWalletStore } from '@/entities/wallet'
 import { AddToHomePrompt, isFreshSetup, useAddToHomePrompt } from '@/features/add-to-home'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
-import { EASE_IOS, navigateForward, SPRING } from '@/shared/lib/motion'
+import { DURATION, EASE_IOS, navigateForward, SPRING } from '@/shared/lib/motion'
 import { useMainButton } from '@/shared/lib/telegram'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { ProgressRing } from '@/shared/ui/progress-ring'
@@ -80,7 +80,7 @@ export function SetupChecklistPage() {
             key={step.key}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.26, delay: 0.2 + i * 0.05, ease: EASE_IOS }}
+            transition={{ duration: DURATION.base, delay: 0.2 + i * 0.05, ease: EASE_IOS }}
           >
             <Cell
               Component={step.done ? 'div' : 'button'}

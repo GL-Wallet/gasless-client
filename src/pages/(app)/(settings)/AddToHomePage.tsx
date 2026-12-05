@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
 import { useAddToHome } from '@/features/add-to-home'
 import { ROUTES } from '@/shared/constants/routes'
-import { navigateBack, useReducedMotion } from '@/shared/lib/motion'
+import { EASE_IOS, navigateBack, ONBOARDING, useReducedMotion } from '@/shared/lib/motion'
 import { setChromeColor, setChromeColors } from '@/shared/lib/telegram'
 import { HeroBackdrop, HomeScreenArt } from '@/shared/ui/illustration'
 import { StepActions } from '@/shared/ui/step-actions'
@@ -14,8 +14,6 @@ import { useTheme } from '@/shared/ui/theme-provider'
 /** Keep in step with HeroBackdrop's 'promo' gradient (Telegram chrome). */
 const TOP = '#2f8ff0'
 const BOTTOM = '#6cc0fa'
-
-const EASE = [0.32, 0.72, 0, 1] as const
 
 /**
  * "Open Gasless in one tap" (Walt full-screen promo, spec 012 round 2):
@@ -50,7 +48,7 @@ export function AddToHomePage() {
 
   const rise = (delay: number) => reduced
     ? {}
-    : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 0.35, ease: EASE } }
+    : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: ONBOARDING.rise, ease: EASE_IOS } }
 
   return (
     <div className="flex flex-1 flex-col text-ds-on-hero">

@@ -13,7 +13,7 @@ import {
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { celebrate } from '@/shared/lib/celebrate'
-import { navigateBack, withPageTransition } from '@/shared/lib/motion'
+import { DURATION, EASE_EXIT, EASE_IOS, navigateBack, ONBOARDING, withPageTransition } from '@/shared/lib/motion'
 import { useMainButton } from '@/shared/lib/telegram'
 import { StepHero } from '@/shared/ui/illustration'
 import { ProgressRing } from '@/shared/ui/progress-ring'
@@ -23,8 +23,8 @@ import { useSetupSteps } from '../useSetupSteps'
 /** Out 90 ms, then in 150 ms: the check and the success never overlap. */
 const swap = {
   initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: 0.15, ease: [0, 0, 0.2, 1] } },
-  exit: { opacity: 0, transition: { duration: 0.09, ease: [0.4, 0, 1, 1] } },
+  animate: { opacity: 1, transition: { duration: DURATION.dipIn, ease: [0, 0, 0.2, 1] } },
+  exit: { opacity: 0, transition: { duration: DURATION.dipOut, ease: EASE_EXIT } },
 } as const
 
 /**
@@ -94,7 +94,7 @@ export function SeedPhraseConfirmationPage() {
                       <m.span
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.35, duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+                        transition={{ delay: 0.35, duration: ONBOARDING.done, ease: EASE_IOS }}
                         className="mx-auto mt-6 flex w-fit items-center gap-2.5 rounded-pill bg-ds-surface py-2 pl-2 pr-4"
                       >
                         <ProgressRing value={doneCount / steps.length} size={24} bare />

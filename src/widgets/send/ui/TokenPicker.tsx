@@ -1,5 +1,5 @@
 import type { SendTransfer } from '@/features/wallet-actions/transfer'
-import { Avatar, Cell, Chip, Section, Subheadline } from '@telegram-apps/telegram-ui'
+import { Avatar, Cell, Chip, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { Check, ChevronDown } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
@@ -115,17 +115,17 @@ export function TokenPicker({ s, onBeforeOpen, onAfterClose, onPick }: {
                   after={(
                     <span className="flex items-center gap-3">
                       <span className="tabular flex shrink-0 flex-col items-end whitespace-nowrap">
-                        <span className="text-[17px] leading-[22px] text-ds-text">{usd ?? '—'}</span>
-                        <span className="text-[13px] leading-[18px] text-ds-text-secondary">
+                        <Text className="text-body text-ds-text">{usd ?? '—'}</Text>
+                        <Text className="text-footnote text-ds-text-secondary">
                           {`${new Intl.NumberFormat(lng, { maximumFractionDigits: 6 }).format(balance)} ${tk}`}
-                        </span>
+                        </Text>
                       </span>
                       <Check aria-hidden className={selected ? 'size-5 text-ds-accent' : 'invisible size-5'} strokeWidth={2.6} />
                     </span>
                   )}
                   onClick={() => pick(tk)}
                 >
-                  <span className="text-[17px] font-semibold text-ds-text">{tk}</span>
+                  <Text weight="2" className="text-body text-ds-text">{tk}</Text>
                 </Cell>
               )
             })}

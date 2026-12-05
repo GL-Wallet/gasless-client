@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDate, getTronscanLink, useTransactionReceipt } from '@/entities/transaction'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
+import { DURATION, EASE_IOS } from '@/shared/lib/motion'
 import { hapticNotify, openExternalLink } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { RoundAction, RoundActions } from '@/shared/ui/round-action'
@@ -218,7 +219,7 @@ export function TxDetail({ tx, sent, isExchange, title, contactName, avatar, usd
         className="flex flex-col items-center pt-1 text-center"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: DURATION.base, ease: EASE_IOS }}
       >
         {avatar}
         <Subheadline level="1" className="mt-3 text-ds-text-secondary">
@@ -237,7 +238,7 @@ export function TxDetail({ tx, sent, isExchange, title, contactName, avatar, usd
       <m.div
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1], delay: 0.06 }}
+        transition={{ duration: DURATION.base, ease: EASE_IOS, delay: 0.06 }}
         data-testid="tx-detail-actions"
       >
         <RoundActions className="!justify-center !gap-1">

@@ -4,8 +4,7 @@ import { Copy, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { FilterChips } from '@/shared/ui/filter-chips'
-import { IconTile } from '@/shared/ui/icon-tile'
-import { InsetSection, NumberedCell } from '@/shared/ui/walt'
+import { InsetSection, NumberedCell, SettingsIcon } from '@/shared/ui/walt'
 import { EXCHANGE_NETWORK } from './exchanges'
 
 type ExchangeId = keyof typeof EXCHANGE_NETWORK
@@ -91,7 +90,7 @@ export function ExchangeGuide({ address, onCopy, arrival }: {
       </InsetSection>
 
       <div className="walt-card flex items-start gap-3 px-4 py-3" role="note" data-testid="exchange-warning">
-        <IconTile tone="danger" className="mt-0.5"><TriangleAlert /></IconTile>
+        <SettingsIcon color="danger" className="mt-0.5"><TriangleAlert /></SettingsIcon>
         <div className="flex min-w-0 flex-col gap-0.5">
           <Text weight="2" Component="span" className="!text-ds-text">{t('receive.exchange.warnTitle', 'Wrong network = lost funds')}</Text>
           <Subheadline level="1" Component="span" className="!text-ds-text-secondary">

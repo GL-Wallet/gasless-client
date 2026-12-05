@@ -6,6 +6,7 @@ import { useAppSettingsStore } from '@/entities/app-settings'
 import { PinPad, useAuth } from '@/kernel/auth'
 import { PASSCODE_LENGTH } from '@/kernel/auth/constants'
 import { useBiometry } from '@/shared/hooks/useBiometry'
+import { DURATION, EASE_EXIT } from '@/shared/lib/motion'
 import { holdBackWhile } from '@/shared/lib/nav-stack'
 import { hapticImpact, hapticNotify, useMainButton } from '@/shared/lib/telegram'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
@@ -27,8 +28,8 @@ const MISMATCH_CLEAR_MS = 600
  */
 const fade = {
   initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: 0.15, ease: [0, 0, 0.2, 1] } },
-  exit: { opacity: 0, transition: { duration: 0.09, ease: [0.4, 0, 1, 1] } },
+  animate: { opacity: 1, transition: { duration: DURATION.dipIn, ease: [0, 0, 0.2, 1] } },
+  exit: { opacity: 0, transition: { duration: DURATION.dipOut, ease: EASE_EXIT } },
 } as const
 const cellStack = 'col-start-1 row-start-1 flex min-h-0 flex-col'
 

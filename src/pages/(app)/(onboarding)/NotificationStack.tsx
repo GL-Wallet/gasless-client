@@ -4,6 +4,7 @@ import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/kernel/api'
+import { EASE_EXIT, ONBOARDING } from '@/shared/lib/motion'
 import { LogoDark } from '@/shared/ui/logo/logo-dark'
 import { LogoLight } from '@/shared/ui/logo/logo-light'
 import { useTheme } from '@/shared/ui/theme-provider'
@@ -89,7 +90,7 @@ export function NotificationStack({ play }: { play: boolean }) {
               style={{ height: NOTE_H, zIndex: 3 - i, originY: 1 }}
               initial={play ? { y: 30, scale: 0.85, opacity: 0 } : { y: d.y + 24, scale: d.scale, opacity: 0 }}
               animate={play ? { y: d.y, scale: d.scale, opacity: 1 } : { y: d.y + 24, scale: d.scale, opacity: 0 }}
-              exit={{ y: -26, scale: 1.02, opacity: 0, transition: { duration: 0.32, ease: [0.4, 0, 1, 1] } }}
+              exit={{ y: -26, scale: 1.02, opacity: 0, transition: { duration: ONBOARDING.note, ease: EASE_EXIT } }}
               transition={{ type: 'spring', stiffness: 260, damping: 26, delay: play && tick === 0 ? 0.12 + i * 0.06 : 0 }}
             >
               <div className="flex items-center gap-2">
@@ -110,7 +111,7 @@ export function NotificationStack({ play }: { play: boolean }) {
                 className="gl-note-dim pointer-events-none absolute inset-0 rounded-card"
                 initial={false}
                 animate={{ opacity: d.dim }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: ONBOARDING.dim }}
               />
             </m.div>
           )

@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Caption } from '@telegram-apps/telegram-ui'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
@@ -49,8 +50,10 @@ export function WalletCustomizationForm({
           name="name"
           render={({ field }) => (
             <FormItem className="flex flex-col items-start">
-              <FormLabel className="text-md font-bold primary-gradient">
-                {t('wallet.setup.customize.walletName')}
+              <FormLabel>
+                <Caption level="1" weight="1" className="text-subhead primary-gradient">
+                  {t('wallet.setup.customize.walletName')}
+                </Caption>
               </FormLabel>
               <FormControl>
                 <TextField

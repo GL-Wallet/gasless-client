@@ -11,6 +11,9 @@ const baseURL = `http://localhost:${port}`
 export default defineConfig({
   testDir: '.',
   testMatch: 'capture.spec.ts',
+  // One output dir per port: parallel captures in one worktree otherwise race on the shared
+  // default and fail with `browserContext.close: ENOENT test-results/.playwright-artifacts-*`.
+  outputDir: `../test-results/ui-score-${port}`,
   timeout: 90_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,

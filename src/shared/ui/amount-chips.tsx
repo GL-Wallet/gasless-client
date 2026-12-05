@@ -29,7 +29,7 @@ function AmountChipsImpl({ limit, onPick, onMax, maxLabel, label, locale }: {
   const shown = visiblePresets(limit)
   if (limit <= 0)
     return null
-  const pill = '!min-h-9 !rounded-full !px-4 !bg-ds-surface outline-none transition-transform duration-100 focus-visible:ring-2 focus-visible:ring-ds-accent active:scale-95'
+  const pill = '!min-h-11 !rounded-full !px-4 !bg-ds-surface outline-none transition-transform duration-100 focus-visible:ring-2 focus-visible:ring-ds-accent active:scale-95'
   return (
     <div role="group" aria-label={label} data-testid="amount-chips" className="flex justify-center gap-2 px-2 pb-2">
       {shown.map(v => (

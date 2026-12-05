@@ -28,6 +28,7 @@ import { hapticNotify, hapticSelection, useMainButton } from '@/shared/lib/teleg
 import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
+import { IdentityAvatar } from '@/shared/ui/identity-avatar'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
 import { AmountDisplay, InsetSection } from '@/shared/ui/walt'
@@ -43,7 +44,6 @@ import { useChainStatus } from '../model/useChainStatus'
 import { isPaying, payRequest, payRequestSteps, usePayRequestSheet } from '../model/usePayRequest'
 import { Amount } from './kit/Amount'
 import { AmountPad } from './kit/AmountPad'
-import { PersonAvatar } from './kit/PersonAvatar'
 import { ResultSticker } from './kit/ResultSticker'
 import { Steps } from './kit/Steps'
 import { ReceiptSheet, ShareReceiptButton } from './ShareReceiptButton'
@@ -229,7 +229,7 @@ function OpenAmount({ request, onContinue }: { request: PaymentRequest & { addre
   return (
     <div className="flex w-full flex-1 flex-col" data-testid="pay-open-amount">
       <div className="flex flex-col items-center gap-2 text-center">
-        <PersonAvatar address={request.address} name={request.requesterName} size={48} />
+        <IdentityAvatar address={request.address} name={request.requesterName} size={48} />
         <Subheadline level="1" weight="2" Component="h1" className="text-balance !text-ds-text">
           {request.requesterName
             ? t('social.pay.requestsAny', { defaultValue: '{{name}} asks you to send USDT', name: request.requesterName })
@@ -407,7 +407,7 @@ function Checkout({ request, flow, onDone, openAmount = false, onChangeAmount }:
         style={{ viewTransitionName: 'pay-request' }}
         className="walt-card flex flex-col items-center px-4 pb-5 pt-5 text-center"
       >
-        <PersonAvatar address={request.address} name={request.requesterName} size={72} />
+        <IdentityAvatar address={request.address} name={request.requesterName} size={72} />
         <Subheadline level="1" weight="2" Component="h1" className="mt-3 text-balance !text-ds-text">
           {request.requesterName
             ? t('social.pay.requests', { defaultValue: '{{name}} requests', name: request.requesterName })
@@ -450,7 +450,7 @@ function Checkout({ request, flow, onDone, openAmount = false, onChangeAmount }:
           <Cell
             key="to"
             onClick={copyTo}
-            before={<PersonAvatar address={request.address} name={request.requesterName} />}
+            before={<IdentityAvatar address={request.address} name={request.requesterName} />}
             subtitle={<span className="text-ds-text-secondary">{t('social.pay.tronNetwork', 'Tron (TRC20)')}</span>}
             after={<span className="tabular text-ds-text" data-testid="pay-to" title={request.address}>{shortAddress(request.address, 6, 6)}</span>}
           >

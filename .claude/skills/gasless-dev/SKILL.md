@@ -73,7 +73,7 @@ for errors a state logs on purpose, e.g. the network-down scenario). It exits 1 
    `failed: true` in the manifest fails the variant outright).
 5. **Fix** the `top_fixes` of the lowest-scoring variant, then go to 1.
 6. Stop when every variant is ≥ 90, or after round 5: report the screen with the judges' reasons.
-   Append each round to `docs/design/scores/<screen>.json` (format in `docs/design/scores/README.md`)
+   Append each round to `docs/design/screens/scores/<screen>.json` (format in `docs/design/screens/scores/README.md`)
    and put the before/after table in the PR or report. Never fake or round up scores.
 
 ### Judge prompt (copy, fill the paths)

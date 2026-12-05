@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { IconTile } from '@/shared/ui/icon-tile'
+import { SettingsIcon } from '@/shared/ui/walt'
 import { formatToken } from '@/widgets/wallet-home'
 
 type BatchStatus = BatchTypesDto.BatchDto['status']
@@ -53,7 +53,7 @@ export function BatchRow({ batch, onOpen }: { batch: BatchTypesDto.BatchDto, onO
       className="w-full text-left"
       aria-label={`${total}, ${count}, ${look.label}`}
       before={(
-        <IconTile tone="indigo"><Layers /></IconTile>
+        <SettingsIcon color="indigo"><Layers /></SettingsIcon>
       )}
       subtitle={(
         <span className="inline-flex flex-wrap items-center gap-x-1.5">

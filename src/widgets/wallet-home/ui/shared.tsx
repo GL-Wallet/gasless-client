@@ -12,7 +12,6 @@ import { useTranslation } from 'react-i18next'
 import { getTransactionLink, getTronscanLink, useTransactionReceipt } from '@/entities/transaction'
 import { sendPath } from '@/features/wallet-actions/transfer'
 import { ROUTES } from '@/shared/constants/routes'
-import { avatarGradient, avatarInitials } from '@/shared/lib/avatar-gradient'
 import { shortAddress, useContactResolver } from '@/shared/lib/contacts'
 import { useBalanceHidden } from '@/shared/lib/hide-balance'
 import { listStagger, navigateForward } from '@/shared/lib/motion'
@@ -68,28 +67,6 @@ export function FlowAmount({ value, suffix, className }: { value: number, suffix
       format={{ maximumFractionDigits: 4 }}
       respectMotionPreference
     />
-  )
-}
-
-/** Deterministic avatar for an address: hue from the address, two letters. */
-/**
- * A round 28/40/48 avatar for a bare address (no contact name): the same seeded
- * gradient the Send recipient step uses, so one person looks the same in the tray,
- * the Recent row and the history (forensic #6).
- */
-export function AddressAvatar({ address, label, size = 40 }: { address: string, label?: string, size?: 28 | 40 | 48 }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'walt-initials flex shrink-0 items-center justify-center rounded-full',
-        size === 28 ? 'walt-initials--xs size-7' : size === 40 ? 'walt-initials--s size-10' : 'size-12',
-      )}
-      // Generated per address, so it cannot be a token.
-      style={{ background: avatarGradient(address) }}
-    >
-      {label ? avatarInitials(label) : null}
-    </span>
   )
 }
 

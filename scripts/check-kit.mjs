@@ -81,6 +81,16 @@ if (process.argv.includes('--write-baseline')) {
   process.exit(0)
 }
 
+// A baseline entry whose file is gone means a rename slipped through: the replacement then
+// counts as "new" and gets the strict glass rules, invisibly. Say so instead.
+const present = new Set(files)
+const staleBaseline = [...baseline].filter(f => !present.has(f))
+if (staleBaseline.length && !args.length) {
+  console.error(`check-kit: ${staleBaseline.length} baseline entry(ies) name a missing screen file. Re-run with --write-baseline.`)
+  for (const f of staleBaseline) console.error(`  ${f}`)
+  process.exit(1)
+}
+
 const violations = []
 const warnings = []
 for (const file of files) {
@@ -204,8 +214,18 @@ if (warnings.length) {
   for (const w of warnings) console.error(`  ${w}`)
   if (STRICT) violations.push(...warnings.map(w => `(strict) ${w}`))
 }
+// Ratchet mode (CI): `--max=N` allows the current debt but fails any regression. Lower N as
+// files are cleaned; the goal is `--max=0`. Without the flag, any violation fails.
+const maxArg = process.argv.slice(2).find(a => a.startsWith('--max='))
 if (violations.length) {
-  console.error(`check-kit: ${violations.length} violation(s). Use the TGUI kit (docs/design/TGUI-FIRST.md); a justified exception needs "// kit-exception: <reason>".`)
+  const max = maxArg ? Number(maxArg.slice('--max='.length)) : 0
+  const over = Number.isFinite(max) && violations.length <= max
+  console.error(`check-kit: ${violations.length} violation(s)${maxArg ? ` (ratchet max ${max})` : ''}. Use the TGUI kit (docs/design/TGUI-FIRST.md); a justified exception needs "// kit-exception: <reason>".`)
+  if (over) {
+    console.error(`check-kit: within the ratchet (${violations.length}/${max}). Lower --max as files are cleaned.`)
+    process.exit(0)
+  }
+  if (maxArg) console.error(`check-kit: ${violations.length - max} over the ratchet max ${max}: do not add new violations.`)
   for (const v of violations) console.error(`  ${v}`)
   process.exit(1)
 }

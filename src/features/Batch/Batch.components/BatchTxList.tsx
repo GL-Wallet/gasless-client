@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { shortAddress } from '@/shared/lib/contacts'
 import { cn } from '@/shared/lib/utils'
-import { AddressAvatar, formatToken } from '@/widgets/wallet-home'
+import { IdentityAvatar } from '@/shared/ui/identity-avatar'
+import { formatToken } from '@/widgets/wallet-home'
 import { batchTxStatusLook } from './BatchRow'
 
 interface BatchTxListProps {
@@ -14,7 +15,7 @@ interface BatchTxListProps {
   header?: string
 }
 
-/** Transfers of a batch: identicon, short address, amount, and the status word when known. */
+/** Transfers of a batch: identity avatar, short address, amount, and the status word when known. */
 export function BatchTxList({ data, withStatus = true, header }: BatchTxListProps) {
   const { t } = useTranslation()
 
@@ -43,7 +44,7 @@ export function BatchTxListItem({ tx, withStatus }: TxListItemProps) {
   const showStatus = withStatus && !!tx.status
   return (
     <Cell
-      before={<AddressAvatar address={tx.address} />}
+      before={<IdentityAvatar address={tx.address} />}
       subtitle={showStatus
         ? (
             <span className={cn('inline-flex items-center gap-1', look.text)}>

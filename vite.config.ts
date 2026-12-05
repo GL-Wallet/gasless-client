@@ -45,8 +45,13 @@ function isStaticallyReachable(id: string, getModuleInfo: ModuleInfoGetter): boo
 }
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   process.env = { ...process.env, ...loadEnv(mode, process.cwd()) }
+  // A `NODE_ENV=production` exported by the shell (CI images, agent sandboxes) makes Vite
+  // resolve React's production runtime while esbuild still emits `jsxDEV` calls, so every
+  // page throws `_jsxDEV is not a function` and renders white. `serve` is always development.
+  if (command === 'serve')
+    process.env.NODE_ENV = 'development'
   // Non-VITE_ variables (DEV_*) stay on the dev server and never reach the bundle.
   const devEnv = loadEnv(mode, process.cwd(), 'DEV_')
   // Set DEV_TUNNEL=1 when the dev server is opened through cloudflared/ngrok (HTTPS on 443).

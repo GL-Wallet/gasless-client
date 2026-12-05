@@ -1,4 +1,4 @@
-import { Cell, Section, SegmentedControl } from '@telegram-apps/telegram-ui'
+import { Cell, Section, SegmentedControl, Text } from '@telegram-apps/telegram-ui'
 import { Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { hapticSelection } from '@/shared/lib/telegram'
@@ -58,7 +58,7 @@ export function FeeOptions({ feeToken, onFeeTokenChange, credit, available }: Fe
           <Cell
             key="credit"
             before={<Ticket className="size-5 text-ds-link" aria-hidden />}
-            after={<span className="tabular rounded-full bg-ds-accent-tint px-2.5 py-1 text-footnote font-medium text-ds-link-strong">{`${credit.amount} ${credit.token}`}</span>}
+            after={<Text weight="2" className="tabular rounded-full bg-ds-accent-tint px-2.5 py-1 text-footnote text-ds-link-strong">{`${credit.amount} ${credit.token}`}</Text>}
           >
             {t('send.feeOptions.credit', 'Fee credit')}
           </Cell>

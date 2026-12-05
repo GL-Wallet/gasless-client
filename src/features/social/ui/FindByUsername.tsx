@@ -14,13 +14,13 @@ import { navigateForward, SPRING } from '@/shared/lib/motion'
 import { canRequestWriteAccess, getTelegramUser, hapticNotify, hapticSelection, openTelegramLink, requestWriteAccess } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
+import { IdentityAvatar } from '@/shared/ui/identity-avatar'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
 import { InsetSection, NavCell, SettingsIcon as WaltIcon } from '@/shared/ui/walt'
 import { socialApi } from '../model/api'
 import { shortAddress } from '../model/format'
 import { PageIntro } from './kit/PageIntro'
-import { PersonAvatar } from './kit/PersonAvatar'
 import { useSnack } from './kit/Snack'
 import './social.css'
 
@@ -105,7 +105,7 @@ export function FindByUsername() {
           data-testid="findable-preview"
           aria-label={t('social.findable.previewLabel', 'How friends see you')}
         >
-          <PersonAvatar address={wallet.address} name={tgUser?.firstName} size={48} />
+          <IdentityAvatar address={wallet.address} name={tgUser?.firstName} size={48} />
           <div className="min-w-0 flex-1">
             <Text weight="2" Component="p" className="truncate !text-ds-text">{`@${username}`}</Text>
             <Subheadline level="1" Component="p" className="truncate !text-ds-text-secondary">

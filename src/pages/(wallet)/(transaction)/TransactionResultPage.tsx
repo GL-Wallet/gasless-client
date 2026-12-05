@@ -91,7 +91,8 @@ function useOnChainStatus(txid: string | undefined) {
 function ExplorerLinks({ txid, share = true }: { txid: string, share?: boolean }) {
   const { t } = useTranslation()
   return (
-    // Walt: small tonal pills (36 pt, secondary fill), 8 pt apart.
+    // Walt: tonal pills, secondary fill, 8 pt apart. `size="s"` is 36 pt, so the hit-area
+    // floor comes from !min-h-11 (the pill's own height is unchanged for the glyph).
     <div className="flex justify-center gap-2">
       <Button
         Component="a"
@@ -100,7 +101,7 @@ function ExplorerLinks({ txid, share = true }: { txid: string, share?: boolean }
         rel="noreferrer"
         mode="gray"
         size="s"
-        className="!rounded-full"
+        className="!min-h-11 !rounded-full"
         before={<ExternalLink className="size-4" aria-hidden />}
       >
         {t('transaction.explorerShort', 'Explorer')}
@@ -109,7 +110,7 @@ function ExplorerLinks({ txid, share = true }: { txid: string, share?: boolean }
         <Button
           mode="gray"
           size="s"
-          className="!rounded-full"
+          className="!min-h-11 !rounded-full"
           before={<Share className="size-4" aria-hidden />}
           onClick={() => shareURL(getTransactionLink(txid))}
         >
@@ -247,23 +248,27 @@ function SupportDetails({ id, message }: { id?: string, message?: string }) {
     <div className="flex w-full flex-col gap-2 [&>section]:!m-0">
       {id && (
         <Section>
+          {/* The reference lives in the Cell's content, not its `after` slot: `after` is a
+              176 pt column, and "CODE · <uuid>" needs ~490 px, so it either overflowed the
+              page or had to be truncated mid-string (unreadable, and unquotable to support).
+              The copy action stays on the right. */}
           <Cell
             Component="button"
             type="button"
             className="w-full text-left"
             aria-label={`${t('shared.copyToClipbard')}: ${id}`}
+            // Plain text, not Subheadline: TGUI's Cell already renders its own h6 title, and an
+            // h6 inside it is invalid nesting (React warns, and the harness deducts for it).
+            // The id is a reference, so it also needs to fit: `text-footnote` + `break-all`
+            // wraps a 44-char "CODE · uuid" instead of overflowing or truncating it.
+            subtitle={t('send.result.reference', 'Reference')}
+            after={<Copy className="size-4 shrink-0 text-ds-link" aria-hidden />}
             onClick={() => {
               copy(id)
               setCopied(true)
             }}
-            after={(
-              <span className="flex min-w-0 items-center gap-1.5">
-                <Subheadline level="2" className="max-w-44 truncate font-mono text-ds-text">{id}</Subheadline>
-                <Copy className="size-4 shrink-0 text-ds-link" aria-hidden />
-              </span>
-            )}
           >
-            <Subheadline level="2" className="text-ds-text-secondary">{t('send.result.reference', 'Reference')}</Subheadline>
+            <span className="break-all font-mono text-footnote text-ds-text">{id}</span>
           </Cell>
         </Section>
       )}

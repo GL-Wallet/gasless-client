@@ -6,9 +6,9 @@ import { useTranslation } from 'react-i18next'
 import { SHIPPED } from '@/shared/config/features'
 import { navigateForward, SPRING } from '@/shared/lib/motion'
 import { hapticImpact, hapticNotify } from '@/shared/lib/telegram'
+import { IdentityAvatar } from '@/shared/ui/identity-avatar'
 import { useIncomingRequestStore } from '../model/incoming-request'
 import { payRequestPath } from '../model/start-route'
-import { PersonAvatar } from './kit/PersonAvatar'
 import { PaySheet } from './PayRequestCheckout'
 import './social.css'
 
@@ -64,7 +64,7 @@ export function IncomingRequestBanner() {
               ref={card}
               className="flex items-center gap-3 walt-card py-2.5 pl-3 pr-1"
             >
-              {request.address && <PersonAvatar address={request.address} name={request.requesterName} size={40} />}
+              {request.address && <IdentityAvatar address={request.address} name={request.requesterName} size={40} />}
               <div className="min-w-0 flex-1">
                 <Subheadline level="2" Component="p" className="line-clamp-2 break-words text-ds-text-secondary">
                   {request.requesterName

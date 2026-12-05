@@ -24,15 +24,17 @@ const MARKS: Record<string, { bg: string, letter: string }> = {
 export function WalletMark({ id, className }: { id: string, className?: string }) {
   const logo = LOGOS[id]
   if (logo)
-    return <Avatar aria-hidden size={40} src={logo} className={cn('shrink-0 bg-white', className)} />
+    // --ds-on-hero is the app's fixed white (tokens.css, both themes): a quiet zone under
+    // an optional transparent logo, and it survives a portal outside AppRoot.
+    return <Avatar aria-hidden size={40} src={logo} className={cn('shrink-0 bg-ds-on-hero', className)} />
   const mark = MARKS[id] ?? { bg: 'var(--ds-accent)', letter: id.slice(0, 1).toUpperCase() }
   return (
     <Avatar
       aria-hidden
       size={40}
       acronym={mark.letter}
-      className={cn('shrink-0 !font-semibold tracking-tight [&_*]:!text-white', className)}
-      style={{ background: mark.bg, color: '#ffffff' }}
+      className={cn('shrink-0 !font-semibold tracking-tight [&_*]:!text-ds-on-hero', className)}
+      style={{ background: mark.bg, color: 'var(--ds-on-hero)' }}
     />
   )
 }
