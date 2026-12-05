@@ -1,5 +1,5 @@
 /**
- * Product analytics facade (PostHog). See docs/specs/002-sprint1-trust-and-first-success.md.
+ * Product analytics facade (PostHog). See openspec/specs/send-flow/spec.md.
  *
  * - Disabled (every call is a no-op, posthog-js is never downloaded) unless VITE_POSTHOG_KEY is set.
  * - posthog-js is loaded with a dynamic import after first render; calls made before it loads are queued.
@@ -47,6 +47,37 @@ export type AnalyticsEvent
     | 'wallet_reordered'
     | 'wallet_removed'
     | 'wallet_remove_undone'
+  // Spec 018: buy USDT with a card. Props: fiat, provider, reason (BuyEventProps).
+  // Never the amount, never the address: the props type forbids both.
+    | 'buy_started'
+    | 'buy_failed'
+
+/**
+ * Props of `buy_started` / `buy_failed`. There is no `amount` and no address
+ * field on purpose: a purchase sum and a wallet address are not analytics data,
+ * so the type forbids both at the call site (excess property check).
+ * `fiat` is the currency code ("UAH"), `provider` the on-ramp name, `reason`
+ * the error class ("unavailable", "validation", "network"), never a message.
+ */
+export interface BuyEventProps {
+  fiat?: string
+  provider?: string
+  reason?: string
+}
+
+/**
+ * Events whose props are a fixed shape. A key here replaces the free-form
+ * `Record<string, unknown>`, so an object literal with any other key (an
+ * `amount`, an address) does not compile.
+ */
+export interface AnalyticsEventProps {
+  buy_started: BuyEventProps
+  buy_failed: BuyEventProps
+}
+
+/** Props accepted by an event: its declared shape, or free-form (scrubbed) props. */
+export type AnalyticsProps<E extends AnalyticsEvent>
+  = E extends keyof AnalyticsEventProps ? AnalyticsEventProps[E] : Record<string, unknown>
 
 const KEY = (import.meta.env.VITE_POSTHOG_KEY as string | undefined)?.trim()
 const HOST = (import.meta.env.VITE_POSTHOG_HOST as string | undefined)?.trim() || 'https://eu.i.posthog.com'
@@ -108,16 +139,25 @@ const URL_PROPS = [
 const URL_LIKE_KEY = /(?:url|referrer|pathname)$/i
 /** Telegram initData marker. A value carrying it is a login token and must never leave the device. */
 const INIT_DATA = /tgWebAppData|tgWebAppStartParam|[?#&]hash=|auth_date=/i
-const DENY_KEY = /address|seed|mnemonic|private|secret|passcode|password|^pin$|signature|init_?data|^amount$|balance/i
+const DENY_KEY = /address|seed|mnemonic|private|secret|passcode|password|^pin$|signature|init_?data|balance/i
+/**
+ * A sum of money, whatever the key calls it: `amount`, `fiat_amount`,
+ * `fromAmount`, `amountText`, `totalAmountUsd`. The exact `^amount$` this
+ * replaces let every other spelling through, and an anchored suffix match would
+ * still miss `fromAmount` and `amountText`, so the word itself is denied. No
+ * legitimate prop names an amount: a purchase sum is not analytics data.
+ */
+const AMOUNT_KEY = /amount/i
 const TRON_ADDRESS = /^T[1-9A-HJ-NP-Za-km-z]{33}$/
 const HEX_ID = /^(?:0x)?[0-9a-f]{40,}$/i
 
-function scrubProps(props?: Record<string, unknown>): Record<string, unknown> | undefined {
+/** Props of an event after scrubbing: no address, key, seed, PIN, initData or amount. Exported for tests. */
+export function scrubProps(props?: Record<string, unknown>): Record<string, unknown> | undefined {
   if (!props)
     return props
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(props)) {
-    if (DENY_KEY.test(key))
+    if (DENY_KEY.test(key) || AMOUNT_KEY.test(key))
       continue
     if (typeof value === 'string' && (TRON_ADDRESS.test(value) || HEX_ID.test(value)))
       continue
@@ -223,8 +263,8 @@ export function initAnalytics(): void {
     })
 }
 
-export function track(event: AnalyticsEvent, props?: Record<string, unknown>): void {
-  const safe = scrubProps(props)
+export function track<E extends AnalyticsEvent>(event: E, props?: AnalyticsProps<E>): void {
+  const safe = scrubProps(props as Record<string, unknown> | undefined)
   run(ph => ph.capture(event, safe))
 }
 

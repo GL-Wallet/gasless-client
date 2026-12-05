@@ -14,9 +14,12 @@ describe('receive: each method has its own screen', () => {
     expect(receiveScreen('friend', undefined)).toBe('address')
   })
 
-  it('buy is "coming soon" until a provider link exists', () => {
-    expect(receiveScreen('buy', undefined)).toBe('buy-soon')
-    expect(receiveScreen('buy', '')).toBe('buy-soon')
+  it('buy always opens the Buy USDT screen: availability is a server answer', () => {
+    // A provider is configured at runtime (`GET /buy/config`), not in the URL, so the
+    // route cannot know. The page itself shows the "coming soon" body when there is
+    // no provider, which keeps the entry honest in both cases.
+    expect(receiveScreen('buy', undefined)).toBe('buy')
+    expect(receiveScreen('buy', '')).toBe('buy')
     expect(receiveScreen('buy', 'https://example.com/buy')).toBe('buy')
   })
 

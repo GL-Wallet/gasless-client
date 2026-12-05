@@ -72,3 +72,52 @@ export async function shot(page: Page, name: string) {
   await page.waitForTimeout(400)
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${name}.png`) })
 }
+
+/**
+ * In-app navigation through wouter. A `page.goto` would reload the app and lock
+ * it again, so route specs that hop between screens use this.
+ */
+export async function gotoPath(page: Page, path: string) {
+  await page.evaluate((p) => {
+    window.history.pushState({}, '', p)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  }, path)
+}
+
+/** A bottom tab by its label (Wallet, Activity, Rewards, More). */
+export async function openTab(page: Page, label: string) {
+  await page.locator('[data-tabbar] [role=listitem]').filter({ hasText: label }).click()
+}
+
+/** The primary pill of an open FloatingSheet (never the page's own bar). */
+export function sheetPrimary(page: Page) {
+  return page.locator('[data-testid=sheet-actions] [data-bottom-action=main]:visible').last()
+}
+
+/** Seeded mock addresses (wallet, contacts, deposit, bank). */
+export async function mockAddresses(page: Page) {
+  return page.evaluate(() => window.__GASLESS_MOCK__!.addresses)
+}
+
+/** Every page error seen so far (react crashes, unhandled rejections surfaced by the page). */
+export function collectPageErrors(page: Page) {
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(String(e)))
+  return errors
+}
+
+/**
+ * Waits until the wallet store holds the seeded balances. Home fetches them after
+ * unlock; screens (Exchange, Send, batch) read the store, not the Home text, so a
+ * test that hops straight to another route must wait for the store, not for pixels.
+ */
+export async function awaitBalances(page: Page, expected: { USDT?: number, TRX?: number }) {
+  await expect.poll(async () => page.evaluate(() => {
+    const key = Object.keys(localStorage).find(k => k.endsWith(':wallet-storage'))
+    if (!key)
+      return null
+    const box = JSON.parse(localStorage.getItem(key)!) as { addresses: { balances?: { USDT?: number, TRX?: number } }[], activeIndex?: number }
+    const wallet = box.addresses[box.activeIndex ?? 0] ?? box.addresses[0]
+    return wallet?.balances ?? null
+  }), { message: 'wallet balances loaded into the store' }).toMatchObject(expected)
+}

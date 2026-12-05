@@ -64,6 +64,10 @@ export function ReceiveMethods({ source, back, depth, onPick }: {
       tone="orange"
       icon={<CreditCard />}
       title={t('receive.method.buy', 'Buy USDT')}
+      // The row only sees the static build link; whether a card purchase is actually
+      // possible is a server answer (`/buy/config`) that the Buy USDT screen resolves
+      // itself. So the copy promises the way in that this build knows about, and the
+      // screen never leaves a "coming soon" row as a dead end either way.
       subtitle={LINKS.buy
         ? t('receive.method.buySub', 'On an exchange or P2P, then withdraw here')
         : t('receive.method.buySoonSub', 'Coming soon · get USDT another way for now')}

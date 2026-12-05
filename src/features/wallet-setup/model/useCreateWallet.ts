@@ -15,7 +15,8 @@ import { checkPasscodeForNewWallet, toastAddWalletError } from './app-passcode'
 export async function addCreatedWallet(data: Partial<Wallet> & { passcode: string }): Promise<boolean> {
   const passcode = checkPasscodeForNewWallet(data.passcode, useWalletStore.getState().addresses)
 
-  const wallet = tronService.createWallet()
+  // The dev chain's fixed mnemonic already derived one wallet: never add it twice.
+  const wallet = tronService.createWallet(useWalletStore.getState().addresses.map(w => w.address))
   if (!wallet || !wallet.mnemonic?.phrase) {
     console.error('Failed to create wallet: Missing required data.')
     return false

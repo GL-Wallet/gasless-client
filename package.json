@@ -29,7 +29,8 @@
     "perf:build": "PERF_BUILD=1 SENTRY_AUTH_TOKEN= vite build --mode mock",
     "perf:preview": "PERF_BUILD=1 vite preview --mode mock --port 5712 --strictPort",
     "perf:run": "node scripts/perf/harness.mjs",
-    "test:perf": "playwright test -c playwright.perf.config.ts"
+    "test:perf": "playwright test -c playwright.perf.config.ts",
+    "test:e2e:mock": "playwright test --project=chromium"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

@@ -37,7 +37,7 @@ const TONES = {
 /**
  * Standard error block: what happened, what to do, and an id for support.
  * Text wraps (never truncated) and the id is selectable and copyable.
- * See docs/specs/002-sprint1-trust-and-first-success.md and the gasless-ui skill.
+ * See openspec/specs/send-flow/spec.md and the gasless-ui skill.
  */
 export function ErrorState({ title, description, error, actions, tone = 'danger', children, errorId, className }: ErrorStateProps) {
   const { t } = useTranslation()

@@ -6,14 +6,14 @@ description: Gasless Mini App UI rules (TRON USDT wallet in Telegram, Telegram W
 # Gasless UI
 
 The app must look and feel like Telegram Wallet: users should read it as part of Telegram,
-not as a website. Decision and background: `docs/specs/005-design-system.md`.
+not as a website. Decision and background: `openspec/specs/design-system/spec.md`.
 
 References (open them before building a screen):
 - `docs/design/references/tg-wallet-home-light.png`, `tg-wallet-home-dark.png`: Home
 - `docs/design/references/tg-wallet-asset-light.png`: asset detail
 - `docs/design/references/walt/`: Telegram Wallet (Walt) 2026 patterns: onboarding screens,
   `frames/ref-*.png`, flows, motion timings, copy. Patterns only: no Walt brand, mascots or art.
-- Layout and IA: `docs/specs/010-wallet-ux-redesign.md` (job → design per screen, tab bar,
+- Layout and IA: `openspec/specs/wallet-ui/spec.md` (job → design per screen, tab bar,
   feature IA). Design from the user's job, not from the existing screen.
 
 Live code to copy from:

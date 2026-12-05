@@ -5,7 +5,7 @@ description: Run, see and test the Gasless Mini App locally without a backend or
 
 # Gasless dev (mock mode, screenshots, UI score)
 
-Background: `docs/specs/017-dx-preview.md`. Human guide: `docs/dev-setup.md` (top section).
+Background: `openspec/specs/dev-experience/spec.md`. Human guide: `docs/dev-setup.md` (top section).
 
 ## Run the app (no backend, no Telegram, no token)
 ```bash
@@ -54,7 +54,7 @@ Usual causes: tracking protection or an ad blocker blocking `analytics`/`posthog
 for localhost), a shared deps cache (use `DEV_PORT`), a dependency re-optimisation (reload).
 
 ## UI score
-Rubric: `docs/design/UI-SCORE.md` (target: every variant ≥ 90). Harness: `npm run ui:score`
+Rubric: `docs/design/system/UI-SCORE.md` (target: every variant ≥ 90). Harness: `npm run ui:score`
 (`-- --quick` = light/dark × iOS × 390; `-- --screens=home,send`; `UI_SCORE_PORT=<port>`).
 It writes PNGs and `test-results/ui-score/<time>/manifest.json` with the automatic deductions.
 Add screens/states by appending to `SCREENS` in `e2e/ui-score/screens.ts` (`expectedConsoleErrors`
@@ -78,7 +78,7 @@ for errors a state logs on purpose, e.g. the network-down scenario). It exits 1 
 
 ### Judge prompt (copy, fill the paths)
 > You are an independent UI judge. Score the screen from screenshots only, against the rubric at
-> `<repo>/docs/design/UI-SCORE.md`, comparing with the Walt references in `<repo>/docs/design/references/`.
+> `<repo>/docs/design/system/UI-SCORE.md`, comparing with the Walt references in `<repo>/docs/design/references/`.
 > Screenshots (one per variant): `<png paths>`. Automatic findings already measured (do not
 > re-deduct them, but you may mention them): `<deductions from the manifest>`.
 > Score every variant separately. Above 95 you must name what would still make it better.

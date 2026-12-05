@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * `npm run ui:score` (spec 017): capture every registered screen × variant in mock mode,
- * run the automatic deductions of docs/design/UI-SCORE.md, and write a manifest for the
+ * run the automatic deductions of docs/design/system/UI-SCORE.md, and write a manifest for the
  * two judge agents. Judging itself is done by agents (see .claude/skills/gasless-dev).
  *
  *   npm run ui:score                         all screens, 8 variants each
@@ -18,6 +18,8 @@ import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
+// Documentation lives at the repo root (docs/ + openspec/), never inside an app.
+const repoRoot = fileURLToPath(new URL('../..', import.meta.url))
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   const [k, v] = a.replace(/^--/, '').split('=')
   return [k, v ?? '1']
@@ -59,8 +61,8 @@ const manifest = {
   schema: 'gasless-ui-score-manifest/1',
   createdAt: new Date().toISOString(),
   git: { branch: git(['rev-parse', '--abbrev-ref', 'HEAD']), commit: git(['rev-parse', '--short', 'HEAD']), dirty: !!git(['status', '--porcelain']) },
-  rubric: path.join(root, 'docs/design/UI-SCORE.md'),
-  references: path.join(root, 'docs/design/references'),
+  rubric: path.join(repoRoot, 'docs/design/system/UI-SCORE.md'),
+  references: path.join(repoRoot, 'docs/design/references'),
   judgeOutputSchema: 'see .claude/skills/gasless-dev/SKILL.md, section "UI score"',
   automaticRules: {
     'white-screen-or-crash': -20,

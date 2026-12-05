@@ -174,11 +174,11 @@ const FloatingSheetImpl = forwardRef<HTMLDivElement, FloatingSheetProps>(({
   const secondary = actions?.secondary ?? toPillAction(scopedSecondary)
   const drawerRef = useRef<HTMLDivElement | null>(null)
   /**
-   * The sink starts from the pose the sheet is in right now (glass.css,
-   * ds-floating-sheet--leaving). A close that lands mid-rise would otherwise pop
-   * to full size and then sink; reading the live animated values keeps the exit
-   * continuous. The class is added here rather than in className so it is applied
-   * AFTER the read: with it already in place the read would return the sink's own
+   * The sink starts from where the sheet is right now (glass.css,
+   * ds-floating-sheet--leaving): a close that lands mid-rise would otherwise jump
+   * to the fully-open pose and then sink. Reading the live opacity/offset keeps
+   * the exit continuous. The class is added here rather than in className so it
+   * lands AFTER the read — applied first, the read would return the sink's own
    * start values.
    */
   useLayoutEffect(() => {
@@ -190,11 +190,8 @@ const FloatingSheetImpl = forwardRef<HTMLDivElement, FloatingSheetProps>(({
       return
     }
     const style = getComputedStyle(el)
-    const scale = Number.parseFloat(style.scale)
     const opacity = Number.parseFloat(style.opacity)
     const offsetY = Number.parseFloat(style.translate.split(' ')[1] ?? '')
-    if (Number.isFinite(scale))
-      el.style.setProperty('--ds-sink-scale', `${scale}`)
     if (Number.isFinite(opacity))
       el.style.setProperty('--ds-sink-op', `${opacity}`)
     if (Number.isFinite(offsetY))

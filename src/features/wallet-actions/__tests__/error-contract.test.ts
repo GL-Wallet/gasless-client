@@ -135,12 +135,16 @@ describe('transfer outcome after dispatch', () => {
   it('202 PENDING is indeterminate', () => {
     expect(classifyDispatchedError(new OutcomePendingError('op', 'p-tx'), 'u1')).toMatchObject({ status: 'indeterminate', txid: 'p-tx' })
   })
-  it('old backend: 409 / 5xx / timeout are indeterminate, other 4xx refused', () => {
+  it('a 4xx with no outcome is NOT proof nothing was sent (SF-1); a stated NOT_SENT is', () => {
     expect(classifyDispatchedError(httpError(409), 'u1').status).toBe('indeterminate')
     expect(classifyDispatchedError(httpError(502), 'u1').status).toBe('indeterminate')
     expect(classifyDispatchedError(new AxiosError('timeout', 'ECONNABORTED'), 'u1').status).toBe('indeterminate')
     expect(classifyDispatchedError(new Error('broadcast threw'), 'u1').status).toBe('indeterminate')
-    expect(classifyDispatchedError(httpError(400), 'u1').status).toBe('rejected')
+    // The signed payment + fee txs were already posted: only the server may claim
+    // "refused before broadcast", and it does that by sending `outcome: NOT_SENT`.
+    // A bare 400 (proxy page, unparseable body) must not offer a retry.
+    expect(classifyDispatchedError(httpError(400), 'u1').status).toBe('indeterminate')
+    expect(classifyDispatchedError(envelope(400, 'TX_INVALID', 'NOT_SENT'), 'u1').status).toBe('rejected')
   })
 })
 

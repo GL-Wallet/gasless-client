@@ -11,7 +11,7 @@
 import type { Types } from 'tronweb'
 import { TronWeb } from 'tronweb'
 import { EVENT_SERVER, FULL_NODE, SOLIDITY_NODE, USDT_CONTRACT_ADDRESS } from '../config'
-import { tronProvider } from '../http'
+import { TRON_HEADERS, tronProvider } from '../http'
 
 export type Transaction = Types.Transaction
 export type SignedTransaction = Types.SignedTransaction
@@ -44,9 +44,7 @@ export function createReadOnlyTronWeb(address?: string): TronWeb {
     fullNode: tronProvider(FULL_NODE),
     solidityNode: tronProvider(SOLIDITY_NODE),
     eventServer: tronProvider(EVENT_SERVER),
-    headers: {
-      'TRON-PRO-API-KEY': import.meta.env.VITE_TRONGRID_API_KEY,
-    },
+    headers: TRON_HEADERS,
   })
   // Constant calls (balanceOf) need an owner address.
   if (address)
@@ -78,6 +76,19 @@ async function withExpiration(tronWeb: TronWeb, tx: Transaction, opts: BuildOpti
   const extensionSec = Math.floor((opts.expirationMs - current) / 1000)
   if (extensionSec <= 0)
     return tx
+  // A node that produces blocks on demand (TRE in `pnpm dev:local`) can leave the reference block
+  // minutes old, so `timestamp + expiration` is already in the past and TronWeb rejects the
+  // extension outright ("Invalid extension provided"). Anchor the lifetime to now when the block is
+  // stale; a live node keeps the reference-block behaviour.
+  const expiresAt = Math.max(tx.raw_data.expiration, tx.raw_data.timestamp) + extensionSec * 1000
+  if (expiresAt <= Date.now() + 3000) {
+    const staleBySec = Math.ceil((Date.now() - tx.raw_data.timestamp) / 1000)
+    return await tronWeb.transactionBuilder.extendExpiration(
+      tx,
+      staleBySec + Math.floor(opts.expirationMs / 1000),
+      { txLocal: opts.local },
+    ) as Transaction
+  }
   return await tronWeb.transactionBuilder.extendExpiration(tx, extensionSec, { txLocal: opts.local }) as Transaction
 }
 

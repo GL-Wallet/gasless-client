@@ -90,6 +90,24 @@ describe('wallet switcher store actions (spec 015)', () => {
     expect(useWalletStore.getState().activeIndex).toBe(0)
   })
 
+  it('adding the same in-app wallet again selects it instead of duplicating it', async () => {
+    // A fixed dev mnemonic (VITE_DEV_MNEMONIC) derives one address: "Create new wallet"
+    // must never put the same address in the list twice (it breaks rename, Undo, keys).
+    await loadThree()
+    const first = useWalletStore.getState().addresses[0]
+    await useWalletStore.getState().addNewWallet({
+      address: first.address,
+      name: 'Copy',
+      encryptedMnemonic: 'enc-again',
+    } as never)
+    await flush()
+    expect(useWalletStore.getState().addresses.filter(w => w.address === first.address)).toHaveLength(1)
+    expect(useWalletStore.getState().addresses).toHaveLength(3)
+    // The existing entry is selected, not renamed or re-encrypted.
+    expect(active()).toBe(first.name)
+    expect(useWalletStore.getState().addresses[0].encryptedMnemonic).toBe('enc1')
+  })
+
   it('undo puts the very same entry back at its place, never twice', async () => {
     await loadThree()
     const wallet = useWalletStore.getState().addresses[0]

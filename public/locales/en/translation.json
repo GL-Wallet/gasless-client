@@ -716,10 +716,13 @@
     "lead": "Pay by card and get USDT on TRON. It arrives at this address.",
     "warning": "Only USDT on the TRON network (TRC-20) is delivered to this address. Other networks lose the funds.",
     "amount": {
+      "invalid": "Enter an amount like 500",
       "label": "You pay",
       "placeholder": "0"
     },
     "limits": "Limits · {{min}}–{{max}} {{fiat}}",
+    "limits.min": "Limits · from {{min}} {{fiat}}",
+    "limits.max": "Limits · up to {{max}} {{fiat}}",
     "presets": {
       "hint": "Pick an amount"
     },
@@ -750,6 +753,27 @@
     "unavailable": {
       "title": "Buying with a card isn't available yet",
       "body": "Card purchases aren't set up in your region yet. Get USDT another way."
+    },
+    "configError": {
+      "title": "Couldn't check availability",
+      "body": "Nothing was charged. Check your connection and try again."
+    },
+    "providerDown": {
+      "title": "The provider is temporarily unavailable",
+      "body": "Nothing was charged. Try again in a moment."
+    },
+    "started": {
+      "title": "Checkout opened",
+      "body": "Finish the payment on {{provider}}'s secure page. Nothing is charged until you pay there.",
+      "open": "Open checkout again",
+      "change": "Change amount"
+    },
+    "openFailed": {
+      "title": "Couldn't open the checkout",
+      "body": "The checkout is ready. Copy the link and open it in your browser, or try again.",
+      "retry": "Open checkout again",
+      "copy": "Copy link",
+      "copied": "Checkout link copied."
     },
     "disclaimer": "You'll be redirected to the provider's checkout."
   },
@@ -1117,6 +1141,18 @@
     "more": "More"
   },
   "activity": {
+    "requests": {
+      "header": "Payment requests",
+      "sheetTitle": "Payment request",
+      "noNote": "No note",
+      "expired": "Expired",
+      "active": "Active",
+      "more": "Show older",
+      "copiedHint": "Paste it in any chat. It opens this request.",
+      "yourAddress": "Your address",
+      "status": "Status",
+      "amount": "{{amount}} USDT"
+    },
     "title": "Activity",
     "filter": {
       "label": "Filter",

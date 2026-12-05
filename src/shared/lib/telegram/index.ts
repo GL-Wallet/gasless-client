@@ -1,7 +1,7 @@
 /**
  * The only place the app talks to the Telegram SDK (@tma.js/sdk-react 3.x).
  * A future SDK major (4.x) should only need changes in this folder and in
- * src/dev/telegram-env.ts. See docs/specs/004-sdk-v3-native.md.
+ * src/dev/telegram-env.ts. See openspec/specs/native-sdk/spec.md.
  */
 export { useBottomButtonsVisible, useMainButton, useSecondaryButton, useSuppressBottomButtons } from './bottom-buttons'
 export type { BottomButtonParams } from './bottom-buttons'

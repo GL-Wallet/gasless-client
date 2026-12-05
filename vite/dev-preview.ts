@@ -173,7 +173,7 @@ export function mockApiFallback(isMock: boolean, apiBaseUrl?: string): Plugin {
     configResolved() {
       // A shell variable or .env.mock.local beats .env.mock: refuse a real API base URL.
       if (isMock && apiBaseUrl)
-        throw new Error(`Mock mode needs an empty VITE_API_BASE_URL, got "${apiBaseUrl}" (shell or .env.mock.local). See docs/specs/017-dx-preview.md.`)
+        throw new Error(`Mock mode needs an empty VITE_API_BASE_URL, got "${apiBaseUrl}" (shell or .env.mock.local). See openspec/specs/dev-experience/spec.md.`)
     },
     configureServer(server) {
       if (!isMock)

@@ -1,6 +1,6 @@
 /**
  * Recipient input and scanned payloads (pure, unit-tested in recipient.test.ts).
- * Shared contract for Home "Scan" and "Quick send" (see docs/specs/013-ui-send.md).
+ * Shared contract for Home "Scan" and "Quick send" (see openspec/specs/send-flow/spec.md).
  */
 import { TronWeb } from 'tronweb'
 import { normalizeLinkAmount } from './amount'

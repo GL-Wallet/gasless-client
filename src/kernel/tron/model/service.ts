@@ -16,7 +16,7 @@ import {
   SOLIDITY_NODE,
   USDT_CONTRACT_ADDRESS,
 } from '../config'
-import { tronProvider } from '../http'
+import { TRON_HEADERS, tronProvider } from '../http'
 import { usdtAbi } from '../usdt-abi'
 import { createReadOnlyTronWeb } from './builders'
 import { getTrxBalance } from './queries'
@@ -31,9 +31,7 @@ function createTronWebInstance(privateKey?: PrivateKey, address?: WalletAddress)
     solidityNode: tronProvider(SOLIDITY_NODE),
     eventServer: tronProvider(EVENT_SERVER),
     privateKey,
-    headers: {
-      'TRON-PRO-API-KEY': import.meta.env.VITE_TRONGRID_API_KEY,
-    },
+    headers: TRON_HEADERS,
   })
 }
 
@@ -168,7 +166,7 @@ async function createAndSignTrxTransaction(
 async function fetchBalances(
   address: WalletAddress,
   privateKey?: PrivateKey,
-): Promise<Balances> {
+): Promise<Balances | null> {
   if (!address) {
     throw new Error('User wallet address is required.')
   }
@@ -191,11 +189,11 @@ async function fetchBalances(
     }
   }
   catch (error) {
+    // A failed read is NOT a zero balance (W-1, docs/product/audit-wallet-ui.md): returning
+    // {TRX:0,USDT:0} painted a real "$0.00" hero on the Wallet tab and made a transport failure
+    // indistinguishable from an empty wallet. null keeps the last known balances instead.
     console.error('Error fetching balances:', error)
-    return {
-      TRX: 0,
-      USDT: 0,
-    }
+    return null
   }
 }
 
@@ -269,7 +267,21 @@ async function getTransactionStatus(
 }
 
 // Create Wallet
-const createWallet = () => TronWeb.createRandom()
+/** TronWeb's default derivation path; `createRandom()` reports it and `fromMnemonic()` omits it. */
+const TRON_DERIVATION_PATH = 'm/44\'/195\'/0\'/0/0'
+
+function createWallet(existingAddresses: readonly string[] = []) {
+  // Local chain development (`pnpm dev:local`, docs/dev-local.md): a fixed, public mnemonic, so the
+  // bootstrap can fund the wallet before the browser opens and a reset lands on the same address.
+  const devMnemonic = import.meta.env.DEV ? import.meta.env.VITE_DEV_MNEMONIC : undefined
+  if (!devMnemonic)
+    return TronWeb.createRandom()
+  // `fromMnemonic` omits `path`, which the wallet store persists; supply the standard TRON path.
+  const wallet = { ...TronWeb.fromMnemonic(devMnemonic), path: TRON_DERIVATION_PATH }
+  // One phrase, one address: a second "Create new wallet" must still be a NEW wallet
+  // (two entries with the same address break the switcher, rename and Undo).
+  return existingAddresses.includes(wallet.address) ? TronWeb.createRandom() : wallet
+}
 
 // Restore Wallet
 function restoreWallet(

@@ -11,7 +11,7 @@ import { urlJoin } from '@/shared/utils/urlJoin'
  * - unknown: the request may have reached the network (timeout, lost
  *   connection, 5xx, 409, empty server answer). Never shown as "Failed":
  *   the user must check history before trying again.
- * See docs/specs/002-sprint1-trust-and-first-success.md.
+ * See openspec/specs/send-flow/spec.md.
  */
 export type OutcomeStatus = 'submitted' | 'failed' | 'unknown'
 export type OutcomeKind = 'transfer' | 'exchange'

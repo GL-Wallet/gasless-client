@@ -1,5 +1,5 @@
 /**
- * `npm run ui:score` capture step (spec 017, docs/design/UI-SCORE.md "Automatic deductions").
+ * `npm run ui:score` capture step (spec 017, docs/design/system/UI-SCORE.md "Automatic deductions").
  * For every screen in screens.ts and every variant (theme × platform × viewport) it saves a
  * PNG and a JSON with the measured problems. scripts/ui-score.mjs builds the manifest.
  */

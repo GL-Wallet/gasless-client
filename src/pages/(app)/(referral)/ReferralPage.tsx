@@ -112,7 +112,7 @@ export function ReferralPage() {
         <RewardsSteps minClaim={minRewardLimit} />
         <RewardsMore />
         <RewardsFaq minClaim={minRewardLimit} />
-        </div>
+      </div>
     )
   }
 

@@ -93,11 +93,13 @@ test.describe('with request links on', () => {
     await expect(page.getByTestId('exchange-guide')).toHaveCount(0)
   })
 
-  test('Buy USDT: coming soon, with Request via link and From an exchange', async ({ page }) => {
+  test('Buy USDT: not available, with Request via link and From an exchange', async ({ page }) => {
     const sheet = await openReceiveSheet(page)
     await sheet.getByRole('button', { name: /Buy USDT/ }).click()
     await expect(page).toHaveURL(/method=buy/)
-    await expect(page.getByRole('heading', { name: 'Buying in Gasless is coming soon' })).toBeVisible()
+    // BuyUsdtPage renders BuySoonPage embedded with the `buy.unavailable.*` copy.
+    await expect(page.getByRole('heading', { name: 'Buying with a card isn\'t available yet' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Request via link/ })).toBeVisible()
     await expect(page.getByLabel('QR code of your address')).toHaveCount(0)
     await page.getByRole('button', { name: /From an exchange/ }).click()
     await expect(page.getByRole('heading', { name: 'Withdraw from an exchange' })).toBeVisible()
@@ -269,7 +271,9 @@ test('requests off: Buy USDT → Ask a friend replaces the buy page (Back leaves
   await enterPin(page)
   const sheet = await openReceiveSheet(page)
   await sheet.getByRole('button', { name: /Buy USDT/ }).click()
-  await expect(page.getByRole('heading', { name: 'Buying in Gasless is coming soon' })).toBeVisible()
+  // Same fallback body, embedded: the buy screen's own "not available" headline.
+  await expect(page.getByRole('heading', { name: 'Buying with a card isn\'t available yet' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /From an exchange/ })).toBeVisible()
   await page.getByRole('button', { name: /Ask a friend/ }).click()
   await expect(page).toHaveURL(/method=friend/)
   await page.goBack()

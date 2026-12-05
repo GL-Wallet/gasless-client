@@ -1,7 +1,7 @@
 /**
  * Spec 015 screenshot harness (not a test): every own-wallet screen and state
  * in light/dark x iOS/Android x 390/360 widths, for the UI score loop
- * (docs/design/UI-SCORE.md). Runs only with E2E_SHOTS_DIR set:
+ * (docs/design/system/UI-SCORE.md). Runs only with E2E_SHOTS_DIR set:
  *   E2E_OWN_WALLET_PORT=5340 E2E_SHOTS_DIR=/tmp/shots npx playwright test -c playwright.own-wallet.config.ts
  * Made-up wallets from the DEV gallery (/__own-wallet); no network.
  */

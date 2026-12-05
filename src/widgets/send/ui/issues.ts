@@ -16,7 +16,7 @@ export interface IssueMessage {
 /**
  * Exchange deep link with the USDT -> TRX preset (the only direction today).
  * `trx` is the TRX still missing, a hint for the Exchange screen (contract in
- * docs/specs/013-ui-send.md; the Exchange screen may ignore it).
+ * openspec/specs/send-flow/spec.md; the Exchange screen may ignore it).
  */
 export function getTrxPath(missingTrx?: number): string {
   const params = new URLSearchParams({ from: 'USDT', to: 'TRX', source: 'send' })

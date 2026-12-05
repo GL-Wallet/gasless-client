@@ -91,13 +91,33 @@ if (major > 20 || (major === 20 && minor >= 11))
 else
   bad(`Node ${process.versions.node}`, 'Use Node 20.11 or newer (nvm install 20)')
 if (!existsSync(path.join(root, 'node_modules')))
-  bad('node_modules missing', 'npm ci')
+  bad('node_modules missing', 'pnpm install (from the repo root)')
 else if (!existsSync(path.join(root, 'node_modules', 'msw')))
-  bad('dev dependencies missing (msw)', 'npm ci')
-else if (statSync(path.join(root, 'package-lock.json')).mtimeMs > statSync(path.join(root, 'node_modules', '.package-lock.json')).mtimeMs + 1000)
-  warn('package-lock.json is newer than node_modules', 'npm ci')
-else
-  ok('node_modules installed')
+  bad('dev dependencies missing (msw)', 'pnpm install (from the repo root)')
+else {
+  // This is a pnpm workspace: the lockfile lives at the repo root and pnpm marks an install with
+  // node_modules/.modules.yaml, not npm's .package-lock.json. Stat-ing the npm paths unconditionally
+  // threw ENOENT here and aborted every later section of the doctor (docs/product/audit-dx.md DX-1).
+  const repoRoot = path.resolve(root, '../..')
+  const lockfile = [
+    path.join(repoRoot, 'pnpm-lock.yaml'),
+    path.join(root, 'package-lock.json')
+  ].find(p => existsSync(p))
+  const installMarker = [
+    path.join(repoRoot, 'node_modules', '.modules.yaml'),
+    path.join(root, 'node_modules', '.modules.yaml'),
+    path.join(root, 'node_modules', '.package-lock.json')
+  ].find(p => existsSync(p))
+
+  if (!lockfile)
+    bad('no lockfile found', 'run pnpm install from the repo root')
+  else if (!installMarker)
+    bad('node_modules has no install marker', 'pnpm install (from the repo root)')
+  else if (statSync(lockfile).mtimeMs > statSync(installMarker).mtimeMs + 1000)
+    warn(`${path.basename(lockfile)} is newer than node_modules`, 'pnpm install (from the repo root)')
+  else
+    ok('node_modules installed')
+}
 const pwCache = process.env.PLAYWRIGHT_BROWSERS_PATH
   || (process.platform === 'darwin' ? path.join(homedir(), 'Library', 'Caches', 'ms-playwright') : path.join(homedir(), '.cache', 'ms-playwright'))
 const pwBrowsers = existsSync(pwCache) ? readdirSync(pwCache) : []

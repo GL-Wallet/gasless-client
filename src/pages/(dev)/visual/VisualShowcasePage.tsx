@@ -2,7 +2,7 @@
  * /__visual: dev-only sticker gallery for docs/specs/011-visual-direction.md.
  *
  * Owner decision 2026-12-04: illustrations are Telegram animated emoji
- * (self-hosted copies, see docs/design/ASSETS.md). One section per moment in
+ * (self-hosted copies, see docs/design/system/ASSETS.md). One section per moment in
  * STICKER_FOR (docs/design/STICKERS.md). Each sticker sits alone on the plain
  * Telegram background, centred, 120 pt (160 pt on hero moments), in the image
  * slot of a TGUI Placeholder, and plays once then loops gently. Screens are not

@@ -38,7 +38,8 @@ test('smart paste: a valid address on the clipboard becomes a Paste chip', async
   const to = await page.evaluate(() => window.__GASLESS_MOCK__!.addresses.contacts[2])
   await page.evaluate(t => navigator.clipboard.writeText(t), to)
   await go(page, '/wallet-transfer/USDT?to=&amount=')
-  await page.keyboard.type('5')
+  // The phone model (openScenario uses iOS): the on-screen pad takes the digits.
+  await page.getByRole('group', { name: 'Amount keypad' }).getByRole('button', { name: '5', exact: true }).click()
   await page.locator('[data-send-cta]').click()
   const chip = page.getByTestId('paste-chip')
   await expect(chip).toContainText(`${to.slice(0, 4)}…${to.slice(-4)}`)
@@ -55,7 +56,7 @@ test('smart paste: an invalid clipboard shows nothing', async ({ page, context, 
   await home(page)
   await page.evaluate(() => navigator.clipboard.writeText('TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6u'))
   await go(page, '/wallet-transfer/USDT')
-  await page.keyboard.type('5')
+  await page.getByRole('group', { name: 'Amount keypad' }).getByRole('button', { name: '5', exact: true }).click()
   await page.locator('[data-send-cta]').click()
   await expect(page.getByTestId('send-to-input')).toBeVisible()
   await page.waitForTimeout(500)

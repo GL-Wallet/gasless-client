@@ -78,4 +78,38 @@ test('closing every promo leaves no gap', async ({ page }) => {
     const assets = await card.boundingBox()
     return assets!.y - (actions!.y + actions!.height)
   }).toBeLessThan(24)
+
+  /**
+   * Owner bug (forensic #4/#5): the relay fee leg of a gasless send showed up in the
+   * history as "Gasless exchange −3.5 TRX", and Tx details showed "Network fee —".
+   * The fee leg is its own row labelled "Network fee" (never an exchange), and the
+   * details resolve the amount from the paired leg instead of printing a dash.
+   * Mock: the 5.6 TRX transfer to the deposit address one day ago pairs with the
+   * 74.25 USDT send at the same minute; the 2.8 TRX row sits outside /fees/range.
+   */
+  test('the relay fee leg reads "Network fee", and its details have no dash', async ({ page }) => {
+    await openScenario(page, 'funded', 'dark')
+    await enterPin(page)
+    const recent = page.locator('section[aria-label="Recent activity"]')
+    await expect(recent).toBeVisible()
+    await recent.getByRole('button', { name: 'See all' }).click()
+
+    const list = page.getByTestId('activity-list')
+    await expect(list).toBeVisible()
+    const feeRow = list.getByRole('button', { name: /Network fee/ })
+    await expect(feeRow).toHaveCount(1)
+    await expect(feeRow).toContainText('Network fee')
+    await expect(feeRow).toContainText('−5.6 TRX')
+    // Never "Gasless exchange" for a fee: no row here is a swap.
+    await expect(list.getByRole('button', { name: /Gasless exchange/ })).toHaveCount(0)
+    // The out-of-range TRX row stays an ordinary send to the deposit address.
+    await expect(list.getByRole('button', { name: /−2\.8 TRX/ })).toHaveCount(1)
+
+    await feeRow.click()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet.getByTestId('tx-timeline')).toBeVisible()
+    // The mock receipt knows the fee of this transfer: it is a real amount, not "—".
+    await expect(sheet.getByText('3.45 TRX')).toBeVisible()
+    await expect(sheet.getByText('—', { exact: true })).toHaveCount(0)
+  })
 })

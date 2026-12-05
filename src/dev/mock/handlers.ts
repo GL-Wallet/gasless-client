@@ -361,9 +361,13 @@ export function createHandlers(scenario: Scenario) {
         return HttpResponse.json({ id: value, blockNumber: 61_000_123, blockTimeStamp: Date.now(), fee: 8_345_000, result: 'FAILED', receipt: { result: 'OUT_OF_ENERGY', energy_fee: 8_345_000 } })
       return HttpResponse.json({ id: value, blockNumber: 61_000_123, blockTimeStamp: Date.now(), fee: 3_450_000, receipt: { result: 'SUCCESS', energy_usage_total: 64_285, energy_fee: 3_450_000 } })
     }),
+    // The two node lookups must agree: `?txstatus=pending` keeps the tx unknown and
+    // `?txstatus=failed` reports REVERT, the same verdict gettransactioninfobyid gives.
     http.post(`${node}/wallet/gettransactionbyid`, async ({ request }) => {
       const { value } = await request.json() as { value: string }
-      return HttpResponse.json(scenario.outcomeUnknown ? {} : { txID: value, ret: [{ contractRet: 'SUCCESS' }] })
+      if (scenario.outcomeUnknown || devOptions.txstatus === 'pending')
+        return HttpResponse.json({})
+      return HttpResponse.json({ txID: value, ret: [{ contractRet: devOptions.txstatus === 'failed' ? 'REVERT' : 'SUCCESS' }] })
     }),
     http.all(`${node}/*`, ({ request }) => {
       console.warn(`[mock] No TronGrid mock for ${request.method} ${new URL(request.url).pathname}. Add one in src/dev/mock/handlers.ts.`)

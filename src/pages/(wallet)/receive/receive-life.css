@@ -74,3 +74,31 @@ html[data-perf='low'] .rl-ambient { display: none; }
 }
 .rl-celebrate .rl-ambient { top: 10%; height: 380px; }
 .rl-celebrate__amount { margin-top: 12px; font-size: 40px !important; line-height: 46px !important; letter-spacing: -0.02em; }
+
+/* Buy USDT (Walt ref-16 hero): one token with the network on its corner. */
+.rl-coin-solo {
+  position: relative;
+  display: inline-flex;
+  width: 72px;
+  height: 72px;
+  justify-content: center;
+}
+.rl-coin-solo .rl-coin { position: static; }
+.rl-coin-solo__net {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 3px var(--tgui--secondary_bg_color);
+}
+
+/* Buy amount: 16 pt so iOS does not zoom the page on focus, tabular so digits keep their place. */
+.rl-buy-amount {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 40px;
+  text-align: right;
+}

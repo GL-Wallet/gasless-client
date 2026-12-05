@@ -14,7 +14,7 @@
  * it. Phones can't reach 127.0.0.1: use the tunnel mode for them.
  *
  * Only the DEV bot is ever touched. The token is read from .env.browser.local, never printed.
- * See docs/specs/006-real-telegram-dev.md.
+ * See openspec/specs/dev-experience/spec.md.
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'

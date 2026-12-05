@@ -17,7 +17,7 @@ function tg(name: string, ms: number): StickerSpec {
 /**
  * Telegram animated emoji (artwork (c) Telegram), taken once from the SpaceUI CDN
  * and re-encoded; used inside the Telegram Mini App by owner decision 2026-12-04.
- * Why each sticker: docs/design/STICKERS.md. Source and licence risk: docs/design/ASSETS.md.
+ * Why each sticker: docs/design/STICKERS.md. Source and licence risk: docs/design/system/ASSETS.md.
  */
 export const STICKERS = {
   'money-with-wings': tg('money-with-wings', 2970), // U+1F4B8 Money With Wings

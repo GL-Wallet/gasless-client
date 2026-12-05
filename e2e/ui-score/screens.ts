@@ -1,5 +1,5 @@
 /**
- * Screens and states captured by `npm run ui:score` (spec 017, docs/design/UI-SCORE.md).
+ * Screens and states captured by `npm run ui:score` (spec 017, docs/design/system/UI-SCORE.md).
  *
  * To add a screen from another branch, append one entry to SCREENS (keep one entry
  * per block so merges stay clean). `open` starts from a fresh page of the given mock

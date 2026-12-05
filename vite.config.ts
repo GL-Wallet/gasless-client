@@ -74,7 +74,24 @@ export default defineConfig(({ mode }) => {
   const isPerfBuild = isMock && isTruthy(process.env.PERF_BUILD)
 
   return {
-    ...(isPerfBuild ? { define: { 'import.meta.env.DEV': 'true' } } : {}),
+    // Mock mode is hermetic (spec 017): `.env.local` may point the dev build at a local
+    // TRE node + TronGrid shim for full-stack work, and Vite loads that file in every
+    // mode. The mock answers the app's own chain hosts and refuses every other origin
+    // (that is how "never reaches a network" is enforced), so a local chain would read
+    // as balance 0 / empty history. The fixed dev mnemonic is worse: every "Create new
+    // wallet" would derive the same address as the seeded one (duplicate wallets).
+    // Pin both to empty in mock (and the perf mock build) so the app uses its defaults.
+    ...(isMock
+      ? {
+          define: {
+            ...(isPerfBuild ? { 'import.meta.env.DEV': 'true' } : {}),
+            'import.meta.env.VITE_TRON_NODE': '""',
+            'import.meta.env.VITE_USDT_CONTRACT_ADDRESS': '""',
+            'import.meta.env.VITE_TRONGRID_BASE_URL': '""',
+            'import.meta.env.VITE_DEV_MNEMONIC': '""',
+          },
+        }
+      : isPerfBuild ? { define: { 'import.meta.env.DEV': 'true' } } : {}),
     // One deps cache per port: parallel servers never re-optimise each other's deps.
     cacheDir: devCacheDir(process.cwd(), Number(devEnv.DEV_PORT) || undefined, mode),
     optimizeDeps: isMock ? { include: ['msw', '@mswjs/interceptors', '@mswjs/interceptors/fetch', '@mswjs/interceptors/XMLHttpRequest'] } : undefined,

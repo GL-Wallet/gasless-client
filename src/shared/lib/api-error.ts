@@ -2,7 +2,8 @@ import { isAxiosError } from 'axios'
 
 /**
  * Normalised view of any error the app can show to a user.
- * See docs/specs/002-sprint1-trust-and-first-success.md (error system).
+ * The envelope (statusCode, code, message, operationId, outcome, retryable) is owned by
+ * openspec/specs/money-transfers/spec.md -> "Every error uses one envelope".
  */
 export interface AppErrorInfo {
   /** Short machine code, e.g. NETWORK, TIMEOUT, HTTP_400, or a backend `code`. */

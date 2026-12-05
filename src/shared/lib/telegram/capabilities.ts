@@ -6,7 +6,7 @@ export type SecureStorageSupport = 'supported' | 'unsupported'
 /**
  * SecureStorage (Bot API 9.0, iOS Keychain / Android Keystore) capability check.
  *
- * Detection only: nothing is stored there yet. See docs/specs/004-sdk-v3-native.md
+ * Detection only: nothing is stored there yet. See openspec/specs/native-sdk/spec.md
  * ("SecureStorage design note") for the plan to move the wallet key.
  *
  * The version check alone is not enough: Telegram Desktop and Web report a 9.x

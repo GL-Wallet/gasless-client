@@ -117,12 +117,15 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
       throw new Error('A connected wallet must not carry a mnemonic')
     }
 
-    // Connecting the same external wallet again just selects it.
+    // One address is one wallet: connecting an external wallet again just selects it,
+    // and an in-app phrase that derives an address already in the list selects that
+    // entry instead of adding a second copy (a fixed dev mnemonic does exactly that).
     const existing = get().addresses.findIndex(w => w.address === data.address && w.kind === kind)
-    if (existing >= 0 && kind !== 'mnemonic') {
+    if (existing >= 0) {
       set(
         produce((draft) => {
-          Object.assign(draft.addresses[existing], { wcWalletId: data.wcWalletId, peerName: data.peerName })
+          if (kind !== 'mnemonic')
+            Object.assign(draft.addresses[existing], { wcWalletId: data.wcWalletId, peerName: data.peerName })
           draft.activeIndex = existing
         }),
       )

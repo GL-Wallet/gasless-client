@@ -106,7 +106,11 @@ export function CreateBatch({ id, txs }: BatchProps) {
           privateKey,
         )
 
-        if (balance.TRX < totalFee) {
+        // An unreadable balance is not a zero balance: refuse rather than guess.
+        if (!balance) {
+          toast.error(t('batch.error.default'))
+        }
+        else if (balance.TRX < totalFee) {
           toast.error(t('batch.error.insufficientTRXBalance'))
         }
         else if (balance.USDT < totalAmount) {

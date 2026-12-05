@@ -210,14 +210,14 @@ export function classifyDispatchedError(error: unknown, pendingTxid?: Transactio
   if (httpStatus === 409)
     return { status: 'indeterminate', error, txid: pendingTxid }
 
-  // Any other 4xx = refused before broadcasting. Everything else (5xx, gateway
-  // 502/504, timeout / no response, a post-broadcast Error) may be on chain.
-  const serverRefusedBeforeBroadcast
-    = httpStatus !== undefined && httpStatus >= 400 && httpStatus < 500
-
-  return serverRefusedBeforeBroadcast
-    ? { status: 'rejected', error }
-    : { status: 'indeterminate', error, txid: pendingTxid }
+  // Everything left is UNPROVEN: a 4xx whose body carried no `outcome` (a proxy
+  // page, an unparseable body), any 5xx, a timeout, no response at all. The signed
+  // payment and fee transactions were already posted, so "refused before
+  // broadcasting" is a claim only the server can make — and it did not make it.
+  // Treating a bare 4xx as proof offered "Try again" on a payment that may be on
+  // chain (SF-1, docs/product/audit-send-onboarding.md). A real refusal arrives as
+  // `outcome: NOT_SENT` and is handled above; so is `FAILED`.
+  return { status: 'indeterminate', error, txid: pendingTxid }
 }
 
 export function useTrc20Transfer() {
