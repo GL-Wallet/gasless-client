@@ -8,7 +8,6 @@ import { expect, test } from '@playwright/test'
 import { awaitBalances, enterPin, gotoPath, mainButton, mockAddresses, openScenario } from './helpers'
 
 async function openSocial(page: Page, scenario = 'funded') {
-  await page.addInitScript(() => localStorage.setItem('flag.socialPayments', '1'))
   // The dev Telegram mock asks for write access with window.confirm: answer it.
   await page.addInitScript(() => {
     window.confirm = () => true

@@ -3,7 +3,7 @@ import { AtSign, Layers, ScanLine, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { sendPath, useQuickSend } from '@/features/wallet-actions/transfer'
-import { feeIsInTrx, FLAGS, isFlagOn } from '@/shared/config/flags'
+import { feeIsInTrx, SHIPPED } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
@@ -20,7 +20,7 @@ export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (
   const { t } = useTranslation()
   // Recent recipients with contact names (address book, flag socialPayments).
   const { recipients, open: openQuickSend } = useQuickSend(5)
-  const social = isFlagOn('socialPayments')
+  const social = SHIPPED.socialPayments
   const wallet = useWallet()
   const go = (to: string) => {
     onOpenChange(false)
@@ -63,8 +63,8 @@ export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (
               <HubOption key="username" soon icon={<AtSign />} title={t('hub.send.username', 'A Telegram user (@username)')} subtitle={t('hub.send.usernameFacts', 'No address needed')} />
             ),
             // Checks are funded from the in-app key: not for a connected wallet (spec 007).
-            (social || FLAGS.checks) && !isExternalWallet(wallet) && (
-              <HubOption key="check" soon={!FLAGS.checks} icon={<Ticket />} title={t('hub.send.check', 'Create a check (link)')} subtitle={t('hub.send.checkFacts', 'Anyone with the link can claim it')} onClick={() => go(ROUTES.CHECKS)} />
+            (social || SHIPPED.checks) && !isExternalWallet(wallet) && (
+              <HubOption key="check" soon={!SHIPPED.checks} icon={<Ticket />} title={t('hub.send.check', 'Create a check (link)')} subtitle={t('hub.send.checkFacts', 'Anyone with the link can claim it')} onClick={() => go(ROUTES.CHECKS)} />
             ),
           ]}
         </HubSection>

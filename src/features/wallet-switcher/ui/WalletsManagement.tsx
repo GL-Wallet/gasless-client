@@ -6,7 +6,7 @@ import { isExternalWallet, useLockedWallets, useWalletStore } from '@/entities/w
 import { walletKindLabel } from '@/features/wallet-connect/model/wallets'
 import { ConnectWalletSheet } from '@/features/wallet-connect/ui/ConnectWalletSheet'
 import { useWalletSetupActions } from '@/features/wallet-setup'
-import { isFlagOn } from '@/shared/config/flags'
+import { PREVIEW } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward, withPageTransition } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
@@ -39,7 +39,7 @@ export function WalletsManagement() {
   const [connectOpen, setConnectOpen] = useState(false)
   const locked = useLockedWallets()
   const telegram = isTelegramRuntime()
-  const connectReady = isFlagOn('ownWallet') || !telegram
+  const connectReady = PREVIEW.ownWallet || !telegram
   const total = addresses.reduce((sum, w) => sum + (w.balances?.USDT ?? 0), 0)
 
   const start = (go: () => void) => () => {

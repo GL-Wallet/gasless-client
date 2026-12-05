@@ -7,7 +7,7 @@ import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useWallet } from '@/entities/wallet'
-import { FLAGS } from '@/shared/config/flags'
+import { SHIPPED } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { getErrorInfo } from '@/shared/lib/api-error'
 import { navigateForward, SPRING } from '@/shared/lib/motion'
@@ -236,11 +236,11 @@ export function FindByUsername() {
 /** Settings rows for social payments (additive: rendered by AppSettingsPage behind flags). */
 export function SocialSettingsSection() {
   const { t } = useTranslation()
-  const me = useQuery({ queryKey: ME_KEY, queryFn: socialApi.getDirectoryMe, retry: false, enabled: FLAGS.sendToUsername })
-  if (!FLAGS.sendToUsername && !FLAGS.checks)
+  const me = useQuery({ queryKey: ME_KEY, queryFn: socialApi.getDirectoryMe, retry: false, enabled: SHIPPED.sendToUsername })
+  if (!SHIPPED.sendToUsername && !SHIPPED.checks)
     return null
   const rows = [
-    FLAGS.sendToUsername && (
+    SHIPPED.sendToUsername && (
       <NavCell
         key="findable"
         Component="button"
@@ -254,7 +254,7 @@ export function SocialSettingsSection() {
         {t('social.findable.title', 'Find me by username')}
       </NavCell>
     ),
-    FLAGS.checks && (
+    SHIPPED.checks && (
       <NavCell
         key="checks"
         Component="button"

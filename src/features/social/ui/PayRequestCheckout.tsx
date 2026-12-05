@@ -19,7 +19,7 @@ import { quoteRefreshInterval } from '@/features/wallet-actions/transfer/model/q
 import { useTrc20Transfer } from '@/features/wallet-actions/transfer/model/useUsdtTransfer'
 import { walletKindLabel } from '@/features/wallet-connect'
 import { api } from '@/kernel/api'
-import { FLAGS } from '@/shared/config/flags'
+import { SHIPPED } from '@/shared/config/features'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { getErrorInfo } from '@/shared/lib/api-error'
@@ -77,7 +77,7 @@ export function PaySheet() {
   const flow = usePayFlowStore(s => (sheetId ? s.flows[sheetId] : undefined))
   const choose = usePayFlowStore(s => s.choose)
   const receipt = useIncomingRequestStore(s => s.receipt)
-  if (!FLAGS.paymentRequests)
+  if (!SHIPPED.paymentRequests)
     return null
   return (
     <FloatingSheet
@@ -356,7 +356,7 @@ function Checkout({ request, flow, onDone, openAmount = false, onChangeAmount }:
         return
       case 'sent':
         sheet.close()
-        if (FLAGS.receipts)
+        if (SHIPPED.receipts)
           rememberSentTransfer({ txid: step.txid, to: request.address, amount: request.amount, token: AVAILABLE_TOKENS.USDT, at: Date.now(), fee: info.data.fee + BANDWIDTH_COST })
         rememberPaidRequest(request.id, { txid: step.txid, at: Date.now(), status: 'paid' })
         dismissBanner()
@@ -680,7 +680,7 @@ function PaidRequest({ request, flow, onDone }: { request: PaymentRequest & { am
         {confirmed && <ShareReceiptButton txid={flow.txid} variant="plain" onOpen={() => setReceipt(true)} />}
       </div>
 
-      {FLAGS.payReminders && confirmed && (
+      {SHIPPED.payReminders && confirmed && (
         <Section footer={<Section.Footer><span className="text-ds-text-secondary">{t('social.pay.remindFooter', 'The bot reminds you; you confirm each payment yourself.')}</span></Section.Footer>}>
           <Cell
             Component="label"

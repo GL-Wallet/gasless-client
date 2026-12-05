@@ -4,7 +4,7 @@ import { Cell, Subheadline, Title } from '@telegram-apps/telegram-ui'
 import { Copy } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FLAGS } from '@/shared/config/flags'
+import { SHIPPED } from '@/shared/config/features'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { hapticNotify, hapticSelection, shareWithFallback } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
@@ -27,7 +27,7 @@ const PAGE = 5
 export function SentRequestsSection({ walletAddress }: { walletAddress?: string }) {
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useState<PaymentRequestRow | null>(null)
-  const enabled = FLAGS.paymentRequests && !!walletAddress
+  const enabled = SHIPPED.paymentRequests && !!walletAddress
   const requests = useInfiniteQuery({
     queryKey: ['social-sent-requests', walletAddress],
     queryFn: ({ pageParam }) => socialApi.getMyRequests({ limit: PAGE, cursor: pageParam }),

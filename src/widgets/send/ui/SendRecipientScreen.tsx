@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { formatAmountInput, parseScanPayload, pasteCandidate, shortAddress, useRecipients } from '@/features/wallet-actions/transfer'
 import { WalletAvatar } from '@/features/wallet-switcher'
-import { FLAGS, isFlagOn } from '@/shared/config/flags'
+import { PREVIEW, SHIPPED } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact, hapticNotify, readClipboardQuietly, scanQrCode } from '@/shared/lib/telegram'
@@ -52,14 +52,14 @@ const header = (title: string) => <Section.Header className="[&_*]:!normal-case"
 export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransfer, onEditAmount: () => void, reason?: string }) {
   const { t, i18n } = useTranslation()
   const lng = i18n.language
-  const social = isFlagOn('socialPayments')
-  const v2Fees = isFlagOn('v2Fees')
+  const social = SHIPPED.socialPayments
+  const v2Fees = PREVIEW.v2Fees
   const { recent, contacts, labelOf } = useRecipients()
   const wallet = useWallet()
   const wallets = useWalletStore(st => st.addresses)
   const otherWallets = wallets.length >= 2 ? wallets.filter(w => w.address !== wallet.address) : []
-  const toUsername = social && FLAGS.sendToUsername
-  const byCheck = FLAGS.checks && !isExternalWallet(wallet)
+  const toUsername = social && SHIPPED.sendToUsername
+  const byCheck = SHIPPED.checks && !isExternalWallet(wallet)
   const [touched, setTouched] = useState(false)
   const [scanAmount, setScanAmount] = useState<{ amount: string, token?: 'USDT' | 'TRX' }>()
 

@@ -5,7 +5,7 @@ import { Caption, Cell, Subheadline, Tappable, Text } from '@telegram-apps/teleg
 import { BadgeCheck, Coins, Gift, Percent, Ticket, Users, Wallet, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isFlagOn } from '@/shared/config/flags'
+import { PREVIEW } from '@/shared/config/features'
 import { LINKS } from '@/shared/config/links'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { hapticImpact, openExternalLink } from '@/shared/lib/telegram'
@@ -60,10 +60,11 @@ export function RewardsSteps({ minClaim }: { minClaim: number | undefined }) {
  */
 export function RewardsMore() {
   const { t } = useTranslation()
-  const rows = [
-    isFlagOn('v2Fees') && { key: 'credits', icon: <Zap />, tone: 'orange', title: t('rewards.more.credits', 'Fee credits'), text: t('rewards.more.creditsText', 'Prepay network fees in USDT') },
-    isFlagOn('promoCodes') && { key: 'promo', icon: <Ticket />, tone: 'purple', title: t('rewards.more.promo', 'Promo code'), text: t('rewards.more.promoText', 'Redeem a code from a partner') },
-  ].filter(Boolean) as { key: string, icon: ReactNode, tone: SettingsIconColor, title: string, text: string }[]
+  interface MoreRow { key: string, icon: ReactNode, tone: SettingsIconColor, title: string, text: string }
+  const rows: MoreRow[] = [
+    ...(PREVIEW.v2Fees ? [{ key: 'credits', icon: <Zap />, tone: 'orange' as const, title: t('rewards.more.credits', 'Fee credits'), text: t('rewards.more.creditsText', 'Prepay network fees in USDT') }] : []),
+    ...(PREVIEW.promoCodes ? [{ key: 'promo', icon: <Ticket />, tone: 'purple' as const, title: t('rewards.more.promo', 'Promo code'), text: t('rewards.more.promoText', 'Redeem a code from a partner') }] : []),
+  ]
   if (!rows.length)
     return null
   return (

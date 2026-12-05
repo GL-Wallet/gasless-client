@@ -1,7 +1,7 @@
 import type { ReceiveSource } from '@/shared/constants/routes'
 import { useTranslation } from 'react-i18next'
 import { useWallet } from '@/entities/wallet'
-import { FLAGS } from '@/shared/config/flags'
+import { SHIPPED } from '@/shared/config/features'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { navigateForward } from '@/shared/lib/motion'
@@ -20,10 +20,10 @@ export function shareAddressWithFriend(address: string, text: string) {
 
 /**
  * True when "Request via link" exists: the /request route is registered only
- * behind FLAGS.paymentRequests (read once at startup, so it matches the router).
+ * behind SHIPPED.paymentRequests (read once at startup, so it matches the router).
  */
 export function requestLinksOn(): boolean {
-  return FLAGS.paymentRequests
+  return SHIPPED.paymentRequests
 }
 
 /**

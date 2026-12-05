@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Banner, Button } from '@telegram-apps/telegram-ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FLAGS } from '@/shared/config/flags'
+import { SHIPPED } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { socialApi } from '../model/api'
@@ -21,18 +21,18 @@ export function IncomingInvitesBanner() {
   const invites = useQuery({
     queryKey: ['social-incoming-invites'],
     queryFn: socialApi.getIncomingInvites,
-    enabled: FLAGS.sendToUsername && !dismissed,
+    enabled: SHIPPED.sendToUsername && !dismissed,
     retry: false,
     staleTime: 5 * 60_000,
   })
   const me = useQuery({
     queryKey: ['social-directory-me'],
     queryFn: socialApi.getDirectoryMe,
-    enabled: FLAGS.sendToUsername && !dismissed && !!invites.data?.length,
+    enabled: SHIPPED.sendToUsername && !dismissed && !!invites.data?.length,
     retry: false,
   })
 
-  if (!FLAGS.sendToUsername || dismissed || !invites.data?.length || me.data?.findable !== false)
+  if (!SHIPPED.sendToUsername || dismissed || !invites.data?.length || me.data?.findable !== false)
     return null
 
   const names = [...new Set(invites.data.map(i => i.inviterName).filter((n): n is string => !!n))]

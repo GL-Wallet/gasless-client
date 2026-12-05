@@ -16,7 +16,7 @@ import { api } from '@/kernel/api'
 import { isAuthCancelled } from '@/kernel/auth'
 import { isSignerError } from '@/kernel/signer'
 import { isAccountActivated } from '@/kernel/tron'
-import { FLAGS, isFlagOn } from '@/shared/config/flags'
+import { SHIPPED } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { track } from '@/shared/lib/analytics'
@@ -136,7 +136,7 @@ export function useSendTransfer() {
   const { t, i18n } = useTranslation()
   const wallet = useWallet()
   const alert = useAlert()
-  const social = isFlagOn('socialPayments')
+  const social = SHIPPED.socialPayments
   const touchContact = useAddressBookStore(store => store.touch)
 
   // Fresh balances when Send opens (cached ones render first).
@@ -359,7 +359,7 @@ export function useSendTransfer() {
         if (social && confirmValues)
           touchContact(confirmValues.address, confirmValues.username).catch(() => {})
         // Social payments (spec 016): the result page offers a receipt for this transfer.
-        if (FLAGS.receipts && confirmValues)
+        if (SHIPPED.receipts && confirmValues)
           rememberSentTransfer({ txid: outcome.txid, to: confirmValues.address, amount: confirmValues.amount, token: confirmValues.token, at: Date.now() })
         // The transfer is out: a new Send starts empty. A refused one keeps the
         // draft, so "Try again" on the result page comes back filled in.

@@ -19,7 +19,6 @@ interface RouteCase {
 
 /** Unlocked app with the social umbrella on (routes are registered at boot). */
 async function open(page: Page) {
-  await page.addInitScript(() => localStorage.setItem('flag.socialPayments', '1'))
   await openScenario(page, 'funded', 'light')
   await enterPin(page)
 }

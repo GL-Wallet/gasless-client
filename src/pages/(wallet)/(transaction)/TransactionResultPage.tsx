@@ -20,7 +20,7 @@ import { getLastOutcome, isWalletErrorCode, useRelayResolution, WalletErrorState
 import { feeSavingUsd, getSendSummary, shortAddress, useFeeRange, usualUsdtFeeTrx } from '@/features/wallet-actions/transfer'
 import { walletKindLabel } from '@/features/wallet-connect'
 import { api } from '@/kernel/api'
-import { FLAGS } from '@/shared/config/flags'
+import { SHIPPED } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
@@ -470,7 +470,7 @@ export function TransactionResultPage({ txid }: { txid: string }) {
   const confirmedTransfer = status === 'submitted' && hasTxid && kind === 'transfer' && chain.status === 'confirmed'
   const sent = confirmedTransfer ? findSentTransfer(txid) : undefined
   const shareReceipt = () => {
-    if (FLAGS.receipts && sent) {
+    if (SHIPPED.receipts && sent) {
       setReceiptOpen(true)
       setSocialSheet(true)
       return

@@ -6,7 +6,7 @@ import { navigate } from 'wouter/use-browser-location'
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { useWallet } from '@/entities/wallet'
 import { RestoreArchivedSheet, useArchivedWallets, useWalletSetupActions } from '@/features/wallet-setup'
-import { isFlagOn } from '@/shared/config/flags'
+import { PREVIEW } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { markWelcomeLeft } from '@/shared/lib/first-run'
@@ -117,7 +117,7 @@ export function OnboardingPage() {
                   : undefined}
                 link={telegram && archived.length
                   ? { label: t('onboarding.restore.title', 'Restore a previous wallet'), disabled: isBusy, onClick: () => setRestoreOpen(true) }
-                  : telegram && isFlagOn('ownWallet')
+                  : telegram && PREVIEW.ownWallet
                     ? { label: t('onboarding.choose.connect', 'Connect wallet'), disabled: isBusy, onClick: () => start(connect) }
                     : undefined}
                 hint={(

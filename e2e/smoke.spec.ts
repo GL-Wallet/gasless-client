@@ -129,7 +129,6 @@ test('blocked analytics URLs: app renders, or the dev overlay explains', async (
 test('social: /request and /checks/new render (flag on)', async ({ page }) => {
   const pageErrors: string[] = []
   page.on('pageerror', e => pageErrors.push(String(e)))
-  await page.addInitScript(() => localStorage.setItem('flag.socialPayments', '1'))
   await openScenario(page, 'funded', 'dark')
   await enterPin(page)
   await expect(page.getByText('1,250.75 USDT').first()).toBeVisible()

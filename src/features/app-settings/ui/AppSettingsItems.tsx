@@ -9,7 +9,7 @@ import { useNotificationsPrompt } from '@/features/notifications'
 import { SignOutCard } from '@/features/wallet-setup'
 import { useWalletSetupEntry } from '@/features/wallet-setup/model/setupStatus'
 import { ignoreAuthCancel, useAuth } from '@/kernel/auth'
-import { isFlagOn } from '@/shared/config/flags'
+import { PREVIEW } from '@/shared/config/features'
 import { LINKS } from '@/shared/config/links'
 import { supportedLanguages } from '@/shared/constants/languages'
 import { ROUTES } from '@/shared/constants/routes'
@@ -170,7 +170,7 @@ export function AppSettingsItems({ children }: { children?: ReactNode }) {
               {t('more.payroll', 'Payroll and batch transfers')}
             </Row>
           ),
-          !external && isFlagOn('paymentLinks') && (
+          !external && PREVIEW.paymentLinks && (
             <Cell key="links" before={<SettingsIcon color="blue"><LinkGlyph /></SettingsIcon>} after={<Caption level="1" className="text-ds-text-secondary">{t('hub.soon', 'Soon')}</Caption>}>
               {t('more.paymentLinks', 'Payment links')}
             </Cell>

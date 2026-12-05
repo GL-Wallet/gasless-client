@@ -98,7 +98,6 @@ test('the scroll position survives leaving the tab and coming back', async ({ pa
  */
 test('sent payment requests: the section lists them, hides under a filter, and a row opens the card', async ({ page }) => {
   // The social screens are behind the socialPayments flag (off by default, also in mock).
-  await page.addInitScript(() => localStorage.setItem('flag.socialPayments', '1'))
   await openActivity(page)
 
   const section = page.getByTestId('activity-sent-requests')

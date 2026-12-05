@@ -1,7 +1,7 @@
 import { Cell, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
 import { Info, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { FLAGS, isFlagOn } from '@/shared/config/flags'
+import { SHIPPED } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
@@ -16,7 +16,7 @@ import { HubOption } from './HubOption'
  */
 export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation()
-  const checks = isFlagOn('socialPayments') || FLAGS.checks
+  const checks = SHIPPED.socialPayments || SHIPPED.checks
   const go = (to: string) => {
     onOpenChange(false)
     navigateForward(to)
@@ -33,7 +33,7 @@ export function ReceiveHub({ open, onOpenChange }: { open: boolean, onOpenChange
         <ReceiveMethods source="home" onPick={() => onOpenChange(false)} />
         {checks && (
           <Section>
-            <HubOption tone="orange" soon={!FLAGS.checks} icon={<Ticket />} title={t('hub.receive.claim', 'Claim a check')} subtitle={t('hub.receive.claimFacts', 'Open a check link someone sent you')} onClick={() => go(ROUTES.CLAIM_CHECK)} />
+            <HubOption tone="orange" soon={!SHIPPED.checks} icon={<Ticket />} title={t('hub.receive.claim', 'Claim a check')} subtitle={t('hub.receive.claimFacts', 'Open a check link someone sent you')} onClick={() => go(ROUTES.CLAIM_CHECK)} />
           </Section>
         )}
         {/* Walt's footer info row: one line with a leading icon, in its own card. */}

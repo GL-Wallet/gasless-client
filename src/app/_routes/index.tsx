@@ -11,7 +11,7 @@ import { PasscodeRequestPage } from '@/pages/(app)/(passcode)/PasscodeRequestPag
 import { PasscodeStartupPage } from '@/pages/(app)/(passcode)/PasscodeStartupPage'
 import { HomePage } from '@/pages/(app)/HomePage'
 import { ReceiveSkeleton } from '@/pages/(wallet)/receive/ReceiveSkeleton'
-import { FLAGS } from '@/shared/config/flags'
+import { SHIPPED } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { lazyWithReload, prefetchOnIdle } from '@/shared/lib/chunks'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
@@ -273,37 +273,37 @@ export function Routes() {
         <Route path={ROUTES.UPDATE_BATCH_PARAMS} component={InAppCreateBatchPage} />
 
         {/* Social payments prototype (feature flags, docs/specs/003) */}
-        {FLAGS.paymentRequests && (
+        {SHIPPED.paymentRequests && (
           <Route
             path={ROUTES.PAYMENT_REQUEST}
             component={SocialPaymentRequestRoute}
           />
         )}
-        {FLAGS.paymentRequests && (
+        {SHIPPED.paymentRequests && (
           <Route
             path={ROUTES.PAY_REQUEST_PARAMS}
             component={SocialPayRequestRoute}
           />
         )}
-        {FLAGS.checks && (
+        {SHIPPED.checks && (
           <Route
             path={ROUTES.CHECKS}
             component={InAppChecksPage}
           />
         )}
-        {FLAGS.checks && (
+        {SHIPPED.checks && (
           <Route
             path={ROUTES.CHECKS_NEW}
             component={InAppCreateCheckPage}
           />
         )}
-        {FLAGS.sendToUsername && (
+        {SHIPPED.sendToUsername && (
           <Route
             path={ROUTES.FIND_BY_USERNAME}
             component={SocialFindByUsernameRoute}
           />
         )}
-        {FLAGS.checks && (
+        {SHIPPED.checks && (
           <Route
             path={ROUTES.CLAIM_CHECK}
             component={SocialClaimCheckRoute}

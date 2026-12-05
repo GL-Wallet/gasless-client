@@ -6,7 +6,7 @@ import { navigate } from 'wouter/use-browser-location'
 // (called from HomePage, which sits behind withAuth).
 import { isMnemonicWallet, useWalletStore } from '@/entities/wallet'
 import { useAuth } from '@/kernel/auth'
-import { FLAGS } from '@/shared/config/flags'
+import { SHIPPED } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { storageGet, storageSet } from '@/shared/lib/safe-storage'
@@ -34,7 +34,7 @@ function markHandled(key: string) {
  * after the passcode.
  */
 export function pendingPayRequest(): string | null {
-  if (!FLAGS.paymentRequests)
+  if (!SHIPPED.paymentRequests)
     return null
   const raw = getStartParam()
   if (!raw)
@@ -70,7 +70,7 @@ export function useStartAction(): boolean {
     markHandled(handled)
 
     if (action.type === 'open') {
-      const to = startScreenPath(action.screen, { paymentRequests: FLAGS.paymentRequests })
+      const to = startScreenPath(action.screen, { paymentRequests: SHIPPED.paymentRequests })
       if (to)
         navigate(to)
       return
@@ -81,12 +81,12 @@ export function useStartAction(): boolean {
       return
     }
 
-    if (action.type === 'claim' && FLAGS.checks) {
+    if (action.type === 'claim' && SHIPPED.checks) {
       navigate(ROUTES.CLAIM_CHECK)
       return
     }
 
-    if (action.type === 'pay' && FLAGS.paymentRequests) {
+    if (action.type === 'pay' && SHIPPED.paymentRequests) {
       // Straight into the checkout (the payer opened the link to pay). It shows who asks,
       // the amount and note, and its own expired / already-paid states; nothing is sent
       // until the payer confirms with the passcode.

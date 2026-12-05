@@ -5,7 +5,7 @@ import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { notificationsEnabled } from '@/features/notifications'
-import { isFlagOn } from '@/shared/config/flags'
+import { PREVIEW } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { DURATION, EASE_IOS, navigateForward, prefersReducedMotion } from '@/shared/lib/motion'
 import { hapticImpact, hapticSelection } from '@/shared/lib/telegram'
@@ -64,7 +64,7 @@ export function PromoCarousel({ backupPending }: { backupPending: boolean }) {
   const held = useRef(false)
 
   const all: (Promo | false)[] = [
-    isFlagOn('ownWallet')
+    PREVIEW.ownWallet
       ? { id: 'connect', tone: 'invite', title: t('home.promo.connect.title', 'Connect your wallet'), cta: t('home.promo.connect.cta', 'TronLink, OKX and more'), sticker: STICKER_FOR.connectWallet, to: ROUTES.CONNECT_WALLET }
       : { id: 'invite', tone: 'invite', title: t('home.promo.invite.title', 'Invite friends, get 10% of their fees'), cta: t('home.promo.invite.cta', 'Invite'), sticker: STICKER_FOR.inviteFriends, to: ROUTES.REFERRAL },
     !notificationsEnabled() && { id: 'notifications', tone: 'notifications', title: t('home.promo.notifications.title', 'Know the moment money arrives'), cta: t('home.promo.notifications.cta', 'Turn on notifications'), sticker: STICKER_FOR.notificationsOptIn, to: ROUTES.SETTINGS_NOTIFICATIONS },

@@ -4,7 +4,7 @@ import { m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RestoreArchivedSheet, useArchivedWallets, useWalletSetupActions } from '@/features/wallet-setup'
-import { isFlagOn } from '@/shared/config/flags'
+import { PREVIEW } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { EASE_IOS, navigateForward, withPageTransition } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
@@ -25,7 +25,7 @@ export function WalletSetupPage() {
   const { isBusy, handleCreate, handleImport } = useWalletSetupActions()
   const { t } = useTranslation()
   const telegram = isTelegramRuntime()
-  const connectReady = isFlagOn('ownWallet') || !telegram
+  const connectReady = PREVIEW.ownWallet || !telegram
   const connect = () => navigateForward(`${ROUTES.CONNECT_WALLET}?entry=setup`)
   // Wallets kept by a sign-out (their encrypted phrases): restore with the old passcode.
   const archived = useArchivedWallets()

@@ -5,7 +5,7 @@ import { fetchTransactionList } from '@/entities/transaction'
 import { useWallet } from '@/entities/wallet'
 import { mergeRecipients, useAddressBookStore } from '@/features/social/model/address-book'
 import { api } from '@/kernel/api'
-import { isFlagOn } from '@/shared/config/flags'
+import { SHIPPED } from '@/shared/config/features'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { navigateForward } from '@/shared/lib/motion'
@@ -21,7 +21,7 @@ export type { RecentRecipient }
  */
 export function useRecipients(limit = 8) {
   const wallet = useWallet()
-  const social = isFlagOn('socialPayments')
+  const social = SHIPPED.socialPayments
   const { entries, loaded, load } = useAddressBookStore()
 
   useEffect(() => {

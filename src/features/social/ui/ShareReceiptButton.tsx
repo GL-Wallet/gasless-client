@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getTronscanLink } from '@/entities/transaction'
 import { useWallet } from '@/entities/wallet'
-import { FLAGS } from '@/shared/config/flags'
+import { SHIPPED } from '@/shared/config/features'
 import { SPRING } from '@/shared/lib/motion'
 import { hapticImpact, shareURL, shareWithFallback, useMainButton } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
@@ -53,7 +53,7 @@ export function ShareReceiptButton({ txid, variant = 'bezeled', onOpen }: { txid
   useEffect(() => () => setSheetOpen(false), [setSheetOpen])
   const sent = findSentTransfer(txid)
 
-  if (!FLAGS.receipts || !sent)
+  if (!SHIPPED.receipts || !sent)
     return null
 
   return (

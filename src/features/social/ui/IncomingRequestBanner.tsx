@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FLAGS } from '@/shared/config/flags'
+import { SHIPPED } from '@/shared/config/features'
 import { navigateForward, SPRING } from '@/shared/lib/motion'
 import { hapticImpact, hapticNotify } from '@/shared/lib/telegram'
 import { useIncomingRequestStore } from '../model/incoming-request'
@@ -31,7 +31,7 @@ export function IncomingRequestBanner() {
       hapticNotify('warning')
   }, [pending])
 
-  if (!FLAGS.paymentRequests)
+  if (!SHIPPED.paymentRequests)
     return null
 
   const pay = (id: string) => {

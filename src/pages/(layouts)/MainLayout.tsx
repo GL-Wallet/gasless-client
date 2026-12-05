@@ -2,6 +2,7 @@ import type { CSSProperties, PropsWithChildren } from 'react'
 import { useEffect } from 'react'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { cn } from '@/shared/lib/utils'
+import { StagingBadge } from '@/shared/ui/staging-badge'
 
 // Device safe area + Telegram's own UI (fullscreen header) from viewport.bindCssVars()
 // (spec 004). Each var is 0px outside Telegram and on clients before Bot API 8.0.
@@ -39,6 +40,7 @@ export function MainLayout(props: PropsWithChildren) {
       <main className={cn('relative flex min-h-svh w-full text-ds-text', web && 'mx-auto max-w-[480px]')} style={safeAreaPadding}>
         {props.children}
       </main>
+      <StagingBadge />
     </>
   )
 }
