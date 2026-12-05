@@ -1,0 +1,40 @@
+/* Scrollbars are chrome, and this is a Telegram surface, not a web page (owner
+   2026-12-05: "don't show scroll bars everywhere in app"). Scrolling itself stays
+   native — touch momentum, scroll-snap, wheel, keyboard and the scroll position the
+   tab bar restores all keep working; only the bar and its rail are removed.
+   No hover reveal either: `#root` covers the viewport, so a hover rule is always on
+   and reads as a permanent bar. */
+
+* {
+  scrollbar-width: none; /* Firefox + Chromium 121+ */
+  -ms-overflow-style: none; /* legacy Edge/IE */
+}
+
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* The app's scroll containers, named so the policy is explicit: the page scroller
+   (#root), sheets/dialogs, and the horizontal rows (chips, carousels, hubs). */
+#root,
+#root *,
+[vaul-drawer],
+[vaul-drawer] *,
+[role="dialog"],
+[role="dialog"] * {
+  scrollbar-width: none;
+}
+
+#root::-webkit-scrollbar,
+[vaul-drawer] ::-webkit-scrollbar,
+[role="dialog"] ::-webkit-scrollbar {
+  display: none;
+}
