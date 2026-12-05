@@ -1,10 +1,10 @@
+import { Button } from '@telegram-apps/telegram-ui'
+import { useTranslation } from 'react-i18next'
+import { navigate } from 'wouter/use-browser-location'
 import { ROUTES } from '@/shared/constants/routes'
 import { getErrorInfo } from '@/shared/lib/api-error'
 import { describeError } from '@/shared/lib/error-copy'
 import { ErrorState } from '@/shared/ui/error-state'
-import { Button } from '@telegram-apps/telegram-ui'
-import { useTranslation } from 'react-i18next'
-import { navigate } from 'wouter/use-browser-location'
 
 interface Props {
   titleKey: string

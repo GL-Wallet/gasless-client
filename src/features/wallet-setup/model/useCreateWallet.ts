@@ -1,10 +1,10 @@
 import type { Wallet } from '@/entities/wallet'
-import { encryptVerified, useWalletStore } from '@/entities/wallet'
-import { tronService } from '@/kernel/tron'
-import { ROUTES } from '@/shared/constants/routes'
-
 import { useState } from 'react'
 import { navigate } from 'wouter/use-browser-location'
+import { encryptVerified, useWalletStore } from '@/entities/wallet'
+
+import { tronService } from '@/kernel/tron'
+import { ROUTES } from '@/shared/constants/routes'
 import { checkPasscodeForNewWallet, toastAddWalletError } from './app-passcode'
 
 /**

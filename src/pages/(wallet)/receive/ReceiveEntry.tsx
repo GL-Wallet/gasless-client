@@ -1,5 +1,5 @@
-import { LINKS } from '@/shared/config/links'
 import { useSearch } from 'wouter'
+import { LINKS } from '@/shared/config/links'
 import { BuySoonPage } from './BuySoonPage'
 import { ReceiveMethodsPage } from './ReceiveMethodsPage'
 import { ReceivePage } from './ReceivePage'

@@ -1,7 +1,7 @@
 import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
-import { supportsViewTransitions } from '@/shared/lib/motion'
 import { Avatar } from '@telegram-apps/telegram-ui'
 import { m } from 'motion/react'
+import { supportsViewTransitions } from '@/shared/lib/motion'
 import { coinTransitionName, TOKENS } from '../model'
 
 const VT = supportsViewTransitions()

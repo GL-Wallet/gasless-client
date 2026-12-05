@@ -1,4 +1,7 @@
 import type { PropsWithClassname } from '@/shared/types/react'
+import { Caption, Tappable, Text } from '@telegram-apps/telegram-ui'
+import { ChevronRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { isMnemonicWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { useSettingsItems } from '@/features/app-settings/model/useSettingsItems'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
@@ -7,9 +10,6 @@ import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { ProgressRing } from '@/shared/ui/progress-ring'
-import { Caption, Tappable, Text } from '@telegram-apps/telegram-ui'
-import { ChevronRight } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 
 /**
  * Setup progress, one pill (Telegram Wallet "Unlock 15% APY · Just one more step").

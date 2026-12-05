@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
-import { FilterChips } from '@/shared/ui/filter-chips'
-import { IconTile } from '@/shared/ui/icon-tile'
-import { InsetSection, NumberedCell } from '@/shared/ui/walt'
 import { Button, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { Copy, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { FilterChips } from '@/shared/ui/filter-chips'
+import { IconTile } from '@/shared/ui/icon-tile'
+import { InsetSection, NumberedCell } from '@/shared/ui/walt'
 import { EXCHANGE_NETWORK } from './exchanges'
 
 type ExchangeId = keyof typeof EXCHANGE_NETWORK

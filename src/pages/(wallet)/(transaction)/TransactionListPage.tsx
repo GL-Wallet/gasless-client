@@ -1,7 +1,7 @@
-import { ROUTES } from '@/shared/constants/routes'
-import { AssetDetail, parseToken } from '@/widgets/wallet-home'
 import { useEffect } from 'react'
 import { navigate } from 'wouter/use-browser-location'
+import { ROUTES } from '@/shared/constants/routes'
+import { AssetDetail, parseToken } from '@/widgets/wallet-home'
 
 /**
  * /transactions/:token: the asset detail screen with the token's full history

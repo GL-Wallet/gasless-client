@@ -1,6 +1,6 @@
-import { PrepareBatch } from '@/features/Batch'
 import { LargeTitle } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
+import { PrepareBatch } from '@/features/Batch'
 
 export function PrepareBatchPage() {
   const { t } = useTranslation()

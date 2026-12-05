@@ -1,5 +1,5 @@
-import { storageGet, storageSet } from '@/shared/lib/safe-storage'
 import { addToHomeScreen, checkHomeScreenStatus, on } from '@tma.js/sdk-react'
+import { storageGet, storageSet } from '@/shared/lib/safe-storage'
 import { safe, safeAsync } from './safe'
 
 /** isSupported() itself throws when the SDK is not initialised (plain web): false then. */

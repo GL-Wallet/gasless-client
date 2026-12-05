@@ -4,10 +4,10 @@
  * so mock mode never touches a real network.
  */
 import type { Scenario } from './scenarios'
-import { readDevOptions } from '@/dev/telegram-env'
-import { FULL_NODE } from '@/kernel/tron/config'
 import { delay, http, HttpResponse } from 'msw'
 import { utils as tronUtils, TronWeb } from 'tronweb'
+import { readDevOptions } from '@/dev/telegram-env'
+import { FULL_NODE } from '@/kernel/tron/config'
 import { MOCK_ERRORS } from './errors'
 import { addresses, ENERGY_TO_EMPTY, ENERGY_TO_HOLDER, errorEnvelope, FEE, MOCK_USER_ID, randomTxid, referrals, trxHistory, usdtHistory } from './fixtures'
 
@@ -214,6 +214,22 @@ export function createHandlers(scenario: Scenario) {
       // No amount: an open request (the payer chooses); its own id so GET answers with amount null.
       const id = body.amount === undefined ? 'MockOpen01' : 'MockReq001'
       return HttpResponse.json({ id, amount: body.amount ?? null, address: body.address, note: body.note ?? null, link: `https://t.me/gasless_bot/app?startapp=pay_${id}`, preparedMessageId: null, expiresAt: new Date(Date.now() + 7 * 864e5).toISOString() }, { status: 201 })
+    }),
+    // The caller's own sent requests (Activity section), newest first. The cursor is the mock's
+    // own offset: the app only ever passes back what it got, like the server's opaque one.
+    http.get('*/api/social/requests', ({ request }) => {
+      const url = new URL(request.url)
+      const limit = Number(url.searchParams.get('limit') ?? 20)
+      const from = Number(url.searchParams.get('cursor') ?? 0)
+      const rows = [
+        { id: 'MockReq001', amount: 25.5, note: 'Dinner on Friday', address: contacts[0], link: 'https://t.me/gasless_bot/app?startapp=pay_MockReq001', createdAt: new Date(Date.now() - 3600e3).toISOString(), expiresAt: new Date(Date.now() + 29 * 864e5).toISOString(), expired: false },
+        // An open request: no amount and no note.
+        { id: 'MockOpen01', amount: null, note: null, address: wallet, link: 'https://t.me/gasless_bot/app?startapp=pay_MockOpen01', createdAt: new Date(Date.now() - 2 * 864e5).toISOString(), expiresAt: new Date(Date.now() + 28 * 864e5).toISOString(), expired: false },
+        { id: 'MockExpir1', amount: 12, note: 'Concert tickets', address: contacts[1], link: 'https://t.me/gasless_bot/app?startapp=pay_MockExpir1', createdAt: new Date(Date.now() - 40 * 864e5).toISOString(), expiresAt: new Date(Date.now() - 10 * 864e5).toISOString(), expired: true },
+        { id: 'MockReq004', amount: 5, note: null, address: contacts[2], link: 'https://t.me/gasless_bot/app?startapp=pay_MockReq004', createdAt: new Date(Date.now() - 45 * 864e5).toISOString(), expiresAt: new Date(Date.now() - 15 * 864e5).toISOString(), expired: true },
+      ]
+      const page = rows.slice(from, from + limit)
+      return HttpResponse.json({ items: page, nextCursor: from + limit < rows.length ? String(from + limit) : null })
     }),
     // Backend contract: an expired request hides address, note and requester; requesterName is an @username or null.
     // A link to a request the server does not know (removed, or a typo in the link).

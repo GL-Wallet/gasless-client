@@ -9,6 +9,12 @@ export interface TransferInfoResponse {
   feeSource?: 'live' | 'cached' | 'fallback'
 }
 
+export interface FeeDepositAddressResponse {
+  network: string
+  asset: string
+  address: string
+}
+
 export interface ExchangeInfoResponse {
   rate: number
   minAmount: number

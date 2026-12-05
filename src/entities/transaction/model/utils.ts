@@ -1,8 +1,8 @@
 import type { Transaction, TrxResponse, UsdtResponse } from './types'
 
-import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
-
 import { TronWeb } from 'tronweb'
+
+import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { TRONSCAN_TRANSACTION_BASE_URL } from '../constants'
 
 export function formatDate(

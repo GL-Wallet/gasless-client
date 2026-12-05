@@ -1,5 +1,5 @@
-import { cn } from '@/shared/lib/utils'
 import { Avatar } from '@telegram-apps/telegram-ui'
+import { cn } from '@/shared/lib/utils'
 import bitgetLogo from '../assets/bitget.svg'
 import okxLogo from '../assets/okx.svg'
 import tokenpocketLogo from '../assets/tokenpocket.svg'

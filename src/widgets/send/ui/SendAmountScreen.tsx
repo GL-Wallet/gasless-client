@@ -1,5 +1,11 @@
 import type { SendTransfer } from '@/features/wallet-actions/transfer'
 import type { KeypadKey } from '@/shared/ui/keypad'
+import NumberFlow from '@number-flow/react'
+import { Button, Caption, Cell, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { CirclePlus } from 'lucide-react'
+import { animate, AnimatePresence, m, useMotionValue } from 'motion/react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { applyKey, decimalSeparator, formatAmountInput } from '@/features/wallet-actions/transfer'
 import { useStableCallback } from '@/shared/hooks/useStableCallback'
 import { navigateBack, useReducedMotion } from '@/shared/lib/motion'
@@ -8,12 +14,6 @@ import { cn } from '@/shared/lib/utils'
 import { AmountChips } from '@/shared/ui/amount-chips'
 import { Keypad, KEYPAD_DOCK_STYLE, KEYPAD_SAFE_PADDING, keypadHiddenByDefault } from '@/shared/ui/keypad'
 import { formatUsd } from '@/widgets/wallet-home'
-import NumberFlow from '@number-flow/react'
-import { Button, Caption, Cell, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
-import { CirclePlus } from 'lucide-react'
-import { animate, AnimatePresence, m, useMotionValue } from 'motion/react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { FeeLine } from './FeeRow'
 import { amountIssueMessage } from './issues'
 import { RecipientIdentity } from './RecipientIdentity'
@@ -31,7 +31,8 @@ function heroFontPx(chars: number) {
 const SHRINK_SPRING = { type: 'spring', stiffness: 520, damping: 40, mass: 0.6 } as const
 
 function formatBalance(value: number, locale: string) {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(value)
+  // 4 decimals like Home and the asset rows (forensic #8: 22.468916 USDT read as noise).
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 4 }).format(value)
 }
 
 export interface AmountCta {

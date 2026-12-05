@@ -1,15 +1,15 @@
-import type { Wallet } from '@/entities/wallet'
 import type { ReactNode } from 'react'
+import type { Wallet } from '@/entities/wallet'
+import { Subheadline, Tappable, Text, Title } from '@telegram-apps/telegram-ui'
+import { CircleAlert, CircleCheck, Link2, Lock } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { walletKindLabel } from '@/features/wallet-connect/model/wallets'
 import { useWalletSetupEntry } from '@/features/wallet-setup/model/setupStatus'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { getTelegramUser, hapticSelection } from '@/shared/lib/telegram'
-import { Subheadline, Tappable, Text, Title } from '@telegram-apps/telegram-ui'
-import { CircleAlert, CircleCheck, Link2, Lock } from 'lucide-react'
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 
 interface Chip { tone: 'success' | 'warning' | 'neutral', icon: ReactNode, label: string, go?: string, testId: string }
 

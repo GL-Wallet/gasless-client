@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
-import { cn } from '@/shared/lib/utils'
 import { useMemo } from 'react'
+import { cn } from '@/shared/lib/utils'
 
 /** FNV-1a over the string, then a xorshift stream: stable, fast, no crypto needed. */
 function stream(seed: string) {

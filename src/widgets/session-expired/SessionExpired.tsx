@@ -1,10 +1,10 @@
+import { useTranslation } from 'react-i18next'
 import { useSessionExpired } from '@/shared/lib/net/session'
 import { closeApp } from '@/shared/lib/telegram/closing'
 // kit-exception: rendered outside TGUI's AppRoot (it must show even when the app tree cannot), so the token Button (a pill)
 import { Button } from '@/shared/ui/button'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { HeroBlock } from '@/shared/ui/walt'
-import { useTranslation } from 'react-i18next'
 
 /**
  * The backend refused our initData (older than 24 h). Only a fresh launch from

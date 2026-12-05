@@ -1,5 +1,5 @@
-import { biometry } from '@/shared/lib/telegram'
 import { useCallback, useEffect, useState } from 'react'
+import { biometry } from '@/shared/lib/telegram'
 
 interface Options {
   reason?: string
@@ -28,11 +28,11 @@ function ensureMounted(): Promise<boolean> {
  * this device holds no token (biometry was turned on on another device, or the
  * token was removed). The token is the passcode: never log it.
  */
-export type BiometryResult =
-  | { kind: 'token', token: string }
-  | { kind: 'empty' }
-  | { kind: 'failed' }
-  | { kind: 'unavailable' }
+export type BiometryResult
+  = | { kind: 'token', token: string }
+    | { kind: 'empty' }
+    | { kind: 'failed' }
+    | { kind: 'unavailable' }
 
 // One prompt at a time, app-wide: a second request (a double mount, a tap on
 // the biometric key while the auto prompt is open) shares the open one instead

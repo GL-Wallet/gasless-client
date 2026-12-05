@@ -1,8 +1,8 @@
 import type { SignerError } from '../errors'
 import type { Transaction } from '../types'
-import { buildTrxTransfer, buildUsdtTransfer, EXTERNAL_EXPIRATION_MS, EXTERNAL_FEE_LIMIT_SUN } from '@/kernel/tron/model/builders'
 import { utils } from 'tronweb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { buildTrxTransfer, buildUsdtTransfer, EXTERNAL_EXPIRATION_MS, EXTERNAL_FEE_LIMIT_SUN } from '@/kernel/tron/model/builders'
 import { assembleSignedTransaction, MIN_TIME_LEFT_MS } from '../verify'
 import { mockNode, newAccount, RECIPIENT } from './fixtures'
 

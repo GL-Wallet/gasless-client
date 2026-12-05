@@ -10,14 +10,14 @@
  * package exports refuse the "browser" condition.)
  */
 import type { Scenario } from './scenarios'
-import { readDevOptions, STORAGE_PREFIX } from '@/dev/telegram-env'
-import { encrypt } from '@/shared/lib/crypto-js'
-import i18n from '@/shared/lib/i18n'
 import { BatchInterceptor } from '@mswjs/interceptors'
 import { FetchInterceptor } from '@mswjs/interceptors/fetch'
 import { XMLHttpRequestInterceptor } from '@mswjs/interceptors/XMLHttpRequest'
 import { md5 } from 'js-md5'
 import { getResponse } from 'msw'
+import { readDevOptions, STORAGE_PREFIX } from '@/dev/telegram-env'
+import { encrypt } from '@/shared/lib/crypto-js'
+import i18n from '@/shared/lib/i18n'
 import { addIncomingRow, addresses, MOCK_USER_ID } from './fixtures'
 import { createHandlers, mockToggles } from './handlers'
 import { getScenario, MOCK_MNEMONIC, MOCK_PIN } from './scenarios'

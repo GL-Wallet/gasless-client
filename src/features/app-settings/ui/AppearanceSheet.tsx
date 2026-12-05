@@ -1,11 +1,11 @@
 import type { Appearance } from '@/shared/ui/theme-provider'
+import { Cell } from '@telegram-apps/telegram-ui'
+import { Check } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { hapticSelection } from '@/shared/lib/telegram'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { useTheme } from '@/shared/ui/theme-provider'
 import { InsetSection } from '@/shared/ui/walt'
-import { Cell } from '@telegram-apps/telegram-ui'
-import { Check } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 
 export function useAppearanceLabels(): Record<Appearance, string> {
   const { t } = useTranslation()

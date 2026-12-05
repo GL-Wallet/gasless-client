@@ -42,13 +42,13 @@ export function shortAddress(address: string, head = 4, tail = 4): string {
   return `${address.slice(0, head)}…${address.slice(-tail)}`
 }
 
-export type ScanPayload =
+export type ScanPayload
   /** A TRON address, optionally with an amount (tron:<address>?amount=12.5). */
-  | { kind: 'address', address: string, amount?: string, token?: 'USDT' | 'TRX' }
+  = | { kind: 'address', address: string, amount?: string, token?: 'USDT' | 'TRX' }
   /** A Gasless payment request link. The pay sheet belongs to the social slice. */
-  | { kind: 'payLink', id: string }
-  | { kind: 'username', username: string }
-  | { kind: 'unknown', raw: string }
+    | { kind: 'payLink', id: string }
+    | { kind: 'username', username: string }
+    | { kind: 'unknown', raw: string }
 
 function readPayId(url: URL): string | undefined {
   const start = url.searchParams.get('startapp') ?? url.searchParams.get('start') ?? ''

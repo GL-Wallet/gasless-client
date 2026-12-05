@@ -8,13 +8,13 @@ export type { SignedTransaction, Transaction }
  * - everything else: an external wallet. Gasless never sees its keys; it asks
  *   the wallet to sign and checks what comes back.
  */
-export type SignerKind =
-  | 'mnemonic'
-  | 'tronlink'
-  | 'walletconnect'
-  | 'tokenpocket'
-  | 'okx'
-  | 'bitget'
+export type SignerKind
+  = | 'mnemonic'
+    | 'tronlink'
+    | 'walletconnect'
+    | 'tokenpocket'
+    | 'okx'
+    | 'bitget'
 
 export type ExternalSignerKind = Exclude<SignerKind, 'mnemonic'>
 

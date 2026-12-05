@@ -1,13 +1,13 @@
 import type { SendTransfer } from '@/features/wallet-actions/transfer'
-import { useReducedMotion } from '@/shared/lib/motion'
-import { hapticSelection } from '@/shared/lib/telegram'
-import { FloatingSheet } from '@/shared/ui/floating-sheet'
-import { formatUsd, TOKENS } from '@/widgets/wallet-home'
 import { Avatar, Cell, Chip, Section, Subheadline } from '@telegram-apps/telegram-ui'
 import { Check, ChevronDown } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useReducedMotion } from '@/shared/lib/motion'
+import { hapticSelection } from '@/shared/lib/telegram'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
+import { formatUsd, TOKENS } from '@/widgets/wallet-home'
 
 const CHOICES = ['USDT', 'TRX'] as const
 type Choice = typeof CHOICES[number]

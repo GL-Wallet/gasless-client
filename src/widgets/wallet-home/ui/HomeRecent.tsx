@@ -1,5 +1,10 @@
-import type { TransactionItem } from '@/entities/transaction'
 import type { ForwardedRef } from 'react'
+import type { TransactionItem } from '@/entities/transaction'
+import { useQueries } from '@tanstack/react-query'
+import { Button, Cell, Section, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
+import { AnimatePresence, LayoutGroup, m } from 'motion/react'
+import { forwardRef, memo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { fetchTransactionStatus } from '@/entities/transaction'
 import { useWallet } from '@/entities/wallet'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
@@ -10,11 +15,6 @@ import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { useQueries } from '@tanstack/react-query'
-import { Button, Cell, Section, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
-import { AnimatePresence, LayoutGroup, m } from 'motion/react'
-import { forwardRef, memo, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { useArrivedTxId } from '../arrived'
 import { classifyTx, useExchangeAddress, useRecentActivity } from '../model'
 import { MAX_RECENT_ROWS, pinPending, relativeTime } from '../recent'
@@ -30,25 +30,42 @@ interface RecentRowProps { tx: TransactionItem, pending: boolean, address: strin
 // Memoised (perf); the ref reaches the row so AnimatePresence popLayout can measure it.
 const RecentRow = memo(forwardRef<HTMLElement, RecentRowProps>(RecentRowImpl))
 
+/**
+ * The row fade is a FIRST-PAINT effect. Home remounts after every flow (send, receive,
+ * exchange), and replaying the fade made the whole list blink for ~150 ms on the way
+ * back (owner, 2026-12-05). Module scope on purpose: it survives the remount.
+ */
+let listEntered = false
+
 function RecentRowImpl({ tx, pending, address, exchangeAddress, onOpen }: RecentRowProps, ref: ForwardedRef<HTMLElement>) {
   const { t, i18n } = useTranslation()
   const resolve = useContactResolver()
   const hidden = useBalanceHidden()
-  const { sent, counterparty, isExchange } = classifyTx(tx, address, exchangeAddress)
+  const { sent, counterparty, isExchange, isFeeLeg } = classifyTx(tx, address, exchangeAddress)
   const contact = isExchange ? undefined : resolve(counterparty)
-  const name = isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : contact?.name ?? shortAddress(counterparty)
+  // Forensic #4: a relay fee leg is a network fee, never "Gasless exchange".
+  const name = isFeeLeg
+    ? t('wallet.history.feeLeg', 'Network fee')
+    : isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : contact?.name ?? shortAddress(counterparty)
   const amount = `${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(tx.amount)} ${tx.token}`
   const when = relativeTime(tx.timestamp, Date.now(), i18n.language, t)
   const menu = useTxActions(tx, address, exchangeAddress)
   // Money arrived: the new row slides in from above and flashes green once.
   const arrived = useArrivedTxId() === tx.txid
+  // Fade in only the first time Home paints this session; after a flow, rows are
+  // already there and must appear at full opacity (no blink).
+  const [enter] = useState(() => {
+    const first = !listEntered
+    listEntered = true
+    return first
+  })
   return (
     <>
       <MotionCell
         ref={ref}
         {...menu.press}
         layout="position"
-        initial={arrived ? { opacity: 0, y: -16 } : { opacity: 0 }}
+        initial={arrived ? { opacity: 0, y: -16 } : enter ? { opacity: 0 } : false}
         animate={{ opacity: 1, y: 0 }}
         data-arrived={arrived || undefined}
         exit={{ opacity: 0 }}
@@ -70,7 +87,7 @@ function RecentRowImpl({ tx, pending, address, exchangeAddress, onOpen }: Recent
           onOpen(tx)
         }}
       >
-        <span className={cn('hl-row-title block truncate', !contact && !isExchange && 'tabular')}>{name}</span>
+        <span className={cn('hl-row-title block truncate', !contact && !isExchange && !isFeeLeg && 'tabular')}>{name}</span>
       </MotionCell>
       {menu.sheet}
     </>
@@ -127,10 +144,15 @@ export function HomeRecent() {
     </div>
   )
 
-  if (recent.isError && !rows.length)
+  // A fetch in flight is not an empty list: swapping to the empty card (64 pt) and
+  // back (195 pt) while Home's mount-time refresh runs was the list "blink" the
+  // owner saw on the way back from a send (2026-12-05). Hold the shape instead.
+  const refreshing = (recent.isLoading || recent.isFetching) && !rows.length
+
+  if (recent.isError && !rows.length && !refreshing)
     return null
 
-  if (!recent.isLoading && !rows.length) {
+  if (!recent.isLoading && !refreshing && !rows.length) {
     return (
       <div className="flex min-h-16 items-center gap-3 px-1" data-testid="home-recent-empty">
         <Sticker name={STICKER_FOR.activityEmpty} size={40} loop="once" />
@@ -149,7 +171,7 @@ export function HomeRecent() {
     <section aria-label={t('home.recent.title', 'Recent activity')} className="hl-recent">
       {head}
       <div className="hl-card">
-        {recent.isLoading
+        {refreshing || recent.isLoading
           ? <span aria-hidden className="walt-shimmer block">{[0, 1, 2].map(i => <SkeletonRow key={i} />)}</span>
           : (
               <Section className="[&>div]:!bg-transparent [&>div]:!shadow-none">

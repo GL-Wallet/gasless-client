@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
-import { cn } from '@/shared/lib/utils'
-
 import React from 'react'
+
+import { cn } from '@/shared/lib/utils'
 
 export interface ShimmerButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {

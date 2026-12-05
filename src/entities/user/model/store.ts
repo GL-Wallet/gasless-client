@@ -1,10 +1,10 @@
-import type { TelegramUser } from '@/shared/lib/telegram'
-
 import type { CreateUser, User } from './types'
-import { api } from '@/kernel/api'
 
-import { cloudStorageService } from '@/kernel/cloud-storage'
+import type { TelegramUser } from '@/shared/lib/telegram'
 import { create } from 'zustand'
+
+import { api } from '@/kernel/api'
+import { cloudStorageService } from '@/kernel/cloud-storage'
 import { USER_STORAGE_KEY } from '../constants'
 import { createUser as createUserQuery, getUser } from './queries'
 

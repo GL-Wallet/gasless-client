@@ -1,5 +1,5 @@
-import { cn } from '@/shared/lib/utils'
 import { useId } from 'react'
+import { cn } from '@/shared/lib/utils'
 
 /**
  * The splash's eight Telegram-gold stars (index.html `.glb-x`, same fixed

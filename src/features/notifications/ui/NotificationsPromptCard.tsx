@@ -1,8 +1,8 @@
-import { cn } from '@/shared/lib/utils'
-import { SettingsIcon } from '@/shared/ui/walt'
 import { Banner, Button, Subheadline } from '@telegram-apps/telegram-ui'
 import { Bell, CheckCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib/utils'
+import { SettingsIcon } from '@/shared/ui/walt'
 import { useNotificationsPrompt } from '../model/useNotificationsPrompt'
 
 /**

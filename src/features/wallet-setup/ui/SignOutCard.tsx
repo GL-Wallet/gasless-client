@@ -1,9 +1,9 @@
-import { useWalletStore } from '@/entities/wallet'
-import { hapticImpact } from '@/shared/lib/telegram'
-import { InsetSection } from '@/shared/ui/walt'
 import { ButtonCell } from '@telegram-apps/telegram-ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useWalletStore } from '@/entities/wallet'
+import { hapticImpact } from '@/shared/lib/telegram'
+import { InsetSection } from '@/shared/ui/walt'
 import { SignOutSheet } from './SignOutSheet'
 
 /** More: "Sign out" in its own card at the bottom, above the footer. */

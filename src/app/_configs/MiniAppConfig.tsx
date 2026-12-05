@@ -1,8 +1,10 @@
 import type { PropsWithChildren } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
+import { navigate, usePathname, useSearch } from 'wouter/use-browser-location'
 import { useAppSettingsStore } from '@/entities/app-settings'
+
 import { useWalletStore } from '@/entities/wallet'
 import { useAuth } from '@/kernel/auth'
-
 import { PLAIN_PAGE_ROUTES, ROUTES } from '@/shared/constants/routes'
 import { installEdgeSwipeBack } from '@/shared/lib/edge-swipe'
 import { hasLeftWelcome } from '@/shared/lib/first-run'
@@ -10,8 +12,6 @@ import { goBack, goBackInteractive } from '@/shared/lib/motion'
 import { isRootRoute, setBeforeBack } from '@/shared/lib/nav-stack'
 import { backButton, hapticSelection, setBottomButtonColors, setChromeColors, settingsButton } from '@/shared/lib/telegram'
 import { useTheme } from '@/shared/ui/theme-provider'
-import { useEffect, useLayoutEffect } from 'react'
-import { navigate, usePathname, useSearch } from 'wouter/use-browser-location'
 
 // Startup setup (main button hidden, settings button shown, vertical swipes
 // off, expand, ready) moved to initTelegram() in src/shared/lib/telegram/init.ts.

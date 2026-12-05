@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'wouter'
 import { useUserStore } from '@/entities/user'
 import { ROUTES } from '@/shared/constants/routes'
 import {
@@ -9,8 +11,6 @@ import {
   trackPageview,
 } from '@/shared/lib/analytics'
 import { getPlatform, getTelegramUser } from '@/shared/lib/telegram'
-import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'wouter'
 
 /** Screens where seed, private key or PIN can be on screen: replay is paused there. */
 const SENSITIVE_ROUTES = new Set<string>([
@@ -25,7 +25,6 @@ const SENSITIVE_ROUTES = new Set<string>([
   ROUTES.PASSCODE_REQUEST,
   ROUTES.PASSCODE_SETUP,
   ROUTES.PASSCODE_UPDATE,
-  ROUTES.CLOUD_STORAGE_DEBUG,
   // Social payments: check links are money (the key is on screen or in the input).
   ROUTES.CHECKS,
   ROUTES.CHECKS_NEW,

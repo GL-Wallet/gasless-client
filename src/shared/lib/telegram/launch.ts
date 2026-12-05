@@ -1,4 +1,3 @@
-import { storageSet } from '@/shared/lib/safe-storage'
 /**
  * Launch parameters, read leniently.
  *
@@ -10,6 +9,7 @@ import { storageSet } from '@/shared/lib/safe-storage'
  * backend is never modified.
  */
 import { retrieveLaunchParams } from '@tma.js/sdk-react'
+import { storageSet } from '@/shared/lib/safe-storage'
 
 const OWN_KEY = 'gasless/launchParams'
 const SDK_KEY = 'tapps/launchParams'

@@ -1,11 +1,11 @@
+import { Cell, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
+import { Info, Ticket } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { FLAGS, isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { ReceiveMethods } from '@/widgets/receive-methods'
-import { Cell, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
-import { Info, Ticket } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 import { HubOption } from './HubOption'
 
 /**

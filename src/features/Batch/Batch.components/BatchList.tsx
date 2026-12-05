@@ -1,9 +1,9 @@
 import type { BatchTypesDto } from '@/shared/api/batch'
+import { Placeholder, Section } from '@telegram-apps/telegram-ui'
+import { useTranslation } from 'react-i18next'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { Placeholder, Section } from '@telegram-apps/telegram-ui'
-import { useTranslation } from 'react-i18next'
 import { BatchRow, BatchRowSkeleton } from './BatchRow'
 
 /**

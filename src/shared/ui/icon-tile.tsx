@@ -1,19 +1,19 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib/utils'
 import { IconContainer } from '@telegram-apps/telegram-ui'
+import { cn } from '@/shared/lib/utils'
 
-export type IconTileTone =
-  | 'accent'
-  | 'danger'
-  | 'red'
-  | 'orange'
-  | 'yellow'
-  | 'green'
-  | 'teal'
-  | 'blue'
-  | 'indigo'
-  | 'purple'
-  | 'gray'
+export type IconTileTone
+  = | 'accent'
+    | 'danger'
+    | 'red'
+    | 'orange'
+    | 'yellow'
+    | 'green'
+    | 'teal'
+    | 'blue'
+    | 'indigo'
+    | 'purple'
+    | 'gray'
 
 // Full class names (Tailwind scans for literal strings).
 const TONES: Record<IconTileTone, string> = {

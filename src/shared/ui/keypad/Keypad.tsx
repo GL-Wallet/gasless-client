@@ -1,10 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { mergeRefs, useDesktopAutoFocus } from '@/shared/lib/desktop-focus'
-import { hapticImpact, hapticNotify, isDesktopPlatform } from '@/shared/lib/telegram'
-import { cn } from '@/shared/lib/utils'
 import { Delete } from 'lucide-react'
 import { memo, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { mergeRefs, useDesktopAutoFocus } from '@/shared/lib/desktop-focus'
+import { hapticImpact, hapticNotify, isDesktopPlatform } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
 import { isCoveredByDialog, keypadKeyFromKeyboard } from './keyboard'
 
 export type KeypadDigit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'

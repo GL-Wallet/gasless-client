@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { InsetSection } from '@/shared/ui/walt'
 import { Cell } from '@telegram-apps/telegram-ui'
+import { InsetSection } from '@/shared/ui/walt'
 
 export interface InfoRow {
   key: string

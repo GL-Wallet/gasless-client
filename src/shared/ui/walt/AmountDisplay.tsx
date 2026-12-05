@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib/utils'
 import { Subheadline } from '@telegram-apps/telegram-ui'
+import { cn } from '@/shared/lib/utils'
 
 const SIZE = { s: 'walt-amount--m', r: 'walt-amount--40', m: 'walt-amount--l', l: '' } as const
 

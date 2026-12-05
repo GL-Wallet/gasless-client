@@ -1,8 +1,8 @@
 import type { SignStep } from './SignSteps'
-import { cn } from '@/shared/lib/utils'
 import { LargeTitle, Subheadline } from '@telegram-apps/telegram-ui'
 import { ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib/utils'
 import { shortAddress, SignSteps } from './SignSteps'
 
 export { useSignPurposeText } from './SignSteps'

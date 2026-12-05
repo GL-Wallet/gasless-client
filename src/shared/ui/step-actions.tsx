@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib/utils'
 import { Button, Caption } from '@telegram-apps/telegram-ui'
+import { cn } from '@/shared/lib/utils'
 
 export interface StepAction {
   label: ReactNode

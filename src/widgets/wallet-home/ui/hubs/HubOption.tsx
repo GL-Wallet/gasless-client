@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib/utils'
 import { Avatar, Badge, Cell, Navigation, Section } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib/utils'
 
 /** One option in a method hub: icon tile, title, Walt-style facts subtitle, chevron. */
 export function HubOption({ icon, title, subtitle, onClick, soon, tone, badge }: {

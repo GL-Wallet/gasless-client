@@ -1,10 +1,10 @@
-import type { TransferStatusResponse } from '@/kernel/api'
 import type { OutcomeKind, TransactionOutcome } from './outcome'
-import { api } from '@/kernel/api'
-import { AppError, getErrorInfo } from '@/shared/lib/api-error'
+import type { TransferStatusResponse } from '@/kernel/api'
 import { useQuery } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { useEffect, useState } from 'react'
+import { api } from '@/kernel/api'
+import { AppError, getErrorInfo } from '@/shared/lib/api-error'
 import { resolveOutcome } from './outcome'
 
 /** First poll delay; each next one waits 1.5x longer, up to RELAY_POLL_MAX_MS. */

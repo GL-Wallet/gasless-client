@@ -1,8 +1,8 @@
 import type { Wallet } from '@/entities/wallet'
+import { useTranslation } from 'react-i18next'
 import { isExternalWallet } from '@/entities/wallet'
 import { walletKindLabel } from '@/features/wallet-connect/model/wallets'
 import { cn } from '@/shared/lib/utils'
-import { useTranslation } from 'react-i18next'
 
 /**
  * Where the keys live (spec 015): "Gasless" for an in-app wallet, the wallet

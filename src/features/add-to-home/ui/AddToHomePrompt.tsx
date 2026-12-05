@@ -1,7 +1,7 @@
-import { FloatingSheet } from '@/shared/ui/floating-sheet'
-import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Button, Placeholder, Title } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 
 /**
  * "Open Gasless in one tap" sheet (Walt pattern). Shown once per device after

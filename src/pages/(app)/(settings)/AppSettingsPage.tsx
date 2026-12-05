@@ -1,8 +1,7 @@
+import { List } from '@telegram-apps/telegram-ui'
 import { AddToHomeCard } from '@/features/add-to-home'
 import { AppSettingsItems, ProfileHeader } from '@/features/app-settings'
 import { SocialSettingsSection } from '@/features/social/ui/FindByUsername'
-import { TabBar } from '@/widgets/tab-bar'
-import { List } from '@telegram-apps/telegram-ui'
 
 /**
  * More tab (spec 014, Walt pattern 2 / ref-37/38): the profile header on its
@@ -18,7 +17,6 @@ export function AppSettingsPage() {
       <AppSettingsItems>
         <SocialSettingsSection />
       </AppSettingsItems>
-      <TabBar />
     </List>
   )
 }

@@ -1,8 +1,8 @@
 import type { StickerName } from './sticker-registry'
-import { prefersReducedMotion } from '@/shared/lib/motion'
-import { cn } from '@/shared/lib/utils'
 import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
+import { prefersReducedMotion } from '@/shared/lib/motion'
+import { cn } from '@/shared/lib/utils'
 import { STICKERS } from './sticker-registry'
 
 /** Walt-like sizes: 120 pt for states and steps, 160 pt for hero moments. */

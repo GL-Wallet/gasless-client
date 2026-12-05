@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
-import { CurrencySettings, LanguageSettings, NotificationsSettings, SecuritySettings } from '@/features/app-settings'
-import { WalletDetail, WalletsManagement } from '@/features/wallet-switcher'
 import { List } from '@telegram-apps/telegram-ui'
 import { useParams } from 'wouter'
+import { CurrencySettings, LanguageSettings, NotificationsSettings, SecuritySettings } from '@/features/app-settings'
+import { WalletDetail, WalletsManagement } from '@/features/wallet-switcher'
 
 /**
  * More sub-pages (Walt pattern 2, ref-42/43): pushed pages under Telegram's own

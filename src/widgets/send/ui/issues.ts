@@ -1,5 +1,5 @@
-import type { AmountIssue, RecipientIssue } from '@/features/wallet-actions/transfer'
 import type { TFunction } from 'i18next'
+import type { AmountIssue, RecipientIssue } from '@/features/wallet-actions/transfer'
 import { formatFee, unitsToAmount } from '@/features/wallet-actions/transfer'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'

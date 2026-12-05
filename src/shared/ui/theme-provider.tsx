@@ -1,4 +1,6 @@
 import type { Appearance, ColorScheme } from '@/shared/lib/appearance'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { flushSync } from 'react-dom'
 import {
   applyPaletteOverride,
   isAppearance,
@@ -8,8 +10,6 @@ import {
   writeStoredAppearance,
 } from '@/shared/lib/appearance'
 import { setChromePalette, useTelegramColorScheme } from '@/shared/lib/telegram'
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react'
-import { flushSync } from 'react-dom'
 
 export type { Appearance, ColorScheme } from '@/shared/lib/appearance'
 

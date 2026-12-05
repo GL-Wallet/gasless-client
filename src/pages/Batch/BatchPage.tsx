@@ -1,3 +1,6 @@
+import { Button, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
+import { m } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { BatchList } from '@/features/Batch'
 import { batch } from '@/shared/api/batch'
 import { ROUTES } from '@/shared/constants/routes'
@@ -7,9 +10,6 @@ import { useMainButton } from '@/shared/lib/telegram'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { InsetSection, NumberedCell } from '@/shared/ui/walt'
-import { Button, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
-import { m } from 'motion/react'
-import { useTranslation } from 'react-i18next'
 import '@/features/app-settings/ui/more-life.css'
 
 /**

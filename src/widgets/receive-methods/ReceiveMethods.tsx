@@ -1,12 +1,12 @@
 import type { ReceiveMethod, ReceiveSource } from '@/shared/constants/routes'
+import { Section } from '@telegram-apps/telegram-ui'
+import { ArrowLeftRight, Building2, CreditCard, Link2, Users } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { LINKS } from '@/shared/config/links'
 import { receivePath } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { navigateForward } from '@/shared/lib/motion'
 import { HubOption } from '@/widgets/wallet-home/ui/hubs/HubOption'
-import { Section } from '@telegram-apps/telegram-ui'
-import { ArrowLeftRight, Building2, CreditCard, Link2, Users } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 import { requestLinksOn, useAskFriend } from './ask-friend'
 
 /**

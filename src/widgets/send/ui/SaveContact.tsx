@@ -1,10 +1,10 @@
-import { MAX_LABEL, useAddressBookStore } from '@/features/social/model/address-book'
-import { hapticNotify } from '@/shared/lib/telegram'
-import { TextField } from '@/shared/ui/form'
 import { Button, Cell } from '@telegram-apps/telegram-ui'
 import { BookmarkPlus, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MAX_LABEL, useAddressBookStore } from '@/features/social/model/address-book'
+import { hapticNotify } from '@/shared/lib/telegram'
+import { TextField } from '@/shared/ui/form'
 
 /**
  * "Save as contact" under a valid recipient (flag socialPayments). Labels live

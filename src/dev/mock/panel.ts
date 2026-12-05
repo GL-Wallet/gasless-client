@@ -1,10 +1,10 @@
+import type { Scenario } from './scenarios'
 /**
  * Dev panel for mock mode (spec 017): scenario, theme, platform, language and
  * viewport. Plain DOM in a shadow root, so app styles and the panel never mix.
  * Hidden with `?panel=0` (screenshots) or the × button; Alt+Shift+D toggles it.
  */
 import type { DevOptions } from '@/dev/telegram-env'
-import type { Scenario } from './scenarios'
 import { resetScenarioStorage, simulateDeposit } from '.'
 import { MOCK_PIN, SCENARIOS } from './scenarios'
 

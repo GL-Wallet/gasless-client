@@ -181,7 +181,6 @@ const PUSHED_FROM_HOME = [
   '/checks/new',
   '/claim',
   '/find-by-username',
-  '/cloud-storage-debug',
 ]
 
 const pathOf = (page: Page) => page.evaluate(() => window.location.pathname)

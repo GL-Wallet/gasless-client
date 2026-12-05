@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib/utils'
 import { Check } from 'lucide-react'
+import { cn } from '@/shared/lib/utils'
 
 /**
  * 30 pt round icon of a setup step (Walt checklist): a green check when done,

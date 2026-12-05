@@ -4,25 +4,25 @@
  * report "failed / nothing was sent". Codes surface in ErrorState as the
  * error code (see getErrorInfo).
  */
-export type SignerErrorCode =
+export type SignerErrorCode
   /** The user declined in the wallet. */
-  | 'WALLET_REJECTED'
+  = | 'WALLET_REJECTED'
   /** The wallet returned a different transaction (txID / raw_data changed). */
-  | 'WALLET_ALTERED_TX'
+    | 'WALLET_ALTERED_TX'
   /** The signature is not from the connected address (wrong account, multisig, garbage). */
-  | 'WALLET_WRONG_SIGNER'
+    | 'WALLET_WRONG_SIGNER'
   /** The tx is about to expire (slow approval); build and sign again. */
-  | 'WALLET_TX_EXPIRING'
+    | 'WALLET_TX_EXPIRING'
   /** No answer from the wallet in time. */
-  | 'WALLET_TIMEOUT'
+    | 'WALLET_TIMEOUT'
   /** The user pressed Cancel in our app. */
-  | 'WALLET_CANCELLED'
+    | 'WALLET_CANCELLED'
   /** The wallet is not connected (session expired, extension locked, other account). */
-  | 'WALLET_NOT_CONNECTED'
+    | 'WALLET_NOT_CONNECTED'
   /** The wallet cannot do this (e.g. no signMessage). */
-  | 'WALLET_UNSUPPORTED'
+    | 'WALLET_UNSUPPORTED'
   /** Anything else the wallet threw. */
-  | 'WALLET_ERROR'
+    | 'WALLET_ERROR'
 
 export class SignerError extends Error {
   readonly code: SignerErrorCode

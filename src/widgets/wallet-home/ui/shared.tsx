@@ -1,10 +1,18 @@
-import type { TransactionItem } from '@/entities/transaction'
-import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
+import type { TransactionItem } from '@/entities/transaction'
+import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import NumberFlow from '@number-flow/react'
+import { Avatar, Button, ButtonCell, Caption, Cell, Placeholder, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Copy, ExternalLink, Repeat, Share } from 'lucide-react'
+import { m } from 'motion/react'
+import { Fragment, memo, useState } from 'react'
+import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
 import { getTransactionLink, getTronscanLink, useTransactionReceipt } from '@/entities/transaction'
 import { sendPath } from '@/features/wallet-actions/transfer'
 import { ROUTES } from '@/shared/constants/routes'
+import { avatarGradient, avatarInitials } from '@/shared/lib/avatar-gradient'
 import { shortAddress, useContactResolver } from '@/shared/lib/contacts'
 import { useBalanceHidden } from '@/shared/lib/hide-balance'
 import { listStagger, navigateForward } from '@/shared/lib/motion'
@@ -20,13 +28,6 @@ import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Skeleton } from '@/shared/ui/skeleton'
-import NumberFlow from '@number-flow/react'
-import { Avatar, Button, ButtonCell, Caption, Cell, Placeholder, Section, Subheadline, Text } from '@telegram-apps/telegram-ui'
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Copy, ExternalLink, Repeat, Share } from 'lucide-react'
-import { m } from 'motion/react'
-import { Fragment, memo, useState } from 'react'
-import toast from 'react-hot-toast'
-import { useTranslation } from 'react-i18next'
 import { classifyTx, formatUsd, formatWalletDate, moneyDigits, TOKENS, useUsdPrices } from '../model'
 import { TxDetail, txState, TxStatusChip } from './TxDetail'
 
@@ -71,18 +72,24 @@ export function FlowAmount({ value, suffix, className }: { value: number, suffix
 }
 
 /** Deterministic avatar for an address: hue from the address, two letters. */
-export function AddressAvatar({ address, size = 40 }: { address: string, size?: 28 | 40 | 48 }) {
-  let h = 0
-  for (const ch of address) h = (h * 31 + ch.charCodeAt(0)) % 360
+/**
+ * A round 28/40/48 avatar for a bare address (no contact name): the same seeded
+ * gradient the Send recipient step uses, so one person looks the same in the tray,
+ * the Recent row and the history (forensic #6).
+ */
+export function AddressAvatar({ address, label, size = 40 }: { address: string, label?: string, size?: 28 | 40 | 48 }) {
   return (
-    <Avatar
-      size={size}
-      acronym={address.slice(1, 3).toUpperCase()}
-      className="shrink-0 [&_*]:!text-white"
-      // Generated per address, so it cannot be a token. White text stays >= 3:1 (large, bold).
-      style={{ background: `linear-gradient(135deg, hsl(${h} 60% 52%), hsl(${(h + 40) % 360} 65% 40%))` }}
+    <span
       aria-hidden
-    />
+      className={cn(
+        'walt-initials flex shrink-0 items-center justify-center rounded-full',
+        size === 28 ? 'walt-initials--xs size-7' : size === 40 ? 'walt-initials--s size-10' : 'size-12',
+      )}
+      // Generated per address, so it cannot be a token.
+      style={{ background: avatarGradient(address) }}
+    >
+      {label ? avatarInitials(label) : null}
+    </span>
   )
 }
 
@@ -149,15 +156,18 @@ function HistoryRowImpl({ tx, address, exchangeAddress, onOpen, timeOnly, live }
   // Only pending and failed earn a pill; unknown keeps the dollar line (never "Failed").
   const pill = state === 'pending' || state === 'failed' ? state : undefined
   const resolve = useContactResolver()
-  const { sent, counterparty, isExchange } = classifyTx(tx, address, exchangeAddress)
+  const { sent, counterparty, isExchange, isFeeLeg } = classifyTx(tx, address, exchangeAddress)
   const contact = isExchange ? undefined : resolve(counterparty)
   const hidden = useBalanceHidden()
   const amount = `${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(tx.amount)} ${tx.token}`
   const price = useUsdPrices()[tx.token as AVAILABLE_TOKENS]
   const usd = price !== undefined ? formatUsd(tx.amount * price, i18n.language) : undefined
-  const kind = isExchange
-    ? t('wallet.history.exchange', 'Exchange')
-    : sent ? t('wallet.history.sent', 'Sent') : t('wallet.history.received', 'Received')
+  // Forensic #4: the relay fee leg is its own row, and it is a network fee, never an exchange.
+  const kind = isFeeLeg
+    ? t('wallet.history.feeLeg', 'Network fee')
+    : isExchange
+      ? t('wallet.history.exchange', 'Exchange')
+      : sent ? t('wallet.history.sent', 'Sent') : t('wallet.history.received', 'Received')
   const other = tx.token === 'USDT' ? 'TRX' : 'USDT'
   const time = new Date(tx.timestamp).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' })
   // Ungrouped (Home): the time today, otherwise the day, so "Received · Yesterday" fits one line.
@@ -165,6 +175,8 @@ function HistoryRowImpl({ tx, address, exchangeAddress, onOpen, timeOnly, live }
     ? time
     : dayLabel(tx.timestamp, t, i18n.language)
   const detail = isExchange ? (sent ? `${tx.token} → ${other}` : `${other} → ${tx.token}`) : when
+  // The fee leg's subtitle stays the honest direction ("Sent · 14:02"); the fee is the title.
+  const subtitleKind = isFeeLeg ? (sent ? t('wallet.history.sent', 'Sent') : t('wallet.history.received', 'Received')) : kind
   const short = shortAddress(counterparty)
   const menu = useTxActions(tx, address, exchangeAddress)
   return (
@@ -178,7 +190,7 @@ function HistoryRowImpl({ tx, address, exchangeAddress, onOpen, timeOnly, live }
         before={<TxAvatar tx={tx} address={address} exchangeAddress={exchangeAddress} pending={pill === 'pending'} />}
         className="w-full !min-h-[60px] text-left"
         // WALT-SYSTEM 12: "Received · 14:02" / "Exchange · USDT → TRX" under the name.
-        subtitle={<span className="tabular">{`${kind} · ${detail}`}</span>}
+        subtitle={<span className="tabular">{`${subtitleKind} · ${detail}`}</span>}
         // The amount (17 semibold, green when received) over its 13 hint fiat value.
         after={(
           <span className="flex shrink-0 flex-col items-end gap-0.5 whitespace-nowrap">
@@ -193,8 +205,8 @@ function HistoryRowImpl({ tx, address, exchangeAddress, onOpen, timeOnly, live }
           onOpen(tx)
         }}
       >
-        <span className={cn('block truncate', !contact && !isExchange && 'tabular')}>
-          {isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : contact?.name ?? short}
+        <span className={cn('block truncate', !contact && !isExchange && !isFeeLeg && 'tabular')}>
+          {isFeeLeg ? kind : isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : contact?.name ?? short}
         </span>
       </MotionCell>
       {menu.sheet}
@@ -499,6 +511,8 @@ export function TxDetailSheet({ tx, onClose, walletAddress, exchangeAddress }: {
         usd={usd}
         again={again}
         onShare={share}
+        walletAddress={walletAddress}
+        exchangeAddress={exchangeAddress}
         avatar={<TxAvatar tx={shown} address={walletAddress} exchangeAddress={exchangeAddress} size={72} />}
       />
     )

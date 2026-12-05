@@ -1,13 +1,13 @@
 import type { MnemonicWallet } from '@/entities/wallet'
+import { Subheadline, Tappable } from '@telegram-apps/telegram-ui'
+import { useRef, useState } from 'react'
+import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
 import { isMnemonicWallet, planUnlockWithOldPasscode, readWalletArchive, useWalletStore, VaultError } from '@/entities/wallet'
 import { getPasscode, PinPad } from '@/kernel/auth'
 import { PASSCODE_LENGTH } from '@/kernel/auth/constants'
 import { hapticNotify } from '@/shared/lib/telegram'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
-import { Subheadline, Tappable } from '@telegram-apps/telegram-ui'
-import { useRef, useState } from 'react'
-import toast from 'react-hot-toast'
-import { useTranslation } from 'react-i18next'
 
 interface Props {
   wallet: MnemonicWallet

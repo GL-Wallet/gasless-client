@@ -1,9 +1,9 @@
 import type { Settings } from './types'
 
-import { cloudStorageService } from '@/kernel/cloud-storage'
-import i18n from '@/shared/lib/i18n'
-
 import { create } from 'zustand'
+import { cloudStorageService } from '@/kernel/cloud-storage'
+
+import i18n from '@/shared/lib/i18n'
 import { USER_STORAGE_KEY } from '../constants'
 import { settingsSchema } from './schema'
 

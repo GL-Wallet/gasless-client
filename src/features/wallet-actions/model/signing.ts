@@ -1,7 +1,7 @@
 import type { SignBatchItem, SignedTransaction, Signer, SignerKind, SignRequest, Transaction } from '@/kernel/signer'
+import { create } from 'zustand'
 import { SignerError } from '@/kernel/signer'
 import { MIN_TIME_LEFT_MS } from '@/kernel/signer/verify'
-import { create } from 'zustand'
 
 /**
  * What the in-progress screen shows while an external wallet has a prompt

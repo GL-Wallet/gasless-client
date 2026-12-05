@@ -1,7 +1,7 @@
 import type { UserData } from '@/entities/user'
+import { useQuery } from '@tanstack/react-query'
 import { api } from '@/kernel/api'
 import { retryReads } from '@/shared/lib/net/retry'
-import { useQuery } from '@tanstack/react-query'
 
 /** Page size for reading the whole friends list. */
 const PAGE = 100

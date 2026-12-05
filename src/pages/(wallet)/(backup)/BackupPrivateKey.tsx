@@ -1,11 +1,11 @@
-import { getPrivateKey } from '@/entities/wallet'
-import { ROUTES } from '@/shared/constants/routes'
-
 import { Caption, Headline, Tappable, Text, Button as TgButton } from '@telegram-apps/telegram-ui'
 import { Eye, EyeOff } from 'lucide-react'
+
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
+import { getPrivateKey } from '@/entities/wallet'
+import { ROUTES } from '@/shared/constants/routes'
 
 /**
  * Same rules as the seed phrase: no clipboard copy (other apps can read the

@@ -1,5 +1,5 @@
-import type { Signer } from '@/kernel/signer'
 import type { AxiosInstance } from 'axios'
+import type { Signer } from '@/kernel/signer'
 import { SignerError } from '@/kernel/signer'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { storageSetJson } from '@/shared/lib/safe-storage'

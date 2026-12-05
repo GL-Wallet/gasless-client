@@ -1,15 +1,15 @@
-import type { PropsWithClassname } from '@/shared/types/react'
 import type { ClipboardEvent, MouseEvent } from 'react'
-import { DURATION, EASE_EXIT, EASE_IOS } from '@/shared/lib/motion'
-import { hapticSelection } from '@/shared/lib/telegram'
-import { cn } from '@/shared/lib/utils'
-import { ParticleField } from '@/shared/ui/particle-field'
-import { WordGrid, wordGridHeight } from '@/shared/ui/word-grid'
+import type { PropsWithClassname } from '@/shared/types/react'
 import { Button, Caption, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
 import { Eye, EyeOff } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DURATION, EASE_EXIT, EASE_IOS } from '@/shared/lib/motion'
+import { hapticSelection } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
+import { ParticleField } from '@/shared/ui/particle-field'
+import { WordGrid, wordGridHeight } from '@/shared/ui/word-grid'
 
 interface Props {
   seedPhrase: string[] | null

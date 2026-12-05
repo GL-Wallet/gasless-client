@@ -20,7 +20,7 @@ export interface SendDraft {
   username?: string
 }
 
-interface State extends SendDraft {
+export interface State extends SendDraft {
   set: (patch: Partial<SendDraft>) => void
   reset: (patch?: Partial<SendDraft>) => void
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
+import { Cell, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { cn } from '@/shared/lib/utils'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { Cell, Subheadline, Text } from '@telegram-apps/telegram-ui'
 
 /**
  * A compact label / value row for quote tables (Walt ref-19 rate sheet, review order):

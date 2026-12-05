@@ -1,1 +1,1 @@
-export { TAB_PATHS, TabBar, tabForPath, TABS } from './TabBar'
+export { isTabRoot, TAB_PATHS, TabBar, tabForPath, TABS } from './TabBar'

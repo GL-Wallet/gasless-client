@@ -90,3 +90,39 @@ test('the scroll position survives leaving the tab and coming back', async ({ pa
   await page.locator('[data-tabbar]').getByText('Activity').click()
   await expect.poll(() => page.evaluate(() => document.getElementById('root')!.scrollTop)).toBeGreaterThan(1400)
 })
+
+/**
+ * Sent payment requests (work item 3): the section sits above the list, reads as a
+ * section of Activity (All/Sent only, never under a filter or a search), and a row
+ * opens the request card. Mock: 4 requests, one open and two expired.
+ */
+test('sent payment requests: the section lists them, hides under a filter, and a row opens the card', async ({ page }) => {
+  // The social screens are behind the socialPayments flag (off by default, also in mock).
+  await page.addInitScript(() => localStorage.setItem('flag.socialPayments', '1'))
+  await openActivity(page)
+
+  const section = page.getByTestId('activity-sent-requests')
+  await expect(section).toBeVisible()
+  await expect(section.getByText('Payment requests')).toBeVisible()
+  const requestRows = section.getByTestId('sent-request-row')
+  await expect(requestRows).toHaveCount(4)
+  await expect(requestRows.first()).toContainText('25.5 USDT')
+  await expect(requestRows.first()).toContainText('Dinner on Friday')
+  await expect(section.getByText('Any amount')).toHaveCount(1)
+  await expect(section.getByText('Expired', { exact: true })).toHaveCount(2)
+
+  // Not a filter result: it steps aside for a filter (it would be noise above the rows).
+  const bar = page.getByTestId('activity-bar')
+  await bar.getByText('Received', { exact: true }).click()
+  await expect(section).toHaveCount(0)
+  await bar.getByText('Sent', { exact: true }).click()
+  await expect(section).toBeVisible()
+
+  await requestRows.first().click()
+  const sheet = page.getByRole('dialog')
+  await expect(sheet.getByTestId('sent-request-sheet')).toBeVisible()
+  await expect(sheet.getByText('Dinner on Friday')).toBeVisible()
+  await expect(sheet.getByText('Valid until')).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Share to chat' })).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Copy link' })).toBeVisible()
+})

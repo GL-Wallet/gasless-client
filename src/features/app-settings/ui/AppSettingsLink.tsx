@@ -1,7 +1,7 @@
 import type { PropsWithClassname } from '@/shared/types/react'
-import { ROUTES } from '@/shared/constants/routes'
 import { Settings } from 'lucide-react'
 import { Link } from 'wouter'
+import { ROUTES } from '@/shared/constants/routes'
 
 export function AppSettingsLink(props: PropsWithClassname) {
   return (

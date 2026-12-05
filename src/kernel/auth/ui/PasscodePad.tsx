@@ -1,10 +1,10 @@
-import type { KeypadKey } from '@/shared/ui/keypad'
 import type { SetStateAction } from 'react'
 import type { Passcode } from '../model/types'
-import { Keypad, PinDots } from '@/shared/ui/keypad'
+import type { KeypadKey } from '@/shared/ui/keypad'
 import { Fingerprint } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Keypad, PinDots } from '@/shared/ui/keypad'
 import { PASSCODE_LENGTH } from '../constants'
 
 interface Props {

@@ -1,9 +1,9 @@
 import type { ButtonProps } from '@/shared/ui/button'
-import { cn } from '@/shared/lib/utils'
-import { buttonVariants } from '@/shared/ui/button'
-
 import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react'
 import * as React from 'react'
+
+import { cn } from '@/shared/lib/utils'
+import { buttonVariants } from '@/shared/ui/button'
 
 function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
   return (
@@ -39,8 +39,8 @@ PaginationItem.displayName = 'PaginationItem'
 
 type PaginationLinkProps = {
   isActive?: boolean
-} & Pick<ButtonProps, 'size'> &
-React.ComponentProps<'a'>
+} & Pick<ButtonProps, 'size'>
+& React.ComponentProps<'a'>
 
 function PaginationLink({
   className,

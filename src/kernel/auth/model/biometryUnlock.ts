@@ -1,5 +1,5 @@
-import type { BiometryResult } from '@/shared/hooks/useBiometry'
 import type { PasscodeReadState } from './store'
+import type { BiometryResult } from '@/shared/hooks/useBiometry'
 import { getHashedPasscode } from '../utils/getHashedPasscode'
 import { useAuthStore } from './store'
 

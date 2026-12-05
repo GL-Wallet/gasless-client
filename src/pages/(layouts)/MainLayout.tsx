@@ -1,7 +1,7 @@
 import type { CSSProperties, PropsWithChildren } from 'react'
+import { useEffect } from 'react'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { cn } from '@/shared/lib/utils'
-import { useEffect } from 'react'
 
 // Device safe area + Telegram's own UI (fullscreen header) from viewport.bindCssVars()
 // (spec 004). Each var is 0px outside Telegram and on clients before Bot API 8.0.

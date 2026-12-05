@@ -1,9 +1,9 @@
-import { shortAddress, useUsernameLookup } from '@/features/wallet-actions/transfer'
-import { hapticImpact } from '@/shared/lib/telegram'
 import { Button, Cell, Section, Spinner } from '@telegram-apps/telegram-ui'
 import { AtSign, UserPlus } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
+import { shortAddress, useUsernameLookup } from '@/features/wallet-actions/transfer'
+import { hapticImpact } from '@/shared/lib/telegram'
 import { ContactAvatar } from './RecipientIdentity'
 
 /**

@@ -1,3 +1,9 @@
+import { Button, Subheadline } from '@telegram-apps/telegram-ui'
+import { AnimatePresence, m } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useSearch } from 'wouter'
+import { navigate } from 'wouter/use-browser-location'
 import { useWallet } from '@/entities/wallet'
 import {
   SeedPhraseConfirmation,
@@ -12,12 +18,6 @@ import { useMainButton } from '@/shared/lib/telegram'
 import { StepHero } from '@/shared/ui/illustration'
 import { ProgressRing } from '@/shared/ui/progress-ring'
 import { StepActions } from '@/shared/ui/step-actions'
-import { Button, Subheadline } from '@telegram-apps/telegram-ui'
-import { AnimatePresence, m } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useSearch } from 'wouter'
-import { navigate } from 'wouter/use-browser-location'
 import { useSetupSteps } from '../useSetupSteps'
 
 /** Out 90 ms, then in 150 ms: the check and the success never overlap. */

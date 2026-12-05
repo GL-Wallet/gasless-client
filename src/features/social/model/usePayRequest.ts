@@ -1,21 +1,21 @@
+// Paying an incoming payment request (spec 016): the money logic of the
+// checkout, without UI. A connected wallet signs inside the shared
+// SigningSheet (review -> progress -> sending -> error), like Send (spec 015);
+// the in-app wallet keeps its passcode path.
+import type { PaymentRequest } from './api'
 import type { SignStep } from '@/features/wallet-actions'
 import type { TransactionOutcome } from '@/features/wallet-actions/model/outcome'
 import type { TransferOutcome } from '@/features/wallet-actions/transfer/model/useUsdtTransfer'
 import type { TransferInfoResponse } from '@/kernel/api'
 import type { Signer } from '@/kernel/signer'
 import type { AppErrorInfo } from '@/shared/lib/api-error'
-// Paying an incoming payment request (spec 016): the money logic of the
-// checkout, without UI. A connected wallet signs inside the shared
-// SigningSheet (review -> progress -> sending -> error), like Send (spec 015);
-// the in-app wallet keeps its passcode path.
-import type { PaymentRequest } from './api'
+import { useCallback, useState } from 'react'
 import { numberToUnits } from '@/features/wallet-actions/transfer/model/amount'
 import { isQuoteFresh } from '@/features/wallet-actions/transfer/model/quote'
 import { isAuthCancelled } from '@/kernel/auth'
 import { isSignerError } from '@/kernel/signer'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { AppError, getErrorInfo } from '@/shared/lib/api-error'
-import { useCallback, useState } from 'react'
 import { isExpired } from './paid-requests'
 import { usePayFlowStore } from './pay-request-flow'
 
@@ -27,20 +27,20 @@ import { usePayFlowStore } from './pay-request-flow'
 export type PricedRequest = PaymentRequest & { amount: number, address: string }
 
 /** What the checkout does after one pay attempt. */
-export type PayStep =
+export type PayStep
   /** Already paying this request (double tap, MainButton double fire, remount). */
-  | { kind: 'busy' }
+  = | { kind: 'busy' }
   /** The user cancelled in the wallet: nothing was sent, back to the review. */
-  | { kind: 'cancelled' }
+    | { kind: 'cancelled' }
   /** The user left the passcode screen with Back: nothing was sent, no message. */
-  | { kind: 'authCancelled' }
+    | { kind: 'authCancelled' }
   /** In-app path: a connected wallet's session ended; go to reconnect. */
-  | { kind: 'reconnect' }
+    | { kind: 'reconnect' }
   /** Connected wallet: a signing error shown in the SigningSheet (nothing was sent). */
-  | { kind: 'signError', error: AppErrorInfo }
-  | { kind: 'sent', txid: string }
+    | { kind: 'signError', error: AppErrorInfo }
+    | { kind: 'sent', txid: string }
   /** Failed or unknown: the shared result page. `maybePaid` when it may be on chain. */
-  | { kind: 'outcome', outcome: TransactionOutcome, maybePaid: boolean }
+    | { kind: 'outcome', outcome: TransactionOutcome, maybePaid: boolean }
 
 export interface PayDeps {
   external: boolean

@@ -4,14 +4,14 @@
  * (VITE_FLAG_<NAME>=1) or, for QA on a device, localStorage `flag.<name>` = '1'.
  * A flag on before its branch merges shows a "Soon" placeholder in its slot.
  */
-export type FlagName =
-  | 'socialPayments' // payment requests, checks, @username, contacts (proto/social-payments)
-  | 'ownWallet' // connect TronLink / WalletConnect (proto/own-wallet)
-  | 'v2Fees' // fee in USDT, fee credits (feat/v2-api)
-  | 'paymentLinks' // /pay/<id>, web send
-  | 'scheduledPayments' // payment reminders on Home (needs its own spec)
-  | 'promoCodes' // promo codes on the Rewards tab (no backend yet)
-  | 'stickers' // Telegram animated emoji on result states (proto/visual, approval pending; on in dev:mock)
+export type FlagName
+  = | 'socialPayments' // payment requests, checks, @username, contacts (proto/social-payments)
+    | 'ownWallet' // connect TronLink / WalletConnect (proto/own-wallet)
+    | 'v2Fees' // fee in USDT, fee credits (feat/v2-api)
+    | 'paymentLinks' // /pay/<id>, web send
+    | 'scheduledPayments' // payment reminders on Home (needs its own spec)
+    | 'promoCodes' // promo codes on the Rewards tab (no backend yet)
+    | 'stickers' // Telegram animated emoji on result states (proto/visual, approval pending; on in dev:mock)
 
 const ENV: Record<FlagName, string | undefined> = {
   socialPayments: import.meta.env.VITE_FLAG_SOCIAL_PAYMENTS,

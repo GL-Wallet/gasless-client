@@ -1,3 +1,8 @@
+import { Caption, Cell, Navigation, Section, Subheadline, Title } from '@telegram-apps/telegram-ui'
+import { History, KeyRound, Link2, Lock, Plus } from 'lucide-react'
+import { m } from 'motion/react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { RestoreArchivedSheet, useArchivedWallets, useWalletSetupActions } from '@/features/wallet-setup'
 import { isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
@@ -6,11 +11,6 @@ import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { IconTile } from '@/shared/ui/icon-tile'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { Caption, Cell, Navigation, Section, Subheadline, Title } from '@telegram-apps/telegram-ui'
-import { History, KeyRound, Link2, Lock, Plus } from 'lucide-react'
-import { m } from 'motion/react'
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 
 /**
  * Set up a wallet (spec 012 round 2). Reached when there is no wallet after

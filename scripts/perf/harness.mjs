@@ -266,7 +266,7 @@ async function navScenarios(page) {
 const SCENARIOS = {
   'cold-start': async function (page) {
     const t0 = Date.now()
-    await page.goto(`${BASE}/?scenario=funded&theme=${THEME}&panel=0&reset=1`)
+    await page.goto(`${BASE}/?scenario=funded&theme=${THEME}&panel=0&reset=1&platform=ios`)
     await page.locator('.grid.grid-cols-3').first().waitFor({ state: 'attached', timeout: 60_000 })
     const pinReady = Date.now() - t0
     const nav = await page.evaluate(() => {

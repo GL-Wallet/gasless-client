@@ -1,8 +1,8 @@
-import { CreateBatch } from '@/features/Batch'
 import { LargeTitle } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
+import { CreateBatch } from '@/features/Batch'
 
 export function CreateBatchPage() {
   const { t } = useTranslation()

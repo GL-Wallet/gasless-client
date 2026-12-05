@@ -1,3 +1,7 @@
+import { useEffect } from 'react'
+import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
+import { navigate } from 'wouter/use-browser-location'
 // Runs the startapp action once per launch, after the wallet is unlocked
 // (called from HomePage, which sits behind withAuth).
 import { isMnemonicWallet, useWalletStore } from '@/entities/wallet'
@@ -7,10 +11,6 @@ import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { storageGet, storageSet } from '@/shared/lib/safe-storage'
 import { getLaunchId, getStartParam } from '@/shared/lib/telegram'
-import { useEffect } from 'react'
-import toast from 'react-hot-toast'
-import { useTranslation } from 'react-i18next'
-import { navigate } from 'wouter/use-browser-location'
 import { findPaidRequest } from './paid-requests'
 import { parseStartParam, startActionHandledKey } from './start-param'
 import { payRequestPath, startScreenPath, startTxPath } from './start-route'

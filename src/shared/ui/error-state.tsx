@@ -1,9 +1,9 @@
-import type { AppErrorInfo } from '@/shared/lib/api-error'
 import type { ReactNode } from 'react'
-import { describeError } from '@/shared/lib/error-copy'
-import { cn } from '@/shared/lib/utils'
+import type { AppErrorInfo } from '@/shared/lib/api-error'
 import { AlertCircle, CheckCheck, Copy, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { describeError } from '@/shared/lib/error-copy'
+import { cn } from '@/shared/lib/utils'
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 
 interface ErrorStateProps {

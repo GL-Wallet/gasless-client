@@ -1,5 +1,5 @@
-import { axiosInstance } from '@/shared/lib/axios'
 import { useQuery } from '@tanstack/react-query'
+import { axiosInstance } from '@/shared/lib/axios'
 
 /** TRX a USDT transfer burns for bandwidth on top of the relay fee (same constant as Send). */
 export const BANDWIDTH_TRX = 0.345

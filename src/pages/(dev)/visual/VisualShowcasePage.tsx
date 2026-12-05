@@ -12,11 +12,11 @@
  * so production builds drop it.
  */
 import type { StickerName } from '@/shared/ui/illustrations'
+import { AppRoot, Placeholder } from '@telegram-apps/telegram-ui'
+import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import { getTguiPlatform } from '@/shared/lib/telegram'
 import { Sticker, STICKER_FOR, STICKER_SIZE } from '@/shared/ui/illustrations'
 import { ThemeProvider, useTheme } from '@/shared/ui/theme-provider'
-import { AppRoot, Placeholder } from '@telegram-apps/telegram-ui'
-import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import { FormKitGallery } from './FormKitGallery'
 
 type Moment = keyof typeof STICKER_FOR

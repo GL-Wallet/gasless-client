@@ -1,3 +1,9 @@
+import { Button, Caption, Cell, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
+import { EyeOff, Lock } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useSearch } from 'wouter'
+import { navigate } from 'wouter/use-browser-location'
 import { SeedPhrase, useSeedPhrase } from '@/features/wallet-setup'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
@@ -7,12 +13,6 @@ import { StepHero } from '@/shared/ui/illustration'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { SheetTitle } from '@/shared/ui/modal-header'
 import { StepActions } from '@/shared/ui/step-actions'
-import { Button, Caption, Cell, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
-import { EyeOff, Lock } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useSearch } from 'wouter'
-import { navigate } from 'wouter/use-browser-location'
 
 // Short tips, one line each where they fit (owner: compact and calm).
 const TIPS = [

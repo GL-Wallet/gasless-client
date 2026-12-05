@@ -1,4 +1,6 @@
 import type { RecentRecipient } from '@/features/social/model/address-book'
+import { useQuery } from '@tanstack/react-query'
+import { useCallback, useEffect, useMemo } from 'react'
 import { fetchTransactionList } from '@/entities/transaction'
 import { useWallet } from '@/entities/wallet'
 import { mergeRecipients, useAddressBookStore } from '@/features/social/model/address-book'
@@ -8,8 +10,6 @@ import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { navigateForward } from '@/shared/lib/motion'
 import { retryReads } from '@/shared/lib/net/retry'
-import { useQuery } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo } from 'react'
 import { useSendDraft } from './send-draft'
 
 export type { RecentRecipient }

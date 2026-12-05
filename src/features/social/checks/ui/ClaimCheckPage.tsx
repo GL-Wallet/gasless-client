@@ -1,3 +1,10 @@
+import { useQuery } from '@tanstack/react-query'
+import { Button, Caption, Cell, Headline, IconButton, Placeholder, Section, Subheadline } from '@telegram-apps/telegram-ui'
+import { Check, ExternalLink, X } from 'lucide-react'
+import { m } from 'motion/react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { navigate } from 'wouter/use-browser-location'
 import { getTronscanLink } from '@/entities/transaction'
 import { useUser } from '@/entities/user'
 import { useWallet } from '@/entities/wallet'
@@ -10,13 +17,6 @@ import { AddressField } from '@/shared/ui/form'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { InlineStatus } from '@/shared/ui/status'
 import { InsetSection, NumberedCell } from '@/shared/ui/walt'
-import { useQuery } from '@tanstack/react-query'
-import { Button, Caption, Cell, Headline, IconButton, Placeholder, Section, Subheadline } from '@telegram-apps/telegram-ui'
-import { Check, ExternalLink, X } from 'lucide-react'
-import { m } from 'motion/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { navigate } from 'wouter/use-browser-location'
 import { useChainStatus } from '../../model/useChainStatus'
 import { useNumberFormat } from '../../model/useNumberFormat'
 import { Amount } from '../../ui/kit/Amount'
@@ -29,9 +29,9 @@ import { listChecks } from '../model/store'
 import { sweepCheck } from '../model/sweep'
 import '../../ui/social.css'
 
-type ClaimResult =
-  | { kind: 'sent', txid: string, amount: number }
-  | { kind: 'empty' | 'underfunded' | 'unknown' | 'failed', error?: unknown }
+type ClaimResult
+  = | { kind: 'sent', txid: string, amount: number }
+    | { kind: 'empty' | 'underfunded' | 'unknown' | 'failed', error?: unknown }
 
 /**
  * Claim a check (spec 003 §5, redesign spec 016). The key arrives by paste or

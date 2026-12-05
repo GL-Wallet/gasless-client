@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
-import { ROUTES } from '@/shared/constants/routes'
-import { navigateForward } from '@/shared/lib/motion'
-import { hapticImpact } from '@/shared/lib/telegram'
 import { Tappable } from '@telegram-apps/telegram-ui'
 import { ArrowDown, ArrowLeftRight, ArrowUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { ROUTES } from '@/shared/constants/routes'
+import { navigateForward } from '@/shared/lib/motion'
+import { hapticImpact } from '@/shared/lib/telegram'
 
 function Action({ icon, label, onClick }: { icon: ReactNode, label: string, onClick: () => void }) {
   return (

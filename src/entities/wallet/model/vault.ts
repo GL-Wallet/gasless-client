@@ -45,17 +45,17 @@ export function encryptVerified(phrase: string, passcode: string): string {
   return blob
 }
 
-export type VaultErrorCode =
+export type VaultErrorCode
   /** The passcode does not match the stored hash. */
-  | 'WRONG_PASSCODE'
+  = | 'WRONG_PASSCODE'
   /** There is no stored hash to check against (not read, or unreadable). */
-  | 'NO_HASH'
+    | 'NO_HASH'
   /** The passcode matches the hash but opens none of the existing wallets. */
-  | 'WALLETS_LOCKED'
+    | 'WALLETS_LOCKED'
   /** A freshly encrypted blob did not decrypt back to the same phrase. */
-  | 'ROUND_TRIP_FAILED'
+    | 'ROUND_TRIP_FAILED'
   /** The phrase does not derive this wallet's address. */
-  | 'WRONG_WALLET'
+    | 'WRONG_WALLET'
 
 export class VaultError extends Error {
   constructor(readonly code: VaultErrorCode) {

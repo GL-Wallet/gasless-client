@@ -1,14 +1,18 @@
+import * as Sentry from '@sentry/react'
+import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
+
+import { lazy, Suspense, useEffect } from 'react'
+import { useLocation } from 'wouter'
+import { useAppSettingsStore } from '@/entities/app-settings'
+import { useWallet } from '@/entities/wallet'
 import { LockedWalletsNotice } from '@/features/wallet-switcher'
 import { MainLayout } from '@/pages/(layouts)/MainLayout'
-
+import { ROUTES } from '@/shared/constants/routes'
 import { PageLoader } from '@/shared/ui/page-loader'
-import { StagingBadge } from '@/shared/ui/staging-badge'
 import { Toaster } from '@/shared/ui/toaster'
 import { OfflineBanner } from '@/widgets/offline-banner'
 import { SessionExpired } from '@/widgets/session-expired'
-import * as Sentry from '@sentry/react'
-import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
-import { lazy, Suspense, useEffect } from 'react'
+import { isTabRoot, TabBar } from '@/widgets/tab-bar'
 import { initTelegramAnalytics } from './_boot/tg-insights'
 import { Configs } from './_configs'
 import { Loaders } from './_loaders'
@@ -17,6 +21,25 @@ import { Providers } from './_providers'
 import { Routes } from './_routes'
 import { CrashFallback } from './CrashFallback'
 import './_styles/globals.css'
+
+/**
+ * The tab bar lives OUTSIDE the route boundary. Inside a page it was unmounted by
+ * the Suspense fallback on every cold route (route splitting, 2026-12-05): the bar
+ * vanished and MainLayout's bottom padding collapsed for the length of the chunk
+ * load. Here it stays mounted across route suspensions and unmounts only when the
+ * location leaves a tab root — the same visibility the four tab pages had.
+ */
+function TabBarHost() {
+  const [pathname] = useLocation()
+  const wallet = useWallet()
+  const isNewest = useAppSettingsStore(store => store.isNewest)
+  const tabRoot = isTabRoot(pathname)
+  // Referral renders for a signed-in Telegram user without a wallet; the other
+  // three tab pages are gated by withWallet, so the bar goes with the wallet.
+  if (!tabRoot || isNewest || (!wallet && pathname !== ROUTES.REFERRAL))
+    return null
+  return <TabBar />
+}
 
 // Dev only: the visual-direction showcase (spec 011). It runs without the backend, so it
 // is mounted before the startup loaders. DEV is a build-time constant: production builds
@@ -55,6 +78,7 @@ export function App() {
               <Configs>
                 <Loaders>
                   <Routes />
+                  <TabBarHost />
                   <LockedWalletsNotice />
                 </Loaders>
               </Configs>
@@ -65,7 +89,6 @@ export function App() {
         </LazyMotion>
       </MotionConfig>
       <Toaster />
-      <StagingBadge />
     </MainLayout>
   )
 }

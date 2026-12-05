@@ -1,8 +1,8 @@
+import { Caption, Cell, Section, Text } from '@telegram-apps/telegram-ui'
+import { useTranslation } from 'react-i18next'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { cn } from '@/shared/lib/utils'
 import { formatToken } from '@/widgets/wallet-home'
-import { Caption, Cell, Section, Text } from '@telegram-apps/telegram-ui'
-import { useTranslation } from 'react-i18next'
 
 interface BatchSummaryProps {
   balance: number

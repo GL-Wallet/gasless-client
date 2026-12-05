@@ -1,7 +1,7 @@
+import { useState } from 'react'
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { PasscodeRequired, useAuth } from '@/kernel/auth'
 import { getPasscodePrompt } from '@/shared/lib/passcode-reason'
-import { useState } from 'react'
 
 export function PasscodeRequestPage() {
   const isBiometryEnabled = useAppSettingsStore(

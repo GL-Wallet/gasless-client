@@ -1,10 +1,10 @@
 import type { Wallet } from '@/entities/wallet'
 import type { AuthParams } from '@/kernel/auth'
+import toast from 'react-hot-toast'
+import { navigate } from 'wouter/use-browser-location'
 import { assertAppPasscode, VaultError } from '@/entities/wallet'
 import { getPasscode, useAuthStore } from '@/kernel/auth'
 import i18n from '@/shared/lib/i18n'
-import toast from 'react-hot-toast'
-import { navigate } from 'wouter/use-browser-location'
 
 type Authenticate = (params?: AuthParams) => Promise<string>
 

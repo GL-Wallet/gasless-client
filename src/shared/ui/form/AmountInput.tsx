@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes } from 'react'
+import { forwardRef } from 'react'
 import { mergeRefs, useDesktopAutoFocus } from '@/shared/lib/desktop-focus'
 import { cn } from '@/shared/lib/utils'
-import { forwardRef } from 'react'
 
 /**
  * The bare big-number amount entry (Walt keypad screen): no box, tabular digits,

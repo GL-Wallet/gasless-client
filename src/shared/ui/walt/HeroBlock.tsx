@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib/utils'
 import { Text, Title } from '@telegram-apps/telegram-ui'
+import { cn } from '@/shared/lib/utils'
 
 /**
  * Walt hero (ref-26 referral, ref-16 receive): a centred sticker or icon, a bold title

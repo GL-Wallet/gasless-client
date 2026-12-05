@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { useCallback } from 'react'
 import { create } from 'zustand'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 
 interface DialogControllerStore {
   isOpen: boolean

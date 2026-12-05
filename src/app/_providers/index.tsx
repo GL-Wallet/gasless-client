@@ -1,6 +1,9 @@
-import type { AppearanceStore } from '@/shared/ui/theme-provider'
-
 import type { PropsWithChildren } from 'react'
+
+import type { AppearanceStore } from '@/shared/ui/theme-provider'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { AppRoot } from '@telegram-apps/telegram-ui'
+import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import { AuthProvider } from '@/kernel/auth'
 import { cloudStorageService } from '@/kernel/cloud-storage'
 import { APPEARANCE_CLOUD_KEY } from '@/shared/lib/appearance'
@@ -11,9 +14,6 @@ import { getTguiPlatform } from '@/shared/lib/telegram'
 import { AlertProvider } from '@/shared/ui/alert/Alert'
 import { BottomActions } from '@/shared/ui/bottom-actions'
 import { ThemeProvider, useTheme } from '@/shared/ui/theme-provider'
-import { QueryClientProvider } from '@tanstack/react-query'
-import { AppRoot } from '@telegram-apps/telegram-ui'
-import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import { AnalyticsBridge } from './EventsBridge'
 
 // Without the View Transitions API the coin morph (keep-list M1) falls back to a

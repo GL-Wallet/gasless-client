@@ -1,3 +1,6 @@
+import { Subheadline, Title } from '@telegram-apps/telegram-ui'
+import { m } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { useWallet } from '@/entities/wallet'
 import { createDialogPromiser } from '@/shared/lib/dialog-promise'
 import { useMainButton, useSecondaryButton } from '@/shared/lib/telegram'
@@ -5,9 +8,6 @@ import { SheetDescription } from '@/shared/ui/floating-sheet'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { SheetTitle } from '@/shared/ui/modal-header'
 import { AmountDisplay, InsetSection, KeyValueCell } from '@/shared/ui/walt'
-import { Subheadline, Title } from '@telegram-apps/telegram-ui'
-import { m } from 'motion/react'
-import { useTranslation } from 'react-i18next'
 import { useCreateBatchStore } from '../Batch.stores/store'
 
 /** TRX per transfer on top of the relay fee (same constant as CreateBatch). */

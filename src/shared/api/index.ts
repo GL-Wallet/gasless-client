@@ -1,10 +1,10 @@
+import axios from 'axios'
 import { watchAxios } from '@/shared/lib/net/connectivity'
 import { watchSession } from '@/shared/lib/net/session'
-import { installTimeouts } from '@/shared/lib/net/timeouts'
 
+import { installTimeouts } from '@/shared/lib/net/timeouts'
 import { getInitDataRaw } from '@/shared/lib/telegram/launch'
 import { urlJoin } from '@/shared/utils/urlJoin'
-import axios from 'axios'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 

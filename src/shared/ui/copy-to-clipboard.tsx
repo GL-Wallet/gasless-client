@@ -1,7 +1,7 @@
-import { cn } from '@/shared/lib/utils'
 import { CheckCheck, Copy } from 'lucide-react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib/utils'
 
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 

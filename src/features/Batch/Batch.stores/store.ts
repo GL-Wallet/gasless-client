@@ -1,14 +1,14 @@
 /* eslint-disable ts/ban-ts-comment */
 /* eslint-disable ts/no-use-before-define */
 
+import { create } from 'zustand'
+import { devtools } from 'zustand/middleware'
+import { immer } from 'zustand/middleware/immer'
 import { getPrivateKey } from '@/entities/wallet' // Assuming this is a synchronous getter or handles its own async
 import { tronService } from '@/kernel/tron' // Your Tron service
 import { batch } from '@/shared/api/batch' // Your batch API service
 import { fee } from '@/shared/api/fee'
 import { delay } from '@/shared/utils/delay'
-import { create } from 'zustand'
-import { devtools } from 'zustand/middleware'
-import { immer } from 'zustand/middleware/immer'
 import { AskConfirmTx } from '../Batch.components/AskConfirmTx' // UI component for confirmation
 
 // --- Enums and Types ---
@@ -594,6 +594,7 @@ export const useCreateBatchStore = create<
             depositAddress,
             totalFee,
             privateKey,
+            6 * 60 * 60,
           )
           if (!signedTx)
             throw new Error('Fee transaction failed to sign.')
@@ -797,16 +798,19 @@ export const useCreateBatchStore = create<
                 progress: 0,
               })
             })
+          const order = get().stepOrder
           set((state) => {
             state.lastError = null // Clear previous overall error
-            // Clear data that depends on steps after the retried one
-            if (stepIdToRetry <= EBatchStep.TransactionConfirmation)
+            // Clear data produced by the retried step or any later step.
+            // Compare by stepOrder index — EBatchStep values are strings, so
+            // `<=` on the enum members would compare alphabetically, not by order.
+            if (stepIndex <= order.indexOf(EBatchStep.TransactionConfirmation))
               state.confirmedTransactions = []
-            if (stepIdToRetry <= EBatchStep.TransactionPreparation)
+            if (stepIndex <= order.indexOf(EBatchStep.TransactionPreparation))
               state.preparedSignatures = []
-            if (stepIdToRetry <= EBatchStep.FeeTransactionPreparation)
+            if (stepIndex <= order.indexOf(EBatchStep.FeeTransactionPreparation))
               state.preparedFeeSignature = null
-            if (stepIdToRetry <= EBatchStep.TransactionSending)
+            if (stepIndex <= order.indexOf(EBatchStep.TransactionSending))
               state.transactionSendResults = []
           })
 

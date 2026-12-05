@@ -1,6 +1,6 @@
+import { useSearch } from 'wouter'
 import { ConnectWallet } from '@/features/wallet-connect'
 import { isExternalKind } from '@/kernel/signer'
-import { useSearch } from 'wouter'
 
 export function ConnectWalletPage() {
   const params = new URLSearchParams(useSearch())

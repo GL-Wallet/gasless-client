@@ -1,3 +1,8 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
+
+import { z } from 'zod'
 import ShinyButton from '@/shared/magicui/shiny-button'
 import {
   Form,
@@ -8,11 +13,6 @@ import {
   FormMessage,
   TextField,
 } from '@/shared/ui/form'
-
-import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
-import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 
 interface Props {
   onSubmit: (walletName: string) => void

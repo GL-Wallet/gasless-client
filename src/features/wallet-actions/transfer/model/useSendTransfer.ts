@@ -1,8 +1,14 @@
-import type { Signer } from '@/kernel/signer'
-import type { AppErrorInfo } from '@/shared/lib/api-error'
 import type { AmountIssue } from './amount'
 import type { SendDraft } from './send-draft'
 import type { TransferOutcome } from './useUsdtTransfer'
+import type { Signer } from '@/kernel/signer'
+import type { AppErrorInfo } from '@/shared/lib/api-error'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { createElement, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
+import { TronWeb } from 'tronweb'
+import { navigate } from 'wouter/use-browser-location'
 import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { useAddressBookStore } from '@/features/social/model/address-book'
 import { rememberSentTransfer } from '@/features/social/model/sent-transfers'
@@ -19,12 +25,6 @@ import { describeError, isRelayRefusal } from '@/shared/lib/error-copy'
 import { setPasscodeReason } from '@/shared/lib/passcode-reason'
 import { holdClosingConfirmation } from '@/shared/lib/telegram'
 import { useAlert } from '@/shared/ui/alert/Alert'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { createElement, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import toast from 'react-hot-toast'
-import { useTranslation } from 'react-i18next'
-import { TronWeb } from 'tronweb'
-import { navigate } from 'wouter/use-browser-location'
 import { reportOutcome } from '../../model/outcome'
 import { useObtainSigner } from '../../model/useSigner'
 import { checkAmount, formatAmountInput, maxUnits, numberToUnits, toSignerAmount, toUnits, unitsToAmount } from './amount'
@@ -77,30 +77,30 @@ export function formatFee(value: number): string {
 }
 
 /** What the recipient field still needs. */
-export type RecipientIssue =
-  | 'empty'
+export type RecipientIssue
+  = | 'empty'
   /** "@name" typed: waiting for the lookup and the "Use" tap. */
-  | 'username'
+    | 'username'
   /** Not 34 base58 characters starting with T (yet). */
-  | 'format'
+    | 'format'
   /** Right shape, wrong checksum. */
-  | 'checksum'
-  | 'own'
+    | 'checksum'
+    | 'own'
 
 export type FeeIssue = 'loading' | 'unavailable'
 
 /** The fee as the fee row shows it. TRX amounts; `usdPerTrx` converts. */
-export type FeeView =
-  | { state: 'loading' }
-  | { state: 'error', error: AppErrorInfo, retry: () => void, scope: 'range' | 'exact' }
+export type FeeView
+  = | { state: 'loading' }
+    | { state: 'error', error: AppErrorInfo, retry: () => void, scope: 'range' | 'exact' }
   /** USDT, recipient unknown: cheapest and dearest relay fee. */
-  | { state: 'range', min: number, max: number }
+    | { state: 'range', min: number, max: number }
   /** USDT, recipient known. `higherThan` is set when an empty recipient costs more. */
-  | { state: 'exact', fee: number, standard?: number, higherThan?: number }
+    | { state: 'exact', fee: number, standard?: number, higherThan?: number }
   /** USDT, the relay turned optimisation off: the standard on-chain fee applies. */
-  | { state: 'standard' }
+    | { state: 'standard' }
   /** TRX transfer: bandwidth, or bandwidth plus activation for a new address. */
-  | { state: 'trx', fee: number, newAccount: boolean }
+    | { state: 'trx', fee: number, newAccount: boolean }
 
 export interface ConfirmValues {
   token: 'USDT' | 'TRX'

@@ -1,7 +1,7 @@
-import { startConnectivityWatch, useConnectivity } from '@/shared/lib/net/connectivity'
 import { WifiOff } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { startConnectivityWatch, useConnectivity } from '@/shared/lib/net/connectivity'
 
 /**
  * One status for the whole app while the device is offline or the server

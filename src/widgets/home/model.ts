@@ -1,9 +1,9 @@
 import type { Wallet } from '@/entities/wallet'
 import type { WalletOrigin } from '@/features/wallet-setup'
-import { track } from '@/shared/lib/analytics'
-import { axiosInstance } from '@/shared/lib/axios'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
+import { track } from '@/shared/lib/analytics'
+import { axiosInstance } from '@/shared/lib/axios'
 
 export { receivePath } from '@/shared/constants/routes'
 

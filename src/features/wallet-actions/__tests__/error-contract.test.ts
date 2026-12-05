@@ -4,11 +4,11 @@
  * mapping, the fee quote and the relay status resolution.
  */
 import type { AppErrorInfo } from '@/shared/lib/api-error'
-import { AppError, getErrorInfo, OutcomePendingError } from '@/shared/lib/api-error'
-import { describeError, ERROR_CODES, isRelayRefusal } from '@/shared/lib/error-copy'
 import { AxiosError, AxiosHeaders } from 'axios'
 import i18next from 'i18next'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { AppError, getErrorInfo, OutcomePendingError } from '@/shared/lib/api-error'
+import { describeError, ERROR_CODES, isRelayRefusal } from '@/shared/lib/error-copy'
 import { RELAY_POLL_FOR_MS, RELAY_POLL_MAX_MS, relayPollDelay, relayStatusToOutcome } from '../model/relay-status'
 import { isQuoteFresh, QUOTE_MARGIN_MS, quoteMsLeft, quoteRefreshInterval, relayFeeRose } from '../transfer/model/quote'
 import { classifyDispatchedError } from '../transfer/model/useUsdtTransfer'

@@ -1,8 +1,8 @@
-import type { ExternalSignerKind } from '@/kernel/signer'
 import type { ConnectMethodsProps } from './ConnectMethods'
+import type { ExternalSignerKind } from '@/kernel/signer'
+import { useTranslation } from 'react-i18next'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { HeroBlock } from '@/shared/ui/walt'
-import { useTranslation } from 'react-i18next'
 import { WALLET_LABELS } from '../model/wallets'
 import { ConnectMethods } from './ConnectMethods'
 

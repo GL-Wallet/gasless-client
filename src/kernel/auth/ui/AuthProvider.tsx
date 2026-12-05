@@ -1,16 +1,16 @@
 /* eslint-disable ts/ban-ts-comment */
 import type { PropsWithChildren } from 'react'
 import type { AuthParams, AuthPromiseCallback } from '../model/types'
-import { ROUTES } from '@/shared/constants/routes'
-
-import { useEffectOnce } from '@/shared/hooks/useEffectOnce'
-import i18n from '@/shared/lib/i18n'
-import { setBackInterceptor } from '@/shared/lib/nav-stack'
-
 import { md5 } from 'js-md5'
+
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { navigate } from 'wouter/use-browser-location'
+
+import { ROUTES } from '@/shared/constants/routes'
+import { useEffectOnce } from '@/shared/hooks/useEffectOnce'
+import i18n from '@/shared/lib/i18n'
+import { setBackInterceptor } from '@/shared/lib/nav-stack'
 import { authContext } from '../model/auth-context'
 import { cancelPendingAuth } from '../model/cancel'
 import { AuthCancelledError } from '../model/errors'

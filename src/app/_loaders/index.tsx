@@ -1,7 +1,9 @@
-import type { AppErrorInfo } from '@/shared/lib/api-error'
 import type { PropsWithChildren } from 'react'
-import { useAppSettingsStore } from '@/entities/app-settings'
+import type { AppErrorInfo } from '@/shared/lib/api-error'
+import { useEffect, useRef, useState } from 'react'
 
+import { useTranslation } from 'react-i18next'
+import { useAppSettingsStore } from '@/entities/app-settings'
 import { useUserStore } from '@/entities/user'
 import { useWalletStore, WalletDataCorruptError } from '@/entities/wallet'
 import { referrerIdFromStartParam } from '@/features/social/model/start-param'
@@ -15,8 +17,6 @@ import { getStartParam, getTelegramUser } from '@/shared/lib/telegram'
 import { Button } from '@/shared/ui/button'
 import { ErrorState } from '@/shared/ui/error-state'
 import { handleNewRelease } from '@/shared/utils/handleNewRelease'
-import { useEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 
 /** Startup must finish within this time, or the user gets an error with Retry instead of an endless splash. */
 const STARTUP_TIMEOUT_MS = 20_000
@@ -33,10 +33,10 @@ const FALLBACK_TEXT = {
 /** How long to wait for Telegram initData before telling the user to reopen the app. */
 const INIT_DATA_TIMEOUT_MS = 5_000
 
-type Status =
-  | { kind: 'loading' }
-  | { kind: 'ready' }
-  | { kind: 'error', reason: 'timeout' | 'failed' | 'noInitData' | 'corrupt', error?: AppErrorInfo }
+type Status
+  = | { kind: 'loading' }
+    | { kind: 'ready' }
+    | { kind: 'error', reason: 'timeout' | 'failed' | 'noInitData' | 'corrupt', error?: AppErrorInfo }
 
 class StartupTimeoutError extends TimeoutError {
   constructor() {

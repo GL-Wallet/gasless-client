@@ -1,12 +1,12 @@
 import type { ReactNode, Ref } from 'react'
-import { useReducedMotion } from '@/shared/lib/motion'
-import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
-import { cn } from '@/shared/lib/utils'
 import NumberFlow from '@number-flow/react'
 import { Avatar, Tappable } from '@telegram-apps/telegram-ui'
 import { ArrowUpDown } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useReducedMotion } from '@/shared/lib/motion'
+import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
 
 const STEPS = ['', 'walt-swap__amount--m', 'walt-swap__amount--s'] as const
 /** The px of each step, for the animated (visible) copy of the amount. */

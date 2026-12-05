@@ -1,11 +1,11 @@
+import { Caption } from '@telegram-apps/telegram-ui'
+import { ClipboardPaste, ScanLine } from 'lucide-react'
+import { useState } from 'react'
 /**
  * /__visual?forms: dev-only gallery of the shared form layer (src/shared/ui/form),
  * every control in its states, for the kit audit (docs/design/KIT-AUDIT.md).
  */
 import { AddressField, FieldCircle, FieldPill, SearchField, TextArea, TextField } from '@/shared/ui/form'
-import { Caption } from '@telegram-apps/telegram-ui'
-import { ClipboardPaste, ScanLine } from 'lucide-react'
-import { useState } from 'react'
 
 export function FormKitGallery() {
   const [search, setSearch] = useState('')

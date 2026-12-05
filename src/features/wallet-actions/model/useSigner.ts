@@ -1,9 +1,9 @@
 import type { AuthParams } from '@/kernel/auth'
 import type { Signer } from '@/kernel/signer'
+import { useCallback } from 'react'
 import { getPrivateKeyFromPasscode, isMnemonicWallet, useWallet } from '@/entities/wallet'
 import { useAuth } from '@/kernel/auth'
 import { createMnemonicSigner, getExternalSigner, isExternalKind, SignerError } from '@/kernel/signer'
-import { useCallback } from 'react'
 
 /**
  * The signer for the active wallet.

@@ -2,11 +2,11 @@
 // PIN is entered), so its state lives here, keyed by the request id.
 import { create } from 'zustand'
 
-export type PayFlow =
-  | { phase: 'idle' }
-  | { phase: 'paying' }
+export type PayFlow
+  = | { phase: 'idle' }
+    | { phase: 'paying' }
   /** `amount`: what was paid (an open request has no amount of its own). */
-  | { phase: 'sent', txid: string, at: number, amount?: number }
+    | { phase: 'sent', txid: string, at: number, amount?: number }
 
 interface State {
   flows: Record<string, PayFlow>

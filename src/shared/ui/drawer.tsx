@@ -1,7 +1,7 @@
-import { cn } from '@/shared/lib/utils'
 import * as React from 'react'
-
 import { Drawer as DrawerPrimitive } from 'vaul'
+
+import { cn } from '@/shared/lib/utils'
 
 // Wrap Drawer component with React.memo
 const Drawer = React.memo(

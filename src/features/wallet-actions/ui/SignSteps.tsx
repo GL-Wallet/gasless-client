@@ -1,9 +1,9 @@
-import type { SignRequest } from '@/kernel/signer'
 import type { CSSProperties } from 'react'
-import { cn } from '@/shared/lib/utils'
+import type { SignRequest } from '@/kernel/signer'
 import { Timeline } from '@telegram-apps/telegram-ui'
 import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib/utils'
 
 export type SignStep = Pick<SignRequest, 'purpose' | 'amount' | 'token' | 'to'>
 

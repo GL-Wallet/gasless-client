@@ -1,8 +1,8 @@
+import { Caption } from '@telegram-apps/telegram-ui'
+import { useTranslation } from 'react-i18next'
 import { useSigningProgress, WalletSigningPrompt } from '@/features/wallet-actions'
 import { shortAddress, useSendDraft } from '@/features/wallet-actions/transfer'
 import { ResultHero, ResultSteps } from '@/shared/ui/result-hero'
-import { Caption } from '@telegram-apps/telegram-ui'
-import { useTranslation } from 'react-i18next'
 import { useSendSteps } from './send-steps'
 
 /**

@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode, Ref } from 'react'
-import { cn } from '@/shared/lib/utils'
 import { Button, Caption, IconButton } from '@telegram-apps/telegram-ui'
 import { CircleCheck } from 'lucide-react'
+import { cn } from '@/shared/lib/utils'
 
 /** The caption above a field (a Walt section header, 13 pt, never accent). */
 export function FieldLabel({ children, htmlFor }: { children: ReactNode, htmlFor?: string }) {

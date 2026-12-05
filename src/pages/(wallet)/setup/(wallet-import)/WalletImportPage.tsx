@@ -1,6 +1,6 @@
+import { useTranslation } from 'react-i18next'
 import { WalletImportForm } from '@/features/wallet-setup'
 import { StepHero } from '@/shared/ui/illustration'
-import { useTranslation } from 'react-i18next'
 
 /**
  * Import with a recovery phrase (spec 012 round 2). A compact header from the

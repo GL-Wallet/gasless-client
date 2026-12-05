@@ -1,5 +1,5 @@
-import { PayRequestCheckout } from '@/features/social/ui/PayRequestCheckout'
 import { useParams } from 'wouter'
+import { PayRequestCheckout } from '@/features/social/ui/PayRequestCheckout'
 
 export function PayRequestPage() {
   const { id } = useParams<{ id: string }>()

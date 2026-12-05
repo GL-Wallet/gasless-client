@@ -1,4 +1,9 @@
 import type { StickerName } from '@/shared/ui/illustrations'
+import { IconButton, Tappable } from '@telegram-apps/telegram-ui'
+import { ChevronRight, X } from 'lucide-react'
+import { AnimatePresence, m } from 'motion/react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { notificationsEnabled } from '@/features/notifications'
 import { isFlagOn } from '@/shared/config/flags'
 import { ROUTES } from '@/shared/constants/routes'
@@ -6,11 +11,6 @@ import { DURATION, EASE_IOS, navigateForward, prefersReducedMotion } from '@/sha
 import { hapticImpact, hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { IconButton, Tappable } from '@telegram-apps/telegram-ui'
-import { ChevronRight, X } from 'lucide-react'
-import { AnimatePresence, m } from 'motion/react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 
 type PromoId = 'invite' | 'connect' | 'notifications' | 'backup'
 

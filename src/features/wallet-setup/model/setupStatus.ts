@@ -1,6 +1,6 @@
-import { cloudStorageService } from '@/kernel/cloud-storage'
 import { useEffect } from 'react'
 import { create } from 'zustand'
+import { cloudStorageService } from '@/kernel/cloud-storage'
 
 /**
  * Per-wallet setup facts the wallet store does not keep: how the wallet got

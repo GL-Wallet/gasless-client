@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
-import { cn } from '@/shared/lib/utils'
 import { Caption, Input } from '@telegram-apps/telegram-ui'
 import { forwardRef, useId } from 'react'
+import { cn } from '@/shared/lib/utils'
 import { FieldLabel, FieldMessage } from './parts'
 
 export interface TextFieldProps extends Omit<ComponentPropsWithoutRef<typeof Input>, 'before' | 'after' | 'status' | 'header' | 'className'> {

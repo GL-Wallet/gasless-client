@@ -1,5 +1,5 @@
-import type { TransactionItem } from '@/entities/transaction'
 import type { TFunction } from 'i18next'
+import type { TransactionItem } from '@/entities/transaction'
 import { describe, expect, it } from 'vitest'
 import { pinPending, relativeTime } from '../recent'
 

@@ -7,11 +7,11 @@ const ATTEMPTS = 3
 /** CloudStorage answers in well under a second; a silent client must not leave the state unknown. */
 const READ_TIMEOUT_MS = 8_000
 
-export type StoredPasscode =
-  | { state: 'found', hash: string }
-  | { state: 'none' }
+export type StoredPasscode
+  = | { state: 'found', hash: string }
+    | { state: 'none' }
   /** Storage could not be read: the hash may exist. Never treat as "none". */
-  | { state: 'unreadable' }
+    | { state: 'unreadable' }
 
 /**
  * Reads the stored passcode hash, telling "no passcode yet" apart from "could

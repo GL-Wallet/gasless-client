@@ -1,7 +1,7 @@
-import type { PropsWithClassname } from '@/shared/types/react'
 import type { MouseEvent } from 'react'
-import { scanQrCode } from '@/shared/lib/telegram'
+import type { PropsWithClassname } from '@/shared/types/react'
 import { ScanLine } from 'lucide-react'
+import { scanQrCode } from '@/shared/lib/telegram'
 import { Button } from './button'
 
 interface Props {

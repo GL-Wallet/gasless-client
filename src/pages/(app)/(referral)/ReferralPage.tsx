@@ -1,3 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useState } from 'react'
+import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
 import { useUser } from '@/entities/user'
 import { useWallet } from '@/entities/wallet'
 import {
@@ -11,22 +15,19 @@ import {
   RewardsShareRow,
   RewardsSteps,
   RewardsTiles,
-  RewardsTopFriends,
   useAllReferrals,
   useReferralSummary,
   useRewardsLayout,
 } from '@/features/referral'
+// Direct module, not the barrel: the friend list also renders the friends page, and a
+// barrel re-export crossing two lazy page chunks is a chunk cycle (Rollup warning).
+import { RewardsTopFriends } from '@/features/referral/ui/RewardsFriendsList'
 import { api } from '@/kernel/api'
 import { getErrorInfo } from '@/shared/lib/api-error'
 import { celebrate } from '@/shared/lib/celebrate'
 import { hapticNotify } from '@/shared/lib/telegram'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
-import { TabBar } from '@/widgets/tab-bar'
 import { useUsdPrices } from '@/widgets/wallet-home/model'
-import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useState } from 'react'
-import toast from 'react-hot-toast'
-import { useTranslation } from 'react-i18next'
 
 /**
  * Rewards tab (spec 014, Walt ref-26/27), adaptive (owner 2026-12-04: "for users
@@ -111,8 +112,7 @@ export function ReferralPage() {
         <RewardsSteps minClaim={minRewardLimit} />
         <RewardsMore />
         <RewardsFaq minClaim={minRewardLimit} />
-        <TabBar />
-      </div>
+        </div>
     )
   }
 
@@ -166,7 +166,6 @@ export function ReferralPage() {
 
       <RewardsHowRow minClaim={minRewardLimit} />
 
-      <TabBar />
     </div>
   )
 }

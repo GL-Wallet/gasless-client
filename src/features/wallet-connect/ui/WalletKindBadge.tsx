@@ -1,9 +1,9 @@
 import type { Wallet } from '@/entities/wallet'
 import type { PropsWithClassname } from '@/shared/types/react'
-import { isExternalWallet } from '@/entities/wallet'
-import { cn } from '@/shared/lib/utils'
 import { Link2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { isExternalWallet } from '@/entities/wallet'
+import { cn } from '@/shared/lib/utils'
 import { walletKindLabel } from '../model/wallets'
 
 /**

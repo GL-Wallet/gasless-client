@@ -1,5 +1,5 @@
-import type { TransactionItem } from '@/entities/transaction'
 import type { TFunction } from 'i18next'
+import type { TransactionItem } from '@/entities/transaction'
 
 /** Home shows at most this many history rows (GLASS-AND-LIFE F). */
 export const MAX_RECENT_ROWS = 3

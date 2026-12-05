@@ -1,12 +1,12 @@
-import type { KeypadExtraKey } from '@/shared/ui/keypad'
 import type { ReactNode } from 'react'
+import type { KeypadExtraKey } from '@/shared/ui/keypad'
+import { Caption, Subheadline } from '@telegram-apps/telegram-ui'
+import { AnimatePresence, m, useAnimationControls } from 'motion/react'
+import { useEffect } from 'react'
 import { useReducedMotion } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Keypad, PinDots } from '@/shared/ui/keypad'
-import { Caption, Subheadline } from '@telegram-apps/telegram-ui'
-import { AnimatePresence, m, useAnimationControls } from 'motion/react'
-import { useEffect } from 'react'
 
 export interface PinPadProps {
   title: string

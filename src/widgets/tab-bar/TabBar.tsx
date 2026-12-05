@@ -1,10 +1,4 @@
 import type { LucideIcon } from 'lucide-react'
-import { ROUTES } from '@/shared/constants/routes'
-import { prefersReducedMotion } from '@/shared/lib/motion'
-import { stackTransition } from '@/shared/lib/page-stack'
-import { isTelegramRuntime } from '@/shared/lib/runtime'
-import { hapticSelection, useBottomButtonsVisible } from '@/shared/lib/telegram'
-import { cn } from '@/shared/lib/utils'
 import { Tabbar } from '@telegram-apps/telegram-ui'
 import { Gift, LayoutGrid, ListOrdered, Wallet } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -12,6 +6,13 @@ import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'wouter'
 import { navigate } from 'wouter/use-browser-location'
+import { ROUTES } from '@/shared/constants/routes'
+import { prefersReducedMotion } from '@/shared/lib/motion'
+import { stackTransition } from '@/shared/lib/page-stack'
+import { isTelegramRuntime } from '@/shared/lib/runtime'
+import { useSheetChrome } from '@/shared/lib/sheet-chrome'
+import { hapticSelection, useBottomButtonsVisible } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
 
 interface Tab {
   path: string
@@ -28,6 +29,16 @@ export const TABS: Tab[] = [
 ]
 
 export const TAB_PATHS: string[] = TABS.map(t => t.path)
+
+/** Exactly a tab root ("/", "/activity", "/referral", "/settings"): the only screens with a bar. */
+export function isTabRoot(location: string): boolean {
+  let path = location.split(/[?#]/)[0].toLowerCase().replace(/\/index\.html$/, '/').replace(/\/{2,}/g, '/')
+  if (path.length > 1)
+    path = path.replace(/\/+$/, '')
+  if (!path)
+    path = '/'
+  return TAB_PATHS.includes(path)
+}
 
 /**
  * Sub-routes that belong to a tab (the asset page counts as Wallet, a tx
@@ -94,6 +105,16 @@ export function TabBar() {
   }, [])
   const bottomButtons = useBottomButtonsVisible()
   const visible = !bottomButtons
+  // A sheet (or its close spring) is on screen: the bar steps under the scrim and
+  // leaves the accessibility tree. It stays mounted, so --ds-tabbar-space never jumps.
+  const aside = useSheetChrome() !== 'none'
+  const navRef = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    // `inert` (not only opacity) so it is neither tappable nor focusable while away;
+    // visibility flips only after the fade-out has finished (globals.css).
+    if (navRef.current)
+      navRef.current.inert = aside
+  }, [aside, visible])
 
   // Restore this tab's scroll position; reserve space for the bar under the content.
   useLayoutEffect(() => {
@@ -147,9 +168,14 @@ export function TabBar() {
 
   return (
     <nav
+      ref={navRef}
       data-tabbar
+      data-aside={aside || undefined}
       aria-label={t('tabs.label', 'Main')}
-      className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4"
+      aria-hidden={aside || undefined}
+      // Below the sheet's scrim and sheet (z 3, glass.css): even a compositor frame
+      // that lands before the fade-out starts can never paint the bar over them.
+      className="pointer-events-none fixed inset-x-0 z-[2] flex justify-center px-4"
       style={{ bottom: 'calc(var(--ds-safe-bottom) + 8px)' }}
     >
       {/* A floating glass capsule (GLASS-AND-LIFE A): 60 tall, radius 30. Each cell pads 4,

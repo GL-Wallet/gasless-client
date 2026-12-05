@@ -1,3 +1,4 @@
+import type { MockInstance } from 'vitest'
 /**
  * Offline TRON fixtures: throwaway keys, a fake node (only `wallet/getblock`
  * and the node-built contract call are answered) and honest / dishonest fake
@@ -15,8 +16,14 @@ export function newAccount() {
 export const RECIPIENT = newAccount().address
 export const DEPOSIT = newAccount().address
 
+/** Named return type so declaration emit never has to spell axios internals. */
+export interface NodeMocks {
+  request: MockInstance<typeof providers.HttpProvider.prototype.request>
+  trigger: MockInstance<typeof TransactionBuilder.prototype.triggerSmartContract>
+}
+
 /** Answers the only node call local building needs. Returns the spy. */
-export function mockNode() {
+export function mockNode(): NodeMocks {
   const request = vi.spyOn(providers.HttpProvider.prototype, 'request').mockImplementation(async (url: string) => {
     if (url === 'wallet/getblock') {
       return {

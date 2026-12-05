@@ -9,14 +9,14 @@
 import type { Wallet } from '@/entities/wallet'
 import type { SignStep } from '@/features/wallet-actions'
 import type { AppErrorInfo } from '@/shared/lib/api-error'
+import { LargeTitle, Subheadline } from '@telegram-apps/telegram-ui'
+import { useEffect, useState } from 'react'
+import { useSearch } from 'wouter'
 import { useWalletStore } from '@/entities/wallet'
 import { SigningSheet, useSigningProgress } from '@/features/wallet-actions'
 import { ConnectWallet, ConnectWalletSheet } from '@/features/wallet-connect'
 import { walletId, WalletLabelPicker, WalletSwitcherSheet } from '@/features/wallet-switcher'
 import { HomePage } from '@/pages/(app)/HomePage'
-import { LargeTitle, Subheadline } from '@telegram-apps/telegram-ui'
-import { useEffect, useState } from 'react'
-import { useSearch } from 'wouter'
 
 // Throwaway look-alike addresses (not real accounts).
 const FIXTURES: Wallet[] = [

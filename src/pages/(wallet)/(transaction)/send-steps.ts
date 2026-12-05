@@ -1,7 +1,7 @@
 import type { ResultStep } from '@/shared/ui/result-hero'
+import { useTranslation } from 'react-i18next'
 import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { walletKindLabel } from '@/features/wallet-connect'
-import { useTranslation } from 'react-i18next'
 
 /** Signed -> sent to the network -> confirmed (Walt-light status list). */
 export function useSendSteps(stage: 'signing' | 'pending' | 'confirmed' | 'unknown' | 'failed'): ResultStep[] {

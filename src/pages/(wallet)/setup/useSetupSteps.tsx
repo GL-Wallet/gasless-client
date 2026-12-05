@@ -1,3 +1,5 @@
+import { ArrowDown, Fingerprint, ShieldCheck, Smartphone } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { isMnemonicWallet, useWallet } from '@/entities/wallet'
 import { useAddToHome } from '@/features/add-to-home'
 import { useSettingsItems } from '@/features/app-settings/model/useSettingsItems'
@@ -6,8 +8,6 @@ import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { isTelegramRuntime } from '@/shared/lib/runtime'
 import { hapticImpact } from '@/shared/lib/telegram'
-import { ArrowDown, Fingerprint, ShieldCheck, Smartphone } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 
 export interface Step {
   key: string

@@ -1,8 +1,8 @@
-import { socialApi } from '@/features/social/model/api'
-import { requestWriteAccess, shareURL } from '@/shared/lib/telegram'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { useEffect, useState } from 'react'
+import { socialApi } from '@/features/social/model/api'
+import { requestWriteAccess, shareURL } from '@/shared/lib/telegram'
 
 function useDebounced<T>(value: T, ms: number): T {
   const [debounced, setDebounced] = useState(value)
@@ -13,12 +13,12 @@ function useDebounced<T>(value: T, ms: number): T {
   return debounced
 }
 
-export type UsernameLookupState =
-  | { state: 'looking' }
-  | { state: 'found', username: string, address: string }
-  | { state: 'notFound' }
-  | { state: 'rateLimited' }
-  | { state: 'error', retry: () => void }
+export type UsernameLookupState
+  = | { state: 'looking' }
+    | { state: 'found', username: string, address: string }
+    | { state: 'notFound' }
+    | { state: 'rateLimited' }
+    | { state: 'error', retry: () => void }
 
 /**
  * "@username" to a Gasless user's address (spec 003 §4, flag socialPayments).

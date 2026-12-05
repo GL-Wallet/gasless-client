@@ -1,6 +1,6 @@
-import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
-
 import type { Transaction, TrxResponse, UsdtResponse } from './types'
+
+import type { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { FULL_NODE, USDT_CONTRACT_ADDRESS } from '@/kernel/tron/config'
 import { trongrid } from '@/kernel/tron/http'
 import { TRONGRID_BASE_API_URL } from '@/shared/constants'
@@ -52,13 +52,16 @@ export interface TransactionPage {
 export async function fetchTransactionPage(
   address: string,
   tokenType: AVAILABLE_TOKENS,
-  { limit = 20, fingerprint, signal }: { limit?: number, fingerprint?: string, signal?: AbortSignal } = {},
+  { limit = 20, fingerprint, minTimestamp, maxTimestamp, signal }: { limit?: number, fingerprint?: string, minTimestamp?: number, maxTimestamp?: number, signal?: AbortSignal } = {},
 ): Promise<TransactionPage> {
   const { data } = await trongrid.get<{ data: unknown, meta?: { fingerprint?: string } }>(buildUrl(address, tokenType), {
     signal,
     params: {
       limit,
       ...(fingerprint && { fingerprint }),
+      // A window around one timestamp: the relay fee leg of a send (fee-legs.ts).
+      ...(minTimestamp !== undefined && { min_timestamp: minTimestamp }),
+      ...(maxTimestamp !== undefined && { max_timestamp: maxTimestamp }),
       ...(tokenType === 'USDT' && { contract_address: USDT_CONTRACT_ADDRESS }),
     },
   })

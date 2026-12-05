@@ -1,9 +1,9 @@
 'use client'
 
 import type { Variants } from 'motion/react'
-import { cn } from '@/shared/lib/utils'
-
 import { AnimatePresence, motion } from 'motion/react'
+
+import { cn } from '@/shared/lib/utils'
 
 interface GradualSpacingProps {
   text: string

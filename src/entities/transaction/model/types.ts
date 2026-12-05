@@ -41,4 +41,10 @@ export interface Transaction {
   from: string
   to: string
   timestamp: number
+  /**
+   * Set by the model when this row is the relay FEE LEG of a gasless USDT send
+   * (widgets/wallet-home/fee-legs.ts): it is labelled "Network fee", never an
+   * exchange. Never trusted from the chain: only the pairing helpers write it.
+   */
+  feeLeg?: boolean
 }

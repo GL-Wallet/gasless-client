@@ -1,5 +1,5 @@
-import { axiosInstance } from '@/shared/lib/axios'
 import { useQuery } from '@tanstack/react-query'
+import { axiosInstance } from '@/shared/lib/axios'
 
 /** Response of the backend `GET /fees/range` (relay fee in TRX). */
 export interface FeeRange {

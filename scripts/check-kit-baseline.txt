@@ -64,7 +64,6 @@ src/pages/(app)/(passcode)/PasscodeUpdatePage.tsx
 src/pages/(app)/(referral)/ReferralPage.tsx
 src/pages/(app)/(settings)/AddToHomePage.tsx
 src/pages/(app)/(settings)/AppSettingsPage.tsx
-src/pages/(app)/(settings)/CloudStorageDebugPage.tsx
 src/pages/(app)/(settings)/SettingsSubPages.tsx
 src/pages/(app)/(splash)/SplashPage.tsx
 src/pages/(app)/HomePage.tsx

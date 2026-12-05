@@ -1,8 +1,8 @@
-import type { AppErrorInfo } from '@/shared/lib/api-error'
 import type { ReactNode } from 'react'
+import type { AppErrorInfo } from '@/shared/lib/api-error'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
-import { useTranslation } from 'react-i18next'
 
 /** Signing errors happen before anything is sent (spec 007). */
 export function isWalletErrorCode(code: string | undefined): boolean {

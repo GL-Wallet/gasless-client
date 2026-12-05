@@ -1,5 +1,5 @@
-import { cn } from '@/shared/lib/utils'
 import numeral from 'numeral'
+import { cn } from '@/shared/lib/utils'
 import { Skeleton } from './skeleton'
 
 const sizes = {

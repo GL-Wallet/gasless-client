@@ -1,12 +1,12 @@
-import type { FeeView } from '@/features/wallet-actions/transfer'
 import type { ReactNode } from 'react'
+import type { FeeView } from '@/features/wallet-actions/transfer'
+import { Button, Caption, Cell, Text } from '@telegram-apps/telegram-ui'
+import { RotateCw } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { formatFee, numberToUnits } from '@/features/wallet-actions/transfer'
 import { cn } from '@/shared/lib/utils'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { formatUsd } from '@/widgets/wallet-home'
-import { Button, Caption, Cell, Text } from '@telegram-apps/telegram-ui'
-import { RotateCw } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 
 function usd(trx: number, usdPerTrx: number | undefined, locale: string) {
   return usdPerTrx ? formatUsd(Math.max(0.01, trx * usdPerTrx), locale) : undefined

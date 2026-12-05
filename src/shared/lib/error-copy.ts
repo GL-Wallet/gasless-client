@@ -7,15 +7,15 @@ import { detailNumber } from './api-error'
  * The client keys on `code` and `outcome`, never on the English `message`.
  * en defaults live here; ru/uk in public/locales under `errors.code.*`.
  */
-export type ErrorAction =
+export type ErrorAction
   /** Nothing was sent: fixing and trying again is safe. */
-  | 'retry'
+  = | 'retry'
   /** It may have happened (or is happening): look in history, do not resend. */
-  | 'history'
+    | 'history'
   /** Nothing was sent, but trying again now will be refused: wait first. */
-  | 'wait'
+    | 'wait'
   /** Not something the user can fix here (session, not found). */
-  | 'none'
+    | 'none'
 
 interface CodeCopy {
   en: string

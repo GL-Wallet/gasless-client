@@ -1,13 +1,13 @@
 import type { Wallet } from '@/entities/wallet'
+import { useCallback } from 'react'
+import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
+import { navigate } from 'wouter/use-browser-location'
 import { isExternalWallet, isMnemonicWallet, lockedWalletAddresses, useWalletStore } from '@/entities/wallet'
 import { getPasscode } from '@/kernel/auth'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { hapticImpact } from '@/shared/lib/telegram'
-import { useCallback } from 'react'
-import toast from 'react-hot-toast'
-import { useTranslation } from 'react-i18next'
-import { navigate } from 'wouter/use-browser-location'
 
 /** How long Undo stays on screen after a removal. */
 export const UNDO_MS = 6000

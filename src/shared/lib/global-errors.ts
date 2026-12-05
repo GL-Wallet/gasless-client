@@ -1,5 +1,5 @@
-import { track } from '@/shared/lib/analytics'
 import { isAxiosError } from 'axios'
+import { track } from '@/shared/lib/analytics'
 
 /** What analytics may know about an error: its kind, class name and machine code. Never its message. */
 export function describeError(reason: unknown): { name: string, code?: string } {

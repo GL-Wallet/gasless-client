@@ -1,5 +1,5 @@
-import { BOOT_SPLASH_HTML } from '@/shared/lib/boot-splash'
 import { memo } from 'react'
+import { BOOT_SPLASH_HTML } from '@/shared/lib/boot-splash'
 
 /**
  * Startup screen while the stores load: the original GAS|LESS logo with a

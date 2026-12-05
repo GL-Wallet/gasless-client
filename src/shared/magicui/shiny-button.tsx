@@ -1,8 +1,8 @@
 import type { HTMLMotionProps, MotionProps } from 'motion/react'
-import { cn } from '@/shared/lib/utils'
 import { motion } from 'motion/react'
-
 import React, { useCallback } from 'react' // Import useCallback
+
+import { cn } from '@/shared/lib/utils'
 
 const animationProps = {
   initial: { '--x': '100%', 'scale': 1 },

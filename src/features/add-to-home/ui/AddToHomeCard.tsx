@@ -1,7 +1,7 @@
-import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Button, IconButton } from '@telegram-apps/telegram-ui'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { useAddToHome } from '../model/useAddToHome'
 
 // Dark end under the text (white on --ds-hero >= 4.5:1, tokens.css), light end under the art.

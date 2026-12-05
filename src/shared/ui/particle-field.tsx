@@ -1,6 +1,6 @@
+import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
-import { useEffect, useRef } from 'react'
 
 /**
  * Telegram's spoiler: a field of tiny drifting dots that twinkle (the

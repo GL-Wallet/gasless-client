@@ -1,3 +1,4 @@
+import { TronWeb } from 'tronweb'
 import { classifyDispatchedError } from '@/features/wallet-actions/transfer/model/useUsdtTransfer'
 // Claim / reclaim: move all USDT from the check address to `to` through the
 // gasless relay (POST /transfer). The check address holds no USDT for fees:
@@ -6,7 +7,6 @@ import { api } from '@/kernel/api'
 import { EVENT_SERVER, FULL_NODE, SOLIDITY_NODE, USDT_CONTRACT_ADDRESS } from '@/kernel/tron/config'
 import { tronProvider } from '@/kernel/tron/http'
 import { OutcomePendingError } from '@/shared/lib/api-error'
-import { TronWeb } from 'tronweb'
 import { getCheckChainState } from './chain'
 import { addressFromKey } from './check-key'
 import { sweepNeedSun, trxToSun } from './cost'
@@ -14,15 +14,15 @@ import { sweepNeedSun, trxToSun } from './cost'
 /** Left behind by a TRX-only sweep so its own bandwidth can be paid if needed. */
 const TRX_SWEEP_KEEP_SUN = 300_000
 
-export type SweepOutcome =
-  | { status: 'success', txid: string, amount: number }
-  | { status: 'success-trx', txid: string, trx: number }
-  | { status: 'empty' }
-  | { status: 'underfunded', needTrx: number, haveTrx: number }
-  | { status: 'rejected', error: unknown }
-  | { status: 'indeterminate', error: unknown }
+export type SweepOutcome
+  = | { status: 'success', txid: string, amount: number }
+    | { status: 'success-trx', txid: string, trx: number }
+    | { status: 'empty' }
+    | { status: 'underfunded', needTrx: number, haveTrx: number }
+    | { status: 'rejected', error: unknown }
+    | { status: 'indeterminate', error: unknown }
   /** A sweep of this check is already running on this device: nothing was started. */
-  | { status: 'busy' }
+    | { status: 'busy' }
 
 // Module-scoped, keyed by check address: claim and reclaim, a double tap or a
 // MainButton double fire, and a remount can never start two sweeps of one check.

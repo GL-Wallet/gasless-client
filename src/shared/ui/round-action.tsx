@@ -1,8 +1,8 @@
 import type { InlineButtonsItemProps } from '@telegram-apps/telegram-ui/dist/components/Blocks/InlineButtons/components/InlineButtonsItem/InlineButtonsItem'
 import type { ReactElement, ReactNode } from 'react'
+import { Caption, InlineButtons } from '@telegram-apps/telegram-ui'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { Caption, InlineButtons } from '@telegram-apps/telegram-ui'
 
 interface RoundActionProps {
   icon: ReactNode

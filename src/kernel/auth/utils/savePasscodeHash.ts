@@ -1,6 +1,6 @@
-import { cloudStorageService } from '@/kernel/cloud-storage'
-
 import { md5 } from 'js-md5'
+
+import { cloudStorageService } from '@/kernel/cloud-storage'
 
 import { AUTH_STORAGE_KEY } from '../constants'
 

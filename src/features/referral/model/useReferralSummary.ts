@@ -1,6 +1,6 @@
+import { useQuery } from '@tanstack/react-query'
 import { api } from '@/kernel/api'
 import { retryReads } from '@/shared/lib/net/retry'
-import { useQuery } from '@tanstack/react-query'
 
 /**
  * Reward, payout limit and invited count for the referral screen.

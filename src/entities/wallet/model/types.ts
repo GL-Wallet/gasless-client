@@ -15,11 +15,11 @@ export function isExternalWallet(wallet: Wallet | undefined): wallet is External
   return !!wallet && wallet.kind !== 'mnemonic'
 }
 
-export type TransactionStatus =
-  | 'PENDING'
-  | 'SUCCESS'
-  | 'EXPIRED'
-  | 'FAILED'
-  | 'REJECTED'
+export type TransactionStatus
+  = | 'PENDING'
+    | 'SUCCESS'
+    | 'EXPIRED'
+    | 'FAILED'
+    | 'REJECTED'
 
 export type CreateWallet = Omit<Wallet, 'balances' | 'transactions' | 'kind'> & { kind?: WalletKind }

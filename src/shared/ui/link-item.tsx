@@ -1,5 +1,5 @@
-import type { PropsWithClassname } from '@/shared/types/react'
 import type { ReactNode } from 'react'
+import type { PropsWithClassname } from '@/shared/types/react'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'wouter'
 import { cn } from '../lib/utils'

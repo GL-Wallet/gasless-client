@@ -1,9 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 // kit-exception: rendered outside TGUI's AppRoot (the providers crashed), so the token Button (a pill)
 import { Button } from '@/shared/ui/button'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { HeroBlock } from '@/shared/ui/walt'
-import { useTranslation } from 'react-i18next'
 
 /**
  * Root error boundary fallback: a render error used to leave a bare "An error

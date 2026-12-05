@@ -1,10 +1,10 @@
 import type { PropsWithClassname } from '@/shared/types/react'
-import { ROUTES } from '@/shared/constants/routes'
-import { cn } from '@/shared/lib/utils'
-import { NavCell } from '@/shared/ui/walt'
 import { Section } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
+import { ROUTES } from '@/shared/constants/routes'
+import { cn } from '@/shared/lib/utils'
+import { NavCell } from '@/shared/ui/walt'
 
 /** A filled Walt card row (no outline) that opens batch. */
 export function BatchLink({ className }: PropsWithClassname) {

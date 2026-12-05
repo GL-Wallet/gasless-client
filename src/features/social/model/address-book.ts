@@ -1,8 +1,8 @@
+import { create } from 'zustand'
 // Client-side address book: saved labels live in Telegram CloudStorage
 // (synced across the user's devices, never sent to our backend). Recent
 // recipients are merged from this list and the on-chain USDT history.
 import { cloudStorageService } from '@/kernel/cloud-storage'
-import { create } from 'zustand'
 
 export const ADDRESS_BOOK_KEY = 'address_book_v1'
 // CloudStorage values are limited to 4096 chars.

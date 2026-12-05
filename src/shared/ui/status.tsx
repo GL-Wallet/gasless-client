@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib/utils'
 import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react'
+import { cn } from '@/shared/lib/utils'
 
 export type StatusTone = 'info' | 'success' | 'warning' | 'danger'
 

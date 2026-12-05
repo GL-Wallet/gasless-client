@@ -159,7 +159,8 @@
       "showMore": "Show more",
       "recent": "Recent activity",
       "exchange": "Exchange",
-      "exchangeService": "Gasless exchange"
+      "exchangeService": "Gasless exchange",
+      "feeLeg": "Network fee"
     },
     "switcher": {
       "title": "Wallets",
@@ -709,6 +710,48 @@
       "exchangeSub": "Buy on Binance, Bybit or OKX, then withdraw here",
       "soonNote": "Gasless does not sell crypto yet. Use a friend or an exchange you trust."
     }
+  },
+  "buy": {
+    "title": "Buy USDT",
+    "lead": "Pay by card and get USDT on TRON. It arrives at this address.",
+    "warning": "Only USDT on the TRON network (TRC-20) is delivered to this address. Other networks lose the funds.",
+    "amount": {
+      "label": "You pay",
+      "placeholder": "0"
+    },
+    "limits": "Limits · {{min}}–{{max}} {{fiat}}",
+    "presets": {
+      "hint": "Pick an amount"
+    },
+    "info": {
+      "network": "Network",
+      "networkValue": "Tron (TRC20)",
+      "provider": "Provider",
+      "providerValue": "Guardarian",
+      "arrival": "Arrives in",
+      "arrivalValue": "Usually a few minutes",
+      "verification": "Verification",
+      "verificationValue": "One-time, by the provider"
+    },
+    "notes": {
+      "title": "Important to know",
+      "provider": "The provider sells the USDT. Gasless only opens the checkout.",
+      "network": "Only USDT on TRON (TRC-20) is delivered here.",
+      "kyc": "The provider may ask you to verify your identity once.",
+      "finish": "You'll finish the purchase on the provider's secure page."
+    },
+    "cta": "Continue to {{provider}}",
+    "cta.loading": "Opening…",
+    "error": {
+      "title": "Couldn't start the purchase",
+      "body": "Nothing was charged. Try again, or get USDT another way.",
+      "retry": "Try again"
+    },
+    "unavailable": {
+      "title": "Buying with a card isn't available yet",
+      "body": "Card purchases aren't set up in your region yet. Get USDT another way."
+    },
+    "disclaimer": "You'll be redirected to the provider's checkout."
   },
   "transaction": {
     "date": "Date",

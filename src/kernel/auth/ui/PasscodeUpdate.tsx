@@ -1,9 +1,9 @@
 import type { Passcode } from '../model/types'
-import { PageHeader } from '@/shared/ui/page-header'
-
 import { useEffect, useState } from 'react'
 
 import { useTranslation } from 'react-i18next'
+
+import { PageHeader } from '@/shared/ui/page-header'
 import { PASSCODE_LENGTH } from '../constants'
 import { getHashedPasscode } from '../utils/getHashedPasscode'
 import { PasscodeInput } from './PasscodeInput'

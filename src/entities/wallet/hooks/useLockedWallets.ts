@@ -1,5 +1,5 @@
-import { useAuthStore } from '@/kernel/auth'
 import { useMemo } from 'react'
+import { useAuthStore } from '@/kernel/auth'
 import { useWalletStore } from '../model/store'
 import { lockedWalletAddresses } from '../model/vault'
 

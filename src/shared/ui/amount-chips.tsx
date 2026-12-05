@@ -1,6 +1,6 @@
-import { hapticSelection } from '@/shared/lib/telegram'
 import { Chip } from '@telegram-apps/telegram-ui'
 import { memo } from 'react'
+import { hapticSelection } from '@/shared/lib/telegram'
 
 export const AMOUNT_PRESETS = [10, 50, 100] as const
 

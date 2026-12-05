@@ -1,7 +1,7 @@
 import type { OnChainStatus } from '@/entities/transaction'
-import { fetchTransactionStatus } from '@/entities/transaction'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { fetchTransactionStatus } from '@/entities/transaction'
 
 const POLL_EVERY_MS = 3_000
 const POLL_FOR_MS = 3 * 60_000

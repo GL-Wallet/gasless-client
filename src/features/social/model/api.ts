@@ -26,6 +26,24 @@ export interface CreatedPaymentRequest {
   expiresAt: string
 }
 
+/**
+ * One request the caller SENT (GET /social/requests). Their own rows, so the
+ * server never hides the address or the note, expired or not (the payer-facing
+ * `PaymentRequest` hides them).
+ */
+export interface PaymentRequestRow extends Pick<PaymentRequest, 'id' | 'amount' | 'note' | 'createdAt' | 'expired'> {
+  address: string
+  expiresAt: string
+  /** Deep link of the request; null when the server has no Mini App link configured. */
+  link: string | null
+}
+
+export interface PaymentRequestsPage {
+  items: PaymentRequestRow[]
+  /** Opaque: pass it back as `cursor` for the next (older) page. */
+  nextCursor: string | null
+}
+
 export interface Receipt {
   preparedMessageId: string | null
   text: string
@@ -63,6 +81,9 @@ export const socialApi = {
     (await axiosInstance.post('/social/requests', data)).data as CreatedPaymentRequest,
   getRequest: async (id: string) =>
     normaliseRequest((await axiosInstance.get(`/social/requests/${encodeURIComponent(id)}`)).data as PaymentRequest),
+  /** The caller's own sent requests, newest first (one page per call). */
+  getMyRequests: async ({ limit, cursor }: { limit?: number, cursor?: string } = {}) =>
+    (await axiosInstance.get('/social/requests', { params: { limit, cursor } })).data as PaymentRequestsPage,
 
   createReceipt: async (txid: string) =>
     (await axiosInstance.post('/social/receipts', { txid })).data as Receipt,

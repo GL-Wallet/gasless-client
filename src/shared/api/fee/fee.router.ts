@@ -1,6 +1,6 @@
 import type { FeesDepositAddressDto, FeesRangeDto } from './fee.types'
-import { AxiosContracts } from '@/shared/lib/v2/axios'
 import { router } from 'react-query-kit'
+import { AxiosContracts } from '@/shared/lib/v2/axios'
 import { api } from '..'
 import {
   FeesDepositAddressDtoSchema,

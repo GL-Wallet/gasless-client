@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
+import { Button, Subheadline } from '@telegram-apps/telegram-ui'
+import { useId } from 'react'
 import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { AmountInput } from '@/shared/ui/form'
-import { Button, Subheadline } from '@telegram-apps/telegram-ui'
-import { useId } from 'react'
 import { normalizeTypedAmount } from '../../model/amount'
 
 /**

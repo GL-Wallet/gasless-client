@@ -1,5 +1,5 @@
-import { retryReads } from '@/shared/lib/net/retry'
 import { useQuery } from '@tanstack/react-query'
+import { retryReads } from '@/shared/lib/net/retry'
 import { fetchTransactionReceipt } from './queries'
 
 /** How long a row keeps asking the chain while it is still pending. */

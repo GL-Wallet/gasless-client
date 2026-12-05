@@ -1,3 +1,6 @@
+// Imported for its side effect too: wouter patches pushState/replaceState to
+// dispatch the events read below.
+import { navigate } from 'wouter/use-browser-location'
 /**
  * In-app navigation stack (Back everywhere, KEEP-LIST U13).
  *
@@ -14,9 +17,6 @@
  * edge swipe and in-page "back" buttons (all through motion.ts navigateBack).
  */
 import { ROUTES } from '@/shared/constants/routes'
-// Imported for its side effect too: wouter patches pushState/replaceState to
-// dispatch the events read below.
-import { navigate } from 'wouter/use-browser-location'
 
 const here = () => `${window.location.pathname}${window.location.search}`
 
@@ -134,8 +134,6 @@ export function parentOf(pathname: string): string {
     parent = ROUTES.SETTINGS_SECURITY
   else if (path === ROUTES.BACKUP_MNEMONIC || path === ROUTES.BACKUP_PRIVATE_KEY || path === ROUTES.WALLET_UPDATE || path === ROUTES.WALLET_CUSTOMIZATION)
     parent = ROUTES.SETTINGS_WALLET
-  else if (path === ROUTES.CLOUD_STORAGE_DEBUG)
-    parent = ROUTES.APP_SETTINGS
   else if (path === ROUTES.CHECKS_NEW)
     parent = ROUTES.CHECKS
   else if (path.startsWith(`${ROUTES.BATCH}/`) || path === ROUTES.CREATE_BATCH || path === ROUTES.PREPARE_BATCH || path.startsWith(ROUTES.UPDATE_BATCH))

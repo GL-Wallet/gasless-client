@@ -1,6 +1,6 @@
+import { Caption, Chip } from '@telegram-apps/telegram-ui'
 import { hapticSelection } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
-import { Caption, Chip } from '@telegram-apps/telegram-ui'
 
 export interface FilterChip<T extends string> {
   value: T

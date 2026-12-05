@@ -1,3 +1,4 @@
+import { emitEvent, mockTelegramEnv } from '@tma.js/sdk-react'
 /**
  * Dev-only Telegram environment for running the Mini App in a normal browser.
  *
@@ -19,7 +20,6 @@
  * See docs/dev-setup.md.
  */
 import { TELEGRAM_IOS_PALETTE } from '@/shared/lib/appearance'
-import { emitEvent, mockTelegramEnv } from '@tma.js/sdk-react'
 
 declare global {
   interface Window {

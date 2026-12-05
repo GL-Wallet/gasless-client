@@ -1,11 +1,11 @@
-import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
-import { hapticNotify, setHeaderColor, shareURL } from '@/shared/lib/telegram'
-import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
-import { ActionPill, ActionRound, HeroBlock } from '@/shared/ui/walt'
 import { Check, Copy, Forward } from 'lucide-react'
 import { useEffect } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
+import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
+import { hapticNotify, setHeaderColor, shareURL } from '@/shared/lib/telegram'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
+import { ActionPill, ActionRound, HeroBlock } from '@/shared/ui/walt'
 import { REFERRAL_PERCENT } from '../model/constants'
 
 /** The hero's top colour (walt.css --rh-top): Telegram's header matches it while on Rewards. */

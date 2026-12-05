@@ -1,9 +1,9 @@
+import axios from 'axios'
 import { fetchProbe, setConnectivityProbe, watchAxios } from '@/shared/lib/net/connectivity'
 import { watchSession } from '@/shared/lib/net/session'
-import { installTimeouts } from '@/shared/lib/net/timeouts'
 
+import { installTimeouts } from '@/shared/lib/net/timeouts'
 import { getInitDataRaw } from '@/shared/lib/telegram/launch'
-import axios from 'axios'
 
 import { urlJoin } from '../utils/urlJoin'
 

@@ -1,9 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { useWallet, useWalletStore } from '@/entities/wallet'
-import { WalletCustomizationForm } from '@/features/wallet-setup'
 
+import { WalletCustomizationForm } from '@/features/wallet-setup'
 import { navigateBack } from '@/shared/lib/motion'
 import { ResponsivePageHeader } from '@/shared/ui/responsive-page-header'
-import { useTranslation } from 'react-i18next'
 
 export function WalletUpdatePage() {
   const wallet = useWallet()

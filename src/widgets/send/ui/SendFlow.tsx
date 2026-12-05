@@ -1,4 +1,9 @@
 import type { ReactNode } from 'react'
+import { Button } from '@telegram-apps/telegram-ui'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useSearch } from 'wouter'
+import { navigate } from 'wouter/use-browser-location'
 import { SigningSheet } from '@/features/wallet-actions'
 import {
   formatAmountInput,
@@ -12,11 +17,6 @@ import { navigateBack, navigateForward } from '@/shared/lib/motion'
 import { hapticNotify, useMainButton } from '@/shared/lib/telegram'
 import { KEYPAD_SCREEN_HEIGHT } from '@/shared/ui/keypad'
 import { ResultHero } from '@/shared/ui/result-hero'
-import { Button } from '@telegram-apps/telegram-ui'
-import { useEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useSearch } from 'wouter'
-import { navigate } from 'wouter/use-browser-location'
 import { SendAmountScreen } from './SendAmountScreen'
 import { SendConfirmSheet } from './SendConfirmSheet'
 import { SendRecipientScreen } from './SendRecipientScreen'
@@ -94,6 +94,11 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
 
   const goToRecipient = () => navigateForward(`${window.location.pathname}?step=to`)
   const openConfirm = () => {
+    // Forensic #2: the review sheet opened while the iOS keyboard was still up and
+    // its Confirm pill was clipped for the first frames. Drop the keyboard first.
+    const active = document.activeElement
+    if (active instanceof HTMLElement)
+      active.blur()
     if (s.openConfirm())
       setConfirmFor(step)
     else
@@ -196,19 +201,22 @@ export function SendFlow({ token, signingNotice, externalSignatures }: SendFlowP
   return (
     <div
       className="flex flex-1 flex-col"
-      // Sized to the visible webview (Telegram's viewport minus MainLayout's
-      // padding): the keypad screen never scrolls, and the recipient step keeps
-      // its amount/fee summary just above the MainButton.
-      style={step === 'amount' ? { height: KEYPAD_SCREEN_HEIGHT, flex: 'none' } : { minHeight: KEYPAD_SCREEN_HEIGHT, flex: 'none' }}
+      // The keypad screen is sized to the visible webview and never scrolls. The
+      // recipient step grows naturally (forensic #1/#12: a fixed-height page pushed
+      // its CTA below the fold, and it reappeared mid-content once the status line
+      // landed) and pins the action to the bottom with `mt-auto` below.
+      style={step === 'amount' ? { height: KEYPAD_SCREEN_HEIGHT, flex: 'none' } : undefined}
     >
       {step === 'amount'
         ? <SendAmountScreen s={s} onEditRecipient={goToRecipient} cta={confirmOpen ? undefined : amountCta} />
         : <SendRecipientScreen s={s} onEditAmount={() => navigateBack()} reason={quietReason} />}
 
       {!isNative && main && !confirmOpen && step !== 'amount' && (
-        <Button mode="filled" size="l" stretched disabled={!main.enabled} onClick={main.onClick}>
-          {main.text}
-        </Button>
+        <div className="mt-auto pt-2">
+          <Button mode="filled" size="l" stretched disabled={!main.enabled} onClick={main.onClick}>
+            {main.text}
+          </Button>
+        </div>
       )}
 
       {s.external && (

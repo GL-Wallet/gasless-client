@@ -1,9 +1,9 @@
+import { animate } from 'motion/react'
+import { useLayoutEffect, useRef } from 'react'
 import { GoldStars } from '@/shared/ui/illustration'
 import { LogoDark } from '@/shared/ui/logo/logo-dark'
 import { LogoLight } from '@/shared/ui/logo/logo-light'
 import { useTheme } from '@/shared/ui/theme-provider'
-import { animate } from 'motion/react'
-import { useLayoutEffect, useRef } from 'react'
 import { NotificationStack } from './NotificationStack'
 
 /** The splash's logo (index.html `.glb-l`: the logo's own 256 x 134 box at 200 x 105). */

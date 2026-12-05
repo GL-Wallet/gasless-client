@@ -1,6 +1,6 @@
-import { getErrorInfo } from '@/shared/lib/api-error'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { describe, expect, it, vi } from 'vitest'
+import { getErrorInfo } from '@/shared/lib/api-error'
 import { exchangeMayHaveHappened } from '../exchange/model/useExchange'
 
 vi.mock('@/entities/wallet', () => ({ isExternalWallet: () => false, isMnemonicWallet: () => true, useWallet: () => ({}) }))

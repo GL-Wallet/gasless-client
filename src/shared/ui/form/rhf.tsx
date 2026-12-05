@@ -1,13 +1,14 @@
 /* eslint-disable ts/no-use-before-define */
 import type * as LabelPrimitive from '@radix-ui/react-label'
+import type { TOptions } from 'i18next'
 import type { ControllerProps, FieldPath, FieldValues } from 'react-hook-form'
-import { cn } from '@/shared/lib/utils'
 
-import { Label } from '@/shared/ui/label'
 import { Slot } from '@radix-ui/react-slot'
 import * as React from 'react'
 import { Controller, FormProvider, useFormContext } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib/utils'
+import { Label } from '@/shared/ui/label'
 
 const Form = FormProvider
 
@@ -137,7 +138,7 @@ FormDescription.displayName = 'FormDescription'
 
 const FormMessage = React.forwardRef<
   HTMLParagraphElement,
-  React.HTMLAttributes<HTMLParagraphElement> & { tOptions?: object }
+  React.HTMLAttributes<HTMLParagraphElement> & { tOptions?: TOptions }
 >(({ className, children, tOptions, ...props }, ref) => {
   const { error, formMessageId } = useFormField()
   const body = error ? String(error?.message) : children
@@ -156,7 +157,7 @@ const FormMessage = React.forwardRef<
       {...props}
     >
       {/* temporary */}
-      {t(body as string, tOptions as undefined)}
+      {t(body as string, tOptions)}
     </p>
   )
 })

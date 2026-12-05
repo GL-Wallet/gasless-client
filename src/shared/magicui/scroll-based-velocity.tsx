@@ -3,7 +3,6 @@
 /* eslint-disable react/no-array-index-key */
 'use client'
 
-import { cn } from '@/shared/lib/utils'
 import {
   motion,
   useAnimationFrame,
@@ -13,8 +12,9 @@ import {
   useTransform,
   useVelocity,
 } from 'motion/react'
-
 import React, { useEffect, useRef, useState } from 'react'
+
+import { cn } from '@/shared/lib/utils'
 
 interface VelocityScrollProps {
   text: string

@@ -1,8 +1,8 @@
-import type { Signer } from '@/kernel/signer'
 import type { TransferOutcome } from './useUsdtTransfer'
+import type { Signer } from '@/kernel/signer'
+import { useCallback } from 'react'
 import { broadcastSigned, buildTrxTransfer, EXTERNAL_EXPIRATION_MS, toSun } from '@/kernel/tron'
 import { getErrorInfo } from '@/shared/lib/api-error'
-import { useCallback } from 'react'
 import { assertStillValid, signStep } from '../../model/signing'
 
 interface TransferTrxProps {

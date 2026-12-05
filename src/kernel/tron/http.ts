@@ -1,6 +1,6 @@
-import { TRONGRID_TIMEOUT_MS, TRONWEB_TIMEOUT_MS } from '@/shared/lib/net/timeouts'
 import axios from 'axios'
 import { providers } from 'tronweb'
+import { TRONGRID_TIMEOUT_MS, TRONWEB_TIMEOUT_MS } from '@/shared/lib/net/timeouts'
 
 const API_KEY_HEADER = { 'TRON-PRO-API-KEY': import.meta.env.VITE_TRONGRID_API_KEY }
 

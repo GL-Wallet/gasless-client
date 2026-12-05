@@ -1,7 +1,11 @@
-import { useUser } from '@/entities/user'
-import { AllFriends, useAllReferrals, useReferralSummary } from '@/features/referral'
 import { Title } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
+import { useUser } from '@/entities/user'
+// Direct modules, not the feature's barrel: with the two referral screens in separate
+// chunks, a barrel re-export that crosses them made Rollup build a chunk cycle.
+import { useAllReferrals } from '@/features/referral/model/useAllReferrals'
+import { useReferralSummary } from '@/features/referral/model/useReferralSummary'
+import { AllFriends } from '@/features/referral/ui/RewardsFriendsList'
 
 /** /referral/friends: every invited friend, with search and sorting (pushed from Rewards). */
 export function ReferralFriendsPage() {

@@ -1,14 +1,14 @@
 import type { BiometryOutcome } from '../model/biometryUnlock'
 import type { Passcode } from '../model/types'
-import { authenticateBiometry } from '@/shared/hooks/useBiometry'
-
-import { getTguiPlatform, hapticNotify } from '@/shared/lib/telegram'
-import { FloatingSheet } from '@/shared/ui/floating-sheet'
-
 import { Button, Placeholder, Tappable, Text } from '@telegram-apps/telegram-ui'
+
 import { Fingerprint, ScanFace } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
 import { useTranslation } from 'react-i18next'
+import { authenticateBiometry } from '@/shared/hooks/useBiometry'
+import { getTguiPlatform, hapticNotify } from '@/shared/lib/telegram'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { PASSCODE_LENGTH } from '../constants'
 import { biometryOutcome, waitForPasscodeRead } from '../model/biometryUnlock'
 import { useAuthStore } from '../model/store'

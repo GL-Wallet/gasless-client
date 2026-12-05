@@ -142,13 +142,13 @@ export function maxUnits(token: string, balanceUnits: number, reserveUnits: numb
 }
 
 /** Why an amount cannot be sent yet, before a recipient is known. */
-export type AmountIssue =
-  | { kind: 'empty' }
-  | { kind: 'insufficient', token: string }
+export type AmountIssue
+  = | { kind: 'empty' }
+    | { kind: 'insufficient', token: string }
   /** TRX only: the amount leaves less than the network fee in the wallet. */
-  | { kind: 'keepTrxForFee', reserveUnits: number, maxUnits: number }
+    | { kind: 'keepTrxForFee', reserveUnits: number, maxUnits: number }
   /** USDT only: TRX balance is below the smallest possible fee. */
-  | { kind: 'noTrxForFee', needUnits: number, haveUnits: number }
+    | { kind: 'noTrxForFee', needUnits: number, haveUnits: number }
 
 export interface AmountCheck {
   token: string

@@ -1,7 +1,7 @@
-import { hapticSelection } from '@/shared/lib/telegram'
 import { Cell, Section, SegmentedControl } from '@telegram-apps/telegram-ui'
 import { Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { hapticSelection } from '@/shared/lib/telegram'
 
 export type FeeToken = 'TRX' | 'USDT'
 

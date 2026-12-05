@@ -1,8 +1,15 @@
+import type { ReactNode } from 'react'
 import type { TransactionItem } from '@/entities/transaction'
 import type { ContactResolver } from '@/shared/lib/contacts'
 import type { ActivityFilter } from '@/widgets/wallet-home/model'
-import type { ReactNode } from 'react'
+import { Button, Cell, Chip, IconButton, LargeTitle, SegmentedControl, Subheadline } from '@telegram-apps/telegram-ui'
+import { Layers, Search, X } from 'lucide-react'
+import { AnimatePresence, m } from 'motion/react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useSearch } from 'wouter'
 import { isExternalWallet, useWallet } from '@/entities/wallet'
+import { SentRequestsSection } from '@/features/social/ui/SentRequestsSection'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useContactResolver } from '@/shared/lib/contacts'
@@ -12,15 +19,8 @@ import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
 import { SearchField } from '@/shared/ui/form'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { InsetSection, NavCell, SettingsIcon } from '@/shared/ui/walt'
-import { TabBar } from '@/widgets/tab-bar'
 import { classifyTx, HistoryEmpty, HistoryRow, HistorySkeleton, HistoryStagger, TxDetailSheet } from '@/widgets/wallet-home'
 import { useActivity, useExchangeAddress } from '@/widgets/wallet-home/model'
-import { Button, Cell, Chip, IconButton, LargeTitle, SegmentedControl, Subheadline } from '@telegram-apps/telegram-ui'
-import { Layers, Search, X } from 'lucide-react'
-import { AnimatePresence, m } from 'motion/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useSearch } from 'wouter'
 
 function matches(filter: ActivityFilter, tx: TransactionItem, address: string, exchangeAddress?: string) {
   const { sent, isExchange } = classifyTx(tx, address, exchangeAddress)
@@ -184,6 +184,11 @@ export function ActivityPage() {
     { value: 'received', label: t('activity.filter.received', 'Received') },
     { value: 'exchange', label: t('activity.filter.exchange', 'Exchange') },
   ]
+  // Sent requests read as a section of Activity, not a filter result: only on All/Sent, with no
+  // token chip and no search query (there they would just be noise above the filtered list).
+  const sentRequests = !token && !q && (filter === 'all' || filter === 'sent') && (
+    <SentRequestsSection walletAddress={wallet.address} />
+  )
   // Batch signs N+1 txs with the in-app key: not for a connected wallet (spec 007).
   const batchLink = filter === 'sent' && !isExternalWallet(wallet) && (
     <InsetSection>
@@ -377,13 +382,13 @@ export function ActivityPage() {
       </div>
 
       <div className="flex flex-col gap-4">
+        {sentRequests}
         {batchLink}
         {body}
         {tail}
         <div ref={sentinel} aria-hidden className="h-px" data-testid="activity-sentinel" />
       </div>
       <TxDetailSheet tx={open} onClose={() => setOpen(null)} walletAddress={wallet.address} exchangeAddress={exchangeAddress} />
-      <TabBar />
     </div>
   )
 }

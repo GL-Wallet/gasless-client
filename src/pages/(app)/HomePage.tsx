@@ -1,3 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import PullToRefresh from 'react-simple-pull-to-refresh'
 import { useWallet, useWalletStore } from '@/entities/wallet'
 import { useStartAction } from '@/features/social/model/useStartAction'
 import { IncomingInvitesBanner } from '@/features/social/ui/IncomingInvitesBanner'
@@ -12,11 +15,7 @@ import {
   useHomeBalanceState,
   WalletLabel,
 } from '@/widgets/home'
-import { TabBar } from '@/widgets/tab-bar'
 import { FeeFuel, useMoneyArrived, WalletHome } from '@/widgets/wallet-home'
-import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import PullToRefresh from 'react-simple-pull-to-refresh'
 
 /** Home polls the balance and history this often while it is visible (money arrived). */
 const HOME_POLL_MS = 20_000
@@ -124,7 +123,6 @@ function HomeScreen() {
           backupPending={entry?.backup === 'pending'}
         />
       </PullToRefresh>
-      <TabBar />
       <CoinRain playKey={rainKey} />
     </>
   )

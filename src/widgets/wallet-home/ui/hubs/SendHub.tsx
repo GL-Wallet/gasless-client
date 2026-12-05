@@ -1,3 +1,6 @@
+import { Caption } from '@telegram-apps/telegram-ui'
+import { AtSign, Layers, ScanLine, Ticket } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { sendPath, useQuickSend } from '@/features/wallet-actions/transfer'
 import { feeIsInTrx, FLAGS, isFlagOn } from '@/shared/config/flags'
@@ -6,9 +9,6 @@ import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { RecipientChip } from '@/widgets/send'
-import { Caption } from '@telegram-apps/telegram-ui'
-import { AtSign, Layers, ScanLine, Ticket } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 import { HubOption, HubSection } from './HubOption'
 
 /**

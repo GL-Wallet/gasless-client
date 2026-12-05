@@ -1,7 +1,7 @@
-import { useReducedMotion } from '@/shared/lib/motion'
-import { cn } from '@/shared/lib/utils'
 import { useAnimate } from 'motion/react'
 import { useEffect, useRef } from 'react'
+import { useReducedMotion } from '@/shared/lib/motion'
+import { cn } from '@/shared/lib/utils'
 
 export type MonkeyMood = 'peek' | 'hide' | 'oops'
 

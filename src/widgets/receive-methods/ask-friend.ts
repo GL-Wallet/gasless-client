@@ -1,11 +1,11 @@
 import type { ReceiveSource } from '@/shared/constants/routes'
+import { useTranslation } from 'react-i18next'
 import { useWallet } from '@/entities/wallet'
 import { FLAGS } from '@/shared/config/flags'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { navigateForward } from '@/shared/lib/motion'
 import { shareURL } from '@/shared/lib/telegram'
-import { useTranslation } from 'react-i18next'
 
 /** The app's own link for a friend who has no wallet yet (empty in local builds). */
 const APP_LINK = (import.meta.env.VITE_APP_SHARE_LINK as string | undefined) || ''

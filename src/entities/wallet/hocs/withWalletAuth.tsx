@@ -1,5 +1,5 @@
-import type { AuthParams } from '@/kernel/auth'
 import type { ComponentType } from 'react'
+import type { AuthParams } from '@/kernel/auth'
 import { withAuth } from '@/kernel/auth'
 import { useWalletStore } from '../model/store'
 import { isMnemonicWallet } from '../model/types'

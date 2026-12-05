@@ -1,10 +1,10 @@
 'use client'
 
 import type { RefObject } from 'react'
-import { cn } from '@/shared/lib/utils'
 import { motion } from 'motion/react'
-
 import { useEffect, useId, useState } from 'react'
+
+import { cn } from '@/shared/lib/utils'
 
 export interface AnimatedBeamProps {
   className?: string

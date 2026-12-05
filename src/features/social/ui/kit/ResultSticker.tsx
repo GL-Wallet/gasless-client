@@ -1,9 +1,9 @@
-import { prefersReducedMotion, SPRING } from '@/shared/lib/motion'
-import { hapticNotify } from '@/shared/lib/telegram'
-import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { Spinner } from '@telegram-apps/telegram-ui'
 import { m } from 'motion/react'
 import { useEffect, useRef } from 'react'
+import { prefersReducedMotion, SPRING } from '@/shared/lib/motion'
+import { hapticNotify } from '@/shared/lib/telegram'
+import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 
 /**
  * Sticker slot of a result Placeholder (spec 016): a spinner while the chain

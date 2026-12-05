@@ -1,13 +1,13 @@
-import { api } from '@/kernel/api'
-import { LogoDark } from '@/shared/ui/logo/logo-dark'
-import { LogoLight } from '@/shared/ui/logo/logo-light'
-import { useTheme } from '@/shared/ui/theme-provider'
-import { feePerTransfer, useFeeRange } from '@/widgets/wallet-home/blocks'
 import { useQuery } from '@tanstack/react-query'
 import { Caption, Subheadline } from '@telegram-apps/telegram-ui'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { api } from '@/kernel/api'
+import { LogoDark } from '@/shared/ui/logo/logo-dark'
+import { LogoLight } from '@/shared/ui/logo/logo-light'
+import { useTheme } from '@/shared/ui/theme-provider'
+import { feePerTransfer, useFeeRange } from '@/widgets/wallet-home/blocks'
 
 /** The logo's own box (index.html `.glb-l`). */
 const LOGO_BOX = '60 120 256 134'

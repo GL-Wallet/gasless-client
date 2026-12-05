@@ -1,9 +1,9 @@
+import toast from 'react-hot-toast'
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { replaceBiometryToken } from '@/features/wallet-setup/model/healBiometry'
 import { useAuthStore } from '@/kernel/auth/model/store'
 import { useBiometry } from '@/shared/hooks/useBiometry'
 import i18n from '@/shared/lib/i18n'
-import toast from 'react-hot-toast'
 
 export function useSettingsItems() {
   const { isEnabled, isAvailable: isBiometryAvailable, requestAccess } = useBiometry()

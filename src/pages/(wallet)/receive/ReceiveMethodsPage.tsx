@@ -1,8 +1,8 @@
-import { ReceiveMethods } from '@/widgets/receive-methods'
 import { Cell, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
 import { Info } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearch } from 'wouter'
+import { ReceiveMethods } from '@/widgets/receive-methods'
 import './receive-life.css'
 
 /**

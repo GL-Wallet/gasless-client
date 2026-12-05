@@ -1,13 +1,14 @@
 import type { ComponentProps, ReactNode } from 'react'
 import type { PillAction } from './bottom-actions'
-import { BottomButtonsScope, useBottomButtonsStore, useBottomSlot, useSuppressBottomButtons } from '@/shared/lib/telegram/bottom-buttons'
-import { setChromeDimmed } from '@/shared/lib/telegram/theme'
-import { cn } from '@/shared/lib/utils'
 import { IconButton, Modal } from '@telegram-apps/telegram-ui'
 import { Drawer } from '@xelene/vaul-with-scroll-fix'
 import { X } from 'lucide-react'
-import { forwardRef, useEffect, useLayoutEffect, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { setSheetChrome } from '@/shared/lib/sheet-chrome'
+import { BottomButtonsScope, useBottomButtonsStore, useBottomSlot, useSuppressBottomButtons } from '@/shared/lib/telegram/bottom-buttons'
+import { setChromeDimmed } from '@/shared/lib/telegram/theme'
+import { cn } from '@/shared/lib/utils'
 import { PillActions, toPillAction } from './bottom-actions'
 
 /**
@@ -81,21 +82,32 @@ function FloatingSheetHeader({ title, titleHidden, after, hideClose, closeLabel 
  * Open sheets on screen, mirrored to `html[data-sheet]` (perf): the tab bar steps aside
  * and the ambient hue shifts through that attribute instead of `body:has([vaul-drawer])`
  * / `html:has(...)`, which made the browser re-match the whole document on every DOM
- * change. "open" while any sheet is open, then "closing" until the 0.5 s close spring has ended.
+ * change. "open" while any sheet is open, then "closing" until the 300 ms close (vaul
+ * drops the drawer at 300 ms).
+ * The same lifecycle is mirrored to the sheet-chrome store so the tab bar can go inert
+ * (not just invisible) in the same commit.
  */
 let openSheets = 0
 let clearTimer: ReturnType<typeof setTimeout> | undefined
-const CLOSE_MS = 520
+// Vaul drops the drawer's DOM 300 ms after close, and the sink has faded it out by
+// 260 ms; the bar starts its way back at 300 ms so it rises out of the tray's last
+// frame instead of leaving a hole under a gone sheet.
+const CLOSE_MS = 300
 function markSheet(delta: 1 | -1) {
   openSheets = Math.max(0, openSheets + delta)
   clearTimeout(clearTimer)
   const root = document.documentElement
   if (openSheets > 0) {
     root.dataset.sheet = 'open'
+    setSheetChrome('open')
   }
   else if (root.dataset.sheet) {
     root.dataset.sheet = 'closing'
-    clearTimer = setTimeout(() => delete root.dataset.sheet, CLOSE_MS)
+    setSheetChrome('closing')
+    clearTimer = setTimeout(() => {
+      delete root.dataset.sheet
+      setSheetChrome('none')
+    }, CLOSE_MS)
   }
 }
 
@@ -160,9 +172,45 @@ const FloatingSheetImpl = forwardRef<HTMLDivElement, FloatingSheetProps>(({
   const scopedSecondary = useBottomSlot(scope, 'secondary')
   const primary = actions?.primary ?? toPillAction(scopedMain)
   const secondary = actions?.secondary ?? toPillAction(scopedSecondary)
+  const drawerRef = useRef<HTMLDivElement | null>(null)
+  /**
+   * The sink starts from the pose the sheet is in right now (glass.css,
+   * ds-floating-sheet--leaving). A close that lands mid-rise would otherwise pop
+   * to full size and then sink; reading the live animated values keeps the exit
+   * continuous. The class is added here rather than in className so it is applied
+   * AFTER the read: with it already in place the read would return the sink's own
+   * start values.
+   */
+  useLayoutEffect(() => {
+    const el = drawerRef.current
+    if (!el)
+      return
+    if (open) {
+      el.classList.remove('ds-floating-sheet--leaving')
+      return
+    }
+    const style = getComputedStyle(el)
+    const scale = Number.parseFloat(style.scale)
+    const opacity = Number.parseFloat(style.opacity)
+    const offsetY = Number.parseFloat(style.translate.split(' ')[1] ?? '')
+    if (Number.isFinite(scale))
+      el.style.setProperty('--ds-sink-scale', `${scale}`)
+    if (Number.isFinite(opacity))
+      el.style.setProperty('--ds-sink-op', `${opacity}`)
+    if (Number.isFinite(offsetY))
+      el.style.setProperty('--ds-sink-y', `${offsetY}px`)
+    el.classList.add('ds-floating-sheet--leaving')
+  }, [open])
+  const setDrawer = useCallback((node: HTMLDivElement | null) => {
+    drawerRef.current = node
+    if (typeof ref === 'function')
+      ref(node)
+    else if (ref)
+      ref.current = node
+  }, [ref])
   return (
     <Modal
-      ref={ref}
+      ref={setDrawer}
       open={open}
       {...modal}
       className={cn('ds-floating-sheet', className)}

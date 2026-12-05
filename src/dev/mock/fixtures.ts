@@ -1,3 +1,4 @@
+import type { Scenario } from './scenarios'
 /**
  * Realistic fixture data for mock mode (spec 017). Shapes follow the backend
  * (gasless-server docs/specs/009 §3) and TronGrid v1 / full-node answers.
@@ -5,7 +6,6 @@
  * addresses that hold nothing.
  */
 import type { UserData } from '@/entities/user'
-import type { Scenario } from './scenarios'
 import { TronWeb } from 'tronweb'
 import { MOCK_MNEMONIC } from './scenarios'
 

@@ -12,7 +12,8 @@ describe('urlJoin', () => {
   })
   it('keeps an empty base origin-relative', () => {
     expect(urlJoin('', 'api')).toBe('/api')
-    expect(urlJoin(undefined ?? '', 'api')).toBe('/api')
+    const base: string | undefined = undefined
+    expect(urlJoin(base ?? '', 'api')).toBe('/api')
   })
   it('joins route paths', () => {
     expect(urlJoin('/transaction/result', 'abc')).toBe('/transaction/result/abc')

@@ -1,10 +1,10 @@
 import type { BatchTypesDto } from '@/shared/api/batch'
+import { Cell, Placeholder, Section, Text } from '@telegram-apps/telegram-ui'
+import { useTranslation } from 'react-i18next'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { shortAddress } from '@/shared/lib/contacts'
 import { cn } from '@/shared/lib/utils'
 import { AddressAvatar, formatToken } from '@/widgets/wallet-home'
-import { Cell, Placeholder, Section, Text } from '@telegram-apps/telegram-ui'
-import { useTranslation } from 'react-i18next'
 import { batchTxStatusLook } from './BatchRow'
 
 interface BatchTxListProps {

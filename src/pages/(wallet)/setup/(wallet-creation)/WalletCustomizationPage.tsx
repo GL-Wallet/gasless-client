@@ -1,13 +1,13 @@
+import { useTranslation } from 'react-i18next'
+import { navigate } from 'wouter/use-browser-location'
+
 import {
   useCreateWalletAndTrack,
   WalletCustomizationForm,
 } from '@/features/wallet-setup'
 import { useAuth } from '@/kernel/auth'
-
 import { ROUTES } from '@/shared/constants/routes'
 import { ResponsivePageHeader } from '@/shared/ui/responsive-page-header'
-import { useTranslation } from 'react-i18next'
-import { navigate } from 'wouter/use-browser-location'
 
 export function WalletCustomizationPage() {
   const { passcode } = useAuth()

@@ -1,7 +1,7 @@
-import { useLockedWallets } from '@/entities/wallet'
 import { useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
+import { useLockedWallets } from '@/entities/wallet'
 
 /**
  * Once per unlock: tells the user that some wallets are still encrypted with a

@@ -1,12 +1,12 @@
-import { encryptVerified, isMnemonicWallet, planRestoreWithPhrase, tryDecrypt, useWalletStore } from '@/entities/wallet'
-import { isAuthCancelled, useAuth } from '@/kernel/auth'
-import { tronService } from '@/kernel/tron'
-
-import { ROUTES } from '@/shared/constants/routes'
-import i18n from '@/shared/lib/i18n'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { navigate } from 'wouter/use-browser-location'
+
+import { encryptVerified, isMnemonicWallet, planRestoreWithPhrase, tryDecrypt, useWalletStore } from '@/entities/wallet'
+import { isAuthCancelled, useAuth } from '@/kernel/auth'
+import { tronService } from '@/kernel/tron'
+import { ROUTES } from '@/shared/constants/routes'
+import i18n from '@/shared/lib/i18n'
 import { checkPasscodeForNewWallet, toastAddWalletError } from './app-passcode'
 
 export type ImportResult = 'added' | 'existing' | 'restored' | 'failed'

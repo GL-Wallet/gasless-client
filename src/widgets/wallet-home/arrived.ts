@@ -1,5 +1,5 @@
-import { hapticNotify } from '@/shared/lib/telegram'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { hapticNotify } from '@/shared/lib/telegram'
 import { findArrival } from './arrived-model'
 import { classifyTx, useExchangeAddress, useRecentActivity } from './model'
 

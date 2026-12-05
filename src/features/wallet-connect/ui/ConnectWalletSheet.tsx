@@ -1,6 +1,6 @@
 import type { ConnectState } from '../model/useConnectWallet'
-import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { useTranslation } from 'react-i18next'
+import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { ConnectMethods } from './ConnectMethods'
 
 export interface ConnectWalletSheetProps {

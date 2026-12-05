@@ -1,11 +1,5 @@
-import type { OnChainReceipt, TransactionItem } from '@/entities/transaction'
 import type { ComponentProps, ReactNode } from 'react'
-import { formatDate, getTronscanLink, useTransactionReceipt } from '@/entities/transaction'
-import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
-import { hapticNotify, openExternalLink } from '@/shared/lib/telegram'
-import { cn } from '@/shared/lib/utils'
-import { RoundAction, RoundActions } from '@/shared/ui/round-action'
-import { InsetSection } from '@/shared/ui/walt'
+import type { OnChainReceipt, TransactionItem } from '@/entities/transaction'
 import NumberFlow from '@number-flow/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Caption, Cell, Skeleton, Subheadline, Timeline } from '@telegram-apps/telegram-ui'
@@ -13,6 +7,13 @@ import { ArrowLeftRight, Check, Copy, ExternalLink, Repeat, Share } from 'lucide
 import { m } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formatDate, getTronscanLink, useTransactionReceipt } from '@/entities/transaction'
+import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
+import { hapticNotify, openExternalLink } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
+import { RoundAction, RoundActions } from '@/shared/ui/round-action'
+import { InsetSection } from '@/shared/ui/walt'
+import { useFeeLegFor } from '../model'
 
 const DATE_TIME: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }
 
@@ -134,6 +135,10 @@ export interface TxDetailProps {
   again: { kind: 'send' | 'exchange', run: () => void } | null
   /** Shares the receipt link with a short text. */
   onShare: () => void
+  /** Reads the paired relay fee leg when the receipt has no fee (forensic #5). */
+  walletAddress: string
+  /** The service address: a payout from it means the send was an exchange. */
+  exchangeAddress?: string
 }
 
 /** History rows older than this are already in a block: the receipt is final enough to share before the status call lands. */
@@ -164,7 +169,7 @@ function useShareSlot(tx: TransactionItem): ShareSlot {
  * the details card (counterparty, network, fee, date, block, hash; tap copies)
  * and compact round actions under the amount (Send again, Share, Tronscan).
  */
-export function TxDetail({ tx, sent, isExchange, title, contactName, avatar, usd, again, onShare }: TxDetailProps) {
+export function TxDetail({ tx, sent, isExchange, title, contactName, avatar, usd, again, onShare, walletAddress, exchangeAddress }: TxDetailProps) {
   const { t, i18n } = useTranslation()
   const shareSlot = useShareSlot(tx)
   // A transfer that never lands stops polling after half an hour (the copy already says: check Tronscan).
@@ -184,9 +189,26 @@ export function TxDetail({ tx, sent, isExchange, title, contactName, avatar, usd
       : [t('activity.detail.waiting', 'Waiting for confirmation'), t('activity.detail.waitingText', 'Usually under a minute.')],
   } as const
   const [finalHeader, finalText] = state ? final[state] : final.pending
-  const fee = receipt.data?.feeSun ? `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(receipt.data.feeSun / 1e6)} TRX` : undefined
+  const trx = (value: number) => `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(value)} TRX`
+  const receiptFee = receipt.data?.feeSun ? trx(receipt.data.feeSun / 1e6) : undefined
+  /**
+   * Forensic #5: "Network fee —" reads as missing data. A gasless USDT send pays the
+   * relay fee in a SECOND transfer (the paired fee leg), so when the receipt has no
+   * fee for this txid the amount comes from that leg; with neither, the row is
+   * omitted instead of showing a dash.
+   * Review 2026-12-05 (blocker): never read a leg while the receipt is still loading —
+   * a neighbour's leg would be shown as this transfer's fee and then change on settle.
+   */
+  const feeLeg = useFeeLegFor(receiptFee ? null : tx, walletAddress, exchangeAddress, {
+    enabled: sent && !receiptFee && receipt.isSuccess,
+  })
+  const fee = receiptFee ?? (feeLeg.fee ? trx(feeLeg.fee.amount) : undefined)
   // Rows that wait for the receipt hold their place with a skeleton value (no jump).
   const pendingValue = <Skeleton visible className="h-4 w-16 rounded-pill" />
+  const feePending = sent && !fee && !feeLeg.isError && (receipt.isLoading || feeLeg.isLoading)
+  // Same rule for the block: unknown means the row is not shown at all.
+  const block = receipt.data?.block ? `#${new Intl.NumberFormat(i18n.language).format(receipt.data.block)}` : undefined
+  const blockPending = !block && !receipt.isError && receipt.isLoading
   // Never "I sent" for a failed or open transfer: a shown slot greys out if the chain says failed.
   const shareEnabled = shareSlot === 'show' ? state !== 'failed' : state === 'confirmed'
 
@@ -247,8 +269,8 @@ export function TxDetail({ tx, sent, isExchange, title, contactName, avatar, usd
           display={contactName ? `${contactName} · ${counterparty.slice(0, 4)}…${counterparty.slice(-4)}` : short}
         />
         <InfoCell label={t('activity.detail.network', 'Network')}>{t('activity.detail.networkValue', { defaultValue: 'TRON ({{standard}})', standard: tx.token === 'TRX' ? 'TRX' : 'TRC-20' })}</InfoCell>
-        {sent && <InfoCell label={t('activity.detail.fee', 'Network fee')}>{receipt.data ? fee ?? '—' : receipt.isError ? '—' : pendingValue}</InfoCell>}
-        <InfoCell label={t('activity.detail.block', 'Block')}>{receipt.data?.block ? `#${new Intl.NumberFormat(i18n.language).format(receipt.data.block)}` : receipt.data || receipt.isError ? '—' : pendingValue}</InfoCell>
+        {sent && (fee || feePending) && <InfoCell label={t('activity.detail.fee', 'Network fee')}>{fee ?? pendingValue}</InfoCell>}
+        {(block || blockPending) && <InfoCell label={t('activity.detail.block', 'Block')}>{block ?? pendingValue}</InfoCell>}
         <CopyCell label={t('activity.detail.hash', 'Transaction hash')} value={tx.txid} display={`${tx.txid.slice(0, 6)}…${tx.txid.slice(-6)}`} />
       </InsetSection>
     </div>

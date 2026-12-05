@@ -1,13 +1,13 @@
-import { useWallet } from '@/entities/wallet'
-import { SeedPhrase } from '@/features/wallet-setup'
-import { useAuthStore } from '@/kernel/auth'
-
-import { ROUTES } from '@/shared/constants/routes'
-import { decrypt } from '@/shared/lib/crypto-js'
 import { Button } from '@telegram-apps/telegram-ui'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+
 import { navigate } from 'wouter/use-browser-location'
+import { useWallet } from '@/entities/wallet'
+import { SeedPhrase } from '@/features/wallet-setup'
+import { useAuthStore } from '@/kernel/auth'
+import { ROUTES } from '@/shared/constants/routes'
+import { decrypt } from '@/shared/lib/crypto-js'
 
 export function BackupMnemonic() {
   const [mnemonic, setMnemonic] = useState<string | null>(null)

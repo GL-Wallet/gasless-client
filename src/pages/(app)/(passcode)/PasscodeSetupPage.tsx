@@ -1,3 +1,7 @@
+import { Button, Subheadline, Tappable, Text } from '@telegram-apps/telegram-ui'
+import { AnimatePresence, m } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { PinPad, useAuth } from '@/kernel/auth'
 import { PASSCODE_LENGTH } from '@/kernel/auth/constants'
@@ -8,10 +12,6 @@ import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { FaceIdGlyph, StepHero } from '@/shared/ui/illustration'
 import { InlineStatus } from '@/shared/ui/status'
 import { StepActions } from '@/shared/ui/step-actions'
-import { Button, Subheadline, Tappable, Text } from '@telegram-apps/telegram-ui'
-import { AnimatePresence, m } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 
 type Step = 'intro' | 'create' | 'confirm' | 'biometry'
 

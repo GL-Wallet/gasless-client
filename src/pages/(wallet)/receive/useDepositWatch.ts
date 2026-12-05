@@ -1,13 +1,13 @@
+import { useEffect, useRef, useState } from 'react'
 import { useWalletStore } from '@/entities/wallet'
 import { track } from '@/shared/lib/analytics'
-import { useEffect, useRef, useState } from 'react'
 
 export type DepositToken = 'USDT' | 'TRX'
 
-export type DepositWatch =
+export type DepositWatch
   /** `ready`: the baseline is read, so a deposit from now on is caught. */
-  | { status: 'waiting', ready: boolean }
-  | { status: 'received', amount: number, token: DepositToken }
+  = | { status: 'waiting', ready: boolean }
+    | { status: 'received', amount: number, token: DepositToken }
 
 /** Every 15 s while the page is open and visible; read-only balance refresh. */
 export const POLL_MS = 15_000

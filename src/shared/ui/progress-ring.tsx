@@ -1,7 +1,7 @@
-import { useReducedMotion } from '@/shared/lib/motion'
-import { cn } from '@/shared/lib/utils'
 import { animate } from 'motion/react'
 import { useEffect, useId, useRef, useState } from 'react'
+import { useReducedMotion } from '@/shared/lib/motion'
+import { cn } from '@/shared/lib/utils'
 
 /**
  * Setup progress ring (Telegram Wallet "finish setup"). TGUI has no ring.

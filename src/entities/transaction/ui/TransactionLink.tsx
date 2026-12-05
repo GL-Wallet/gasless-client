@@ -1,11 +1,11 @@
 import type { PropsWithClassname } from '@/shared/types/react'
-import { shareURL } from '@/shared/lib/telegram'
-
-import { cn } from '@/shared/lib/utils'
-import { CopyToClipboard } from '@/shared/ui/copy-to-clipboard'
 import { Button } from '@telegram-apps/telegram-ui'
+
 import { Share } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { shareURL } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
+import { CopyToClipboard } from '@/shared/ui/copy-to-clipboard'
 
 interface Props {
   tronscanLink: string

@@ -1,10 +1,10 @@
 'use client'
 
 import type { Variants } from 'motion/react'
-import { cn } from '@/shared/lib/utils'
 import { AnimatePresence, motion } from 'motion/react'
-
 import { useEffect, useRef, useState } from 'react'
+
+import { cn } from '@/shared/lib/utils'
 
 interface HyperTextProps {
   text: string

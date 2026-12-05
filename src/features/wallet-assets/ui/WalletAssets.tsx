@@ -1,12 +1,12 @@
 import type { PropsWithClassname } from '@/shared/types/react'
-import { useWallet } from '@/entities/wallet'
-import { ROUTES } from '@/shared/constants/routes'
-import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
-
-import { Amount } from '@/shared/ui/amount'
-import { Cell, Section } from '@/shared/ui/section'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'wouter'
+import { useWallet } from '@/entities/wallet'
+
+import { ROUTES } from '@/shared/constants/routes'
+import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
+import { Amount } from '@/shared/ui/amount'
+import { Cell, Section } from '@/shared/ui/section'
 
 const Icons: Record<AVAILABLE_TOKENS, string> = {
   TRX: '/icons/tron.png',

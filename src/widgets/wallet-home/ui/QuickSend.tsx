@@ -1,8 +1,8 @@
 import type { RecentRecipient } from '@/features/wallet-actions/transfer'
-import { shortAddress } from '@/shared/lib/contacts'
-import { hapticImpact } from '@/shared/lib/telegram'
 import { Tappable } from '@telegram-apps/telegram-ui'
 import { useTranslation } from 'react-i18next'
+import { shortAddress } from '@/shared/lib/contacts'
+import { hapticImpact } from '@/shared/lib/telegram'
 import { AddressAvatar } from './shared'
 import './home-life.css'
 
@@ -32,7 +32,7 @@ export function QuickSend({ recipients, onPick }: {
             onPick(r)
           }}
         >
-          <AddressAvatar address={r.address} size={48} />
+          <AddressAvatar address={r.address} label={r.label ?? r.username} size={48} />
           <span className="hl-quick-name">{r.label ?? (r.username ? `@${r.username}` : `…${r.address.slice(-4)}`)}</span>
         </Tappable>
       ))}

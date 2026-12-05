@@ -1,4 +1,8 @@
 import type { ExternalSignerKind, WcWallet } from '@/kernel/signer'
+import { useCallback, useRef, useState } from 'react'
+import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
+import { navigate } from 'wouter/use-browser-location'
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { useWalletStore } from '@/entities/wallet'
 import { connectWallet, getErrorCode, getExternalSigner, SignerError } from '@/kernel/signer'
@@ -7,16 +11,12 @@ import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { axiosInstance } from '@/shared/lib/axios'
 import { getRuntimeMode, isTelegramRuntime } from '@/shared/lib/runtime'
-import { useCallback, useRef, useState } from 'react'
-import toast from 'react-hot-toast'
-import { useTranslation } from 'react-i18next'
-import { navigate } from 'wouter/use-browser-location'
 import { WALLET_LABELS } from './wallets'
 
-export type ConnectState =
-  | { status: 'idle' }
-  | { status: 'connecting', kind: ExternalSignerKind, uri?: string }
-  | { status: 'error', kind: ExternalSignerKind, code: string, message: string }
+export type ConnectState
+  = | { status: 'idle' }
+    | { status: 'connecting', kind: ExternalSignerKind, uri?: string }
+    | { status: 'error', kind: ExternalSignerKind, code: string, message: string }
 
 /**
  * Connects an external wallet and adds it to the wallet list. On the plain

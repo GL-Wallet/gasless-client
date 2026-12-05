@@ -1,7 +1,7 @@
 import type { ButtonProps } from '@telegram-apps/telegram-ui'
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib/utils'
 import { Button, IconButton } from '@telegram-apps/telegram-ui'
+import { cn } from '@/shared/lib/utils'
 
 /**
  * Walt in-page CTA: height 50, a full pill, 17 semibold. `tone="accent"` fills with the

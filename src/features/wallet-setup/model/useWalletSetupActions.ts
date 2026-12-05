@@ -1,9 +1,9 @@
+import { useState } from 'react'
+import { navigate } from 'wouter/use-browser-location'
 import { getWallet, useWalletStore } from '@/entities/wallet'
 import { useAuth } from '@/kernel/auth'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
-import { useState } from 'react'
-import { navigate } from 'wouter/use-browser-location'
 
 import { obtainAppPasscode } from './app-passcode'
 import { useWalletSetupStatus } from './setupStatus'

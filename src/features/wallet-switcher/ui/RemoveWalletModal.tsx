@@ -1,4 +1,6 @@
 import type { Wallet } from '@/entities/wallet'
+import { Button, Subheadline } from '@telegram-apps/telegram-ui'
+import { useTranslation } from 'react-i18next'
 import { isExternalWallet, useWalletStore } from '@/entities/wallet'
 import { walletKindLabel } from '@/features/wallet-connect/model/wallets'
 import { useWalletSetupEntry } from '@/features/wallet-setup/model/setupStatus'
@@ -6,8 +8,6 @@ import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { InlineStatus } from '@/shared/ui/status'
-import { Button, Subheadline } from '@telegram-apps/telegram-ui'
-import { useTranslation } from 'react-i18next'
 
 /**
  * Confirm before a wallet leaves the list (spec 015).

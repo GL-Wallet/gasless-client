@@ -190,6 +190,54 @@ html.dark .ds-floating-sheet {
   transform: translate3d(0, calc(100% + 8px + 24px), 0);
 }
 html.dark .ds-floating-sheet { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1), var(--glass-shadow); }
+
+/* The sheet grows out of the tab bar and sinks back into it (owner 2026-12-05:
+   "appears like from the navbar and hides into it"). Only the individual `scale`
+   and `opacity` properties are animated: they compose with the `transform` vaul
+   writes inline (the slide in and the finger drag), so the morph never fights the
+   drawer. `transform-origin` sits at the bottom centre, which is exactly where the
+   bar is, so the sheet reads as expanding from the capsule into the tray and
+   collapsing back into it. Transform/opacity only (motion rule).
+   Timing follows the reviewer's measurement (2026-12-05, P0-2): vaul's own spring is
+   ~85 % done at 190 ms, so a 520 ms scale read as a late "inflate" after the sheet
+   had already arrived. 240 ms with a 6 % range is one gesture, not two. */
+/* Origin at the tab bar's centre: the sheet's bottom edge is 8 pt above the screen
+   edge (see `bottom: 8px`), the bar floats at safe-bottom + 8 with a 60 pt height,
+   so its centre sits ~22 pt (+ the safe area) below the sheet's bottom edge. The
+   morph therefore grows out of and collapses into the capsule itself. */
+.ds-floating-sheet { transform-origin: 50% calc(100% + var(--ds-safe-bottom, 0px) + 30px); }
+.ds-floating-sheet[data-state="open"]:not(.ds-floating-sheet--leaving) {
+  animation: ds-sheet-rise 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* The way out is an animation, not a transition: vaul writes an inline
+   `transition` on the drawer while closing, which would override a CSS one, while
+   an animation still wins over inline style. FloatingSheet seeds the `--ds-sink-*`
+   variables with the sheet's live pose, so closing mid-rise continues from where
+   the sheet is instead of popping to full and sinking. 240 ms fits inside vaul's
+   300 ms drop, so the sink is never cut. */
+.ds-floating-sheet.ds-floating-sheet--leaving {
+  animation: ds-sheet-sink 240ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+@keyframes ds-sheet-rise {
+  from { opacity: 0; scale: 0.94; }
+  40% { opacity: 1; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes ds-sheet-sink {
+  from {
+    opacity: var(--ds-sink-op, 1);
+    scale: var(--ds-sink-scale, 1);
+    translate: 0 var(--ds-sink-y, 0px);
+  }
+  to { opacity: 0; scale: 0.94; translate: 0 8px; }
+}
+/* The morph is decoration: reduced-motion users get the sheet in place (vaul still
+   slides it), and a mid-rise close never plays a 520 ms animation at them. */
+@media (prefers-reduced-motion: reduce) {
+  .ds-floating-sheet[data-state="open"]:not(.ds-floating-sheet--leaving),
+  .ds-floating-sheet.ds-floating-sheet--leaving { animation: none; }
+}
+
 @media (min-width: 520px) {
   html[data-runtime="web"] .ds-floating-sheet { left: var(--fs-inset) !important; right: var(--fs-inset) !important; max-width: 460px; }
 }

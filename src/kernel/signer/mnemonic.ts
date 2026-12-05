@@ -1,6 +1,6 @@
 import type { SignBatchItem, SignBatchOptions, SignedTransaction, Signer, Transaction } from './types'
-import { createReadOnlyTronWeb } from '@/kernel/tron/model/builders'
 import { TronWeb } from 'tronweb'
+import { createReadOnlyTronWeb } from '@/kernel/tron/model/builders'
 import { signSequentially } from './batch'
 
 /**

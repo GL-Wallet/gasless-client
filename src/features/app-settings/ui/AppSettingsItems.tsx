@@ -1,5 +1,9 @@
-import type { SettingsIconColor } from '@/shared/ui/walt'
 import type { ReactNode } from 'react'
+import type { SettingsIconColor } from '@/shared/ui/walt'
+import { Caption, Cell, Text } from '@telegram-apps/telegram-ui'
+import { Share2 } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { useNotificationsPrompt } from '@/features/notifications'
 import { SignOutCard } from '@/features/wallet-setup'
@@ -29,10 +33,6 @@ import {
   SettingsIcon,
   WalletGlyph,
 } from '@/shared/ui/walt'
-import { Caption, Cell, Text } from '@telegram-apps/telegram-ui'
-import { Share2 } from 'lucide-react'
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { useSettingsItems } from '../model/useSettingsItems'
 import { AppearanceSheet, useAppearanceLabels } from './AppearanceSheet'
 import { AppFooter } from './AppVersion'

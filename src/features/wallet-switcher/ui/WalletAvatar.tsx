@@ -1,8 +1,8 @@
 import type { Wallet } from '@/entities/wallet'
-import { isExternalWallet } from '@/entities/wallet'
-import { cn } from '@/shared/lib/utils'
 import { Avatar } from '@telegram-apps/telegram-ui'
 import { Link2 } from 'lucide-react'
+import { isExternalWallet } from '@/entities/wallet'
+import { cn } from '@/shared/lib/utils'
 
 const SIZES = {
   24: { box: 'size-6 text-[11px]', mark: 'size-3 -bottom-0.5 -right-0.5 [&_svg]:size-2' },

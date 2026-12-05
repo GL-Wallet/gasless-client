@@ -1,7 +1,7 @@
-import { cn } from '@/shared/lib/utils'
 import * as AvatarPrimitive from '@radix-ui/react-avatar'
-
 import * as React from 'react'
+
+import { cn } from '@/shared/lib/utils'
 
 const Avatar = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Root>,

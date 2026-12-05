@@ -1,10 +1,10 @@
-import type { BottomButtonParams } from '@/shared/lib/telegram/bottom-buttons'
 import type { ReactNode } from 'react'
+import type { BottomButtonParams } from '@/shared/lib/telegram/bottom-buttons'
+import { Button } from '@telegram-apps/telegram-ui'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { pageBottomButtons, useBottomButtonsSuppressed, useBottomSlot } from '@/shared/lib/telegram/bottom-buttons'
 import { hapticImpact } from '@/shared/lib/telegram/haptics'
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@telegram-apps/telegram-ui'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 export interface PillAction {
   label: ReactNode

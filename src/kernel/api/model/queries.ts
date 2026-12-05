@@ -1,12 +1,13 @@
-import type { UserData } from '@/entities/user'
 import type {
   ClaimRewardResponse,
   ExchangeInfoResponse,
   ExchangeResponse,
+  FeeDepositAddressResponse,
   TransferInfoResponse,
   TransferResponse,
   TransferStatusResponse,
 } from './types'
+import type { UserData } from '@/entities/user'
 
 import { axiosInstance } from '@/shared/lib/axios'
 
@@ -69,6 +70,10 @@ export const api = {
 
   getBankAddress: async ({ signal }: Abortable = {}) =>
     (await axiosInstance.get('/config/address', { signal })).data as string,
+
+  /** Where the relay's TRX fee leg is sent (the bank address on staging/prod). */
+  getFeeDepositAddress: async ({ signal }: Abortable = {}) =>
+    (await axiosInstance.get('/fees/deposit-address', { signal, params: { network: 'TRON', asset: 'TRX' } })).data as FeeDepositAddressResponse,
 
   subscribe: async (address: string) =>
     (await axiosInstance.post('/bot/subscribe', { address })).data,

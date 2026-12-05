@@ -1,7 +1,9 @@
 import type { Signer } from '@/kernel/signer'
 import type { TransactionID } from '@/kernel/tron/model/types'
-import { useUser } from '@/entities/user'
+import { isAxiosError } from 'axios'
 
+import { useCallback } from 'react'
+import { useUser } from '@/entities/user'
 import { api } from '@/kernel/api'
 import {
   broadcastSigned,
@@ -16,8 +18,6 @@ import {
   tronService,
 } from '@/kernel/tron'
 import { AppError, detailString, getErrorInfo, OutcomePendingError } from '@/shared/lib/api-error'
-import { isAxiosError } from 'axios'
-import { useCallback } from 'react'
 import { assertStillValid, signBatch, signStep } from '../../model/signing'
 
 interface TransferTrc20Props {
@@ -48,13 +48,13 @@ function usdtBuildOptions(signer: Signer, feeLimitSun: number) {
  * transaction on-chain. Retrying it (e.g. with the standard fee) would
  * double-send and double-debit the user. Only `rejected` is safe to retry.
  */
-export type TransferOutcome =
+export type TransferOutcome
   // alreadyBroadcast: 409 ALREADY_BROADCAST, the wallet itself broadcast this
   // tx (no fee taken); txid is that tx, followed on chain like any other.
-  | { status: 'success', txid: TransactionID, alreadyBroadcast?: boolean }
-  | { status: 'rejected', error: unknown }
+  = | { status: 'success', txid: TransactionID, alreadyBroadcast?: boolean }
+    | { status: 'rejected', error: unknown }
   // txid: the signed USDT tx that may be on-chain, when known (relay path).
-  | { status: 'indeterminate', error: unknown, txid?: TransactionID }
+    | { status: 'indeterminate', error: unknown, txid?: TransactionID }
 
 /**
  * One USDT transfer attempt. Plain function (the hook below binds the user)
@@ -92,7 +92,7 @@ export async function executeUsdtTransfer(
     const accountEnergy = await tronService.getAccountEnergy(signer.address)
 
     const requiredEnergy
-          = await api.getEnergyRequirementsByAddress(recipientAddress)
+      = await api.getEnergyRequirementsByAddress(recipientAddress)
 
     if (accountEnergy >= requiredEnergy - 10 || !optimization) {
       // Direct send: the wallet's own energy/TRX pays. Same tx as

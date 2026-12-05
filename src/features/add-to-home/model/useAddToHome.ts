@@ -1,6 +1,6 @@
 import type { HomeScreenState } from '@/shared/lib/telegram'
-import { getHomeScreenStatus, hapticImpact, onHomeScreenAdded, requestAddToHomeScreen } from '@/shared/lib/telegram'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { getHomeScreenStatus, hapticImpact, onHomeScreenAdded, requestAddToHomeScreen } from '@/shared/lib/telegram'
 import { addToHomeStep } from './home-step'
 
 // Per device on purpose (a shortcut is per device): localStorage, not CloudStorage.

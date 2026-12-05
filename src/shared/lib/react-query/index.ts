@@ -1,5 +1,5 @@
-import { queryRetryDelay, shouldRetryQuery } from '@/shared/lib/net/retry'
 import { QueryClient } from '@tanstack/react-query'
+import { queryRetryDelay, shouldRetryQuery } from '@/shared/lib/net/retry'
 
 /**
  * Queries are reads: retried with backoff on a lost connection, timeout or 5xx,

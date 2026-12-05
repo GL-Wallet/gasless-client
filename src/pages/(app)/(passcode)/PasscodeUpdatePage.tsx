@@ -1,3 +1,6 @@
+import { useEffect, useRef } from 'react'
+import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
 import { useAppSettingsStore } from '@/entities/app-settings'
 import { VaultError } from '@/entities/wallet'
 import { toastAddWalletError } from '@/features/wallet-setup/model/app-passcode'
@@ -6,9 +9,6 @@ import { PasscodeUpdate, useAuth } from '@/kernel/auth'
 import { useBiometry } from '@/shared/hooks/useBiometry'
 import { navigateBack } from '@/shared/lib/motion'
 import { holdBackWhile } from '@/shared/lib/nav-stack'
-import { useEffect, useRef } from 'react'
-import toast from 'react-hot-toast'
-import { useTranslation } from 'react-i18next'
 
 /**
  * Change passcode: every wallet is re-encrypted with the new passcode and

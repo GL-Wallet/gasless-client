@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from 'react'
-import { cn } from '@/shared/lib/utils'
 import { Subheadline, Text } from '@telegram-apps/telegram-ui'
+import { cn } from '@/shared/lib/utils'
 
 /** Row height of the word cards. */
 const ROW = 48

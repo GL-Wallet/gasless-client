@@ -13,7 +13,6 @@ import { installGlobalErrorHandlers } from '@/shared/lib/global-errors'
 import { installChunkReload } from '@/shared/lib/chunks'
 import { scrubBreadcrumb, scrubSentryEvent } from '@/shared/lib/pii'
 import { TRON_NETWORK } from '@/kernel/tron/config'
-import { isStagingBuild } from '@/shared/lib/staging'
 
 import * as Sentry from '@sentry/react'
 import { isCancel } from 'axios'
@@ -27,9 +26,8 @@ if (typeof globalThis.Buffer === 'undefined') {
   globalThis.Buffer = Buffer
 }
 
-// Testnet builds and staging builds (VITE_STAGING_BADGE set, even on mainnet) never
-// report to the production Sentry project.
-if (import.meta.env.PROD && TRON_NETWORK === 'mainnet' && !isStagingBuild()) {
+// Testnet (staging) builds never report to the production Sentry project.
+if (import.meta.env.PROD && TRON_NETWORK === 'mainnet') {
   Sentry.init({
     dsn: 'https://1f49a6e04d591834453bd50acf107971@o4509326915141632.ingest.de.sentry.io/4509326917369936',
     integrations: [Sentry.replayIntegration()],

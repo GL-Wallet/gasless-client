@@ -1,12 +1,12 @@
 import type { PropsWithClassname } from '@/shared/types/react'
-import { useReducedMotion } from '@/shared/lib/motion'
-import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
-import { cn } from '@/shared/lib/utils'
-import { shuffle } from '@/shared/utils/shuffle'
 import { Caption, Chip, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { AnimatePresence, m, useAnimate } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useReducedMotion } from '@/shared/lib/motion'
+import { hapticNotify, hapticSelection } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
+import { shuffle } from '@/shared/utils/shuffle'
 
 import { generateUniqueRandomNumbers } from '../helpers/generateUniqueRandomNumbers'
 

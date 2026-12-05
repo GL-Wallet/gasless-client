@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { getTguiPlatform } from '@/shared/lib/telegram/theme'
 import { Modal } from '@telegram-apps/telegram-ui'
 import { Drawer } from '@xelene/vaul-with-scroll-fix'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { getTguiPlatform } from '@/shared/lib/telegram/theme'
 
 /**
  * Backdrop for sheets: a real dim (TGUI's default overlay washes the page with

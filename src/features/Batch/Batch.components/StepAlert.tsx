@@ -5,9 +5,7 @@
 // export enum EWorkflowStatus { ... }
 
 import type { LucideProps } from 'lucide-react' // For icon type
-import { cn } from '@/shared/lib/utils'
 import { Spinner, Subheadline, Title } from '@telegram-apps/telegram-ui'
-
 // Assuming these icons are available
 import {
   Loader2 as AlertLoaderIcon,
@@ -19,7 +17,9 @@ import {
   XCircleIcon,
   ZapIcon, // Example for FeeLoading
 } from 'lucide-react'
+
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib/utils'
 import {
   EBatchStep,
   EStepStatus,

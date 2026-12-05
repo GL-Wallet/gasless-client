@@ -1,11 +1,11 @@
-import { useAppSettingsStore } from '@/entities/app-settings'
-import { healBiometryToken, useSignOut } from '@/features/wallet-setup'
-import { PasscodeRequired, useAuth } from '@/kernel/auth'
-
-import { ROUTES } from '@/shared/constants/routes'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
+
+import { useAppSettingsStore } from '@/entities/app-settings'
+import { healBiometryToken, useSignOut } from '@/features/wallet-setup'
+import { PasscodeRequired, useAuth } from '@/kernel/auth'
+import { ROUTES } from '@/shared/constants/routes'
 
 /**
  * Unlock (Walt ref-41). Sign out is not on this screen: it lives in the

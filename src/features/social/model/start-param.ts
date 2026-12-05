@@ -15,12 +15,12 @@
 export const START_SCREENS = ['send', 'receive', 'exchange', 'rewards', 'activity', 'payroll', 'request', 'wallet'] as const
 export type StartScreen = typeof START_SCREENS[number]
 
-export type StartAction =
-  | { type: 'pay', requestId: string }
-  | { type: 'claim' }
-  | { type: 'tx', txid: string }
-  | { type: 'open', screen: StartScreen }
-  | { type: 'referral', referrerId: string }
+export type StartAction
+  = | { type: 'pay', requestId: string }
+    | { type: 'claim' }
+    | { type: 'tx', txid: string }
+    | { type: 'open', screen: StartScreen }
+    | { type: 'referral', referrerId: string }
 
 /** Telegram's start_param charset and length. */
 export const START_PARAM_RE = /^[\w-]{1,512}$/

@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
-import { cn } from '@/shared/lib/utils'
 import { Textarea } from '@telegram-apps/telegram-ui'
 import { forwardRef, useCallback, useLayoutEffect, useRef } from 'react'
+import { cn } from '@/shared/lib/utils'
 import { assignRef, FieldLabel, FieldMessage } from './parts'
 
 export interface TextAreaProps extends Omit<ComponentPropsWithoutRef<typeof Textarea>, 'status' | 'header' | 'className'> {

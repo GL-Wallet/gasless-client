@@ -1,8 +1,8 @@
 import type { AppErrorInfo } from '@/shared/lib/api-error'
+import { navigate } from 'wouter/use-browser-location'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
 import { urlJoin } from '@/shared/utils/urlJoin'
-import { navigate } from 'wouter/use-browser-location'
 
 /**
  * What the user should be told after a transfer or exchange.

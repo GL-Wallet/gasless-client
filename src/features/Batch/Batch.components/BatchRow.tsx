@@ -1,13 +1,13 @@
-import type { BatchTypesDto } from '@/shared/api/batch'
 import type { TFunction } from 'i18next'
+import type { BatchTypesDto } from '@/shared/api/batch'
+import { Cell, Navigation, Skeleton } from '@telegram-apps/telegram-ui'
+import { AlertTriangle, Check, Clock, Layers, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
 import { IconTile } from '@/shared/ui/icon-tile'
 import { formatToken } from '@/widgets/wallet-home'
-import { Cell, Navigation, Skeleton } from '@telegram-apps/telegram-ui'
-import { AlertTriangle, Check, Clock, Layers, X } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 
 type BatchStatus = BatchTypesDto.BatchDto['status']
 type TxStatus = NonNullable<BatchTypesDto.BatchTxDto['status']>

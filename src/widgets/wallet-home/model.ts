@@ -1,15 +1,18 @@
+import type { TFunction } from 'i18next'
+import type { ServiceAddresses } from './fee-legs'
 /**
  * Non-visual parts of the Wallet-style screens (spec 005, skill gasless-ui):
  * token metadata, USD prices and formatting, dates, history queries.
  */
 import type { TransactionItem, TransactionPage } from '@/entities/transaction'
-import type { TFunction } from 'i18next'
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useMemo } from 'react'
 import { fetchTransactionPage, isSentByWallet } from '@/entities/transaction'
 import { api } from '@/kernel/api'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { retryReads } from '@/shared/lib/net/retry'
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useFeeRange } from './blocks'
+import { EXCHANGE_PAIR_WINDOW_MS, findFeeLeg, isGaslessSend, markFeeLegs } from './fee-legs'
 
 /** Home and asset-page names (Walt says "Dollars" for its USD stablecoin). */
 export const HOME_NAME: Record<AVAILABLE_TOKENS, string> = { USDT: 'Dollars', TRX: 'TRON' }
@@ -97,10 +100,31 @@ function recentHistoryQuery(walletAddress: string, token: AVAILABLE_TOKENS, limi
 }
 
 export function useRecentHistory(walletAddress: string, token: AVAILABLE_TOKENS, limit: number) {
-  return useQuery({
+  const recent = useQuery({
     ...recentHistoryQuery(walletAddress, token, limit),
-    select: page => page.items.filter(isVisibleTx).slice(0, limit),
+    select: page => page.items.filter(isVisibleTx),
   })
+  const exchangeAddress = useExchangeAddress()
+  const feeAddress = useFeeAddress()
+  const range = useFeeRange().data
+  // A TRX history alone cannot tell a relay fee from an exchange: ask for the USDT
+  // side it pairs with (the same cached query Home and Activity already use).
+  const usdt = useQuery({
+    ...recentHistoryQuery(walletAddress, AVAILABLE_TOKENS.USDT, limit),
+    select: page => page.items.filter(isVisibleTx),
+    enabled: token === AVAILABLE_TOKENS.TRX,
+  })
+  const data = useMemo(() => {
+    const own = recent.data
+    if (!own)
+      return undefined
+    if (token !== AVAILABLE_TOKENS.TRX || !usdt.data || !range)
+      return own.slice(0, limit)
+    // Marked, not dropped (forensic #4): the fee leg keeps its own row, labelled
+    // "Network fee". The list is fetched at 2x, so the fee row costs no other row.
+    return markFeeLegs(own, walletAddress, serviceAddresses(exchangeAddress, feeAddress), range, [...own, ...usdt.data]).slice(0, limit)
+  }, [recent.data, usdt.data, token, range, walletAddress, exchangeAddress, feeAddress, limit])
+  return { ...recent, data }
 }
 
 /** Rows on the asset page (AssetDetail MINI_ROWS). */
@@ -164,6 +188,20 @@ export function useExchangeAddress() {
   }).data
 }
 
+/** The relay fee deposit; the same address as the bank on staging/prod. */
+export function useFeeAddress() {
+  return useQuery({
+    queryKey: ['fee-address'],
+    queryFn: api.getFeeDepositAddress,
+    staleTime: Infinity,
+    retry: retryReads(1),
+  }).data?.address
+}
+
+function serviceAddresses(exchangeAddress: string | undefined, feeAddress: string | undefined): ServiceAddresses {
+  return { exchange: exchangeAddress, fee: feeAddress ?? exchangeAddress }
+}
+
 export type ActivityFilter = 'all' | 'sent' | 'received' | 'exchange'
 
 /**
@@ -190,13 +228,22 @@ function useActivityStream(walletAddress: string, token: AVAILABLE_TOKENS) {
 export function useActivity(walletAddress: string) {
   const usdt = useActivityStream(walletAddress, AVAILABLE_TOKENS.USDT)
   const trx = useActivityStream(walletAddress, AVAILABLE_TOKENS.TRX)
+  const exchangeAddress = useExchangeAddress()
+  const feeAddress = useFeeAddress()
+  const range = useFeeRange().data
   const streams = [usdt, trx]
   const cutoff = Math.max(0, ...streams
     .filter(s => s.hasNextPage && s.data?.oldest !== undefined)
     .map(s => s.data!.oldest!))
-  const items = streams.some(s => s.data)
+  const merged = streams.some(s => s.data)
     ? streams.flatMap(s => s.data?.items ?? []).filter(tx => tx.timestamp >= cutoff).sort(newestFirst)
     : undefined
+  // The full list keeps the fee leg (labelled "Network fee"), it only marks it:
+  // one row, no duplicated totals (forensic #4).
+  const items = useMemo(
+    () => merged && range ? markFeeLegs(merged, walletAddress, serviceAddresses(exchangeAddress, feeAddress), range) : merged,
+    [merged, range, walletAddress, exchangeAddress, feeAddress],
+  )
   return {
     items,
     isLoading: streams.some(s => s.isLoading),
@@ -222,6 +269,9 @@ export function useRecentActivity(walletAddress: string, limit: number) {
   return {
     items,
     isLoading: usdt.isLoading || trx.isLoading,
+    // A background refetch is not an empty list: HomeRecent holds its height on this
+    // (be77dc8, the "list blink" coming back from a send).
+    isFetching: usdt.isFetching || trx.isFetching,
     isError: usdt.isError && trx.isError,
     refetch: () => {
       void usdt.refetch()
@@ -230,10 +280,77 @@ export function useRecentActivity(walletAddress: string, limit: number) {
   }
 }
 
-/** Who a history row is with, and what kind it is (Exchange, Sent, Received). */
+/**
+ * Who a history row is with, and what kind it is (Exchange, Sent, Received).
+ *
+ * A relay FEE LEG is never an exchange (forensic #4: "Gasless exchange −3.5 TRX"):
+ * its counterparty IS the service, but it pays for a send instead of swapping
+ * tokens. The model marks it from the pairing helpers in fee-legs.ts (a small TRX
+ * transfer to the service next to an outgoing USDT send, with no service payout
+ * back), and this function trusts only that marker.
+ */
 export function classifyTx(tx: TransactionItem, address: string, exchangeAddress?: string) {
   const sent = isSentByWallet(tx.from, address)
   const counterparty = sent ? tx.to : tx.from
-  const isExchange = !!exchangeAddress && counterparty === exchangeAddress
-  return { sent, counterparty, isExchange }
+  const isFeeLeg = tx.feeLeg === true
+  const isExchange = !isFeeLeg && !!exchangeAddress && counterparty === exchangeAddress
+  return { sent, counterparty, isExchange, isFeeLeg }
+}
+
+/**
+ * Everything the pairing needs around one transfer: the TRX legs AND the USDT
+ * sends. Exclusivity ("one leg pays one send") can only be decided when the other
+ * sends are in the pool — a TRX-only page always looked like the sending transfer
+ * was the only one, which is how a neighbour's fee got attributed (review 2,
+ * 2026-12-05, P0).
+ */
+async function fetchFeeCandidates(walletAddress: string, timestamp: number, signal: AbortSignal) {
+  const window = {
+    limit: 50,
+    minTimestamp: timestamp - EXCHANGE_PAIR_WINDOW_MS,
+    maxTimestamp: timestamp + EXCHANGE_PAIR_WINDOW_MS,
+    signal,
+  }
+  const [trx, usdt] = await Promise.all([
+    fetchTransactionPage(walletAddress, AVAILABLE_TOKENS.TRX, window),
+    fetchTransactionPage(walletAddress, AVAILABLE_TOKENS.USDT, window),
+  ])
+  const seen = new Set<string>()
+  const items = [...trx.items, ...usdt.items].filter((tx) => {
+    if (seen.has(tx.txid))
+      return false
+    seen.add(tx.txid)
+    return true
+  })
+  return { items }
+}
+
+/**
+ * The fee leg of one gasless USDT send, read from the chain around its timestamp.
+ * `enabled` is false when the receipt already knows the fee (a plain TRX transfer)
+ * or the row is not a send, so the full node stays the first choice.
+ */
+export function useFeeLegFor(
+  tx: TransactionItem | null,
+  walletAddress: string,
+  exchangeAddress?: string,
+  { enabled = true }: { enabled?: boolean } = {},
+) {
+  const feeAddress = useFeeAddress()
+  const rangeQuery = useFeeRange()
+  const range = rangeQuery.data
+  const service = serviceAddresses(exchangeAddress, feeAddress)
+  const send = enabled && !!tx && isGaslessSend(tx, walletAddress, service)
+  const query = useQuery({
+    queryKey: ['fee-leg', walletAddress, tx?.txid],
+    queryFn: ({ signal }: { signal: AbortSignal }) => fetchFeeCandidates(walletAddress, tx!.timestamp, signal),
+    enabled: send && !!range,
+    staleTime: 60_000,
+    retry: retryReads(1),
+  })
+  return {
+    fee: send && tx && range && query.data ? findFeeLeg(tx, query.data.items, walletAddress, service, range) : undefined,
+    isLoading: send && !query.isError && (rangeQuery.isLoading || query.isLoading),
+    isError: send && (rangeQuery.isError || query.isError),
+  }
 }
