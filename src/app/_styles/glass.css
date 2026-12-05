@@ -119,6 +119,12 @@ html[data-perf="low"] .ds-toast { background: var(--glass-solid) !important; -we
   background: color-mix(in srgb, var(--tgui--section_bg_color, var(--ds-surface)) 58%, transparent);
 }
 html[data-perf="average"] [data-tabbar] [role="list"] { --glass-blur: 20px; }
+/* iOS only: the second filter pass (saturate) costs as much as the blur on WebKit,
+   and at 32 px it is imperceptible. `-webkit-touch-callout` is the one feature query
+   only iOS Safari/WebView answers, so Android keeps the stronger glass. */
+@supports (-webkit-touch-callout: none) {
+  [data-tabbar] [role="list"] { --glass-sat: 150%; }
+}
 html[data-perf="low"] [data-tabbar] [role="list"] { background: var(--glass-solid); }
 /* Content passes BEHIND the capsule (that is what makes it read as glass) and
    dissolves below it: the page colour fades in over the capsule's lower edge and

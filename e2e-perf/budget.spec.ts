@@ -298,6 +298,44 @@ test('TronWeb stays out of the startup graph', () => {
 })
 
 /**
+ * A tab switch fades a snapshot of the page out (`shared/lib/page-stack.ts` mounts
+ * `.nav-ghost`, a deep clone of the current screen). That clone contains the glass
+ * tray, and a cloned `backdrop-filter` is re-sampled on every frame of the fade on
+ * iOS: two blurred trays for 150 ms, which is the "the tray is laggy when I switch
+ * tabs" report. The snapshot is opaque with `contain: paint`, so its blur can only
+ * smear its own flat background — globals.css now replaces it with the solid tint.
+ *
+ * This guards the rule directly instead of by frame time: a blurred layer anywhere
+ * inside a `.nav-ghost` is the regression.
+ */
+test('A tab fade never paints a blurred layer inside the snapshot', async ({ page }) => {
+  await setup(page)
+  const blurredInGhost = () => page.evaluate(() => [...document.querySelectorAll('.nav-ghost, .nav-ghost *')]
+    .filter((el) => {
+      const style = getComputedStyle(el)
+      const filter = style.webkitBackdropFilter || style.backdropFilter
+      return !!filter && filter !== 'none'
+    })
+    .length)
+  const tab = (name: string) => page.locator('[data-tabbar] [role=listitem]').filter({ hasText: name }).first()
+
+  let worst = 0
+  for (const [from, to] of [['Activity', 'Wallet'], ['Rewards', 'Activity']] as const) {
+    await tab(from).click()
+    await page.waitForTimeout(700)
+    await tab(to).click()
+    // Sample across the whole 150 ms fade.
+    for (let i = 0; i < 8; i++) {
+      worst = Math.max(worst, await blurredInGhost())
+      await page.waitForTimeout(20)
+    }
+    await page.waitForTimeout(600)
+  }
+  report('max blurred layers inside a snapshot', worst, 'layers')
+  expect(worst, 'backdrop-filter layers inside .nav-ghost during a tab fade').toBe(0)
+})
+
+/**
  * Cold start: the one number a user feels before anything else. Wall clock from goto to
  * the PIN pad being in the DOM, at CPU 4x (parsing main + vendor + TronWeb is most of it).
  * Stable run to run on this machine (see the baseline doc); p95 frame time is not used

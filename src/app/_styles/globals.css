@@ -351,6 +351,24 @@ html[data-perf="low"] .gl-twinkle { animation: none; will-change: auto; }
 .nav-ghost__inner { position: relative; }
 /* iOS: the page on top casts a soft shadow on its left edge while it moves. */
 .nav-stage--moving, .nav-ghost--pop { box-shadow: -8px 0 24px rgb(0 0 0 / 0.16); }
+/* A ghost is already-rendered pixels, so its glass must not blur again.
+   Two reasons, both measured on WebKit:
+   - it is opaque (`background: var(--ds-bg)`) and `contain: paint` stops the filter
+     from sampling anything outside it, so the "blur" can only smear that flat colour:
+     the solid tint below is the same pixels for free;
+   - during a tab fade there would otherwise be TWO blurred layers on screen (the
+     clone's tray and the real one), and iOS re-samples a backdrop-filter layer on
+     every frame of the fade. That is the tray jank on a phone, not the glass itself. */
+.nav-ghost .glass,
+.nav-ghost .glass--thin,
+.nav-ghost .hl-glass-thin,
+.nav-ghost .ds-toast,
+.nav-ghost [data-tabbar] [role="list"],
+.nav-ghost [role="list"].glass {
+  background: var(--glass-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .nav-dim {
   position: absolute;
   inset: 0;
