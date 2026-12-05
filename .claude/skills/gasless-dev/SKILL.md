@@ -5,7 +5,7 @@ description: Run, see and test the Gasless Mini App locally without a backend or
 
 # Gasless dev (mock mode, screenshots, UI score)
 
-Background: `openspec/specs/dev-experience/spec.md`. Human guide: `docs/dev-setup.md` (top section).
+Background: `openspec/specs/dev-experience/spec.md`. Human guide: `docs/guides/dev-local.md`.
 
 ## Run the app (no backend, no Telegram, no token)
 ```bash

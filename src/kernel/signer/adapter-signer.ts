@@ -1,5 +1,5 @@
 import type { ExternalSignerKind, SignBatchItem, SignBatchOptions, SignedTransaction, Signer, SignOptions, Transaction } from './types'
-import { Trx } from 'tronweb'
+import { tronWebNow } from '@/kernel/tron/lazy'
 import { signSequentially } from './batch'
 import { SignerError, toSignerError } from './errors'
 import { assembleSignedTransaction } from './verify'
@@ -104,7 +104,7 @@ export function createAdapterSigner(
       }
       let recovered: string
       try {
-        recovered = Trx.verifyMessageV2(message, signature)
+        recovered = tronWebNow().Trx.verifyMessageV2(message, signature)
       }
       catch (error) {
         throw new SignerError('WALLET_WRONG_SIGNER', 'Invalid message signature', error)

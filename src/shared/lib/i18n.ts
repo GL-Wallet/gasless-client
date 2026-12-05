@@ -30,4 +30,15 @@ i18n
     },
   })
 
+// The document's language, kept in step with the UI. `<html lang="en">` is static in
+// index.html, so a Ukrainian or Russian UI still announced itself as English and a screen
+// reader pronounced Cyrillic with an English voice (WCAG 3.1.1). One writer, on boot and on
+// every change.
+function syncDocumentLanguage(language?: string) {
+  if (language && typeof document !== 'undefined')
+    document.documentElement.lang = language
+}
+syncDocumentLanguage(i18n.language)
+i18n.on('languageChanged', syncDocumentLanguage)
+
 export default i18n

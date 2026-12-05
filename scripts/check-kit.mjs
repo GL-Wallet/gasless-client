@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * check-kit: forces screens to use the TGUI kit (owner rule, docs/design/TGUI-FIRST.md).
+ * check-kit: forces screens to use the TGUI kit (owner rule, docs/design/system/TGUI-FIRST.md).
  *
  * Usage: node scripts/check-kit.mjs [files...]   (no args = every screen file under src)
  * Exit 1 when a violation is found. Prints `file:line  rule  snippet`.
@@ -12,7 +12,7 @@
  *     palette colours like text-blue-500, arbitrary hex like bg-[#123])
  *   - set fontSize / fontWeight / hex colours in style={{}}
  *   - import other UI kits (mui, antd, chakra, shadcn/radix, headlessui, mantine, @base-ui)
- * Glass rules (docs/design/GLASS-AND-LIFE.md G), reported as WARNINGS (errors with --strict):
+ * Glass rules (docs/design/system/GLASS-AND-LIFE.md G), reported as WARNINGS (errors with --strict):
  *   - no-custom-overlay: `fixed` + inset-0/bottom-0/inset-x-0, or `absolute inset-0` + `z-`,
  *     outside src/shared/ui/{sheet,walt} and widgets/tab-bar
  *   - no-legacy-sheet: @/shared/ui/(drawer|dialog|alert-dialog|card|button), vaul, or TGUI `Modal`
@@ -21,7 +21,7 @@
  *     (not focus-visible:) together with rounded: list rows go in one InsetSection, selection is a trailing check
  *   - radius-scale-only: rounded-(sm|md|lg|xl|2xl|3xl) or rounded-[Npx]: use rounded-badge/icon/tile/input/
  *     card/hero/sheet/pill (the --r-* scale) or rounded-full
- * Form rules (docs/design/KIT-AUDIT.md), ERRORS with no kit-exception escape:
+ * Form rules (docs/design/system/KIT-AUDIT.md), ERRORS with no kit-exception escape:
  *   - form-controls-from-kit: a screen renders raw <input>/<textarea>/<select> or imports TGUI
  *     Input/Textarea/PinInput/Select/Multiselect (or the removed @/shared/ui/input|textarea|select):
  *     use TextField / TextArea / SearchField / AddressField / AmountInput from @/shared/ui/form
@@ -35,10 +35,13 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { join, relative, resolve, sep } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 import process from 'node:process'
+import { fileURLToPath } from 'node:url'
 
-const root = process.cwd()
+// The package root, not the cwd: `node apps/miniapp/scripts/check-kit.mjs` from the repo root
+// must scan the same tree as `pnpm --filter @gl-wallet/miniapp run lint`.
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(join(root, 'package.json'))
 const ts = require('typescript')
 
@@ -69,9 +72,17 @@ function walk(dir, out, ext = ['.tsx']) {
 }
 
 const args = process.argv.slice(2).filter(a => !a.startsWith('--'))
-const files = (args.length ? args.map(f => resolve(f)) : walk(join(root, 'src'), []))
+// A named file resolves against the cwd first, then against the package root, so the script
+// works from either place.
+const argPath = f => (existsSync(resolve(f)) ? resolve(f) : resolve(root, f))
+const files = (args.length ? args.map(argPath) : walk(join(root, 'src'), []))
   .map(f => relative(root, f).split(sep).join('/'))
   .filter(f => f.endsWith('.tsx') && SCREEN.test(f) && !EXEMPT.test(f))
+// Silently scanning nothing would be a guard that passes because it never looked: say so.
+if (args.length && !files.length) {
+  console.error(`check-kit: none of ${args.join(', ')} is a screen file to check (screen: src/pages, src/widgets, src/{features,entities}/*/ui).`)
+  process.exit(1)
+}
 
 const baselinePath = join(root, 'scripts/check-kit-baseline.txt')
 const baseline = new Set(existsSync(baselinePath) ? readFileSync(baselinePath, 'utf8').split('\n').map(l => l.trim()).filter(Boolean) : [])
@@ -220,7 +231,7 @@ const maxArg = process.argv.slice(2).find(a => a.startsWith('--max='))
 if (violations.length) {
   const max = maxArg ? Number(maxArg.slice('--max='.length)) : 0
   const over = Number.isFinite(max) && violations.length <= max
-  console.error(`check-kit: ${violations.length} violation(s)${maxArg ? ` (ratchet max ${max})` : ''}. Use the TGUI kit (docs/design/TGUI-FIRST.md); a justified exception needs "// kit-exception: <reason>".`)
+  console.error(`check-kit: ${violations.length} violation(s)${maxArg ? ` (ratchet max ${max})` : ''}. Use the TGUI kit (docs/design/system/TGUI-FIRST.md); a justified exception needs "// kit-exception: <reason>".`)
   if (over) {
     console.error(`check-kit: within the ratchet (${violations.length}/${max}). Lower --max as files are cleaned.`)
     process.exit(0)

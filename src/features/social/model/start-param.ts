@@ -5,7 +5,6 @@
 // call) and in the Mini App URL query. Never put secrets (check keys) in it.
 //
 //   pay_<id>     open Send prefilled from payment request <id>
-//   claim        open the Claim check screen (the key is pasted, never in the link)
 //   tx_<txid>    a transaction the bot notified about (txid = 64 hex chars)
 //   send, receive, exchange, rewards, activity, payroll, request, wallet
 //                open that screen (bot menu / inline web_app buttons)
@@ -17,7 +16,6 @@ export type StartScreen = typeof START_SCREENS[number]
 
 export type StartAction
   = | { type: 'pay', requestId: string }
-    | { type: 'claim' }
     | { type: 'tx', txid: string }
     | { type: 'open', screen: StartScreen }
     | { type: 'referral', referrerId: string }
@@ -38,8 +36,6 @@ export function parseStartParam(raw: string | undefined | null): StartAction | n
   const pay = PAY_RE.exec(raw)
   if (pay)
     return { type: 'pay', requestId: pay[1] }
-  if (raw === 'claim')
-    return { type: 'claim' }
   const tx = TX_RE.exec(raw)
   if (tx)
     return { type: 'tx', txid: tx[1].toLowerCase() }
@@ -50,7 +46,7 @@ export function parseStartParam(raw: string | undefined | null): StartAction | n
     return { type: 'referral', referrerId: ref[1] }
   // Payloads with a known prefix that do not match the exact format are ignored
   // rather than being sent to the backend as a bogus referrer id.
-  if (raw.startsWith('pay_') || raw.startsWith('claim') || raw.startsWith('tx_') || raw.startsWith('ref_'))
+  if (raw.startsWith('pay_') || raw.startsWith('tx_') || raw.startsWith('ref_'))
     return null
   return { type: 'referral', referrerId: raw }
 }

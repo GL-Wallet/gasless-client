@@ -3,13 +3,14 @@ import type { TransactionItem } from '@/entities/transaction'
 import { useQueries } from '@tanstack/react-query'
 import { Button, Cell, Section, Subheadline, Tappable } from '@telegram-apps/telegram-ui'
 import { AnimatePresence, LayoutGroup, m } from 'motion/react'
-import { forwardRef, memo, useState } from 'react'
+import { forwardRef, memo, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fetchTransactionStatus } from '@/entities/transaction'
 import { useWallet } from '@/entities/wallet'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { shortAddress, useContactResolver } from '@/shared/lib/contacts'
 import { useBalanceHidden } from '@/shared/lib/hide-balance'
+import { numberFormat } from '@/shared/lib/intl'
 import { DURATION, EASE_IOS, navigateForward } from '@/shared/lib/motion'
 import { hapticImpact } from '@/shared/lib/telegram'
 import { cn } from '@/shared/lib/utils'
@@ -47,7 +48,7 @@ function RecentRowImpl({ tx, pending, address, exchangeAddress, onOpen }: Recent
   const name = isFeeLeg
     ? t('wallet.history.feeLeg', 'Network fee')
     : isExchange ? t('wallet.history.exchangeService', 'Gasless exchange') : contact?.name ?? shortAddress(counterparty)
-  const amount = `${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(tx.amount)} ${tx.token}`
+  const amount = `${sent ? '−' : '+'}${numberFormat(i18n.language, { maximumFractionDigits: 2 }).format(tx.amount)} ${tx.token}`
   const when = relativeTime(tx.timestamp, Date.now(), i18n.language, t)
   const menu = useTxActions(tx, address, exchangeAddress)
   // Money arrived: the new row slides in from above and flashes green once.
@@ -121,7 +122,13 @@ export function HomeRecent() {
   const [open, setOpen] = useState<TransactionItem | null>(null)
   const [now] = useState(() => Date.now())
 
-  const young = (recent.items ?? []).filter(tx => now - tx.timestamp < PENDING_WINDOW_MS).slice(0, MAX_RECENT_ROWS)
+  // Memoised on the (now stable) items array: a fresh `queries` array per render made
+  // React Query reconcile its observers on every commit, and a fresh `rows` array
+  // re-rendered all three rows for nothing.
+  const young = useMemo(
+    () => (recent.items ?? []).filter(tx => now - tx.timestamp < PENDING_WINDOW_MS).slice(0, MAX_RECENT_ROWS),
+    [recent.items, now],
+  )
   const statuses = useQueries({
     queries: young.map(tx => ({
       queryKey: ['tx-status', tx.txid],
@@ -129,8 +136,11 @@ export function HomeRecent() {
       refetchInterval: (q: { state: { data?: string } }) => (q.state.data === 'pending' ? 3000 : false),
     })),
   })
-  const pendingIds = new Set(young.filter((_, i) => statuses[i]?.data === 'pending').map(tx => tx.txid))
-  const rows = pinPending((recent.items ?? []).map(tx => ({ tx, pending: pendingIds.has(tx.txid) })))
+  const pendingKey = young.map((tx, i) => (statuses[i]?.data === 'pending' ? tx.txid : '')).join(',')
+  const rows = useMemo(() => {
+    const pendingIds = new Set(pendingKey.split(',').filter(Boolean))
+    return pinPending((recent.items ?? []).map(tx => ({ tx, pending: pendingIds.has(tx.txid) })))
+  }, [recent.items, pendingKey])
 
   // 44 pt hit area without growing the header: the header is baseline-aligned and its height
   // is part of Home's pixel parity, so the extra 24 pt is taken as padding and given back as

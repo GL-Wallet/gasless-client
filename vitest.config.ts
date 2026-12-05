@@ -11,5 +11,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // The Tron kernel (223 KB gzipped) loads on demand in the app; tests load it once.
+    setupFiles: ['src/test/tron-kernel.ts'],
   },
 })

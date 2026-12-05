@@ -1,5 +1,5 @@
 /**
- * Keep-list guards (docs/design/KEEP-LIST.md): motion. Cheap DOM checks in mock mode.
+ * Keep-list guards (docs/design/system/KEEP-LIST.md): motion. Cheap DOM checks in mock mode.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
@@ -74,6 +74,13 @@ const BARE_NAVIGATE_BASELINE: Record<string, number> = {
   'src/pages/(wallet)/(backup)/BackupPrivateKey.tsx': 1,
   'src/pages/(wallet)/(transaction)/TransactionListPage.tsx': 1,
   'src/pages/(wallet)/(transaction)/TransactionResultPage.tsx': 5,
+  // The no-wallet guard: `!wallet` -> replace to /wallet-setup, in an effect, on the
+  // same render the page returns null (BuyUsdtPage.tsx:317-318). There is no page to
+  // push from (a push would slide an empty shell out for 350 ms) and the replace is
+  // deliberate — the buy page the user was never allowed to see must not be reachable
+  // with Back. Same call, same treatment, as PasscodeStartupPage.tsx:34 and
+  // ReceivePage.tsx:88 (the same guard on the receive address page).
+  'src/pages/(wallet)/receive/BuyUsdtPage.tsx': 1,
   'src/pages/(wallet)/receive/ReceivePage.tsx': 2,
   'src/pages/(wallet)/setup/(wallet-creation)/SeedPhraseConfirmationPage.tsx': 2,
   'src/pages/(wallet)/setup/(wallet-creation)/SeedPhrasePage.tsx': 1,

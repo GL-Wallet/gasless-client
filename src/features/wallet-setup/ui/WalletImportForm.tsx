@@ -60,8 +60,26 @@ export function WalletImportForm(props: PropsWithClassname<{
   const serverError = form.formState.errors.seedPhrase?.message
   const canSubmit = count === PHRASE_LENGTH && words.every(isSeedWord)
   // All 12 words and a valid checksum (true even while the last word still
-  // has the caret: a complete, valid phrase can say so at once).
-  const looksValid = canSubmit && isValidSeedPhrase(words.join(' '))
+  // has the caret: a complete, valid phrase can say so at once). The checksum
+  // comes from the wallet kernel, which loads on demand, so it is async — never
+  // read it during render.
+  const [checked, setChecked] = useState<{ phrase: string, ok: boolean } | null>(null)
+  const phrase = words.join(' ')
+  // A verdict only counts for the phrase it was computed for: editing a word drops it
+  // without a setState in the effect body.
+  const looksValid = canSubmit && checked?.phrase === phrase && checked.ok
+  useEffect(() => {
+    if (!canSubmit)
+      return
+    let alive = true
+    void isValidSeedPhrase(phrase).then((ok) => {
+      if (alive)
+        setChecked({ phrase, ok })
+    })
+    return () => {
+      alive = false
+    }
+  }, [canSubmit, phrase])
   // The success haptic waits for the last word to be finished (a valid prefix
   // like "act" on the way to "action" must not buzz).
   const settledValid = looksValid && !(focused && typingWord)
@@ -83,7 +101,7 @@ export function WalletImportForm(props: PropsWithClassname<{
       form.setValue('seedPhrase', clean)
   }, [value, form])
 
-  const submit = () => {
+  const submit = async () => {
     if (isLoading)
       return
     setTouched(true)
@@ -93,7 +111,7 @@ export function WalletImportForm(props: PropsWithClassname<{
       return
     }
     const phrase = words.join(' ')
-    if (!isValidSeedPhrase(phrase)) {
+    if (!await isValidSeedPhrase(phrase)) {
       hapticNotify('error')
       setChecksumError(true)
       return

@@ -9,7 +9,10 @@ import { clearWebSession } from '@/kernel/web-auth'
 import { biometry } from '@/shared/lib/telegram'
 import { useWalletSetupStatus } from './setupStatus'
 
-/** Keys sign-out keeps: check keys (spec 003) and wallet archives (encrypted phrases). */
+/**
+ * Keys sign-out keeps: wallet archives (encrypted phrases) and any legacy `chk_`
+ * check keys, so funds still sitting in an old on-chain check stay recoverable.
+ */
 export function keptOnSignOut(key: string) {
   return key.startsWith('chk_') || key.startsWith(WALLET_ARCHIVE_PREFIX)
 }

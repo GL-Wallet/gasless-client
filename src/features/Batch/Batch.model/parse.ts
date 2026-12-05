@@ -1,8 +1,8 @@
-// Batch input parser (docs/design/BATCH-RESEARCH.md §d). Pure: no React, no network.
+// Batch input parser (docs/design/system/BATCH-RESEARCH.md §d). Pure: no React, no network.
 // Text in (a pasted sheet, a CSV/TXT file), one row per non-empty line out. A line
 // that cannot be read becomes an ERROR row with its line number: nothing is dropped.
 // Amounts are exact base units (bigint, 6 decimals), never floats.
-import { TronWeb } from 'tronweb'
+import { isTronAddress as hasTronChecksum } from '@/shared/lib/tron-address'
 
 const BOM = '\uFEFF'
 export const USDT_DECIMALS = 6
@@ -164,7 +164,7 @@ export function unitsToNumber(units: bigint): number {
 }
 
 export function isTronAddress(address: string): boolean {
-  return address.length === 34 && address.startsWith('T') && TronWeb.isAddress(address)
+  return address.length === 34 && address.startsWith('T') && hasTronChecksum(address)
 }
 
 function splitLine(line: string, sep: Separator): string[] {

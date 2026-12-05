@@ -12,7 +12,7 @@ vi.mock('@tma.js/sdk-react', () => ({
   on: vi.fn(() => () => {}),
 }))
 
-const { getHomeScreenStatus, maybePromptAddToHomeScreen, requestAddToHomeScreen } = await import('../home-screen')
+const { getHomeScreenStatus, requestAddToHomeScreen } = await import('../home-screen')
 
 function notInitialised(): boolean {
   throw new Error('SDK is not initialised')
@@ -32,7 +32,6 @@ describe('home screen helpers never throw (plain web, old clients)', () => {
     sdk.addSupported.mockImplementation(notInitialised)
     await expect(getHomeScreenStatus()).resolves.toBe('unsupported')
     expect(requestAddToHomeScreen()).toBe(false)
-    await expect(maybePromptAddToHomeScreen()).resolves.toBeUndefined()
     expect(sdk.add).not.toHaveBeenCalled()
   })
   it('a failing status check is unknown', async () => {

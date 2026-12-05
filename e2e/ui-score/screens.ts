@@ -13,7 +13,7 @@ import { awaitBalances, clickMain, enterPin } from '../helpers'
 export interface ScreenSpec {
   /** File-safe id: `<screen>` or `<screen>-<state>`. */
   id: string
-  /** Screen name for the judges and the score table (docs/design/scores/<screen>.json). */
+  /** Screen name for the judges and the score table (docs/design/screens/scores/<screen>.json). */
   screen: string
   /** default | loading | empty | error | success | unknown | long-text | ... */
   state: string
@@ -101,6 +101,36 @@ async function openAsset(page: Page, token: 'USDT' | 'TRX') {
   // No skeletons in the history card: the rows (or the empty state) are in place.
   await expect(page.getByTestId('asset-history')).toBeVisible()
   await expect(page.getByTestId('asset-history').locator('.walt-ghost')).toHaveCount(0)
+}
+
+/** Unlocked, then straight to a route that needs no further input. */
+async function openRoute(page: Page, path: string) {
+  await unlock(page)
+  await goInApp(page, path)
+}
+
+/**
+ * No loading placeholder left: the app's own Skeleton (shared/ui/skeleton.tsx) and the
+ * Walt ghost rows (app/_styles/walt.css). TGUI's `Skeleton` is not caught here, so a
+ * screen that uses it asserts on the content that replaces it instead.
+ */
+async function noSkeletons(page: Page) {
+  await expect(page.locator('[class*="animate-skeleton-pulse"], .walt-ghost')).toHaveCount(0)
+}
+
+/**
+ * The payer's launch of a pay link. Telegram opens the Mini App with
+ * `?startapp=pay_<id>` and the app reads it from the page URL
+ * (src/shared/lib/telegram/launch.ts:160-189, the path inline web_app buttons take).
+ * Telegram's own start_param cannot be injected here: `devInitData` only runs in
+ * `--mode browser` with DEV_BOT_TOKEN (vite.config.ts:166, vite/dev-init-data.ts:56)
+ * and the harness starts `vite --mode mock` (e2e/ui-score/playwright.config.ts:30), so
+ * the URL is the way in. The app is locked again, as on a real relaunch.
+ */
+async function payLink(page: Page, startapp: string) {
+  await page.goto(`/?scenario=funded&panel=0&startapp=${startapp}`)
+  await expect(page.getByTestId('pay-checkout')).toHaveCount(0)
+  await enterPin(page)
 }
 
 /** Activity with a filter applied: the list is client-side, so rows are there at once. */
@@ -430,6 +460,233 @@ export const SCREENS: ScreenSpec[] = [
       await expect(sheet).toHaveAttribute('data-phase', 'review')
       await expect(sheet.getByRole('button', { name: /^Sign in / })).toBeVisible()
       await expect(sheet.getByTestId('external-sign-notice')).toBeVisible()
+    },
+  },
+  // --- Pay links (openspec/specs/social-ui, spec 016) ----------------------
+  {
+    id: 'pay-checkout',
+    screen: 'pay-request',
+    state: 'default',
+    scenario: 'funded',
+    open: async (page) => {
+      // The full-page checkout the payer lands on, which PaySheet reuses inside its sheet.
+      await payLink(page, 'pay_MockReq001')
+      await expect(page).toHaveURL(/\/request\/MockReq001$/)
+      const checkout = page.getByTestId('pay-checkout')
+      await expect(checkout).toBeVisible()
+      await expect(checkout.getByTestId('pay-amount')).toHaveText('25')
+      await expect(checkout.getByText('Dinner on Friday')).toBeVisible()
+      // Home never mounted on this launch, so the checkout fetches the balances itself:
+      // the funded wallet, not the zeros it would print for the first moment.
+      await expect(checkout.getByText('Balance 1,250.75 USDT')).toBeVisible()
+      // The network-fee row starts as a Skeleton: wait for the number, then no bar is left.
+      await expect(checkout.getByText(/^about [\d.,]+ TRX/)).toBeVisible()
+      await expect(checkout.locator('[class*="animate-skeleton-pulse"]')).toHaveCount(0)
+    },
+  },
+  {
+    id: 'pay-open-amount',
+    screen: 'pay-request',
+    state: 'open-amount',
+    scenario: 'funded',
+    open: async (page) => {
+      // An open request (no amount): the payer says how much on the shared keypad.
+      await payLink(page, 'pay_MockOpen01')
+      await expect(page).toHaveURL(/\/request\/MockOpen01$/)
+      await expect(page.getByTestId('pay-open-amount')).toBeVisible()
+      await expect(page.getByRole('group', { name: 'Amount to send' })).toBeVisible()
+      await expect(page.getByText('They did not set an amount. You choose how much.')).toBeVisible()
+    },
+  },
+  {
+    id: 'payment-request',
+    screen: 'payment-request',
+    state: 'default',
+    scenario: 'funded',
+    open: async (page) => {
+      await openRoute(page, '/request')
+      await expect(page.getByTestId('request-form')).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Request USDT' })).toBeVisible()
+      await expect(page.getByRole('group', { name: 'Amount to request' })).toBeVisible()
+      await expect(page.getByTestId('request-note')).toBeVisible()
+    },
+  },
+  // --- Money: exchange, payroll --------------------------------------------
+  {
+    id: 'exchange',
+    screen: 'exchange',
+    state: 'default',
+    scenario: 'funded',
+    open: async (page) => {
+      await openRoute(page, '/wallet-exchange')
+      await expect(page.getByTestId('exchange-review')).toBeVisible()
+      // The rate line replaces its Skeleton once the quote is in.
+      await expect(page.getByTestId('exchange-rate')).toBeVisible()
+      await noSkeletons(page)
+    },
+  },
+  {
+    id: 'batch',
+    screen: 'batch',
+    state: 'default',
+    scenario: 'funded',
+    open: async (page) => {
+      await openRoute(page, '/batch')
+      await expect(page.getByRole('heading', { name: 'Payroll' })).toBeVisible()
+      await expect(page.getByText('How it works')).toBeVisible()
+      // The two seeded batches are drawn (their rows carry the total and the state word).
+      await expect(page.getByRole('button', { name: /transfers, Completed/ })).toBeVisible()
+    },
+  },
+  {
+    id: 'batch-detail',
+    screen: 'batch-detail',
+    state: 'partly-sent',
+    scenario: 'funded',
+    open: async (page) => {
+      await openRoute(page, '/batch/mock-batch-2')
+      await expect(page.getByTestId('batch-detail-hero')).toBeVisible()
+      await expect(page.getByText('Partly sent').first()).toBeVisible()
+    },
+  },
+  {
+    id: 'batch-prepare',
+    screen: 'batch-prepare',
+    state: 'default',
+    scenario: 'funded',
+    open: async (page) => {
+      await openRoute(page, '/prepare-batch')
+      await expect(page.getByTestId('batch-prepare')).toBeVisible()
+      // The three sources, then "Repeat a previous batch" (needs the batch list loaded).
+      await expect(page.getByTestId('batch-src-paste')).toBeVisible()
+      await expect(page.getByTestId('batch-src-repeat').first()).toBeVisible()
+    },
+  },
+  {
+    id: 'batch-review',
+    screen: 'batch-review',
+    state: 'ready',
+    scenario: 'funded',
+    open: async (page) => {
+      await openRoute(page, '/prepare-batch')
+      const [a, b] = await page.evaluate(() => window.__GASLESS_MOCK__!.addresses.contacts)
+      // The spreadsheet paste is the only source with no file picker and no per-row typing.
+      await page.getByTestId('batch-src-paste').click()
+      await page.getByTestId('batch-paste').fill(`${a}\t12.5\tAnna\n${b}\t7.5\tBob`)
+      await clickMain(page, 'Read the lines', () => expect(page.getByTestId('batch-rows')).toBeVisible({ timeout: 1000 }))
+      await expect(page.getByTestId('batch-row')).toHaveCount(2)
+      await expect(page.getByTestId('batch-summary')).toContainText('2 recipients')
+      // "Pasted: 2 lines" is a 2.5 s toast over the first row (shared/ui/toaster.tsx): let it
+      // go, so the shot shows the recipients and not a pill across them.
+      await expect(page.locator('.ds-toast')).toHaveCount(0, { timeout: 6000 })
+      // Both rows valid and the fee range in: the review is the CTA.
+      await clickMain(page, 'Review 2 transfers', () => expect(page).toHaveURL(/create-batch/, { timeout: 1000 }))
+      await expect(page.getByRole('heading', { name: 'Review batch' })).toBeVisible()
+    },
+  },
+  // --- Setup and settings --------------------------------------------------
+  {
+    id: 'connect-wallet',
+    screen: 'connect-wallet',
+    state: 'default',
+    scenario: 'funded',
+    open: async (page) => {
+      await openRoute(page, '/connect-wallet')
+      await expect(page.getByTestId('connect-wallet')).toBeVisible()
+      await expect(page.getByTestId('connect-methods')).toBeVisible()
+      // No extension here: the "Get …" list and the trust line are the screen.
+      await expect(page.getByText('Gasless never asks for your recovery phrase.')).toBeVisible()
+    },
+  },
+  {
+    id: 'setup-checklist',
+    screen: 'setup-checklist',
+    state: 'default',
+    scenario: 'funded',
+    references: ['walt/frames/ref-29-setup-checklist.png'],
+    open: async (page) => {
+      await openRoute(page, '/setup-checklist')
+      await expect(page.getByRole('heading', { name: /wallet is ready|Finish setup/ })).toBeVisible()
+      await expect(page.getByText('Remaining steps')).toBeVisible()
+    },
+  },
+  {
+    id: 'wallet-setup',
+    screen: 'wallet-setup',
+    state: 'default',
+    scenario: 'funded',
+    open: async (page) => {
+      await openRoute(page, '/wallet-setup')
+      await expect(page.getByRole('heading', { name: 'Your own TRON wallet' })).toBeVisible()
+      await expect(page.getByRole('button', { name: /Create new wallet/ })).toBeVisible()
+      await expect(page.getByRole('button', { name: /I already have a wallet/ })).toBeVisible()
+    },
+  },
+  {
+    id: 'add-to-home',
+    screen: 'add-to-home',
+    state: 'default',
+    scenario: 'funded',
+    references: ['walt/frames/ref-02-add-to-home-promo.png'],
+    open: async (page) => {
+      await openRoute(page, '/add-to-home')
+      await expect(page.getByRole('heading', { name: 'Open Gasless in one tap' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Add to Home Screen' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Not now' })).toBeVisible()
+    },
+  },
+  {
+    id: 'more-wallet-detail',
+    screen: 'wallet-detail',
+    state: 'default',
+    scenario: 'funded',
+    open: async (page) => {
+      await openMoreSubPage(page, '/settings/wallet')
+      await page.getByTestId('wallets-row').first().click()
+      await expect(page.getByTestId('wallet-detail')).toBeVisible()
+      await expect(page).toHaveURL(/\/settings\/wallet\/.+/)
+      await expect(page.getByTestId('wallet-detail-rename')).toBeVisible()
+    },
+  },
+  // --- Rewards, other states ----------------------------------------------
+  {
+    id: 'rewards-friends',
+    screen: 'rewards-friends',
+    state: 'default',
+    scenario: 'funded',
+    open: async (page) => {
+      await openRoute(page, '/referral/friends')
+      await expect(page.getByRole('heading', { name: 'All friends' })).toBeVisible()
+      await expect(page.getByTestId('friends-search')).toBeVisible()
+      // The counts land from their Skeleton: the seeded 130 friends are all in. Read the
+      // attribute, not the text: the digits are drawn by NumberFlow in a shadow root.
+      await expect(page.getByTestId('friends-joined')).toHaveAttribute('data-value', '130')
+      await expect(page.getByTestId('friends-list')).toBeVisible()
+    },
+  },
+  {
+    id: 'find-by-username',
+    screen: 'find-by-username',
+    state: 'default',
+    scenario: 'funded',
+    open: async (page) => {
+      await openRoute(page, '/find-by-username')
+      await expect(page.getByTestId('find-by-username')).toBeVisible()
+      // The opt-in row settles from its Skeleton switch to the real one.
+      await expect(page.getByTestId('findable-toggle')).toBeVisible()
+      await noSkeletons(page)
+    },
+  },
+  {
+    id: 'tx-in-progress',
+    screen: 'tx-in-progress',
+    state: 'default',
+    scenario: 'funded',
+    open: async (page) => {
+      // The screen between the passcode and the relay's answer (no draft: the exchange variant).
+      await openRoute(page, '/transaction-in-progress')
+      await expect(page.getByTestId('tx-progress')).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Exchanging…' })).toBeVisible()
     },
   },
 ]

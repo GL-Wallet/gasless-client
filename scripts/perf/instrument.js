@@ -1,7 +1,8 @@
 /*
  * Perf instrumentation injected before the app loads (page.addInitScript).
  * Plain browser JS, no imports. Exposes window.__perf:
- *   start() / stop()  -> frame deltas (rAF), long tasks, React commits between the two
+ *   start() / stop()  -> frame deltas (rAF), long tasks, long animation frames (LoAF),
+ *                        React commits between the two
  *   snapshot()        -> live animations, on-screen backdrop-filter layers, nodes, heap
  * React commits are counted through a minimal DevTools global hook (works in production
  * builds): commits, and components that actually rendered (PerformedWork flag on fibers
@@ -10,7 +11,7 @@
 (() => {
   if (window.__perf)
     return
-  const state = { recording: false, frames: [], longtasks: [], commits: 0, rendered: 0, names: new Map(), last: 0, raf: 0 }
+  const state = { recording: false, frames: [], longtasks: [], loafs: [], commits: 0, rendered: 0, names: new Map(), last: 0, raf: 0 }
   // Fiber -> commit generation it was last walked in. A fiber object is fresh in this
   // commit (rendered or cloned) when it was never seen or is older than its alternate;
   // otherwise it is the untouched current fiber of a skipped subtree.
@@ -83,6 +84,34 @@
       for (const e of list.getEntries())
         state.longtasks.push(Math.round(e.duration))
     }).observe({ type: 'longtask', buffered: false })
+  }
+
+  // Long Animation Frames (Chrome 123+): a frame over 50 ms with the script that caused
+  // it. Long Tasks stop at the task boundary; LoAF also counts rendering work and
+  // attributes it, which is what a janked frame actually is. Unsupported engines get
+  // null (the harness prints "n/a" rather than a fake 0).
+  state.loafSupported = !!(window.PerformanceObserver && PerformanceObserver.supportedEntryTypes && PerformanceObserver.supportedEntryTypes.includes('long-animation-frame'))
+  if (state.loafSupported) {
+    new PerformanceObserver((list) => {
+      if (!state.recording)
+        return
+      for (const e of list.getEntries()) {
+        const scripts = (e.scripts || []).map(s => ({
+          source: String(s.sourceURL || '').split('/').pop() || '(inline)',
+          fn: s.sourceFunctionName || '(anonymous)',
+          /** Style+layout this script forced synchronously: the layout-thrash signal. */
+          forced: Math.round(s.forcedStyleAndLayoutDuration || 0),
+          duration: Math.round(s.duration),
+        })).sort((a, b) => b.duration - a.duration).slice(0, 3)
+        state.loafs.push({
+          duration: Math.round(e.duration),
+          blocking: Math.round(e.blockingDuration || 0),
+          renderStart: e.renderStart ? Math.round(e.renderStart - e.startTime) : null,
+          styleLayout: e.styleAndLayoutStart ? Math.round(e.styleAndLayoutStart - e.startTime) : null,
+          scripts,
+        })
+      }
+    }).observe({ type: 'long-animation-frame', buffered: false })
   }
 
   function loop(now) {
@@ -201,14 +230,29 @@
     },
 
     start() {
-      Object.assign(state, { recording: true, frames: [], longtasks: [], commits: 0, rendered: 0, names: new Map(), last: 0 })
+      Object.assign(state, { recording: true, frames: [], longtasks: [], loafs: [], commits: 0, rendered: 0, names: new Map(), last: 0 })
       state.raf = requestAnimationFrame(loop)
     },
     stop() {
       state.recording = false
       cancelAnimationFrame(state.raf)
       const top = [...state.names.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12)
-      return { frames: state.frames, longtasks: state.longtaskSupported ? state.longtasks : null, commits: state.commits, rendered: state.rendered, topRendered: top }
+      const loafs = state.loafs
+      return {
+        frames: state.frames,
+        longtasks: state.longtaskSupported ? state.longtasks : null,
+        commits: state.commits,
+        rendered: state.rendered,
+        topRendered: top,
+        // null (not 0) when the engine has no LoAF: "not measured" must not read as "fine".
+        loafSupported: state.loafSupported,
+        loaf: state.loafSupported ? loafs : null,
+        loafCount: state.loafSupported ? loafs.length : null,
+        /** Sum of blockingDuration: the part of the jank that delayed input. */
+        loafBlockingMs: state.loafSupported ? loafs.reduce((a, e) => a + e.blocking, 0) : null,
+        loafWorstMs: state.loafSupported && loafs.length ? Math.max(...loafs.map(e => e.duration)) : (state.loafSupported ? 0 : null),
+        loafForcedLayoutMs: state.loafSupported ? loafs.reduce((a, e) => a + e.scripts.reduce((x, s) => x + s.forced, 0), 0) : null,
+      }
     },
     snapshot() {
       const all = document.querySelectorAll('*')

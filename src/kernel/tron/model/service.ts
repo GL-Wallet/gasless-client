@@ -1,5 +1,7 @@
 /* eslint-disable ts/ban-ts-comment */
-import type { Types } from 'tronweb'
+import type { TronWeb as TronWebInstance, Types } from 'tronweb'
+
+import type { TronWebModule } from '../lazy'
 import type {
   Amount,
   Balances,
@@ -8,25 +10,24 @@ import type {
   TransactionResponse,
   WalletAddress,
 } from './types'
-
-import { TronWeb } from 'tronweb'
 import {
   EVENT_SERVER,
   FULL_NODE,
   SOLIDITY_NODE,
   USDT_CONTRACT_ADDRESS,
 } from '../config'
-import { TRON_HEADERS, tronProvider } from '../http'
+import { TRON_HEADERS } from '../http'
+import { tronWebNow } from '../lazy'
 import { usdtAbi } from '../usdt-abi'
-import { createReadOnlyTronWeb } from './builders'
+import { createReadOnlyTronWeb, tronProvider } from './builders'
 import { getTrxBalance } from './queries'
 
 // Create a TronWeb instance. Without a private key (external wallets) it can
 // only read; `address` is then the owner used for constant calls.
-function createTronWebInstance(privateKey?: PrivateKey, address?: WalletAddress): TronWeb {
+function createTronWebInstance(privateKey?: PrivateKey, address?: WalletAddress): TronWebInstance {
   if (!privateKey)
     return createReadOnlyTronWeb(address)
-  return new TronWeb({
+  return new (tronWebNow().TronWeb)({
     fullNode: tronProvider(FULL_NODE),
     solidityNode: tronProvider(SOLIDITY_NODE),
     eventServer: tronProvider(EVENT_SERVER),
@@ -271,26 +272,26 @@ async function getTransactionStatus(
 const TRON_DERIVATION_PATH = 'm/44\'/195\'/0\'/0/0'
 
 function createWallet(existingAddresses: readonly string[] = []) {
-  // Local chain development (`pnpm dev:local`, docs/dev-local.md): a fixed, public mnemonic, so the
+  // Local chain development (`pnpm dev:local`, docs/guides/dev-local.md): a fixed, public mnemonic, so the
   // bootstrap can fund the wallet before the browser opens and a reset lands on the same address.
   const devMnemonic = import.meta.env.DEV ? import.meta.env.VITE_DEV_MNEMONIC : undefined
   if (!devMnemonic)
-    return TronWeb.createRandom()
+    return tronWebNow().TronWeb.createRandom()
   // `fromMnemonic` omits `path`, which the wallet store persists; supply the standard TRON path.
-  const wallet = { ...TronWeb.fromMnemonic(devMnemonic), path: TRON_DERIVATION_PATH }
+  const wallet = { ...tronWebNow().TronWeb.fromMnemonic(devMnemonic), path: TRON_DERIVATION_PATH }
   // One phrase, one address: a second "Create new wallet" must still be a NEW wallet
   // (two entries with the same address break the switcher, rename and Undo).
-  return existingAddresses.includes(wallet.address) ? TronWeb.createRandom() : wallet
+  return existingAddresses.includes(wallet.address) ? tronWebNow().TronWeb.createRandom() : wallet
 }
 
 // Restore Wallet
 function restoreWallet(
   mnemonic: string,
-): ReturnType<typeof TronWeb.fromMnemonic> {
+): ReturnType<TronWebModule['TronWeb']['fromMnemonic']> {
   if (!mnemonic) {
     throw new Error('Mnemonic is required to restore wallet.')
   }
-  return TronWeb.fromMnemonic(mnemonic)
+  return tronWebNow().TronWeb.fromMnemonic(mnemonic)
 }
 
 export const tronService = {

@@ -5,7 +5,7 @@ import { Drawer } from '@xelene/vaul-with-scroll-fix'
 import { X } from 'lucide-react'
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { setSheetChrome } from '@/shared/lib/sheet-chrome'
+import { setSheetChrome, useSheetChrome } from '@/shared/lib/sheet-chrome'
 import { BottomButtonsScope, useBottomButtonsStore, useBottomSlot, useSuppressBottomButtons } from '@/shared/lib/telegram/bottom-buttons'
 import { setChromeDimmed } from '@/shared/lib/telegram/theme'
 import { cn } from '@/shared/lib/utils'
@@ -27,7 +27,11 @@ import { PillActions, toPillAction } from './bottom-actions'
 export type SheetAction = PillAction
 
 export interface FloatingSheetProps extends Omit<ComponentProps<typeof Modal>, 'overlayComponent' | 'header' | 'title'> {
-  /** The dialog's name, centred in the header. Leave it out when the content names it (SheetTitle). */
+  /**
+   * The dialog's name, centred in the header (also the sheet's accessible name).
+   * Required in practice: a sheet with no `title` must render a `SheetTitle` in its
+   * content, otherwise `role=dialog` is unnamed (the kit warns in dev).
+   */
   title?: ReactNode
   /** Keep the title for screen readers only. */
   titleHidden?: boolean
@@ -46,13 +50,19 @@ export const FloatingSheetScrim = forwardRef<HTMLDivElement>((_, ref) => (
 ))
 FloatingSheetScrim.displayName = 'FloatingSheetScrim'
 
-/** 44 pt round close button: a glass circle (A: sheet header close). */
+/**
+ * 44 pt round close button: a glass circle (GLASS-AND-LIFE A: sheet header close).
+ * Both classes are needed: `.glass` is what applies the backdrop blur, `.glass--thin`
+ * only re-tints it (12 px) and drops the shadow. With `glass--thin` alone the circle
+ * was a flat translucent disc with no frost (checked: `backdrop-filter: none` on the
+ * live sheet), while the spec's ✕ is glass--thin over the sheet.
+ */
 export function FloatingSheetClose({ label }: { label?: string }) {
   const { t } = useTranslation()
   return (
     <Modal.Close>
       <IconButton mode="plain" size="s" aria-label={label ?? t('shared.close', 'Close')} data-testid="sheet-close" className="group !size-11 !rounded-full !p-0">
-        <span className="glass--thin flex size-11 items-center justify-center rounded-full text-ds-text transition-transform group-active:scale-95">
+        <span className="glass glass--thin flex size-11 items-center justify-center rounded-full text-ds-text transition-transform group-active:scale-95">
           <X className="size-5" strokeWidth={2.4} aria-hidden />
         </span>
       </IconButton>
@@ -154,7 +164,17 @@ const FloatingSheetImpl = forwardRef<HTMLDivElement, FloatingSheetProps>(({
   children,
   ...modal
 }, ref) => {
-  useSuppressBottomButtons(!!open)
+  /**
+   * The page's bottom pills leave for the whole sheet lifecycle, close spring
+   * included. They are `position: fixed; z-index: 40` (glass.css) and the sheet
+   * layer is z 3, so re-mounting them the moment `open` flips false would paint
+   * the page's CTA ("Done", "Sign and send") over the sheet while it is still
+   * sinking. `useSheetChrome` is the same "open → closing → none" clock the tab
+   * bar uses (300 ms, CLOSE_MS below), so both pieces of chrome come back
+   * together, after the last frame of the sheet.
+   */
+  const chrome = useSheetChrome()
+  useSuppressBottomButtons(!!open || chrome !== 'none')
   useDimChrome(!!open)
   useLayoutEffect(() => {
     if (!open)
@@ -173,6 +193,29 @@ const FloatingSheetImpl = forwardRef<HTMLDivElement, FloatingSheetProps>(({
   const primary = actions?.primary ?? toPillAction(scopedMain)
   const secondary = actions?.secondary ?? toPillAction(scopedSecondary)
   const drawerRef = useRef<HTMLDivElement | null>(null)
+  /**
+   * Rule: every sheet is named for screen readers (a `title`, or a `SheetTitle`
+   * rendered in the content — both become vaul's Drawer.Title, which is what sets
+   * `aria-labelledby` on the dialog). A sheet opened without either leaves
+   * `role=dialog` unnamed and Radix warns. Screens that forget it are easy to miss
+   * by eye, so the kit says so in dev, once per open.
+   */
+  useEffect(() => {
+    if (!open || !import.meta.env.DEV)
+      return
+    const frame = requestAnimationFrame(() => {
+      const el = drawerRef.current
+      if (!el)
+        return
+      if (!el.getAttribute('aria-labelledby') && !el.getAttribute('aria-label')) {
+        console.warn(
+          '[FloatingSheet] this sheet has no accessible name. Pass `title` (hidden with `titleHidden` when the content shows its own), or render <SheetTitle> in the sheet content.',
+          el,
+        )
+      }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [open])
   /**
    * The sink starts from where the sheet is right now (glass.css,
    * ds-floating-sheet--leaving): a close that lands mid-rise would otherwise jump

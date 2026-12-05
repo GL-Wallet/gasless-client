@@ -4,7 +4,6 @@ import { navigate, usePathname, useSearch } from 'wouter/use-browser-location'
 import { useAppSettingsStore } from '@/entities/app-settings'
 
 import { useWalletStore } from '@/entities/wallet'
-import { useAuth } from '@/kernel/auth'
 import { PLAIN_PAGE_ROUTES, ROUTES } from '@/shared/constants/routes'
 import { installEdgeSwipeBack } from '@/shared/lib/edge-swipe'
 import { hasLeftWelcome } from '@/shared/lib/first-run'
@@ -35,11 +34,24 @@ function isBackButtonVisible(pathname: string, ctx: { hasWallet: boolean }): boo
   return !isRootRoute(pathname, ctx)
 }
 
+/**
+ * Where the header settings control has nowhere to go: the passcode flow, and
+ * the first-run welcome (shown only while no passcode exists). Hiding it there
+ * means the welcome carries no dead control (onboarding: "the welcome never
+ * renders a dead control or a dead link"); a connected wallet on any other
+ * screen still reaches More, and so does the user once the passcode is set.
+ */
+const NO_SETTINGS_ROUTES: readonly string[] = [
+  ROUTES.WALLET_SETUP,
+  ROUTES.PASSCODE_SETUP,
+  ROUTES.PASSCODE_STARTUP,
+  ROUTES.PASSCODE_REQUEST,
+]
+
 export function MiniAppConfig(props: PropsWithChildren) {
   const pathname = usePathname()
   const search = useSearch()
   const { theme } = useTheme()
-  const { passcode } = useAuth()
 
   // Header, background and bottom bar use Telegram's secondary_bg (the page
   // background, spec 005); native bottom buttons use Telegram's button colours.
@@ -90,16 +102,20 @@ export function MiniAppConfig(props: PropsWithChildren) {
       useAppSettingsStore.getState().updateSettings({ isNewest: true })
   }), [])
 
+  // The header settings control is Telegram's own and is mounted at startup
+  // (init.ts). Hidden where a tap could not open settings — the welcome, before
+  // any passcode exists — and brought back on every screen that can, so nothing
+  // is left shown and inert.
+  const showsSettings = !NO_SETTINGS_ROUTES.includes(pathname)
+  useEffect(() => {
+    safeCall(() => (showsSettings ? settingsButton.show() : settingsButton.hide()))
+  }, [showsSettings])
+
   useEffect(() => {
     const handleClick = () => {
-      ![
-        ROUTES.WALLET_SETUP,
-        ROUTES.PASSCODE_SETUP,
-        ROUTES.PASSCODE_STARTUP,
-        ROUTES.PASSCODE_REQUEST,
-      ].includes(pathname as ROUTES)
-      && passcode
-      && navigate(ROUTES.APP_SETTINGS, { state: { path: ROUTES.HOME } })
+      // Not gated on a passcode: a connected (TronLink / WalletConnect) session has none, and
+      // the button must never be shown and do nothing (spec native-sdk, that scenario).
+      navigate(ROUTES.APP_SETTINGS, { state: { path: ROUTES.HOME } })
     }
     let off: VoidFunction | undefined
     safeCall(() => {
@@ -107,7 +123,7 @@ export function MiniAppConfig(props: PropsWithChildren) {
     })
     // 1.x never removed this listener, so handlers piled up per route change.
     return () => off?.()
-  }, [passcode, pathname])
+  }, [])
 
   return props.children
 }

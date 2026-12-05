@@ -6,12 +6,13 @@
  * createAndSign* / send* helpers built (same contract call, fee limit and
  * expiration). External wallets get a longer expiration (the user has to
  * switch to the wallet app and approve twice) and a lower fee limit (wallets
- * show it as "max fee"). See docs/specs/007-own-wallet.md.
+ * show it as "max fee"). See openspec/specs/own-wallet/spec.md.
  */
-import type { Types } from 'tronweb'
-import { TronWeb } from 'tronweb'
+import type { TronWeb as TronWebInstance, Types } from 'tronweb'
+import { TRONWEB_TIMEOUT_MS } from '@/shared/lib/net/timeouts'
 import { EVENT_SERVER, FULL_NODE, SOLIDITY_NODE, USDT_CONTRACT_ADDRESS } from '../config'
-import { TRON_HEADERS, tronProvider } from '../http'
+import { TRON_HEADERS } from '../http'
+import { tronWebNow } from '../lazy'
 
 export type Transaction = Types.Transaction
 export type SignedTransaction = Types.SignedTransaction
@@ -39,8 +40,13 @@ export const EXTERNAL_EXPIRATION_MS = 15 * 60 * 1000
  */
 export const RELAY_EXPIRATION_MS = 10 * 60 * 1000
 
-export function createReadOnlyTronWeb(address?: string): TronWeb {
-  const tronWeb = new TronWeb({
+/** A TronWeb node provider with an explicit timeout (no call may hang a screen). */
+export function tronProvider(host: string) {
+  return new (tronWebNow().providers.HttpProvider)(host, TRONWEB_TIMEOUT_MS)
+}
+
+export function createReadOnlyTronWeb(address?: string): TronWebInstance {
+  const tronWeb = new (tronWebNow().TronWeb)({
     fullNode: tronProvider(FULL_NODE),
     solidityNode: tronProvider(SOLIDITY_NODE),
     eventServer: tronProvider(EVENT_SERVER),
@@ -69,7 +75,7 @@ export interface BuildOptions {
   local?: boolean
 }
 
-async function withExpiration(tronWeb: TronWeb, tx: Transaction, opts: BuildOptions): Promise<Transaction> {
+async function withExpiration(tronWeb: TronWebInstance, tx: Transaction, opts: BuildOptions): Promise<Transaction> {
   if (!opts.expirationMs)
     return tx
   const current = tx.raw_data.expiration - tx.raw_data.timestamp

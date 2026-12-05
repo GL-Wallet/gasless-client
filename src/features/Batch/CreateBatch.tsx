@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
-import { getPrivateKey, useWallet } from '@/entities/wallet'
+import { getPrivateKeyAsync, useWallet } from '@/entities/wallet'
 import { tronService } from '@/kernel/tron'
 import { ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
@@ -98,7 +98,7 @@ export function CreateBatch({ id, txs }: BatchProps) {
     setSubmitError(null)
 
     try {
-      const privateKey = getPrivateKey()
+      const privateKey = await getPrivateKeyAsync()
 
       if (privateKey) {
         const balance = await tronService.fetchBalances(

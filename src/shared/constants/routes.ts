@@ -53,9 +53,6 @@ export enum ROUTES {
   RECEIVE = '/receive',
   /** Pay an incoming payment request (checkout sheet). */
   PAY_REQUEST_PARAMS = '/request/:id',
-  CHECKS = '/checks',
-  CHECKS_NEW = '/checks/new',
-  CLAIM_CHECK = '/claim',
   FIND_BY_USERNAME = '/find-by-username',
 }
 

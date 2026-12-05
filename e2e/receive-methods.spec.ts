@@ -10,7 +10,6 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { clickMain, enterPin, mainButton, openScenario } from './helpers'
 
-
 async function openReceiveSheet(page: Page) {
   await expect(page.getByText('1,250.75 USDT').first()).toBeVisible()
   await page.getByRole('button', { name: 'Receive', exact: true }).first().click()

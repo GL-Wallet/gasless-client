@@ -1,5 +1,5 @@
 /**
- * U13 "Back everywhere" (docs/design/KEEP-LIST.md): every non-root screen shows
+ * U13 "Back everywhere" (docs/design/system/KEEP-LIST.md): every non-root screen shows
  * Telegram's BackButton and Back lands on the screen the user came from. Back
  * on the passcode setup / request cancels the pending authenticate(): nothing
  * stored, the screen that asked comes back. Driven by the mock's
@@ -177,9 +177,6 @@ const PUSHED_FROM_HOME = [
   '/prepare-batch',
   '/request',
   '/receive?source=home',
-  '/checks',
-  '/checks/new',
-  '/claim',
   '/find-by-username',
 ]
 

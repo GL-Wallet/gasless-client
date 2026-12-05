@@ -17,7 +17,7 @@ import { emitEvent, mockTelegramEnv } from '@tma.js/sdk-react'
  *    Telegram Desktop), and a fake bottom bar that renders MainButton and
  *    SecondaryButton so the native-button flows can be clicked in the browser.
  *
- * See docs/dev-setup.md.
+ * See docs/guides/dev-local.md.
  */
 import { TELEGRAM_IOS_PALETTE } from '@/shared/lib/appearance'
 
@@ -514,14 +514,14 @@ if (import.meta.env.DEV && forceWeb()) {
 }
 else if (import.meta.env.DEV && !isInsideTelegram() && inIframe()) {
   // Inside an iframe the SDK talks to window.parent; the dev setup supports
-  // top-level tabs only (see docs/dev-setup.md).
+  // top-level tabs only (see docs/guides/dev-local.md).
   console.warn('[tma-mock] Running in an iframe outside Telegram is not supported. Open the dev URL in a top-level browser tab.')
 }
 else if (import.meta.env.DEV && !isInsideTelegram()) {
   const signed = window.__GASLESS_DEV_INIT_DATA__
   // Mock mode needs no signature: the mock API accepts any initData.
   if (!signed && import.meta.env.MODE !== 'mock') {
-    console.warn('[tma-mock] DEV_BOT_TOKEN is not set for the Vite dev server: initData is unsigned and the backend will answer 403. See docs/dev-setup.md.')
+    console.warn('[tma-mock] DEV_BOT_TOKEN is not set for the Vite dev server: initData is unsigned and the backend will answer 403. See docs/guides/dev-local.md.')
   }
 
   window.__GASLESS_TMA_MOCKED__ = true

@@ -23,6 +23,12 @@
 /* Wrong value: a 1 pt danger stroke inside the shape. */
 .ds-field--invalid { box-shadow: inset 0 0 0 1px var(--ds-danger); }
 .ds-field--disabled { opacity: 0.4; pointer-events: none; }
+/* Keyboard focus: TGUI's own ring is killed below (the frame sets box-shadow: none), and
+   nothing replaced it, so a focused field was pixel-identical to an idle one - no visible
+   focus anywhere in the app (WCAG 2.4.7). The ring sits on the wrapper so it follows the
+   field's radius instead of the inner frame's rectangle. Last, so it wins over --invalid. */
+.ds-field:focus-within { box-shadow: inset 0 0 0 2px var(--ds-accent); }
+.ds-field--invalid:focus-within { box-shadow: inset 0 0 0 2px var(--ds-danger); }
 
 /* TGUI's FormInput root: no platform padding, no page colour; our box draws the surface. */
 .ds-field > div:not(.ds-field__bar) {

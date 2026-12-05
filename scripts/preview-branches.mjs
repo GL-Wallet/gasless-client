@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * `npm run preview:branches` (spec 017): one URL to preview every UI branch in mock mode.
+ * `pnpm run preview:branches` (spec 017): one URL to preview every UI branch in mock mode.
  *
- *   npm run preview:branches                          worktrees named ui-* or feat-* next to this one
- *   npm run preview:branches -- ../ui-send ui/social  worktree paths, folder names or branch names
- *   npm run preview:branches -- --port=5300           hub port (branches get the next ports)
- *   npm run preview:branches -- --install             run `npm ci` in worktrees without node_modules
+ *   pnpm run preview:branches                          worktrees named ui-* or feat-* next to this one
+ *   pnpm run preview:branches -- ../ui-send ui/social  worktree paths, folder names or branch names
+ *   pnpm run preview:branches -- --port=5300           hub port (branches get the next ports)
+ *   pnpm run preview:branches -- --install             run `pnpm install --frozen-lockfile` in worktrees without node_modules
  *
  * Starts `vite --mode mock` in each worktree on its own port (so its own deps cache,
  * node_modules/.vite-<port>), serves an index at http://localhost:<hub port> with each branch,
  * its last commit and up/down status, and stops everything on Ctrl+C.
- * A worktree without mock mode (src/dev/mock, i.e. dx/preview not merged yet) is listed but
- * not started. Nothing is written to the worktrees (except `npm ci` with --install).
+ * A worktree without mock mode (src/dev/mock, which lives on main) is listed but
+ * not started. Nothing is written to the worktrees (except `pnpm install` with --install).
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -78,7 +78,7 @@ async function up(port) {
 
 const worktrees = pickWorktrees().slice(0, MAX_BRANCHES)
 if (!worktrees.length) {
-  log('No worktrees to preview. Pass paths or branch names, e.g. npm run preview:branches -- ui/send')
+  log('No worktrees to preview. Pass paths or branch names, e.g. pnpm run preview:branches -- ui/send')
   process.exit(1)
 }
 
@@ -100,19 +100,19 @@ async function startServers() {
     entries.push(entry)
     if (!existsSync(path.join(wt.path, 'src', 'dev', 'mock', 'index.ts'))) {
       entry.state = 'no-mock'
-      entry.note = 'No mock mode in this branch yet: merge dx/preview into it.'
+      entry.note = 'No mock mode in this branch yet: it needs src/dev/mock, which lives on main.'
       continue
     }
     if (!existsSync(path.join(wt.path, 'node_modules', '.bin', 'vite'))) {
       if (!flags.install) {
         entry.state = 'no-deps'
-        entry.note = `node_modules missing: run npm ci in ${wt.path} (or pass --install)`
+        entry.note = `node_modules missing: run pnpm install in ${wt.path} (or pass --install)`
         continue
       }
-      log(`npm ci in ${entry.name} ...`)
-      if (spawnSync('npm', ['ci'], { cwd: wt.path, stdio: 'inherit' }).status !== 0) {
+      log(`pnpm install in ${entry.name} ...`)
+      if (spawnSync('pnpm', ['install', '--frozen-lockfile'], { cwd: wt.path, stdio: 'inherit' }).status !== 0) {
         entry.state = 'no-deps'
-        entry.note = 'npm ci failed'
+        entry.note = 'pnpm install failed'
         continue
       }
     }
@@ -177,7 +177,7 @@ td,th{padding:10px 12px;border-bottom:1px solid #eee;text-align:left;vertical-al
 <h1>Branch previews (mock mode)</h1>
 <p>Each branch runs <code>vite --mode mock</code>: no backend, no Telegram. PIN <code>111111</code>. The orange DEV pill switches scenario, theme, platform, language and viewport. Ctrl+C in the terminal stops all.</p>
 <table><tr><th>Branch</th><th>Status</th><th>Last commit</th><th>Open</th></tr>${rows}</table>
-<p><small>White page? Allow localhost in ad/tracker blockers (uBlock, AdGuard, Firefox strict protection). Then <code>npm run doctor</code>.</small></p>
+<p><small>White page? Allow localhost in ad/tracker blockers (uBlock, AdGuard, Firefox strict protection). Then <code>pnpm run doctor</code>.</small></p>
 <script>setInterval(async()=>{const s=await fetch('/status.json').then(r=>r.json()).catch(()=>null);if(!s)return;document.querySelectorAll('.s').forEach(el=>{const e=s[el.dataset.i];el.textContent=e.state;el.className='s '+e.state})},3000)</script>`
 }
 

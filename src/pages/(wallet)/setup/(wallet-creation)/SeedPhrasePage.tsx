@@ -1,12 +1,13 @@
 import { Button, Caption, Cell, Section, Subheadline, Text, Title } from '@telegram-apps/telegram-ui'
 import { EyeOff, Lock } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearch } from 'wouter'
 import { navigate } from 'wouter/use-browser-location'
 import { SeedPhrase, useSeedPhrase } from '@/features/wallet-setup'
 import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
+import { holdBackWhile } from '@/shared/lib/nav-stack'
 import { hapticNotify, useMainButton } from '@/shared/lib/telegram'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
 import { StepHero } from '@/shared/ui/illustration'
@@ -65,10 +66,18 @@ export function SeedPhrasePage() {
   }, [isRevealed, secondsLeft])
 
   const nextLabel = t('wallet.setup.seedPhrase.next')
-  const openLater = () => {
+  const openLater = useCallback(() => {
     hapticNotify('warning')
     setLaterOpen(true)
-  }
+  }, [])
+  // The platform Back control is a way out of this screen too, so it opens the
+  // same warning instead of leaving: only "Remind me later" leaves, and the
+  // wallet stays flagged as not backed up
+  // (onboarding: "the backup cannot be left without the warning").
+  useEffect(() => holdBackWhile(() => {
+    openLater()
+    return true
+  }), [openLater])
   const laterLabel = t('onboarding.seed.later', 'Back up later')
   // In-page capsules (Walt), not the native buttons: nothing to hide or
   // re-show around the sheets, so nothing can sit on top of them.

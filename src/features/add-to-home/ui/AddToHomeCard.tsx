@@ -31,7 +31,7 @@ export function AddToHomeCard({ className }: { className?: string }) {
         </Button>
       </div>
       <Sticker name={STICKER_FOR.addToHome} size={72} className="mr-3 mt-10 self-center" />
-      <IconButton type="button" mode="plain" size="m" onClick={hide} aria-label={t('addToHome.hide', 'Hide')} className="glass-on-color !absolute right-2 top-2 !size-9 !text-ds-on-accent">
+      <IconButton type="button" mode="plain" size="m" onClick={hide} aria-label={t('addToHome.hide', 'Hide')} className="glass-on-color !absolute right-2 top-2 !size-11 !text-ds-on-accent">
         <X className="size-5" aria-hidden />
       </IconButton>
     </section>

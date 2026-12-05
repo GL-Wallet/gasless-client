@@ -1,8 +1,8 @@
 import type { StickerName } from './sticker-registry'
-import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { prefersReducedMotion } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
+import { mayAnimate } from './playback'
 import { STICKERS } from './sticker-registry'
 
 /** Walt-like sizes: 120 pt for states and steps, 160 pt for hero moments. */
@@ -108,7 +108,12 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
     let slot = false // holds one of the MAX_PLAYING slots
     let plays = 0
 
-    const canPlay = () => inView && document.visibilityState === 'visible' && !prefersReducedMotion() && !done
+    const canPlay = () => mayAnimate({
+      inView,
+      visible: document.visibilityState === 'visible',
+      reducedMotion: prefersReducedMotion(),
+      done,
+    })
 
     function hide() {
       if (slot) {
@@ -230,13 +235,10 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
   }, [spec.src, spec.ms, loop, playKey])
 
   return (
-    <m.div
+    <div
       ref={boxRef}
       aria-hidden
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.16, ease: 'easeOut' }}
-      className={cn('relative mx-auto shrink-0 select-none', className)}
+      className={cn('ds-fade-in relative mx-auto shrink-0 select-none', className)}
       style={{ width: size, height: size }}
     >
       <img src={spec.poster} alt="" width={size} height={size} draggable={false} decoding="async" className={cn('absolute inset-0 size-full', loaded && 'opacity-0')} />
@@ -252,6 +254,6 @@ export function Sticker({ name, size = STICKER_SIZE.default, loop = 'gentle', pl
           className="absolute inset-0 size-full"
         />
       )}
-    </m.div>
+    </div>
   )
 }

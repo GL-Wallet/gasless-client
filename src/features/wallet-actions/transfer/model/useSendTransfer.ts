@@ -7,7 +7,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createElement, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
-import { TronWeb } from 'tronweb'
 import { navigate } from 'wouter/use-browser-location'
 import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
 import { useAddressBookStore } from '@/features/social/model/address-book'
@@ -24,6 +23,7 @@ import { AppError, getErrorInfo } from '@/shared/lib/api-error'
 import { describeError, isRelayRefusal } from '@/shared/lib/error-copy'
 import { setPasscodeReason } from '@/shared/lib/passcode-reason'
 import { holdClosingConfirmation } from '@/shared/lib/telegram'
+import { isTronAddress } from '@/shared/lib/tron-address'
 import { useAlert } from '@/shared/ui/alert/Alert'
 import { reportOutcome } from '../../model/outcome'
 import { useObtainSigner } from '../../model/useSigner'
@@ -137,6 +137,8 @@ export function useSendTransfer() {
   const wallet = useWallet()
   const alert = useAlert()
   const social = SHIPPED.socialPayments
+  // The address book is its own feature: gated by its own flag, not the umbrella.
+  const addressBook = SHIPPED.addressBook
   const touchContact = useAddressBookStore(store => store.touch)
 
   // Fresh balances when Send opens (cached ones render first).
@@ -149,7 +151,7 @@ export function useSendTransfer() {
   const address = draft.input.trim()
   const typedUsername = social ? parseUsername(address) : null
   const isAddressFormatOk = looksLikeTronAddress(address)
-  const isAddressValid = isAddressFormatOk && TronWeb.isAddress(address)
+  const isAddressValid = isAddressFormatOk && isTronAddress(address)
 
   const queryClient = useQueryClient()
   const transferInfoQuery = useQuery({
@@ -356,7 +358,7 @@ export function useSendTransfer() {
         // 409 ALREADY_BROADCAST: the wallet had sent this tx itself; it is followed like any other.
         if (outcome.alreadyBroadcast)
           toast(t('errors.code.ALREADY_BROADCAST', 'Your wallet already sent this transfer. No fee was taken.'))
-        if (social && confirmValues)
+        if (addressBook && confirmValues)
           touchContact(confirmValues.address, confirmValues.username).catch(() => {})
         // Social payments (spec 016): the result page offers a receipt for this transfer.
         if (SHIPPED.receipts && confirmValues)
@@ -382,7 +384,7 @@ export function useSendTransfer() {
         error: info,
       })
     },
-    [confirmValues, external, queryClient, social, t, token, touchContact],
+    [addressBook, confirmValues, external, queryClient, t, token, touchContact],
   )
 
   const handleProcessTransaction = useCallback(
@@ -429,8 +431,11 @@ export function useSendTransfer() {
                 try {
                   info = await freshTransferInfo(address)
                 }
-                catch (error) {
-                  return { status: 'rejected', error }
+                catch {
+                  // Nothing was signed yet, so nothing was sent: name the failure
+                  // with a table code, which keeps the retry copy (a bare transport
+                  // error reads as "may already be sent").
+                  return { status: 'rejected', error: new AppError('FEE_UNAVAILABLE', 'The fee quote could not be refreshed before signing', 'NOT_SENT') }
                 }
               }
               // The standard-fee retry sends directly: no relay fee to compare.
@@ -508,7 +513,7 @@ export function useSendTransfer() {
         )
 
         showOutcome(
-          retry ?? { status: 'rejected', error: new Error('Transfer was not started: fee details are missing') },
+          retry ?? { status: 'rejected', error: new AppError('FEE_UNAVAILABLE', 'Transfer was not started: fee details are missing', 'NOT_SENT') },
         )
       },
     })
@@ -588,7 +593,7 @@ export function useSendTransfer() {
       // A previous attempt of this exact transfer is still running: its
       // result is not known yet, so do not say "failed".
       if (inFlightTransfers.has(`${token}:${formValues.address}:${formValues.amount}`)) {
-        showOutcome({ status: 'indeterminate', error: new Error('Transfer already in progress') })
+        showOutcome({ status: 'indeterminate', error: new AppError('IN_PROGRESS', 'Transfer already in progress', 'UNKNOWN') })
         return
       }
 
@@ -602,7 +607,7 @@ export function useSendTransfer() {
         )
 
         if (!outcome) {
-          showOutcome({ status: 'rejected', error: new Error('Transfer was not started: fee details are missing') })
+          showOutcome({ status: 'rejected', error: new AppError('FEE_UNAVAILABLE', 'Transfer was not started: fee details are missing', 'NOT_SENT') })
           return
         }
 

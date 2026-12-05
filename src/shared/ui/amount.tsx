@@ -1,4 +1,4 @@
-import numeral from 'numeral'
+import { numberFormat } from '@/shared/lib/intl'
 import { cn } from '@/shared/lib/utils'
 import { Skeleton } from './skeleton'
 
@@ -8,13 +8,26 @@ const sizes = {
   body: { text: 'text-body', token: 'text-body', skeleton: 'h-5 w-16' },
 } as const
 
-/** Groups thousands with a thin space and keeps up to 4 decimals: 1 234.5 */
+/**
+ * Groups thousands with a thin space (U+2009) and keeps up to 4 decimals: 1 234.5
+ *
+ * Uses the cached Intl formatter instead of numeral: numeral builds a format chain
+ * per call, and this runs for every amount on every render (home asset rows, batch
+ * rows, the exchange keypad figure on each keystroke). The rounding is done here so
+ * the output matches numeral's `0,0.[0000]` to the character (numeral rounds with
+ * `Math.round`, Intl rounds ties away from zero).
+ */
 export function formatAmount(value: number | string, maxDecimals = 4): string {
   const n = typeof value === 'string' ? Number.parseFloat(value) : value
   if (!Number.isFinite(n))
     return '0'
-  const pattern = maxDecimals > 0 ? `0,0.[${'0'.repeat(maxDecimals)}]` : '0,0'
-  return numeral(n).format(pattern).replace(/,/g, ' ')
+  const scale = 10 ** maxDecimals
+  // Same rounding as numeral's `0,0.[0000]`: it rounds the DECIMAL form
+  // (`value + 'e+' + precision`) so 12.34565 gives 12.3457, where `n * 10 ** 4`
+  // is a hair under the tie (123456.49999999999) and would round down. `|| 0`
+  // turns the -0 of Math.round(-0.5) into 0: numeral printed "0", not "-0".
+  const rounded = (Math.round(Number(`${n}e+${maxDecimals}`)) / scale) || 0
+  return numberFormat('en-US', { maximumFractionDigits: maxDecimals, minimumFractionDigits: 0 }).format(rounded).replace(/,/g, ' ')
 }
 
 /**

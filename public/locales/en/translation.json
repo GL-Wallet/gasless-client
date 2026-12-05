@@ -120,6 +120,7 @@
       "total": "Total balance",
       "trxUnpriced": "TRX value not included",
       "updating": "Updating",
+      "unavailable": "Balance unavailable. Tap to retry.",
       "hideLabel": "Total balance. Tap to hide.",
       "hiddenLabel": "Balance hidden. Tap to show.",
       "totalTitle": "Total Balance",
@@ -1217,6 +1218,7 @@
     },
     "showAll": "Show all",
     "summary": {
+      "label": "This month",
       "received": "Received in {{month}}",
       "sent": "Sent in {{month}}"
     },
@@ -1563,6 +1565,7 @@
       "notFound": "@{{username}} can’t receive by username",
       "notFoundHint": "They may not use Gasless yet, or have not turned on “Find me by username”.",
       "rateLimited": "Too many lookups. Try again in a few minutes.",
+      "typeHint": "Type the @username, then tap Use",
       "use": "Use"
     },
     "passcodeReason": "Send {{amount}} {{token}} to {{name}}",
@@ -1583,6 +1586,7 @@
       "failedShort": "No funds were taken from your wallet.",
       "to": "to {{name}}",
       "reference": "Reference",
+      "supportDetail": "Support detail: {{message}}",
       "closeHint": "You can close this. The transfer is already on the network.",
       "topUpTitle": "How to fix it",
       "topUpTrx": "Get TRX with USDT",
@@ -1979,6 +1983,7 @@
       "how3Sub": "Usually in under a minute."
     },
     "common": {
+      "inProgress": "In progress",
       "close": "Close",
       "continue": "Continue",
       "done": "Done",
@@ -1987,6 +1992,9 @@
       "quickAmounts": "Quick amounts"
     },
     "findable": {
+      "ack": "I understand",
+      "ackHint": "Turning it on publishes this wallet address for your @username. The switch unlocks after you confirm.",
+      "ackTitle": "Read this before turning it on",
       "declined": "Without permission to message you, the bot cannot confirm your username. Try again and tap Allow.",
       "declinedTitle": "Still off",
       "elsewhere": "Payments to your username go to {{address}}.",

@@ -13,7 +13,7 @@ export async function openArchivedWallet(address: string, code: string): Promise
   const blobs = await readWalletArchive(address)
   for (const blob of [...blobs].reverse()) {
     const phrase = tryDecrypt(blob, code)
-    if (phrase !== null && deriveAddress(phrase) === address)
+    if (phrase !== null && await deriveAddress(phrase) === address)
       return phrase
   }
   return null

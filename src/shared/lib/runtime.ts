@@ -3,7 +3,7 @@
  * - telegram: inside a Telegram client (the SDK started).
  * - web: a normal browser, a wallet's DApp browser, or the TronLink
  *   extension. No Telegram user, no CloudStorage, external wallets only.
- * See docs/specs/007-own-wallet.md.
+ * See openspec/specs/own-wallet/spec.md.
  */
 export type RuntimeMode = 'telegram' | 'web'
 

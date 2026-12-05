@@ -14,6 +14,7 @@ import { sendPath } from '@/features/wallet-actions/transfer'
 import { ROUTES } from '@/shared/constants/routes'
 import { shortAddress, useContactResolver } from '@/shared/lib/contacts'
 import { useBalanceHidden } from '@/shared/lib/hide-balance'
+import { dateTimeFormat, numberFormat } from '@/shared/lib/intl'
 import { listStagger, navigateForward } from '@/shared/lib/motion'
 import { hapticImpact, openExternalLink, shareURL } from '@/shared/lib/telegram'
 import { useLongPress } from '@/shared/lib/use-long-press'
@@ -136,7 +137,7 @@ function HistoryRowImpl({ tx, address, exchangeAddress, onOpen, timeOnly, live }
   const { sent, counterparty, isExchange, isFeeLeg } = classifyTx(tx, address, exchangeAddress)
   const contact = isExchange ? undefined : resolve(counterparty)
   const hidden = useBalanceHidden()
-  const amount = `${sent ? '−' : '+'}${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(tx.amount)} ${tx.token}`
+  const amount = `${sent ? '−' : '+'}${numberFormat(i18n.language, { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(tx.amount)} ${tx.token}`
   const price = useUsdPrices()[tx.token as AVAILABLE_TOKENS]
   const usd = price !== undefined ? formatUsd(tx.amount * price, i18n.language) : undefined
   // Forensic #4: the relay fee leg is its own row, and it is a network fee, never an exchange.
@@ -146,7 +147,7 @@ function HistoryRowImpl({ tx, address, exchangeAddress, onOpen, timeOnly, live }
       ? t('wallet.history.exchange', 'Exchange')
       : sent ? t('wallet.history.sent', 'Sent') : t('wallet.history.received', 'Received')
   const other = tx.token === 'USDT' ? 'TRX' : 'USDT'
-  const time = new Date(tx.timestamp).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' })
+  const time = dateTimeFormat(i18n.language, { hour: 'numeric', minute: '2-digit' }).format(tx.timestamp)
   // Ungrouped (Home): the time today, otherwise the day, so "Received · Yesterday" fits one line.
   const when = timeOnly || new Date(tx.timestamp).toDateString() === new Date().toDateString()
     ? time
@@ -200,9 +201,18 @@ function HistoryRowImpl({ tx, address, exchangeAddress, onOpen, timeOnly, live }
 export function useTxActions(tx: TransactionItem, address: string, exchangeAddress?: string) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  // The sheet is a TGUI Modal around a vaul Drawer: mounting one per row (a 60-row
+  // Activity page mounted 60 closed drawers, then tore them down on a tab switch —
+  // measured as the largest single cost of the Home↔Activity switch) for a menu most
+  // rows never open. It is mounted on the first long-press and then kept, so its
+  // close spring still plays.
+  const [armed, setArmed] = useState(false)
   const press = useLongPress(() => {
     hapticImpact('medium')
-    setOpen(true)
+    setArmed(true)
+    // Mounted closed in this commit, opened on the next frame: vaul animates the
+    // closed -> open transition, which a sheet that mounts already open would skip.
+    requestAnimationFrame(() => setOpen(true))
   })
   const { sent, counterparty, isExchange } = classifyTx(tx, address, exchangeAddress)
   const close = () => setOpen(false)
@@ -242,32 +252,34 @@ export function useTxActions(tx: TransactionItem, address: string, exchangeAddre
       run: () => openExternalLink(getTronscanLink(tx.txid)),
     },
   ].filter(Boolean) as Array<{ key: string, icon: ReactNode, label: string, run: () => void }>
-  const sheet = (
-    <FloatingSheet
-      className="walt-sheet !bg-ds-bg"
-      open={open}
-      onOpenChange={o => !o && close()}
-      title={t('wallet.txMenu.title', 'Transaction')}
-    >
-      <div data-testid="tx-actions" className="px-4 pb-[calc(var(--ds-safe-bottom)+16px)] [&>section]:!m-0">
-        <Section>
-          {rows.map(r => (
-            <Cell
-              key={r.key}
-              Component="button"
-              type="button"
-              data-tx-action={r.key}
-              className="w-full text-left"
-              before={<span aria-hidden className="flex size-7 items-center justify-center text-ds-link [&>svg]:size-5">{r.icon}</span>}
-              onClick={act(r.run)}
-            >
-              {r.label}
-            </Cell>
-          ))}
-        </Section>
-      </div>
-    </FloatingSheet>
-  )
+  const sheet = armed
+    ? (
+        <FloatingSheet
+          className="walt-sheet !bg-ds-bg"
+          open={open}
+          onOpenChange={o => !o && close()}
+          title={t('wallet.txMenu.title', 'Transaction')}
+        >
+          <div data-testid="tx-actions" className="px-4 pb-[calc(var(--ds-safe-bottom)+16px)] [&>section]:!m-0">
+            <Section>
+              {rows.map(r => (
+                <Cell
+                  key={r.key}
+                  Component="button"
+                  type="button"
+                  data-tx-action={r.key}
+                  className="w-full text-left"
+                  before={<span aria-hidden className="flex size-7 items-center justify-center text-ds-link [&>svg]:size-5">{r.icon}</span>}
+                  onClick={act(r.run)}
+                >
+                  {r.label}
+                </Cell>
+              ))}
+            </Section>
+          </div>
+        </FloatingSheet>
+      )
+    : null
   return { press, sheet }
 }
 
@@ -363,7 +375,7 @@ function dayLabel(ts: number, t: TFunction, locale: string) {
     return t('wallet.date.todayTitle', 'Today')
   if (diff === 1)
     return t('wallet.date.yesterday', 'Yesterday')
-  return d.toLocaleDateString(locale, { month: 'long', day: 'numeric', ...(d.getFullYear() !== now.getFullYear() && { year: 'numeric' }) })
+  return dateTimeFormat(locale, { month: 'long', day: 'numeric', ...(d.getFullYear() !== now.getFullYear() && { year: 'numeric' }) }).format(d)
 }
 
 /**

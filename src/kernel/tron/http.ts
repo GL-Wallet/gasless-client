@@ -1,6 +1,14 @@
+/*
+ * HTTP for the Tron reads that do not need TronWeb (TronGrid v1, full-node REST).
+ *
+ * It deliberately does not import `tronweb`: `entities/transaction` (eager on
+ * Home) imports this module for `trongrid`, and a static `tronweb` import here
+ * used to drag the whole 223 KB gzipped wallet kernel into the startup graph.
+ * The TronWeb node provider lives in `./model/builders`, which is only reached
+ * through `loadTron()` (see ./lazy.ts).
+ */
 import axios from 'axios'
-import { providers } from 'tronweb'
-import { TRONGRID_TIMEOUT_MS, TRONWEB_TIMEOUT_MS } from '@/shared/lib/net/timeouts'
+import { TRONGRID_TIMEOUT_MS } from '@/shared/lib/net/timeouts'
 import { TRON_NETWORK } from './config'
 
 const API_KEY = import.meta.env.VITE_TRONGRID_API_KEY
@@ -18,8 +26,3 @@ export const trongrid = axios.create({
   timeout: TRONGRID_TIMEOUT_MS,
   headers: TRON_HEADERS,
 })
-
-/** A TronWeb node provider with an explicit timeout (no call may hang a screen). */
-export function tronProvider(host: string) {
-  return new providers.HttpProvider(host, TRONWEB_TIMEOUT_MS)
-}

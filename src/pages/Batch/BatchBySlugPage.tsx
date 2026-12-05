@@ -125,13 +125,13 @@ export function BatchBySlugPage() {
             })}
           </Subheadline>
           <div className="mt-3 flex flex-wrap justify-center gap-1">
-            <Button mode="plain" size="s" before={<FileDown className="size-4" aria-hidden />} data-testid="batch-export" onClick={() => exportReport(data)}>
+            <Button mode="plain" size="s" className="!min-h-11" before={<FileDown className="size-4" aria-hidden />} data-testid="batch-export" onClick={() => exportReport(data)}>
               {t('payroll.detail.export', 'Export report')}
             </Button>
-            <Button mode="plain" size="s" before={<Repeat className="size-4" aria-hidden />} data-testid="batch-repeat" onClick={() => navigateForward(ROUTES.PREPARE_BATCH, { state: { repeat: data.txs.map(tx => ({ address: tx.address, amount: tx.amount })) } })}>
+            <Button mode="plain" size="s" className="!min-h-11" before={<Repeat className="size-4" aria-hidden />} data-testid="batch-repeat" onClick={() => navigateForward(ROUTES.PREPARE_BATCH, { state: { repeat: data.txs.map(tx => ({ address: tx.address, amount: tx.amount })) } })}>
               {t('payroll.detail.repeat', 'Repeat')}
             </Button>
-            <Button mode="plain" size="s" before={<ExternalLink className="size-4" aria-hidden />} Component="a" href={tronscanAddressLink(wallet.address)} target="_blank" rel="noreferrer">
+            <Button mode="plain" size="s" className="!min-h-11" before={<ExternalLink className="size-4" aria-hidden />} Component="a" href={tronscanAddressLink(wallet.address)} target="_blank" rel="noreferrer">
               {t('payroll.detail.explorer', 'On Tronscan')}
             </Button>
           </div>

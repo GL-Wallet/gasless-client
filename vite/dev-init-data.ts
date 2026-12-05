@@ -100,10 +100,10 @@ function assertLocal(name: string, value: string) {
     host = new URL(value).hostname
   }
   catch {
-    throw new Error(`${name} is not a valid URL: "${value}". See docs/dev-setup.md.`)
+    throw new Error(`${name} is not a valid URL: "${value}". See docs/guides/dev-local.md.`)
   }
   if (!LOCAL_HOST.test(host))
-    throw new Error(`${name} must be a local or private address, got "${host}". See docs/dev-setup.md.`)
+    throw new Error(`${name} must be a local or private address, got "${host}". See docs/guides/dev-local.md.`)
 }
 
 export function devApiGuard(env: DevInitDataEnv, isBrowserMode: boolean, apiBaseUrl?: string): Plugin {
@@ -174,7 +174,7 @@ export function devAccessGuard(env: DevInitDataEnv, opts: { isBrowserMode: boole
           || (!opts.isBrowserMode && !opts.isTunnel && lanHost.test(host))
         if (!allowed) {
           res.statusCode = 403
-          res.end('Host not allowed by dev server (see docs/dev-setup.md)')
+          res.end('Host not allowed by dev server (see docs/guides/testing-in-telegram.md)')
           return
         }
         if (req.url?.startsWith('/__open-in-editor')) {

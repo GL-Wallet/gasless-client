@@ -60,7 +60,7 @@ export function UnlockWithOldPasscode({ wallet, onClose }: Props) {
           const latest = useWalletStore.getState().addresses.find(w => isMnemonicWallet(w) && w.address === wallet.address)
           // Blobs it had before (archived by an earlier re-encryption) are tried too.
           const archive = await readWalletArchive(wallet.address).catch(() => [])
-          const plan = isMnemonicWallet(latest) ? planUnlockWithOldPasscode(latest, code, current, archive) : null
+          const plan = isMnemonicWallet(latest) ? await planUnlockWithOldPasscode(latest, code, current, archive) : null
           if (!plan) {
             fail(t('wallet.vault.locked.wrong', 'This passcode doesn’t open this wallet. Try another one.'))
             return

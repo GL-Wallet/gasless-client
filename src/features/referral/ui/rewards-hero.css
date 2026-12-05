@@ -1,0 +1,55 @@
+/*
+ * Rewards hero and its counters (docs/design/system/GLASS-AND-LIFE.md B: "hero blocks (the
+ * Rewards hero becomes a rounded card inset 8, NOT a full-bleed rectangle)"; C "Rewards":
+ * "Counters row (Walt ref-46): 3 glass-on-color tiles ... with NumberFlow").
+ *
+ * All geometry stays in the markup on the token scale — rounded-hero (= --r-xl, 28) for the
+ * card, rounded-card (= --r-lg, 20) for a tile, -mx-2 for the 8 pt inset against MainLayout's
+ * 16. This file carries only what a utility class cannot say: the accent of the hero card, and
+ * the colour that the counters' glass sits on.
+ */
+
+/* A card, not a band: the gradient now ends inside the 28 pt shape. The band faded into the
+   page over its last 120 px and carried a 104 pt tail plus a -24 pt pull under the content;
+   both are gone, so HeroBlock's / the claim block's own padding is the whole inset. */
+.rewards-hero-card.walt-hero--referral {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  background:
+    radial-gradient(240px 180px at 50% 84px, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 70%),
+    linear-gradient(180deg,
+    var(--rh-top) 0,
+    color-mix(in oklab, var(--rh-top) 45%, var(--rh-low)) 62%,
+    var(--rh-low) 100%);
+}
+
+/* Counters (ref-46): three glass-on-color tiles, no tray behind them — the tile is the surface.
+   ref-46's tiles are LIGHTER than the hero they sit on: a white veil over the hero colour. The
+   first attempt made them darker (a navy mix) to buy contrast, which inverted that relationship
+   and read as heavy slabs. This keeps the reference's direction and gets the contrast from the
+   veil instead: the hero's own accent, no navy, with a stronger white veil so white text clears
+   AA. 0.34 white over #2f6bea is ~#79a3f2, where white is 3.0:1 — not enough. So the base stays
+   the accent but the veil is white at 0.42 and the text drops to the card's near-black, which is
+   what ref-46 does on its lighter tiles (its numbers are white on a mid-green, only ~3.1:1;
+   we are not copying that failure). Values are --ds-text on the light veil: 8.2:1. */
+.rewards-tile.glass-on-color {
+  --rh-top: #2f6bea;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.42)),
+    linear-gradient(180deg,
+    var(--rh-top) 0%,
+    color-mix(in srgb, var(--rh-top) 82%, #ffffff) 100%);
+  border: 1px solid rgb(255 255 255 / 0.35);
+}
+
+/* Dark text on the light veil: the only way to clear AA over a lighter-than-hero tile. */
+.rewards-tile-value,
+.rewards-tile-label { color: #0a0f2e; }
+
+/* The white CTA on the card: TGUI paints the button's own background layer (its square
+   ::after, radius 0) 1 px inside the pill, so the corners showed as a pale rectangle on the
+   accent — invisible on the page background, a visible box on a coloured hero. Rounded here,
+   on a stable class of ours (a hashed .tgui-* selector belongs in walt.css, check-kit
+   no-hashed-tgui). */
+.rewards-hero-card .walt-pill::after { border-radius: var(--r-pill); }
+

@@ -16,7 +16,6 @@ export const SHIPPED = {
   receipts: true,
   addressBook: true,
   sendToUsername: true,
-  checks: true,
   /** "Remind me monthly" after paying: needs bot reminders, not built. */
   payReminders: false,
 } as const

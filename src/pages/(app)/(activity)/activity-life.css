@@ -1,0 +1,73 @@
+/*
+ * Activity "life" layer (docs/design/system/GLASS-AND-LIFE.md C, Walt activity).
+ * Only the summary strip lives here; the card surface, radii and type come from the
+ * global tokens (glass.css --r-*, tokens.css --ds-*), never from a local duplicate.
+ */
+
+/*
+ * --- Summary strip: two glass-free mini cards, r20, 64 tall, 8 apart ---
+ * The pair sits under the title row and above the filters (.act-bar keeps its own
+ * 12 top, so the rhythm is 12 above / 12 below the cards).
+ */
+.act-stats {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+/* TGUI Card draws a curved shadow and the tertiary fill; here it is a flat r20 tile on the
+   section colour (same surface as the day cards the rows live in). */
+.act-stat {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 8px 12px;
+  overflow: hidden;
+  border-radius: var(--r-lg, 20px);
+  background: var(--tgui--section_bg_color, var(--ds-surface));
+  box-shadow: none;
+}
+
+/* 13 pt hint label, then the figure 20 semibold: two steps, no third size. */
+.act-stat__label {
+  display: block;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--tgui--hint_color);
+}
+
+.act-stat__value {
+  display: block;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+
+/* The sign sits tight against the currency symbol, like the "+120.00 USDT" rows below. */
+.act-stat__sign {
+  margin-right: 1px;
+}
+
+/* Skeleton tiles keep the final shape: a 60 label bar and a 90 figure bar, 8 apart. */
+.act-stat__ghosts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.act-stat__ghost-label {
+  height: 12px;
+  width: 60%;
+}
+
+.act-stat__ghost-value {
+  height: 16px;
+  width: 90%;
+}

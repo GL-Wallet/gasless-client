@@ -1,5 +1,5 @@
 /**
- * Wallet tab, the reference screen for "glass and life" (docs/design/GLASS-AND-LIFE.md
+ * Wallet tab, the reference screen for "glass and life" (docs/design/system/GLASS-AND-LIFE.md
  * C + F, Walt ref-04/05/29/36/44); the top (balance, actions, plain page) follows the
  * owner reference docs/design/references/walt/tg-wallet-home-{dark,light}.png. Read-only: balance store, prices, TronGrid history.
  */
@@ -78,6 +78,26 @@ function TotalBalance({ loading, refreshing, label }: { loading: boolean, refres
         </Caption>
       )}
     </div>
+  )
+}
+
+/**
+ * The last balance read failed (wallet-ui, "The balance read fails"): one line under the
+ * last known figure, and tapping it retries the read. The figure itself stays as it was,
+ * so a transport failure never reads as an empty wallet.
+ */
+function BalanceUnavailable({ onRetry }: { onRetry?: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <Tappable
+      Component="button"
+      type="button"
+      onClick={onRetry}
+      // A 44 pt tap target around one line of caption (wallet-ui, "Interactive targets meet the platform minimum").
+      className="-my-2 flex min-h-11 items-center justify-center rounded-card px-2 outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
+    >
+      <Caption className="!text-ds-text-secondary">{t('wallet.balance.unavailable', 'Balance unavailable. Tap to retry.')}</Caption>
+    </Tappable>
   )
 }
 
@@ -181,9 +201,13 @@ function CryptoHeader() {
  * notices, the promo carousel, the asset group, a 3-row "Recent activity", and AT
  * MOST ONE contextual card (claimable rewards, else low fee fuel; HomeBlocks).
  */
-export function WalletHome({ loading, refreshing = false, header, balanceLabel, setup, notices, backupPending = false, className }: {
+export function WalletHome({ loading, refreshing = false, unavailable = false, onRetry, header, balanceLabel, setup, notices, backupPending = false, className }: {
   loading: boolean
   refreshing?: boolean
+  /** The last balance read failed: the figure on screen is the last known one (wallet-ui, "The balance read fails"). */
+  unavailable?: boolean
+  /** Retries that read; the "unavailable" line under the balance taps into it. */
+  onRetry?: () => void
   header?: ReactNode
   /** Replaces "Total Balance" above the balance (the wallet picker label, KEEP U7). */
   balanceLabel?: ReactNode
@@ -203,6 +227,7 @@ export function WalletHome({ loading, refreshing = false, header, balanceLabel, 
     <div className={cn('hl-home flex min-h-full w-full flex-col gap-3', className)}>
       {header}
       <TotalBalance loading={loading} refreshing={refreshing} label={balanceLabel} />
+      {unavailable && <BalanceUnavailable onRetry={onRetry} />}
       {setup}
       <HomeActions onSend={() => setHub('send')} onReceive={() => setHub('receive')} />
       {notices}

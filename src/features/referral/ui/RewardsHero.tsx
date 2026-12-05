@@ -1,17 +1,20 @@
 import { Check, Copy, Forward } from 'lucide-react'
-import { useEffect } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
-import { hapticNotify, setHeaderColor, shareURL } from '@/shared/lib/telegram'
+import { hapticNotify, shareURL } from '@/shared/lib/telegram'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { ActionPill, ActionRound, HeroBlock } from '@/shared/ui/walt'
 import { REFERRAL_PERCENT } from '../model/constants'
+import './rewards-hero.css'
 
-/** The hero's top colour (walt.css --rh-top): Telegram's header matches it while on Rewards. */
+/**
+ * The hero card's top colour, the same value as `--rh-top` in walt.css and the fallback in
+ * rewards-hero.css. It used to be Telegram's header colour as well, while the hero was a
+ * full-bleed band running up under the header; as an inset card (GLASS-AND-LIFE B) it no
+ * longer reaches the header, so the header keeps the page colour.
+ */
 export const REWARDS_HERO_TOP = '#2f6bea'
-
-export const TOP_INSET = '(var(--ds-safe-top) + var(--ds-content-safe-top) + 12px)'
 
 /** Invite link for this user: the bot's Mini App link with the user id as start param. */
 export function referralShareUrl(userId: string | undefined) {
@@ -38,21 +41,16 @@ export function telegramStartLink(base: string, param: string): string {
 }
 
 /**
- * Rewards hero (Walt ref-26): the accent band with the sticker, the reward as a
- * 28 pt white title, a 17 pt subtitle, the white "Share link" pill and a round
- * glass copy button.
+ * Rewards hero (Walt ref-26, GLASS-AND-LIFE B): the offer on an accent CARD — inset 8 from the
+ * screen edges, r28 (--r-xl) — with the sticker, the reward as a 28 pt white title, a 17 pt
+ * subtitle, the white "Share link" pill and a round glass copy button. It used to be a
+ * full-bleed band running up under Telegram's header; the spec makes it a card.
  */
 export function RewardsHero({ userId }: { userId: string | undefined }) {
   const { t } = useTranslation()
   const { copy, isCopied } = useCopyToClipboard()
   const url = referralShareUrl(userId)
   const ready = !!userId
-
-  // The band runs up under Telegram's header: paint the header the same colour, restore on leave.
-  useEffect(() => {
-    setHeaderColor(REWARDS_HERO_TOP)
-    return () => setHeaderColor(null)
-  }, [])
 
   const onShare = () => {
     // Same text as before the redesign (owner copy); see spec 014, open questions.
@@ -68,14 +66,14 @@ export function RewardsHero({ userId }: { userId: string | undefined }) {
   return (
     <header
       aria-labelledby="rewards-title"
-      // Walt ref-26: the offer on a full-bleed accent band that runs up under Telegram's header.
-      // Negative margins cancel MainLayout's insets so the band reaches the screen edges and top.
-      className="walt-hero walt-hero--referral -mx-4"
-      style={{ marginTop: `calc(-1 * ${TOP_INSET})`, paddingTop: `calc(${TOP_INSET} + 16px)` }}
+      // Walt ref-26 on the radius scale: an accent CARD inset 8 (MainLayout pads the page 16 and
+      // 12 at the top, so -mx-2 / -mt-1 leave exactly 8 to the screen edge) with the hero radius
+      // --r-xl (28).
+      className="walt-hero walt-hero--referral rewards-hero-card -mx-2 -mt-1 rounded-hero"
     >
       <HeroBlock
         tone="accent"
-        className="!bg-none !px-6 !pb-0 !pt-2"
+        className="!bg-none !px-5"
         media={<Sticker name={STICKER_FOR.rewardEarned} size={120} />}
         titleAs="h1"
         titleId="rewards-title"

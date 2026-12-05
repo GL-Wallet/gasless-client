@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
- * The local-chain branch (`pnpm dev:local`, docs/dev-local.md). The module reads import.meta.env at
+ * The local-chain branch (`pnpm dev:local`, docs/guides/dev-local.md). The module reads import.meta.env at
  * import time, so every case loads a fresh copy after stubbing.
  *
  * Vitest loads the app's own `.env.local`, and runs with `DEV=false, PROD=true` (mode `test`), so

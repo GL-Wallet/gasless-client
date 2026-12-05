@@ -22,6 +22,16 @@ export function relayPollDelay(polls: number, elapsedMs: number): number | false
 }
 
 /**
+ * True once nothing is left of the polling window, i.e. the moment
+ * `relayPollDelay` stops asking. The poll stopping is not a verdict, so the page
+ * says the transfer is taking longer instead of falling silent (spec: "the
+ * unknown result says when the status poll has given up").
+ */
+export function relayPollGivenUp(elapsedMs: number): boolean {
+  return relayPollDelay(0, elapsedMs) === false
+}
+
+/**
  * What an "unknown" result becomes once GET /transfer/status/:txid knows, or
  * null while it is still open. Never invents a failure: FAILED and NOT_SENT
  * only when the backend says the state is final.
@@ -54,6 +64,9 @@ function isFinalError(error: unknown) {
 /**
  * Follows an "unknown" outcome through the relay status and replaces the
  * result page once it is settled. `txid` undefined: does nothing.
+ *
+ * `gaveUp` says the polling window closed with the outcome still open, so the
+ * page can add that the transfer is taking longer instead of returning nothing.
  */
 export function useRelayResolution(txid: string | undefined, kind: OutcomeKind, token: string | undefined) {
   const [startedAt] = useState(() => Date.now())
@@ -71,10 +84,20 @@ export function useRelayResolution(txid: string | undefined, kind: OutcomeKind, 
     },
   })
   const resolved = txid && query.data ? relayStatusToOutcome(kind, token, query.data) : null
+  const settled = !!resolved
+  // Same shape as useOnChainStatus: one timer to the end of the window, so the
+  // page renders again once the poll has nothing left to ask. The flag returned
+  // below is the truth; the timer only makes sure it gets drawn.
+  const [windowOver, setWindowOver] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setWindowOver(true), RELAY_POLL_FOR_MS - (Date.now() - startedAt))
+    return () => clearTimeout(timer)
+  }, [startedAt])
   useEffect(() => {
     if (resolved)
       resolveOutcome(resolved)
     // Once per settled state; the outcome object is rebuilt every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resolved?.status, resolved?.txid, resolved?.error?.code])
+  return { gaveUp: !!txid && !settled && (windowOver || relayPollGivenUp(Date.now() - startedAt)) }
 }

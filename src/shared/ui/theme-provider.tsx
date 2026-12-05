@@ -9,6 +9,7 @@ import {
   resolveColorScheme,
   writeStoredAppearance,
 } from '@/shared/lib/appearance'
+import { startPerfClassProbe } from '@/shared/lib/perf-class'
 import { setChromePalette, useTelegramColorScheme } from '@/shared/lib/telegram'
 
 export type { Appearance, ColorScheme } from '@/shared/lib/appearance'
@@ -79,6 +80,14 @@ export function ThemeProvider({ children, store }: { children: React.ReactNode, 
     catch {
       // Storage unavailable: nothing to clean up.
     }
+  }, [])
+
+  // Device performance class (perf-class.ts): after the first paint it writes
+  // html[data-perf], which glass.css uses to drop the blur and the endless loops.
+  // Wired here because this provider mounts once, on every screen; the probe is
+  // idempotent, so a second call from main.tsx is a no-op.
+  useEffect(() => {
+    startPerfClassProbe()
   }, [])
 
   // CloudStorage holds the choice across devices; the local mirror paints first.

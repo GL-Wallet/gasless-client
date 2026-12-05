@@ -8,7 +8,6 @@ import { m } from 'motion/react'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
-import { TronWeb } from 'tronweb'
 import { navigate } from 'wouter/use-browser-location'
 import { getTronscanLink } from '@/entities/transaction'
 import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
@@ -25,6 +24,7 @@ import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { getErrorInfo } from '@/shared/lib/api-error'
 import { navigateForward, SPRING } from '@/shared/lib/motion'
 import { hapticNotify, hapticSelection, useMainButton } from '@/shared/lib/telegram'
+import { isTronAddress } from '@/shared/lib/tron-address'
 import { cn } from '@/shared/lib/utils'
 import { ErrorState } from '@/shared/ui/error-state'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
@@ -293,7 +293,7 @@ function Checkout({ request, flow, onDone, openAmount = false, onChangeAmount }:
   }, [fetchWalletBalances, wallet.address])
   const closeSheet = useIncomingRequestStore(s => s.closeSheet)
 
-  const validAddress = TronWeb.isAddress(request.address)
+  const validAddress = isTronAddress(request.address)
   const own = request.address === wallet.address
   const validAmount = isPayableAmount(request.amount)
   const expired = isExpired(request)

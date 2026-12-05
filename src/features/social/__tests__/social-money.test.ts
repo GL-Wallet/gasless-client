@@ -1,19 +1,11 @@
 import type { PayDeps, PricedRequest } from '../model/usePayRequest'
 import type { TransferOutcome } from '@/features/wallet-actions/transfer/model/useUsdtTransfer'
-import { AxiosError } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockNode, RECIPIENT } from '@/kernel/signer/__tests__/fixtures'
 import { SignerError } from '@/kernel/signer/errors'
-import { runExclusive } from '../checks/model/exclusive'
 import { amountNumberToUnits, amountTextToUnits, balancePresetText, normalizeTypedAmount, unitsToApiAmount } from '../model/amount'
 import { isPayableAmount } from '../model/paid-requests'
 import { usePayFlowStore } from '../model/pay-request-flow'
 import { isPaying, payRequest, payRequestSteps } from '../model/usePayRequest'
-
-const chain = vi.hoisted(() => ({ getCheckChainState: vi.fn() }))
-vi.mock('../checks/model/chain', () => chain)
-const api = vi.hoisted(() => ({ transfer: vi.fn(), transferInfo: vi.fn() }))
-vi.mock('@/kernel/api', () => ({ api }))
 
 describe('social amounts use integer base units (issue 2)', () => {
   it('typed text: one "," or "." separator', () => {
@@ -178,47 +170,6 @@ describe('paying a request (issue 3)', () => {
     expect(payRequestSteps(REQUEST, FEE).map(s => s.purpose)).toEqual(['payment', 'fee'])
     expect(payRequestSteps(REQUEST, { ...FEE, optimization: false }).map(s => s.purpose)).toEqual(['payment'])
     expect(payRequestSteps(REQUEST, undefined).map(s => s.purpose)).toEqual(['payment'])
-  })
-})
-
-describe('check guards', () => {
-  it('create check: one at a time', async () => {
-    let finish!: () => void
-    const job = vi.fn(() => new Promise<void>(r => (finish = r)))
-    const first = runExclusive(job)
-    expect(await runExclusive(job)).toBe(false)
-    finish()
-    expect(await first).toBe(true)
-    expect(job).toHaveBeenCalledTimes(1)
-    expect(await runExclusive(async () => {})).toBe(true)
-  })
-
-  it('claim / reclaim: one sweep per check at a time', async () => {
-    const { sweepCheck } = await import('../checks/model/sweep')
-    const { generateCheckKey } = await import('../checks/model/check-key')
-    const key = generateCheckKey().privateKey
-    let finish!: (v: unknown) => void
-    chain.getCheckChainState.mockImplementationOnce(() => new Promise(r => (finish = r)))
-    const first = sweepCheck({ checkKey: key, to: REQUEST.address, userId: 'u' })
-    expect(await sweepCheck({ checkKey: key, to: REQUEST.address, userId: 'u' })).toEqual({ status: 'busy' })
-    finish({ exists: false })
-    expect(await first).toEqual({ status: 'empty' })
-    chain.getCheckChainState.mockResolvedValueOnce({ exists: false })
-    expect(await sweepCheck({ checkKey: key, to: REQUEST.address, userId: 'u' })).toEqual({ status: 'empty' })
-  })
-
-  it('sweep: the error envelope decides refused vs unknown', async () => {
-    const { sweepCheck } = await import('../checks/model/sweep')
-    const { generateCheckKey } = await import('../checks/model/check-key')
-    mockNode() // offline: blocks are local, the USDT call is built locally
-    const envelope = (status: number, outcome: string) => Object.assign(new AxiosError('x'), { response: { status, data: { outcome } } })
-    for (const [status, outcome, expected] of [[503, 'NOT_SENT', 'rejected'], [400, 'UNKNOWN', 'indeterminate'], [409, 'UNKNOWN', 'indeterminate']] as const) {
-      chain.getCheckChainState.mockResolvedValueOnce({ exists: true, trxSun: 50_000_000, trx: 50, usdtUnits: '5000000', usdt: 5 })
-      api.transferInfo.mockResolvedValueOnce({ address: RECIPIENT, fee: 3, optimization: true })
-      api.transfer.mockRejectedValueOnce(envelope(status, outcome))
-      const result = await sweepCheck({ checkKey: generateCheckKey().privateKey, to: RECIPIENT, userId: 'u' })
-      expect(result.status).toBe(expected)
-    }
   })
 })
 

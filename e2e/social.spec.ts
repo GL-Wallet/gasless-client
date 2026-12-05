@@ -1,11 +1,10 @@
 /**
- * Social payments (flag `socialPayments`), the client-heavy parts: creating a
- * check (a one-time key funded from this device), the claim link parser, the
+ * Social payments (flag `socialPayments`), the client-heavy parts: the
  * @username directory in Send, and the "find me" opt-in.
  */
 import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
-import { awaitBalances, enterPin, gotoPath, mainButton, mockAddresses, openScenario } from './helpers'
+import { awaitBalances, enterPin, gotoPath, mockAddresses, openScenario } from './helpers'
 
 async function openSocial(page: Page, scenario = 'funded') {
   // The dev Telegram mock asks for write access with window.confirm: answer it.
@@ -17,49 +16,6 @@ async function openSocial(page: Page, scenario = 'funded') {
   // Balances (and the fee guard) load with Home.
   await awaitBalances(page, { USDT: 1250.75 })
 }
-
-test('create a check: the consent gate, the passcode, the link, and it is listed', async ({ page }) => {
-  await openSocial(page)
-  await gotoPath(page, '/checks/new')
-  const pad = page.getByRole('group', { name: 'Check amount' })
-  await pad.getByRole('button', { name: '5', exact: true }).click()
-  await mainButton(page).click()
-
-  await expect(page.getByTestId('check-review')).toBeVisible()
-  // Nobody can create the link without ticking the consent: the money is in the link.
-  await expect(mainButton(page)).toHaveText(/Create check for/)
-  await expect(mainButton(page)).toHaveAttribute('data-active', 'false')
-  await page.getByTestId('check-accept').click()
-  await expect(mainButton(page)).toHaveAttribute('data-active', 'true')
-
-  await mainButton(page).click()
-  await expect(page).toHaveURL(/passcode-request/)
-  await enterPin(page)
-
-  await expect(page.getByTestId('check-created')).toBeVisible({ timeout: 45_000 })
-  // The link itself stays in the QR and the Copy button (it is the money).
-  await expect(page.getByTestId('check-created')).toContainText('Copy link')
-
-  // The key was saved to CloudStorage before any money moved, and the check is listed.
-  expect(await page.evaluate(() => Object.keys(localStorage).some(k => k.includes(':chk_')))).toBe(true)
-  await gotoPath(page, '/checks')
-  await expect(page.getByTestId('check-row')).toHaveCount(1)
-})
-
-test('claim: the link parser accepts a key and refuses anything else', async ({ page }) => {
-  await openSocial(page)
-  await gotoPath(page, '/claim')
-  const input = page.getByTestId('claim-input')
-  await expect(input).toBeVisible()
-
-  await input.fill('https://example.com/not-a-check')
-  await expect(page.getByText('This is not a Gasless check link. Copy the whole link again.')).toBeVisible()
-
-  // A raw 64-hex key is the shortest valid form (the link's #k= fragment).
-  await input.fill('ab'.repeat(32))
-  await expect(page.getByTestId('claim-input-ok')).toBeVisible()
-  await expect(page.getByText('This is not a Gasless check link. Copy the whole link again.')).toHaveCount(0)
-})
 
 test('send to a @username: the directory resolves it into an address on demand', async ({ page }) => {
   await openSocial(page)
@@ -74,6 +30,37 @@ test('send to a @username: the directory resolves it into an address on demand',
   await page.getByRole('button', { name: 'Use', exact: true }).click()
   await expect(page.getByText('Valid TRON address')).toBeVisible()
   await expect(page.getByTestId('send-to-input')).toHaveValue(alex)
+})
+
+test('find me by username: the exposure must be read before the switch can publish', async ({ page }) => {
+  await openSocial(page)
+  await gotoPath(page, '/find-by-username')
+
+  // Who sees what is on the screen first: all three exposure lines.
+  await expect(page.getByText('Who sees what')).toBeVisible()
+  await expect(page.getByText('Anyone who knows your @username can see this wallet address and its public TRON history.')).toBeVisible()
+  await expect(page.getByText('Only this wallet is linked. Other wallets in Gasless stay private.')).toBeVisible()
+  await expect(page.getByText('Turn it off any time. Lookups stop right away.')).toBeVisible()
+
+  // The acknowledgement sits above the switch, and the switch cannot publish
+  // until it is tapped: turning a username on is not a single tap (task 1.1).
+  const ack = page.getByTestId('findable-ack')
+  const toggle = page.getByRole('checkbox', { name: 'Find me by username' })
+  await expect(ack).toBeVisible()
+  await expect(toggle).toBeDisabled()
+  const [ackBox, toggleBox] = await Promise.all([ack.boundingBox(), page.getByTestId('findable-toggle').boundingBox()])
+  expect(ackBox!.y).toBeLessThan(toggleBox!.y)
+
+  // I understand: the switch unlocks, and the banner goes.
+  await ack.click()
+  await expect(toggle).toBeEnabled()
+  await expect(ack).toHaveCount(0)
+
+  // A later visit shows the exposure and the acknowledgement again (not stored).
+  await gotoPath(page, '/wallet')
+  await gotoPath(page, '/find-by-username')
+  await expect(page.getByTestId('findable-ack')).toBeVisible()
+  await expect(toggle).toBeDisabled()
 })
 
 test('find me by username: off by default, and More reflects it', async ({ page }) => {

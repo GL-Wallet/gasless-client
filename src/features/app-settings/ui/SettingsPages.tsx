@@ -159,7 +159,11 @@ export function SecuritySettings() {
             className={unavailable ? 'walt-cell--disabled' : undefined}
             aria-disabled={unavailable || undefined}
             before={<SettingsIcon color="blue"><ScanFace /></SettingsIcon>}
-            after={<Switch checked={!!isBiometryEnabled} disabled={unavailable} onChange={e => handleSwitchBiometry(e.target.checked)} />}
+            // `aria-label` is not redundant with the row text: when biometrics is unavailable
+            // the Cell renders as a `div` (not a `label`), so the switch's visible text is a
+            // sibling and the control had NO accessible name - the only unnamed control in the
+            // app, on a security screen.
+            after={<Switch aria-label={t('setting.useBiometrics', 'Use biometrics')} checked={!!isBiometryEnabled} disabled={unavailable} onChange={e => handleSwitchBiometry(e.target.checked)} />}
           >
             {t('setting.useBiometrics', 'Use biometrics')}
           </Cell>

@@ -4,15 +4,17 @@
 // Must stay the first import: mocks the Telegram env before any module reads launch params.
 import '@/dev/telegram-env'
 import { Buffer } from 'buffer'
+import { useAuthStore } from '@/kernel/auth'
 import { axiosInstance } from '@/shared/lib/axios'
-import { installWebAuthHeader, installWebAuthMock, isWebAuthEnabled } from '@/kernel/web-auth'
+import { installWebAuthHeader, isWebAuthEnabled } from '@/kernel/web-auth'
 import { setRuntimeMode } from '@/shared/lib/runtime'
 import { getWallet } from '@/entities/wallet'
 import { getInitDataRaw, initTelegram } from '@/shared/lib/telegram'
 import { installGlobalErrorHandlers } from '@/shared/lib/global-errors'
-import { installChunkReload } from '@/shared/lib/chunks'
+import { installChunkReload, prefetchOnIdle } from '@/shared/lib/chunks'
 import { scrubBreadcrumb, scrubSentryEvent } from '@/shared/lib/pii'
 import { TRON_NETWORK } from '@/kernel/tron/config'
+import { prefetchTron } from '@/kernel/tron/lazy'
 
 import * as Sentry from '@sentry/react'
 import { isCancel } from 'axios'
@@ -73,8 +75,10 @@ const blocked = !telegramReady && !!getInitDataRaw()
 setRuntimeMode(telegramReady ? 'telegram' : 'web')
 if (!telegramReady) {
   installWebAuthHeader(axiosInstance, () => getWallet()?.address)
-  if (import.meta.env.DEV && isWebAuthEnabled() && import.meta.env.VITE_WEB_AUTH_MOCK === '1')
-    installWebAuthMock(axiosInstance)
+  if (import.meta.env.DEV && isWebAuthEnabled() && import.meta.env.VITE_WEB_AUTH_MOCK === '1') {
+    // Dev-only, and it imports TronWeb: keep it out of the startup graph.
+    void import('@/kernel/web-auth/mock').then(m => m.installWebAuthMock(axiosInstance))
+  }
 }
 
 // `npm run dev:mock` (spec 017): start the in-page mock API before the first request.
@@ -85,17 +89,27 @@ const mockReady: Promise<unknown> = import.meta.env.DEV && import.meta.env.MODE 
   : Promise.resolve()
 
 void mockReady.then(
-  () => createRoot(document.getElementById('root')!).render(blocked ? <TelegramInitFailed /> : <App />),
+  () => {
+    createRoot(document.getElementById('root')!).render(blocked ? <TelegramInitFailed /> : <App />)
+    // After the first frame, off the critical path:
+    // - TronWeb (223 KB gzipped) is fetched while the app is idle so Home's
+    //   first balance read after unlock does not wait for it, and again at once
+    //   if the session unlocks before that idle callback ran;
+    // - product analytics starts once the screen is up (it no-ops without a key).
+    prefetchTron()
+    let authed = useAuthStore.getState().isAuthenticated
+    useAuthStore.subscribe((state) => {
+      if (state.isAuthenticated === authed)
+        return
+      authed = state.isAuthenticated
+      if (authed)
+        prefetchTron()
+    })
+    prefetchOnIdle([() => import('@/shared/lib/analytics').then(m => m.initAnalytics())])
+  },
   (error: unknown) => {
     console.error('[mock] Mock API failed to start; the app was not started.', error)
     const overlay = (window as { __GASLESS_DEV_OVERLAY__?: (kind: string, detail: string) => void }).__GASLESS_DEV_OVERLAY__
     overlay?.('runtime', `Mock API failed to start: ${(error as Error)?.stack ?? String(error)}`)
   },
 )
-
-// Product analytics (PostHog) starts after the first render, through a dynamic
-// import: if a blocker drops the module or posthog, the app keeps running.
-// No-op without VITE_POSTHOG_KEY.
-void import('@/shared/lib/analytics')
-  .then(m => m.initAnalytics())
-  .catch((error: unknown) => console.warn('[analytics] Product analytics unavailable; the app runs without it', error))

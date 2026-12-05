@@ -1,7 +1,8 @@
 /**
- * Perf budget (docs/perf/BASELINE.md): `pnpm run test:perf`. Builds the production-like
- * perf bundle (minified, mock API), serves it, and fails when a budget is exceeded.
- * Chromium only, CPU throttled 4x (a mid phone). One worker: timings need a quiet machine.
+ * Perf budget (docs/perf/PERF-BASELINE-2026-12-05.md): `pnpm run test:perf`. Builds the
+ * production-like perf bundle (minified, mock API), serves it, and fails when a budget is
+ * exceeded. Chromium only, CPU throttled 4x (a mid phone). One worker: timings need a quiet
+ * machine. Raise a budget only with a measured reason in the doc.
  */
 import process from 'node:process'
 import { defineConfig, devices } from '@playwright/test'

@@ -2,14 +2,14 @@ import NumberFlow from '@number-flow/react'
 import { Cell, LargeTitle, Skeleton, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { Check, Copy, Forward, Gift } from 'lucide-react'
 import { m } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { LINKS } from '@/shared/config/links'
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard'
 import { getErrorInfo } from '@/shared/lib/api-error'
 import { SPRING } from '@/shared/lib/motion'
-import { hapticImpact, hapticNotify, openExternalLink, setHeaderColor, shareURL } from '@/shared/lib/telegram'
+import { hapticImpact, hapticNotify, openExternalLink, shareURL } from '@/shared/lib/telegram'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
 import { ErrorState } from '@/shared/ui/error-state'
 import { FloatingSheet } from '@/shared/ui/floating-sheet'
@@ -17,8 +17,9 @@ import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { ActionPill, ActionRound, InsetSection, NavCell, NumberedCell, SettingsIcon } from '@/shared/ui/walt'
 import { formatUsd } from '@/widgets/wallet-home'
 import { REFERRAL_PERCENT } from '../model/constants'
-import { referralShareUrl, REWARDS_HERO_TOP, TOP_INSET } from './RewardsHero'
+import { referralShareUrl } from './RewardsHero'
 import { useFaqItems } from './RewardsSections'
+import './rewards-hero.css'
 
 const TRX_DIGITS = { minimumFractionDigits: 0, maximumFractionDigits: 2 } as const
 
@@ -50,12 +51,6 @@ export function RewardsClaimCard({ toClaim, minClaim, trxUsd, loading, loadError
   const canClaim = toClaim !== undefined && hasMin && toClaim > 0 && toClaim >= minClaim!
   const trx = (v: number) => new Intl.NumberFormat(i18n.language, TRX_DIGITS).format(v)
 
-  // The band runs up under Telegram's header: paint the header the same colour, restore on leave.
-  useEffect(() => {
-    setHeaderColor(REWARDS_HERO_TOP)
-    return () => setHeaderColor(null)
-  }, [])
-
   if (loadError) {
     return (
       <ErrorPlaceholder
@@ -84,14 +79,13 @@ export function RewardsClaimCard({ toClaim, minClaim, trxUsd, loading, loadError
 
   return (
     <section aria-labelledby="rewards-claim-title" className="flex flex-col gap-3">
-      {/* Owner 2026-12-04: the same full-bleed band as the new-referrer hero (under
-          Telegram's header, fading into the page), with the claim in it. */}
+      {/* Owner 2026-12-04: the claim in the same hero card as the new-referrer offer
+          (GLASS-AND-LIFE B: inset 8, r28 — a card, not the full-bleed band this was). */}
       <header
-        className="walt-hero walt-hero--referral walt-hero--claim -mx-4"
-        style={{ marginTop: `calc(-1 * ${TOP_INSET})`, paddingTop: `calc(${TOP_INSET} + 16px)` }}
+        className="walt-hero walt-hero--referral walt-hero--claim rewards-hero-card -mx-2 -mt-1 rounded-hero"
         data-testid="rewards-claim-card"
       >
-        <div className="flex flex-col items-center px-6 text-center">
+        <div className="flex flex-col items-center px-5 pb-6 pt-4 text-center">
           <m.span
             key={popKey}
             aria-hidden
@@ -144,28 +138,29 @@ export function RewardsClaimCard({ toClaim, minClaim, trxUsd, loading, loadError
   )
 }
 
+/** One counter of the ref-46 row: white-18 % glass on the accent, never a flat page card. */
 function Tile({ label, value, loading, suffix, testId }: { label: string, value: number | undefined, loading: boolean, suffix?: string, testId: string }) {
   const { i18n } = useTranslation()
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-card bg-tg-section px-3 py-3" data-testid={testId} data-value={value}>
+    <div className="rewards-tile flex min-w-0 flex-1 flex-col gap-0.5 rounded-card glass-on-color px-3 py-3" data-testid={testId} data-value={value}>
       {/* One fixed line for the skeleton and the number: the swap moves nothing below. */}
       <div className="flex h-[22px] items-center">
         {loading
           ? <Skeleton visible className="w-14 overflow-hidden rounded-icon"><Text weight="2">00</Text></Skeleton>
           : (
-              <Text weight="2" className="tabular truncate text-ds-text">
+              <Text weight="2" className="rewards-tile-value tabular truncate">
                 {value === undefined
                   ? '—'
                   : <NumberFlow value={value} locales={i18n.language} format={TRX_DIGITS} suffix={suffix ? ` ${suffix}` : undefined} />}
               </Text>
             )}
       </div>
-      <Subheadline level="1" className="text-balance leading-5 text-ds-text-secondary">{label}</Subheadline>
+      <Subheadline level="1" className="rewards-tile-label text-balance leading-5">{label}</Subheadline>
     </div>
   )
 }
 
-/** Three small numbers under the claim card: friends invited, earned in total, joined this month. */
+/** Three small numbers under the hero: friends invited, earned in total, joined this month. */
 export function RewardsTiles({ invited, earned, earnedPartial, thisMonth, loading, progress }: {
   invited: number | undefined
   earned: number | undefined
@@ -179,7 +174,10 @@ export function RewardsTiles({ invited, earned, earnedPartial, thisMonth, loadin
   const fmt = (v: number) => new Intl.NumberFormat(i18n.language, TRX_DIGITS).format(v)
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex gap-2" role="group" aria-label={t('rewards.stats.label', 'Your rewards')}>
+      {/* Walt ref-46: three glass-on-color tiles, inset and rounded like the hero card above
+          (-mx-2 = the same 8 pt inset). No tray behind them: each tile carries the accent its
+          glass sits on (rewards-hero.css), because .glass-on-color has no colour of its own. */}
+      <div className="-mx-2 flex gap-2" role="group" aria-label={t('rewards.stats.label', 'Your rewards')}>
         <Tile testId="rewards-tile-invited" label={t('rewards.tiles.invited', 'Friends')} value={invited} loading={loading.invited} />
         <Tile testId="rewards-tile-earned" label={earnedPartial ? t('rewards.tiles.earnedAtLeast', 'Earned, at least') : t('rewards.tiles.earned', 'Earned')} value={earned} suffix="TRX" loading={loading.earned} />
         <Tile testId="rewards-tile-month" label={t('rewards.tiles.thisMonth', 'New this month')} value={thisMonth} loading={loading.thisMonth} />

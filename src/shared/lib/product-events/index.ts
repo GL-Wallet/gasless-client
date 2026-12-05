@@ -1,5 +1,5 @@
 /**
- * Product analytics facade (PostHog). See openspec/specs/send-flow/spec.md.
+ * Product analytics facade (PostHog).
  *
  * - Disabled (every call is a no-op, posthog-js is never downloaded) unless VITE_POSTHOG_KEY is set.
  * - posthog-js is loaded with a dynamic import after first render; calls made before it loads are queued.

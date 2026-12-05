@@ -19,7 +19,7 @@ export function useObtainSigner() {
   return useCallback(async (authParams?: AuthParams): Promise<Signer> => {
     if (isMnemonicWallet(wallet)) {
       const passcode = await authenticate(authParams)
-      return createMnemonicSigner(getPrivateKeyFromPasscode(wallet.encryptedMnemonic, passcode))
+      return createMnemonicSigner(await getPrivateKeyFromPasscode(wallet.encryptedMnemonic, passcode))
     }
     if (!wallet || !isExternalKind(wallet.kind))
       throw new SignerError('WALLET_NOT_CONNECTED', 'No wallet')

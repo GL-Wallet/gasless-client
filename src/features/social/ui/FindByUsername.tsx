@@ -2,7 +2,7 @@ import type { SettingsIconColor } from '@/shared/ui/walt'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, Cell, Section, Subheadline, Switch, Text } from '@telegram-apps/telegram-ui'
 import { isAxiosError } from 'axios'
-import { AtSign, Eye, Ticket, ToggleLeft, Wallet2 } from 'lucide-react'
+import { AtSign, Eye, ToggleLeft, Wallet2 } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -48,6 +48,12 @@ export function FindByUsername() {
   const { snack, show } = useSnack()
   const username = tgUser?.username
   const [declined, setDeclined] = useState(false)
+  /**
+   * The exposure below was read and accepted on THIS visit. Deliberately component
+   * state: it is not stored, so a later visit shows "Who sees what" again before
+   * the switch can publish the address.
+   */
+  const [acknowledged, setAcknowledged] = useState(false)
 
   const me = useQuery({ queryKey: ME_KEY, queryFn: socialApi.getDirectoryMe, retry: 1 })
 
@@ -76,6 +82,10 @@ export function FindByUsername() {
   })
 
   const findable = update.isPending ? !!update.variables : (me.data?.findable ?? false)
+  // Off and the exposure has not been accepted yet: the switch is the only way to
+  // publish, so it stays disabled until the tap on "I understand" (spec social-ui:
+  // turning it on must not publish the address on a single tap).
+  const needsAck = !findable && !acknowledged
   // Pending state: turning it on first waits for Telegram's write-access prompt.
   const asking = update.isPending && !!update.variables && !tgUser?.allowsWriteToPm
   const elsewhere = me.data?.findable && me.data.address && me.data.address !== wallet.address ? me.data.address : null
@@ -150,6 +160,45 @@ export function FindByUsername() {
         </InlineStatus>
       )}
 
+      {/*
+        Who sees what comes BEFORE the switch: turning it on publishes this wallet's
+        address on the first tap, so the lines are on screen first and the switch only
+        arms after an explicit "I understand" (spec social-ui, "Sending to a username is
+        opt-in with the exposure explained").
+      */}
+      <Section
+        header={<Section.Header className="[&_*]:!normal-case">{t('social.findable.privacyTitle', 'Who sees what')}</Section.Header>}
+      >
+        {privacy.map(({ key, Icon, color, text }) => (
+          <Cell key={key} multiline before={<WaltIcon color={color}><Icon /></WaltIcon>}>
+            {text}
+          </Cell>
+        ))}
+      </Section>
+
+      {needsAck && (
+        <InlineStatus
+          tone="info"
+          title={t('social.findable.ackTitle', 'Read this before turning it on')}
+          action={(
+            <Button
+              mode="bezeled"
+              size="s"
+              className="min-h-11"
+              data-testid="findable-ack"
+              onClick={() => {
+                hapticSelection()
+                setAcknowledged(true)
+              }}
+            >
+              {t('social.findable.ack', 'I understand')}
+            </Button>
+          )}
+        >
+          {t('social.findable.ackHint', 'Turning it on publishes this wallet address for your @username. The switch unlocks after you confirm.')}
+        </InlineStatus>
+      )}
+
       {me.isError
         ? <ErrorState title={t('social.findable.loadFailed', 'Could not load this setting')} error={getErrorInfo(me.error)} actions={<Button mode="bezeled" size="m" onClick={() => me.refetch()}>{t('social.common.retry', 'Try again')}</Button>} />
         : (
@@ -178,7 +227,9 @@ export function FindByUsername() {
                   : (
                       <Switch
                         checked={findable}
-                        disabled={!username || update.isPending}
+                        // One source: the same `findable` the switch shows. Off + not yet
+                        // acknowledged keeps it inert, so a tap can never publish.
+                        disabled={!username || update.isPending || needsAck}
                         aria-label={t('social.findable.switch', 'Find me by username')}
                         onChange={(e) => {
                           hapticSelection()
@@ -217,17 +268,6 @@ export function FindByUsername() {
           {t('social.findable.elsewhere', { defaultValue: 'Payments to your username go to {{address}}.', address: shortAddress(elsewhere, 6, 6) })}
         </InlineStatus>
       )}
-
-      <Section
-
-        header={<Section.Header className="[&_*]:!normal-case">{t('social.findable.privacyTitle', 'Who sees what')}</Section.Header>}
-      >
-        {privacy.map(({ key, Icon, color, text }) => (
-          <Cell key={key} multiline before={<WaltIcon color={color}><Icon /></WaltIcon>}>
-            {text}
-          </Cell>
-        ))}
-      </Section>
       {snack}
     </div>
   )
@@ -237,7 +277,7 @@ export function FindByUsername() {
 export function SocialSettingsSection() {
   const { t } = useTranslation()
   const me = useQuery({ queryKey: ME_KEY, queryFn: socialApi.getDirectoryMe, retry: false, enabled: SHIPPED.sendToUsername })
-  if (!SHIPPED.sendToUsername && !SHIPPED.checks)
+  if (!SHIPPED.sendToUsername)
     return null
   const rows = [
     SHIPPED.sendToUsername && (
@@ -252,18 +292,6 @@ export function SocialSettingsSection() {
         data-testid="settings-findable"
       >
         {t('social.findable.title', 'Find me by username')}
-      </NavCell>
-    ),
-    SHIPPED.checks && (
-      <NavCell
-        key="checks"
-        Component="button"
-        type="button"
-        className="w-full text-left"
-        before={<WaltIcon color="orange"><Ticket /></WaltIcon>}
-        onClick={() => navigateForward(ROUTES.CHECKS)}
-      >
-        {t('social.checks.mine', 'Your checks')}
       </NavCell>
     ),
   ].filter(Boolean)

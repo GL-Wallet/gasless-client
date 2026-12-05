@@ -11,7 +11,7 @@
  * Any failure throws a SignerError before anything is sent.
  */
 import type { SignedTransaction, Transaction } from './types'
-import { TronWeb, Trx, utils } from 'tronweb'
+import { tronWebNow } from '@/kernel/tron/lazy'
 import { SignerError } from './errors'
 
 /**
@@ -99,9 +99,9 @@ export function assembleSignedTransaction(
   // Our own tx must be sane and owned by the connected address; anything else is a bug here.
   if ((unsigned as { signature?: unknown }).signature)
     throw new Error('assembleSignedTransaction: the unsigned tx already has a signature')
-  if (!utils.transaction.txCheck(unsigned))
+  if (!tronWebNow().utils.transaction.txCheck(unsigned))
     throw new Error('assembleSignedTransaction: the unsigned tx is inconsistent')
-  if (ownerHex(unsigned) !== TronWeb.address.toHex(expectedAddress).toLowerCase())
+  if (ownerHex(unsigned) !== tronWebNow().TronWeb.address.toHex(expectedAddress).toLowerCase())
     throw new Error('assembleSignedTransaction: the tx is not owned by the signer address')
 
   const answer = unwrapWalletResult(walletResult)
@@ -124,7 +124,7 @@ export function assembleSignedTransaction(
 
   let recovered: string
   try {
-    recovered = Trx.ecRecover(signed) as string
+    recovered = tronWebNow().Trx.ecRecover(signed) as string
   }
   catch (error) {
     throw new SignerError('WALLET_WRONG_SIGNER', 'The signature does not match the transaction', error)

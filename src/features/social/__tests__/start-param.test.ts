@@ -30,11 +30,9 @@ describe('parseStartParam', () => {
     expect(parseStartParam(UUID)).toEqual({ type: 'referral', referrerId: UUID })
   })
 
-  it('pay_<id> and claim are unchanged', () => {
+  it('pay_<id> is a payment request', () => {
     expect(parseStartParam('pay_Ab12Cd34Ef')).toEqual({ type: 'pay', requestId: 'Ab12Cd34Ef' })
-    expect(parseStartParam('claim')).toEqual({ type: 'claim' })
     expect(parseStartParam('pay_short')).toBeNull()
-    expect(parseStartParam('claim_x')).toBeNull()
   })
 
   it('tx_<64 hex> is a transaction (txid lowercased)', () => {
@@ -52,9 +50,8 @@ describe('referrerIdFromStartParam', () => {
   it.each(START_SCREENS)('keyword %s is never a referrer', (screen) => {
     expect(referrerIdFromStartParam(screen)).toBeUndefined()
   })
-  it('pay, claim and tx are not referrers', () => {
+  it('pay and tx are not referrers', () => {
     expect(referrerIdFromStartParam('pay_Ab12Cd34Ef')).toBeUndefined()
-    expect(referrerIdFromStartParam('claim')).toBeUndefined()
     expect(referrerIdFromStartParam(`tx_${TXID}`)).toBeUndefined()
   })
   it('ref_<code> and legacy ids are', () => {

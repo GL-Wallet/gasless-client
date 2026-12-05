@@ -17,17 +17,17 @@ export type { RecentRecipient }
 /**
  * Recent recipients (outgoing USDT history, the exchange deposit address
  * excluded) merged with saved contacts from the address book (flag
- * socialPayments). Newest first. `contacts` are the labelled entries, A to Z.
+ * addressBook). Newest first. `contacts` are the labelled entries, A to Z.
  */
 export function useRecipients(limit = 8) {
   const wallet = useWallet()
-  const social = SHIPPED.socialPayments
+  const addressBook = SHIPPED.addressBook
   const { entries, loaded, load } = useAddressBookStore()
 
   useEffect(() => {
-    if (social && !loaded)
+    if (addressBook && !loaded)
       load().catch(() => {})
-  }, [social, loaded, load])
+  }, [addressBook, loaded, load])
 
   const history = useQuery({
     queryKey: ['recent-recipients-history', wallet.address],
@@ -43,7 +43,7 @@ export function useRecipients(limit = 8) {
     retry: retryReads(1),
   })
 
-  const saved = useMemo(() => (social ? entries : []), [social, entries])
+  const saved = useMemo(() => (addressBook ? entries : []), [addressBook, entries])
   const recent = useMemo(() => {
     const rows = (history.data ?? []).filter(tx => tx.to !== exchangeAddress)
     return mergeRecipients(saved, rows, wallet.address, limit)

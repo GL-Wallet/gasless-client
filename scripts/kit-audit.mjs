@@ -3,7 +3,7 @@
  * kit-audit: where do form controls, surfaces, rows, buttons and chips come from?
  *
  * Usage: node scripts/kit-audit.mjs [--md] [--json]
- *   (default) prints a summary; --md prints the markdown tables used in docs/design/KIT-AUDIT.md.
+ *   (default) prints a summary; --md prints the markdown tables used in docs/design/system/KIT-AUDIT.md.
  *
  * Every JSX element in src/** /*.tsx (tests, stories and src/dev excluded) is classified by
  * category (input, textarea, select, search, otp/pin, amount, card/surface, list row, button,

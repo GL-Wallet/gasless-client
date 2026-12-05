@@ -53,7 +53,8 @@ export function ReferralPage() {
   const earnedTotal = all.friends?.reduce((sum, f) => sum + friendEarned(f), 0)
 
   const handleClaimReward = useCallback(async (): Promise<boolean> => {
-    if (!user || !minRewardLimit || (reward && reward < minRewardLimit))
+    // No wallet (still hydrating): there is nowhere to send the reward yet.
+    if (!user || !wallet || !minRewardLimit || (reward && reward < minRewardLimit))
       return false
 
     try {
@@ -75,7 +76,7 @@ export function ReferralPage() {
     finally {
       setIsClaimLoading(false)
     }
-  }, [user, minRewardLimit, reward, wallet.address, summary.reward, queryClient, t, i18n.language])
+  }, [user, wallet, minRewardLimit, reward, summary.reward, queryClient, t, i18n.language])
 
   const loadError = summary.reward.error ?? summary.limit.error ?? undefined
   const retryLoad = () => {

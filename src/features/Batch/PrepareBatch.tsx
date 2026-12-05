@@ -271,7 +271,9 @@ export function PrepareBatch() {
                   className="w-full text-left"
                   data-testid="batch-src-paste"
                   before={<SettingsIcon color="green"><ClipboardPaste /></SettingsIcon>}
-                  subtitle={t('payroll.src.pasteSub', 'Copy the columns from Excel or Google Sheets')}
+                  // The string is 44 chars; TGUI's Cell subtitle neither wraps nor ellipsises it,
+                  // so at 390 pt it was cut mid-word ("...or Google Sh"). Wrap instead of clip.
+                  subtitle={<span className="block text-pretty">{t('payroll.src.pasteSub', 'Copy the columns from Excel or Google Sheets')}</span>}
                   onClick={() => setPasteOpen(true)}
                 >
                   {t('payroll.src.paste', 'Paste from a spreadsheet')}
@@ -335,11 +337,11 @@ export function PrepareBatch() {
             )}
 
             <m.div variants={listStagger.item} className="flex flex-col items-center gap-1">
-              <Button mode="plain" size="m" before={<Download className="size-4" aria-hidden />} onClick={() => void downloadTemplate()} data-testid="batch-template">
+              <Button mode="plain" size="m" className="!min-h-11" before={<Download className="size-4" aria-hidden />} onClick={() => void downloadTemplate()} data-testid="batch-template">
                 {t('payroll.src.template', 'Download the template')}
               </Button>
               {accept && (
-                <Button mode="plain" size="s" className="!text-ds-text-secondary" onClick={() => setAccept(undefined)}>
+                <Button mode="plain" size="s" className="!min-h-11 !text-ds-text-secondary" onClick={() => setAccept(undefined)}>
                   {t('payroll.src.greyed', 'Files greyed out? Show all files')}
                 </Button>
               )}

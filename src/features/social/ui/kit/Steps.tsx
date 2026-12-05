@@ -16,7 +16,7 @@ export function Steps({ steps, current, done = false }: { steps: string[], curre
         const state = i < now ? 'done' : i === now ? 'current' : 'pending'
         return (
           <Timeline.Item key={label} header={label} data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
-            {state === 'current' ? t('social.checks.stepNow', 'In progress') : undefined}
+            {state === 'current' ? t('social.common.inProgress', 'In progress') : undefined}
           </Timeline.Item>
         )
       })}

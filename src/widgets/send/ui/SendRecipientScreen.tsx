@@ -1,17 +1,15 @@
 import type { ReactNode } from 'react'
 import type { SendTransfer } from '@/features/wallet-actions/transfer'
 import { Button, Cell, Section, Subheadline, Title } from '@telegram-apps/telegram-ui'
-import { AtSign, ChevronRight, Pencil, Ticket } from 'lucide-react'
+import { AtSign, ChevronRight, Pencil } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
-import { isExternalWallet, useWallet, useWalletStore } from '@/entities/wallet'
+import { useWallet, useWalletStore } from '@/entities/wallet'
 import { formatAmountInput, parseScanPayload, pasteCandidate, shortAddress, useRecipients } from '@/features/wallet-actions/transfer'
 import { WalletAvatar } from '@/features/wallet-switcher'
 import { PREVIEW, SHIPPED } from '@/shared/config/features'
-import { ROUTES } from '@/shared/constants/routes'
-import { navigateForward } from '@/shared/lib/motion'
 import { hapticImpact, hapticNotify, readClipboardQuietly, scanQrCode } from '@/shared/lib/telegram'
 import { AddressField } from '@/shared/ui/form'
 import { IdentityAvatar } from '@/shared/ui/identity-avatar'
@@ -54,15 +52,17 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
   const { t, i18n } = useTranslation()
   const lng = i18n.language
   const social = SHIPPED.socialPayments
+  // The address book is its own feature (contacts, contact labels, "Save as contact").
+  const addressBook = SHIPPED.addressBook
   const v2Fees = PREVIEW.v2Fees
   const { recent, contacts, labelOf } = useRecipients()
   const wallet = useWallet()
   const wallets = useWalletStore(st => st.addresses)
   const otherWallets = wallets.length >= 2 ? wallets.filter(w => w.address !== wallet.address) : []
   const toUsername = social && SHIPPED.sendToUsername
-  const byCheck = SHIPPED.checks && !isExternalWallet(wallet)
   const [touched, setTouched] = useState(false)
   const [scanAmount, setScanAmount] = useState<{ amount: string, token?: 'USDT' | 'TRX' }>()
+  const fieldRef = useRef<HTMLInputElement>(null)
 
   const input = s.draft.input
 
@@ -132,6 +132,18 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
     }
   }
 
+  /**
+   * "Send to a Telegram user" is a search for someone ELSE'S username, not the
+   * "Find me by username" setting: put the field into @-entry and focus it, and the
+   * lookup row below (UsernameLookup, useUsernameLookup) resolves the name into an
+   * address that "Use" fills in.
+   */
+  const searchByUsername = () => {
+    hapticImpact('light')
+    s.setRecipient('@')
+    fieldRef.current?.focus()
+  }
+
   const issueMessage = s.recipientIssue && (s.recipientIssue !== 'format' || touched || input.length >= 34)
     ? recipientIssueMessage(s.recipientIssue, t, input)
     : undefined
@@ -194,6 +206,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
 
       {/* ONE filled field (Paste inside, a glass Scan circle next to it) and one reserved status line. */}
       <AddressField
+        ref={fieldRef}
         data-testid="send-to-input"
         desktopAutoFocus
         statusId="send-to-status"
@@ -214,7 +227,11 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
         }}
         error={issueMessage?.text}
         success={!issueMessage && valid ? t('send.validAddress', 'Valid TRON address') : undefined}
-        hint={!issueMessage && !valid ? reason : undefined}
+        hint={!issueMessage && !valid
+          ? input === '@'
+            ? t('send.username.typeHint', 'Type the @username, then tap Use')
+            : reason
+          : undefined}
       />
 
       {s.typedUsername && (
@@ -243,7 +260,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
                 <Subheadline level="2" className="text-ds-text-secondary">{t('send.newAddress', 'This address is new on TRON. 1 TRX of the fee activates it.')}</Subheadline>
               </Cell>
             ),
-            social && <SaveContact key="save" address={s.address} onSaved={label => s.setRecipient(s.address, { label, username: s.draft.username })} />,
+            addressBook && <SaveContact key="save" address={s.address} onSaved={label => s.setRecipient(s.address, { label, username: s.draft.username })} />,
           ].filter(Boolean)}
         </Section>
       )}
@@ -310,7 +327,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
         </Section>
       )}
 
-      {showPickers && social && contacts.length > 0 && (
+      {showPickers && addressBook && contacts.length > 0 && (
         <Section header={header(t('send.contacts', 'Contacts'))}>
           {contacts.map(c => (
             <Cell
@@ -331,7 +348,7 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
         </Section>
       )}
 
-      {showPickers && (toUsername || byCheck) && (
+      {showPickers && toUsername && (
         <Section header={header(t('send.otherWays', 'Other ways to send'))}>
           {[
             toUsername && (
@@ -343,23 +360,9 @@ export function SendRecipientScreen({ s, onEditAmount, reason }: { s: SendTransf
                 before={<WayIcon tone="var(--tgui--link_color)"><AtSign /></WayIcon>}
                 subtitle={<span className="text-ds-text-secondary">{t('send.toTelegramUserHint', 'By @username, no address needed')}</span>}
                 after={<ChevronRight className="size-4 text-ds-text-tertiary" aria-hidden />}
-                onClick={() => navigateForward(ROUTES.FIND_BY_USERNAME)}
+                onClick={searchByUsername}
               >
                 {t('send.toTelegramUser', 'Send to a Telegram user')}
-              </Cell>
-            ),
-            byCheck && (
-              <Cell
-                key="check"
-                Component="button"
-                type="button"
-                className={rowClass}
-                before={<WayIcon tone="#AF52DE"><Ticket /></WayIcon>}
-                subtitle={<span className="text-ds-text-secondary">{t('send.byCheckHint', 'A link that anyone can claim')}</span>}
-                after={<ChevronRight className="size-4 text-ds-text-tertiary" aria-hidden />}
-                onClick={() => navigateForward(ROUTES.CHECKS_NEW)}
-              >
-                {t('send.byCheck', 'Send by check')}
               </Cell>
             ),
           ].filter(Boolean)}

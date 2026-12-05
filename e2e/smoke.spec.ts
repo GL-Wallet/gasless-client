@@ -126,13 +126,13 @@ test('blocked analytics URLs: app renders, or the dev overlay explains', async (
 
 // Social screens are behind the socialPayments flag (off by default, also in mock):
 // with it on, they render without a page error.
-test('social: /request and /checks/new render (flag on)', async ({ page }) => {
+test('social: /request renders (flag on)', async ({ page }) => {
   const pageErrors: string[] = []
   page.on('pageerror', e => pageErrors.push(String(e)))
   await openScenario(page, 'funded', 'dark')
   await enterPin(page)
   await expect(page.getByText('1,250.75 USDT').first()).toBeVisible()
-  for (const [path, heading] of [['/request', 'Request USDT'], ['/checks/new', 'New check']] as const) {
+  for (const [path, heading] of [['/request', 'Request USDT']] as const) {
     await page.evaluate(p => window.history.pushState({}, '', p), path)
     await page.evaluate(() => window.dispatchEvent(new PopStateEvent('popstate')))
     await expect(page.getByText(heading).first()).toBeVisible()

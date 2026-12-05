@@ -148,8 +148,11 @@ export async function executeUsdtTransfer(
       const txid = response.usdtTxHash || response.txid || pendingTxid
       return { status: 'indeterminate', error: new OutcomePendingError(response.operationId, txid), txid }
     }
+    // No txid in the answer: the relay may hold it, so it is unknown, not failed.
+    // A code from the locale tables (not a bare Error) so the result screen reads
+    // the localised sentence instead of this English diagnostic.
     if (!response?.txid)
-      return { status: 'indeterminate', error: new Error('Transfer answer has no txid'), txid: pendingTxid }
+      return { status: 'indeterminate', error: new AppError('OUTCOME_UNKNOWN', 'Transfer answer has no txid', 'UNKNOWN'), txid: pendingTxid }
     return { status: 'success', txid: response.txid }
   }
   catch (error) {

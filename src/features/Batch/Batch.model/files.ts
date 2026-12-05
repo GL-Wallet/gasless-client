@@ -3,7 +3,7 @@
 // Telegram's downloadFile (Bot API 8.0) needs an HTTPS URL served as an
 // attachment, so it is used for the static template; generated reports go
 // through a Blob link, with "copy as CSV" as the fallback where links can't save.
-import { downloadFile } from '@tma.js/sdk-react'
+import { downloadFile } from '@/shared/lib/telegram'
 import { SAMPLE_CSV, stripBom } from './parse'
 
 export const TEMPLATE_NAME = 'gasless-batch-sample.csv'
@@ -57,12 +57,8 @@ export function saveTextFile(name: string, text: string, type = 'text/csv;charse
 /** The sample file: Telegram's download popup when available, else a Blob link. */
 export async function downloadTemplate(): Promise<void> {
   const url = new URL(`/${TEMPLATE_NAME}`, window.location.origin).toString()
-  try {
-    if (url.startsWith('https://') && downloadFile.isAvailable()) {
-      await downloadFile(url, TEMPLATE_NAME)
-      return
-    }
-  }
-  catch {}
+  // The facade's downloadFile is guarded: it answers false instead of throwing.
+  if (url.startsWith('https://') && await downloadFile(url, TEMPLATE_NAME))
+    return
   saveTextFile(TEMPLATE_NAME, SAMPLE_CSV)
 }

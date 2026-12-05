@@ -174,7 +174,6 @@ describe('roots and parents', () => {
     expect(nav.parentOf('/settings/wallet')).toBe('/app-settings')
     expect(nav.parentOf('/referral/friends')).toBe('/referral')
     expect(nav.parentOf('/passcode-update')).toBe('/settings/security')
-    expect(nav.parentOf('/checks/new')).toBe('/checks')
     expect(nav.parentOf('/transaction/abc')).toBe('/activity')
     expect(nav.parentOf('/wallet-import')).toBe('/')
     expect(nav.parentOf('/')).toBe('/')

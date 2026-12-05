@@ -1,5 +1,5 @@
 /*
- * More tab and its sub-pages: the life layer (docs/design/GLASS-AND-LIFE.md C "More",
+ * More tab and its sub-pages: the life layer (docs/design/system/GLASS-AND-LIFE.md C "More",
  * WALT-SYSTEM pattern 2, ref-37/38). Radii from the --r-* scale, glass from glass.css.
  */
 
@@ -74,6 +74,9 @@ button.ml-chip > svg:last-child { color: var(--tgui--hint_color); }
   animation: ml-ping 1.6s ease-out infinite;
 }
 @keyframes ml-ping { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.2); opacity: 0; } }
+/* Low-end: the badge stays solid, the ring stops. It is a 10 pt dot on a screen
+   that sits open — an endless loop there buys nothing and costs a compositor frame. */
+html[data-perf='low'] .ml-badge::after { animation: none; opacity: 0; }
 
 /* --- Hero on a sub-page (sticker, 22 title, 15 text) --- */
 .ml-hero {

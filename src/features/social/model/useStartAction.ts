@@ -7,7 +7,6 @@ import { navigate } from 'wouter/use-browser-location'
 import { isMnemonicWallet, useWalletStore } from '@/entities/wallet'
 import { useAuth } from '@/kernel/auth'
 import { SHIPPED } from '@/shared/config/features'
-import { ROUTES } from '@/shared/constants/routes'
 import { navigateForward } from '@/shared/lib/motion'
 import { storageGet, storageSet } from '@/shared/lib/safe-storage'
 import { getLaunchId, getStartParam } from '@/shared/lib/telegram'
@@ -78,11 +77,6 @@ export function useStartAction(): boolean {
 
     if (action.type === 'tx') {
       navigate(startTxPath(action.txid))
-      return
-    }
-
-    if (action.type === 'claim' && SHIPPED.checks) {
-      navigate(ROUTES.CLAIM_CHECK)
       return
     }
 

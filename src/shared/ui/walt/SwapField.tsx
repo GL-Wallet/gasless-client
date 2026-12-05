@@ -172,10 +172,11 @@ export function SwapAmountOutput({ value, numeric, muted, approx }: { value: str
   )
 }
 
-/** The accent text action in the label row ("Max", "Deposit"). */
+/** The accent text action in the label row ("Max", "Deposit"). 44 pt both axes: the row is
+    emotional real estate for a one-tap action, and "Max" is only ~24 pt of glyph. */
 export function SwapAsideAction({ children, onClick }: { children: ReactNode, onClick: () => void }) {
   return (
-    <Tappable Component="button" type="button" onClick={onClick} className="-my-2 min-h-11 rounded-lg px-1 text-ds-link">
+    <Tappable Component="button" type="button" onClick={onClick} className="-my-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-ds-link">
       {children}
     </Tappable>
   )

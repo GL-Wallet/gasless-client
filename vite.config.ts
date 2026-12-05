@@ -105,11 +105,15 @@ export default defineConfig(({ command, mode }) => {
       // the bundles, and the plugin deletes them after upload; Caddy answers 404 for *.map.
       sourcemap: process.env.SENTRY_AUTH_TOKEN && process.env.CI ? 'hidden' : false,
       outDir: isPerfBuild ? 'dist-perf' : 'dist',
+      // Vite's modulepreload polyfill is ~1.3 KB inlined in the entry chunk and,
+      // worse, a MutationObserver on the whole document for the life of the app.
+      // Both <link rel=modulepreload> hints here are the entry's own static
+      // imports, which the browser fetches anyway; a browser without support
+      // (iOS < 17.2) just ignores the hint.
+      modulePreload: { polyfill: false },
       rollupOptions: {
-        // claim.html: static landing for check links (spec 003).
         input: {
           main: path.resolve(__dirname, 'index.html'),
-          claim: path.resolve(__dirname, 'claim.html'),
         },
         output: {
           manualChunks: (id, { getModuleInfo }) => {
@@ -121,6 +125,17 @@ export default defineConfig(({ command, mode }) => {
             }
             if (/node_modules\/@telegram-apps\/analytics\//.test(id)) {
               return 'tga'
+            }
+            // TronWeb is the wallet engine: 862 KB minified (223 KB gzipped) with
+            // its crypto stack, and only reachable through src/kernel/tron/lazy.ts.
+            // Its own chunk keeps it out of vendor (which index.html preloads) and
+            // lets it stay cached across deploys. The packages below are used by
+            // nothing but TronWeb (checked with bundle-graph.txt), so they travel
+            // with it: ethers, @noble/* + aes-js (ethereum-cryptography), bignumber,
+            // semver. `validator`/`google-protobuf` stay in vendor: @tma.js needs them
+            // at startup for initData.
+            if (/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:tronweb|ethers|ethereum-cryptography|@noble\/|aes-js|bignumber\.js|semver)\//.test(id)) {
+              return 'tron'
             }
             // Only packages the app needs at startup go to vendor. Wallet
             // adapters / WalletConnect (spec 007) are dynamically imported and
@@ -145,6 +160,25 @@ export default defineConfig(({ command, mode }) => {
       ...(useBasicSsl ? [basicSsl()] : []),
       devErrorOverlay(),
       mockApiFallback(isMock, process.env.VITE_API_BASE_URL),
+      // The first screen's data comes from VITE_API_BASE_URL over a cold
+      // connection: open DNS + TCP + TLS while the bundle is still downloading,
+      // instead of after it (one RTT + one handshake off the first request).
+      // Empty/relative in mock and browser modes, where nothing is injected.
+      {
+        name: 'gasless:preconnect-api',
+        transformIndexHtml(html) {
+          const raw = String(process.env.VITE_API_BASE_URL ?? '').trim()
+          if (!/^https?:\/\//i.test(raw))
+            return html
+          const { origin } = new URL(raw)
+          if (!origin || origin === 'null')
+            return html
+          return html.replace(
+            '</title>',
+            `</title>\n    <link rel="preconnect" href="${origin}" crossorigin />\n    <link rel="dns-prefetch" href="${origin}" />`,
+          )
+        },
+      },
       ...(isPerfBuild ? [] : [noMockInBuild()]),
       // Perf build: module sizes per chunk for scripts/perf (bundle offenders).
       ...(isPerfBuild
@@ -157,11 +191,29 @@ export default defineConfig(({ command, mode }) => {
                 chunks[file] = Object.fromEntries(Object.entries(item.modules).map(([id, m]) => [id.replace(process.cwd(), ''), m.renderedLength]))
             }
             this.emitFile({ type: 'asset', fileName: 'bundle-stats.json', source: JSON.stringify(chunks) })
+            // Who pulled a heavy package into a chunk: one line per module of the
+            // packages below, with the chunks of its direct importers.
+            const tracked = /node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:tronweb|ethers|validator|@noble|google-protobuf|bignumber\.js|semver|aes-js|@sentry-internal\/replay|motion-dom)\//
+            const graph: string[] = []
+            for (const [file, item] of Object.entries(bundle)) {
+              if (item.type !== 'chunk')
+                continue
+              for (const id of Object.keys(item.modules)) {
+                if (!tracked.test(id))
+                  continue
+                const importers = (this.getModuleInfo(id)?.importers ?? [])
+                  // ES2020 target: `Object.hasOwn` is ES2022, and spreading a Set needs
+                  // downlevelIteration. The older forms keep this file compiling as-is.
+                  .map(importer => Object.entries(bundle).find(([, c]) => c.type === 'chunk' && Object.prototype.hasOwnProperty.call(c.modules, importer))?.[0] ?? importer)
+                graph.push(`${file} <- ${id.replace(process.cwd(), '')} <- ${Array.from(new Set(importers)).join(', ')}`)
+              }
+            }
+            this.emitFile({ type: 'asset', fileName: 'bundle-graph.txt', source: graph.join('\n') })
           },
         } satisfies Plugin]
         : []),
 
-      // Dev only: signed initData for running outside Telegram. See docs/dev-setup.md.
+      // Dev only: signed initData for running outside Telegram. See docs/guides/dev-local.md.
       devAccessGuard(devEnv, { isBrowserMode: isBrowserMode || isMock, isTunnel }),
       devInitData(devEnv, isBrowserMode && !isLocalTg),
       devApiGuard(devEnv, isBrowserMode, process.env.VITE_API_BASE_URL),

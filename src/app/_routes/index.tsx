@@ -62,10 +62,7 @@ const PrepareBatchPage = lazyWithReload(() => import('@/pages/Batch/PrepareBatch
 const CreateBatchPage = lazyWithReload(() => import('@/pages/Batch/CreateBatchPage').then(m => ({ default: m.CreateBatchPage })))
 const PaymentRequestPage = lazyWithReload(() => import('@/pages/(social)/PaymentRequestPage').then(m => ({ default: m.PaymentRequestPage })))
 const PayRequestPage = lazyWithReload(() => import('@/pages/(social)/PayRequestPage').then(m => ({ default: m.PayRequestPage })))
-const ChecksPage = lazyWithReload(() => import('@/pages/(social)/ChecksPage').then(m => ({ default: m.ChecksPage })))
-const CreateCheckPage = lazyWithReload(() => import('@/pages/(social)/CreateCheckPage').then(m => ({ default: m.CreateCheckPage })))
 const FindByUsernamePage = lazyWithReload(() => import('@/pages/(social)/FindByUsernamePage').then(m => ({ default: m.FindByUsernamePage })))
-const ClaimCheckPage = lazyWithReload(() => import('@/pages/(social)/ClaimCheckPage').then(m => ({ default: m.ClaimCheckPage })))
 
 /**
  * Screens that create, import or protect a recovery phrase exist only inside
@@ -102,9 +99,6 @@ const InAppBatchPage = inAppWalletOnly(BatchPage)
 const InAppBatchBySlugPage = inAppWalletOnly(BatchBySlugPage)
 const InAppPrepareBatchPage = inAppWalletOnly(PrepareBatchPage)
 const InAppCreateBatchPage = inAppWalletOnly(CreateBatchPage)
-// Checks fund a one-time key from the in-app key (follow-up: through the signer).
-const InAppChecksPage = withWallet(inAppWalletOnly(ChecksPage), ROUTES.WALLET_SETUP)
-const InAppCreateCheckPage = withWallet(inAppWalletOnly(CreateCheckPage), ROUTES.WALLET_SETUP)
 
 // Module level: a new component per render would remount the screen.
 const TgOnlyWalletImportPage = telegramOnly(WalletImportPage)
@@ -157,11 +151,10 @@ function TransactionListParamsRoute({ params }: { params: { token: string } }) {
   return <TransactionListPage token={params.token} />
 }
 
-// Social payments (feature flags, docs/specs/003), module level for the same reason.
+// Social payments (feature flags, openspec/specs/social-ui/spec.md), module level for the same reason.
 const SocialPaymentRequestRoute = withWallet(PaymentRequestPage, ROUTES.WALLET_SETUP)
 const SocialPayRequestRoute = withWallet(PayRequestPage, ROUTES.WALLET_SETUP)
 const SocialFindByUsernameRoute = withWallet(FindByUsernamePage, ROUTES.WALLET_SETUP)
-const SocialClaimCheckRoute = withWallet(ClaimCheckPage, ROUTES.WALLET_SETUP)
 
 export function Routes() {
   // The tab bar is on screen from the first frame, so its other three tabs are one tap
@@ -272,7 +265,7 @@ export function Routes() {
         <Route path={ROUTES.CREATE_BATCH} component={InAppCreateBatchPage} />
         <Route path={ROUTES.UPDATE_BATCH_PARAMS} component={InAppCreateBatchPage} />
 
-        {/* Social payments prototype (feature flags, docs/specs/003) */}
+        {/* Social payments prototype (feature flags, openspec/specs/social-ui/spec.md) */}
         {SHIPPED.paymentRequests && (
           <Route
             path={ROUTES.PAYMENT_REQUEST}
@@ -285,28 +278,10 @@ export function Routes() {
             component={SocialPayRequestRoute}
           />
         )}
-        {SHIPPED.checks && (
-          <Route
-            path={ROUTES.CHECKS}
-            component={InAppChecksPage}
-          />
-        )}
-        {SHIPPED.checks && (
-          <Route
-            path={ROUTES.CHECKS_NEW}
-            component={InAppCreateCheckPage}
-          />
-        )}
         {SHIPPED.sendToUsername && (
           <Route
             path={ROUTES.FIND_BY_USERNAME}
             component={SocialFindByUsernameRoute}
-          />
-        )}
-        {SHIPPED.checks && (
-          <Route
-            path={ROUTES.CLAIM_CHECK}
-            component={SocialClaimCheckRoute}
           />
         )}
       </Suspense>

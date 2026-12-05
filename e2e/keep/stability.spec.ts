@@ -1,5 +1,5 @@
 /**
- * Keep-list guard M12b (docs/design/KEEP-LIST.md): pages open without the content
+ * Keep-list guard M12b (docs/design/system/KEEP-LIST.md): pages open without the content
  * jumping (owner, iPhone 2026-12-04: "the content jumps a little when I open Settings",
  * "the header blinks on the token page"). With a realistic API (300-800 ms), every
  * visible element of the page keeps its place, relative to the page, from its first

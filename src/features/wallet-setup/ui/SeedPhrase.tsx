@@ -132,7 +132,11 @@ export function SeedPhrase({
                     className="group !absolute inset-0 z-[2] flex items-center justify-center rounded-input text-ds-text outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
                   >
                     {/* One centred affordance on the particle field (Telegram spoiler grammar). */}
-                    <span className="flex flex-col items-center gap-1 rounded-card bg-ds-surface/80 px-6 py-4 backdrop-blur-md transition-transform duration-150 group-active:scale-95">
+                    {/* Solid plate, not `backdrop-blur-md`: this pill sits ON the
+                        particle canvas, so a blur here re-rasters its backdrop every
+                        frame the canvas repaints (60x/s). The dots behind are 1 px;
+                        the tint is what reads, and the layer is now opaque paint. */}
+                    <span className="flex flex-col items-center gap-1 rounded-card bg-ds-surface/95 px-6 py-4 transition-transform duration-150 group-active:scale-95">
                       <Eye className="mb-1 size-7" strokeWidth={1.75} aria-hidden />
                       <Subheadline level="1" weight="2">{t('onboarding.seed.tapToReveal', 'Tap to reveal')}</Subheadline>
                       <Caption level="1" className="text-ds-text-secondary">{t('onboarding.seed.revealHint', 'Make sure no one is watching')}</Caption>

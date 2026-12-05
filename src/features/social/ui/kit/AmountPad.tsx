@@ -149,7 +149,9 @@ export function AmountPad({ value, onChange, token = 'USDT', label, hint, error,
                 type="button"
                 mode={p.value === value ? 'bezeled' : 'gray'}
                 size="s"
-                className="walt-chip min-w-14 transition-transform active:scale-95"
+                // `walt-chip` pins height 32 with !important; these are tappable presets, so the
+                // 44 pt floor has to win with its own !.
+                className="walt-chip !min-h-11 min-w-14 transition-transform active:scale-95"
                 aria-pressed={p.value === value}
                 onClick={() => pickPreset(p)}
               >

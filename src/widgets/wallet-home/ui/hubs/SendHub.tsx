@@ -1,5 +1,5 @@
 import { Caption } from '@telegram-apps/telegram-ui'
-import { AtSign, Layers, ScanLine, Ticket } from 'lucide-react'
+import { AtSign, Layers, ScanLine } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { isExternalWallet, useWallet } from '@/entities/wallet'
 import { sendPath, useQuickSend } from '@/features/wallet-actions/transfer'
@@ -13,14 +13,13 @@ import { HubOption, HubSection } from './HubOption'
 
 /**
  * Send hub (Walt pattern). Job: "pay someone". Recent recipients first (one tap
- * to a prefilled form), then the ways to send, each with its facts. @username
- * and checks appear behind the socialPayments flag.
+ * to a prefilled form), then the ways to send, each with its facts. The @username
+ * row follows `sendToUsername` (available, or "Soon" when that build has it off).
  */
 export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation()
-  // Recent recipients with contact names (address book, flag socialPayments).
+  // Recent recipients with contact names (address book, flag addressBook).
   const { recipients, open: openQuickSend } = useQuickSend(5)
-  const social = SHIPPED.socialPayments
   const wallet = useWallet()
   const go = (to: string) => {
     onOpenChange(false)
@@ -59,12 +58,17 @@ export function SendHub({ open, onOpenChange }: { open: boolean, onOpenChange: (
               subtitle={feeIsInTrx() ? t('hub.send.addressFactsShort', 'Paste or scan · ~$1 fee') : t('hub.send.addressFactsV2', 'Paste or scan · Fee paid in USDT')}
               onClick={() => go(sendPath())}
             />,
-            social && (
-              <HubOption key="username" soon icon={<AtSign />} title={t('hub.send.username', 'A Telegram user (@username)')} subtitle={t('hub.send.usernameFacts', 'No address needed')} />
-            ),
-            // Checks are funded from the in-app key: not for a connected wallet (spec 007).
-            (social || SHIPPED.checks) && !isExternalWallet(wallet) && (
-              <HubOption key="check" soon={!SHIPPED.checks} icon={<Ticket />} title={t('hub.send.check', 'Create a check (link)')} subtitle={t('hub.send.checkFacts', 'Anyone with the link can claim it')} onClick={() => go(ROUTES.CHECKS)} />
+            SHIPPED.sendToUsername && (
+              <HubOption
+                key="username"
+                icon={<AtSign />}
+                // Shown only while the feature is on; "Soon" for the build where it is
+                // off, so the row never offers a recipient step the flow does not have.
+                soon={!SHIPPED.sendToUsername}
+                title={t('hub.send.username', 'A Telegram user (@username)')}
+                subtitle={t('hub.send.usernameFacts', 'No address needed')}
+                onClick={() => go(sendPath())}
+              />
             ),
           ]}
         </HubSection>

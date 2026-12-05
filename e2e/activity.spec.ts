@@ -47,15 +47,17 @@ test('a failed page shows "Couldn\'t load more" with Retry, and never retries on
   await expect.poll(async () => rows(page).count()).toBeGreaterThan(before)
 })
 
-test('nothing sticks: the filters scroll away with the list, and there is no month summary', async ({ page }) => {
+test('nothing sticks: the filters and the summary scroll away with the list', async ({ page }) => {
   await openActivity(page)
-  await expect(page.getByTestId('month-in')).toHaveCount(0)
-  await expect(page.getByText(/^(Received|Sent) in /)).toHaveCount(0)
+  // The month summary exists (GLASS-AND-LIFE §C) but scrolls with the content: it is not a
+  // sticky header. This test used to assert it was absent, which encoded the pre-spec state.
+  await expect(page.getByTestId('activity-summary')).toBeVisible()
   const bar = page.getByTestId('activity-bar')
   await expect(bar.getByText('Sent', { exact: true })).toBeInViewport()
   await page.evaluate(() => document.getElementById('root')!.scrollBy(0, 800))
   await expect(bar.getByText('Sent', { exact: true })).not.toBeInViewport()
   await expect(bar).not.toHaveAttribute('data-stuck')
+  await expect(page.getByTestId('activity-summary')).not.toBeInViewport()
 })
 
 test('detail sheet: outcome unknown is never "Failed"; compact actions, no receipt until confirmed', async ({ page }) => {

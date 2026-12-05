@@ -64,9 +64,11 @@ export function OnboardingPage() {
 
   // 44 pt hit area for an inline legal link: the underline text stays small, the target does
   // not. `-my-3` keeps the sentence's line box from growing.
+  // With no URL the term is plain text: an accent-coloured span still read as
+  // a link and swallowed the tap (the welcome never renders a dead link).
   const link = (url: string | undefined) => url
     ? <Caption level="1" weight="3" Component="button" className="-my-3 inline-flex min-h-11 items-center text-ds-accent" onClick={() => openExternalLink(url)} />
-    : <Caption level="1" weight="3" Component="span" className="text-ds-accent" />
+    : <Caption level="1" weight="3" Component="span" />
 
   return (
     <div className="flex flex-1 flex-col">

@@ -122,7 +122,7 @@ test('batch (payroll) screens', async ({ page }) => {
   ])
 })
 
-test('social screens (payment links, checks, username lookup)', async ({ page }) => {
+test('social screens (payment links, username lookup)', async ({ page }) => {
   await open(page)
   await visit(page, [
     { path: '/request', check: visible(page.getByTestId('request-form')) },
@@ -130,9 +130,6 @@ test('social screens (payment links, checks, username lookup)', async ({ page })
     { path: '/request/MockOpen01', check: visible(page.getByTestId('pay-open-amount')) },
     { path: '/request/MockExpir1', check: visible(page.getByTestId('pay-expired')) },
     { path: '/request/MockGone01', check: visible(page.getByTestId('pay-not-found')) },
-    { path: '/checks', check: visible(page.getByTestId('checks-page')) },
-    { path: '/checks/new', check: visible(page.getByRole('heading', { name: 'New check' })) },
-    { path: '/claim', check: visible(page.getByTestId('claim-page')) },
     { path: '/find-by-username', check: visible(page.getByTestId('find-by-username')) },
   ])
 })

@@ -1,6 +1,6 @@
 import type { MnemonicWallet, Wallet } from './types'
 import { getHashedPasscode } from '@/kernel/auth/utils/getHashedPasscode'
-import { tronService } from '@/kernel/tron'
+import { loadTron, tronNow } from '@/kernel/tron/lazy'
 import { decrypt, encrypt } from '@/shared/lib/crypto-js'
 import { isMnemonicWallet } from './types'
 
@@ -27,10 +27,22 @@ export function tryDecrypt(blob: string | undefined, passcode: string): string |
   }
 }
 
-/** Address the phrase derives (the wallet's identity). */
-export function deriveAddress(phrase: string): string | null {
+/**
+ * Address the phrase derives (the wallet's identity), loading the Tron kernel
+ * first: TronWeb is 860 KB (223 KB gz) and stays out of the startup graph.
+ */
+export async function deriveAddress(phrase: string): Promise<string | null> {
+  await loadTron()
+  return deriveAddressNow(phrase)
+}
+
+/** Same, with the kernel already resident (after unlock); null when it is not. */
+export function deriveAddressNow(phrase: string): string | null {
+  const tron = tronNow()
+  if (!tron)
+    return null
   try {
-    return tronService.restoreWallet(phrase).address ?? null
+    return tron.tronService.restoreWallet(phrase).address ?? null
   }
   catch {
     return null
@@ -134,12 +146,13 @@ export function planPasscodeChange(wallets: Wallet[], oldPasscode: string, newPa
  * must derive the wallet's own address. Then it is re-encrypted with the
  * current passcode (round trip verified). Null when `oldPasscode` opens nothing.
  */
-export function planUnlockWithOldPasscode(wallet: MnemonicWallet, oldPasscode: string, currentPasscode: string, archive: string[] = []): Rekey | null {
+export async function planUnlockWithOldPasscode(wallet: MnemonicWallet, oldPasscode: string, currentPasscode: string, archive: string[] = []): Promise<Rekey | null> {
+  await loadTron()
   for (const blob of [wallet.encryptedMnemonic, ...[...archive].reverse()]) {
     const phrase = tryDecrypt(blob, oldPasscode)
     if (phrase === null)
       continue
-    if (deriveAddress(phrase) !== wallet.address)
+    if (deriveAddressNow(phrase) !== wallet.address)
       throw new VaultError('WRONG_WALLET')
     return rekeyed(wallet, phrase, currentPasscode)
   }
@@ -147,8 +160,9 @@ export function planUnlockWithOldPasscode(wallet: MnemonicWallet, oldPasscode: s
 }
 
 /** Recovery with the 12 words: the phrase must derive this wallet's address. */
-export function planRestoreWithPhrase(wallet: MnemonicWallet, phrase: string, currentPasscode: string): Rekey {
-  if (deriveAddress(phrase) !== wallet.address)
+export async function planRestoreWithPhrase(wallet: MnemonicWallet, phrase: string, currentPasscode: string): Promise<Rekey> {
+  await loadTron()
+  if (deriveAddressNow(phrase) !== wallet.address)
     throw new VaultError('WRONG_WALLET')
   return rekeyed(wallet, phrase, currentPasscode)
 }

@@ -4,7 +4,7 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { immer } from 'zustand/middleware/immer'
-import { getPrivateKey } from '@/entities/wallet' // Assuming this is a synchronous getter or handles its own async
+import { getPrivateKeyAsync } from '@/entities/wallet'
 import { tronService } from '@/kernel/tron' // Your Tron service
 import { batch } from '@/shared/api/batch' // Your batch API service
 import { fee } from '@/shared/api/fee'
@@ -465,7 +465,7 @@ export const useCreateBatchStore = create<
         const stepId = EBatchStep.TransactionPreparation
         _updateStepState(stepId, EStepStatus.Pending, { progress: 0 })
 
-        const privateKey = getPrivateKey() // Assuming this is available
+        const privateKey = await getPrivateKeyAsync()
         if (!privateKey) {
           const error = new Error('Private key not available for signing.')
           _updateStepState(stepId, EStepStatus.Error, { error })
@@ -563,7 +563,7 @@ export const useCreateBatchStore = create<
 
         _updateStepState(stepId, EStepStatus.Pending, { progress: 0 })
 
-        const privateKey = getPrivateKey() // Assuming this is available
+        const privateKey = await getPrivateKeyAsync()
         if (!privateKey) {
           const error = new Error('Private key not available for signing.')
           _updateStepState(stepId, EStepStatus.Error, { error })

@@ -4,7 +4,7 @@ import { getHomeScreenStatus, hapticImpact, onHomeScreenAdded, requestAddToHomeS
 import { addToHomeStep } from './home-step'
 
 // Per device on purpose (a shortcut is per device): localStorage, not CloudStorage.
-// Same key as maybePromptAddToHomeScreen, so the two never both prompt.
+// The key is shared with the add-to-home helpers, so nothing prompts twice.
 const PROMPTED_KEY = 'gasless/a2hs-prompted'
 const HIDDEN_KEY = 'gasless/a2hs-hidden'
 

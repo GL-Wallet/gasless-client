@@ -235,10 +235,11 @@ function useSendHero(kind: OutcomeKind, token: string, state: ResultState) {
 
 /**
  * Support details as one quiet row under the steps: "Reference 7f3a…" with a
- * copy icon ("Copied" as a TGUI Snackbar), never a raw error code. The server's
- * own message goes under the card as small print.
+ * copy icon ("Copied" as a TGUI Snackbar), never a raw error code. A sentence
+ * the flow itself mapped goes under the card; the backend's own English message
+ * only ever appears there under the "Support detail" label.
  */
-function SupportDetails({ id, message }: { id?: string, message?: string }) {
+function SupportDetails({ id, message, serverMessage }: { id?: string, message?: string, serverMessage?: string }) {
   const { t } = useTranslation()
   const { copy } = useCopyToClipboard()
   const [copied, setCopied] = useState(false)
@@ -273,6 +274,13 @@ function SupportDetails({ id, message }: { id?: string, message?: string }) {
         </Section>
       )}
       {message && <Caption level="1" className="px-4 text-ds-text-secondary">{message}</Caption>}
+      {/* The backend's own sentence: labelled and last, never the description
+          (every outcome sentence is localised). */}
+      {serverMessage && (
+        <Caption level="1" className="px-4 text-ds-text-secondary">
+          {t('send.result.supportDetail', 'Support detail: {{message}}', { message: serverMessage })}
+        </Caption>
+      )}
       {copied && (
         <Snackbar duration={2000} onClose={() => setCopied(false)} before={<CheckCheck className="size-5" aria-hidden />}>
           {t('send.copied', 'Copied')}
@@ -293,18 +301,22 @@ function supportIdOf(error?: { code?: string, operationId?: string }) {
   return [error.code, error.operationId].filter(Boolean).join(' · ') || undefined
 }
 
-function ProblemResult({ tone, title, description, detail, token, kind, txid, supportId, fix }: {
+function ProblemResult({ tone, title, description, detail, serverMessage, token, kind, txid, supportId, fix, note }: {
   tone: 'danger' | 'warning'
   title: string
   description: string
-  /** The server's own message, small, for support. */
+  /** A sentence the flow mapped from a code, small, under the steps. */
   detail?: string
+  /** The backend's own English message, small, under the "Support detail" label. */
+  serverMessage?: string
   token: string
   kind: OutcomeKind
   txid?: string
   supportId?: string
   /** A way out under the steps (insufficient balance: get TRX / receive). */
   fix?: ReactNode
+  /** One more line under the sentence (e.g. the status poll gave up). */
+  note?: string
 }) {
   const { t } = useTranslation()
   const state: ResultState = tone === 'danger' ? 'failed' : 'unknown'
@@ -326,11 +338,14 @@ function ProblemResult({ tone, title, description, detail, token, kind, txid, su
         detail={hero ? hero.to : description}
       >
         {hero && <Subheadline level="2" className="max-w-80 text-ds-text-secondary">{sentence}</Subheadline>}
+        {/* Under the sentence, not instead of it: the window closing is one more
+            fact about the same state, never a second verdict. */}
+        {note && <Caption level="1" className="max-w-80 text-ds-text-secondary">{note}</Caption>}
       </ResultHero>
       {kind === 'transfer' && <ResultSteps steps={steps} />}
       {fix}
       {txid && <ExplorerLinks txid={txid} />}
-      <SupportDetails id={supportId} message={detail} />
+      <SupportDetails id={supportId} message={detail} serverMessage={serverMessage} />
     </div>
   )
 }
@@ -415,7 +430,7 @@ export function TransactionResultPage({ txid }: { txid: string }) {
   // Backend code -> user message (spec 009 §4); the English server text only for unknown codes.
   const copy = describeError(error, t)
   // Unknown: the relay status settles it (spec 009 §3) and replaces this page.
-  useRelayResolution(status === 'unknown' && hasTxid ? txid : undefined, kind, token)
+  const relayPoll = useRelayResolution(status === 'unknown' && hasTxid ? txid : undefined, kind, token)
 
   // Submitted: follow the transaction on chain (confirmed / failed / still pending).
   const chain = useOnChainStatus(status === 'submitted' && hasTxid ? txid : undefined)
@@ -529,7 +544,7 @@ export function TransactionResultPage({ txid }: { txid: string }) {
             description={copy?.message ?? (kind === 'transfer'
               ? t('send.result.failedDescription', 'No funds were taken from your wallet. Check the amount and fee, then try again.')
               : t('transaction.outcome.failed.description'))}
-            detail={copy?.known ? undefined : error?.serverMessage}
+            serverMessage={copy?.known ? undefined : error?.serverMessage}
             token={token}
             kind={kind}
             supportId={supportIdOf(error)}
@@ -545,8 +560,12 @@ export function TransactionResultPage({ txid }: { txid: string }) {
             token={token}
             kind={kind}
             txid={hasTxid ? txid : undefined}
-            detail={copy?.known ? copy.message : error?.serverMessage}
+            detail={copy?.known ? copy.message : undefined}
+            serverMessage={copy?.known ? undefined : error?.serverMessage}
             supportId={supportIdOf(error)}
+            // The poll stopped two minutes ago without a final state: same copy,
+            // one line saying it is taking longer, still no retry.
+            note={relayPoll.gaveUp ? t('transaction.outcome.submitted.slow') : undefined}
           />
         )}
       </div>

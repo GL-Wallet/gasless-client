@@ -14,10 +14,6 @@ src/features/referral/ui/RewardsActive.tsx
 src/features/referral/ui/RewardsFriendsList.tsx
 src/features/referral/ui/RewardsHero.tsx
 src/features/referral/ui/RewardsSections.tsx
-src/features/social/checks/ui/CheckWarnings.tsx
-src/features/social/checks/ui/ChecksPage.tsx
-src/features/social/checks/ui/ClaimCheckPage.tsx
-src/features/social/checks/ui/CreateCheckPage.tsx
 src/features/social/ui/FindByUsername.tsx
 src/features/social/ui/IncomingInvitesBanner.tsx
 src/features/social/ui/IncomingRequestBanner.tsx
@@ -79,9 +75,6 @@ src/pages/(app)/(settings)/SettingsSubPages.tsx
 src/pages/(app)/(splash)/SplashPage.tsx
 src/pages/(app)/HomePage.tsx
 src/pages/(layouts)/MainLayout.tsx
-src/pages/(social)/ChecksPage.tsx
-src/pages/(social)/ClaimCheckPage.tsx
-src/pages/(social)/CreateCheckPage.tsx
 src/pages/(social)/FindByUsernamePage.tsx
 src/pages/(social)/PayRequestPage.tsx
 src/pages/(social)/PaymentRequestPage.tsx

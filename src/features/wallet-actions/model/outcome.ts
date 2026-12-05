@@ -2,6 +2,7 @@ import type { AppErrorInfo } from '@/shared/lib/api-error'
 import { navigate } from 'wouter/use-browser-location'
 import { ROUTES } from '@/shared/constants/routes'
 import { track } from '@/shared/lib/analytics'
+import { queryClient } from '@/shared/lib/react-query'
 import { urlJoin } from '@/shared/utils/urlJoin'
 
 /**
@@ -58,10 +59,29 @@ export function getOutcomeRoute(outcome: TransactionOutcome): string {
   return `${urlJoin(ROUTES.TRANSACTION_RESULT, outcome.txid ?? 'no-txid')}?${params.toString()}`
 }
 
+/**
+ * A transfer or an exchange changes what Home and Activity show. The global query
+ * default (`staleTime: QUERY_STALE_MS`) means a fresh-looking history is not
+ * re-read on mount, so the screens the user returns to are told explicitly here
+ * instead of waiting up to 15 s (and the slowest poll) for the row to appear.
+ * A `failed` outcome never reached the network, so nothing changed.
+ */
+function invalidateAfter(outcome: TransactionOutcome) {
+  // `failed` normally means nothing was broadcast, so nothing changed. A failure
+  // that still carries a txid is the exception (a signed tx that may be on-chain:
+  // spec 009 never calls that "unknown" but the history must still be re-read).
+  if (outcome.status === 'failed' && !outcome.txid)
+    return
+  // Prefix match: the recent rows, the paged list, every wallet and token.
+  void queryClient.invalidateQueries({ queryKey: ['history'] })
+  void queryClient.invalidateQueries({ queryKey: ['recent-recipients-history'] })
+}
+
 /** Records, tracks and shows the outcome on the result page. */
 export function reportOutcome(outcome: TransactionOutcome) {
   lastOutcome = outcome
   trackOutcome(outcome)
+  invalidateAfter(outcome)
   navigate(getOutcomeRoute(outcome))
 }
 
@@ -72,5 +92,6 @@ export function reportOutcome(outcome: TransactionOutcome) {
 export function resolveOutcome(outcome: TransactionOutcome) {
   lastOutcome = outcome
   trackOutcome(outcome)
+  invalidateAfter(outcome)
   navigate(getOutcomeRoute(outcome), { replace: true })
 }

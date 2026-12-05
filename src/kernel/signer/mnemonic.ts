@@ -1,5 +1,5 @@
 import type { SignBatchItem, SignBatchOptions, SignedTransaction, Signer, Transaction } from './types'
-import { TronWeb } from 'tronweb'
+import { tronWebNow } from '@/kernel/tron/lazy'
 import { createReadOnlyTronWeb } from '@/kernel/tron/model/builders'
 import { signSequentially } from './batch'
 
@@ -9,7 +9,7 @@ import { signSequentially } from './batch'
  * also checks that the key owns the tx). The key stays in this closure.
  */
 export function createMnemonicSigner(privateKey: string): Signer {
-  const address = TronWeb.address.fromPrivateKey(privateKey)
+  const address = tronWebNow().TronWeb.address.fromPrivateKey(privateKey)
   if (!address)
     throw new Error('Invalid private key')
   const tronWeb = createReadOnlyTronWeb()

@@ -72,7 +72,7 @@ Live code to copy from:
 - Tailwind classes in `className` override TGUI. TGUI typography sets colour and weight:
   override with `!` (`!text-ds-success`).
 - Dev: `npm run dev:browser` (mock Telegram with a fake bottom bar), `npm run dev:tg:local`
-  (real Telegram Desktop on this computer). See `docs/dev-setup.md`.
+  (real Telegram Desktop on this computer). See `docs/guides/dev-local.md`.
 
 ## Verify
 `npx tsc -b`, `npx eslint src` (0 errors), `npm run build` (production, obfuscator on).

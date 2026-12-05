@@ -2,7 +2,7 @@
  * Recipient input and scanned payloads (pure, unit-tested in recipient.test.ts).
  * Shared contract for Home "Scan" and "Quick send" (see openspec/specs/send-flow/spec.md).
  */
-import { TronWeb } from 'tronweb'
+import { isTronAddress } from '@/shared/lib/tron-address'
 import { normalizeLinkAmount } from './amount'
 
 const TRON_ADDRESS = /^T[1-9A-HJ-NP-Za-km-z]{33}$/
@@ -18,7 +18,7 @@ export function looksLikeTronAddress(value: string): boolean {
 
 /** Format plus base58check checksum (the same rule Send applies before it enables Continue). */
 export function isValidTronAddress(value: string): boolean {
-  return looksLikeTronAddress(value) && TronWeb.isAddress(value)
+  return looksLikeTronAddress(value) && isTronAddress(value)
 }
 
 /** Clipboard text worth offering as "Paste T…": a checksum-valid address that is not ours. */

@@ -1,5 +1,5 @@
 /**
- * Keep-list guards (docs/design/KEEP-LIST.md): UX and logic. Cheap checks in mock mode.
+ * Keep-list guards (docs/design/system/KEEP-LIST.md): UX and logic. Cheap checks in mock mode.
  */
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'

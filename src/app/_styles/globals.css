@@ -319,6 +319,10 @@ html:not(.dark) .ds-aa {
   from { transform: scale(0.6); }
   to { transform: scale(1); }
 }
+/* A one-shot fade for decorative art that mounts with a screen (Sticker). CSS, not
+   a motion component: no MotionValue, no rAF registration, no bundle. */
+@keyframes ds-fade-in { from { opacity: 0; } }
+.ds-fade-in { animation: ds-fade-in 0.16s ease-out both; }
 @keyframes gl-coin-in {
   from { translate: var(--gl-coin-from, 0 24px); scale: 0.92; }
   to { translate: 0 0; scale: 1; }
@@ -327,6 +331,11 @@ html:not(.dark) .ds-aa {
   0%, 100% { opacity: 0.35; transform: scale(0.7); }
   50% { opacity: 1; transform: scale(1); }
 }
+/* Low-end (perf-class.ts, html[data-perf="low"]): the welcome scene rests. The
+   float and the twinkle are endless transform loops on a screen the user is
+   reading, not scrolling; a 4-core WebView keeps up with them and nothing else. */
+html[data-perf="low"] .gl-float,
+html[data-perf="low"] .gl-twinkle { animation: none; will-change: auto; }
 
 /* Stack transitions (shared/lib/page-stack.ts): the leaving page as a static copy. */
 .nav-ghost {

@@ -1,11 +1,14 @@
+import type { ClipboardEvent, MouseEvent } from 'react'
 import { Caption, Headline, Tappable, Text, Button as TgButton } from '@telegram-apps/telegram-ui'
 import { Eye, EyeOff } from 'lucide-react'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { navigate } from 'wouter/use-browser-location'
-import { getPrivateKey } from '@/entities/wallet'
+import { getPrivateKey, getPrivateKeyAsync } from '@/entities/wallet'
 import { ROUTES } from '@/shared/constants/routes'
+
+const block = (e: ClipboardEvent | MouseEvent) => e.preventDefault()
 
 /**
  * Same rules as the seed phrase: no clipboard copy (other apps can read the
@@ -13,8 +16,33 @@ import { ROUTES } from '@/shared/constants/routes'
  */
 export function BackupPrivateKey() {
   const [isRevealed, setIsRevealed] = useState(false)
+  // The Tron kernel loads on demand (kernel/tron/lazy): the key needs it, so the
+  // reveal path loads it first and keeps the result in state.
+  const [privateKey, setPrivateKey] = useState<string | null>(() => getPrivateKey())
   const { t } = useTranslation()
-  const privateKey = isRevealed ? getPrivateKey() : null
+
+  useEffect(() => {
+    if (!isRevealed || privateKey)
+      return
+    let alive = true
+    void getPrivateKeyAsync().then(key => alive && setPrivateKey(key), () => {})
+    return () => {
+      alive = false
+    }
+  }, [isRevealed, privateKey])
+
+  // A revealed secret never outlives the screen: the key hides again as soon as
+  // the app goes to the background, exactly as the recovery phrase does.
+  useEffect(() => {
+    if (!isRevealed)
+      return
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden')
+        setIsRevealed(false)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [isRevealed])
 
   return (
     <div className="flex-1 flex flex-col justify-between">
@@ -22,7 +50,13 @@ export function BackupPrivateKey() {
         {isRevealed
           ? (
               <div className="flex flex-col items-center space-y-3">
-                <div data-ph-mask className="walt-card flex min-h-32 w-full items-center justify-center p-4">
+                <div
+                  data-ph-mask
+                  className="walt-card flex min-h-32 w-full items-center justify-center p-4"
+                  onCopy={block}
+                  onCut={block}
+                  onContextMenu={block}
+                >
                   <Text className="w-64 select-none break-all">{privateKey}</Text>
                 </div>
                 <TgButton mode="plain" size="s" before={<EyeOff className="size-4" aria-hidden />} onClick={() => setIsRevealed(false)}>

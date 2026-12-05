@@ -1,5 +1,4 @@
 import { addToHomeScreen, checkHomeScreenStatus, on } from '@tma.js/sdk-react'
-import { storageGet, storageSet } from '@/shared/lib/safe-storage'
 import { safe, safeAsync } from './safe'
 
 /** isSupported() itself throws when the SDK is not initialised (plain web): false then. */
@@ -9,26 +8,6 @@ function supported(): boolean {
 
 // Per device on purpose (the shortcut is per device), so localStorage, not CloudStorage.
 const PROMPTED_KEY = 'gasless/a2hs-prompted'
-
-/**
- * Offers "Add to Home Screen" once, after the first successful transfer.
- * Bot API 8.0+. Skipped when the shortcut exists, the client can't add one,
- * or the prompt was already shown on this device.
- */
-export async function maybePromptAddToHomeScreen(): Promise<void> {
-  if (storageGet('local', PROMPTED_KEY))
-    return
-  if (!supported())
-    return
-
-  const status = await safeAsync('checkHomeScreenStatus', () => checkHomeScreenStatus({ timeout: 3000 }))
-  // 'missed' = can be added and is not there yet. 'added', 'unsupported', 'unknown': do nothing.
-  if (status !== 'missed')
-    return
-
-  storageSet('local', PROMPTED_KEY, String(Date.now()))
-  safe('addToHomeScreen', () => addToHomeScreen())
-}
 
 /**
  * Whether to show the full-screen "Open Gasless in one tap" promo now: once

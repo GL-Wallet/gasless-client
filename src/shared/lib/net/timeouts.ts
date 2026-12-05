@@ -4,7 +4,7 @@ import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios'
 export const READ_TIMEOUT_MS = 20_000
 /**
  * Money calls (relay transfer, exchange, batch, reward claim, social pay): the
- * server can take ~125 s (docs/client-transfer-contract.md, rule 3: >= 130 s).
+ * server can take ~125 s (docs/guides/client-transfer-contract.md, rule 3: >= 130 s).
  * A client timeout here means "outcome unknown", never "failed".
  */
 export const MONEY_TIMEOUT_MS = 150_000

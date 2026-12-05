@@ -39,7 +39,7 @@ const NETWORKS: Record<Exclude<TronNetwork, 'local'>, NetworkConfig> = {
 const LOCAL_NODE_RE = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i
 
 /**
- * Full-stack local development (docs/dev-local.md): `VITE_TRON_NODE` points at a TRE node and
+ * Full-stack local development (docs/guides/dev-local.md): `VITE_TRON_NODE` points at a TRE node and
  * `VITE_USDT_CONTRACT_ADDRESS` at the MockUSDT deployed on it, `VITE_TRONGRID_BASE_URL` at the
  * local TronGrid v1 shim (TRE does not index TRC-20 transfers). Dev builds only, and the node must
  * be loopback — same rule as the dev API proxy — so a production bundle can never be pointed at a

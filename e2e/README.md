@@ -35,11 +35,15 @@ Screenshots go to `test-results/screenshots` (`SCREENSHOT_DIR`).
 | `send-edge.spec.ts` | Recipient guards (own address, typo, short), over-balance fix, TRX activation fee + MAX keeps the fee |
 | `batch.spec.ts` | Payroll money path: CSV upload, fix, review, sign, send, retry, export |
 | `batch-payroll.spec.ts` | Client-only payroll: paste parser, saved lists (CloudStorage), repeat a batch, template, 100-recipient limit, by-hand self-address, list/detail filters + report, a refused send and its Try again |
-| `receive-flow.spec.ts`, `receive-methods.spec.ts` | Receive methods, deposit detection, request links, checkout states |
+| `receive-flow.spec.ts`, `receive-methods.spec.ts`, `receive-address.spec.ts` | Receive methods, deposit detection, request links, checkout states; the address page itself (Copy → clipboard + toast, QR toggle, Share address / Ask a friend handing the address to Telegram) |
 | `activity.spec.ts`, `home-blocks.spec.ts`, `result-states.spec.ts`, `error-contract.spec.ts`, `resilience.spec.ts` | Activity paging/filters, Home cards, result states, the full backend error matrix, offline/API-down |
-| `claim-landing.spec.ts` | The static `/claim.html#k=…` page: the claim card, the incomplete-link state, the key never printed, no network calls |
+| `activity-search.spec.ts` | Activity search (an amount, a counterparty address, a query that matches nothing → "Show all"), the requests section stepping aside under a query, the segments narrowing the list while a query survives the switch, and the asset page's "See all" → `?token=` chip narrowing/widening |
+| `send-amount-input.spec.ts` | The amount field's own guards: empty and zero keep Continue off (and pressing it does not advance), a seventh decimal and a tenth integer digit are refused instead of rounding the payment |
+| `send-steps-back.spec.ts` | Back inside Send: the review sheet closes and lands on the amount step (nothing signed), and Back on the recipient step keeps the amount, token and recipient |
+| `result-actions.spec.ts` | Result actions: Explorer points at this txid on Tronscan, Share hands the transaction (not the app) to Telegram, a confirmed transfer offers the receipt, and an unknown outcome's "Check history" lands on the token's history |
+| `settings-language.spec.ts` | A language switch re-renders the screens already built (More rows, tab bar, Activity copy) and switching back restores English |
 | `delight.spec.ts`, `add-to-home.spec.ts`, `promo-carousel.spec.ts`, `tab-highlight.spec.ts` | Smart paste, amount chips, pull-to-refresh, home screen, promos, tab highlighting |
-| `social.spec.ts` | Check creation (consent gate → passcode → link → listed), claim link parser, @username lookup in Send, find-me setting |
+| `social.spec.ts` | @username lookup in Send, find-me setting |
 | `rewards.spec.ts`, `sheet-drag.spec.ts`, `keypad-dock.spec.ts`, `desktop-focus.spec.ts` | Rewards, sheets, keypad docking, focus |
 | `keep/*` | Kept behaviours (back button, motion, stability, UX invariants) |
 | `e2e-perf/` | Performance budgets (own config: `npm run test:perf`) |
@@ -56,7 +60,7 @@ run from `playwright.own-wallet.config.ts` / the UI-score harness.
 - **A sheet hides the tab bar** (`useBottomButtonsVisible`): press `Escape`
   (or close it) before clicking a tab.
 - **Use the page's own words** (roles + visible text) where possible; `data-testid`
-  exists for repeated rows (`batch-row`, `wallet-row`, `check-row`).
+  exists for repeated rows (`batch-row`, `wallet-row`).
 - **The dev Telegram mock answers dialogs with `window.confirm`** (write access).
   For tests that must cross that prompt, stub it in an init script:
   `await page.addInitScript(() => { window.confirm = () => true })`.

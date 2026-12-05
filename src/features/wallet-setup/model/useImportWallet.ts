@@ -36,7 +36,7 @@ export async function importWithPasscode(seedPhrase: string, entered: string | n
     const existing = store.addresses[index]
     let result: ImportResult = 'existing'
     if (isMnemonicWallet(existing) && tryDecrypt(existing.encryptedMnemonic, passcode) === null) {
-      await store.rekeyWallets([planRestoreWithPhrase(existing, phrase, passcode)])
+      await store.rekeyWallets([await planRestoreWithPhrase(existing, phrase, passcode)])
       result = 'restored'
     }
     useWalletStore.getState().setActiveWallet(index)

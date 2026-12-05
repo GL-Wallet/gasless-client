@@ -5,13 +5,12 @@ import { produce } from 'immer'
 import { create } from 'zustand'
 import { cloudStorageService } from '@/kernel/cloud-storage'
 
-import { disconnectWallet, isExternalKind } from '@/kernel/signer'
-import { tronService } from '@/kernel/tron'
+import { isExternalKind } from '@/kernel/signer/types'
 import { clearWebSession, getWebSession } from '@/kernel/web-auth'
 import { CONNECTED_WALLETS_STORAGE_KEY, WALLET_ARCHIVE_PREFIX, WALLET_NAME_MAX, WALLET_STORAGE_KEY } from '../constants'
 import { connectedContainerSchema, legacyContainerSchema, walletSchema } from './schema'
 import { isExternalWallet, isMnemonicWallet } from './types'
-import { getPrivateKey } from './utils'
+import { getPrivateKeyAsync } from './utils'
 
 /**
  * Outside Telegram nothing may hold a mnemonic (spec 007): storage there is
@@ -230,8 +229,14 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
     // A connected wallet: also end its session (WalletConnect pairing).
     if (isExternalWallet(removed)) {
       const sameKindLeft = get().addresses.some((w, i) => i !== walletIndex && w.kind === removed.kind)
-      if (!sameKindLeft && isExternalKind(removed.kind))
-        void disconnectWallet(removed.kind)
+      if (!sameKindLeft && isExternalKind(removed.kind)) {
+        // The signer (and the @tronweb3 adapters behind it) is a lazy chunk.
+        void import('@/kernel/signer/adapters')
+          .then(m => m.disconnectWallet(removed.kind))
+          .catch((error: unknown) => {
+            console.warn('[wallet] Could not end the wallet session', (error as Error | null)?.name ?? 'Error')
+          })
+      }
       // Its web sign-in must not outlive it (spec 007).
       if (getWebSession()?.address === removed.address)
         clearWebSession()
@@ -294,17 +299,19 @@ export const useWalletStore = create<State & Actions>((set, get) => ({
     const target = get().addresses.find(w => w.address === address)
     if (!target)
       return false
+    // TronWeb is loaded on demand (kernel/tron/lazy): the unlock screen never
+    // pays for its 223 KB, and this first read after unlock is what loads it.
     let balances
     if (isMnemonicWallet(target)) {
       // Unchanged for the in-app wallet: needs the unlocked key.
-      const privateKey = getPrivateKey()
+      const privateKey = await getPrivateKeyAsync()
       if (!privateKey)
         return false
-      balances = await tronService.fetchBalances(address, privateKey)
+      balances = await (await import('@/kernel/tron')).tronService.fetchBalances(address, privateKey)
     }
     else {
       // A connected wallet: balances are public, no key involved.
-      balances = await tronService.fetchBalances(address)
+      balances = await (await import('@/kernel/tron')).tronService.fetchBalances(address)
     }
     if (!balances)
       return false

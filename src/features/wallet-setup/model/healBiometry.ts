@@ -57,19 +57,23 @@ export async function healBiometryToken(stale: string | null, passcode: string, 
         const archive = await deps.readArchive(address)
         const all = [...blobs, ...archive]
         // The current passcode opens a copy of this phrase: nothing depends on the old one.
-        if (all.some((b) => {
-          const phrase = tryDecrypt(b, passcode)
-          return phrase !== null && deriveAddress(phrase) === address
-        })) {
-          continue
+        let opensWithCurrent = false
+        for (const blob of all) {
+          const phrase = tryDecrypt(blob, passcode)
+          if (phrase !== null && await deriveAddress(phrase) === address) {
+            opensWithCurrent = true
+            break
+          }
         }
+        if (opensWithCurrent)
+          continue
         if (!all.some(b => tryDecrypt(b, stale) !== null))
           continue
         const wallet = inMemory.get(address)
         if (!wallet)
           return false
         // Throws on a phrase for another address: the token is kept.
-        const plan = planUnlockWithOldPasscode(wallet, stale, passcode, archive)
+        const plan = await planUnlockWithOldPasscode(wallet, stale, passcode, archive)
         if (!plan)
           return false
         plans.push(plan)

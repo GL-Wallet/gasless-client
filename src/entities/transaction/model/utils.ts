@@ -1,6 +1,6 @@
 import type { Transaction, TrxResponse, UsdtResponse } from './types'
 
-import { TronWeb } from 'tronweb'
+import { tronWebNow } from '@/kernel/tron/lazy'
 
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { TRONSCAN_TRANSACTION_BASE_URL } from '../constants'
@@ -37,10 +37,10 @@ export function extractTransactionData(
     const { txID, block_timestamp, raw_data } = response as TrxResponse
     const contract = raw_data.contract[0]
     const value = contract.parameter.value.amount || 0
-    const from = TronWeb.address.fromHex(
+    const from = tronWebNow().TronWeb.address.fromHex(
       contract.parameter.value.owner_address,
     )
-    const to = TronWeb.address.fromHex(
+    const to = tronWebNow().TronWeb.address.fromHex(
       contract.parameter.value.to_address ?? '',
     )
 

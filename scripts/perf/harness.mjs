@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Perf harness (docs/perf/BASELINE.md). Drives the mock app through the key
+ * Perf harness (docs/perf/PERF-BASELINE-2026-12-05.md). Drives the mock app through the key
  * interactions and records frame times (rAF), long tasks, React commits, heap and
  * the number of live animations / backdrop-filter layers on screen.
  *
- *   node scripts/perf/harness.mjs --url http://localhost:5712 --engine chromium,webkit --out docs/perf/baseline.json
+ *   node scripts/perf/harness.mjs --url http://localhost:5712 --engine chromium,webkit --out docs/perf/baseline-<engine>.json
  *
  * Engines: chromium (CPU throttled 4x through CDP, a mid phone) and webkit (iPhone 14
  * descriptor, unthrottled: Playwright has no CPU throttle for WebKit). Run it against a
@@ -83,16 +83,24 @@ async function record(page, fn) {
   if (tracing)
     await browser.startTracing(page, { categories: TRACE_CATEGORIES })
   await page.evaluate(() => window.__perf.start())
-  await fn()
+  const extra = await fn()
   const raw = await page.evaluate(() => window.__perf.stop())
   const trace = tracing ? traceStats(await browser.stopTracing()) : {}
   const snap = await page.evaluate(() => window.__perf.snapshot())
   const lt = raw.longtasks
   return {
+    ...(extra && typeof extra === 'object' ? extra : {}),
     ...stats(raw.frames),
     longtasks: lt ? lt.length : null,
     longtasks100: lt ? lt.filter(d => d > 100).length : null,
     longtaskMax: lt && lt.length ? Math.max(...lt) : (lt ? 0 : null),
+    // LoAF: frame-level jank with the script that caused it (null when unsupported).
+    loafSupported: raw.loafSupported,
+    loafCount: raw.loafCount,
+    loafBlockingMs: raw.loafBlockingMs,
+    loafWorstMs: raw.loafWorstMs,
+    loafForcedLayoutMs: raw.loafForcedLayoutMs,
+    loafWorst: (raw.loaf ?? []).slice().sort((a, b) => b.duration - a.duration).slice(0, 5),
     commits: raw.commits,
     rendered: raw.rendered,
     topRendered: raw.topRendered,
@@ -113,7 +121,7 @@ async function unlock(page) {
 
 /** In-page scroll driven per frame: the same work as a finger fling, deterministic. */
 async function scrollMain(page, { passes = 2, pxPerFrame = 28, selector } = {}) {
-  await page.evaluate(async ({ passes, pxPerFrame, selector }) => {
+  return page.evaluate(async ({ passes, pxPerFrame, selector }) => {
     const pick = () => {
       if (selector)
         return document.querySelector(selector)
@@ -129,6 +137,9 @@ async function scrollMain(page, { passes = 2, pxPerFrame = 28, selector } = {}) 
       return best
     }
     const el = pick()
+    if (!el)
+      return 0
+    const range = el.scrollHeight - el.clientHeight
     const frame = () => new Promise(r => requestAnimationFrame(r))
     for (let p = 0; p < passes; p++) {
       for (const dir of [1, -1]) {
@@ -142,6 +153,7 @@ async function scrollMain(page, { passes = 2, pxPerFrame = 28, selector } = {}) 
         }
       }
     }
+    return range
   }, { passes, pxPerFrame, selector })
 }
 
@@ -171,6 +183,18 @@ async function scrollToEnd(page) {
 
 async function tab(page, index) {
   await page.locator('[data-tabbar] [role=listitem]').nth(index).locator('button,a').first().click()
+}
+
+/**
+ * The tab bar has 4 items inside Telegram and 3 on the plain web (Rewards needs a
+ * Telegram user, TabBar.tsx filters it). The perf build is a plain browser, so
+ * hardcoded indices silently aimed at a 4th tab that was not there. Read the DOM.
+ */
+async function tabCount(page) {
+  const n = await page.locator('[data-tabbar] [role=listitem]').count()
+  if (n < 2)
+    throw new Error(`tab bar has ${n} items: the tab scenario would measure nothing`)
+  return n
 }
 
 async function addSecondWallet(page) {
@@ -213,6 +237,22 @@ function tgBack(page) {
   })
 }
 
+/**
+ * The tabs this runtime actually renders: [{ index, path }]. Discovered by clicking,
+ * so the navigation scenario can never aim at a 4th tab on a 3-tab (plain web) bar.
+ * Leaves the app on the last tab; callers go Home afterwards.
+ */
+async function tabTargets(page) {
+  const n = await tabCount(page)
+  const out = []
+  for (let i = 0; i < n; i++) {
+    await tab(page, i)
+    await pause(page, 400)
+    out.push({ index: i, path: new URL(page.url()).pathname })
+  }
+  return out
+}
+
 /** Navigation latency (owner: "lags when I click the native back button"). */
 async function navScenarios(page) {
   const out = {}
@@ -221,12 +261,14 @@ async function navScenarios(page) {
       console.log(k, JSON.stringify(r))
     ;(out[k] ??= []).push(r)
   }
+  const targets = await tabTargets(page)
+  // Wallet -> Activity -> ... -> More -> Wallet, as the bar reads.
+  const tabOrder = [...targets.slice(1), targets[0]]
   for (let rep = 0; rep < 3; rep++) {
     await goHome(page)
-    // Tabs: Wallet -> Activity -> Rewards -> More -> Wallet.
-    for (const [i, path] of [[1, '/activity'], [2, '/referral'], [3, '/app-settings'], [0, '/']]) {
+    for (const { index, path } of tabOrder) {
       // Response: the tapped tab is highlighted (the route follows); end: the page settled.
-      add('tab', await nav(page, `!!document.querySelectorAll('[data-tabbar] [role=listitem]')[${i}]?.querySelector('[aria-current=page]')`, () => tab(page, i)))
+      add('tab', await nav(page, `!!document.querySelectorAll('[data-tabbar] [role=listitem]')[${index}]?.querySelector('[aria-current=page]')`, () => tab(page, index)))
       await page.waitForURL(u => new URL(u).pathname === path)
       await pause(page, 500)
     }
@@ -285,7 +327,7 @@ const SCENARIOS = {
   },
   'home-scroll': async function (page) {
     await pause(page, 1500)
-    return record(page, () => scrollMain(page, { passes: 3 }))
+    return record(page, async () => ({ scrollRange: await scrollMain(page, { passes: 3 }) }))
   },
   'promo-swipe': async function (page) {
     await page.locator('.hl-carousel').scrollIntoViewIfNeeded()
@@ -308,12 +350,15 @@ const SCENARIOS = {
   'tabs': async function (page) {
     await page.evaluate(() => document.querySelector('.hl-carousel')?.closest('[class*=overflow]')?.scrollTo?.(0, 0))
     await pause(page, 500)
-    return record(page, async () => {
-      for (const i of [1, 2, 3, 0]) {
+    const tabs = await tabCount(page)
+    const r = await record(page, async () => {
+      // Every tab in the DOM, ending back on the first: -1, -2, ..., 0.
+      for (const i of [...Array(tabs).keys()].slice(1).concat(0)) {
         await tab(page, i)
         await pause(page, 900)
       }
     })
+    return { ...r, tabs }
   },
   'send-sheet': async function (page) {
     await pause(page, 500)
@@ -375,7 +420,7 @@ const SCENARIOS = {
         await scrollToEnd(page)
         await pause(page, 900)
       }
-      await scrollMain(page, { passes: 1, pxPerFrame: 40 })
+      return { scrollRange: await scrollMain(page, { passes: 1, pxPerFrame: 40 }) }
     })
   },
 }
@@ -395,13 +440,26 @@ async function newPage(browser, engine) {
   return { ctx, page }
 }
 
+/** Same rule as e2e-perf/budget.spec.ts: a scroll under this is not a measurement. */
+const MIN_SCROLL_RANGE_PX = 300
+/**
+ * Home is not scrollable at the perf viewport by design (its #root range is 4 px at
+ * 390x844), so the home-scroll numbers are reported as "not a measurement" rather than
+ * failing every run: the Activity list is the scroll surface the budgets guard.
+ */
+const NON_SCROLL_SCENARIOS = new Set(['home-scroll'])
+/** A scenario that recorded fewer frames than this measured nothing (a 1 s stall is 60). */
+const MIN_FRAMES = 10
+const FAILURES = []
+
 async function runEngine(engine) {
   const results = {}
   const names = Object.keys(SCENARIOS).filter(n => !ONLY || ONLY.includes(n) || n === 'cold-start')
   for (let run = 0; run < RUNS; run++) {
     // A fresh browser per run: long traced sessions can crash a renderer.
-    const browser = await (engine === 'webkit' ? webkit : chromium).launch()
-    const { ctx, page } = await newPage(browser, engine)
+    let browser = await (engine === 'webkit' ? webkit : chromium).launch()
+    let live = await newPage(browser, engine)
+    let page = live.page
     for (const name of names) {
       try {
         const r = await SCENARIOS[name](page)
@@ -411,12 +469,26 @@ async function runEngine(engine) {
             r.heapMB = Math.round(h.usedSize / 1048576 * 10) / 10
         }
         ;(results[name] ??= []).push(r)
+        // "Measured nothing" must be loud: a green p95 over 2 frames is not a pass.
+        if (name !== 'nav' && (r.frames ?? 0) < MIN_FRAMES)
+          FAILURES.push(`${engine}/${name}: measured nothing (${r.frames ?? 0} frames)`)
+        if (name !== 'nav' && 'scrollRange' in r && r.scrollRange < MIN_SCROLL_RANGE_PX) {
+          if (NON_SCROLL_SCENARIOS.has(name)) {
+            r.notMeasured = `no scrollable surface (${r.scrollRange} px)`
+            console.warn(`[${engine}] ${name}: NOT A MEASUREMENT, ${r.notMeasured}`)
+          }
+          else {
+            FAILURES.push(`${engine}/${name}: measured nothing (${r.scrollRange} px scrollable, need ${MIN_SCROLL_RANGE_PX})`)
+          }
+        }
+        if (name !== 'nav' && r.loafSupported === false)
+          FAILURES.push(`${engine}/${name}: LoAF unsupported in this engine (jank measured by frames only)`)
         if (name === 'nav') {
           for (const [k, v] of Object.entries(r))
             console.log(`[${engine}] nav ${k}: response ${v.response} ms, end ${v.end} ms, dropped ${v.dropped}, max ${v.maxFrame}${v.viewTransition ? `, VT capture ${v.vtCapture}` : ''}`)
         }
         else {
-          console.log(`[${engine}] ${name}: p95 ${r.p95} ms, >16.7 ${r.over16}%, >33 ${r.over33}%, long ${r.longtasks ?? '-'}, commits ${r.commits}/${r.rendered}, blur ${r.blurVisible}, anim ${r.animationsVisible}${r.rasterMs !== undefined ? `, paint ${r.paintMs} raster ${r.rasterMs} style ${r.styleMs} layout ${r.layoutMs}` : ''}`)
+          console.log(`[${engine}] ${name}: p95 ${r.p95} ms, >16.7 ${r.over16}%, >33 ${r.over33}%, long ${r.longtasks ?? '-'}, loaf ${r.loafCount ?? 'n/a'}${r.loafCount ? ` (worst ${r.loafWorstMs} ms, blocking ${r.loafBlockingMs} ms)` : ''}, commits ${r.commits}/${r.rendered}, blur ${r.blurVisible}, anim ${r.animationsVisible}${r.scrollRange !== undefined ? `, scroll ${r.scrollRange} px` : ''}${r.rasterMs !== undefined ? `, paint ${r.paintMs} raster ${r.rasterMs} style ${r.styleMs} layout ${r.layoutMs}` : ''}`)
         }
         // Back to Home for the next scenario.
         if (!['cold-start', 'home-scroll', 'promo-swipe', 'send-sheet', 'wallets-sheet', 'nav'].includes(name)) {
@@ -429,12 +501,25 @@ async function runEngine(engine) {
         }
       }
       catch (error) {
-        await page.screenshot({ path: `/tmp/perf-fail-${engine}-${name}.png` }).catch(() => {})
-        console.warn(`[${engine}] ${name} failed: ${error.message.split('\n').slice(0, 4).join(' | ')}`)
+        const msg = error.message.split('\n').slice(0, 4).join(' | ')
+        console.warn(`[${engine}] ${name} failed: ${msg}`)
+        FAILURES.push(`${engine}/${name}: ${msg}`)
+        // A crashed renderer ("Target page, context or browser has been closed") used to
+        // take every remaining scenario of that run with it. Relaunch and carry on.
+        if (/closed|crash|Target page/i.test(msg)) {
+          await live.ctx.close().catch(() => {})
+          await browser.close().catch(() => {})
+          browser = await (engine === 'webkit' ? webkit : chromium).launch()
+          live = await newPage(browser, engine)
+          page = live.page
+        }
+        else {
+          await page.screenshot({ path: `/tmp/perf-fail-${engine}-${name}.png` }).catch(() => {})
+        }
       }
     }
-    await ctx.close()
-    await browser.close()
+    await live.ctx.close().catch(() => {})
+    await browser.close().catch(() => {})
   }
   // Median run by p95.
   const out = {}
@@ -449,8 +534,19 @@ const report = { url: BASE, date: new Date().toISOString(), throttle: THROTTLE, 
 for (const engine of ENGINES)
   report.engines[engine] = await runEngine(engine)
 
+report.failures = FAILURES
+
 if (OUT) {
   mkdirSync(path.dirname(OUT), { recursive: true })
   writeFileSync(OUT, `${JSON.stringify(report, null, 2)}\n`)
   console.log(`wrote ${OUT}`)
+}
+
+if (FAILURES.length) {
+  // Loud on purpose: a run where a scenario threw, recorded no frames or measured a
+  // 4 px scroll is not a baseline. It exits non-zero so CI cannot read it as green.
+  console.error(`\nMEASURED NOTHING (${FAILURES.length}):`)
+  for (const f of FAILURES)
+    console.error(`  - ${f}`)
+  process.exitCode = 1
 }

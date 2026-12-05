@@ -1,26 +1,28 @@
-import { utils } from 'tronweb'
+import { loadTron, tronWebNowSafe } from '@/kernel/tron/lazy'
+import { BIP39_ENGLISH } from './bip39-english'
 
 /**
- * BIP-39 English word list, from the ethers copy tronweb already ships (no new
- * dependency): the same list `tronService.restoreWallet` checks against.
+ * BIP-39 English word list and the helpers the import form needs **during render**
+ * (typing suggestions, "not a word" hints). The list is static data
+ * (`bip39-english.ts`): it used to come from `tronWebNow().utils.ethersUtils`, which
+ * both dragged the 223 KB gzipped wallet kernel into this screen and threw while the
+ * kernel was still loading. The checksum check (`isValidSeedPhrase`) is the only part
+ * that truly needs the kernel, and it is async.
  */
-const { wordlists, isValidMnemonic } = utils.ethersUtils
 
-let words: string[] | null = null
 let known: Set<string> | null = null
 
-function list(): string[] {
-  if (!words) {
-    const en = wordlists.en
-    words = Array.from({ length: 2048 }, (_, i) => en.getWord(i))
-    known = new Set(words)
-  }
-  return words
+function list(): readonly string[] {
+  return BIP39_ENGLISH
+}
+
+function knownWords(): Set<string> {
+  known ??= new Set(BIP39_ENGLISH)
+  return known
 }
 
 export function isSeedWord(word: string): boolean {
-  list()
-  return known!.has(word)
+  return knownWords().has(word)
 }
 
 /** Up to `limit` list words starting with `prefix` (lowercase). Empty for a full unique match. */
@@ -63,10 +65,16 @@ export function closestSeedWords(word: string, limit = 4): string[] {
     .map(x => x.w)
 }
 
-/** Checksum and word list check, before the import runs. */
-export function isValidSeedPhrase(phrase: string): boolean {
+/**
+ * Checksum and word list check, before the import runs. Async because the checksum
+ * comes from the wallet kernel, which loads on demand (`kernel/tron/lazy`): the
+ * form's submit is async, and a cold kernel here is a prefetch that has not landed
+ * yet, not an error.
+ */
+export async function isValidSeedPhrase(phrase: string): Promise<boolean> {
   try {
-    return isValidMnemonic(phrase)
+    await loadTron()
+    return tronWebNowSafe()?.utils.ethersUtils.isValidMnemonic(phrase) ?? false
   }
   catch {
     return false

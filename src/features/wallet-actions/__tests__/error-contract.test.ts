@@ -1,19 +1,28 @@
 /**
  * Backend error contract (gasless-server spec 009 §3-4): envelope parsing,
  * user messages, the standard-fee retry rule, transfer / exchange outcome
- * mapping, the fee quote and the relay status resolution.
+ * mapping, the errors the send flow creates itself, the fee quote and the relay
+ * status resolution.
  */
 import type { AppErrorInfo } from '@/shared/lib/api-error'
 import { AxiosError, AxiosHeaders } from 'axios'
 import i18next from 'i18next'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEPOSIT, mockNode, newAccount, RECIPIENT } from '@/kernel/signer/__tests__/fixtures'
+import { createMnemonicSigner } from '@/kernel/signer/mnemonic'
+import { tronService } from '@/kernel/tron'
 import { AppError, getErrorInfo, OutcomePendingError } from '@/shared/lib/api-error'
 import { describeError, ERROR_CODES, isRelayRefusal } from '@/shared/lib/error-copy'
-import { RELAY_POLL_FOR_MS, RELAY_POLL_MAX_MS, relayPollDelay, relayStatusToOutcome } from '../model/relay-status'
+import { RELAY_POLL_FOR_MS, RELAY_POLL_MAX_MS, relayPollDelay, relayPollGivenUp, relayStatusToOutcome } from '../model/relay-status'
 import { isQuoteFresh, QUOTE_MARGIN_MS, quoteMsLeft, quoteRefreshInterval, relayFeeRose } from '../transfer/model/quote'
-import { classifyDispatchedError } from '../transfer/model/useUsdtTransfer'
+import { classifyDispatchedError, executeUsdtTransfer } from '../transfer/model/useUsdtTransfer'
 
-vi.mock('@/kernel/api', () => ({ api: {} }))
+const api = vi.hoisted(() => ({
+  transfer: vi.fn(),
+  transferAnonymous: vi.fn(),
+  getEnergyRequirementsByAddress: vi.fn(),
+}))
+vi.mock('@/kernel/api', () => ({ api }))
 vi.mock('@/entities/user', () => ({ useUser: () => null }))
 vi.mock('@/entities/wallet', () => ({}))
 vi.mock('wouter/use-browser-location', () => ({ navigate: vi.fn() }))
@@ -147,6 +156,93 @@ describe('transfer outcome after dispatch', () => {
     expect(classifyDispatchedError(envelope(400, 'TX_INVALID', 'NOT_SENT'), 'u1').status).toBe('rejected')
   })
 })
+describe('the dispatched relay call says what happened (SF-1)', () => {
+  // The branch that decides is `submitted === true` inside executeUsdtTransfer:
+  // the signed payment and fee transactions were already POSTed to the relay.
+  const me = newAccount()
+  beforeEach(() => {
+    mockNode()
+    vi.spyOn(tronService, 'getAccountEnergy').mockResolvedValue(0)
+    api.getEnergyRequirementsByAddress.mockResolvedValue(65_000)
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+    api.transfer.mockReset()
+  })
+
+  const attempt = () => executeUsdtTransfer({ id: 'u1' }, {
+    recipientAddress: RECIPIENT,
+    depositAddress: DEPOSIT,
+    transferAmount: 25.5,
+    transactionFee: 3.5,
+    signer: createMnemonicSigner(me.privateKey),
+    optimization: true,
+  })
+
+  it('a 400 with no outcome after the POST is indeterminate, never a retry offer', async () => {
+    api.transfer.mockRejectedValue(httpError(400))
+    const outcome = await attempt()
+    expect(outcome.status).toBe('indeterminate')
+    // The signed payment tx is kept, so the user can still look it up.
+    expect((outcome as { txid?: string }).txid).toMatch(/^[0-9a-f]{64}$/)
+  })
+
+  it('fee_too_low with NOT_SENT is still a refusal, with its retry copy', async () => {
+    api.transfer.mockRejectedValue(envelope(400, 'FEE_TOO_LOW', 'NOT_SENT', { details: { requiredFee: 4.2 } }))
+    const outcome = await attempt()
+    expect(outcome.status).toBe('rejected')
+    const info = getErrorInfo((outcome as { error: unknown }).error)
+    expect(info).toMatchObject({ code: 'FEE_TOO_LOW', outcome: 'NOT_SENT', outcomeUnknown: false })
+    expect(describeError(info, t)).toMatchObject({ action: 'retry', known: true })
+  })
+
+  it('a 2xx without a txid is OUTCOME_UNKNOWN, not a bare English Error', async () => {
+    api.transfer.mockResolvedValue({})
+    const outcome = await attempt()
+    expect(outcome.status).toBe('indeterminate')
+    const info = getErrorInfo((outcome as { error: unknown }).error)
+    expect(info).toMatchObject({ code: 'OUTCOME_UNKNOWN', outcomeUnknown: true })
+    expect(describeError(info, t)?.action).toBe('history')
+  })
+})
+
+describe('the flow\'s own failures carry a code from the table (SF-3)', () => {
+  // The four failures the send flow raises itself. As CLIENT / a bare Error they
+  // had no copy, so the result screen printed the English diagnostic instead.
+  const own: Array<[string, AppError, string]> = [
+    ['a re-tap while the same transfer is in flight', new AppError('IN_PROGRESS', 'Transfer already in progress', 'UNKNOWN'), 'history'],
+    ['missing fee details', new AppError('FEE_UNAVAILABLE', 'Transfer was not started: fee details are missing', 'NOT_SENT'), 'wait'],
+    // A pre-sign quote refresh that failed: nothing was signed, so nothing was sent.
+    ['a fee quote that could not be refreshed', new AppError('FEE_UNAVAILABLE', 'The fee quote could not be refreshed before signing', 'NOT_SENT'), 'wait'],
+  ]
+
+  it('each one reads from the locale tables, never from its English message', () => {
+    for (const [label, error, action] of own) {
+      const info = getErrorInfo(error)
+      expect(info.code, label).toBe(error.code)
+      const copy = describeError(info, t)!
+      expect(copy.known, label).toBe(true)
+      expect(copy.action, label).toBe(action)
+      expect(copy.message, label).toBe(ERROR_CODES[error.code].en)
+    }
+  })
+
+  it('a failure before signing is not upgraded to "may already be sent" (SF-2)', () => {
+    const info = getErrorInfo(new AppError('FEE_UNAVAILABLE', 'The fee quote could not be refreshed before signing', 'NOT_SENT'))
+    expect(info.outcomeUnknown).toBe(false)
+    expect(describeError(info, t)?.action).not.toBe('history')
+    // What the same failure read like when the transport error was passed on: a
+    // network failure may have reached the relay, so it offers no retry.
+    expect(describeError(getErrorInfo(new AxiosError('Network Error', 'ERR_NETWORK')), t)?.action).toBe('history')
+  })
+
+  it('without a code the old shape has no copy at all, so the raw message showed', () => {
+    const info = getErrorInfo(new Error('Transfer already in progress'))
+    expect(info.code).toBe('CLIENT')
+    expect(info.serverMessage).toBe('Transfer already in progress')
+    expect(describeError(info, t)).toBeUndefined()
+  })
+})
 
 describe('fee quote (10 minutes)', () => {
   const now = Date.parse('2026-12-04T12:00:00Z')
@@ -215,5 +311,16 @@ describe('relay status polling (202 / unknown outcome)', () => {
     expect(relayPollDelay(20, RELAY_POLL_FOR_MS - 1_000)).toBe(1_000)
     expect(relayPollDelay(20, RELAY_POLL_FOR_MS)).toBe(false)
     expect(RELAY_POLL_FOR_MS).toBe(120_000)
+  })
+  it('a closed window is reported, so the page is not left silent (4.1/4.2)', () => {
+    // Still asking: nothing extra to say on the unknown page.
+    expect(relayPollGivenUp(0)).toBe(false)
+    expect(relayPollGivenUp(RELAY_POLL_FOR_MS - 1_000)).toBe(false)
+    // The poll is over with no final state: the page adds "taking longer than usual".
+    expect(relayPollGivenUp(RELAY_POLL_FOR_MS)).toBe(true)
+    expect(relayPollGivenUp(RELAY_POLL_FOR_MS + 5_000)).toBe(true)
+    // Same moment the poll stops asking, whatever it had polled so far.
+    for (const elapsed of [0, 60_000, RELAY_POLL_FOR_MS - 1, RELAY_POLL_FOR_MS, RELAY_POLL_FOR_MS + 1])
+      expect(relayPollGivenUp(elapsed), String(elapsed)).toBe(relayPollDelay(3, elapsed) === false)
   })
 })

@@ -199,7 +199,10 @@ for (const port of [...ports].sort((a, b) => a - b)) {
 }
 if (caches.includes('.vite'))
   console.log('  [info] node_modules/.vite is shared by servers started without DEV_PORT; run a second server with DEV_PORT=<port> (own cache)')
-const lockHash = existsSync(path.join(root, 'package-lock.json')) ? statSync(path.join(root, 'package-lock.json')).mtimeMs : 0
+// Same reasoning as the install check: this workspace installs with pnpm, so the cache is stale
+// against the root pnpm-lock.yaml. Stat-ing apps/miniapp/package-lock.json never matched anything.
+const lockfile = [path.resolve(root, '../..', 'pnpm-lock.yaml'), path.join(root, 'package-lock.json')].find(p => existsSync(p))
+const lockHash = lockfile ? statSync(lockfile).mtimeMs : 0
 for (const dir of caches) {
   const port = Number(dir.split('-')[1]) || 5173
   const meta = path.join(nm, dir, 'deps', '_metadata.json')
@@ -212,7 +215,7 @@ for (const dir of caches) {
     ok(`removed ${dir} (no server on port ${port})`)
   }
   else if (stale || (idle && age > 14)) {
-    warn(`${dir} is stale (${stale ? 'older than package-lock.json' : `${age} days old`})`, idle ? 'npm run doctor -- --fix' : `stop the server on ${port} first`)
+    warn(`${dir} is stale (${stale ? 'older than the lockfile' : `${age} days old`})`, idle ? 'pnpm --filter @gl-wallet/miniapp run doctor -- --fix' : `stop the server on ${port} first`)
   }
 }
 if (!caches.length)

@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 import type { TransactionItem } from '@/entities/transaction'
 import type { ContactResolver } from '@/shared/lib/contacts'
 import type { ActivityFilter } from '@/widgets/wallet-home/model'
-import { Button, Cell, Chip, IconButton, LargeTitle, SegmentedControl, Subheadline } from '@telegram-apps/telegram-ui'
+import NumberFlow from '@number-flow/react'
+import { Button, Caption, Card, Cell, Chip, IconButton, LargeTitle, SegmentedControl, Subheadline, Text } from '@telegram-apps/telegram-ui'
 import { Layers, Search, X } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -13,14 +14,18 @@ import { SentRequestsSection } from '@/features/social/ui/SentRequestsSection'
 import { receivePath, ROUTES } from '@/shared/constants/routes'
 import { AVAILABLE_TOKENS } from '@/shared/enums/tokens'
 import { useContactResolver } from '@/shared/lib/contacts'
+import { dateTimeFormat } from '@/shared/lib/intl'
 import { navigateForward, SPRING } from '@/shared/lib/motion'
 import { hapticImpact, hapticSelection } from '@/shared/lib/telegram'
+import { cn } from '@/shared/lib/utils'
 import { ErrorPlaceholder } from '@/shared/ui/error-placeholder'
 import { SearchField } from '@/shared/ui/form'
+import { HiddenAmount } from '@/shared/ui/hidden-amount'
 import { Sticker, STICKER_FOR } from '@/shared/ui/illustrations'
 import { InsetSection, NavCell, SettingsIcon } from '@/shared/ui/walt'
-import { classifyTx, HistoryEmpty, HistoryRow, HistorySkeleton, HistoryStagger, TxDetailSheet } from '@/widgets/wallet-home'
-import { useActivity, useExchangeAddress } from '@/widgets/wallet-home/model'
+import { classifyTx, formatUsd, HistoryEmpty, HistoryRow, HistorySkeleton, HistoryStagger, TxDetailSheet } from '@/widgets/wallet-home'
+import { moneyDigits, useActivity, useExchangeAddress, useUsdPrices } from '@/widgets/wallet-home/model'
+import './activity-life.css'
 
 function matches(filter: ActivityFilter, tx: TransactionItem, address: string, exchangeAddress?: string) {
   const { sent, isExchange } = classifyTx(tx, address, exchangeAddress)
@@ -62,12 +67,12 @@ function useDayLabel() {
     if (diff === 1)
       return t('wallet.date.yesterday', 'Yesterday')
     const d = new Date(key)
-    const label = d.toLocaleDateString(i18n.language, {
+    const label = dateTimeFormat(i18n.language, {
       weekday: diff < 7 ? 'long' : undefined,
       month: 'long',
       day: 'numeric',
       ...(d.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }),
-    })
+    }).format(d)
     return label.charAt(0).toUpperCase() + label.slice(1)
   }
 }
@@ -115,6 +120,115 @@ function ActivitySkeleton() {
   )
 }
 
+/** First millisecond of the current month, local time: the window the strip counts. */
+function monthStart(now = Date.now()) {
+  const d = new Date(now)
+  return new Date(d.getFullYear(), d.getMonth(), 1).getTime()
+}
+
+/**
+ * This month's money in and out, in USD, from the page already in memory (no request:
+ * the same loaded items the list shows). A swap only moves money inside the wallet and
+ * a relay fee is not a transfer, so neither is counted as in or out. TRX needs the
+ * exchange rate (already fetched by the rows); until it is there the TRX legs wait and
+ * the figures roll up when it lands.
+ */
+function useMonthTotals(items: TransactionItem[] | undefined, address: string, exchangeAddress?: string) {
+  const trxUsd = useUsdPrices().TRX
+  return useMemo(() => {
+    const start = monthStart()
+    let received = 0
+    let sent = 0
+    let count = 0
+    for (const tx of items ?? []) {
+      if (tx.timestamp < start)
+        continue
+      const { sent: outgoing, isExchange, isFeeLeg } = classifyTx(tx, address, exchangeAddress)
+      if (isExchange || isFeeLeg)
+        continue
+      const usd = tx.token === 'USDT' ? 1 : trxUsd
+      if (usd === undefined)
+        continue
+      count += 1
+      if (outgoing)
+        sent += tx.amount * usd
+      else received += tx.amount * usd
+    }
+    return { received, sent, count }
+  }, [items, address, exchangeAddress, trxUsd])
+}
+
+/**
+ * One summary mini card (GLASS-AND-LIFE C, Activity): 64 tall, r20, no glass. The
+ * figure rolls with NumberFlow in the app's money format (`formatUsd`: whole dollars
+ * without cents, otherwise two), and it follows the Hide-balance switch like every
+ * other amount on the screen (M11: motion stays on).
+ */
+function StatTile({ label, value, sign, tone, testId }: { label: string, value: number, sign: string, tone: 'success' | 'plain', testId: string }) {
+  const { i18n } = useTranslation()
+  const digits = moneyDigits(value)
+  // No "−$0": a direction with nothing in it reads as a plain zero.
+  const mark = value > 0 ? sign : ''
+  const amount = `${mark}${formatUsd(value, i18n.language)}`
+  return (
+    <Card className="act-stat" data-testid={testId} data-value={value.toFixed(2)}>
+      <Caption level="1" className="act-stat__label">{label}</Caption>
+      {/* The label above already names the figure, so the reader hears it once: the amount. */}
+      <Text weight="2" className={cn('act-stat__value', tone === 'success' ? '!text-ds-success' : '!text-ds-text')} aria-label={amount}>
+        <HiddenAmount>
+          <span aria-hidden className="act-stat__sign">{mark}</span>
+          <NumberFlow
+            value={value}
+            locales={i18n.language}
+            format={{ style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }}
+            respectMotionPreference={false}
+          />
+        </HiddenAmount>
+      </Text>
+    </Card>
+  )
+}
+
+/** Skeletons in the final shape (Walt ref-34): two 64 pt cards with the label and figure bars. */
+function ActivitySummarySkeleton() {
+  return (
+    <div className="act-stats" aria-busy data-testid="activity-summary">
+      {[0, 1].map(i => (
+        <Card key={i} className="act-stat">
+          <span className="walt-shimmer act-stat__ghosts">
+            <span className="walt-ghost act-stat__ghost-label" />
+            <span className="walt-ghost act-stat__ghost-value" />
+          </span>
+        </Card>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * The summary strip under the title (GLASS-AND-LIFE C: "A summary strip under the
+ * title: 2 glass-free mini cards (r20, 64 tall)"). Received ("Received in December")
+ * reads green, sent reads neutral. No strip of zeros: while the first page loads it
+ * is the skeleton, and a month with no transfer hides it.
+ */
+function ActivitySummary({ items, address, exchangeAddress, loading }: { items: TransactionItem[] | undefined, address: string, exchangeAddress?: string, loading: boolean }) {
+  const { t, i18n } = useTranslation()
+  const { received, sent, count } = useMonthTotals(items, address, exchangeAddress)
+  // "Received in December": the shipped keys take the month name, so the window is named,
+  // not implied (ru and uk are translated; Intl already gives them their own lowercase form).
+  const month = dateTimeFormat(i18n.language, { month: 'long' }).format(new Date())
+  if (loading)
+    return <ActivitySummarySkeleton />
+  if (!count)
+    return null
+  return (
+    <div className="act-stats" role="group" aria-label={t('activity.summary.label', 'This month')} data-testid="activity-summary">
+      <StatTile testId="activity-summary-received" label={t('activity.summary.received', { month, defaultValue: 'Received in {{month}}' })} value={received} sign="+" tone="success" />
+      <StatTile testId="activity-summary-sent" label={t('activity.summary.sent', { month, defaultValue: 'Sent in {{month}}' })} value={sent} sign="−" tone="plain" />
+    </div>
+  )
+}
+
 /**
  * Infinite scroll: a sentinel 600 pt before the end of the list asks for the
  * next page. It re-arms after every page (a new observer reports the current
@@ -144,7 +258,8 @@ function useLoadMoreSentinel({ enabled, onLoad, deps }: { enabled: boolean, onLo
 
 /**
  * Activity tab (spec 014, WALT-SYSTEM 12). Job: "what happened with my money?"
- * USDT and TRX in one list, newest first: a search, the filters (they scroll
+ * USDT and TRX in one list, newest first: the month summary strip (GLASS-AND-LIFE C),
+ * a search, the filters (they scroll
  * with the list, owner 2026-12-04: nothing sticks), day headers, rows that open the detail sheet,
  * and infinite scroll (skeleton rows while a page loads, "That's all" at the end).
  * `?token=USDT` (from the asset page) narrows the list to one asset.
@@ -324,6 +439,10 @@ export function ActivityPage() {
           </IconButton>
         )}
       </div>
+
+      {/* GLASS-AND-LIFE C: the month summary between the title and the filters. It counts
+          every loaded transfer, not the filtered view: it is the month, not the filter. */}
+      <ActivitySummary items={activity.items} address={walletAddress} exchangeAddress={exchangeAddress} loading={activity.isLoading} />
 
       {/* The filters scroll with the list (owner 2026-12-04: no sticky bar, no collapsing title). */}
       <div className="act-bar" data-testid="activity-bar">

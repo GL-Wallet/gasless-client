@@ -1,5 +1,5 @@
 /*
- * Home "glass and life" layer (docs/design/GLASS-AND-LIFE.md C + F, Walt ref-04/44).
+ * Home "glass and life" layer (docs/design/system/GLASS-AND-LIFE.md C + F, Walt ref-04/44).
  * Radius and glass come from the global tokens (glass.css: --g-* aliases of --r-* and
  * --glass-*). The glass vars keep a local fallback where it differs from the token.
  */

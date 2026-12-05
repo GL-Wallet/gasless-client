@@ -1,6 +1,6 @@
 /**
  * Links that open a wallet app. None of these are verified on real devices
- * yet: see the checklist in docs/specs/007-own-wallet.md. Formats come from
+ * yet: see the checklist in openspec/specs/own-wallet/spec.md. Formats come from
  * the @tronweb3 adapters' own helpers (TronLink, TokenPocket, OKX, Bitget)
  * and the wallets' WalletConnect docs (Trust, SafePal).
  *

@@ -34,6 +34,9 @@ interface Ctx {
   errors: string[]
 }
 
+/** How the relay answers POST /transfer instead of the 201. Undefined keeps the 201. */
+type RelayAnswer = (body: any) => { status: number, body: unknown } | undefined
+
 async function answerNode(route: Route, ctx: Ctx) {
   const url = new URL(route.request().url())
   const path = url.pathname.replace(/^\//, '')
@@ -62,13 +65,16 @@ async function answerNode(route: Route, ctx: Ctx) {
   return json({})
 }
 
-async function answerApi(route: Route, ctx: Ctx) {
+async function answerApi(route: Route, ctx: Ctx, relay?: RelayAnswer) {
   const request = route.request()
   const path = new URL(request.url()).pathname.replace(/^\/(?:undefined\/)?api\//, '')
   const json = (body: unknown, status = 200) => route.fulfill({ status, json: body })
   if (request.method() === 'POST' && /^transfer(?:\/.*)?$/.test(path)) {
     const body = request.postDataJSON()
     ctx.transfers.push({ path, body })
+    const override = relay?.(body)
+    if (override)
+      return json(override.body, override.status)
     const txid = body?.signedUsdtTransaction?.txID ?? 'e2e-relay-txid'
     return json({ message: 'Transfer submitted', transactionId: txid, usdtTxHash: txid, feeTxHash: body?.signedTrxTransaction?.txID, txid, operationId: 'e2e-op' }, 201)
   }
@@ -140,12 +146,12 @@ async function installFakeTronLink(page: Page, ctx: Ctx, behaviour?: SignBehavio
   }, { base58: ADDRESS, hex: me.address.hex })
 }
 
-async function setup(page: Page, behaviour?: SignBehaviour): Promise<Ctx> {
+async function setup(page: Page, behaviour?: SignBehaviour, relay?: RelayAnswer): Promise<Ctx> {
   const ctx: Ctx = { unknown: [], transfers: [], signed: [], errors: [] }
   page.on('pageerror', e => ctx.errors.push(e.message))
   await page.route(/https:\/\/api\.(shasta\.)?trongrid\.io\//, route => answerNode(route, ctx))
   // Only the backend: Vite also serves modules under /src/kernel/api/.
-  await page.route(/^https:\/\/localhost:\d+\/(?:undefined\/)?api\//, route => answerApi(route, ctx))
+  await page.route(/^https:\/\/localhost:\d+\/(?:undefined\/)?api\//, route => answerApi(route, ctx, relay))
   // Anything else off-origin (analytics, fonts, Sentry): drop.
   await page.route(url => !/^https?:\/\/localhost:\d+\//.test(url.toString()) && !/trongrid\.io/.test(url.toString()), route => route.abort())
   await installFakeTronLink(page, ctx, behaviour)
@@ -289,6 +295,60 @@ test('the wallet refuses the fee: error in the sheet, nothing sent, Try again re
   await expect(signButton(page)).toBeEnabled()
   expect(ctx.transfers).toEqual([])
   expect(ctx.errors).toEqual([])
+})
+
+test('409 ALREADY_BROADCAST: the wallet had already sent it, so it is followed and never signed again', async ({ page }) => {
+  // The relay answers the way it does when the wallet itself broadcast the very
+  // same transfer: 409 with our txid, no fee taken.
+  const ctx = await setup(page, undefined, body => ({
+    status: 409,
+    body: {
+      statusCode: 409,
+      code: 'ALREADY_BROADCAST',
+      message: 'This transaction was already broadcast',
+      operationId: 'e2e-op',
+      outcome: 'NOT_SENT',
+      retryable: false,
+      details: { txid: body?.signedUsdtTransaction?.txID, chainResult: 'SUCCESS' },
+    },
+  }))
+  await connect(page)
+  const sheet = await openSigningReview(page, '5')
+  await signButton(page).click()
+
+  // One relay call, and the user is told no fee was taken (spec own-wallet).
+  await expect.poll(() => ctx.transfers.length, { timeout: 30_000 }).toBe(1)
+  await expect(page.getByText('Your wallet already sent this transfer. No fee was taken.')).toBeVisible({ timeout: 20_000 })
+  // Followed to the result as a sent transfer, not as a failure or an unknown.
+  await expect(page).toHaveURL(/status=submitted/, { timeout: 20_000 })
+  await expect(sheet).toHaveCount(0)
+  await expect(page.getByText('Your transfer may already be sent')).toHaveCount(0)
+  // Exactly the two signatures of this attempt: nothing was re-signed or re-sent.
+  expect(ctx.signed).toHaveLength(2)
+  expect(ctx.transfers).toHaveLength(1)
+  expect(ctx.unknown.filter(u => u.startsWith('BROADCAST'))).toEqual([])
+  expect(ctx.errors).toEqual([])
+})
+
+test('409 without a txid: reported as "may already be sent", never as failed or a retry', async ({ page }) => {
+  // No envelope verdict and no txid: the app cannot prove anything was sent.
+  const ctx = await setup(page, undefined, () => ({
+    status: 409,
+    body: { statusCode: 409, message: 'Conflict', operationId: 'e2e-op' },
+  }))
+  await connect(page)
+  await openSigningReview(page, '5')
+  await signButton(page).click()
+
+  await expect(page.getByText('Your transfer may already be sent')).toBeVisible({ timeout: 20_000 })
+  await expect(page).toHaveURL(/status=unknown/, { timeout: 20_000 })
+  await expect(page.getByText('We couldn\'t confirm the result. Check your history before sending again, or you may pay twice.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Check history' })).toBeVisible()
+  // Nothing was proven unsent, so a one-tap retry must not be offered.
+  await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0)
+  await expect(page.getByText('Transfer not sent')).toHaveCount(0)
+  expect(ctx.signed).toHaveLength(2)
+  expect(ctx.transfers).toHaveLength(1)
 })
 
 test('session ended (TronLink switched to another account): Sign leads to Reconnect, nothing sent', async ({ page }) => {

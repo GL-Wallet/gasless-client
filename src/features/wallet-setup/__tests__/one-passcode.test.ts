@@ -73,7 +73,6 @@ const { obtainAppPasscode } = await import('../model/app-passcode')
 const { addCreatedWallet } = await import('../model/useCreateWallet')
 const { importWithPasscode } = await import('../model/useImportWallet')
 const { changePasscode } = await import('../model/changePasscode')
-const { decryptCheckKey } = await import('@/features/social/checks/model/store')
 
 const WALLETS = 'wallet-storage'
 const HASH = 'passcode-storage'
@@ -272,10 +271,10 @@ describe('recovery: legacy state (wallet A under P1, wallet B and the hash under
     expect(lockedWalletAddresses(useWalletStore.getState().addresses, P2)).toEqual([a.address])
 
     // A wrong old passcode changes nothing.
-    expect(planUnlockWithOldPasscode(a as never, '999999', P2)).toBeNull()
+    expect(await planUnlockWithOldPasscode(a as never, '999999', P2)).toBeNull()
     expect(storedWallets()[0].encryptedMnemonic).toBe(originalBlob)
 
-    const plan = planUnlockWithOldPasscode(a as never, P1, P2)!
+    const plan = (await planUnlockWithOldPasscode(a as never, P1, P2))!
     await useWalletStore.getState().rekeyWallets([plan])
     await flush()
 
@@ -303,7 +302,7 @@ describe('recovery: legacy state (wallet A under P1, wallet B and the hash under
     const before = storage.data.get(WALLETS)
     storage.state.failWrites.add(WALLETS)
     const a = useWalletStore.getState().addresses[0]
-    await expect(useWalletStore.getState().rekeyWallets([planUnlockWithOldPasscode(a as never, P1, P2)!])).rejects.toThrow()
+    await expect(useWalletStore.getState().rekeyWallets([(await planUnlockWithOldPasscode(a as never, P1, P2))!])).rejects.toThrow()
     expect(storage.data.get(WALLETS)).toBe(before)
     expect(useWalletStore.getState().addresses[0].encryptedMnemonic).toBe(a.encryptedMnemonic)
   })
@@ -375,7 +374,7 @@ describe('review findings', () => {
     await seed([{ phrase: PHRASE_A, passcode: P1 }, { phrase: PHRASE_B, passcode: P2 }], P1)
     unlock(P1)
     const b = useWalletStore.getState().addresses[1]
-    const plan = planUnlockWithOldPasscode(b as never, P2, P1)!
+    const plan = (await planUnlockWithOldPasscode(b as never, P2, P1))!
     const add = addCreatedWallet({ passcode: P1 })
     const rekey = useWalletStore.getState().rekeyWallets([plan])
     await Promise.all([add, rekey])
@@ -404,18 +403,6 @@ describe('review findings', () => {
     await flush()
     expect(storedWallets()[1].encryptedMnemonic).toBe(lockedBlob)
     expect(tryDecrypt(storedWallets()[0].encryptedMnemonic, P2)).toBe(PHRASE_A)
-  })
-
-  it('change passcode re-encrypts check keys; they open with either passcode', async () => {
-    await seed([{ phrase: PHRASE_A, passcode: P1 }], P1)
-    const key = 'ab'.repeat(32)
-    storage.data.set('chk_TCheck1', JSON.stringify({ address: 'TCheck1', encKey: encrypt(key, P1), amount: 5, createdAt: 1, status: 'funded' }))
-    unlock(P1)
-    await changePasscode(P1, P2)
-    const check = JSON.parse(storage.data.get('chk_TCheck1')!)
-    expect(decryptCheckKey(check, P2)).toBe(key)
-    expect(decryptCheckKey(check, P1)).toBe(key)
-    expect(() => decryptCheckKey(check, '999999')).toThrow()
   })
 
   it('the hash write errors but landed: the change stands (no rollback to a hash that is gone)', async () => {
@@ -482,7 +469,7 @@ describe('re-encryption never drops a blob another device changed', () => {
     list.addresses[1].encryptedMnemonic = otherDevice
     storage.data.set(WALLETS, JSON.stringify(list))
     const a = useWalletStore.getState().addresses[0]
-    await useWalletStore.getState().rekeyWallets([planUnlockWithOldPasscode(a as never, P1, P2)!])
+    await useWalletStore.getState().rekeyWallets([(await planUnlockWithOldPasscode(a as never, P1, P2))!])
     expect(archiveOf(addressOf(PHRASE_B))).toContain(otherDevice)
     // And the newer blob stays in the list (not rolled back to this session's).
     expect(storedWallets().find(w => w.address === addressOf(PHRASE_B))!.encryptedMnemonic).toBe(otherDevice)

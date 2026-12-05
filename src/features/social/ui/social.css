@@ -28,10 +28,24 @@
 /* Steps (ui/kit/Steps.tsx): TGUI Timeline markers. The dot is the last child of
    the item's first div; the header is the first child of its second div. */
 .social-steps > li[data-state='current'] > div:first-child > div:last-child {
+  position: relative;
   background: var(--tgui--bg_color);
   box-shadow: inset 0 0 0 3px var(--tgui--link_color);
-  animation: social-step-pulse 1.4s ease-in-out infinite;
 }
+/* The pulse was a box-shadow animation: `box-shadow` cannot be composited, so the
+   marker repainted every frame, forever, on a screen that sits open (steps are
+   static between taps). The ring now scales and fades on a pseudo-element —
+   transform and opacity only, the same look, no repaint. */
+.social-steps > li[data-state='current'] > div:first-child > div:last-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px var(--tgui--link_color);
+  animation: social-step-pulse 1.4s ease-in-out infinite;
+  pointer-events: none;
+}
+html[data-perf='low'] .social-steps > li[data-state='current'] > div:first-child > div:last-child::after { animation: none; opacity: 0; }
 .social-steps > li[data-state='pending'] > div:first-child > div:last-child {
   background: transparent;
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ds-text-secondary) 70%, transparent);
@@ -43,8 +57,8 @@
   color: var(--social-link);
 }
 @keyframes social-step-pulse {
-  0%, 100% { box-shadow: inset 0 0 0 3px var(--tgui--link_color), 0 0 0 0 color-mix(in srgb, var(--tgui--link_color) 35%, transparent); }
-  50% { box-shadow: inset 0 0 0 3px var(--tgui--link_color), 0 0 0 5px color-mix(in srgb, var(--tgui--link_color) 0%, transparent); }
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(1.9); opacity: 0; }
 }
 
 /* A TGUI Input as one rounded field on the surface colour. Inside a Section,

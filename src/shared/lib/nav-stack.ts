@@ -134,8 +134,6 @@ export function parentOf(pathname: string): string {
     parent = ROUTES.SETTINGS_SECURITY
   else if (path === ROUTES.BACKUP_MNEMONIC || path === ROUTES.BACKUP_PRIVATE_KEY || path === ROUTES.WALLET_UPDATE || path === ROUTES.WALLET_CUSTOMIZATION)
     parent = ROUTES.SETTINGS_WALLET
-  else if (path === ROUTES.CHECKS_NEW)
-    parent = ROUTES.CHECKS
   else if (path.startsWith(`${ROUTES.BATCH}/`) || path === ROUTES.CREATE_BATCH || path === ROUTES.PREPARE_BATCH || path.startsWith(ROUTES.UPDATE_BATCH))
     parent = ROUTES.BATCH
   else if (path === ROUTES.SEED_PHRASE_CONFIRMATION)

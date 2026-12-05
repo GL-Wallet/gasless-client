@@ -40,6 +40,9 @@ function HomeScreen() {
   // Per wallet: switching to a never-fetched wallet shows skeletons, not stale numbers.
   const hasCache = useMemo(() => hasFetchedBefore(wallet.address), [wallet.address])
   const [isFetching, setIsFetching] = useState(true)
+  // The last read failed: the stored figure on screen is the last known one, not the
+  // current balance. The store leaves it untouched, so it is never replaced by zeros.
+  const [balanceUnavailable, setBalanceUnavailable] = useState(false)
   // Only the very first fetch: later polls keep the numbers and roll them (NumberFlow).
   const isFirstLoad = isFetching && !hasCache && fetchCount === 0
   const { entry, loaded } = useWalletSetupEntry(wallet.address)
@@ -56,12 +59,21 @@ function HomeScreen() {
       setIsFetching(true)
       // History too: a new incoming row is what "money arrived" looks for.
       void queryClient.invalidateQueries({ queryKey: ['history', wallet.address] })
-      if (await fetchWalletBalances(wallet.address)) {
+      const ok = await fetchWalletBalances(wallet.address)
+      // A failed read (`false`) or a throw leaves the last known balances in the store;
+      // say so instead of painting that figure as the current one.
+      setBalanceUnavailable(!ok)
+      if (ok) {
         setFetchCount(n => n + 1)
         markFetched(wallet.address)
       }
     }
+    catch {
+      // Never an unhandled rejection: the poll and pull-to-refresh both land here.
+      setBalanceUnavailable(true)
+    }
     finally {
+      // Clears the "Updating" label whether the read worked or not.
       setIsFetching(false)
     }
   }, [fetchWalletBalances, queryClient, wallet.address])
@@ -120,6 +132,9 @@ function HomeScreen() {
               <IncomingInvitesBanner />
             </div>
           )}
+          // The last read failed: the figure above is the last known one, not current.
+          unavailable={balanceUnavailable}
+          onRetry={() => void handleUpdateBalance()}
           backupPending={entry?.backup === 'pending'}
         />
       </PullToRefresh>
